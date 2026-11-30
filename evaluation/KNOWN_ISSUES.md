@@ -320,6 +320,18 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
      합류 노드가 그것을 기다렸고, 기다리는 합류 노드가 둘 이상이면 서로 미루며 무한 반복(ERC1155 `_doSafeTransferAcceptanceCheck`,
      ERC721 `_checkOnERC721Received`). `_run_worklist` 가 도달 가능한 선행만 기다리고, 서로 기다리기만 하면 명시적 불변식 오류.
    - 남은 표본 실패 = Yul(Seaport·GovernorBravo·Proxy `switch`/`return`) — 24-7 검토.
+4. ✅ 2026-11-30 **24-7 Yul 범위 확정(사용자 결정 (나))** — 표본 504 → 489(`f0_new27`), 성공→실패 17, 실패→성공 2(`bytes32` 0 값).
+   - 해석하는 것: 산술·비트·비교 builtin, 환경값 읽기(`caller`·`timestamp` 등 → 전역 변수 값 또는 ⊤), `let`·Solidity 변수 대입,
+     문장 수준 `revert`. 그 밖은 전부 **명시적 미지원**(CFG 는 만들고 evaluate 에서 이유를 밝혀 거부):
+     memory·storage 직접 연산(`mload`·`mstore`·`mstore8`·`sload`·`sstore`·`tload`·`msize`·`*copy`), 외부 호출(`call`·`staticcall`·
+     `delegatecall`·`callcode`)·생성(`create`·`create2`), 제어 흐름(`if`·`switch`·`for`·사용자 정의 `function`·`leave`·`break`·`continue`),
+     `return`·`stop`, `.slot`·`.offset`, 참조 타입 변수에 대입.
+   - 예전엔 읽기 = ⊤, 쓰기 = 겹칠 수 있는 memory 변수·상태변수 havoc 으로 근사했다(건전). memory·storage 모델을 Yul 에 연결하지 않는다는
+     원칙에 맞춰 근사 대신 거부로 바꿨다(`YulEval._MEMORY_STORAGE`, `EnhancedYulVisitor` 의 파싱 실패 메시지가 구문 이름을 밝힘).
+   - **대가**: 성공→실패 17 은 전부 `mload` — OpenZeppelin `Address.verifyCallResult` 의 revert 사유 전달
+     (`let returndata_size := mload(returndata)  revert(add(32, returndata), returndata_size)`). 호출 성공 여부가 ⊤ 라 이 경로가 해석되므로
+     SafeERC20·`functionCall*` 을 거치는 함수가 모두 실패한다(Address 8, Payments 7, StakingRewards 2). 전체 F0 에서 더 크게 나타날 것.
+   - 남은 표본 실패 32: `mload` 21 · `sload` 5(Proxy) · Yul `if` 5(Seaport 4, GovernorBravo 1) · `mstore` 1.
 
 ## 해결됨
 

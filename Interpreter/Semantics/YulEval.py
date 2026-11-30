@@ -91,6 +91,9 @@ _CALLS = {
     "call": (5, 6, False), "staticcall": (4, 5, False), "delegatecall": (4, 5, True), "callcode": (5, 6, True),
 }
 _NO_EFFECT = {"log0", "log1", "log2", "log3", "log4", "pop"}
+#   (2026-11-30 사용자 결정) memory·storage 를 직접 다루는 연산 + 외부 호출·생성 = 명시적 미지원
+_MEMORY_STORAGE = ({"mload", "sload", "tload", "sstore", "msize"} | set(_MEM_WRITES) | set(_CALLS)
+                   | {"create", "create2"})
 #   Solidity 의 메모리 객체가 놓이지 않는 영역(scratch 0x00-0x3f + free memory pointer 0x40-0x5f).
 #   여기에만 쓰면 Solidity 변수는 바뀌지 않는다. (zero slot 0x60 은 빈 배열 등이 가리키므로 포함하지 않는다)
 _RESERVED_END = 0x60
@@ -196,6 +199,11 @@ class YulEvaluator:
         if name in _ENV_GLOBALS:
             gv = variables.get(_ENV_GLOBALS[name])
             return self._var_word(gv) if gv is not None else top()
+        if name in _MEMORY_STORAGE:
+            # (2026-11-30 사용자 결정) Yul 은 산술·비트·비교와 Solidity 변수 대입만 해석한다. memory·storage 를 직접 읽고 쓰는
+            #   연산과 외부 호출·생성은 값을 추적하지 않는다 — 예전의 ⊤/havoc 근사 대신 명시적 미지원(KNOWN_ISSUES I24-7).
+            raise ValueError(f"inline assembly: Yul memory/storage operation `{name}` is not supported "
+                             f"(Yul 은 산술·비트·비교 연산만 해석한다)")
         a = [self.word_of(x, variables) for x in args]          # 인자는 왼쪽부터 평가 (부작용 포함)
         f = getattr(self, f"_op_{name}", None)
         if f is not None:

@@ -41,7 +41,12 @@ class EnhancedYulVisitor(YulVisitor):
             text = ca.sa.full_code_lines.get(ca.current_start_line, "")
             if re.search(r"\b[A-Za-z_$][\w$]*\.(slot|offset)\b", text):
                 return self._unsupported("storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)")
-            return self._unsupported("statement that does not parse on its own line (여러 줄에 걸친 Yul 식)")
+            # (2026-11-30) 여러 줄 Yul 식은 슬라이서가 괄호가 닫힐 때까지 이어 붙인다 — 여기 오는 것은 대부분 줄 하나로는 문장이
+            #   아닌 제어 구문 조각(`switch x`, `case 0 { .. }`, `default { .. }`)이다. 실제 구문 이름으로 보고한다.
+            m = re.match(r"\s*\}?\s*(switch|case|default|for|function|if|leave|break|continue)", text)
+            if m:
+                return self._unsupported(m.group(1))
+            return self._unsupported("statement that does not parse on its own line")
         for stmt in ctx.yulStatement():
             self.visitYulStatement(stmt)
         return None

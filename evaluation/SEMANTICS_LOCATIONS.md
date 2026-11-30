@@ -199,7 +199,7 @@ D storage d = a;  if (c) { d = b; }  d.v = 1;
 | 내부 호출 | 3절 | ✅ (memory 별칭은 4단계) |
 | 외부 호출(주소) | 반환 ⊤, 효과 미모델링(CG3). view 는 효과 없음 | ✅ |
 | `emit` | 인자 식만 평가 | ✅ |
-| assembly | `sstore` = 변경 가능한 상태변수 전부 ⊤, `sload` = ⊤. Yul `if`·`for`·`switch` 는 ⛔ | ✅ / ⛔ |
+| assembly | 산술·비트·비교 builtin, 환경값 읽기, `let`·Solidity 변수 대입, 문장 `revert` 만 해석. memory·storage 직접 연산(`mload`·`mstore`·`sload`·`sstore` 등)·외부 호출·`create`·Yul 제어 흐름·`return`·`stop` 은 ⛔ (2026-11-30, 예전 ⊤/havoc 근사를 거부로 바꿈 — KNOWN_ISSUES I24-6-4) | ✅ / ⛔ |
 | assembly `p.slot := n` · `x := p.slot` | 참조가 storage 칸 번호를 직접 다룬다(`[forge]` n=1 이면 둘째 상태변수, keccak 이면 어떤 변수도 아닌 칸) | ⛔ 이유를 밝혀 거부(2026-11-26). 데이터셋 고유 파일의 대입 17 곳은 전부 이름·상수에서 계산한 칸(고정 위치 저장소 패턴) — 별도 저장소로 다룰지는 미정 |
 | 디버깅 입력 | 진입 제약 — 슬롯이 고르는 칸에 값을 놓는다(쓰기 아님). 겹치는 입력이 함께 성립하지 않으면 "디버그 입력 모순" | ✅ |
 | 입력 방식 (2026-11-27) | mapping 한 개에는 한 방식: **변수 방식**(슬롯 키 `m[x]` 그대로 — 진입 시점 `x` 가 고르는 칸, 고른 칸은 `slotCells` 로 돌려준다) 또는 **값 방식**(index 를 구체값으로 바꾼 키, 추가하지 않은 칸 = ⊤). 섞으면 그 mapping 의 입력 전부 무시 + 오류. 변수 방식은 index 가 함수(·footprint callee 의 상태변수) 안에서 바뀌지 않을 때만 — 바뀌면 진입 값과 접근 시점 값이 달라진다. 리터럴 index 슬롯(`xs[1]`)은 이미 구체 칸이라 방식과 무관 | ✅ |
@@ -225,7 +225,8 @@ D storage d = a;  if (c) { d = b; }  d.v = 1;
 
 - pop·delete 뒤 떠 있는 참조 사용, assembly `.slot`·`.offset`
 - 후보가 여럿인 참조를 통한 `delete`(쓰기·읽기·`+=` 는 된다)
-- Yul 제어 흐름(`if`·`for`·`switch`)·여러 줄 Yul 식
+- Yul 제어 흐름(`if`·`for`·`switch`·`function`)·`return`·`stop`·여러 줄 Yul 식
+- Yul memory·storage 직접 연산(`mload`·`mstore`·`sload`·`sstore`·`*copy` 등)·Yul 외부 호출·`create`
 - 파라미터·named return 이 상태변수를 가리는 이름
 - keccak256 계산(값은 ⊤)
 

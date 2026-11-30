@@ -1,0 +1,94 @@
+{
+ "functions": 521,
+ "stage": {
+  "ok": 489,
+  "evaluate": 32
+ },
+ "stage_by_tier": {
+  "T1": {
+   "ok": 314,
+   "evaluate": 12
+  },
+  "T2": {
+   "ok": 175,
+   "evaluate": 20
+  }
+ },
+ "stage_by_deps": {
+  "complete": {
+   "ok": 489,
+   "evaluate": 32
+  },
+  "deps_only_incomplete": {},
+  "target_unit_incomplete": {},
+  "build_error": {}
+ },
+ "fail_reasons_top": [
+  [
+   "evaluate | ValueError: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)",
+   21
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul memory/storage operation `sload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)",
+   5
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul `if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258` is not",
+   4
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul `if` at `GovernorBravoDelegator.delegateTo line 55` is not supported yet (Yul",
+   1
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul memory/storage operation `mstore` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)",
+   1
+  ]
+ ],
+ "abstract": {
+  "functions": 0,
+  "reaches_unimplemented": 0,
+  "stage_reaching_unimpl": {},
+  "stage_not_reaching": {}
+ },
+ "nav_violations": {
+  "S1": 0,
+  "S2": 8,
+  "S3": 0,
+  "S4": 0
+ },
+ "slots": {
+  "functions_with_slots": 521,
+  "total": 4096,
+  "by_kind": {
+   "Param": 1284,
+   "StateVar": 2112,
+   "IReturn": 339,
+   "GlobalVar": 361
+  },
+  "functions_with_IReturn": 105,
+  "functions_with_requires_index": 77,
+  "functions_with_value_errors": 0,
+  "functions_with_immutable_slot": 0,
+  "functions_reading_immutable_ast": 0
+ },
+ "states": {
+  "ok_functions": 489,
+  "with_partial_bottom": 66,
+  "with_empty_in_state": 45,
+  "with_exit_top": 390,
+  "with_opaque_call": 101,
+  "with_lowlevel_call": 19
+ },
+ "time": {
+  "evaluate_median": 0.073,
+  "evaluate_p95": 3.0,
+  "evaluate_max": 22.386
+ },
+ "workers": {
+  "timeout": 0,
+  "crash": 0
+ },
+ "generated": "2026-11-30T21:31:50",
+ "scope": "all"
+}
