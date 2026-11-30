@@ -229,6 +229,8 @@ body {
 
 /* Monaco line decorations (debug CodePane) */
 .cursor-line { background: rgba(38, 79, 120, 0.5); }
+/* (2026-11-30) 헤더 줄의 modifier 인자 바인딩 — 지금 들어가는 modifier 호출 부분 */
+.modifier-site { outline: 1px solid rgba(220, 220, 170, 0.8); border-radius: 2px; }
 .cursor-glyph::before { content: '▶'; color: #4fc1ff; margin-left: 4px; }
 .pred-line { background: rgba(240, 192, 64, 0.18); }
 /* N1: forward 분기의 다른 feasible successor — pred(노랑)와 구분되는 청록 */

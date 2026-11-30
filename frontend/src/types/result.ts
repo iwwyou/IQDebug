@@ -68,6 +68,27 @@ export interface CFGNode {
   loop_exits?: LoopExit[]
   /** N4: 이 노드의 호출들. enterable 한 것은 `AnalysisResult.callees[key]` 에 CFG 가 있다. */
   callees?: CalleeRef[]
+  /**
+   * (2026-11-30) 펼쳐 넣은 modifier 본문 노드면 그 modifier 의 출처. `dependency` 면 `display_line` 이 그 의존성 파일
+   * 기준이다 — 커서가 이 노드에 서면 그 파일을 보여 주고, breakpoint 키도 그 파일이다(프레임은 그대로).
+   */
+  origin?: NodeOrigin | null
+  /** (2026-11-30) modifier 인자 바인딩(`M::ARGS`) 노드면 함수 헤더의 몇 번째 modifier 호출인가. */
+  modifier_site?: ModifierSite | null
+}
+
+export interface NodeOrigin {
+  contract: string | null
+  name: string
+  dependency: boolean
+  start_line?: number | null
+  end_line?: number | null
+}
+
+export interface ModifierSite {
+  name: string
+  /** 헤더에서 왼쪽부터 0 */
+  index: number
 }
 
 /** N4: 이 노드에서 일어나는 함수 호출 하나. */

@@ -180,13 +180,32 @@ export function firstLanding(cfg: CFG): string {
   return forwardCands(cfg, cfg.entry)[0] ?? cfg.exit
 }
 
+// ───────────────────── 소스 위치 (파일, 줄) ─────────────────────
+// (2026-11-30) 노드의 위치 = (파일, 줄). 프레임의 파일이 기본이고, 다른 파일에 정의된 modifier 를 펼쳐 넣은 노드는
+//   그 정의 파일이다(`origin`) — 줄 번호가 그 파일 기준이라 프레임 파일 줄과 섞이면 안 된다(KNOWN_ISSUES I20-9).
+//   한 헤더 줄의 modifier 인자 바인딩(`M::ARGS`)은 modifier 호출마다 하나씩 실제로 방문되며(실행 순서 그대로 둔다),
+//   위치를 (파일, 줄, modifier 호출 순번) 으로 구별한다. **줄만** 주는 연산(breakpoint·Jump)은 그 줄의 첫 호출
+//   = 함수 진입점을 가리킨다 — `isLineAnchor`.
+
+/** 노드가 놓인 파일 키 — '' = 편집 중인 파일, `dep:<컨트랙트>` = 의존성 파일. */
+export const nodeFileKey = (frameFileKey: string, n: CFGNode | undefined): string =>
+  n?.origin ? (n.origin.dependency ? `dep:${n.origin.contract ?? '?'}` : '') : frameFileKey
+
+/** 줄 단위 연산(breakpoint·Jump·줄 표시)이 가리키는 착지 노드인가 — 헤더 줄의 두 번째 이후 modifier 호출은 아니다. */
+export const isLineAnchor = (cfg: CFG, n: CFGNode | undefined): boolean =>
+  isLandable(cfg, n) && !((n?.modifier_site?.index ?? 0) > 0)
+
+/** (파일, 줄) 의 줄 기준 착지 노드들. */
+export const anchorsAt = (cfg: CFG, frameFileKey: string, fileKey: string, line: number): CFGNode[] =>
+  cfg.nodes.filter((n) => n.display_line === line && isLineAnchor(cfg, n) && nodeFileKey(frameFileKey, n) === fileKey)
+
 /** 이 줄에 breakpoint 를 걸 수 있나 — 착지 노드가 있는 줄만 (루프 본문 줄은 불가, U5). */
-export const canBreakpointOnLine = (cfg: CFG, line: number): boolean =>
-  cfg.nodes.some((n) => n.display_line === line && isLandable(cfg, n))
+export const canBreakpointOnLine = (cfg: CFG, frameFileKey: string, fileKey: string, line: number): boolean =>
+  anchorsAt(cfg, frameFileKey, fileKey, line).length > 0
 
 /** 그 줄의 착지 노드가 전부 도달 불가(⊥) 인가. */
-export const isLineUnreachable = (cfg: CFG, line: number): boolean => {
-  const on = cfg.nodes.filter((n) => n.display_line === line && isLandable(cfg, n))
+export const isLineUnreachable = (cfg: CFG, frameFileKey: string, fileKey: string, line: number): boolean => {
+  const on = anchorsAt(cfg, frameFileKey, fileKey, line)
   return on.length > 0 && on.every((n) => isDead(cfg, n.id))
 }
 

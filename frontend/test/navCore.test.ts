@@ -1,0 +1,321 @@
+// 탐색 연산 의미론(navCore) 회귀 가드 (2026-11-30, B1·B3).
+// 실행: cd frontend; npm run test:nav     (= node --test test/ — Node 22 type stripping, 새 의존성 없음)
+//
+// tsc 의 include 는 src 뿐이라 이 파일은 타입 검사 대상이 아니다(@types/node 를 들이지 않으려고). 그래서
+// 고정 CFG 는 손으로 만든 작은 그래프이고, 실제 엔진 CFG 위의 S1–S4 는 `temp/test_nav_symmetry.py` 가 맡는다.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as N from '../src/debug/navCore.ts'
+import { anchorsAt, backwardCands, forwardCands, isLandable, navIndex } from '../src/debug/navGraph.ts'
+
+// ───────────────────────── 고정 CFG ─────────────────────────
+type Raw = { id: string; line: number; flags?: string[]; cond?: string; dead?: boolean; callees?: unknown[]
+  origin?: unknown; site?: unknown }
+const node = (r: Raw) => ({
+  id: r.id, name: r.id, src_line: r.line, display_line: r.line, flags: r.flags ?? [], cond_type: r.cond,
+  state: r.dead ? { x: '⊥' } : { x: '[1,1]' }, in_state: r.dead ? { x: '⊥' } : { x: '[1,1]' },
+  callees: r.callees, origin: r.origin, modifier_site: r.site,
+})
+const edge = (from: string, to: string, kind = 'normal') => ({ from, to, kind })
+
+const CALLEE_KEY = 'n1#Lib.k'
+const ref = { key: CALLEE_KEY, label: 'Lib.k', enterable: true, contract: 'Lib', name: 'k', start_line: 11, end_line: 14 }
+
+// 타깃:  n1(호출 Lib.k) → c(if) ─true→ a ─┐
+//                              └false→ b ─┴→ j(join) → EXIT
+function target(deadElse = false) {
+  return {
+    entry: 'E', exit: 'X',
+    nodes: [
+      node({ id: 'E', line: -1 }),
+      node({ id: 'n1', line: 2, flags: ['call'], callees: [ref] }),
+      node({ id: 'c', line: 3, flags: ['condition'], cond: 'if' }),
+      node({ id: 'td', line: 3, flags: ['branch_then'] }),
+      node({ id: 'a', line: 4 }),
+      node({ id: 'fd', line: 5, flags: ['branch_else'], dead: deadElse }),
+      node({ id: 'b', line: 6, dead: deadElse }),
+      node({ id: 'j', line: 7, flags: ['merge'] }),
+      node({ id: 'X', line: 8, flags: ['exit'] }),
+    ],
+    edges: [
+      edge('E', 'n1'), edge('n1', 'c'), edge('c', 'td', 'true'), edge('c', 'fd', 'false'),
+      edge('td', 'a'), edge('fd', 'b'), edge('a', 'j'), edge('b', 'j'), edge('j', 'X'),
+    ],
+  }
+}
+// callee Lib.k (의존성 파일):  k1 → k2 → EXIT
+const callee = () => ({
+  entry: 'KE', exit: 'KX',
+  nodes: [node({ id: 'KE', line: 11 }), node({ id: 'k1', line: 12 }), node({ id: 'k2', line: 13 }),
+    node({ id: 'KX', line: 14, flags: ['exit'] })],
+  edges: [edge('KE', 'k1'), edge('k1', 'k2'), edge('k2', 'KX')],
+})
+// 루프:  s → h(while) ─false→ le(loop exit) → EXIT,  h ─true→ body ─back→ h
+const loopCfg = () => ({
+  entry: 'E', exit: 'X',
+  nodes: [node({ id: 'E', line: -1 }), node({ id: 's', line: 2 }),
+    node({ id: 'h', line: 3, flags: ['condition'], cond: 'while' }),
+    node({ id: 'body', line: 4, flags: ['loop_body'] }),
+    node({ id: 'le', line: 6, flags: ['loop_exit'] }), node({ id: 'X', line: 7, flags: ['exit'] })],
+  edges: [edge('E', 's'), edge('s', 'h'), edge('h', 'body', 'true'), edge('body', 'h', 'back_edge'),
+    edge('h', 'le', 'false'), edge('le', 'X')],
+})
+
+function ctxOf(cfg: unknown, opts: { verdictLines?: number[]; callees?: boolean } = {}): N.NavCtx {
+  const result = {
+    scope: { contract: 'C', function: 'f' }, cfg,
+    callees: opts.callees === false ? {} : { [CALLEE_KEY]: callee() },
+    verdict: (opts.verdictLines ?? []).map((line) => ({ line })),
+    top_vars: [], intents: [], debugSlots: [],
+  } as unknown as N.NavCtx['result']
+  return { result, isLocal: (contract) => contract === 'C' }
+}
+const start = (ctx: N.NavCtx) => N.onApply(ctx, N.initialConfig(ctx))
+const cur = (ctx: N.NavCtx, c: N.Config) => N.view(ctx, c).cursor
+const depth = (c: N.Config) => c.stack.length
+/** 연산 열을 차례로 적용 */
+const run = (ctx: N.NavCtx, c: N.Config, ...ops: ((x: N.NavCtx, y: N.Config) => N.Config)[]) =>
+  ops.reduce((acc, op) => op(ctx, acc), c)
+
+function deepFreeze<T>(o: T): T {
+  if (o && typeof o === 'object' && !Object.isFrozen(o)) {
+    Object.freeze(o)
+    for (const v of Object.values(o as object)) deepFreeze(v)
+  }
+  return o
+}
+
+// ───────────────────────── 테스트 ─────────────────────────
+test('Apply 뒤 커서 = 타깃 첫 착지 노드', () => {
+  const ctx = ctxOf(target())
+  const c = start(ctx)
+  assert.equal(cur(ctx, c), 'n1')
+  assert.equal(depth(c), 1)
+})
+
+test('Step Forward 는 분기에서 멈추고 후보를 하이라이트한다', () => {
+  const ctx = ctxOf(target())
+  const atC = N.stepForward(ctx, start(ctx))
+  assert.equal(cur(ctx, atC), 'c')
+  const stay = N.stepForward(ctx, atC)
+  assert.equal(cur(ctx, stay), 'c')
+  assert.deepEqual(stay.hiSuccs, ['a', 'b'])          // 분기 더미(td·fd)는 건너뛴다
+  assert.deepEqual(N.view(ctx, stay).succCandidates, ['a', 'b'])
+  assert.match(stay.msg, /분기/)
+})
+
+test('Select Successor 는 커서의 NG 간선만 허용한다', () => {
+  const ctx = ctxOf(target())
+  const atC = N.stepForward(ctx, start(ctx))
+  const atB = N.selectSuccessor(ctx, atC, 'b')
+  assert.equal(cur(ctx, atB), 'b')
+  assert.deepEqual(atB.hiSuccs, [])
+  assert.equal(N.selectSuccessor(ctx, atC, 'j'), atC)   // 커서에서 나가는 간선이 아님 → 설정 그대로
+})
+
+test('⊥ 분기는 후보가 아니다 — 후보가 하나면 바로 간다', () => {
+  const ctx = ctxOf(target(true))
+  const c = run(ctx, start(ctx), N.stepForward, N.stepForward)
+  assert.equal(cur(ctx, c), 'a')
+  assert.deepEqual(N.view(ctx, c).succCandidates, [])
+})
+
+test('Step Backward 는 합류점에서 멈추고, 한 갈래 경로에서는 Forward 의 역이다', () => {
+  const ctx = ctxOf(target())
+  const atJ = run(ctx, N.stepForward(ctx, start(ctx)), (x, y) => N.selectSuccessor(x, y, 'a'), N.stepForward)
+  assert.equal(cur(ctx, atJ), 'j')
+  const stay = N.stepBackward(ctx, atJ)
+  assert.equal(cur(ctx, stay), 'j')
+  assert.deepEqual(stay.hiPreds, ['a', 'b'])
+  const back = N.selectPredecessor(ctx, stay, 'a')
+  assert.equal(cur(ctx, back), 'a')
+  assert.equal(cur(ctx, N.stepForward(ctx, back)), 'j')
+  assert.equal(N.stepBackward(ctx, start(ctx)).msg, '이전 지점이 없습니다.')
+})
+
+test('S1 대칭: m ∈ Succ(n) ⇔ n ∈ Pred(m) (고정 CFG 전부)', () => {
+  for (const cfg of [target(), target(true), callee(), loopCfg()]) {
+    const ix = navIndex(cfg as never)
+    const land = [...ix.byId.values()].filter((n) => isLandable(cfg as never, n)).map((n) => n.id)
+    for (const n of land) {
+      for (const m of forwardCands(cfg as never, n)) assert.ok(backwardCands(cfg as never, m).includes(n), `${n}→${m}`)
+      for (const p of backwardCands(cfg as never, n)) assert.ok(forwardCands(cfg as never, p).includes(n), `${p}→${n}`)
+    }
+  }
+})
+
+test('루프는 접는다 — 헤더 forward = loop exit, folded = 헤더', () => {
+  const ctx = ctxOf(loopCfg())
+  const atH = N.stepForward(ctx, start(ctx))
+  assert.equal(cur(ctx, atH), 'h')
+  const atLe = N.stepForward(ctx, atH)
+  assert.equal(cur(ctx, atLe), 'le')
+  assert.equal(atLe.folded, 'h')
+  assert.equal(N.stepForward(ctx, atLe).folded, undefined)
+  assert.equal(N.view(ctx, atH).succCandidates.includes('body'), false)
+})
+
+test('Step Into / Step Out — 평가 순서대로 다음 callee, Out 은 호출 지점으로', () => {
+  const ctx = ctxOf(target())
+  const s0 = start(ctx)
+  const inK = N.stepInto(ctx, s0)
+  assert.equal(depth(inK), 2)
+  assert.equal(cur(ctx, inK), 'k1')
+  assert.equal(inK.stack[1].fileKey, 'dep:Lib')
+  assert.equal(inK.stack[0].calleeIdx, 1)
+  const out = N.stepOut(ctx, inK)
+  assert.equal(depth(out), 1)
+  assert.equal(cur(ctx, out), 'n1')
+  assert.equal(N.stepInto(ctx, out).msg, '이 줄의 호출을 모두 지났습니다.')
+  assert.equal(N.stepOut(ctx, s0), s0)                  // 루트에서 Out = 그대로
+  const atC = N.stepForward(ctx, s0)
+  assert.equal(N.stepInto(ctx, atC).msg, '이 줄에는 호출이 없습니다.')
+  const noCallee = ctxOf(target(), { callees: false })
+  assert.match(N.stepInto(noCallee, start(noCallee)).msg, /opaque/)
+})
+
+test('Continue — callee 안의 breakpoint 까지 내려간다 (키 = 파일, 줄)', () => {
+  const ctx = ctxOf(target())
+  // callee 에 들어가 L13 에 breakpoint, 처음으로 돌아와 Continue
+  const withBp = run(ctx, start(ctx), N.stepInto, (x, y) => N.toggleBreakpoint(x, y, 13), N.restart)
+  assert.ok(withBp.bps.has('dep:Lib:13'))
+  assert.deepEqual([...N.view(ctx, withBp).breakpoints], [])   // 타깃 파일에는 L13 breakpoint 없음
+  const hit = N.continueRun(ctx, withBp)
+  assert.equal(depth(hit), 2)
+  assert.equal(cur(ctx, hit), 'k2')
+  // 거기서 다시 Continue — 남은 breakpoint 없음 → 타깃 EXIT
+  const end = N.continueRun(ctx, hit)
+  assert.equal(depth(end), 1)
+  assert.equal(cur(ctx, end), 'X')
+  // Next Breakpoint 는 없으면 움직이지 않는다
+  const nb = N.nextBreakpoint(ctx, hit)
+  assert.equal(cur(ctx, nb), 'k2')
+  assert.match(nb.msg, /breakpoint 가 없습니다/)
+})
+
+test('Continue — 두 feasible 분기에 서로 다른 breakpoint 면 분기점에서 멈춘다 (U2)', () => {
+  const ctx = ctxOf(target())
+  const c = run(ctx, start(ctx), (x, y) => N.toggleBreakpoint(x, y, 4), (x, y) => N.toggleBreakpoint(x, y, 6))
+  const hit = N.continueRun(ctx, c)
+  assert.equal(cur(ctx, hit), 'c')
+  assert.deepEqual(hit.hiSuccs, ['a', 'b'])
+  // 한쪽이 ⊥ 이면 남은 쪽 breakpoint 로 바로 간다
+  const ctxDead = ctxOf(target(true))
+  const hit2 = N.continueRun(ctxDead, run(ctxDead, start(ctxDead), (x, y) => N.toggleBreakpoint(x, y, 4), (x, y) => N.toggleBreakpoint(x, y, 6)))
+  assert.equal(cur(ctxDead, hit2), 'a')
+})
+
+test('Prev Breakpoint — 선행을 거슬러 처음 만나는 breakpoint', () => {
+  const ctx = ctxOf(target())
+  const c = run(ctx, start(ctx), (x, y) => N.toggleBreakpoint(x, y, 2), (x, y) => N.jumpToLine(x, y, 8))
+  assert.equal(cur(ctx, c), 'X')
+  assert.equal(cur(ctx, N.prevBreakpoint(ctx, c)), 'n1')
+  assert.match(N.prevBreakpoint(ctx, start(ctx)).msg, /앞쪽에 breakpoint 가 없습니다/)
+})
+
+test('Jump — 현재 프레임 우선, 아니면 타깃 루트로 리셋, 착지 노드 없는 줄은 안내', () => {
+  const ctx = ctxOf(target())
+  const inK = N.stepInto(ctx, start(ctx))
+  const local = N.jumpToLine(ctx, inK, 13, 'dep:Lib')     // 줄 = (파일, 줄)
+  assert.equal(depth(local), 2)
+  assert.equal(cur(ctx, local), 'k2')
+  const root = N.jumpToLine(ctx, inK, 6)
+  assert.equal(depth(root), 1)
+  assert.equal(cur(ctx, root), 'b')
+  assert.match(N.jumpToLine(ctx, inK, 5).msg, /착지할 노드가 없습니다/)   // L5 = 분기 더미뿐
+})
+
+test('Next / Prev Intent — 검증 결과 줄 사이를 타깃 프레임에서 오간다', () => {
+  const ctx = ctxOf(target(), { verdictLines: [4, 7] })
+  const s = start(ctx)
+  const n1 = N.nextIntent(ctx, s)
+  assert.equal(cur(ctx, n1), 'a')
+  const n2 = N.nextIntent(ctx, n1)
+  assert.equal(cur(ctx, n2), 'j')
+  assert.match(N.nextIntent(ctx, n2).msg, /다음 intent 가 없습니다/)
+  assert.equal(cur(ctx, N.prevIntent(ctx, n2)), 'a')
+})
+
+test('구조 변경 — 남은 노드면 스택 유지, 사라진 노드를 가리키면 첫 착지로', () => {
+  const ctx = ctxOf(target())
+  const atB = N.selectSuccessor(ctx, N.stepForward(ctx, start(ctx)), 'b')
+  assert.equal(N.onStructureChange(ctx, atB), atB)
+  const t2 = target()
+  t2.nodes = t2.nodes.filter((n) => n.id !== 'b')
+  t2.edges = t2.edges.filter((e) => e.from !== 'b' && e.to !== 'b')
+  const ctx2 = ctxOf(t2)
+  assert.equal(cur(ctx2, N.onStructureChange(ctx2, atB)), 'n1')
+})
+
+test('연산은 순수하다 — 입력 설정을 바꾸지 않는다', () => {
+  const ctx = ctxOf(target())
+  const s = deepFreeze(run(ctx, start(ctx), (x, y) => N.toggleBreakpoint(x, y, 4)))
+  const ops: ((x: N.NavCtx, y: N.Config) => N.Config)[] = [
+    N.stepForward, N.stepBackward, N.stepInto, N.stepOut, N.continueRun, N.nextBreakpoint, N.prevBreakpoint,
+    N.nextIntent, N.prevIntent, N.restart, (x, y) => N.jumpToLine(x, y, 6), (x, y) => N.toggleBreakpoint(x, y, 2),
+    (x, y) => N.selectSuccessor(x, y, 'c'), (x, y) => N.selectPredecessor(x, y, 'n1'),
+  ]
+  for (const op of ops) op(ctx, s)          // 얼린 객체를 바꾸려 하면 strict mode 에서 TypeError
+  assert.ok(s.bps.has(':4'))
+})
+
+// ───────────────────── modifier: 헤더 줄 재방문·다른 파일 본문 (2026-11-30) ─────────────────────
+// function f() nonReentrant onlyX  (22행)  — nonReentrant 는 의존성 Guard.sol(5·8행), 본문 문장은 타깃 5행.
+//   실행 순서: ARGS#0(22) → G:5 → ARGS#1(22) → 본문 5 → G:8 → EXIT(24)
+const GUARD = { contract: 'Guard', name: 'nonReentrant', dependency: true, start_line: 5, end_line: 9 }
+const modCfg = () => ({
+  entry: 'E', exit: 'X',
+  nodes: [
+    node({ id: 'E', line: -1 }),
+    node({ id: 'A0', line: 22, site: { name: 'nonReentrant', index: 0 } }),
+    node({ id: 'g5', line: 5, origin: GUARD }),
+    node({ id: 'A1', line: 22, site: { name: 'onlyX', index: 1 } }),
+    node({ id: 'b5', line: 5 }),
+    node({ id: 'g8', line: 8, origin: GUARD }),
+    node({ id: 'X', line: 24, flags: ['exit'] }),
+  ],
+  edges: [edge('E', 'A0'), edge('A0', 'g5'), edge('g5', 'A1'), edge('A1', 'b5'), edge('b5', 'g8'), edge('g8', 'X')],
+})
+
+test('modifier — 실행 순서대로 헤더 줄을 다시 방문하고, 다른 파일 본문은 그 파일 줄이다', () => {
+  const ctx = ctxOf(modCfg())
+  const seq: [string, string][] = []
+  let c = start(ctx)
+  for (let i = 0; i < 6; i++) { const v = N.view(ctx, c); seq.push([v.cursor, v.fileKey]); c = N.stepForward(ctx, c) }
+  assert.deepEqual(seq, [['A0', ''], ['g5', 'dep:Guard'], ['A1', ''], ['b5', ''], ['g8', 'dep:Guard'], ['X', '']])
+})
+
+test('S2 (파일, 줄, modifier 호출) — 줄 기준 착지는 위치마다 하나', () => {
+  const cfg = modCfg() as never
+  assert.deepEqual(anchorsAt(cfg, '', '', 22).map((n) => n.id), ['A0'])      // 헤더 줄 = 첫 호출(함수 진입점)
+  assert.deepEqual(anchorsAt(cfg, '', '', 5).map((n) => n.id), ['b5'])       // 타깃 5행
+  assert.deepEqual(anchorsAt(cfg, '', 'dep:Guard', 5).map((n) => n.id), ['g5'])  // Guard.sol 5행
+})
+
+test('breakpoint 는 (파일, 줄) — 같은 줄 번호라도 파일이 다르면 다른 곳', () => {
+  const ctx = ctxOf(modCfg())
+  // 커서가 Guard 본문에 있을 때 5행 토글 = Guard.sol 5행
+  const atG = N.stepForward(ctx, start(ctx))
+  const bpG = N.restart(ctx, N.toggleBreakpoint(ctx, atG, 5))
+  assert.ok(bpG.bps.has('dep:Guard:5'))
+  assert.equal(cur(ctx, N.continueRun(ctx, bpG)), 'g5')
+  // 타깃 파일 5행 = 본문 문장
+  const bpT = N.toggleBreakpoint(ctx, start(ctx), 5)
+  assert.ok(bpT.bps.has(':5'))
+  assert.equal(cur(ctx, N.continueRun(ctx, bpT)), 'b5')
+  // 헤더 줄 breakpoint 는 첫 호출에서 한 번만 멈춘다 — 거기서 Continue 하면 끝까지
+  const bpH = N.toggleBreakpoint(ctx, N.stepForward(ctx, start(ctx)), 22)      // 커서 g5(Guard) 에서 토글 → Guard 22행
+  assert.ok(bpH.bps.has('dep:Guard:22'))
+  const bpH2 = N.toggleBreakpoint(ctx, start(ctx), 22)
+  const r0 = N.restart(ctx, bpH2)
+  assert.equal(cur(ctx, N.continueRun(ctx, N.stepForward(ctx, r0))), 'X')   // A1 에서 멈추지 않는다
+  assert.equal(N.view(ctx, N.stepForward(ctx, start(ctx))).breakpoints.size, 0) // Guard 화면엔 타깃 줄 bp 가 안 보인다
+})
+
+test('Jump — 줄만 주면 편집 중인 파일, 헤더 줄은 함수 진입점', () => {
+  const ctx = ctxOf(modCfg())
+  assert.equal(cur(ctx, N.jumpToLine(ctx, start(ctx), 5)), 'b5')
+  assert.equal(cur(ctx, N.jumpToLine(ctx, start(ctx), 5, 'dep:Guard')), 'g5')
+  assert.equal(cur(ctx, N.jumpToLine(ctx, N.jumpToLine(ctx, start(ctx), 5), 22)), 'A0')
+})

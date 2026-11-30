@@ -1837,8 +1837,9 @@ class Engine:
             if name in an.contract_cfgs:            # 생성자의 기반 생성자 호출 — modifier 아님 (Phase 7)
                 continue
             mod = ccf.get_function_cfg(name) if ccf is not None else None
+            owner = ccf if mod is not None else None
             if mod is None and ccf is not None:
-                mod = an._find_in_ancestors(ccf, name)
+                owner, mod = an._find_in_ancestors(ccf, name, with_owner=True)
             if mod is None or getattr(mod, "function_type", None) != "modifier":
                 raise ValueError(f"modifier '{name}' is not defined")
             params = list(getattr(mod, "parameters", []) or [])
@@ -1861,8 +1862,15 @@ class Engine:
                     if st.statement_type == "variableDeclaration":
                         local_names.add(st.var_name)
             mapping = {v: f"{name}${v}" for v in local_names}
+            # (2026-11-30) 탐색이 modifier 본문을 **그 정의 파일의 줄**로 보이게 하는 출처 — 다른 파일(의존성) 부모의 modifier 는
+            #   줄 번호가 그 파일 기준이라 타깃 파일 줄과 섞인다(KNOWN_ISSUES I20-9). 노드 단위로 파일을 따라간다.
+            m_lines = [x.src_line for x in CG.nodes if (getattr(x, "src_line", None) or 0) > 0]
+            origin = {"contract": getattr(owner, "contract_name", None), "name": name,
+                      "dependency": bool(getattr(owner, "from_dependency", False)),
+                      "start_line": min(m_lines) if m_lines else None, "end_line": max(m_lines) if m_lines else None}
             for n in CG.nodes:
                 n.name = f"{name}::{n.name}"
+                n.modifier_origin = origin
                 n.uid = f"{name}#{k_app}:{n.uid}"     # (2026-10-22) 적용 회차별로 구분되는 결정적 ID
                 for st in n.statements:
                     self._rename_in_statement(st, mapping)
@@ -1874,6 +1882,8 @@ class Engine:
             hdr_line = self._function_start_line(fcfg)
             bind = CFGNode(f"{name}::ARGS", src_line=hdr_line)
             bind.uid = f"{name}#{k_app}:ARGS"        # 실행마다 새로 만들어지는 노드 — ID 는 결정적으로
+            #   헤더의 몇 번째 modifier 호출인가(왼쪽부터 0) — 한 헤더 줄의 ARGS 들을 구별하는 위치(탐색 S2, 2026-11-30)
+            bind.modifier_site = {"name": name, "index": len(invs) - 1 - k_app}
             for pname, a in zip(params, args):
                 ptype = mod.related_variables[pname].typeInfo
                 bind.add_variable_declaration_statement(ptype, mapping[pname], a, hdr_line)

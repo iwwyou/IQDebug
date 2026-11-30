@@ -6,7 +6,7 @@ Yul 은 타입 없는 **256-bit EVM word** 언어다. 예전엔 Yul 연산을 So
 여기서는 builtin 마다 EVM 의미를 따른다:
   · 산술은 mod 2^256 (wrap), `div/mod/sdiv/smod` 의 0 나누기 = 0, 비교·iszero 는 0/1 word
   · 부호 있는 연산(sdiv/smod/slt/sgt/sar/signextend)은 2의 보수 해석
-  · 미지원 반환 builtin = word ⊤, 부작용은 효과 표(`_EFFECTS`)대로 havoc
+  · 환경 읽기 builtin = word ⊤. memory·storage 직접 연산·외부 호출·생성은 명시적 미지원(`_MEMORY_STORAGE`)
 값 도메인은 `UnsignedIntegerInterval(·,·,256)` 하나다. 구간 연산이 정확히 표현되지 않으면 ⊤ (sound).
 
 Solidity 변수와의 경계:
@@ -75,28 +75,20 @@ _ENV_GLOBALS = {
     "chainid": "block.chainid", "basefee": "block.basefee", "gasprice": "tx.gasprice",
     "gaslimit": "block.gaslimit", "difficulty": "block.difficulty", "prevrandao": "block.prevrandao",
 }
-#   값만 돌려주고 상태 효과가 없는 것 → ⊤ word (메모리·storage·환경 읽기 포함 — 읽기는 상태를 바꾸지 않는다)
+#   값만 돌려주고 상태 효과가 없는 것 → ⊤ word (환경 읽기·해시)
 _VALUE_TOP = {
     "gas", "caller", "origin", "address", "coinbase", "balance", "selfbalance", "extcodesize", "extcodehash",
-    "returndatasize", "calldatasize", "codesize", "msize", "blockhash", "blobhash", "blobbasefee",
-    "mload", "sload", "tload", "keccak256", "calldataload", "pc", "datasize", "dataoffset",
-}
-#   메모리에 쓰는 것: (목적지 인자 위치, 크기 인자 위치 또는 고정 크기)
-_MEM_WRITES = {
-    "mstore": (0, 32), "mstore8": (0, 1), "calldatacopy": (0, "a2"), "codecopy": (0, "a2"),
-    "returndatacopy": (0, "a2"), "extcodecopy": (1, "a3"), "mcopy": (0, "a2"), "datacopy": (0, "a2"),
-}
-#   외부 호출: (출력 메모리 위치 인자, 출력 크기 인자, 호출자 storage 를 바꿀 수 있는가)
-_CALLS = {
-    "call": (5, 6, False), "staticcall": (4, 5, False), "delegatecall": (4, 5, True), "callcode": (5, 6, True),
+    "returndatasize", "calldatasize", "codesize", "blockhash", "blobhash", "blobbasefee",
+    "keccak256", "calldataload", "pc", "datasize", "dataoffset",
 }
 _NO_EFFECT = {"log0", "log1", "log2", "log3", "log4", "pop"}
-#   (2026-11-30 사용자 결정) memory·storage 를 직접 다루는 연산 + 외부 호출·생성 = 명시적 미지원
-_MEMORY_STORAGE = ({"mload", "sload", "tload", "sstore", "msize"} | set(_MEM_WRITES) | set(_CALLS)
-                   | {"create", "create2"})
-#   Solidity 의 메모리 객체가 놓이지 않는 영역(scratch 0x00-0x3f + free memory pointer 0x40-0x5f).
-#   여기에만 쓰면 Solidity 변수는 바뀌지 않는다. (zero slot 0x60 은 빈 배열 등이 가리키므로 포함하지 않는다)
-_RESERVED_END = 0x60
+#   (2026-11-30 사용자 결정) memory·storage 를 직접 다루는 연산 + 외부 호출·생성 = 명시적 미지원(KNOWN_ISSUES I24-6-4).
+#   예전엔 읽기 = ⊤, 쓰기 = 겹칠 수 있는 memory 변수·상태변수 havoc 으로 근사했다.
+_MEMORY_STORAGE = {
+    "mload", "sload", "tload", "sstore", "msize",
+    "mstore", "mstore8", "calldatacopy", "codecopy", "returndatacopy", "extcodecopy", "mcopy", "datacopy",
+    "call", "staticcall", "delegatecall", "callcode", "create", "create2",
+}
 
 
 class YulEvaluator:
@@ -201,7 +193,7 @@ class YulEvaluator:
             return self._var_word(gv) if gv is not None else top()
         if name in _MEMORY_STORAGE:
             # (2026-11-30 사용자 결정) Yul 은 산술·비트·비교와 Solidity 변수 대입만 해석한다. memory·storage 를 직접 읽고 쓰는
-            #   연산과 외부 호출·생성은 값을 추적하지 않는다 — 예전의 ⊤/havoc 근사 대신 명시적 미지원(KNOWN_ISSUES I24-7).
+            #   연산과 외부 호출·생성은 값을 추적하지 않는다 — 예전의 ⊤/havoc 근사 대신 명시적 미지원(KNOWN_ISSUES I24-6-4).
             raise ValueError(f"inline assembly: Yul memory/storage operation `{name}` is not supported "
                              f"(Yul 은 산술·비트·비교 연산만 해석한다)")
         a = [self.word_of(x, variables) for x in args]          # 인자는 왼쪽부터 평가 (부작용 포함)
@@ -210,22 +202,6 @@ class YulEvaluator:
             return f(*a)
         if name in _VALUE_TOP:
             return top()
-        if name in _MEM_WRITES:
-            dst_i, size = _MEM_WRITES[name]
-            n = size if isinstance(size, int) else a[int(size[1:])]
-            self._havoc_memory(a[dst_i], n, variables)
-            return None
-        if name in _CALLS:
-            out_i, outsize_i, writes_storage = _CALLS[name]
-            self._havoc_memory(a[out_i], a[outsize_i], variables)
-            if writes_storage:
-                self._havoc_storage(variables)
-            return word(0, 1)
-        if name in ("create", "create2"):
-            return top()
-        if name == "sstore":
-            self._havoc_storage(variables)
-            return None
         if name in _NO_EFFECT:
             return None
         raise ValueError(f"Yul function '{name}' is not supported "
@@ -405,29 +381,3 @@ class YulEvaluator:
         for p in parts[1:]:
             out = out.join(p)
         return out
-
-    # ── 효과 ─────────────────────────────────────────────────────────────────
-    def _havoc_memory(self, dst, size, variables):
-        """메모리 쓰기 — 목적지·크기가 상수이고 Solidity 객체가 없는 영역([0, 0x60))이면 효과 없음.
-        그 밖에는 메모리 객체 전체를 ⊤ (주소를 모델링하지 않으므로 어느 객체와 겹칠지 모른다).
-        메모리 객체 = 이 프레임의 상태변수가 아닌 참조 타입 변수(struct/array). 동적 bytes/string 은 원래 심볼이다."""
-        sd = _single(dst)
-        n = size if isinstance(size, int) else _single(size)
-        if sd is not None and n is not None and sd + n <= _RESERVED_END:
-            return
-        owner = self.ev._executing_contract_cfg()
-        for name, v in list(variables.items()):
-            if getattr(v, "scope", None) == "state" or "." in name:
-                continue
-            if isinstance(v, (StructVariable, ArrayVariable)):
-                self.ev.engine._havoc(v, owner)
-
-    def _havoc_storage(self, variables):
-        """storage 쓰기(슬롯 미상) — 변경 가능한 상태변수 전체 ⊤ (constant·immutable 은 storage 가 아니다)."""
-        owner = self.ev._executing_contract_cfg()
-        for name, v in list(variables.items()):
-            if "." in name or getattr(v, "scope", None) != "state":
-                continue
-            if v.isConstant:          # constant·immutable 둘 다 process_constant_variable 경로 → isConstant
-                continue
-            self.ev.engine._havoc(v, owner)

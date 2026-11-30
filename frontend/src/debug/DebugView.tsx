@@ -39,8 +39,28 @@ export default function DebugView() {
   //   ③ callee 가 의존성 → depContents[컨트랙트] 를 CalleeRef 의 라인 범위로 절취
   //      (pkl 의 라인 번호는 **그 dep 파일 기준**이라 업로드한 원문과 맞는다)
   //   ④ 둘 다 없으면 소스 없음 안내 — 상태 패널은 그대로 동작한다
+  //   ⓪ (2026-11-30) 커서가 펼쳐 넣은 modifier 본문 노드면 그 modifier 의 정의(같은 파일 또는 의존성 파일)를 보여 준다.
+  //      프레임은 그대로다 — modifier 는 함수 본문을 감싸므로(`_`) 호출 프레임이 아니라 같은 실행 안의 다른 파일 구간이다.
   const frame = nav.stack[nav.stack.length - 1]
+  const origin = nav.node?.origin
   const pane = (() => {
+    if (origin && origin.start_line && origin.end_line) {
+      const text = origin.dependency ? (origin.contract ? depContents[origin.contract] : undefined) : original
+      if (!text) {
+        return {
+          source: '',
+          startLine: origin.start_line,
+          note: `modifier ${origin.contract}.${origin.name} 의 소스가 없습니다 — 의존성 패널에 해당 .sol 을 올리면 표시됩니다. (상태는 아래 패널에서 볼 수 있습니다)`,
+        }
+      }
+      const lines = text.split(/\r?\n/)
+      // 노드 줄 범위는 첫 문장부터다 — 위로 몇 줄 안에 `modifier` 머리가 있으면 거기서부터 보여 준다.
+      let start = origin.start_line
+      for (let l = origin.start_line; l >= Math.max(1, origin.start_line - 8); l--) {
+        if (/\bmodifier\b/.test(lines[l - 1] ?? '')) { start = l; break }
+      }
+      return { source: lines.slice(start - 1, origin.end_line).join('\n'), startLine: start, note: '' }
+    }
     if (!frame || frame.cfgKey === null) {
       return { source: withIndent(fnMeta?.source ?? '', fnMeta?.startLine, original), startLine: fnMeta?.startLine, note: '' }
     }

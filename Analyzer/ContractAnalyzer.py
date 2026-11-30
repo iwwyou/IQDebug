@@ -1269,7 +1269,7 @@ class ContractAnalyzer:
 
     # ContractAnalyzer.py  ----------------------------------------------
 
-    def _find_in_ancestors(self, ccf, name: str):
+    def _find_in_ancestors(self, ccf, name: str, with_owner: bool = False):
         """상속 체인을 BFS 로 훑어 함수/modifier CFG 를 찾는다.
 
         ★ 예전엔 `parent_contracts` 를 **1단계만** 돌았다. 실제 체인은 더 깊다:
@@ -1307,9 +1307,9 @@ class ContractAnalyzer:
                     continue
                 found = pcfg.get_function_cfg(name)
                 if found is not None:
-                    return found
+                    return (pcfg, found) if with_owner else found      # with_owner: 정의한 조상 컨트랙트도 (2026-11-30)
                 queue.append(pcfg)
-        return None
+        return (None, None) if with_owner else None
 
     def process_constructor_definition(self, name, params, modifiers):
         ccf = self.contract_cfgs[self.current_target_contract]

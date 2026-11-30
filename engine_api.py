@@ -146,6 +146,26 @@ class CFGNode:
     callees: Optional[list[CalleeRef]] = None
     # 엔진 노드 이름(`Assign_4`, `while_join_5` …) — 사람이 읽는 라벨일 뿐 식별자가 아니다(줄 이동 시 중복 가능).
     name: str = ""
+    # (2026-11-30) 펼쳐 넣은 modifier 본문 노드면 그 modifier 의 출처. `dependency` 면 줄 번호가 그 의존성 파일 기준이다
+    #   — 프론트는 이 노드에서 그 파일을 보여 주고 breakpoint 키도 그 파일로 한다(KNOWN_ISSUES I20-9).
+    origin: Optional["NodeOrigin"] = None
+    # (2026-11-30) modifier 인자 바인딩(`M::ARGS`) 노드면 함수 헤더의 몇 번째 modifier 호출인가 — 한 헤더 줄의 ARGS 를 구별한다.
+    modifier_site: Optional["ModifierSite"] = None
+
+
+@dataclass
+class NodeOrigin:
+    contract: Optional[str]          # modifier 를 정의한 컨트랙트(조상일 수 있다)
+    name: str                        # modifier 이름
+    dependency: bool                 # 의존성 파일에 정의됐는가
+    start_line: Optional[int] = None  # 그 파일 기준 노드 줄 범위
+    end_line: Optional[int] = None
+
+
+@dataclass
+class ModifierSite:
+    name: str
+    index: int                       # 헤더에서 왼쪽부터 0
 
 
 @dataclass
@@ -767,6 +787,8 @@ def _serialize_cfg(fcfg, recorder, with_states: bool, states_override=None,
                         if (with_states and with_loop_delta) else None),
             # (K3) 구조 단계엔 값이 없다 → 탈출 요약도 내보내지 않는다(loop_delta 와 같은 계약).
             loop_exits=(_loop_exits(n, recorder) if with_states else None),
+            origin=(NodeOrigin(**n.modifier_origin) if getattr(n, "modifier_origin", None) else None),
+            modifier_site=(ModifierSite(**n.modifier_site) if getattr(n, "modifier_site", None) else None),
         ))
     back = _back_edges(fcfg)
     edges: list[CFGEdge] = []

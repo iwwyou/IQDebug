@@ -5,7 +5,6 @@ import { registerSolidity } from '../editor/solidity'
 import { useStore, keyOf } from '../state/store'
 import type { AnalysisResult } from '../types/result'
 import type { NavState } from './useNavigation'
-import { canBreakpointOnLine, isLineUnreachable } from './useNavigation'
 
 interface Props {
   source: string // 함수-로컬 소스 (에디터 내부 라인 1 = 함수 첫 줄)
@@ -44,15 +43,19 @@ export default function CodePane({ source, nav, result, startLine }: Props) {
   const cfgRef = useRef(cfg)
   cfgRef.current = cfg
 
-  const cursorLine = nav.node?.display_line
+  // (2026-11-30) 줄은 **지금 보이는 파일**(커서 노드의 파일) 기준이다 — 다른 파일 노드의 줄은 칠하지 않는다(`nav.lineOf`).
+  const cursorLine = nav.lineOf(nav.cursor)
+  const site = nav.node?.modifier_site ?? undefined
   const predLines = nav.highlightedPreds
-    .map((id) => cfg.nodes.find((n) => n.id === id)?.display_line)
+    .map((id) => nav.lineOf(id))
     .filter((l): l is number => l !== undefined)
   // ★ N1. forward 분기의 다른 feasible successor 들 (커서가 간 첫째는 cursor-line 이 덮는다)
   const succLines = nav.highlightedSuccs
-    .map((id) => cfg.nodes.find((n) => n.id === id)?.display_line)
+    .map((id) => nav.lineOf(id))
     .filter((l): l is number => l !== undefined)
-  const violatedLines = result.verdict
+  //   검증 결과·intent 줄은 편집 중인 파일의 줄이다
+  const onTargetFile = nav.fileKey === ''
+  const violatedLines = !onTargetFile ? [] : result.verdict
     .filter((v) => v.status === 'Violated')
     .flatMap((v) => [v.region[0], v.region[1]])
   // ★ N2+N3. 접고 넘어온 루프의 헤더 라인 — "여기를 통째로 지나왔다" 를 보이게 한다.
@@ -60,7 +63,7 @@ export default function CodePane({ source, nav, result, startLine }: Props) {
   const foldedNode = nav.foldedLoopHead
     ? cfg.nodes.find((n) => n.id === nav.foldedLoopHead)
     : undefined
-  const foldedLine = foldedNode && foldedNode.display_line >= 0 ? foldedNode.display_line : undefined
+  const foldedLine = nav.lineOf(foldedNode?.id)
   const foldedHover = foldedNode?.loop_delta
     ? Object.entries(foldedNode.loop_delta)
         .map(([k, v]) => `- \`${k}\` → \`${v}\``)
@@ -83,6 +86,18 @@ export default function CodePane({ source, nav, result, startLine }: Props) {
 
     if (cursorLine && cursorLine >= 0) {
       push(cursorLine, { isWholeLine: true, className: 'cursor-line', glyphMarginClassName: 'cursor-glyph' })
+      // 헤더 줄의 modifier 인자 바인딩: 한 헤더에 modifier 호출마다 하나씩 방문한다 — 지금 들어가는 호출을 표시.
+      //   여러 줄 헤더면 modifier 가 아래 줄에 있을 수 있어 몇 줄 아래까지 찾는다(못 찾으면 줄 표시만).
+      if (site) {
+        const re = new RegExp(`(?<![\\w$])${site.name.replace(/[$]/g, '\\$&')}(?![\\w$])`)
+        for (let l = toLocal(cursorLine); l >= 1 && l <= Math.min(lineCount, toLocal(cursorLine) + 15); l++) {
+          const m = re.exec(ed.getModel()?.getLineContent(l) ?? '')
+          if (m) {
+            decos.push({ range: new monaco.Range(l, m.index + 1, l, m.index + 1 + m[0].length), options: { inlineClassName: 'modifier-site' } })
+            break
+          }
+        }
+      }
     }
     predLines.forEach((l) => push(l, { isWholeLine: true, className: 'pred-line' }))
     succLines.forEach((l) => push(l, { isWholeLine: true, className: 'succ-line' }))
@@ -102,7 +117,7 @@ export default function CodePane({ source, nav, result, startLine }: Props) {
     nav.breakpoints.forEach((l) =>
       push(
         l,
-        isLineUnreachable(cfg, l)
+        nav.isLineUnreachable(l)
           ? {
               glyphMarginClassName: 'bp-glyph-unreachable',
               glyphMarginHoverMessage: {
@@ -112,11 +127,11 @@ export default function CodePane({ source, nav, result, startLine }: Props) {
           : { glyphMarginClassName: 'bp-glyph' }
       )
     )
-    intentLines.forEach((l) =>
+    if (onTargetFile) intentLines.forEach((l) =>
       push(l, { glyphMarginClassName: 'intent-glyph', glyphMarginHoverMessage: { value: '@During' } })
     )
     decoRef.current = ed.deltaDecorations(decoRef.current, decos)
-  }, [cursorLine, predLines.join(','), succLines.join(','), foldedLine, violatedLines.join(','), nav.breakpoints, intentLines.join(','), cfg, offset])
+  }, [cursorLine, site?.name, site?.index, predLines.join(','), succLines.join(','), foldedLine, violatedLines.join(','), nav.breakpoints, intentLines.join(','), cfg, offset, onTargetFile])
 
   return (
     <Editor
@@ -135,7 +150,7 @@ export default function CodePane({ source, nav, result, startLine }: Props) {
             const ln = e.target.position?.lineNumber
             if (!ln) return
             const abs = ln + offsetRef.current
-            if (canBreakpointOnLine(cfgRef.current, abs)) navRef.current.toggleBreakpoint(abs)
+            if (navRef.current.canBreakpointOnLine(abs)) navRef.current.toggleBreakpoint(abs)
           }
         })
       }}

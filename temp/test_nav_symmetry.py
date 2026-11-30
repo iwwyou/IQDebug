@@ -4,7 +4,7 @@
 `frontend/src/debug/navGraph.ts` 의 규칙을 그대로 이식해 다음을 단언한다.
 
   S1 대칭성      m in Succ(n)  <=>  n in Pred(m)
-  S2 줄 단사성   한 소스 줄의 착지 노드는 최대 1개
+  S2 위치 단사성 한 위치(파일, 줄, modifier 호출)의 착지 노드는 최대 1개
   S3 frontier    land closure 가 통과하는 비착지 노드는 out-degree <= 1
                  (`landFwd` 가 예외를 던지는 조건 — 깨지면 UI 가 죽는다)
   S4 탈출 요약   루프 헤더의 Succ 은 `loop_exits` 의 feasible 경로에서만 나온다
@@ -423,16 +423,21 @@ def check(label, cfg):
                 bad.append("S1: %s in Pred(%s), but %s not in Succ(%s)"
                            % (ng.label(a), ng.label(b), ng.label(b), ng.label(a)))
 
-    # S2 줄 단사성
-    by_line = {}
+    # S2 위치 단사성 (2026-11-30) — 위치 = (파일, 줄, modifier 호출). navGraph.ts 의 `nodeFileKey`·`anchorsAt` 와 같다.
+    #   다른 파일(의존성)에 정의된 modifier 본문 노드는 그 파일의 줄이고, 한 헤더 줄의 modifier 인자 바인딩(`M::ARGS`)은
+    #   호출마다 따로 방문되는 서로 다른 위치다(줄 단위 연산은 첫 호출 = 함수 진입점을 가리킨다).
+    by_loc = {}
     for n in cfg.nodes:
         if n.display_line >= 0 and ng.is_landable(n):
-            by_line.setdefault(n.display_line, []).append(n)
-    for ln in sorted(by_line):
-        ns = by_line[ln]
+            o = getattr(n, "origin", None)
+            fk = ("dep:%s" % (o.contract or "?") if o.dependency else "") if o is not None else ""
+            site = getattr(n, "modifier_site", None)
+            by_loc.setdefault((fk, n.display_line, site.index if site is not None else -1), []).append(n)
+    for (fk, ln, si) in sorted(by_loc, key=lambda k: (k[0], k[1], k[2])):
+        ns = by_loc[(fk, ln, si)]
         if len(ns) > 1:
-            bad.append("S2: L%d has %d landing nodes - %s"
-                       % (ln, len(ns), [str(x.name) for x in ns]))
+            bad.append("S2: %sL%d%s has %d landing nodes - %s"
+                       % (fk + ":" if fk else "", ln, "#%d" % si if si >= 0 else "", len(ns), [str(x.name) for x in ns]))
 
     # S4 탈출 요약
     for n in cfg.nodes:

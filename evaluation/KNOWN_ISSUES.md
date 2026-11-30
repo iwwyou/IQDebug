@@ -118,7 +118,8 @@ solc 컴파일 게이트로는 막을 수 없다. 이 소스는 합법이기 때
 7. `abi.decode(d, (L.Inner))`·`abi.decode(d, (uint256[], uint256))` 가 예외("unrecognised type-list element").
 8. ✅ 2026-11-30(I24-6) **편집 중 struct 멤버 추가.** 기존 struct 에 멤버를 더하고 바로 쓰면 `Member 'w' not in struct 's'`. 선언 추가는 증분으로 적용하는데
    이미 만든 상태변수 객체가 옛 멤버를 가진다. 1단계 이전부터 같다.
-9. **S2(한 줄에 착지 노드 둘)** — 새로 해석까지 간 `StakefishERC20Wrapper.mintTo`, `VariableDebtToken.initialize`.
+9. ✅ 2026-11-30(I24-6-5) **S2(한 줄에 착지 노드 둘)** — 새로 해석까지 간 `StakefishERC20Wrapper.mintTo`, `VariableDebtToken.initialize`.
+   원인 = 의존성 파일에 정의된 modifier 본문 노드가 그 파일의 줄 번호를 달고 타깃 파일 줄과 섞임.
 
 ---
 
@@ -332,6 +333,23 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
      (`let returndata_size := mload(returndata)  revert(add(32, returndata), returndata_size)`). 호출 성공 여부가 ⊤ 라 이 경로가 해석되므로
      SafeERC20·`functionCall*` 을 거치는 함수가 모두 실패한다(Address 8, Payments 7, StakingRewards 2). 전체 F0 에서 더 크게 나타날 것.
    - 남은 표본 실패 32: `mload` 21 · `sload` 5(Proxy) · Yul `if` 5(Seaport 4, GovernorBravo 1) · `mstore` 1.
+5. ✅ 2026-11-30 **24-5 B1 탐색 모듈 추출 + 표본 S2 위반 8 함수**.
+   - `frontend/src/debug/navCore.ts`(새): 탐색 연산의 의미론을 순수 함수로 — 설정 C = (stack, bps, F+, F-, folded, msg),
+     연산마다 `(ctx, C, 인자) → C'`. `useNavigation.ts` 는 설정 하나를 React 상태로 들고 연산을 적용하는 얇은 훅(`NavState` 계약 그대로).
+     B3 테스트 `frontend/test/navCore.test.ts`(19, `npm run test:nav` — Node 22 type stripping, 새 의존성 없음).
+   - 표본 S2 위반 8 함수(f0_new27)의 원인은 I3·I8 이 아니라 **modifier** 두 가지였다:
+     (가) 한 헤더 줄에 modifier 마다 인자 바인딩 노드(`M::ARGS`)가 하나씩 — StakingRewards `_stake` 22행에 셋.
+     실행 순서(헤더 → modifier 본문 → 헤더 → …)는 실제 실행에 충실하므로 그대로 두고(사용자 결정), 위치를 (파일, 줄, modifier 호출 순번)으로
+     세분했다. 줄만 주는 연산(breakpoint·Jump)은 첫 호출 = 함수 진입점(`navGraph.isLineAnchor`, K1 과 같은 원칙). 코드 창은 지금 들어가는
+     modifier 호출 토큰을 표시한다.
+     (나) 의존성 파일 부모의 modifier 본문(I20-9). 프레임은 그대로 두고 **노드 단위로 파일을 따라간다**(사용자 결정 — modifier 는 `_` 로 본문을
+     감싸므로 호출 프레임이 아니다): 엔진이 펼친 modifier 노드에 출처(`origin` = 정의 컨트랙트·의존성 여부·줄 범위)를 붙이고
+     (`Engine._compose_modifiers`, `ContractAnalyzer._find_in_ancestors(with_owner=True)`, `engine_api.NodeOrigin`·`ModifierSite`),
+     프론트는 노드의 파일 = origin 이면 그 파일, 아니면 프레임 파일. 코드 창은 커서 노드의 파일(의존성이면 `depContents`)을 보이고,
+     breakpoint 키도 그 파일. 같은 파일 부모의 modifier 도 같은 규칙(예전엔 함수 범위 밖이라 커서 줄이 안 보였다).
+   - S2 정의 = **위치 단사성**: 위치 (파일, 줄, modifier 호출)마다 착지 노드 최대 1(`temp/test_nav_symmetry.py`, f0_measure 의 nav 단계가 공유).
+     8 함수 모두 S1–S4 위반 0. ⚠ 논문 쪽 S2 서술(`paper/SEMANTICS_AUDIT.md`)은 논문 세션이 맞춰야 한다.
+   - I3(constructor EXIT 줄)·I8(`} catch {}`)은 표본에 나오지 않았다 — 전체 F0 에서 빈도를 보고 다시 판단.
 
 ## 해결됨
 
