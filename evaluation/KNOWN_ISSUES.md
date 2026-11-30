@@ -114,8 +114,8 @@ solc 컴파일 게이트로는 막을 수 없다. 이 소스는 합법이기 때
 3. ~~memory 별칭~~ — ✅ 2026-11-27 4단계: heap 객체 + 포인터(`SEMANTICS_LOCATIONS.md` §2.4). forge 17 경우.
 4. ~~조건부 포인터~~ — ✅ 2026-11-26 후보 모음 join(I18).
 5. ~~멤버 `++`~~ — ✅ 2026-11-26. `x++` 가 넘기는 정수 1 을 복합 대입이 왼쪽 타입의 값으로 바꾼다(`Update.compound_assignment`). `g.v++`·`m[k]++`·`a[1]++`·참조 경유·int·uint8 확인.
-6. `new L.Inner[](2)` 의 원소가 0 이 아니라 ⊤. return 변수를 거친 struct 값(`z = s; return`)이 ⊤.
-7. `abi.decode(d, (L.Inner))`·`abi.decode(d, (uint256[], uint256))` 가 예외("unrecognised type-list element").
+6. ✅ 2026-12-01(I24-6-6) `new L.Inner[](2)` 의 원소가 0 이 아니라 ⊤. return 변수를 거친 struct 값(`z = s; return`)은 그 사이 이미 고쳐져 있었다.
+7. ✅ 2026-12-01(I24-6-6) `abi.decode(d, (L.Inner))`·`abi.decode(d, (uint256[], uint256))` 가 예외("unrecognised type-list element").
 8. ✅ 2026-11-30(I24-6) **편집 중 struct 멤버 추가.** 기존 struct 에 멤버를 더하고 바로 쓰면 `Member 'w' not in struct 's'`. 선언 추가는 증분으로 적용하는데
    이미 만든 상태변수 객체가 옛 멤버를 가진다. 1단계 이전부터 같다.
 9. ✅ 2026-11-30(I24-6-5) **S2(한 줄에 착지 노드 둘)** — 새로 해석까지 간 `StakefishERC20Wrapper.mintTo`, `VariableDebtToken.initialize`.
@@ -272,7 +272,7 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
 
 ### 24-4. 건전하지만 덜 정밀한 것
 
-1. 🔧 enum 합류 `{A..C}` → 멤버 집합(≤256).
+1. 📝 enum 합류 `{A..C}` → 멤버 집합(≤256) — 하지 않음(2026-12-01, I24-6-6). 합류가 사이 멤버를 포함하는 정밀도 손실, 건전.
 2. 🔧 주소 `!=` — 한쪽이 값 하나, 다른 쪽이 유한 집합이면 그 값을 뺀다.
 3. 🔧 I20-6(`new S[](n)` 원소 0), I20-7(`abi.decode` struct·배열 타입 = 그 타입의 ⊤).
 4. 🔧 (마지막) 같은 칸 관계(`d = s[x]` 뒤 `s[x]`) — 기호 index 칸 도입, mapping 값 방식·배열에서만 생긴다.
@@ -350,6 +350,20 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
    - S2 정의 = **위치 단사성**: 위치 (파일, 줄, modifier 호출)마다 착지 노드 최대 1(`temp/test_nav_symmetry.py`, f0_measure 의 nav 단계가 공유).
      8 함수 모두 S1–S4 위반 0. ⚠ 논문 쪽 S2 서술(`paper/SEMANTICS_AUDIT.md`)은 논문 세션이 맞춰야 한다.
    - I3(constructor EXIT 줄)·I8(`} catch {}`)은 표본에 나오지 않았다 — 전체 F0 에서 빈도를 보고 다시 판단.
+   - 2026-12-01 Previous Breakpoint 버튼·연산 제거(D4 결정대로 — 코드에 남아 있었다).
+6. ✅ 2026-12-01 **24-4 정밀도 (2·3)** — 회귀 전부 이전과 같음 + `temp/test_engine_gaps.py` 13 검사. 표본 재측정은 아직(CPU 부하로 중단, 다음 측정 때).
+   - **24-4-2 의 실제 원인 = 도달 불가 갈래가 합류를 오염**. 주소 `!=` 좁히기 자체는 이미 있었다(한쪽 값 하나 · 다른 쪽 유한 집합이면 뺀다).
+     정제는 불가능한 갈래를 "변수 하나를 ⊥" 로 나타내는데, 합류(`VariableEnv._merge_by_mode`)가 그 환경을 변수별로 합쳐 실행되지 않은 경로의
+     낡은 값이 살아 있는 갈래에 섞였다 — `a == owner` 일 때 `if (b != owner) r = 1; else r = 2;` 뒤 r = 전 범위(정답 [2,2]). 이제 도달 불가 환경
+     (변수 하나라도 ⊥ — 엔진의 infeasibility 기준과 같다)은 join·widen 의 항등원. 건전성은 그대로다: 그런 환경에서는 원래 문장을 실행하지 않는다.
+     주소만이 아니라 모든 정제 갈래에 해당한다(표본의 부분 ⊥ 노드 431 이 후보).
+   - I20-6: `new S[](n)` 의 struct·주소·bytes·enum 원소 = 0(`delete` 와 같은 0 만들기). I20-7: `abi.decode` 타입 목록의 struct·배열·enum·컨트랙트 타입
+     = 그 타입의 ⊤(`Evaluation._soltype_of_type_expr`).
+   - 새로 찾음(미수정): **한 줄 struct 선언**(`struct S { uint a; uint b; }`)이 있으면 뒤 컨트랙트가 인식되지 않는다("target contract 'C' is not
+     defined"). 평가 데이터셋(`norm_sources`)에는 0 건 — 에디터 입력 경로만. I6(여러 줄 문장의 주석)과 같은 슬라이서 계열로 보인다.
+   - 📝 **24-4-1 enum 멤버 집합은 하지 않는다(2026-12-01 사용자 결정 — 덜 정밀하지만 건전, 한계로 문서화)** — enum 은 11-27 에 멤버 번호 구간(uint8)으로 바꿔 합류·비교·좁히기를 정수 구간 연산에 맡겼다.
+     멤버 집합으로 가려면 도메인을 하나 더 두고(구간 + 멤버 비트마스크의 축소 곱) 합류·`==`/`!=` 평가·정제·표시·복사를 손봐야 한다.
+     데이터셋 소스 2,387 파일 중 enum 선언 78 파일, 표본 슬롯 4,096 중 enum 7 — 효과에 비해 비용이 크다.
 
 ## 해결됨
 

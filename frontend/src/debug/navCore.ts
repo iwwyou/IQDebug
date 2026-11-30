@@ -346,25 +346,8 @@ export function nextBreakpoint(ctx: NavCtx, c: Config): Config {
   return hit ? landOn(ctx, c, hit.frames, hit.branch) : withMsg(c, '이후에 도달 가능한 breakpoint 가 없습니다.')
 }
 
-// 뒤쪽 breakpoint — 현재 프레임 안에서 선행을 거슬러 처음 만나는 것들. 여럿이면 하이라이트.
-export function prevBreakpoint(ctx: NavCtx, c: Config): Config {
-  const f = topOf(c)
-  if (!f) return c
-  const { activeCfg, cursor } = view(ctx, c)
-  const found: string[] = []
-  const seen = new Set<string>()
-  const walk = (id: string) => {
-    for (const p of backwardCands(activeCfg, id)) {
-      if (seen.has(p)) continue
-      seen.add(p)
-      if (isBp(c.bps, activeCfg, f.fileKey, p)) { if (!found.includes(p)) found.push(p) }
-      else walk(p)
-    }
-  }
-  walk(cursor)
-  if (found.length === 0) return withMsg(c, '앞쪽에 breakpoint 가 없습니다.')
-  return go(c, found[0], { preds: found.length > 1 ? found : [] })
-}
+// (2026-12-01 제거) Previous Breakpoint — 역방향 호출 경로가 유일하지 않아 전함수가 아니다(SEMANTICS_AUDIT D4,
+//   `evaluation/reviews/round9_operations.md` §1.1). 뒤로는 Step Backward · Select Predecessor 로만 간다.
 
 // ───────────────────── 줄 단위 점프 ─────────────────────
 // 검증 결과 줄 목록 (Next/Prev Intent) — 타겟 프레임 기준

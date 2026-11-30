@@ -1,0 +1,134 @@
+{
+ "functions": 521,
+ "stage": {
+  "ok": 489,
+  "evaluate": 32
+ },
+ "stage_by_tier": {
+  "T1": {
+   "ok": 314,
+   "evaluate": 12
+  },
+  "T2": {
+   "ok": 175,
+   "evaluate": 20
+  }
+ },
+ "stage_by_deps": {
+  "complete": {
+   "ok": 489,
+   "evaluate": 32
+  },
+  "deps_only_incomplete": {},
+  "target_unit_incomplete": {},
+  "build_error": {}
+ },
+ "fail_reasons_top": [
+  [
+   "evaluate | ValueError: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)",
+   21
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul memory/storage operation `sload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)",
+   5
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul `if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258` is not",
+   4
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul `if` at `GovernorBravoDelegator.delegateTo line 55` is not supported yet (Yul",
+   1
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul memory/storage operation `mstore` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)",
+   1
+  ]
+ ],
+ "abstract": {
+  "functions": 0,
+  "reaches_unimplemented": 0,
+  "stage_reaching_unimpl": {},
+  "stage_not_reaching": {}
+ },
+ "nav_violations": {
+  "S1": 0,
+  "S2": 0,
+  "S3": 0,
+  "S4": 0
+ },
+ "slots": {
+  "functions_with_slots": 521,
+  "total": 4096,
+  "by_kind": {
+   "Param": 1284,
+   "StateVar": 2112,
+   "IReturn": 339,
+   "GlobalVar": 361
+  },
+  "functions_with_IReturn": 105,
+  "functions_with_requires_index": 77,
+  "functions_with_value_errors": 0,
+  "functions_with_immutable_slot": 0,
+  "functions_reading_immutable_ast": 0,
+  "c5_functions": 521,
+  "slots_per_function": {
+   "median": 6,
+   "p90": 17,
+   "max": 58
+  },
+  "entries_filled_per_function": {
+   "median": 2,
+   "p90": 9,
+   "max": 35,
+   "total": 2024
+  },
+  "value_kinds": {
+   "interval": 1992,
+   "address": 1164,
+   "bytes": 194,
+   "array": 439,
+   "bool": 267,
+   "location": 33,
+   "enum": 7
+  },
+  "containers": {
+   "array": 154,
+   "mapping": 1122,
+   "static-array": 8
+  },
+  "mapping_var_mode": 780,
+  "mapping_value_mode_only": 342,
+  "var_mode_reasons": {
+   "index 가 함수 지역변수라 진입 시점 값이 없다": 248,
+   "index 에 함수 호출이 있어 진입 시점에 칸을 정할 수 없다": 37,
+   "?": 25,
+   "index `userInfo` 가 함수 안에서 바뀐다": 2,
+   "index `numPayments` 가 함수 안에서 바뀐다": 30
+  },
+  "requires_index": 328,
+  "location": 33,
+  "functions_with_location": 24,
+  "ireturn_sites": 25,
+  "opaque": 640
+ },
+ "states": {
+  "ok_functions": 489,
+  "with_partial_bottom": 66,
+  "with_empty_in_state": 45,
+  "with_exit_top": 390,
+  "with_opaque_call": 101,
+  "with_lowlevel_call": 19
+ },
+ "time": {
+  "evaluate_median": 0.071,
+  "evaluate_p95": 3.086,
+  "evaluate_max": 21.968
+ },
+ "workers": {
+  "timeout": 0,
+  "crash": 0
+ },
+ "generated": "2026-12-01T00:28:48",
+ "scope": "all"
+}

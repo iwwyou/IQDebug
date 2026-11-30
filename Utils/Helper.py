@@ -469,11 +469,38 @@ class VariableEnv:
         return VariableEnv._merge_values(a, b, mode)
 
     @staticmethod
+    def is_bottom_var(v) -> bool:
+        """Variable 하나(또는 하위 원소)가 ⊥ 인가 — `Engine._is_bottom_var` 와 같은 기준."""
+        if isinstance(v, ArrayVariable):
+            return any(VariableEnv.is_bottom_var(e) for e in v.elements.values()) or \
+                (v.summary is not None and VariableEnv.is_bottom_var(v.summary))
+        if isinstance(v, StructVariable):
+            return any(VariableEnv.is_bottom_var(m) for m in v.members.values())
+        if isinstance(v, MappingVariable):
+            return any(VariableEnv.is_bottom_var(mv) for mv in v.mapping.values())
+        val = getattr(v, "value", None)
+        return bool(val is not None and hasattr(val, "is_bottom") and val.is_bottom())
+
+    @staticmethod
+    def is_bottom_env(env) -> bool:
+        """도달 불가 환경 — 변수 하나라도 ⊥ (엔진의 infeasibility 기준, `Engine._is_bottom_env`)."""
+        return any(VariableEnv.is_bottom_var(v) for v in (env or {}).values())
+
+    @staticmethod
     def _merge_by_mode(left, right, mode: str):
         if left is None:
             return VariableEnv.copy_variables(right or {})
         if not right:
             return VariableEnv.copy_variables(left)
+        # (2026-12-01) 도달 불가 환경은 join·widen 의 항등원이다. 정제는 불가능한 갈래를 "변수 하나를 ⊥" 로 나타내므로
+        #   그 환경의 나머지 변수는 실행되지 않은 경로의 낡은 값이다 — 변수별로 합치면 살아 있는 갈래를 오염시켰다
+        #   (`if (b != owner) r = 1; else r = 2;` 에서 참 갈래가 불가인데 합류 후 r = 전 범위). 둘 다 불가면 ⊥ 그대로.
+        if mode in ("join", "widen"):
+            lb, rb = VariableEnv.is_bottom_env(left), VariableEnv.is_bottom_env(right)
+            if rb and not lb:
+                return VariableEnv.copy_variables(left)
+            if lb and not rb:
+                return VariableEnv.copy_variables(right)
 
         res = VariableEnv.copy_variables(left)
         for name, r_var in (right or {}).items():

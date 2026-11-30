@@ -206,14 +206,6 @@ test('Continue — 두 feasible 분기에 서로 다른 breakpoint 면 분기점
   assert.equal(cur(ctxDead, hit2), 'a')
 })
 
-test('Prev Breakpoint — 선행을 거슬러 처음 만나는 breakpoint', () => {
-  const ctx = ctxOf(target())
-  const c = run(ctx, start(ctx), (x, y) => N.toggleBreakpoint(x, y, 2), (x, y) => N.jumpToLine(x, y, 8))
-  assert.equal(cur(ctx, c), 'X')
-  assert.equal(cur(ctx, N.prevBreakpoint(ctx, c)), 'n1')
-  assert.match(N.prevBreakpoint(ctx, start(ctx)).msg, /앞쪽에 breakpoint 가 없습니다/)
-})
-
 test('Jump — 현재 프레임 우선, 아니면 타깃 루트로 리셋, 착지 노드 없는 줄은 안내', () => {
   const ctx = ctxOf(target())
   const inK = N.stepInto(ctx, start(ctx))
@@ -252,7 +244,7 @@ test('연산은 순수하다 — 입력 설정을 바꾸지 않는다', () => {
   const ctx = ctxOf(target())
   const s = deepFreeze(run(ctx, start(ctx), (x, y) => N.toggleBreakpoint(x, y, 4)))
   const ops: ((x: N.NavCtx, y: N.Config) => N.Config)[] = [
-    N.stepForward, N.stepBackward, N.stepInto, N.stepOut, N.continueRun, N.nextBreakpoint, N.prevBreakpoint,
+    N.stepForward, N.stepBackward, N.stepInto, N.stepOut, N.continueRun, N.nextBreakpoint,
     N.nextIntent, N.prevIntent, N.restart, (x, y) => N.jumpToLine(x, y, 6), (x, y) => N.toggleBreakpoint(x, y, 2),
     (x, y) => N.selectSuccessor(x, y, 'c'), (x, y) => N.selectPredecessor(x, y, 'n1'),
   ]

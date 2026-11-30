@@ -171,4 +171,70 @@ st, err = run("""contract C {
 }""")
 check("refinement skips unresolved base", st is not None and norm(st.get("r")) == "[1,1]", err or st.get("r"))
 
+# 9. (2026-12-01, I24-4-2) 도달 불가 갈래는 합류의 항등원 — 정제가 변수 하나를 ⊥ 로 만든 환경의 나머지 낡은 값이 섞이지 않는다
+st, err = run("""contract C {
+    address owner;
+    uint256 r;
+    function f(address a, bool c) public {
+        address b = c ? a : owner;
+        if (b != owner) {
+            r = 1;
+        } else {
+            r = 2;
+        }
+    }
+}""", vals={"a": {"t": "address", "id": 2}, "owner": {"t": "address", "id": 2}})
+check("dead branch does not pollute join", st is not None and norm(st.get("r")) == "[2,2]", err or st.get("r"))
+st, err = run("""contract C {
+    address owner;
+    uint256 r;
+    function f(address a, bool c) public {
+        address b = c ? a : owner;
+        if (b != owner) {
+            r = 1;
+        } else {
+            r = 2;
+        }
+    }
+}""", vals={"a": {"t": "address", "id": 1}, "owner": {"t": "address", "id": 2}})
+check("both branches live still joined", st is not None and norm(st.get("r")) == "[1,2]", err or st.get("r"))
+
+# 10. (2026-12-01, I20-6) `new S[](n)` 의 struct 원소 = 0
+LIB = """library L {
+    struct Inner {
+        uint256 a;
+        uint256 b;
+    }
+}
+"""
+st, err = run(LIB + """contract C {
+    uint256 r;
+    function f() public {
+        L.Inner[] memory xs = new L.Inner[](2);
+        r = xs[1].a;
+    }
+}""")
+check("new struct array elements are zero", st is not None and norm(st.get("r")) == "[0,0]", err or st.get("r"))
+
+# 11. (2026-12-01, I20-7) abi.decode 의 struct·배열 타입 = 그 타입의 ⊤ (예전엔 예외)
+st, err = run(LIB + """contract C {
+    uint256 r;
+    function f(bytes memory d) public {
+        L.Inner memory x = abi.decode(d, (L.Inner));
+        r = x.a;
+    }
+}""")
+check("abi.decode struct type", st is not None and "115792089237316195423570985008687907853269984665640564039457584007913129639935" in norm(st.get("r")),
+      err or st.get("r"))
+st, err = run("""contract C {
+    uint256 r;
+    uint256 k;
+    function f(bytes memory d) public {
+        (uint256[] memory xs, uint256 n) = abi.decode(d, (uint256[], uint256));
+        r = n;
+        k = 1;
+    }
+}""")
+check("abi.decode dynamic array in tuple", st is not None and norm(st.get("k")) == "[1,1]", err or st.get("k"))
+
 print("\n" + ("ALL PASS" if not FAILS else f"FAILED: {FAILS}"))

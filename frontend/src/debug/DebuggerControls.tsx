@@ -22,7 +22,6 @@ export default function DebuggerControls({ nav }: { nav: NavState }) {
         <button onClick={nav.continueRun} title="continue — 다음 breakpoint(호출 안 포함) 또는 함수 끝">▷ continue</button>
       </div>
       <div className="ctrl-row">
-        <button onClick={nav.prevBreakpoint} title="previous breakpoint">|◀ prev bp</button>
         <button onClick={nav.nextBreakpoint} title="next breakpoint">next bp ▶|</button>
         <button onClick={nav.prevIntent} title="previous intent">◀ prev intent</button>
         <button onClick={nav.nextIntent} title="next intent">next intent ▶</button>

@@ -1557,6 +1557,18 @@ class Evaluation :
                 arr.summary = arr._uniform_cell("*", sol_t.arrayBaseType, dummy)
             else:
                 arr.initialize_not_abstracted_type()
+                # (2026-12-01, I20-6) struct·주소·bytes·enum 원소도 0 이다 — 예전엔 요약을 비워 둬(⊤) `new S[](n)` 의 원소가 ⊤ 였다.
+                #   `delete` 와 같은 0 만들기를 쓴다. 0 을 모델링하지 못하는 원소 타입(함수 포인터 등)은 ⊤ 그대로(건전).
+                try:
+                    z = arr.fresh_default()
+                    if isinstance(z, (ArrayVariable, StructVariable, MappingVariable)):
+                        self.engine._delete_composite(z)
+                    else:
+                        z.value = self.engine._zero_of(z)
+                    arr.elements = {}
+                    arr.summary = z
+                except ValueError:
+                    pass
 
             return arr
 
@@ -3140,6 +3152,70 @@ class Evaluation :
         else:
             return result
 
+    _ELEMENTARY_RE = re.compile(r"^(address|addresspayable|bool|string|bytes\d*|u?int\d*)$")
+
+    def _soltype_of_type_expr(self, t) -> SolType:
+        """(2026-12-01, I20-7) 식 자리에 쓴 타입 이름(`abi.decode(d, (T1, T2))` 의 원소) → SolType.
+        모양: 기본 타입 `uint256`(TypeNameExpr) · 배열 `T[]`/`T[n]`(index 없는/리터럴 IndexAccess) ·
+        `Lib.S`(MemberAccess) · `S`/`E`/`IFace`(Identifier)."""
+        ctx = getattr(t, "context", None)
+        if ctx == "IndexAccessContext":
+            st = SolType()
+            st.typeCategory = "array"
+            st.arrayBaseType = self._soltype_of_type_expr(t.base)
+            st.dataLocation = "memory"
+            idx = getattr(t, "index", None)
+            if idx is None:
+                st.isDynamicArray, st.arrayLength = True, 0
+            else:
+                lit = getattr(idx, "literal", None)
+                if lit is None or not str(lit).isdigit():
+                    raise ValueError(f"abi.decode: array length must be a literal ({lit!r})")
+                st.isDynamicArray, st.arrayLength = False, int(lit)
+            return st
+        if ctx == "MemberAccessContext" and getattr(t.base, "context", None) == "IdentifierExpContext":
+            lib, member = t.base.identifier, t.member
+            d = self.an.resolve_library_struct(lib, member)
+            return self._soltype_of_definition(d, f"{lib}.{member}")
+        name = getattr(t, "identifier", None)
+        if ctx in ("TypeNameExprContext", "IdentifierExpContext") and name:
+            if self._ELEMENTARY_RE.match(name.replace(" ", "")):
+                return self._elementary_type("address" if name.startswith("address") else name)
+            alias = self.an.sa.resolve_type(name)
+            if alias is not None:
+                return self._elementary_type(alias)
+            if name in self.an.interface_names or name in (self.an.contract_cfgs or {}):
+                st = SolType()
+                st.typeCategory, st.interfaceName = "interface", name
+                st.elementaryTypeName, st.intTypeLength = "address", 160
+                return st
+            def enum_in(cfg):
+                if cfg is None:
+                    return None
+                d = (getattr(cfg, "enumDefs", None) or {}).get(name)
+                for p in ((getattr(cfg, "parent_cfgs", None) or {}).values() if d is None else ()):
+                    d = enum_in(p)
+                    if d is not None:
+                        break
+                return d
+            d = self._find_struct_def(name) or enum_in(self._executing_contract_cfg())
+            return self._soltype_of_definition(d, name)
+        raise ValueError(f"abi.decode: unrecognised type-list element ({ctx})")
+
+    @staticmethod
+    def _soltype_of_definition(d, name) -> SolType:
+        st = SolType()
+        if isinstance(d, EnumDefinition):
+            st.typeCategory, st.enumTypeName, st.enumDef = "enum", name, d
+            st.enumOwner = getattr(d, "owner", None)
+        elif d is not None and hasattr(d, "members"):
+            st.typeCategory, st.structTypeName, st.structDef = "struct", name, d
+            st.structOwner = getattr(d, "owner", None)
+            st.dataLocation = "memory"
+        else:
+            raise ValueError(f"abi.decode: type '{name}' is not defined")
+        return st
+
     def _elementary_type_top(self, type_name: str):
         """
         elementary 타입 이름 문자열(예: "uint256", "address", "bytes32") → 그 타입의
@@ -3182,12 +3258,18 @@ class Evaluation :
             if not type_exprs:
                 raise ValueError("abi.decode: empty type list")
 
+            # (2026-12-01, I20-7) struct·배열·enum·컨트랙트 타입도 — 그 타입의 ⊤ (예전엔 기본 타입 이름만 알아보고 예외).
             results = []
-            for t in type_exprs:
-                type_name = getattr(t, 'identifier', None)
-                if type_name is None:
-                    raise ValueError(f"abi.decode: unrecognised type-list element {t!r}")
-                results.append(self._elementary_type_top(type_name))
+            for i, t in enumerate(type_exprs):
+                st = self._soltype_of_type_expr(t)
+                if st.typeCategory == "elementary":
+                    results.append(self._elementary_type_top(st.elementaryTypeName))
+                    continue
+                tv = VariableEnv.top_from_soltype(st, identifier=f"abi.decode_ret{i}")
+                if isinstance(tv, Variables) and \
+                        not isinstance(tv, (StructVariable, ArrayVariable, MappingVariable, EnumVariable)):
+                    tv = tv.value                     # 주소·함수 등 값 하나
+                results.append(tv)
 
             return results[0] if len(results) == 1 else results
 

@@ -60,7 +60,6 @@ export interface NavState {
   stepOut: () => void
   continueRun: () => void
   nextBreakpoint: () => void
-  prevBreakpoint: () => void
   nextIntent: () => void
   prevIntent: () => void
   restart: () => void
@@ -122,7 +121,6 @@ export function useNavigation(result: AnalysisResult | undefined): NavState {
     stepOut: () => apply(N.stepOut),
     continueRun: () => apply(N.continueRun),
     nextBreakpoint: () => apply(N.nextBreakpoint),
-    prevBreakpoint: () => apply(N.prevBreakpoint),
     nextIntent: () => apply(N.nextIntent),
     prevIntent: () => apply(N.prevIntent),
     restart: () => apply(N.restart),

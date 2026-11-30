@@ -11,6 +11,9 @@
     stage      어디서 멈췄나 — deps_load / analyze / structure / resolve / evaluate / nav / ok
     reason     멈춘 이유(예외 종류 + 메시지 앞부분)
     slots      종류별 수(Param/StateVar/GlobalVar/IReturn), opaque, requiresIndex, 입력 오류
+               + (C5, 2026-12-01) 값 종류 · 컨테이너 종류 · mapping 변수 방식 가능/불가(사유) · storage 위치 슬롯 ·
+               IReturn 이 덮는 호출 지점 수 · F0 기본 입력이 채운 칸 수(`entries_filled` — F0 정책 기준이라 RQ2 준비물 수치가
+               아니다: 실험은 모든 슬롯을 구체값으로 채운다, ROADMAP 0.A-2)
     nav        S1 대칭 · S2 줄 단사 · S3 frontier · S4 탈출 요약 위반 (`temp/test_nav_symmetry.check` 와 같은 규칙)
     states     노드 수, 부분 ⊥ 노드(F0-3), 빈 in_state 노드(F0-4), EXIT 의 ⊤·⊥ 변수 수, 엔진 top_vars
     calls      enterable callee 수, opaque 호출 지점 수
@@ -218,6 +221,30 @@ def default_values(slots):
     return vals, skipped
 
 
+def slot_facts(slots, vals) -> dict:
+    """(C5, 2026-12-01) 슬롯 도출 지표 — 11-27 슬롯 설계(컨테이너·변수 방식·위치·enum) 기준의 서술 통계.
+    슬롯 발견률은 지표가 아니다(ROADMAP 0.B-7) — 정의한 슬롯이 안 나오면 비율이 아니라 결함이다."""
+    C = collections.Counter
+    mapping = [x for x in slots if getattr(x, "containerKind", None) == "mapping"]
+    literal = [x for x in mapping if _literal_indexes(x.key)]           # `m[1]` — 이미 구체 칸, 방식과 무관
+    choose = [x for x in mapping if not _literal_indexes(x.key)]
+    ireturn = [x for x in slots if x.kind == "IReturn"]
+    return {
+        "value_kinds": dict(C(x.valueKind for x in slots)),
+        "containers": dict(C(x.containerKind for x in slots if getattr(x, "containerKind", None))),
+        "mapping_literal_index": len(literal),
+        "mapping_var_mode": sum(1 for x in choose if x.varMode),
+        "mapping_value_mode_only": sum(1 for x in choose if not x.varMode),
+        "var_mode_reasons": dict(C((x.varModeReason or "?")[:80] for x in choose if not x.varMode)),
+        "requires_index": sum(1 for x in slots if x.requiresIndex),
+        "location": sum(1 for x in slots if x.valueKind == "location"),
+        # 엔진은 호출 지점이 둘 이상일 때만 ireturnSites 를 적는다 — 없으면 1 곳
+        "ireturn_sites": sum(x.ireturnSites or 1 for x in ireturn),
+        "ireturn_multi_site": sum(1 for x in ireturn if (x.ireturnSites or 1) > 1),
+        "entries_filled": len(vals),
+    }
+
+
 def short_exc(e) -> str:
     return "%s: %s" % (type(e).__name__, str(e).replace("\n", " ")[:200])
 
@@ -315,7 +342,7 @@ def worker(target: str) -> int:
                 continue
             kinds = collections.Counter(s.kind for s in st.debug_slots)
             vals, skipped = default_values(st.debug_slots)
-            r["slots"] = {"total": len(st.debug_slots), **dict(kinds),
+            r["slots"] = {"total": len(st.debug_slots), **dict(kinds), **slot_facts(st.debug_slots, vals),
                           "opaque": sum(1 for s in st.debug_slots if s.opaque),
                           "requires_index_skipped": skipped,
                           "immutable_keys": sorted(s.key for s in st.debug_slots
@@ -418,6 +445,30 @@ def report(files, metas):
                   "functions_with_value_errors": sum(1 for x in ev if x["slots"].get("value_errors")),
                   "functions_with_immutable_slot": sum(1 for x in ev if x["slots"]["immutable_keys"]),
                   "functions_reading_immutable_ast": sum(1 for x in rows if x.get("ast") and x["ast"]["immutables_read"])}
+    # (C5) 슬롯 설계 지표 — 옛 결과(필드 없음)는 0 으로 센다
+    sc = [x["slots"] for x in ev if "entries_filled" in x["slots"]]
+    if sc:
+        add = lambda key: dict(sum((C(y.get(key) or {}) for y in sc), C()))
+        per_fn = sorted(y["total"] for y in sc)
+        filled = sorted(y["entries_filled"] for y in sc)
+        s["slots"].update({
+            "c5_functions": len(sc),
+            "slots_per_function": {"median": per_fn[len(per_fn) // 2], "p90": per_fn[int(len(per_fn) * .9)], "max": per_fn[-1]},
+            "entries_filled_per_function": {"median": filled[len(filled) // 2], "p90": filled[int(len(filled) * .9)],
+                                            "max": filled[-1], "total": sum(filled)},
+            "value_kinds": add("value_kinds"),
+            "containers": add("containers"),
+            "mapping_literal_index": sum(y.get("mapping_literal_index", 0) for y in sc),
+            "mapping_var_mode": sum(y["mapping_var_mode"] for y in sc),
+            "mapping_value_mode_only": sum(y["mapping_value_mode_only"] for y in sc),
+            "var_mode_reasons": add("var_mode_reasons"),
+            "requires_index": sum(y["requires_index"] for y in sc),
+            "location": sum(y["location"] for y in sc),
+            "functions_with_location": sum(1 for y in sc if y["location"]),
+            "ireturn_sites": sum(y["ireturn_sites"] for y in sc),
+            "ireturn_multi_site": sum(y.get("ireturn_multi_site", 0) for y in sc),
+            "opaque": sum(y.get("opaque", 0) for y in sc),
+        })
     s["states"] = {"ok_functions": len(ok),
                    "with_partial_bottom": sum(1 for x in ok if x["states"]["partial_bottom_nodes"]),
                    "with_empty_in_state": sum(1 for x in ok if x["states"]["empty_in_state_nodes"]),
