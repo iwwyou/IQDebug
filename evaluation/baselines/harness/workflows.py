@@ -84,16 +84,26 @@ def w1(case, base, use_stdstore=False):
     imp = f'import {{{base["deploy"]}}} from "../src/{base["harness_file"] or case["file"]}";'
     std_imp = 'import {stdStorage, StdStorage} from "forge-std/StdStorage.sol";\n' if use_stdstore else ""
     using = "    using stdStorage for StdStorage;\n" if use_stdstore else ""
+    # 두 테스트로 나눈다 (2026-11-30):
+    #  test_debug — baseline 이 실제로 쓰는 최소 준비(배포·상태 주입·호출)만. 디버거 세션과 스텝 수는 이것으로 잰다.
+    #               revert 면 테스트는 FAIL 로 표시되지만 --debug 는 그대로 열린다(2026-11-24 확인).
+    #  test_score — 채점 전용. try/catch 로 revert 를 받아 post-state 를 vm.load 로 출력한다. 준비 비용으로 세지 않는다.
+    setup = f"""        {base['deploy']} c = new {base['deploy']}();
+{chr(10).join(lines)}
+        vm.prank({case['sender']});"""
     test = f"""// 생성물 (harness/workflows.py {name}).
 pragma solidity ^0.8.0;
 import {{Test, console}} from "forge-std/Test.sol";
 {std_imp}{imp}
 
 contract S0Test is Test {{
-{using}    function test_target() public {{
-        {base['deploy']} c = new {base['deploy']}();
-{chr(10).join(lines)}
-        vm.prank({case['sender']});
+{using}    function test_debug() public {{
+{setup}
+        c.{base['call']}({args});
+    }}
+
+    function test_score() public {{
+{setup}
         try c.{base['call']}({args}) {{}} catch {{}}
 {posts}
     }}
@@ -105,13 +115,13 @@ contract S0Test is Test {{
     rc, out, sec["compile"] = C.run([C.FORGE, "build", "--offline"], cwd=d)
     if rc != 0:
         return {"workflow": name, "setup": "F_COMPILE", "log": out}
-    rc_t, out_t, sec["execute"] = C.run([C.FORGE, "test", "--offline", "--match-test", "test_target", "-vvvv"], cwd=d)
+    rc_t, out_t, _ = C.run([C.FORGE, "test", "--offline", "--match-test", "test_score", "-vvvv"], cwd=d)
     if "[PASS]" not in out_t:
         return {"workflow": name, "setup": "F_STATE", "log": out_t}
     ret0, term = _forge_trace_result(out_t, f"{base['deploy']}::{base['call']}(")
     post = {m.group(1): int(m.group(2)) for m in re.finditer(r"__POST__\|([^|]+)\|(\d+)", out_t)}
     rc_d, out_d, sec["debug_session"] = C.run(
-        [C.FORGE, "test", "--offline", "--match-test", "test_target\\(\\)", "--debug"], cwd=d, stdin=C.soldb_commands(case))
+        [C.FORGE, "test", "--offline", "--match-test", "test_debug\\(\\)", "--debug"], cwd=d, stdin=C.soldb_commands(case))
     with open(os.path.join(d, "debug.log"), "w", encoding="utf-8") as f:
         f.write(out_d)
     p = C.parse_soldb(out_d)

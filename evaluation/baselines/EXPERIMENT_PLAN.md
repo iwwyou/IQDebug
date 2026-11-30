@@ -114,11 +114,18 @@
      - 워크플로: W1(`vm.store`), **W1s**(getter 있는 상태는 `stdstore`, 없는 것만 `vm.store`), W2, W3. 각 워크플로가 종료 형태 · 반환값 · 관찰 지점 값 · post-state 를 손 실행과 대조.
      - post-state: W1·W1s 는 테스트 안에서 `vm.load`, W3 는 `eth_getStorageAt` 으로 읽어 대조. **W2 는 `cast call` 이 상태를 바꾸지 않으므로 G2 를 tracer 경로(= 기준값)로만 얻는다.**
      - revert: 기준값 규칙을 고쳤다. revert 면 post-state = 주입값이고 `prestateTracer` diff 의 post 가 비어야 한다(확인됨). 부록 C 의 G2 정규화는 return 에만 적용한다.
-       W1 은 대상 호출을 `try/catch` 로 감싸 revert 여도 테스트가 끝까지 돌고 디버거가 열린다. W3b 는 revert 된 트랜잭션 안의 `console.log` 도 출력된다(16 행 값 확인).
+       ~~W1 은 대상 호출을 `try/catch` 로 감싸 revert 여도 테스트가 끝까지 돌고 디버거가 열린다.~~ **정정(2026-11-30)**: try/catch 없이도 테스트가 FAIL 로 표시될 뿐 `--debug` 디버거는 열리고 revert 직전 값도 같다.
+       try/catch 는 채점용 post-state 출력을 실행시키기 위한 것이므로 디버깅 세션에서 뺐다(아래 3 차). W3b 는 revert 된 트랜잭션 안의 `console.log` 도 출력된다(16 행 값 확인).
      - internal: 상속 하네스(`src/__harness__/VaultHarness.sol`, `exposed__afterFee`)를 작업 사본에 더해 W1·W1s·W2·W3 모두 같은 경로로 호출. 원본 파일 무변경, 줄 번호 그대로.
-     - 세션 스텝: W1 3,180 / **W1s 67,928** / W2 1,014(withdraw). stdstore 는 슬롯 탐색 실행이 세션에 기록돼 약 21 배 길다.
-       W1 이 1 차(2,201)보다 긴 것은 try/catch 와 post 읽기를 넣었기 때문. revert 케이스 W2 228 스텝.
+     - ~~세션 스텝: W1 3,180 / W1s 67,928 / W2 1,014(withdraw), 약 21 배.~~ **폐기(2026-11-30)**: 채점 코드(try/catch, `console.log`) 스텝이 섞인 값이다. 3 차 값을 쓴다.
      - `_afterFee` 케이스는 상태가 private `feeBps` 하나라 W1s 도 `vm.store` 로 떨어진다(`A_slot_tool` 0, `A_slot_harness` 1). getter 없는 상태는 도구 기능으로 못 넣는다는 §4.2 와 일치.
+   - **3 차 (2026-11-30): W1·W1s 를 두 테스트로 분리, 3 케이스 PASS, 검사 55/55.**
+     - `test_debug` = baseline 이 실제로 쓰는 최소 준비(배포 · 상태 주입 · `vm.prank` · 대상 호출)만. 디버거 세션과 스텝 수는 이것으로 잰다.
+     - `test_score` = 채점 전용(try/catch 로 revert 를 받고 `vm.load` 로 post-state 출력). 준비 비용으로 세지 않는다.
+     - 세션 스텝(배포 포함 테스트 전체 trace): withdraw W1 2,198 / W1s 66,946 / W2 1,014. revert W1 1,319 / W1s 66,067 / W2 228. afterfee W1 = W1s 1,685 / W2 843.
+     - W1s 의 증가분(약 6.5 만 스텝)은 `stdstore` 의 슬롯 탐색(getter 호출 → `vm.record`/`vm.accesses` → 값을 바꿔 재호출해 확인 → 쓰기 검증)이 테스트 trace 에 기록된 것이다.
+       **이 수치를 사람의 탐색 부담으로 해석하지 않는다.** 중단점 + continue 는 그 구간을 건너뛰고, 디버그 세션 시간도 1 회 측정에서 W1 3.7 s / W1s 2.8 s 로 차이가 없었다.
+       서술에 쓴다면 "stdstore 를 쓰면 디버거 trace 에 대상 함수 밖의 탐색 실행이 섞인다" 정도로 한정한다.
    - **S0 에서 아직 안 한 것**: W3c(Hardhat Solidity 테스트) 경로, private·abstract·storage 참조 접근 경로(통합 파일럿에서), 시간 측정 반복(현재 1 회 값).
 2. **S1 과 S2 는 통합 파일럿 하나로 돌린다.** 25–30 함수를 0.4 의 접근 유형·CG3·루프·T1/T2 를 강제로 포함하는 층화 표본으로 뽑고, 실패는 전부 원인을 손으로 확인한다.
 3. **통합 파일럿은 다른 세션의 입력 생성기(D1, 정본 케이스)가 나온 뒤에 한다.** 그래야 IQDebug 와 같은 입력이 되어 비교에 의미가 있다.

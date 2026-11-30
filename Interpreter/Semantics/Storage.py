@@ -160,6 +160,7 @@ class Storage:
         out.hidden = {k: VariableEnv.copy_single_variable(v) for k, v in variables.items()
                       if k.startswith(ref.identifier + self.REF_SEP)}
         out.dangling = ref.dangling
+        out.memory = getattr(ref, "memory", False)
         return out
 
     @staticmethod
@@ -176,7 +177,106 @@ class Storage:
             hidden[k] = VariableEnv._merge_values(hidden[k], v, "join") if k in hidden else v
         out.hidden = hidden
         out.dangling = getattr(a, "dangling", None) or getattr(b, "dangling", None)
+        out.memory = getattr(a, "memory", False) or getattr(b, "memory", False)
         return out
+
+    # ───────────────────────────── memory 객체 (2026-11-27, 4단계) ─────────────────────────────
+    #   memory struct·배열 = 할당 지점마다 하나인 **heap 객체**(숨은 변수 `@heap␞<지점>`). memory 변수는 그 객체를 가리키는
+    #   참조(StorageRef, memory=True)다 — 대입·인자·반환은 같은 객체를 가리키고(별칭), 쓰기는 객체에 간다.
+    #   같은 지점에서 다시 할당하면(루프) 이전 객체와 합친다(weak) — ROADMAP 결정 7.
+    HEAP = "@heap"
+
+    def heap_name(self, site) -> str:
+        key = site if isinstance(site, str) else f"{id(site) & 0xffffff:06x}"
+        return f"{self.HEAP}{self.REF_SEP}{key}"
+
+    def alloc(self, variables, site, obj, type_info, name="@mem"):
+        """obj 의 사본을 지점 site 의 heap 객체로 두고 그것을 가리키는 참조를 돌려준다."""
+        hk = self.heap_name(site)
+        new = VariableEnv.copy_single_variable(obj)
+        new.identifier = hk
+        if getattr(new, "typeInfo", None) is not None and getattr(type_info, "typeCategory", None) == new.typeInfo.typeCategory:
+            import copy as _copy
+            new.typeInfo = _copy.copy(new.typeInfo)
+            new.typeInfo.dataLocation = "memory"
+        old = variables.get(hk)
+        variables[hk] = VariableEnv._merge_values(old, new, "join") if old is not None else new
+        ref = StorageRef(identifier=name, typeInfo=type_info,
+                         targets=[Expression(identifier=hk, context="IdentifierExpContext")])
+        ref.memory = True
+        return ref
+
+    @staticmethod
+    def is_memory_ref(v) -> bool:
+        return isinstance(v, StorageRef) and getattr(v, "memory", False)
+
+    def deref(self, v, variables):
+        """(M3b) 값이 memory 포인터면 가리키는 객체(후보가 여럿이면 합친 값), 아니면 그대로."""
+        if not self.is_memory_ref(v):
+            return v
+        if not v.targets:
+            raise ValueError(f"memory 참조 '{v.identifier}' 가 가리키는 객체가 없다")
+        env = {**variables, **(getattr(v, "hidden", None) or {})}
+        objs = [self.ev.evaluate_expression(t, env, None, None) for t in v.targets]
+        out = objs[0]
+        for o in objs[1:]:
+            out = VariableEnv._merge_values(out, o, "join")
+        return out
+
+    def expand_pointers(self, e, variables):
+        """(M3b) 접근 경로 안의 접두사가 memory 포인터 값이면 그 대상 경로로 바꾼다(`@h.arr[0]` → `@h2[0]`). 후보가 여럿이면
+        후보 모음(RefChoice) — 쓰기는 후보마다 weak."""
+        ctx = getattr(e, "context", None)
+        if ctx not in ("MemberAccessContext", "IndexAccessContext") or e.base is None:
+            return e
+        base = self.expand_pointers(e.base, variables)
+        if base is not e.base:
+            import copy as _copy
+            e = _copy.copy(e)
+            e.base = base
+        try:
+            raw = self.ev.evaluate_expression(base, variables, None, None) if getattr(base, "context", None) in \
+                ("MemberAccessContext", "IndexAccessContext") else None
+        except Exception:                       # noqa: BLE001 — 평가 못 하면 그대로(이후 단계가 오류를 낸다)
+            raw = None
+        if self.is_memory_ref(raw) and raw.targets:
+            tgt = raw.targets[0] if len(raw.targets) == 1 else \
+                Expression(elements=list(raw.targets), context="RefChoiceContext")
+            import copy as _copy
+            e = _copy.copy(e)
+            e.base = tgt
+        return e
+
+    def materialize(self, v, variables, depth=0):
+        """(M3b) memory 객체 안의 포인터를 실제 값으로 푼 깊은 사본 — memory 값을 storage 등 다른 위치로 **복사**할 때."""
+        v = self.deref(v, variables)
+        out = VariableEnv.copy_single_variable(v)
+        if depth > 6:
+            return out
+        if isinstance(out, StructVariable):
+            for m, mv in list(out.members.items()):
+                if self.is_memory_ref(mv) or isinstance(mv, (StructVariable, ArrayVariable)):
+                    nv = self.materialize(mv, variables, depth + 1)
+                    nv.identifier = getattr(mv, "identifier", m)
+                    out.members[m] = nv
+        elif isinstance(out, ArrayVariable):
+            for k, ev_ in list(out.elements.items()):
+                if self.is_memory_ref(ev_) or isinstance(ev_, (StructVariable, ArrayVariable)):
+                    nv = self.materialize(ev_, variables, depth + 1)
+                    nv.identifier = getattr(ev_, "identifier", None)
+                    out.elements[k] = nv
+        return out
+
+    def has_pointer(self, v, depth=0) -> bool:
+        if self.is_memory_ref(v):
+            return True
+        if depth > 6:
+            return False
+        if isinstance(v, StructVariable):
+            return any(self.has_pointer(m, depth + 1) for m in v.members.values())
+        if isinstance(v, ArrayVariable):
+            return any(self.has_pointer(x, depth + 1) for x in v.elements.values())
+        return False
 
     def mark_dangling(self, variables, arr, why):
         """`arr.pop()`·`delete arr` 뒤 — 이제 배열 길이 밖인 원소를 가리키는 참조를 표시한다. 실제 EVM 에서는 그 참조가 배열 밖

@@ -80,7 +80,7 @@ solc 컴파일 게이트로는 막을 수 없다. 이 소스는 합법이기 때
 
 ---
 
-## I16. 변수를 안 쓰게 된 뒤에도 증분 쪽에 이전 입력이 남는다 — 의심, 미확인
+## I16. 변수를 안 쓰게 된 뒤에도 증분 쪽에 이전 입력이 남는다 — 재현 안 됨, 닫음(2026-11-30, I24-6)
 
 `require(n > 3); total = 1;` → `require(n > 3);` 처럼 `total` 을 더 이상 참조하지 않게 되면, 새 분석은 `total` 슬롯이
 없어 EXIT `total` 이 ⊤ 인데 증분은 입력값 `[0,0]` 이다. 이전 소스의 슬롯이나 `related_variables` 가 `update` 뒤에도
@@ -111,12 +111,12 @@ solc 컴파일 게이트로는 막을 수 없다. 이 소스는 합법이기 때
 1. ~~빈 동적 배열 접근이 revert 하지 않는다~~ — ✅ 2026-11-26 길이 밖 접근 = 그 경로 ⊥, 빈 배열 pop 도. 함께 찾은 결함: `arr.push(v)` 의 v 를
    멤버 접근식에서 찾아 **push 한 원소가 늘 ⊤** 였다(이전부터) — 호출식의 인자를 넘기게 고쳤다. forge 15 경우 확인.
 2. **루프 정밀도.** 길이 3·원소 1,2,3 을 넣은 합 루프가 6 이 아니라 ⊤(widening). mapping 칸 `m[0..2]` 도 같다. sound 하지만 부정확하다.
-3. **memory 별칭.** `b = a; b[0] = 3; r = m[a[0]]` 이 m[3] 이 아니라 m[0] 을 읽는다 — unsound. 4단계.
+3. ~~memory 별칭~~ — ✅ 2026-11-27 4단계: heap 객체 + 포인터(`SEMANTICS_LOCATIONS.md` §2.4). forge 17 경우.
 4. ~~조건부 포인터~~ — ✅ 2026-11-26 후보 모음 join(I18).
 5. ~~멤버 `++`~~ — ✅ 2026-11-26. `x++` 가 넘기는 정수 1 을 복합 대입이 왼쪽 타입의 값으로 바꾼다(`Update.compound_assignment`). `g.v++`·`m[k]++`·`a[1]++`·참조 경유·int·uint8 확인.
 6. `new L.Inner[](2)` 의 원소가 0 이 아니라 ⊤. return 변수를 거친 struct 값(`z = s; return`)이 ⊤.
 7. `abi.decode(d, (L.Inner))`·`abi.decode(d, (uint256[], uint256))` 가 예외("unrecognised type-list element").
-8. **편집 중 struct 멤버 추가.** 기존 struct 에 멤버를 더하고 바로 쓰면 `Member 'w' not in struct 's'`. 선언 추가는 증분으로 적용하는데
+8. ✅ 2026-11-30(I24-6) **편집 중 struct 멤버 추가.** 기존 struct 에 멤버를 더하고 바로 쓰면 `Member 'w' not in struct 's'`. 선언 추가는 증분으로 적용하는데
    이미 만든 상태변수 객체가 옛 멤버를 가진다. 1단계 이전부터 같다.
 9. **S2(한 줄에 착지 노드 둘)** — 새로 해석까지 간 `StakefishERC20Wrapper.mintTo`, `VariableDebtToken.initialize`.
 
@@ -189,6 +189,137 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
      인터페이스 핸들·캐스트일 때만 — `s.token.f()`·`pools[i].f()`·`getPool().f()` 는 슬롯이 없었다). 입력 검증은 수신자 타입을 알 때만
      (예전엔 타깃 범위에서 못 찾는 callee·modifier 지역 핸들을 "is not an interface-typed variable" 로 거부 — 표본 30 함수).
      여러 호출 지점에 걸리는 키는 화면에 "호출 n곳". `test_ireturn_cast` 의 `IF(feeds[t]).get()` 검사를 새 규칙(입력 반영)으로 바꿨다.
+
+## I23. 엔진 실패 묶음 — 2026-11-27 (표본 성공 426 → 472)
+
+✅ 고친 것:
+1. `using SafeMath for uint;` — 키 `uint` 와 수신자 타입 `uint256` 을 다른 타입으로 봤다. 조회(`CFG.find_library_function`)에서
+   `uint`=`uint256`·`int`=`int256`·`byte`=`bytes1` (의존성 pkl 은 이미 별칭 키로 저장돼 있다). BSB 11 함수.
+2. 슬롯 키에 존재하지 않는 경로 — (a) 이름 옮기기가 메서드 호출 인자를 버려 `holders.at(i)` 의 지역 `i` 가 사라짐
+   (`depositedTokens[holders.at()]`), (b) 오버로드를 인자 개수로만 골라 `div_(Exp a, ..)` 까지 따라가 `compAccrued[x].mantissa`.
+   인자를 남기고, 후보를 인자 정적 타입으로 거른다(`_derive_debug_slots.type_fit`). index 에 함수 호출이 있는 mapping 슬롯은
+   변수 방식 불가(사용자 결정 (가)). 규칙 정리 = `DEBUG_SLOTS.md`.
+3. 이름 있는 반환의 타입 변환이 `return_types` 만 봐 "4 values for 0 return types" (`Engine._coerce_return`).
+4. 정적 타입 계산 빈칸: 중첩 오버로드 `mul_(mul_(a,b),c)`(인자 정적 타입으로 반환 타입 결정), struct 생성자 `Exp({..})`,
+   컨트랙트 타입 캐스트 `CToken(c)` = interface 범주, public 상태변수 getter 반환 타입, `payable(x)`, `super.f()`·`this.f()` 반환 타입.
+5. 괄호로 싼 리터럴 `(10**9)` 을 상수식으로 보지 않아 연산 폭이 uint256 으로 넓어짐(VVET9 — 3 의 변환 검사로 드러남).
+
+남은 표본 실패 49: Yul 여러 줄 식·`if` 14 · 외부 컨트랙트 타입 멤버(`.onERC721Received`·`.provisionPool`·`IERC721Receiver`·
+`type(I).interfaceId`) 14 · `new` struct 배열 4 · callee 출구 막힘 다른 형태의 튜플 대입 3 · 기타 단발.
+
+## I24. 남은 한계·버그 검토와 결정 — 2026-11-30 (4단계 memory 뒤 표본 성공 478 / 521, 실패 43)
+
+측정: 표본 = 5 번째 파일마다(83 파일 · 521 함수). 도구·최신 결과는 `temp/f0_tools/`(`f0_new22` = 기준, `failcat.py`·`cmpgen.py`·`fresh_tb2.py`).
+결정 = 2026-11-30 사용자. 표시: 🔧 고침 예정 · ⛔ 명시적 미지원 유지 · ⏸ 보류.
+
+### 24-1. 표본 실패 43
+
+1. **Yul 14** — 여러 줄 Yul 문장 8(전부 Seaport), Yul `if` 7(Seaport 6, GovernorBravo `delegateTo` 1).
+   🔧 여러 줄 문장은 괄호 균형이 맞을 때까지 줄을 모아 한 문장으로 파싱(편집 시 그 문장을 다시 파싱, CFG 줄 = 문장 첫 줄).
+   Seaport 는 Yul 로 memory 포인터를 직접 다뤄(`mload(add(ptr, 0x20))`) 파싱 뒤에도 막힐 수 있다 — 효과 불확실.
+   🔧 Yul `if` = 조건 분기·합류. ⛔ 해석할 수 없는 assembly(`.slot` 등)는 지금처럼 CFG 는 만들고 evaluate 에서 이유를 밝혀 거부
+   (건너뛰면 조용히 틀린다).
+2. **외부 호출의 부가 형태 10 + 구체 컨트랙트 캐스트 호출 1** — `IERC721Receiver.onERC721Received.selector`(import 한 인터페이스 이름이
+   `try` 안에서 미해결), `.onERC1155Received`·`.onERC1155BatchReceived`, `controller.provisionPool.address`·`controller.provisionPool()`
+   (abstract 컨트랙트 타입), `type(I).interfaceId`, `UniswapPairOracle(addr).consult(..)`(ArthPool `getCollateralGMUBalance` — 인터페이스가
+   아닌 컨트랙트로 캐스트한 외부 호출이 None, IReturn 슬롯 없음). 🔧 `.selector`·`interfaceId` = bytes4 ⊤, `.address` = 수신자 주소,
+   컨트랙트 타입 수신자의 외부 호출 = 인터페이스 호출과 같은 IReturn 규칙.
+3. **`new C(..)` 컨트랙트 생성 4**(Aave PoolConfigurator `initReserves`). 🔧 새 주소 ⊤, 생성자는 실행하지 않는다(다른 인스턴스의 storage —
+   외부 호출과 같은 취급). 논문: 타깃 컨트랙트 밖 인스턴스의 모델링은 범위 밖.
+4. **구현 없는 함수의 튜플 반환 None 3**(OracleAbstract `readLower` 의 `(rate, ) = _readAll(inBase)`). 🔧 요약이 named return·반환 타입을 보게.
+5. **엔진 결함 9 — 원인 분석(작은 예제로 재현)**. 🔧 전부.
+   1. FullMath `mulDivRoundingUp` — **조용히 틀림.** `Interval.modulo` 가 제수 구간에 0 이 있으면 결과 전체를 ⊥ 로 만든다
+      (`x % [0,max]` = "항상 revert"; `divide` 는 0 을 빼고 계산한다). `mulmod`·`addmod` 도 이 경로. 그 결과 `if` 두 갈래가 모두 불가가 되고,
+      `Engine._run_worklist` 가 이때 후속 노드에 ⊥ 도 넣지 않고 `continue` 해 불변식 오류. 고칠 곳: modulo(0 제외), 두 갈래 불가 시 ⊥ 전파
+      (require 분기와 같은 패턴).
+   2. MinHeap `addToHeap` — `uint256 index = self.heapSize++;` 식 안의 후위 증감이 None(`evaluate_unary_operator` 가 `++`/`--` 를 처리하지 않음).
+   3. MinHeap `popFromHeap` — **조용히 틀림.** `self.heap[--self.heapSize]` 의 감소가 무시돼 heapSize 가 [1,max] 그대로 → 루프 본문 전체 ⊥ →
+      while 출구 미해석 불변식 오류. 추가 의심: `A && B` 의 거짓 갈래도 ⊥ — B 를 단락 없이 평가하는 듯(2·3 수정 뒤 재확인).
+   4. BorrowLogic `executeBorrow` — `while ((firstCollateralPosition >>= 2) > 0)` 조건 안 복합 대입이 실행되지 않아 `'id'` 미선언
+      (UserConfiguration `_getFirstAssetAsCollateralId`; unchecked 와 무관함을 확인).
+   5. BorrowLogic `executeRepay` 등 2 — `DataTypes.InterestRateMode(params.rateMode)` 라이브러리 이름이 붙은 enum 캐스트를 라이브러리 함수
+      호출로 봐 `library call 'None'`.
+   6. ArthPool — 위 2 의 컨트랙트 캐스트 외부 호출.
+   7. VVET9 `transfer` → `transferFrom` — 조건 `allowance[src][msg.sender] != max` 로 좁힐 때 index `msg.sender` 까지 변수처럼 좁히려다
+      `'str'.identifier`. 전역값 index 는 좁히지 않는다.
+   8. AOC_BEP `initialize` — 몸체가 빈 함수에 modifier(`__Context_init_unchained() internal onlyInitializing {}`). modifier 합성
+      (`Engine._compose_modifiers`)이 `fn_entry → fn_exit` 간선을 두 번 지운다(NetworkXError).
+   - 2·3·4 는 **식 안의 부수효과**(`x++`·`--x`·`(x = e)`·`(x op= e)` 를 식으로 씀) 한 계열이다. 데이터셋 고유 파일 775 개에 약 30 줄:
+     permit `nonces[owner]++`(NFTPermit, UniswapV2ERC20, AnyswapV4Token), `require(nonce == nonces[signatory]++)`(Comp, SushiToken),
+     `babcde[k++] = ..`(StringHelpers), `if ((amount = balanceOf(token)) > 0)`(Payment). nonce 증가가 사라지면 상태가 조용히 틀린다 — 최우선.
+
+### 24-2. 설계상 한계 — ⛔ 명시적 미지원 유지
+
+1. **memory 객체를 확정되지 않은 index 에 별칭 저장** — `list[i] = o;`(i 가 구간) 뒤 `o.amount = 5` 가 어느 칸을 바꾸는지 "아마도 별칭" 을
+   추적해야 한다. `Engine._store_memory_pointer` 가 거부. 표본 0. 전체 F0 빈도를 보고 재판단.
+2. **assembly `.slot`** — 데이터셋 고유 파일에 대입 15 · 읽기 14. 논문 예시 후보:
+   - VotingPower `VotingPowerStorage.appStorage()`: `bytes32 position = keccak256("voting.power.app.storage"); assembly { app.slot := position }`
+     (고정 위치 저장소 패턴 — 가장 짧고 전형적).
+   - OpenZeppelin `StorageSlotUpgradeable.getAddressSlot(bytes32 slot)`: `assembly { r.slot := slot }`(AOC_BEP).
+   - Element Finance `Storage.addressPtr(name)`: `offset = keccak256(abi.encodePacked(typehash, name)); assembly { data.slot := offset }`.
+   - BytesLib(DistributorGovernance): `sload(_preBytes.slot)`·`sstore(_preBytes.slot, ..)` 슬롯 직접 읽기·쓰기.
+3. **pop·delete 뒤 떠 있는 storage 참조 사용** — 데이터셋에서 참조를 묶은 뒤 같은 배열을 pop/delete 하는 함수 6 곳, **그 뒤 참조를 쓰는 곳 0**.
+   가장 가까운 예 = OpenZeppelin `EnumerableMap._remove`: `MapEntry storage lastEntry = map._entries[lastIndex];` → `map._entries.pop();`
+   (pop 뒤에는 쓰지 않아 안전). 논문 예시는 forge 로 검증한 합성 예제(참조로 쓴 값이 다음 `push()` 원소로 나타남, `SEMANTICS_LOCATIONS.md`).
+
+### 24-3. 조용히 틀릴 수 있는 것 — 🔧 (24-1 의 부수효과·modulo 를 맨 앞에)
+
+1. `bytes`·`string` memory 바이트 단위 수정 별칭(`b2 = b; b2[0] = x` 뒤 `b` 그대로) — 별칭이 생기는 문장을 감지해 명시적 거부.
+2. `this.f()` 가 반환한 memory 를 포인터로 다룸 — 외부 호출이라 ABI 복사로 바꾼다.
+3. I20-8 편집 중 struct 멤버 추가(증분 경로의 옛 객체).
+4. I16 — 재현부터.
+
+### 24-4. 건전하지만 덜 정밀한 것
+
+1. 🔧 enum 합류 `{A..C}` → 멤버 집합(≤256).
+2. 🔧 주소 `!=` — 한쪽이 값 하나, 다른 쪽이 유한 집합이면 그 값을 뺀다.
+3. 🔧 I20-6(`new S[](n)` 원소 0), I20-7(`abi.decode` struct·배열 타입 = 그 타입의 ⊤).
+4. 🔧 (마지막) 같은 칸 관계(`d = s[x]` 뒤 `s[x]`) — 기호 index 칸 도입, mapping 값 방식·배열에서만 생긴다.
+5. 📝 storage 파라미터끼리 별칭(I22-3) — 위치 입력이 "앞선 같은 타입 파라미터" 를 후보로 주므로 기본값(서로 다른 칸)을 가정으로 문서화만.
+6. ⏸ 루프 widening 합(I20-2).
+
+### 24-5. 탐색 불변식 — 🔧 B1(탐색 모듈 추출)과 함께: I3(S2 153), I8, I20-9.
+
+진행 순서: 24-1-5 의 부수효과·modulo·두 갈래 ⊥ → 24-3 → 24-1 나머지(작은 것, Yul) → 24-4 → 24-5(B1).
+
+### 24-6. 진행 기록
+
+1. ✅ 2026-11-30 **식 안의 부수효과·나머지 연산 0 제수·두 갈래 불가·단락 평가** (24-1-5 의 1–4) — 표본 성공 478 → 482, 성공→실패 0
+   (`temp/f0_tools/f0_new24`, 탐색 불변식 검사 포함), 둘 다 성공한 478 함수의 출구 ⊤ 변수 1842 → 1839.
+   - `Interpreter/Semantics/SideEffects.py`(새): 문장·조건 노드를 해석하기 전에 효과를 평가 순서대로 실행하고 식을 부수효과 없는 식으로
+     바꾼다(`++x`·`(x = e)`·`(x op= e)` → `x`, `x++` → `x - 1`). `&&`·`||` 오른쪽·삼항식 갈래 안의 효과는 **조건부 효과**
+     (Guarded — "조건이 실행 극성인 env 에 효과" ⊔ "효과 없는 env"): DSMath/SafeMath `require(y == 0 || (z = x * y) / y == x)`.
+     같은 자리를 한 식에서 두 번 바꾸거나 바꾸면서 읽으면 명시적 거부.
+   - `Engine`: 문장 직전 효과 실행, 조건 노드는 출력 상태에 한 번 적용하고 정제·가능성 검사·루프 간선·반복 추정은 부수효과 없는 식
+     (`_cond_expr`, 조건이 증분 modify 로 바뀌면 다시 만든다). 두 갈래 모두 불가 → 두 후속에 ⊥ 전파(예전 `continue`).
+   - `Domain/Interval.modulo`: 제수가 정확히 0 일 때만 ⊥, 0 을 포함하면 0 을 빼고 계산, 결과 크기 ≤ 피제수 크기(unsigned·signed).
+   - `Evaluation`: `A && B`·`A || B` 는 B 를 A 가 참(거짓)인 env 에서 평가(A 에 호출이 있으면 예전 방식). 폴백 대입식 평가가 연산자를 본다.
+   - `engine_api._derive_debug_slots`: 식 안의 증감·대입도 "footprint 안에서 바뀌는 이름" 에 넣는다(mapping 변수 방식 판정).
+   - 회귀 `temp/test_side_effects.py`(13 검사), forge 로 같은 예제의 실제 값 확인(c1·c2·c4·c5·c7).
+   - 남은 표본 실패 39 = 24-1 의 1–4, 5-5(enum 한정 캐스트 2), 5-6(ArthPool), 5-7(VVET9), 5-8(AOC_BEP).
+2. ✅ 2026-11-30 **24-3 조용히 틀릴 수 있는 것** — 표본 482 그대로, 성공→실패 0(`f0_new25`), 회귀 스크립트 전부 이전과 같음.
+   - bytes 원소 쓰기(사용자 결정 (나)): 쓴 변수 ⊤ + memory 면 env·heap 객체 안의 모든 memory bytes·string ⊤ + callee 에서 썼으면 돌아와 호출자
+     쪽도 ⊤(`Update.havoc_memory_bytes`, `Engine.invoke_callee`). 예전엔 `Literal context '0' not handled` 로 전부 실패(데이터셋 46 곳 ·
+     8 파일 — Strings.toString, ERC721 tokenURI, RevertReasonParser 등).
+   - **새로 찾아 고침 — bytes·bytesN 원소 읽기가 조용히 틀림**: `b[1]`·`h[3]` 이 원소가 아니라 index 값(1, 3)을 bytes1 로 돌려줬다
+     (`evaluate_index_access_context` 의 폴백). 이제 bytes1 ⊤.
+   - `this.f()` 의 memory 인자·반환: **이미 복사로 처리됨**(4단계에서 `kind == "this"` 를 별칭에서 뺐다) — 24-3-2 의 판단이 틀렸다. 회귀만 추가.
+   - I20-8: struct·enum 본문 안의 추가도 선언 수준 편집처럼 전체 재분석(`engine_api.update`, `_struct_enum_body_lines`). 증분 = 새 분석.
+   - I16: 재현 안 됨(증분·새 분석의 슬롯·출구 값 같음, 사라진 슬롯의 옛 입력은 무시) — 그 사이 변경으로 해소된 것으로 보고 닫는다.
+   - 회귀 `temp/test_bytes_incremental.py`(9 검사).
+3. ✅ 2026-11-30 **24-1 작은 수정 묶음** — 표본 482 → 504(`f0_new26`). 그 측정의 성공→실패 2(`bytes32` 0 값, 아래 마지막 항목)는 바로 고쳐
+   두 함수 단독 재실행으로 확인(표본 재측정은 다음 묶음 때). 회귀 전부 이전과 같음 + `temp/test_engine_gaps.py`(8 검사).
+   - 몸체가 빈 함수 + modifier: 합성이 같은 간선을 두 번 지움 → `_` 앞을 바로 `_` 다음으로(AOC_BEP).
+   - 정제(assume) 중 바탕 칸을 못 찾으면 건너뜀(VVET9 — `src != msg.sender` 로 src 가 ⊥ 인 경로).
+   - 라이브러리 한정 enum 캐스트 `DataTypes.Mode(x)`(BorrowLogic 2).
+   - 이름 없는 반환을 선언하고 return 없이 끝나는 함수(빈 virtual 기본 구현) = 타입의 0(OracleAbstract 3). `_zero_of` 가 bytesN 심볼 값도 0 으로.
+   - `new C(..)` = 새 주소 ⊤, 생성자 미실행(1단계 뒤 컨트랙트 타입 범주가 "contract" 인데 "userDefined" 만 봤다; Aave·Pool·TrancheFactory 4).
+   - 함수 타입 멤버 `.selector`(bytes4 ⊤)·`.address`(수신자 주소)·`type(I).interfaceId`(bytes4 ⊤) — 바탕을 값으로 평가하지 않는다.
+   - 외부 호출 반환 타입 조회·IReturn 조립이 이름 있는 반환(`returns (uint256 amountOut)`)을 void 로 봤다 → `declared_return_types`(ArthPool).
+   - **새로 찾음 — `if` 안의 try/catch 가 해석을 끝내지 못함**(이전부터): revert 로 끝나는 catch 의 `catch_join` 은 들어오는 간선이 없는데
+     합류 노드가 그것을 기다렸고, 기다리는 합류 노드가 둘 이상이면 서로 미루며 무한 반복(ERC1155 `_doSafeTransferAcceptanceCheck`,
+     ERC721 `_checkOnERC721Received`). `_run_worklist` 가 도달 가능한 선행만 기다리고, 서로 기다리기만 하면 명시적 불변식 오류.
+   - 남은 표본 실패 = Yul(Seaport·GovernorBravo·Proxy `switch`/`return`) — 24-7 검토.
 
 ## 해결됨
 

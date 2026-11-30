@@ -385,6 +385,19 @@ def _serialize_node_state(n, recorder, env=None) -> dict[str, str]:
     vars_ = getattr(n, "variables", {}) if env is None else env
     hidden = {k: v for k, v in vars_.items() if "\x1e" in k}
     for name, var in vars_.items():
+        if isinstance(var, StorageRef) and getattr(var, "memory", False) and "\x1e" not in name:
+            # (2026-11-27, 4단계) memory 변수 = 가리키는 heap 객체의 값(후보가 여럿이면 합친 값)
+            objs = [vars_.get(getattr(t, "identifier", None)) for t in (var.targets or [])]
+            objs = [o for o in objs if o is not None]
+            if objs:
+                from Utils.Helper import VariableEnv as _VE
+                merged = objs[0]
+                for o in objs[1:]:
+                    merged = _VE._merge_values(merged, o, "join")
+                for k in [k for k in flat if k == name or k.startswith(name + ".") or k.startswith(name + "[")]:
+                    del flat[k]
+                recorder._flatten_var(_display_materialize(merged, vars_), name, flat)
+            continue
         if isinstance(var, StorageRef) and name in flat and "\x1e" not in name:
             txt = flat[name]
             for hk, hv in {**hidden, **(getattr(var, "hidden", None) or {})}.items():
@@ -393,6 +406,37 @@ def _serialize_node_state(n, recorder, env=None) -> dict[str, str]:
             flat[name] = txt
     # ⊥(bottom = 도달 불가 분기) 가독화: "[None,None]" → "⊥"
     return {k: ("⊥" if v == "[None,None]" else v) for k, v in flat.items()}
+
+
+def _display_materialize(obj, env, depth=0):
+    """(2026-11-27, 4단계) 표시용 — memory 객체 안의 포인터(`s1.arr`)를 가리키는 객체의 값으로 푼 사본."""
+    from Domain.Variable import StorageRef, StructVariable, ArrayVariable
+    from Utils.Helper import VariableEnv as _VE
+    if depth > 4:
+        return obj
+    def resolve(ptr):
+        objs = [env.get(getattr(t, "identifier", None)) for t in (ptr.targets or [])
+                if getattr(t, "context", None) == "IdentifierExpContext"]
+        if not objs or any(o is None for o in objs) or len(objs) != len(ptr.targets or []):
+            return None
+        m = objs[0]
+        for o in objs[1:]:
+            m = _VE._merge_values(m, o, "join")
+        return _display_materialize(m, env, depth + 1)
+    if isinstance(obj, (StructVariable, ArrayVariable)):
+        out = _VE.copy_single_variable(obj)
+        items = out.members if isinstance(out, StructVariable) else out.elements
+        for k, v in list(items.items()):
+            if isinstance(v, StorageRef) and getattr(v, "memory", False):
+                rv = resolve(v)
+                if rv is not None:
+                    rv = _VE.copy_single_variable(rv)
+                    rv.identifier = getattr(v, "identifier", None)
+                    items[k] = rv
+            elif isinstance(v, (StructVariable, ArrayVariable)):
+                items[k] = _display_materialize(v, env, depth + 1)
+        return out
+    return obj
 
 
 def _index_value_text(v) -> str:
@@ -1269,6 +1313,15 @@ def _idents_in(text: str) -> set:
 _TYPE_WORD = _re.compile(r"address|payable|bool|string|bytes\d*|u?int\d*")
 
 
+def _index_has_call(text: str, type_names=()) -> bool:
+    """(2026-11-27) index 텍스트에 함수 호출이 있는가 — 형변환(`uint256(x)`, `IERC20(a)`, `bytes32(0)`)은 호출이 아니다."""
+    for m in _re.finditer(r"([A-Za-z_$][\w$]*)\s*\(", text or ""):
+        nm = m.group(1)
+        if not (_TYPE_WORD.fullmatch(nm) or nm in type_names):
+            return True
+    return False
+
+
 def _constant_index(text: str) -> bool:
     """(2026-11-27) index 식이 진입 이름을 하나도 쓰지 않는 상수인가 — `0`, `bytes32(0)`, `uint256(uint160(0))`.
     형변환 이름(`bytes32`·`uint256`·`address` …)은 이름이 아니다."""
@@ -1377,9 +1430,9 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         if _ap_is_member(e):
             return f"{lab(_ap_member_base(e), frame)}.{e.member}"
         if _ap_is_call(e):
+            # (2026-11-27) 메서드 호출도 인자를 남긴다 — 예전엔 `holders.at(i)` 를 `holders.at()` 로 적어 인자의 지역변수(`i`)가
+            #   사라졌고, 옮길 수 없는 경로가 `depositedTokens[holders.at()]` 슬롯이 됐다(BSB getRewardsLeft).
             fn = e.function
-            if _ap_is_member(fn):
-                return f"{lab(fn, frame)}()"
             args = ",".join(lab(a, frame) for a in (getattr(e, "arguments", None) or []))
             return f"{lab(fn, frame)}({args})"
         if _ap_is_ident(e):
@@ -1634,10 +1687,38 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         ifc = {k: v for k, v in _interface_handles(f, interface_names).items() if k not in sub}
         queue.append((f, {"sub": sub, "locs": locs, "lib": lib, "strict": depth > 0, "ifc": ifc, "fn": f}, depth))
 
+    def type_fit(cands, args, frame):
+        """(2026-11-27) 오버로드 후보를 인자 정적 타입으로 거른다 — 인자 개수만 보면 `div_(uint, Exp)` 호출에
+        `div_(Exp a, ..)` 까지 따라가 `compAccrued[x].mantissa` 같은 없는 경로 슬롯이 생겼다(Compound). 인자 타입을 모르면 그 자리는
+        아무 타입이나 받는다. 다 걸러지면(정적 타입 계산 한계) 원래 후보를 그대로 둔다(과대 근사 쪽)."""
+        if len(cands) < 2 or evaluator is None:
+            return cands
+        env = getattr(frame.get("fn"), "related_variables", {}) or {}
+        def tn(t):
+            try:
+                return evaluator._type_name(t)
+            except Exception:                   # noqa: BLE001
+                return None
+        at = []
+        for a in args:
+            try:
+                at.append(tn(evaluator._static_type_of(a, env)))
+            except Exception:                   # noqa: BLE001
+                at.append(None)
+        def fits(g, recv):
+            ps = list(getattr(g, "parameters", []) or [])
+            if recv is not None and len(ps) == len(args) + 1:
+                ps = ps[1:]
+            rv = getattr(g, "related_variables", {}) or {}
+            pt = [tn(getattr(rv.get(p), "typeInfo", None)) for p in ps]
+            return len(pt) == len(at) and all(a is None or t is None or a == t for a, t in zip(at, pt))
+        kept = [(g, r) for g, r in cands if fits(g, r)]
+        return kept or cands
+
     def follow_call(e, frame):
         args = list(getattr(e, "arguments", None) or [])
         named = dict(getattr(e, "named_arguments", None) or {})
-        for callee, recv in candidates(e, frame):
+        for callee, recv in (type_fit(candidates(e, frame), args, frame) if not named else candidates(e, frame)):
             if getattr(callee, "graph", None) is None:
                 continue
             enqueue(callee, bind(callee, recv, args, named, frame), lib_of(callee), frame_depth[0] + 1)
@@ -1655,8 +1736,30 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
     from Interpreter.Semantics.Update import _lhs_roots
     modified: set = set()
 
+    def _written(n):
+        """노드가 바꾸는 자리들 — 문장 자체 + (2026-11-30) 식 안의 부수효과(`nonces[o]++`, `(x = e)`, 조건식 안 포함)."""
+        from Interpreter.Semantics.SideEffects import purify_statement, purify_expr
+        def flat(effs):
+            for x in effs:
+                if getattr(x, "statement_type", None) == "guarded":   # 조건부 효과
+                    yield from flat(x.effects)
+                else:
+                    yield x
+        sts = list(getattr(n, "statements", []) or [])
+        for st in list(sts):
+            try:
+                sts.extend(flat(purify_statement(st)[0]))
+            except ValueError:                  # 미지원 부수효과 — 해석 때 오류로 드러난다
+                pass
+        if getattr(n, "condition_expr", None) is not None:
+            try:
+                sts.extend(flat(purify_expr(n.condition_expr)[1]))
+            except ValueError:
+                pass
+        return sts
+
     def note_writes(n, frame, depth):
-        for st in getattr(n, "statements", []) or []:
+        for st in _written(n):
             t = getattr(st, "statement_type", None)
             if t == "assignment":
                 roots = _lhs_roots(st.left)
@@ -1745,6 +1848,9 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             bad = sorted(set().union(*(_idents_in(t) for t in idx)) & modified)
             if req:
                 info.update(varMode=False, varModeReason="index 가 함수 지역변수라 진입 시점 값이 없다")
+            elif any(_index_has_call(t, type_names) for t in idx):
+                # (2026-11-27 사용자 결정 (가)) index 에 함수 호출 — 진입 시점에 칸을 정하지 않는다(값 방식으로만)
+                info.update(varMode=False, varModeReason="index 에 함수 호출이 있어 진입 시점에 칸을 정할 수 없다")
             elif bad:
                 info.update(varMode=False, varModeReason=f"index `{', '.join(bad)}` 가 함수 안에서 바뀐다")
             else:
@@ -1913,6 +2019,39 @@ def _is_condition_header(code: str) -> bool:
     t = code.strip()
     return ("{" in t) and t.startswith(
         ("if ", "if(", "while ", "while(", "for ", "for(", "else if", "} else if"))
+
+
+def _struct_enum_body_lines(source: str) -> set:
+    """(2026-11-30) source 에서 struct·enum 본문 안(헤더 줄 제외)의 줄 번호(1부터). 문자열·주석 안의 괄호는 건너뛴다."""
+    import re as _re
+    out, stack, depth_line = set(), [], []
+    in_block_comment = False
+    for ln, line in enumerate(source.split("\n"), 1):
+        if stack and stack[-1]:
+            out.add(ln)
+        header = bool(_re.match(r"\s*(struct|enum)\b", line))
+        i, n = 0, len(line)
+        while i < n:
+            ch = line[i]
+            if in_block_comment:
+                if line.startswith("*/", i):
+                    in_block_comment = False
+                    i += 1
+            elif line.startswith("//", i):
+                break
+            elif line.startswith("/*", i):
+                in_block_comment = True
+                i += 1
+            elif ch in "\"'":
+                j = line.find(ch, i + 1)
+                i = n if j < 0 else j
+            elif ch == "{":
+                stack.append(header)
+                header = False
+            elif ch == "}" and stack:
+                stack.pop()
+            i += 1
+    return out
 
 
 def _op_line(op) -> int:
@@ -2510,7 +2649,11 @@ class EngineSession:
         #   타입)에 쓰이는데, 수술은 CFG 노드만 떼어 내고 등록된 정의는 지우지 않았다(struct P 를 지워도 f(P) 가 옛 P 로
         #   정상 처리됨). 새로 분석하면 지워진 선언을 참조하는 곳이 SourceError 로 드러나고 남는 정의도 없다.
         #   함수 본문 문장 편집과 선언 추가는 증분 그대로.
-        if any(self._is_declaration_level(o.start) for o in (dels + mods)):
+        # (2026-11-30, KNOWN_ISSUES I20-8) struct·enum **본문 안의 추가**(멤버 추가)도 같은 경로 — 증분으로 넣으면 이미 만든
+        #   상태변수 객체가 옛 멤버만 가져 `Member 'w' not in struct 's'`. 추가 연산의 좌표 = 새 소스 줄(삭제 뒤 위에서부터 적용).
+        in_decl_body = _struct_enum_body_lines(new_source)
+        if any(self._is_declaration_level(o.start) for o in (dels + mods)) or \
+                any(o.start in in_decl_body for o in adds):
             def rebuild(cur):
                 predeclare(self._sa, new_source)
                 for rec in new_records:

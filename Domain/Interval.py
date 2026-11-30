@@ -390,11 +390,18 @@ class IntegerInterval(Interval):
         self % other  – 0 포함 / bottom 전파, 보수적 범위 추정.
         """
         def _impl(x: "IntegerInterval", y: "IntegerInterval") -> "IntegerInterval":
-            # 분모가 0 범위 포함 → bottom
-            if y.min_value <= 0 <= y.max_value:
+            # (2026-11-30) 제수가 정확히 0 일 때만 ⊥(항상 revert). 0 을 포함하는 구간이면 0 인 경우만 revert 하고 나머지 제수로
+            #   계산한다 — 예전엔 구간 전체를 ⊥ 로 만들어 `x % [0, n]` 이 "항상 revert" 가 됐다(unsound, FullMath).
+            if y.min_value == 0 == y.max_value:
                 return x.make_bottom()
             max_div = max(abs(y.min_value), abs(y.max_value))
-            return IntegerInterval(-max_div + 1, max_div - 1, x.type_length)
+            m = max_div - 1
+            # 결과의 부호 = 피제수의 부호, 크기 < |제수|, 크기 ≤ |피제수|
+            if x.min_value >= 0:
+                return IntegerInterval(0, min(x.max_value, m), x.type_length)
+            if x.max_value <= 0:
+                return IntegerInterval(max(x.min_value, -m), 0, x.type_length)
+            return IntegerInterval(max(x.min_value, -m), min(x.max_value, m), x.type_length)
 
         return Interval._bottom_propagate(self, other, _impl)
 
@@ -799,8 +806,11 @@ class UnsignedIntegerInterval(Interval):
 
     def modulo(self, other: "UnsignedIntegerInterval") -> "UnsignedIntegerInterval":
         def _impl(a, b):
-            if b.min_value <= 0 <= b.max_value:
+            # (2026-11-30) 제수가 정확히 0 일 때만 ⊥. 0 을 포함하는 구간이면 0 을 빼고 계산한다(나눗셈과 같은 규칙)
+            if b.min_value == 0 == b.max_value:
                 return a.make_bottom()
+            if b.min_value == 0:
+                b = UnsignedIntegerInterval(1, b.max_value, b.type_length)
 
             # divisor 가 단일 값(d)일 때 최적화
             if b.min_value == b.max_value:
@@ -809,8 +819,8 @@ class UnsignedIntegerInterval(Interval):
                     return UnsignedIntegerInterval(a.min_value, a.max_value, a.type_length)
                 return UnsignedIntegerInterval(0, d - 1, a.type_length)
 
-            # 범위가 넓은 제수 → 0..(max_d-1)
-            return UnsignedIntegerInterval(0, b.max_value - 1, a.type_length)
+            # 범위가 넓은 제수 → 0..min(max_a, max_d-1)
+            return UnsignedIntegerInterval(0, min(a.max_value, b.max_value - 1), a.type_length)
 
         return Interval._bottom_propagate(self, other, _impl)
 

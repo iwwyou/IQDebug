@@ -1,0 +1,583 @@
+{
+ "BlockSec-blocksec_aloe_1.1_signed/aloe-blend-fd1635d8928c74ed24550d3f0d9a63f284a7f872/contracts/libraries/Math.sol": {
+  "target": "BlockSec-blocksec_aloe_1.1_signed/aloe-blend-fd1635d8928c74ed24550d3f0d9a63f284a7f872/contracts/libraries/Math.sol",
+  "id": "Math_d4597386",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.7
+ },
+ "BlockSec-blocksec_alpaca_v1.0_signed/bsc-alpaca-contract-e7c3899416e86a045011febec7a5cc986176e406/contracts/8.10/utils/FullMath.sol": {
+  "target": "BlockSec-blocksec_alpaca_v1.0_signed/bsc-alpaca-contract-e7c3899416e86a045011febec7a5cc986176e406/contracts/8.10/utils/FullMath.sol",
+  "id": "FullMath_3af4673b",
+  "status": 0,
+  "rows": 2,
+  "sec": 2.0
+ },
+ "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/oracle/Price.sol": {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/oracle/Price.sol",
+  "id": "Price_47a4dede",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.2
+ },
+ "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/vaults/meter/libraries/SafeMath.sol": {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/vaults/meter/libraries/SafeMath.sol",
+  "id": "SafeMath_68c99a90",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.1
+ },
+ "Chainsecurity-Angle Protocol/angle-core-46e6d32837cbe97a4af0adb693e63afa0d01fc3e/contracts/oracle/OracleAbstract.sol": {
+  "target": "Chainsecurity-Angle Protocol/angle-core-46e6d32837cbe97a4af0adb693e63afa0d01fc3e/contracts/oracle/OracleAbstract.sol",
+  "id": "OracleAbstract_797f360d",
+  "status": 0,
+  "rows": 4,
+  "sec": 1.3
+ },
+ "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20Delegate.sol": {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20Delegate.sol",
+  "id": "CErc20Delegate_502ff768",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.7
+ },
+ "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegator.sol": {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegator.sol",
+  "id": "GovernorBravoDelegator_60b5094c",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.2
+ },
+ "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Reservoir.sol": {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Reservoir.sol",
+  "id": "Reservoir_6ac33396",
+  "status": 0,
+  "rows": 5,
+  "sec": 1.9
+ },
+ "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/WhitePaperInterestRateModel.sol": {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/WhitePaperInterestRateModel.sol",
+  "id": "WhitePaperInterestRateModel_5e754bf3",
+  "status": 0,
+  "rows": 3,
+  "sec": 1.4
+ },
+ "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/Margin.sol": {
+  "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/Margin.sol",
+  "id": "Margin_2942150b",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.2
+ },
+ "Chainsulting-ApeCoin/0x4d224452801ACEd8B2F0aebE155379bb5D594381/token/ERC20/ERC20.sol": {
+  "target": "Chainsulting-ApeCoin/0x4d224452801ACEd8B2F0aebE155379bb5D594381/token/ERC20/ERC20.sol",
+  "id": "ERC20_a06bd273",
+  "status": 0,
+  "rows": 8,
+  "sec": 3.4
+ },
+ "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/RBAC.sol": {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/RBAC.sol",
+  "id": "RBAC_c76c0309",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.3
+ },
+ "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/collaborators/handlers/FundsReceiver.sol": {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/collaborators/handlers/FundsReceiver.sol",
+  "id": "FundsReceiver_22aff7d7",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.2
+ },
+ "Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605/contracts/AOC_BEP.sol": {
+  "target": "Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605/contracts/AOC_BEP.sol",
+  "id": "AOC_BEP_5f9c6dc0",
+  "status": 0,
+  "rows": 16,
+  "sec": 18.9
+ },
+ "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/IndexERC721.sol": {
+  "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/IndexERC721.sol",
+  "id": "IndexERC721_a03b7cf4",
+  "status": 0,
+  "rows": 4,
+  "sec": 2.5
+ },
+ "Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol": {
+  "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol",
+  "id": "BSB_StakingStrongStakers_afdcd890",
+  "status": 0,
+  "rows": 22,
+  "sec": 62.1
+ },
+ "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/Address.sol": {
+  "target": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/Address.sol",
+  "id": "Address_07e397b6",
+  "status": 0,
+  "rows": 5,
+  "sec": 1.8
+ },
+ "Hacken-GOGOcoin/gogo-contracts-0204c6d60f7aaa5c195573fbd0e8388c9bc4a2ef/contracts/libraries/Babylonian.sol": {
+  "target": "Hacken-GOGOcoin/gogo-contracts-0204c6d60f7aaa5c195573fbd0e8388c9bc4a2ef/contracts/libraries/Babylonian.sol",
+  "id": "Babylonian_59090c8d",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.2
+ },
+ "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/libraries/Math.sol": {
+  "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/libraries/Math.sol",
+  "id": "Math_84d9779e",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.2
+ },
+ "Hacken-Splash/splash-core-b38add0749f450a528197909005f6666cf609960/src/utils/ABDKMath64x64.sol": {
+  "target": "Hacken-Splash/splash-core-b38add0749f450a528197909005f6666cf609960/src/utils/ABDKMath64x64.sol",
+  "id": "ABDKMath64x64_f7d63bf3",
+  "status": 0,
+  "rows": 21,
+  "sec": 83.6
+ },
+ "Hacken-Tenderize/tender-core-5b3b625d09e0bc02529946d9f2128af0c08c1a31/contracts/helpers/Multicall.sol": {
+  "target": "Hacken-Tenderize/tender-core-5b3b625d09e0bc02529946d9f2128af0c08c1a31/contracts/helpers/Multicall.sol",
+  "id": "Multicall_c590747b",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.1
+ },
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol": {
+  "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol",
+  "id": "ERC721_11a83c96",
+  "status": 0,
+  "rows": 13,
+  "sec": 7.9
+ },
+ "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol": {
+  "target": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol",
+  "id": "Staking_ee890a71",
+  "status": 0,
+  "rows": 5,
+  "sec": 2.1
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/ArthBridge.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/ArthBridge.sol",
+  "id": "ArthBridge_9079192a",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.4
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPoolLibrary.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPoolLibrary.sol",
+  "id": "ArthPoolLibrary_0cb88b27",
+  "status": 0,
+  "rows": 3,
+  "sec": 1.7
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/PoolToken.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/PoolToken.sol",
+  "id": "PoolToken_b7250af8",
+  "status": 0,
+  "rows": 4,
+  "sec": 2.4
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/extensions/ERC20Permit.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/extensions/ERC20Permit.sol",
+  "id": "ERC20Permit_113442fe",
+  "status": 0,
+  "rows": 3,
+  "sec": 1.8
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Oracle/ChainlinkETHUSDPriceConsumer.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Oracle/ChainlinkETHUSDPriceConsumer.sol",
+  "id": "ChainlinkETHUSDPriceConsumer_701b561e",
+  "status": 0,
+  "rows": 4,
+  "sec": 1.5
+ },
+ "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol": {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol",
+  "id": "ComptrollerG7_94a080c0",
+  "status": 0,
+  "rows": 43,
+  "sec": 237.4
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewards.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewards.sol",
+  "id": "StakingRewards_4ae532aa",
+  "status": 0,
+  "rows": 22,
+  "sec": 37.9
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/EnumerableSet.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/EnumerableSet.sol",
+  "id": "EnumerableSet_00a5097d",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.7
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/cryptography/draft-EIP712.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/cryptography/draft-EIP712.sol",
+  "id": "draft-EIP712_e5acb14d",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.2
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/introspection/ERC165Storage.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/introspection/ERC165Storage.sol",
+  "id": "ERC165Storage_6cedb99a",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.1
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/Math.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/Math.sol",
+  "id": "Math_d2bca4e4",
+  "status": 0,
+  "rows": 4,
+  "sec": 1.3
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/structs/EnumerableSet.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/structs/EnumerableSet.sol",
+  "id": "EnumerableSet_a21c3593",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.8
+ },
+ "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthPoolInvestorForV2.sol": {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthPoolInvestorForV2.sol",
+  "id": "ArthPoolInvestorForV2_6f02898f",
+  "status": 0,
+  "rows": 16,
+  "sec": 14.6
+ },
+ "Inspex-xALPACA/xALPACA-contract-ef03ba7873f7f252b074e0b521ea93537abdedb9/contracts/8.10/GrassHouseGateway.sol": {
+  "target": "Inspex-xALPACA/xALPACA-contract-ef03ba7873f7f252b074e0b521ea93537abdedb9/contracts/8.10/GrassHouseGateway.sol",
+  "id": "GrassHouseGateway_061aeff8",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.2
+ },
+ "Inspex-SimpliChef, Token, ZapBSC & Broker/simpli-smart-contract-4823d1ebbd84a35dd7e8f9fd7f5207ef5c85c419/contracts/timelock/TimelockController.sol": {
+  "target": "Inspex-SimpliChef, Token, ZapBSC & Broker/simpli-smart-contract-4823d1ebbd84a35dd7e8f9fd7f5207ef5c85c419/contracts/timelock/TimelockController.sol",
+  "id": "TimelockController_561f5c55",
+  "status": 0,
+  "rows": 11,
+  "sec": 6.0
+ },
+ "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PriceOracleSentinel.sol": {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PriceOracleSentinel.sol",
+  "id": "PriceOracleSentinel_538430a4",
+  "status": 0,
+  "rows": 3,
+  "sec": 1.3
+ },
+ "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/misc/AaveOracle.sol": {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/misc/AaveOracle.sol",
+  "id": "AaveOracle_7cdb95cd",
+  "status": 0,
+  "rows": 6,
+  "sec": 2.7
+ },
+ "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/GenericLogic.sol": {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/GenericLogic.sol",
+  "id": "GenericLogic_9e5b23cc",
+  "status": 0,
+  "rows": 2,
+  "sec": 6.0
+ },
+ "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/BorrowLogic.sol": {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/BorrowLogic.sol",
+  "id": "BorrowLogic_7463c8f8",
+  "status": 0,
+  "rows": 4,
+  "sec": 7.1
+ },
+ "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/math/MathUtils.sol": {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/math/MathUtils.sol",
+  "id": "MathUtils_8bdabdcd",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.4
+ },
+ "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/VariableDebtToken.sol": {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/VariableDebtToken.sol",
+  "id": "VariableDebtToken_60935858",
+  "status": 0,
+  "rows": 8,
+  "sec": 5.7
+ },
+ "PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b/contracts/contracts/interfaces/MathUtil.sol": {
+  "target": "PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b/contracts/contracts/interfaces/MathUtil.sol",
+  "id": "MathUtil_059d569e",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.1
+ },
+ "PeckShield-Hegic_HardCore_Beta/hegic-hardcore-beta-e22e6f67f1ce99e1317fc52fa325b496464a95bd/contracts/BondingCurve/buysell.sol": {
+  "target": "PeckShield-Hegic_HardCore_Beta/hegic-hardcore-beta-e22e6f67f1ce99e1317fc52fa325b496464a95bd/contracts/BondingCurve/buysell.sol",
+  "id": "buysell_59b65245",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.2
+ },
+ "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/core/modules/FeeModuleBase.sol": {
+  "target": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/core/modules/FeeModuleBase.sol",
+  "id": "FeeModuleBase_d1f5e2bf",
+  "status": 0,
+  "rows": 3,
+  "sec": 1.4
+ },
+ "PeckShield-VeChain/vvet-818fa11f7595e257cb28fa5475c17c60c11a4902/vvet/contracts/VVET9.sol": {
+  "target": "PeckShield-VeChain/vvet-818fa11f7595e257cb28fa5475c17c60c11a4902/vvet/contracts/VVET9.sol",
+  "id": "VVET9_334e6a15",
+  "status": 0,
+  "rows": 6,
+  "sec": 2.5
+ },
+ "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Asset/Asset.sol": {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Asset/Asset.sol",
+  "id": "Asset_0064a1bb",
+  "status": 0,
+  "rows": 7,
+  "sec": 2.5
+ },
+ "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC20/ERC20Burnable.sol": {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC20/ERC20Burnable.sol",
+  "id": "ERC20Burnable_9fa5c3bb",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.3
+ },
+ "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPTChild.sol": {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPTChild.sol",
+  "id": "AMPTChild_10491ce7",
+  "status": 0,
+  "rows": 15,
+  "sec": 14.2
+ },
+ "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol": {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol",
+  "id": "PoolConfigurator_4832e4e1",
+  "status": 0,
+  "rows": 35,
+  "sec": 46.5
+ },
+ "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/utils/ErrorReporter.sol": {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/utils/ErrorReporter.sol",
+  "id": "ErrorReporter_9884ca96",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.4
+ },
+ "QuillAudits-Big League Smart Contract/code/StandardToken.sol": {
+  "target": "QuillAudits-Big League Smart Contract/code/StandardToken.sol",
+  "id": "StandardToken_bda6bcc5",
+  "status": 0,
+  "rows": 9,
+  "sec": 8.7
+ },
+ "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/IterableMapping.sol": {
+  "target": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/IterableMapping.sol",
+  "id": "IterableMapping_b5d725dc",
+  "status": 0,
+  "rows": 3,
+  "sec": 1.4
+ },
+ "QuillAudits-Lido-Deposit Security Module/lido-dao-5b449b740cddfbef5c107505677e6a576e2c2b69/contracts/0.8.9/lib/ECDSA.sol": {
+  "target": "QuillAudits-Lido-Deposit Security Module/lido-dao-5b449b740cddfbef5c107505677e6a576e2c2b69/contracts/0.8.9/lib/ECDSA.sol",
+  "id": "ECDSA_7be0b8b0",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.1
+ },
+ "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/OrderedCallbacksArray.sol": {
+  "target": "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/OrderedCallbacksArray.sol",
+  "id": "OrderedCallbacksArray_f495c416",
+  "status": 0,
+  "rows": 4,
+  "sec": 1.5
+ },
+ "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/stealth-txs/contracts/StealthTx.sol": {
+  "target": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/stealth-txs/contracts/StealthTx.sol",
+  "id": "StealthTx_34702007",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.3
+ },
+ "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/YVaultAssetProxy.sol": {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/YVaultAssetProxy.sol",
+  "id": "YVaultAssetProxy_9f459ee0",
+  "status": 0,
+  "rows": 7,
+  "sec": 3.4
+ },
+ "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/InterestToken.sol": {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/InterestToken.sol",
+  "id": "InterestToken_598352bb",
+  "status": 0,
+  "rows": 3,
+  "sec": 1.5
+ },
+ "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/factories/TrancheFactory.sol": {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/factories/TrancheFactory.sol",
+  "id": "TrancheFactory_4737042c",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.5
+ },
+ "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol": {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol",
+  "id": "WrappedPosition_d4493f3b",
+  "status": 0,
+  "rows": 7,
+  "sec": 2.2
+ },
+ "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/features/OptimisticGrants.sol": {
+  "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/features/OptimisticGrants.sol",
+  "id": "OptimisticGrants_78f7cc56",
+  "status": 0,
+  "rows": 4,
+  "sec": 4.5
+ },
+ "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishERC20Wrapper.sol": {
+  "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishERC20Wrapper.sol",
+  "id": "StakefishERC20Wrapper_132a7e40",
+  "status": 0,
+  "rows": 12,
+  "sec": 4.7
+ },
+ "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol": {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol",
+  "id": "Pool_8f87b735",
+  "status": 0,
+  "rows": 26,
+  "sec": 51.4
+ },
+ "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/libraries/Address.sol": {
+  "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/libraries/Address.sol",
+  "id": "Address_1a2a96fd",
+  "status": 0,
+  "rows": 5,
+  "sec": 3.0
+ },
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkProxy.sol": {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkProxy.sol",
+  "id": "EdenNetworkProxy_d7d982e3",
+  "status": 0,
+  "rows": 5,
+  "sec": 2.1
+ },
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/AccessControlEnumerable.sol": {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/AccessControlEnumerable.sol",
+  "id": "AccessControlEnumerable_a9f1e7cc",
+  "status": 0,
+  "rows": 6,
+  "sec": 2.4
+ },
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/EnumerableSet.sol": {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/EnumerableSet.sol",
+  "id": "EnumerableSet_58f012c6",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.9
+ },
+ "Solidified-Aztec Element Bridge/aztec-connect-bridges-ac2e7194b5887ea11a607b4cf8de0547b3d7fdd0/src/bridges/element/MinHeap.sol": {
+  "target": "Solidified-Aztec Element Bridge/aztec-connect-bridges-ac2e7194b5887ea11a607b4cf8de0547b3d7fdd0/src/bridges/element/MinHeap.sol",
+  "id": "MinHeap_a68afdba",
+  "status": 0,
+  "rows": 6,
+  "sec": 2.6
+ },
+ "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/token/OUSDResolutionUpgrade.sol": {
+  "target": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/token/OUSDResolutionUpgrade.sol",
+  "id": "OUSDResolutionUpgrade_f4fee278",
+  "status": 0,
+  "rows": 4,
+  "sec": 1.8
+ },
+ "Trail_of_Bits-88mph/88mph-contracts-76cd9d1fc45e65f5d0f686621fe6af85c40aa140/contracts/models/interest/LinearInterestModel.sol": {
+  "target": "Trail_of_Bits-88mph/88mph-contracts-76cd9d1fc45e65f5d0f686621fe6af85c40aa140/contracts/models/interest/LinearInterestModel.sol",
+  "id": "LinearInterestModel_3c93eae0",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.1
+ },
+ "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol-v1/contracts/whitelist/Whitelist.sol": {
+  "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol-v1/contracts/whitelist/Whitelist.sol",
+  "id": "Whitelist_1ee5d561",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.3
+ },
+ "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol": {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol",
+  "id": "ERC721_fefff26c",
+  "status": 0,
+  "rows": 17,
+  "sec": 14.6
+ },
+ "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/FXB/NFT/FraxBond_NFT_Library.sol": {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/FXB/NFT/FraxBond_NFT_Library.sol",
+  "id": "FraxBond_NFT_Library_5d33cc81",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.4
+ },
+ "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Math/SafeMath.sol": {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Math/SafeMath.sol",
+  "id": "SafeMath_30cfa255",
+  "status": 0,
+  "rows": 5,
+  "sec": 1.6
+ },
+ "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/flashloans/DyDxFlashLoans.sol": {
+  "target": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/flashloans/DyDxFlashLoans.sol",
+  "id": "DyDxFlashLoans_acfe1334",
+  "status": 0,
+  "rows": 1,
+  "sec": 1.8
+ },
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol": {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol",
+  "id": "Payments_cdfa9f0b",
+  "status": 0,
+  "rows": 18,
+  "sec": 39.1
+ },
+ "Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344/contracts/libraries/CumulativeNormalDistribution.sol": {
+  "target": "Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344/contracts/libraries/CumulativeNormalDistribution.sol",
+  "id": "CumulativeNormalDistribution_4665c0e7",
+  "status": 0,
+  "rows": 5,
+  "sec": 21.0
+ },
+ "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/pcv/utils/PCVDepositWrapper.sol": {
+  "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/pcv/utils/PCVDepositWrapper.sol",
+  "id": "PCVDepositWrapper_7553cab6",
+  "status": 0,
+  "rows": 2,
+  "sec": 1.3
+ },
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155PresetMinterPauser.sol": {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155PresetMinterPauser.sol",
+  "id": "ERC1155PresetMinterPauser_20c1fd34",
+  "status": 0,
+  "rows": 4,
+  "sec": 2.6
+ },
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/util/AccessControl.sol": {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/util/AccessControl.sol",
+  "id": "AccessControl_1777da33",
+  "status": 0,
+  "rows": 5,
+  "sec": 2.1
+ },
+ "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol": {
+  "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol",
+  "id": "ConsiderationInternalView_2843b878",
+  "status": 0,
+  "rows": 14,
+  "sec": 22.9
+ }
+}

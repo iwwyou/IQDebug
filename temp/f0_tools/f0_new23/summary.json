@@ -1,0 +1,166 @@
+{
+ "functions": 521,
+ "stage": {
+  "nav": 481,
+  "evaluate": 40
+ },
+ "stage_by_tier": {
+  "T1": {
+   "nav": 303,
+   "evaluate": 23
+  },
+  "T2": {
+   "nav": 178,
+   "evaluate": 17
+  }
+ },
+ "stage_by_deps": {
+  "complete": {
+   "nav": 481,
+   "evaluate": 40
+  },
+  "deps_only_incomplete": {},
+  "target_unit_incomplete": {},
+  "build_error": {}
+ },
+ "fail_reasons_top": [
+  [
+   "nav | ModuleNotFoundError: No module named 'test_nav_symmetry'",
+   481
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul `statement that does not parse on its own line (여러 줄에 걸친 Yul 식)` at `Proxy._d",
+   5
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul `if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258` is not",
+   5
+  ],
+  [
+   "evaluate | ValueError: tuple assignment: right-hand side is not a tuple value (NoneType)",
+   3
+  ],
+  [
+   "evaluate | UnresolvedName: This 'IERC721Receiver' is may be array or struct but may not be declared",
+   3
+  ],
+  [
+   "evaluate | ValueError: unresolved address member '.onERC721Received' (내장 멤버도, using-for 라이브러리 함수도 아님)",
+   3
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul `statement that does not parse on its own line (여러 줄에 걸친 Yul 식)` at `Consider",
+   3
+  ],
+  [
+   "evaluate | ValueError: library call 'None': function not found",
+   2
+  ],
+  [
+   "evaluate | SideEffectUnsupported: 미지원: `||` 오른쪽의 부수효과(조건부로만 실행된다)",
+   1
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul `if` at `GovernorBravoDelegator.delegateTo line 55` is not supported yet (Yul",
+   1
+  ],
+  [
+   "evaluate | NetworkXError: The edge <Utils.CFG.CFGNode object at 0x000002623BFA5060>-<Utils.CFG.CFGNode object at 0x000002",
+   1
+  ],
+  [
+   "evaluate | ValueError: Unsupported type property 'interfaceId' for IERC721",
+   1
+  ],
+  [
+   "evaluate | AttributeError: 'NoneType' object has no attribute 'is_bottom'",
+   1
+  ],
+  [
+   "evaluate | ValueError: Unsupported type property 'interfaceId' for IERC165",
+   1
+  ],
+  [
+   "evaluate | ValueError: unsupported 'new' type: <Domain.Type.SolType object at 0x000002AEB713A860>",
+   1
+  ],
+  [
+   "evaluate | AttributeError: 'str' object has no attribute 'identifier'",
+   1
+  ],
+  [
+   "evaluate | ValueError: unsupported 'new' type: <Domain.Type.SolType object at 0x0000027F3AE56110>",
+   1
+  ],
+  [
+   "evaluate | ValueError: unsupported 'new' type: <Domain.Type.SolType object at 0x0000027F3AD25DB0>",
+   1
+  ],
+  [
+   "evaluate | ValueError: unresolved address member '.provisionPool' (내장 멤버도, using-for 라이브러리 함수도 아님)",
+   1
+  ],
+  [
+   "evaluate | ValueError: unsupported 'new' type: <Domain.Type.SolType object at 0x0000020973E9E740>",
+   1
+  ],
+  [
+   "evaluate | ValueError: Unsupported type property 'interfaceId' for IAccessControlEnumerable",
+   1
+  ],
+  [
+   "evaluate | ValueError: inline assembly: Yul `if` at `ConsiderationPure._aggregateValidFulfillmentConsiderationItems line ",
+   1
+  ],
+  [
+   "evaluate | ValueError: unresolved address member '.onERC1155Received' (내장 멤버도, using-for 라이브러리 함수도 아님)",
+   1
+  ],
+  [
+   "evaluate | ValueError: unresolved address member '.onERC1155BatchReceived' (내장 멤버도, using-for 라이브러리 함수도 아님)",
+   1
+  ]
+ ],
+ "abstract": {
+  "functions": 0,
+  "reaches_unimplemented": 0,
+  "stage_reaching_unimpl": {},
+  "stage_not_reaching": {}
+ },
+ "nav_violations": {
+  "S1": 0,
+  "S2": 0,
+  "S3": 0,
+  "S4": 0
+ },
+ "slots": {
+  "functions_with_slots": 521,
+  "total": 4096,
+  "by_kind": {
+   "Param": 1284,
+   "StateVar": 2112,
+   "IReturn": 339,
+   "GlobalVar": 361
+  },
+  "functions_with_IReturn": 105,
+  "functions_with_requires_index": 77,
+  "functions_with_value_errors": 0,
+  "functions_with_immutable_slot": 0,
+  "functions_reading_immutable_ast": 0
+ },
+ "states": {
+  "ok_functions": 0,
+  "with_partial_bottom": 0,
+  "with_empty_in_state": 0,
+  "with_exit_top": 0,
+  "with_opaque_call": 0,
+  "with_lowlevel_call": 0
+ },
+ "time": {},
+ "workers": {
+  "timeout": 0,
+  "crash": 0
+ },
+ "generated": "2026-11-30T19:23:02",
+ "scope": "all"
+}

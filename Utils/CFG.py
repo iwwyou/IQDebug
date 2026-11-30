@@ -496,6 +496,15 @@ class ContractCFG(CFG):
             result = _search_libs(self.using_libraries[target_type])
             if result:
                 return result
+        # (2026-11-27) 타입 별칭 — `using SafeMath for uint;` 의 키 `uint` 는 수신자 타입 `uint256` 과 같다(int·byte 도).
+        #   의존성 pkl 에 이미 별칭 키로 저장돼 있으므로 등록이 아니라 조회에서 맞춘다.
+        _canon = {"uint": "uint256", "int": "int256", "byte": "bytes1"}
+        _ct = _canon.get(target_type, target_type)
+        for key, libs in self.using_libraries.items():
+            if key != target_type and _canon.get(key, key) == _ct:
+                result = _search_libs(libs)
+                if result:
+                    return result
 
         # `using Lib for Lib.Struct;` 처럼 qualified 이름으로 등록된 경우 대비:
         # target_type이 bare 이름("uq144x112")이면 마지막 dot-segment가 일치하는

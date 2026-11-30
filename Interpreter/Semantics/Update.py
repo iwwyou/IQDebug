@@ -55,6 +55,14 @@ def _lhs_roots(expr):
     return [expr.identifier] if expr.identifier else []
 
 
+
+def _is_dyn_bytes(v) -> bool:
+    """(2026-11-30) 동적 `bytes`·`string` 값 변수인가(bytesN·배열·struct 아님)."""
+    if not isinstance(v, Variables) or isinstance(v, (ArrayVariable, MappingVariable, StructVariable, EnumVariable)):
+        return False
+    t = getattr(v, "typeInfo", None)
+    return getattr(t, "typeCategory", None) not in ("array", "mapping", "struct") and         getattr(t, "elementaryTypeName", None) in ("bytes", "string")
+
 class Update :
 
     def __init__(self, an: "ContractAnalyzer"):
@@ -103,6 +111,14 @@ class Update :
             return True
         return False
 
+    def _heap_rooted(self, expr) -> bool:
+        st = self.an.storage
+        r = expr
+        while getattr(r, "context", None) in ("MemberAccessContext", "IndexAccessContext"):
+            r = r.base
+        return getattr(r, "context", None) == "IdentifierExpContext" and \
+            str(getattr(r, "identifier", "")).startswith(st.HEAP + st.REF_SEP)
+
     def update_left_var(self, expr, rVal, operator, variables, callerObject=None, callerContext=None,
                         log:bool=False, line_no:int=None, top_expr=None, assume: bool = False):
         """대입 하나. (2026-10-23) 최상위 호출이 끝나면(LHS 경로 전체에 값을 쓴 뒤)
@@ -116,6 +132,10 @@ class Update :
         # (2026-11-26) storage 참조를 통한 쓰기 = 그 위치에 쓰기 — 경로를 펼친 LHS 로 (전파·무효화도 원래 경로 기준)
         from Interpreter.Semantics.Storage import expand_refs, split_choice, _join_into
         expr = expand_refs(expr, variables)
+        expr = self.an.storage.expand_pointers(expr, variables)      # (M3b) 경로 안의 memory 포인터
+        if isinstance(rVal, (StructVariable, ArrayVariable)) and self.an.storage.has_pointer(rVal) and \
+                not self._heap_rooted(expr):
+            rVal = self.an.storage.materialize(rVal, variables)     # (M3b) memory → storage 등 복사 = 포인터를 푼 값
         alts = split_choice(expr)
         if alts is not None:
             # 후보가 여럿인 위치에 쓰기 — 어느 후보인지 모르므로 후보마다 "옛 값 ∪ 새 값"(weak). 좁히기(assume)는 하지 않는다.
@@ -361,12 +381,48 @@ class Update :
         # Interval 도 int 도 아니면 (아직 심볼릭) – 아무 것도 못 함
         return None
 
+    def havoc_memory_bytes(self, env) -> None:
+        """(2026-11-30) env 의 memory 동적 bytes·string 값을 모두 ⊤ — heap 객체(struct 멤버·배열 원소) 안까지."""
+        seen = set()
+
+        def walk(v, in_heap):
+            if id(v) in seen:
+                return
+            seen.add(id(v))
+            if isinstance(v, StructVariable):
+                for m in v.members.values():
+                    walk(m, in_heap)
+            elif isinstance(v, ArrayVariable):
+                for x in v.elements.values():
+                    walk(x, in_heap)
+            elif _is_dyn_bytes(v) and (in_heap or getattr(v.typeInfo, "dataLocation", None) == "memory"):
+                v.value = VariableEnv.top_from_soltype(v.typeInfo, v.identifier).value
+
+        heap = self.an.storage.HEAP + self.an.storage.REF_SEP
+        for k, v in list(env.items()):
+            walk(v, k.startswith(heap))
+
     def update_left_var_of_index_access_context(self, expr, rVal, operator, variables,
                                                 callerObject=None, callerContext=None,
                                                 log:bool=False, line_no:int=None, top_expr=None):
         # base expression에 대한 재귀
         base_obj = self._update_left_var(expr.base, rVal, operator, variables,
                                         None, "IndexAccessContext", log, line_no, top_expr)
+
+        # (2026-11-30) 조건 정제(assume) 중 바탕 칸을 못 찾음(키가 ⊥ 인 경로 등, VVET9 `src != msg.sender && allowance[src][..]`) —
+        #   정제는 선택이므로 건너뛴다(건전). 예전엔 index 식(`msg.sender`)을 변수처럼 따라가다 `'str'.identifier` 로 죽었다.
+        if self._assume and not isinstance(base_obj, Variables):
+            return None
+
+        # (2026-11-30) 동적 bytes 의 원소 쓰기(`buffer[i] = bytes1(..)`, Strings.toString 류) — 원소 단위로 모델링하지 않는다.
+        #   쓴 변수는 ⊤, memory 면 별칭일 수 있는 모든 memory bytes·string(heap 객체 안 포함)도 ⊤, callee 에서 썼으면 호출자 쪽도
+        #   ⊤(Engine.invoke_callee). 예전엔 `Literal context '0' not handled` 로 실패했다(KNOWN_ISSUES I24-3).
+        if _is_dyn_bytes(base_obj):
+            base_obj.value = VariableEnv.top_from_soltype(base_obj.typeInfo, base_obj.identifier).value
+            if getattr(base_obj.typeInfo, "dataLocation", None) != "storage":
+                self.havoc_memory_bytes(variables)
+                self.an.memory_bytes_writes = getattr(self.an, "memory_bytes_writes", 0) + 1
+            return None
 
         # (2026-10-23) mapping / array 는 Storage 로 — 읽기(Evaluation.evaluate_index_access_context)와 같은 키 해석·선택
         if isinstance(base_obj, (MappingVariable, ArrayVariable)):

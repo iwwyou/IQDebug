@@ -1,0 +1,37 @@
+  25/83 (343s)
+  50/83 (459s)
+  75/83 (583s)
+  83/83 (628s)
+{
+ "functions": 521,
+ "stage": {
+  "nav": 481,
+  "evaluate": 40
+ },
+ "stage_by_tier": {
+  "T1": {
+   "nav": 303,
+   "evaluate": 23
+  },
+  "T2": {
+   "nav": 178,
+   "evaluate": 17
+  }
+ },
+ "abstract": {
+  "functions": 0,
+  "reaches_unimplemented": 0,
+  "stage_reaching_unimpl": {},
+  "stage_not_reaching": {}
+ },
+ "nav_violations": {
+  "S1": 0,
+  "S2": 0,
+  "S3": 0,
+  "S4": 0
+ },
+ "workers": {
+  "timeout": 0,
+  "crash": 0
+ }
+}

@@ -136,8 +136,22 @@
 | 1′ | 의존성 빌드 실패 A~H (`KNOWN_ISSUES.md` I5·I7 해결 참고) | ✅ 2026-11-25 — 415 / 415 Complete |
 | 2 | storage 참조: 지역 포인터 → index 고정 → callee 파라미터 → 재바인딩·반환 → join·루프 → 배열 변경·assembly | ✅ 2026-11-26 — 지역 포인터·index 고정·재바인딩·callee 파라미터·반환·후보 모음 join·루프, pop·delete 뒤 참조와 `.slot` 은 명시적 거부 (forge 예제 전부 포함, 표본 성공→실패 0, 규칙 = `SEMANTICS_LOCATIONS.md`). 남은 정밀도: x 를 다시 대입하기 전 `d`·`s[x]` 같은 칸 관계 — **보류, 고민되는 지점들과 함께 나중에 한꺼번에 재검토**(2026-11-26 사용자) |
 | 3 | 슬롯: 정적 슬롯 정리 → mapping·배열 칸 추가 → 프론트·서버(의존성 포함), 빈 배열 접근 revert | ✅ 2026-11-27 — 엔진: 컨테이너 정보·mapping 입력 방식(변수/값, 섞기 거부)·`slotCells`("지금 → 칸")·동적 배열 `.length` 슬롯 제거·타깃 storage 파라미터 위치 입력(`SEMANTICS_LOCATIONS.md` §3.2). 서버: 요청 `deps`(첨부 원문) → 내용 해시별 레지스트리 빌드 → 세션 로드, 세션 키에 deps 해시. 프론트: 컨테이너 블록(접기 ≥8, 더 보기), 방식 토글, 원소 추가·length 표시, 위치 선택. 화면 확인은 아직 |
-| 4 | memory 별칭 | 대기 |
+| 4 | memory 별칭 | ✅ 2026-11-27 — heap 객체(할당 지점마다, 재할당은 weak) + 포인터(변수·인자·반환·객체 안 멤버/원소), 객체 안 위치 별칭, memory→storage 는 푼 사본, 표시는 값. forge 17 경우(`SEMANTICS_LOCATIONS.md` §2.4) |
 | 5 | F0 재측정 한 번, 비교 실험 | 대기 |
+
+### 남은 일 (2026-11-27 정리, baseline 제외) — 진행 순서: ① 엔진 실패 묶음 → ② 4단계 memory 별칭 → ③ B1·계측·5단계 F0
+
+표본(521) 성공 426 / 실패 95 기준.
+1. **엔진 해석 실패** — using-for·오버로드(`.sub` on uint, Compound `Exp` `mul_`·`div_`) ~25 · 입력 위치 못 찾음(`compAccrued[x].mantissa`,
+   인덱스에 호출 `_roles[getRoleAdmin(role)]` — **규칙 결정 필요**) ~14 · Yul 여러 줄 식·`if` 15 · 외부 컨트랙트 타입 멤버
+   (`.onERC721Received`, `IERC721Receiver`, `type(I).interfaceId`) ~13 · 기타 단발(`new` struct 배열, `logical_not`, 불변식 위반 등).
+2. **정밀도·soundness** — memory 별칭(4단계, unsound) · 보류 묶음(같은 칸 관계, 루프 widening 합, enum `{A..C}`, 주소 `!=`) · I20-6~9 ·
+   storage 파라미터끼리 별칭 · `.slot` 17 곳 결정.
+3. **KNOWN_ISSUES** — I3(constructor EXIT, S2 153) · I8 · I9 · I10 · I6 · I16.
+4. **탐색(B)** — B1 순수 모듈 추출 + B3 가드(대량 실험 전제) · B2 · B4 · B5 · B6 · B8 · B9 · B10(do-while).
+5. **화면** — enum select·IReturn "호출 n곳" 확인 · Debug Input 높이 · struct 전체 행 "+ 원소" 중복 · 상태 이름의 `AddressSet({1})` 표기 · Dependencies 옛 mock.
+6. **계측·하네스·측정** — C1~C8(슬롯 도출 48→137 초 포함) · D1 입력 생성기 저장소 정식화 · D2·D3·D5 · 5단계 전체 F0 · F0-1~5 · F1~F3.
+7. **정리** — `test_multiline`(solc 게이트 `A.sol`) · E3·E4 · 측정 스크립트 저장소 밖.
 
 ### 표본 측정 (2026-11-25, 5 번째 파일마다 = 파일 83 · 함수 521, 저장소 밖 스크립트)
 

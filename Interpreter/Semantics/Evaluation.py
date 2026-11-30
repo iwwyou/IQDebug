@@ -108,6 +108,8 @@ def _is_constant_expr(expr) -> bool:
     이런 식은 **타입이 없고** 상대 피연산자/대입 대상의 타입으로 변환된다."""
     if expr is None:
         return False
+    if getattr(expr, "context", None) == "TupleExpressionContext" and len(getattr(expr, "elements", None) or []) == 1:
+        return _is_constant_expr(expr.elements[0])   # (2026-11-27) 괄호식 `(10**9)` — 예전엔 uint256 피연산자로 봐 폭을 넓혔다(VVET9)
     if getattr(expr, "context", None) == "LiteralExpContext":
         return _is_numeric_literal(expr)
     if getattr(expr, "left", None) is not None and getattr(expr, "right", None) is not None:
@@ -203,6 +205,18 @@ def _unify_operand_types(expr, L, R):
     return L, R
 
 
+
+def _expr_has_call(e) -> bool:
+    """(2026-11-30) 식에 함수 호출이 있는가(형변환·struct 생성자도 호출 모양이면 포함 — 보수적으로)."""
+    if not isinstance(e, Expression):
+        return False
+    if getattr(e, "context", None) in ("FunctionCallContext", "FunctionCallOptionContext"):
+        return True
+    for f in ("left", "right", "base", "index", "expression", "condition", "true_expr", "false_expr"):
+        if _expr_has_call(getattr(e, f, None)):
+            return True
+    return any(_expr_has_call(x) for x in (getattr(e, "arguments", None) or []) + (getattr(e, "elements", None) or []))
+
 class Evaluation :
 
     def __init__(self, analyzer: "ContractAnalyzer"):
@@ -293,7 +307,8 @@ class Evaluation :
         if ifc_cfg is None:
             raise ValueError(f"@IReturn: interface '{interface_name}' 의 선언을 찾지 못함 (의존성 누락)")
         ifc_fcfg = ifc_cfg.get_function_cfg(func_name)
-        if not ifc_fcfg or not ifc_fcfg.return_types:
+        rts = self.declared_return_types(ifc_fcfg) if ifc_fcfg else []   # (2026-11-30) 이름 있는 반환 포함
+        if not rts:
             return None
 
         # top 값 생성
@@ -305,11 +320,11 @@ class Evaluation :
                not isinstance(tv, (StructVariable, ArrayVariable, MappingVariable, EnumVariable)):
                 tv = tv.value
             return tv
-        if len(ifc_fcfg.return_types) > 1:
+        if len(rts) > 1:
             top_val = [_top(rt, f"{interface_name}.{func_name}_ret{i}")
-                       for i, rt in enumerate(ifc_fcfg.return_types)]
+                       for i, rt in enumerate(rts)]
         else:
-            top_val = _top(ifc_fcfg.return_types[0], f"{interface_name}.{func_name}_ret")
+            top_val = _top(rts[0], f"{interface_name}.{func_name}_ret")
 
         # entries의 access chain을 따라 값 설정
         for chain, val in entries.items():
@@ -507,14 +522,17 @@ class Evaluation :
                 continue
             fcfg = cfg.get_function_cfg(func_name)
             if fcfg is not None:
-                if not fcfg.return_types:
+                # (2026-11-30) 이름 있는 반환(`returns (uint256 amountOut)`)의 타입은 return_vars 에 있다 — 예전엔 return_types 만 봐
+                #   void 로 판정, None 을 돌려줬다(ArthPool `UniswapPairOracle(a).consult(..)` → 뒤 나눗셈에서 'NoneType'.is_bottom).
+                rts = self.declared_return_types(fcfg)
+                if not rts:
                     return None                                   # void 함수: 값 없음
-                if len(fcfg.return_types) > 1:
+                if len(rts) > 1:
                     # ★ (Phase 3b) 다중 반환 = 반환 타입별 ⊤ 의 리스트. 예전엔 첫 반환 타입 하나만 돌려줘
                     #   `(a, b, , , c) = feed.latestRoundData()` 의 튜플 대입이 (조용히) 무시됐다.
                     return [self._top_of_type(t, cfg, f"{name}.{func_name}_ret{i}")
-                            for i, t in enumerate(fcfg.return_types)]
-                return self._top_of_type(fcfg.return_types[0], cfg, f"{name}.{func_name}_ret")
+                            for i, t in enumerate(rts)]
+                return self._top_of_type(rts[0], cfg, f"{name}.{func_name}_ret")
             svn = getattr(cfg, 'state_variable_node', None)
             sv = (getattr(svn, 'variables', {}) or {}).get(func_name) if svn is not None else None
             if sv is not None and getattr(sv, 'typeInfo', None) is not None \
@@ -630,6 +648,10 @@ class Evaluation :
             return None
         ctx = getattr(expr, "context", None)
 
+        # ── `payable(x)` = address payable (2026-11-27, `payable(msg.sender).transfer(..)` 의 수신자)
+        if ctx == "PayableFunctionCallContext":
+            return self._elementary_type("address")
+
         # ── 괄호식 `(e)` = 원소 하나인 튜플 식 — 안쪽 식의 타입 (2026-11-27, `(a.mul(b)).div(c)` 의 수신자)
         if ctx == "TupleExpressionContext" and len(getattr(expr, "elements", None) or []) == 1:
             return self._static_type_of(expr.elements[0], variables)
@@ -668,7 +690,10 @@ class Evaluation :
                 t.typeCategory = "elementary"
                 t.elementaryTypeName = resolved
                 t.aliasName = ty
-            elif ty in self.an.interface_names:
+            elif ty in self.an.interface_names or (ty in (self.an.contract_cfgs or {})
+                                                   and ty not in (self.an.library_cfgs or {})):
+                # (2026-11-27) 컨트랙트 타입 캐스트 `CToken(c)` 도 — 엔진의 다른 곳(변수 선언)과 같이 "interface" 범주로 적는다.
+                #   예전엔 이름만 든 elementary 타입이 돼 `CToken(c).totalBorrows()` 의 반환 타입을 못 찾았다
                 t.typeCategory = "interface"
                 t.interfaceName = ty
             else:
@@ -837,6 +862,22 @@ class Evaluation :
         n_explicit = len(getattr(expr, "arguments", None) or []) + len(getattr(expr, "named_arguments", None) or {})
         bname = (getattr(base_e, "identifier", None)
                  if getattr(base_e, "context", None) == "IdentifierExpContext" else None)
+        if bname in ("super", "this") and bname not in variables:
+            # (2026-11-27) `super.f()`·`this.f()` — 디스패치와 같은 선형화 범위의 같은 이름 함수들. 반환 타입이 하나로 모이면 그것
+            #   (Aave `super.totalSupply().rayMul(..)` 의 수신자)
+            try:
+                L = self.linearize(self._dispatch_root_cfg())
+                if bname == "super":
+                    own = self.engine._fcfg_owner(self.an.current_target_function_cfg)[0]
+                    names = [self._cfg_name(c) for c in L]
+                    L = L[names.index(own) + 1:] if own in names else L
+                fs = [fs_[0] for fs_ in self._functions_named(L, member).values()]
+            except Exception:                   # noqa: BLE001
+                fs = []
+            rts = {self._type_name(self._single_return_type(f)) for f in fs if self._single_return_type(f) is not None}
+            if fs and len(rts) == 1:
+                return next(self._single_return_type(f) for f in fs if self._single_return_type(f) is not None)
+            return None
         if bname is not None and bname not in variables and bname in (self.an.library_cfgs or {}):
             subs = (self.an.library_cfgs[bname].functions or {}).get(member) or {}
             cands = [f for f in subs.values() if len(getattr(f, "parameters", None) or []) == n_explicit]
@@ -873,6 +914,15 @@ class Evaluation :
                 f = cfg.get_function_cfg(member)
                 if f is not None:
                     return self._single_return_type(f)
+                # (2026-11-27) public 상태변수 getter — 반환 타입 = 값 타입(mapping·배열은 키를 인자로 받고 값을 돌려준다).
+                #   struct getter 는 멤버 튜플이라 정하지 않는다(Compound `CToken(c).totalBorrows()`)
+                svn = getattr(cfg, "state_variable_node", None)
+                sv = (getattr(svn, "variables", {}) or {}).get(member) if svn is not None else None
+                if sv is not None:
+                    t = getattr(sv, "typeInfo", None)
+                    while getattr(t, "typeCategory", None) in ("mapping", "array"):
+                        t = t.mappingValueType if t.typeCategory == "mapping" else t.arrayBaseType
+                    return t if getattr(t, "typeCategory", None) != "struct" else None
                 queue.extend(getattr(cfg, "parent_contracts", None) or [])
         return None
 
@@ -898,6 +948,13 @@ class Evaluation :
         #   (2026-10-23) 후보 = 디스패치와 같은 범위(가장 파생된 컨트랙트의 선형화 전체, 라이브러리면 그 라이브러리)
         if self._executing_contract_cfg() is None:
             return None
+        # (2026-11-27) struct 생성자 `S(...)` 의 타입 = 그 struct (Compound `mul_(Exp({..}), Exp({..}))` 오버로드)
+        try:
+            sd = self._find_struct_def(name)
+        except Exception:                       # noqa: BLE001
+            sd = None
+        if sd is not None and hasattr(sd, "type"):
+            return sd.type(name)
         subs = {sig: fs[0] for sig, fs in
                 self._functions_named(self.linearize(self._dispatch_root_cfg()), name).items()}
         if not subs:
@@ -914,6 +971,16 @@ class Evaluation :
         cands = [f for f in with_rt if self._arity(f) == n_args]
         if len(cands) == 1:
             return self.declared_return_types(cands[0])[0]
+        # ③ (2026-11-27) 인자의 정적 타입으로 — `mul_(mul_(a, b), c)` 의 안쪽 호출(Compound `Exp` 오버로드). 인자 타입을 모르면
+        #   그 자리는 아무 타입이나 받는다. 남은 후보의 반환 타입이 하나로 모이면 그것. `_select_overload` 는 여전히 부르지 않는다.
+        arg_t = [self._type_name(self._static_type_of(a, variables)) for a in (getattr(expr, "arguments", None) or [])]
+        def _ptypes(f):
+            rv = getattr(f, "related_variables", {}) or {}
+            return [self._type_name(getattr(rv.get(p), "typeInfo", None)) for p in (getattr(f, "parameters", []) or [])]
+        fit = [f for f in cands if all(a is None or a == t for a, t in zip(arg_t, _ptypes(f)))]
+        rts = {self._type_name(self.declared_return_types(f)[0]) for f in fit}
+        if fit and len(rts) == 1 and next(iter(rts)) is not None:
+            return self.declared_return_types(fit[0])[0]
         return None
 
     def find_function_overloads_in_hierarchy(self, contract_cfg, function_name: str):
@@ -1505,8 +1572,10 @@ class Evaluation :
             return StructVariable(fresh_id, sol_t, scope="memory")
 
         # ── (D) 컨트랙트 new Foo()  → 심볼릭 address ───────────────
-        if sol_t.typeCategory == "userDefined" :
-            # "fresh address"를 set domain TOP 으로
+        # (2026-11-30) 1단계 이후 컨트랙트 타입은 "contract"(abstract·interface 이름이면 "interface") 범주다 — 예전 "userDefined" 만 봐
+        #   `new Proxy(..)` 가 "unsupported 'new' type" 이었다(Aave PoolConfigurator). 생성자는 다른 인스턴스의 storage 라 해석하지
+        #   않는다(외부 호출과 같은 취급, KNOWN_ISSUES I24-1-3). 새 주소 = ⊤.
+        if sol_t.typeCategory in ("userDefined", "contract", "interface"):
             return AddressSet.top()
 
         # ── (E) 기본형 new uint[](...) 처럼 size 없는 array 등
@@ -1672,6 +1741,48 @@ class Evaluation :
 
         # 기타 타입
         raise ValueError(f"Unsupported literal expr_type '{ety}'")
+
+    def memory_pointer(self, expr, variables):
+        """(2026-11-27, 4단계) 식이 **이미 있는 memory 객체**를 가리키면 그 참조(별칭), 아니면 None(새 객체가 필요한 값 —
+        `new`, struct 생성자, storage·calldata 에서 복사)."""
+        from Interpreter.Semantics.Storage import Storage
+        ctx = getattr(expr, "context", None)
+        if ctx == "TupleExpressionContext" and len(getattr(expr, "elements", None) or []) == 1:
+            return self.memory_pointer(expr.elements[0], variables)
+        if ctx == "IdentifierExpContext":
+            v = variables.get(getattr(expr, "identifier", None))
+            return v if Storage.is_memory_ref(v) else None
+        if ctx == "ConditionalExpContext":
+            c = self.evaluate_expression(expr.condition, variables, None, None)
+            lo, hi = getattr(c, "min_value", 0), getattr(c, "max_value", 1)
+            a = self.memory_pointer(expr.true_expr, variables) if hi == 1 else None
+            b = self.memory_pointer(expr.false_expr, variables) if lo == 0 else None
+            if lo == hi == 1:
+                return a
+            if lo == hi == 0:
+                return b
+            return Storage.join_refs(a, b) if a is not None and b is not None else None
+        if ctx in ("MemberAccessContext", "IndexAccessContext"):
+            # (2026-11-27, 4단계 M3a) memory 객체 안의 위치(`arr[i]`, `s1.arr`) — 그 위치를 가리키는 참조(index 는 지금 값으로 고정).
+            #   그 위치에 이미 다른 객체를 가리키는 포인터가 들어 있으면 그 포인터(M3b).
+            from Interpreter.Semantics.Storage import expand_refs
+            st = self.an.storage
+            ex = expand_refs(expr, variables)
+            root = ex
+            while getattr(root, "context", None) in ("MemberAccessContext", "IndexAccessContext"):
+                root = root.base
+            heap = st.HEAP + st.REF_SEP
+            if not (getattr(root, "context", None) == "IdentifierExpContext"
+                    and str(getattr(root, "identifier", "")).startswith(heap)):
+                return None
+            cur = self.evaluate_expression(ex, variables, None, None)
+            if Storage.is_memory_ref(cur):
+                return cur
+            ref, hidden = st.freeze_ref(f"{heap}p{id(expr) & 0xffffff:06x}", None, ex, variables)
+            variables.update(hidden)
+            ref.memory = True
+            return ref
+        return None
 
     def evaluate_ref_call(self, expr, variables):
         """storage 를 반환하는 호출 — 칸이 아니라 위치(StorageRef)를 돌려받는다 (Storage.freeze_ref 가 쓴다)."""
@@ -1964,8 +2075,24 @@ class Evaluation :
             callerObject: Variables | None = None,
             callerContext: str | None = None):
 
+        # (2026-11-30, KNOWN_ISSUES I24-1-2) 함수 타입의 멤버 — 바탕(`IERC721Receiver.onERC721Received`,
+        #   `IERC1155Receiver(to).onERC1155Received`, `this.f`)은 값으로 평가하지 않는다.
+        #   `.selector` = 함수 시그니처로 정해지는 bytes4 상수 → ⊤(4). `.address` = 그 함수가 속한 컨트랙트의 주소
+        #   (`controller.provisionPool.address` = controller). 예전엔 바탕을 주소 멤버로 풀다 "unresolved address member".
+        if callerContext != "functionCallContext":
+            if expr.member == "selector":
+                return BytesSet.top(4)
+            if expr.member == "address" and getattr(expr.base, "context", None) == "MemberAccessContext":
+                try:
+                    recv = self.evaluate_expression(expr.base.base, variables, None, None)
+                except Exception:                   # noqa: BLE001 — 수신자를 못 풀면 모르는 주소
+                    recv = None
+                recv = getattr(recv, "value", recv)
+                return recv if isinstance(recv, AddressSet) else AddressSet.top()
+
         baseVal = self.evaluate_expression(expr.base, variables, None,
                                            "MemberAccessContext")
+        baseVal = self.an.storage.deref(baseVal, variables)     # (M3b) 객체 안의 포인터
         member = expr.member
 
         # ──────────────────────────────────────────────────────────────
@@ -2317,6 +2444,10 @@ class Evaluation :
             #   **그대로 통과**하므로 기존 경로는 영향이 없다. 매핑일 때는
             #   `get_or_create` → `_make_value` 로 **정의가 붙은 struct** 를 만든다.
 
+            # ⓪ (M3b) memory 포인터 멤버 — 포인터 자체(다음 접근이 따라간다; 별칭을 만들 때도 이것)
+            if self.an.storage.is_memory_ref(nested):
+                return nested
+
             # ① enum (저장형 uint) -----------------------------------------
             if isinstance(nested, EnumVariable):
                 return self._mapping_lookup_if_needed(nested.value, callerObject)
@@ -2402,6 +2533,8 @@ class Evaluation :
         # ──────────────────────────────────────────────────────────────
         if isinstance(baseVal, dict) and baseVal.get("isType"):
             T = baseVal["typeName"]
+            if member == "interfaceId":
+                return BytesSet.top(4)          # (2026-11-30) `type(I).interfaceId` — 인터페이스로 정해지는 bytes4 상수 → ⊤(4)
             if member not in {"max", "min"}:
                 raise ValueError(f"Unsupported type property '{member}' for {T}")
 
@@ -2482,14 +2615,28 @@ class Evaluation :
 
         # 1) base 해석
         base_val = self.evaluate_expression(expr.base, variables, None, "IndexAccessContext")
+        base_val = self.an.storage.deref(base_val, variables)     # (M3b) 객체 안의 포인터
 
         # (2026-10-23) mapping / array 는 키 해석·선택을 Storage 한 곳에서 — 식별자·리터럴·멤버·이항식 인덱스마다
         #   따로 있던 키 규칙(첫 구체 키 선택, 표본 join, 이름 키 등)이 서로 달라 unsound 했다. Storage.py 참고.
         if isinstance(base_val, (MappingVariable, ArrayVariable)) and expr.index is not None:
             cell = self.an.storage.read(base_val, expr.index, variables)
+            if self.an.storage.is_memory_ref(cell):
+                return cell                     # (M3b) 원소가 다른 memory 객체를 가리키는 포인터 — 다음 접근이 따라간다
             return cell if is_composite(cell) else cell.value
 
+        # (2026-11-30) bytes·string·bytesN 의 원소 읽기 = bytes1 ⊤. 예전엔 아래 폴백이 index 식을 그 자리에서 평가해
+        #   `b[1]` 이 index 값 1 을 bytes1 로 돌려줬다(조용히 틀림 — `bytes memory`·`bytes32` 모두).
         if expr.index is not None:
+            try:
+                bt = self._static_type_of(expr.base, variables)
+            except Exception:                   # noqa: BLE001 — 정적 타입을 모르면 예전 경로
+                bt = None
+            et = getattr(bt, "elementaryTypeName", None) if getattr(bt, "typeCategory", None) not in \
+                ("array", "mapping", "struct") else None
+            if et in ("bytes", "string") or (et and et.startswith("bytes") and et[5:].isdigit()):
+                self.evaluate_expression(expr.index, variables, None, None)     # index 식 자체의 오류는 그대로 드러낸다
+                return BytesSet.top(1)
             return self.evaluate_expression(expr.index, variables, base_val, "IndexAccessContext")
         else:
             raise ValueError(f"There is no index expression")
@@ -2741,11 +2888,12 @@ class Evaluation :
         ②  LHS 변수에 반영(update_left_var)
         ③  RHS 값을 그대로 반환
         """
+        # (2026-11-30) 문장·조건 노드의 식은 해석 전에 부수효과를 빼낸다(SideEffects.py) — 여기는 그 밖의 경로(intent 등)의 폴백.
+        #   예전엔 연산자를 보지 않고 항상 `=` 로 대입해 `(x >>= 2)` 가 `x = 2` 가 됐다.
         r_val = self.evaluate_expression(expr.right, variables, None, None)
-        # LHS 쪽 환경 업데이트
-        self.up.update_left_var(expr.left, r_val, '=', variables,
+        self.up.update_left_var(expr.left, r_val, expr.operator or '=', variables,
                              callerObject, callerContext, None, None, False)
-        return r_val  # ← ‘값을 돌려주기’ 핵심!
+        return self.evaluate_expression(expr.left, variables, None, None)
 
     def evaluate_tuple_expression_context(self, expr, variables,
                                           callerObject=None, callerContext=None):
@@ -2799,7 +2947,41 @@ class Evaluation :
             return self.evaluate_binary_operator_of_index(result, callerObject)
         return result
 
+    def _short_circuit(self, expr, variables):
+        """(2026-11-30) `A && B` / `A || B` 의 단락 평가 — B 는 A 가 참(||: 거짓)인 상태에서만 평가된다.
+        예전엔 B 를 전체 상태에서 평가해 `i < len && arr[i] < v` 의 `arr[i]` 범위 밖 접근(⊥)이 식 전체를 ⊥ 로 만들었다(MinHeap).
+        A 에 함수 호출이 있으면(정제가 호출을 다시 해석한다) None — 예전 방식으로."""
+        op = expr.operator
+        if _expr_has_call(expr.left):
+            return None
+        a = self.evaluate_expression(expr.left, variables, None, "Binary")
+        if not isinstance(a, BoolInterval) or a.is_bottom():
+            return None
+        if op == "&&" and a.max_value == 0:
+            return BoolInterval(0, 0)
+        if op == "||" and a.min_value == 1:
+            return BoolInterval(1, 1)
+        env = VariableEnv.copy_variables(variables)
+        self.an.refiner.update_variables_with_condition(env, expr.left, op == "&&")
+        b = self.evaluate_expression(expr.right, env, None, "Binary")
+        if VariableEnv.is_interval(b) and not isinstance(b, BoolInterval):
+            b = VariableEnv.convert_int_to_bool_interval(b)
+        if not isinstance(b, BoolInterval):
+            return None
+        vals = set()
+        if op == "&&" and a.min_value == 0:
+            vals.add(0)                         # A 가 거짓인 경로
+        if op == "||" and a.max_value == 1:
+            vals.add(1)                         # A 가 참인 경로
+        if not b.is_bottom():                   # B 가 ⊥ = A 가 참(||: 거짓)인 경로는 revert
+            vals.update(range(b.min_value, b.max_value + 1))
+        return BoolInterval(min(vals), max(vals)) if vals else BoolInterval.bottom()
+
     def evaluate_binary_operator(self, expr, variables, callerObject=None, callerContext=None):
+        if expr.operator in ("&&", "||"):
+            sc = self._short_circuit(expr, variables)
+            if sc is not None:
+                return sc
         leftInterval = self.evaluate_expression(expr.left, variables, None, "Binary")
         rightInterval = self.evaluate_expression(expr.right, variables, None, "Binary")
         operator = expr.operator
@@ -3137,6 +3319,12 @@ class Evaluation :
                         return self._mapping_lookup_if_needed(
                             self._construct_struct(lib_structs[func_name], qname, expr, variables),
                             callerObject)
+                    # (2026-11-30) `Lib.E(x)` = 라이브러리에 정의된 enum 으로의 형변환(Aave `DataTypes.InterestRateMode(params.rateMode)`).
+                    #   예전엔 함수로 찾다 `library call 'None': function not found`.
+                    lib_enums = getattr(ccfg, "enumDefs", {}) or {}
+                    if lib_fcfg is None and func_name in lib_enums and n_args == 1:
+                        return self._mapping_lookup_if_needed(
+                            self._enum_cast(lib_enums[func_name], expr.arguments[0], variables), callerObject)
                     # overload: 인자 개수로 매칭
                     if lib_fcfg and len(lib_fcfg.parameters) != n_args:
                         if func_name in ccfg.functions:
@@ -3227,6 +3415,22 @@ class Evaluation :
         return self._resolve_and_call_internal(expr, variables, callerObject, callerContext,
                                                function_name, contract_cfg)
 
+    def _member_pointer(self, arg_expr, proto, variables):
+        """(M3b) memory 객체의 복합 멤버·원소에 넣을 포인터."""
+        ptr = self.memory_pointer(arg_expr, variables)
+        if ptr is None:
+            v = (self.evaluate_ref_call(arg_expr, variables) if getattr(arg_expr, "context", None) == "FunctionCallContext"
+                 else self.evaluate_expression(arg_expr, variables, None, None))
+            if self.an.storage.is_memory_ref(v):
+                ptr = v
+            else:
+                if not isinstance(v, (StructVariable, ArrayVariable)):
+                    raise ValueError(f"memory 멤버 `{arg_expr}`: 값이 struct·배열이 아니다({type(v).__name__})")
+                ptr = self.an.storage.alloc(variables, arg_expr, v, getattr(proto, "typeInfo", None), proto.identifier)
+        out = VariableEnv.copy_single_variable(ptr)
+        out.identifier = proto.identifier
+        return out
+
     def _construct_struct(self, struct_def, qualified_name, expr, variables):
         """구조체 생성자 `S(a, b)` / `S({x: a})` / `Lib.S(a)` → memory StructVariable."""
         new_struct = StructVariable(
@@ -3241,8 +3445,11 @@ class Evaluation :
         if named_args:
             for field_name, field_expr in named_args.items():
                 if field_name in new_struct.members:
-                    field_value = self.evaluate_expression(field_expr, variables, None, None)
                     field_var = new_struct.members[field_name]
+                    if isinstance(field_var, (StructVariable, ArrayVariable)):
+                        new_struct.members[field_name] = self._member_pointer(field_expr, field_var, variables)
+                        continue
+                    field_value = self.evaluate_expression(field_expr, variables, None, None)
                     if isinstance(field_var, Variables):
                         # (Phase 4b) 필드 선언 타입으로 암묵 변환
                         field_var.value = coerce_to_declared(field_value, getattr(field_var, "typeInfo", None),
@@ -3252,8 +3459,12 @@ class Evaluation :
             member_names = list(new_struct.members.keys())
             for i, arg_expr in enumerate(expr.arguments):
                 if i < len(member_names):
-                    field_value = self.evaluate_expression(arg_expr, variables, None, None)
                     field_var = new_struct.members[member_names[i]]
+                    if isinstance(field_var, (StructVariable, ArrayVariable)):
+                        # (M3b) 복합 멤버 = 다른 memory 객체를 가리키는 포인터(인자가 memory 객체면 그것, 아니면 새 객체)
+                        new_struct.members[member_names[i]] = self._member_pointer(arg_expr, field_var, variables)
+                        continue
+                    field_value = self.evaluate_expression(arg_expr, variables, None, None)
                     if isinstance(field_var, Variables):
                         # (Phase 4b) 필드 선언 타입으로 암묵 변환
                         field_var.value = coerce_to_declared(field_value, getattr(field_var, "typeInfo", None),
@@ -3466,7 +3677,13 @@ class Evaluation :
                 for var_name, var_obj in ((svn.variables if svn else {}) or {}).items():
                     caller_env.setdefault(var_name, var_obj)
                 break
-        return self.engine.invoke_callee(library_function_cfg, values, caller_env, kind="library", call_expr=expr)
+        out = self.engine.invoke_callee(library_function_cfg, values, caller_env, kind="library", call_expr=expr)
+        # (2026-11-27, 4단계) callee 가 바꾸거나 만든 memory heap 객체는 임시 환경(caller_env)에 되써졌다 — 원래 환경으로 옮긴다
+        heap = self.an.storage.HEAP + self.an.storage.REF_SEP
+        for k, v in caller_env.items():
+            if k.startswith(heap):
+                variables[k] = v
+        return out
 
     def evaluate_super_function_call_context(self, expr, variables, dispatch_L):
         """super.f(...) / Base.f(...) — (Phase 4) 공통 진입점으로. 못 찾으면 예외(예전엔 ⊤).

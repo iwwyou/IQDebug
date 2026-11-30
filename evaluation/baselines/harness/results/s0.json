@@ -770,10 +770,10 @@
     "steps": 843,
     "warn_inferred": true,
     "sec": {
-     "compile": 1.831,
-     "deploy": 1.881,
-     "execute": 0.301,
-     "debug_session": 0.387
+     "compile": 0.74,
+     "deploy": 0.948,
+     "execute": 1.606,
+     "debug_session": 0.222
     },
     "artifacts": {
      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
@@ -811,12 +811,11 @@
       }
      ]
     },
-    "steps": 1693,
+    "steps": 1685,
     "warn_inferred": true,
     "sec": {
-     "compile": 4.342,
-     "execute": 3.945,
-     "debug_session": 6.128
+     "compile": 1.965,
+     "debug_session": 2.365
     },
     "artifacts": {
      "test_file": "test/S0.t.sol",
@@ -848,12 +847,11 @@
       }
      ]
     },
-    "steps": 1693,
+    "steps": 1685,
     "warn_inferred": true,
     "sec": {
-     "compile": 3.87,
-     "execute": 3.477,
-     "debug_session": 6.133
+     "compile": 1.593,
+     "debug_session": 3.028
     },
     "artifacts": {
      "test_file": "test/S0.t.sol",
@@ -887,8 +885,8 @@
     },
     "steps": null,
     "sec": {
-     "compile": 3.612,
-     "execute_script": 4.287
+     "compile": 3.469,
+     "execute_script": 3.773
     },
     "artifacts": {
      "E_src_stmts": 3,
@@ -924,10 +922,10 @@
     "steps": 1014,
     "warn_inferred": true,
     "sec": {
-     "compile": 1.821,
-     "deploy": 1.811,
-     "execute": 0.095,
-     "debug_session": 0.282
+     "compile": 0.758,
+     "deploy": 0.878,
+     "execute": 0.057,
+     "debug_session": 0.17
     },
     "artifacts": {
      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
@@ -971,12 +969,11 @@
       }
      ]
     },
-    "steps": 3180,
+    "steps": 2198,
     "warn_inferred": true,
     "sec": {
-     "compile": 4.3,
-     "execute": 4.353,
-     "debug_session": 6.718
+     "compile": 2.023,
+     "debug_session": 3.716
     },
     "artifacts": {
      "test_file": "test/S0.t.sol",
@@ -1011,12 +1008,11 @@
       }
      ]
     },
-    "steps": 67928,
+    "steps": 66946,
     "warn_inferred": true,
     "sec": {
-     "compile": 4.171,
-     "execute": 3.37,
-     "debug_session": 6.249
+     "compile": 1.897,
+     "debug_session": 2.792
     },
     "artifacts": {
      "test_file": "test/S0.t.sol",
@@ -1053,8 +1049,8 @@
     },
     "steps": null,
     "sec": {
-     "compile": 3.471,
-     "execute_script": 4.701
+     "compile": 1.549,
+     "execute_script": 2.056
     },
     "artifacts": {
      "E_src_stmts": 3,
@@ -1082,10 +1078,10 @@
     "steps": 228,
     "warn_inferred": true,
     "sec": {
-     "compile": 1.734,
-     "deploy": 1.844,
-     "execute": 0.131,
-     "debug_session": 0.273
+     "compile": 0.736,
+     "deploy": 0.803,
+     "execute": 0.052,
+     "debug_session": 0.137
     },
     "artifacts": {
      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
@@ -1122,12 +1118,11 @@
       }
      ]
     },
-    "steps": 2301,
+    "steps": 1319,
     "warn_inferred": true,
     "sec": {
-     "compile": 4.326,
-     "execute": 3.955,
-     "debug_session": 6.415
+     "compile": 1.812,
+     "debug_session": 4.049
     },
     "artifacts": {
      "test_file": "test/S0.t.sol",
@@ -1154,12 +1149,11 @@
       }
      ]
     },
-    "steps": 67049,
+    "steps": 66067,
     "warn_inferred": true,
     "sec": {
-     "compile": 3.869,
-     "execute": 4.035,
-     "debug_session": 6.82
+     "compile": 2.202,
+     "debug_session": 3.816
     },
     "artifacts": {
      "test_file": "test/S0.t.sol",
@@ -1188,8 +1182,8 @@
     },
     "steps": null,
     "sec": {
-     "compile": 3.35,
-     "execute_script": 4.486
+     "compile": 1.773,
+     "execute_script": 2.136
     },
     "artifacts": {
      "E_src_stmts": 3,
