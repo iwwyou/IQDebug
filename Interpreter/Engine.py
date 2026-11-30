@@ -54,13 +54,85 @@ class Engine:
         #   **진입 시점에 로컬로 받아두므로** 중첩 호출에서도 각 프레임이 자기 호출 지점을 쥔다.
         if node is not None:
             self._call_site_node = node
+        # (2026-11-27, 4단계) 도달 불가가 된 환경(⊥ 참조 = 후보 없음)에서는 문장을 실행하지 않는다 — 같은 노드의 앞 문장이
+        #   범위 밖 쓰기 등으로 경로를 ⊥ 로 만든 뒤, 다음 문장이 후보 없는 참조를 펼치다 오류가 났다(BSB getStakersList)
+        #   memory 참조는 선언 때 항상 묶이므로 후보가 비었으면 ⊥ 다(⊥ 끼리 합치면 표시가 "(unbound)" 가 되어 값으로는 못 가린다)
+        if any(isinstance(v, StorageRef) and not v.targets and (v.value == "→ ⊥" or getattr(v, "memory", False))
+               for v in current_variables.values()):
+            return current_variables
         # (Phase 2) unchecked 문맥은 문장 단위로 켜고, callee 해석이 끝나면 되돌린다.
         _old_unchecked = self._unchecked
         self._unchecked = bool(getattr(node, "unchecked_block", False)) if node is not None else _old_unchecked
         try:
+            # (2026-11-30) 식 안의 부수효과(`x++`·`(x = e)` …) — 효과를 먼저 실행하고 부수효과 없는 문장을 해석한다(SideEffects.py)
+            effects, stmt = self._purified_statement(stmt)
+            for eff in effects:
+                current_variables = self._run_effect(eff, current_variables, node)
             return self._dispatch_statement(stmt, current_variables, ret_acc, node)
         finally:
             self._unchecked = _old_unchecked
+
+    # ── (2026-11-30) 식 안의 부수효과 ─────────────────────────────────────
+    @staticmethod
+    def _purified_statement(stmt):
+        from Interpreter.Semantics.SideEffects import purify_statement
+        c = stmt.__dict__.get("_se_stmt")
+        if c is None:
+            c = purify_statement(stmt)
+            stmt.__dict__["_se_stmt"] = c
+        return c
+
+    @staticmethod
+    def _cond_of(node):
+        """조건 노드의 (원래 식, 부수효과 없는 식, 효과 문장들). 조건이 바뀌면(증분 modify) 다시 만든다."""
+        from Interpreter.Semantics.SideEffects import purify_expr
+        e = getattr(node, "condition_expr", None)
+        if e is None:
+            return None
+        c = node.__dict__.get("_se_cond")
+        if c is None or c[0] is not e:
+            pure, effs = purify_expr(e, getattr(node, "src_line", None))
+            c = (e, pure, effs)
+            node.__dict__["_se_cond"] = c
+        return c
+
+    def _cond_expr(self, node):
+        c = self._cond_of(node)
+        return c[1] if c is not None else None
+
+    def _apply_cond_effects(self, node, env):
+        """조건식 안의 부수효과를 노드의 출력 상태에 한 번 적용한다(정제·가능성 검사는 부수효과 없는 식으로)."""
+        c = self._cond_of(node)
+        if c is None or not c[2] or not env or self._is_bottom_env(env):
+            return env
+        old_unchecked = self._unchecked
+        self._unchecked = bool(getattr(node, "unchecked_block", False))
+        self._call_site_node = node             # 조건식 안의 호출도 호출 지점 = 이 조건 노드
+        try:
+            for eff in c[2]:
+                env = self._run_effect(eff, env, node)
+        finally:
+            self._unchecked = old_unchecked
+        return env
+
+    def _run_effect(self, eff, env, node):
+        """효과 문장 하나 실행. 조건부 효과(Guarded)는 '조건이 실행 극성인 env 에 효과 적용' ⊔ '효과 없는 env'."""
+        if getattr(eff, "statement_type", None) != "guarded":
+            return self._dispatch_statement(eff, env, None, node)
+        if not env or self._is_bottom_env(env):
+            return env
+        run = VariableEnv.copy_variables(env)
+        self.ref.update_variables_with_condition(run, eff.cond, eff.when)
+        if not self._branch_feasible(run, eff.cond, eff.when) or self._is_bottom_env(run):
+            return env                          # 효과가 실행되는 경로가 없다
+        for sub in eff.effects:
+            run = self._run_effect(sub, run, node)
+        if self._is_bottom_env(run):
+            return env
+        skip = VariableEnv.copy_variables(env)
+        if self._branch_feasible(skip, eff.cond, not eff.when):
+            return VariableEnv.join_variables_simple(skip, run)
+        return run                              # 조건이 항상 실행 극성 — 효과가 항상 실행된다
 
     def _dispatch_statement(self, stmt, current_variables, ret_acc=None, node=None):
         typ = stmt.statement_type
@@ -118,6 +190,10 @@ class Engine:
         #   ★ (Phase 3a, D2) 예전엔 "이미 있으면 건너뜀" 이라, 루프 안 선언이 다시 실행될 때 이전 반복 값이
         #     남았다(back-edge 로 들어온 같은 이름). 선언은 실행될 때마다 새 바인딩을 만든다.
         # ──────────────────────────────────────────────────────────────
+        if var_type.typeCategory in ("struct", "array") and getattr(var_type, "dataLocation", None) == "memory":
+            # (2026-11-27, 4단계) memory struct·배열 = heap 객체를 가리키는 참조
+            self._bind_memory(variables, var_name, var_type, init_expr, stmt)
+            return variables
         if var_type.typeCategory in ("struct", "array", "mapping") and getattr(var_type, "dataLocation", None) == "storage":
             # (2026-11-26) storage 참조 — 값을 복사하지 않고 위치에 묶는다(Storage.bind_ref)
             variables[var_name] = StorageRef(identifier=var_name, typeInfo=var_type)
@@ -207,8 +283,81 @@ class Engine:
 
         return variables
 
+    def _bind_memory(self, variables, name, var_type, expr, site):
+        """(2026-11-27, 4단계) memory 변수 name 을 expr 이 가리키는 객체에 묶는다. expr 이 이미 있는 memory 객체를 가리키면 별칭,
+        아니면(새 할당·storage/calldata 복사·초기화 없음) 지점 site 의 새 heap 객체."""
+        if self._is_bottom_env(variables):
+            return
+        ref = self.eval.memory_pointer(expr, variables) if expr is not None else None
+        if ref is None:
+            if expr is None:
+                obj = self.an._create_variable_object(var_type, name, None)
+                self._delete_composite(obj)                 # 초기화 없는 memory 변수 = 0 으로 채운 새 객체(동적 배열 길이 0)
+            else:
+                obj = (self.eval.evaluate_ref_call(expr, variables) if getattr(expr, "context", None) == "FunctionCallContext"
+                       else self.eval.evaluate_expression(expr, variables, None, None))
+                if self.an.storage.is_memory_ref(obj):
+                    ref = obj
+                elif not isinstance(obj, (StructVariable, ArrayVariable)):
+                    raise ValueError(f"memory '{name}' = `{expr}`: 값이 struct·배열이 아니다({type(obj).__name__})")
+            if ref is None:
+                ref = self.an.storage.alloc(variables, site, obj, var_type, name)
+        out = VariableEnv.copy_single_variable(ref)
+        out.identifier = name
+        out.typeInfo = var_type
+        variables[name] = out
+        self.an.storage.on_assign(variables, name)
+
+    def _store_memory_pointer(self, lexp, rexpr, variables, stmt) -> bool:
+        """(M3b) memory 객체 안의 복합 멤버·원소에 memory 값 대입 = 포인터 저장(복사 아님). 해당 없으면 False."""
+        from Interpreter.Semantics.Storage import expand_refs
+        st = self.an.storage
+        if self._is_bottom_env(variables):
+            return False
+        path = st.expand_pointers(expand_refs(lexp, variables), variables)
+        if not self.up._heap_rooted(path):
+            return False
+        container = st.deref(self.eval.evaluate_expression(path.base, variables, None, None), variables)
+        if path.context == "MemberAccessContext":
+            if not isinstance(container, StructVariable) or path.member not in container.members:
+                return False
+            proto = container.members[path.member]
+        else:
+            if not isinstance(container, ArrayVariable):
+                return False
+            proto = container.fresh_element("_")
+        if not isinstance(proto, (StructVariable, ArrayVariable)) and not st.is_memory_ref(proto):
+            return False                        # 값 타입 칸 — 일반 대입
+        # 오른쪽이 이미 있는 memory 객체일 때만 포인터(별칭). 새 값·storage/calldata 에서 읽은 값은 새 객체 = 값으로 넣어도 같다
+        ptr = self.eval.memory_pointer(rexpr, variables)
+        if ptr is None:
+            return False
+        ptr = VariableEnv.copy_single_variable(ptr)
+        if path.context == "MemberAccessContext":
+            ptr.identifier = path.member
+            container.members[path.member] = ptr
+            return True
+        res = st.resolve(container, path.index, variables)
+        if res.kind != "concrete":
+            raise ValueError(f"미지원: memory 배열 `{lexp}` 의 확정되지 않은 index 에 다른 객체 저장 (4단계 M3b)")
+        key = int(res.key) if isinstance(container, ArrayVariable) else res.key
+        if not container.in_static_range(key) if hasattr(container, "in_static_range") else False:
+            raise ValueError(f"memory 배열 `{lexp}`: index {key} 는 길이 밖이다")
+        ptr.identifier = f"{container.identifier}[{key}]"
+        container.elements[key] = ptr
+        return True
+
     def _interpret_assignment(self, stmt, variables, node=None):
         lexp, rexpr, op = stmt.left, stmt.right, stmt.operator
+        if (op == "=" and getattr(lexp, "context", None) == "IdentifierExpContext"
+                and self.an.storage.is_memory_ref(variables.get(lexp.identifier))):
+            # (2026-11-27, 4단계) `b = a` / `b = new T[](n)` — 참조를 다시 묶는다(다른 별칭은 그대로)
+            cur = variables[lexp.identifier]
+            self._bind_memory(variables, lexp.identifier, cur.typeInfo, rexpr, stmt)
+            return variables
+        if op == "=" and getattr(lexp, "context", None) in ("MemberAccessContext", "IndexAccessContext") \
+                and self._store_memory_pointer(lexp, rexpr, variables, stmt):
+            return variables
         if (op == "=" and getattr(lexp, "context", None) == "IdentifierExpContext"
                 and isinstance(variables.get(lexp.identifier), StorageRef)):
             self.an.storage.bind_ref(variables, lexp.identifier, rexpr)     # (2026-11-26) `d = s[y]` = 다시 묶기
@@ -239,6 +388,12 @@ class Engine:
             return variables
         if op == 'delete':
             if self._is_bottom_env(variables):
+                return variables
+            if getattr(operand, "context", None) == "IdentifierExpContext" and \
+                    self.an.storage.is_memory_ref(variables.get(operand.identifier)):
+                # (2026-11-27, 4단계) memory 변수 delete = 새 0 객체를 가리킨다(원래 객체·다른 별칭은 그대로)
+                cur = variables[operand.identifier]
+                self._bind_memory(variables, operand.identifier, cur.typeInfo, None, stmt)
                 return variables
             target = self.up.resolve_lhs_expr(operand, variables)
             if isinstance(target, (ArrayVariable, StructVariable, MappingVariable)):
@@ -281,6 +436,9 @@ class Engine:
             return ""                       # (2026-11-27) 빈 문자열·빈 bytes — 문자열 리터럴과 같은 표현(Evaluation 의 리터럴 평가)
         if isinstance(val, BytesSet):
             return BytesSet(values={0}, byte_size=val.byte_size)
+        if et.startswith("bytes") and et[5:].isdigit():
+            # (2026-11-30) 값이 아직 BytesSet 이 아닌 bytesN(새로 만든 객체의 심볼 값) — 빈 virtual 함수의 bytes32 반환 등
+            return BytesSet(values={0}, byte_size=int(et[5:]))
         raise ValueError(f"delete: zero value of type '{et or type(val).__name__}' is not modeled")
 
     def _delete_composite(self, obj):
@@ -345,8 +503,10 @@ class Engine:
                 finally:
                     self.eval._keep_ref = saved
             else:
-                r_val = self.eval.evaluate_expression(rexpr, variables, None, None)
-                r_val = self._coerce_return(r_val)
+                r_val = self._memory_return(rexpr, variables)
+                if r_val is None:
+                    r_val = self.eval.evaluate_expression(rexpr, variables, None, None)
+                    r_val = self._coerce_return(r_val)
         if self._record_enabled and not self._suppress_stmt_records:
             self.rec.record_return(
                 line_no=stmt.src_line,
@@ -360,6 +520,53 @@ class Engine:
             ret_acc.append(r_val); ret_acc.append("__STOP__")
         return variables
 
+    @staticmethod
+    def _is_memory_composite_type(t) -> bool:
+        return getattr(t, "typeCategory", None) in ("struct", "array") and getattr(t, "dataLocation", None) == "memory"
+
+    def _memoryize_frame(self, env, fcfg, tag=""):
+        """(2026-11-27, 4단계) 함수 진입 — 아직 값으로 든 memory struct·배열 파라미터와 named return 을 heap 객체로 옮기고 참조로.
+        타깃의 memory 파라미터는 서로 다른 객체(ROADMAP 결정 7 의 가정). 지점 = 함수·이름·호출 지점."""
+        names = list(getattr(fcfg, "parameters", []) or []) + \
+            [getattr(rv, "identifier", None) for rv in (getattr(fcfg, "return_vars", None) or [])]
+        for n in names:
+            v = env.get(n)
+            if v is None or self.an.storage.is_memory_ref(v) or isinstance(v, StorageRef):
+                continue
+            if isinstance(v, (StructVariable, ArrayVariable)) and self._is_memory_composite_type(getattr(v, "typeInfo", None)):
+                env[n] = self.an.storage.alloc(env, f"frame:{fcfg.function_name}:{n}{tag}", v, v.typeInfo, n)
+
+    def _memory_return(self, rexpr, variables):
+        """(2026-11-27, 4단계) memory struct·배열 반환 = 참조(호출자가 같은 객체를 본다). 해당 없으면 None."""
+        fc = self.an.current_target_function_cfg
+        rts = list(self.eval.declared_return_types(fc))
+        if not any(self._is_memory_composite_type(t) for t in rts):
+            return None
+
+        def one(e, t):
+            if not self._is_memory_composite_type(t):
+                v = self.eval.evaluate_expression(e, variables, None, None)
+                if isinstance(v, Variables) and not isinstance(v, (ArrayVariable, StructVariable, MappingVariable)):
+                    v = v.value
+                return coerce_to_declared(v, t, f"return value of '{fc.function_name}'")
+            ptr = self.eval.memory_pointer(e, variables)
+            if ptr is not None:
+                return ptr
+            v = (self.eval.evaluate_ref_call(e, variables) if getattr(e, "context", None) == "FunctionCallContext"
+                 else self.eval.evaluate_expression(e, variables, None, None))
+            if self.an.storage.is_memory_ref(v):
+                return v
+            if not isinstance(v, (StructVariable, ArrayVariable)):
+                raise ValueError(f"return `{e}`: memory 반환값이 struct·배열이 아니다({type(v).__name__})")
+            return self.an.storage.alloc(variables, e, v, t, "@ret")
+
+        if len(rts) == 1:
+            return one(rexpr, rts[0])
+        elems = list(getattr(rexpr, "elements", None) or [])
+        if getattr(rexpr, "context", None) == "TupleExpressionContext" and len(elems) == len(rts):
+            return [one(e, t) for e, t in zip(elems, rts)]
+        return None                             # 다중 반환을 호출로 넘기는 형태 — 값 경로 그대로
+
     def _storage_return_type(self):
         """반환값 하나가 storage 위치인 함수면 그 타입(아니면 None). 여러 값 반환의 storage 원소는 아직 값으로 다룬다."""
         fc = self.an.current_target_function_cfg
@@ -372,7 +579,9 @@ class Engine:
     def _coerce_return(self, r_val):
         """(Phase 4b) 반환값 → 선언 반환 타입 암묵 변환. 다중 반환은 리스트(슬롯 위치 보존)."""
         fc = self.an.current_target_function_cfg
-        rtypes = list(getattr(fc, "return_types", None) or [])
+        # (2026-11-27) 이름 있는 반환(`returns (uint[] memory a, ...)`)의 타입은 return_vars 에 있다 — 예전엔 return_types 만 봐
+        #   `return (a, b, c, d)` 가 "4 values for 0 return types" 로 실패했다(BSB getStakersList)
+        rtypes = list(self.eval.declared_return_types(fc))
         fname = getattr(fc, "function_name", "?")
         if isinstance(r_val, list):
             if len(r_val) != len(rtypes):
@@ -435,6 +644,8 @@ class Engine:
         if getattr(node, "statements", None):
             for st in node.statements:
                 env_out = self.update_statement_with_variables(st, env_out, node=node)
+        if getattr(node, "condition_node", False):
+            env_out = self._apply_cond_effects(node, env_out)     # (2026-11-30) 조건식 안의 부수효과
         node.variables = VariableEnv.copy_variables(env_out)
         return env_out
 
@@ -513,7 +724,7 @@ class Engine:
         unknown = self.LOOP_DELAY_UNKNOWN
         if not getattr(head, 'condition_node', False):
             return unknown
-        cond_expr = getattr(head, 'condition_expr', None)
+        cond_expr = self._cond_expr(head)       # (2026-11-30) 부수효과 없는 식
         if cond_expr is None or getattr(cond_expr, 'operator', None) not in ('<', '<=', '>', '>='):
             return unknown
         try:
@@ -561,7 +772,7 @@ class Engine:
                 base = self._restrict_scope(base, set(join_node_ref.join_baseline_env or {}))
             if getattr(node, "condition_node", False):
                 ed = G.get_edge_data(node, succ, default=None)
-                cond_expr = getattr(node, "condition_expr", None)
+                cond_expr = self._cond_expr(node)       # (2026-11-30) 부수효과 없는 식
                 if ed and "condition" in ed and cond_expr is not None:
                     want_true = bool(ed["condition"])
                     self._call_site_node = node   # (2026-10-22) 조건식 안의 호출도 호출 지점 = 이 조건 노드 (예전엔 직전 문장 노드가 남아 엉뚱한 노드에 캡처됐다)
@@ -1134,6 +1345,15 @@ class Engine:
             proto = (fcfg.related_variables or {}).get(pname)
             if proto is None:
                 raise ValueError(f"call to '{fcfg.function_name}': parameter '{pname}' has no declaration")
+            if storage.is_memory_ref(val):
+                # (2026-11-27, 4단계) 인자 값이 memory 포인터(객체 안 멤버 등) — memory 파라미터면 그 객체(별칭), 아니면 푼 사본
+                ploc0 = getattr(getattr(proto, "typeInfo", None), "dataLocation", None)
+                if ploc0 == "memory" and kind != "this" and isinstance(proto, (StructVariable, ArrayVariable)):
+                    nb = VariableEnv.copy_single_variable(val)
+                    nb.identifier, nb.typeInfo = pname, proto.typeInfo
+                    bindings[pname] = nb
+                    continue
+                val = storage.materialize(val, caller_env or {})
             if isinstance(val, (StructVariable, ArrayVariable, MappingVariable)):
                 # (2026-11-26) 인자가 상태변수의 위치인가 — 뿌리가 호출자·callee 가 공유하는 storage 변수
                 roots = storage.ref_roots(aexpr, caller_env) if aexpr is not None and caller_env is not None else None
@@ -1144,6 +1364,17 @@ class Engine:
                     ref, hidden = storage.freeze_ref(pname, proto.typeInfo, aexpr, caller_env)
                     bindings[pname] = ref
                     bindings.update(hidden)
+                    continue
+                if ploc == "memory" and kind != "this" and isinstance(val, (StructVariable, ArrayVariable)):
+                    # (2026-11-27, 4단계) memory 파라미터 = 인자가 가리키는 같은 memory 객체(별칭) — 복사·되쓰기 없음.
+                    #   인자가 memory 객체가 아니면(상태변수·calldata·새 값) 호출 지점에 새 객체(복사 의미)
+                    ptr = self.eval.memory_pointer(aexpr, caller_env) if (aexpr is not None and caller_env is not None) else None
+                    if ptr is None:
+                        ptr = storage.alloc(bindings, f"arg:{fcfg.function_name}:{pname}@{id(call_expr) & 0xffffff:06x}",
+                                            val, proto.typeInfo, pname)
+                    nb = VariableEnv.copy_single_variable(ptr)
+                    nb.identifier, nb.typeInfo = pname, proto.typeInfo
+                    bindings[pname] = nb
                     continue
                 b = VariableEnv.copy_single_variable(val)
                 b.identifier = pname
@@ -1167,8 +1398,13 @@ class Engine:
         self._pending_call_expr = call_expr
         # (2026-10-23) 호출자 선택자 ↔ 파라미터 대응 — 호출자 프레임에서 계산 (Storage.callee_aliases)
         self._pending_aliases = self.an.storage.callee_aliases(fcfg, call_expr, kind)
-        return self.interpret_function_cfg(fcfg, caller_env, param_bindings=bindings, param_sources=sources,
-                                           frame_kind=kind)
+        writes_before = getattr(self.an, "memory_bytes_writes", 0)
+        out = self.interpret_function_cfg(fcfg, caller_env, param_bindings=bindings, param_sources=sources,
+                                          frame_kind=kind)
+        if kind != "this" and caller_env is not None and getattr(self.an, "memory_bytes_writes", 0) != writes_before:
+            # (2026-11-30) callee 가 memory bytes 원소를 썼다 — 인자로 넘긴 버퍼일 수 있으니 호출자의 memory bytes·string 도 ⊤
+            self.up.havoc_memory_bytes(caller_env)
+        return out
 
     def interpret_function_cfg(self, fcfg: FunctionCFG, caller_env: dict[str, Variables] | None = None,
                                param_bindings: dict | None = None, param_sources: dict | None = None,
@@ -1261,10 +1497,11 @@ class Engine:
         #     scope='local' → 지역변수·파라미터·named return  ← 공유 금지
         if caller_env is not None:
             param_names = set(getattr(fcfg, 'parameters', []))
+            _heap = an.storage.HEAP + an.storage.REF_SEP
             for k, v in caller_env.items():
                 if k in param_names:
                     continue
-                if not self._is_shared_storage(k, v):
+                if not self._is_shared_storage(k, v) and not k.startswith(_heap):   # (2026-11-27) heap = 같은 memory
                     continue
                 start_block.variables[k] = VariableEnv.copy_single_variable(v)
 
@@ -1286,6 +1523,7 @@ class Engine:
         # (Phase 4) 인자 바인딩 — invoke_callee 가 만든 새 파라미터 객체
         for pname, b in (param_bindings or {}).items():
             start_block.variables[pname] = b
+        self._memoryize_frame(start_block.variables, fcfg, f"@{id(_call_expr) & 0xffffff:06x}")
         # (2026-10-23) 이 함수 프레임의 선택자 셀은 이 호출에서 새로 묶인다 — 이전 호출(같은 함수)이 남긴 셀을 쓰지 않는다
         an.storage.purge_scope(start_block.variables, fcfg.function_name)
 
@@ -1328,6 +1566,11 @@ class Engine:
         #   애초에 대상이 아니다. 필터가 없으면 callee 안에서 ⊥ 이 된 동명 지역변수가
         #   caller 를 오염시킨다(위 진입 쪽 주석의 `powu`/`abs` 사례).
         if caller_env is not None and _exit_env is not None:
+            # (2026-11-27, 4단계) memory heap 객체 — callee 가 바꾸거나 새로 만든 객체를 호출자도 본다(같은 memory)
+            _heap = self.an.storage.HEAP + self.an.storage.REF_SEP
+            for k, v in _exit_env.items():
+                if k.startswith(_heap):
+                    caller_env[k] = v
             _callee_params = set(getattr(fcfg, 'parameters', []))
             for k, v in _exit_env.items():
                 if k in _callee_params:
@@ -1426,6 +1669,9 @@ class Engine:
                 for k, v in caller_env.items():
                     if k not in start_block.variables:
                         start_block.variables[k] = VariableEnv.copy_single_variable(v)
+
+            # (2026-11-27, 4단계) 타깃의 memory 파라미터·named return = 서로 다른 heap 객체(결정 7 의 가정)
+            self._memoryize_frame(start_block.variables, run, ":target")
 
             # (2026-11-27) 타깃 storage 파라미터의 위치 입력 — 진입 환경(입력이 다 놓인 상태)에서 index 를 고정해 묶는다.
             #   실행용 사본의 환경이라 되돌릴 것이 없다.
@@ -1654,18 +1900,22 @@ class Engine:
                 if n is m_err:
                     return fn_err
                 return n
+            # (2026-11-30) 몸체가 빈 함수(`function f() internal m {}`, AOC_BEP `__Context_init_unchained`) — 안쪽 시작이 곧 출구다.
+            #   `_` 앞은 바로 `_` 다음으로 잇고, 출구로 가는 간선(fn_entry → fn_exit)은 위에서 이미 bind 로 바꿨으니 다시 지우지 않는다
+            #   (예전엔 같은 간선을 두 번 지워 NetworkXError).
+            empty_body = inner_start is fn_exit or inner_start is fn_ret
+            after = _map(ph_succ)
             for u, v, data in list(CG.edges(data=True)):
                 if v is ph:
-                    G.add_edge(_map(u) if u is not m_entry else bind, inner_start)
+                    G.add_edge(_map(u) if u is not m_entry else bind, after if empty_body else inner_start)
                     continue
                 if u is ph:
                     continue
                 src = bind if u is m_entry else _map(u)
                 G.add_edge(src, _map(v), **data)
             # 안쪽의 정상 종료 → `_` 다음 (`_` 가 modifier 의 마지막이면 곧 함수 종료)
-            after = _map(ph_succ)
             for u, v in inner_exits:
-                if u is bind:
+                if u is bind or u is fn_entry:
                     continue
                 G.remove_edge(u, v)
                 G.add_edge(u, after)
@@ -1788,7 +2038,10 @@ class Engine:
             env[k.split(sep, 1)[0]] = env.pop(k)
         # (2026-11-26) storage 참조의 숨은 index 변수는 그 참조가 남으면 남는다 — 블록 안에서 다시 묶은 바깥 참조
         rsep = self.an.storage.REF_SEP
-        for k in [k for k in env if k not in keep and not (rsep in k and k.split(rsep, 1)[0] in keep)]:
+        heap = self.an.storage.HEAP + rsep
+        # (2026-11-27, 4단계) memory heap 객체는 블록이 끝나도 남는다 — 블록 밖 참조가 가리킬 수 있다(함수 안에서 해제하지 않는다)
+        for k in [k for k in env if k not in keep and not k.startswith(heap)
+                  and not (rsep in k and k.split(rsep, 1)[0] in keep)]:
             del env[k]
         return env
 
@@ -1817,7 +2070,7 @@ class Engine:
             if self._is_bottom_env(base):
                 return base
             if getattr(pred, "condition_node", False):
-                cond_expr = getattr(pred, "condition_expr", None)
+                cond_expr = self._cond_expr(pred)       # (2026-11-30) 부수효과 없는 식
                 ed = G.get_edge_data(pred, succ, default=None)
                 if cond_expr is not None and ed and "condition" in ed:
                     want_true = bool(ed["condition"])
@@ -1831,16 +2084,34 @@ class Engine:
         visited: set[CFGNode] = set()
         return_values = []
 
+        # (2026-11-30) 합류 노드는 도달 **가능한** 선행만 기다린다. revert 로 끝나는 catch 의 `catch_join` 처럼 들어오는 간선이 없는
+        #   노드는 영원히 방문되지 않는데, 예전엔 그것까지 기다렸다 — 기다리는 합류 노드가 둘 이상이면(try/catch 를 `if` 안에 둠,
+        #   ERC1155 `_doSafeTransferAcceptanceCheck`) 서로 미루며 끝나지 않았다.
+        reachable, stack = {start_block}, [start_block]
+        while stack:
+            u = stack.pop()
+            for v in G.successors(u):
+                if v not in reachable:
+                    reachable.add(v)
+                    stack.append(v)
+        deferred_streak = 0
+
         while work:
             node = work.popleft()
             if node in visited: continue
 
             preds = list(G.predecessors(node))
             if getattr(node, 'join_point_node', False) and preds:
-                unvisited_preds = [p for p in preds if p not in visited]
+                unvisited_preds = [p for p in preds if p not in visited and p in reachable]
                 if unvisited_preds and len(work) > 0:
+                    deferred_streak += 1
+                    if deferred_streak > 2 * (len(work) + 1):
+                        # 대기열 전체가 서로를 기다린다 — 조용히 멈추거나 일부 선행을 빼고 합치지 않는다
+                        raise ValueError(f"interpreter invariant: join nodes wait for each other "
+                                         f"({', '.join(sorted(getattr(w, 'name', '?') for w in work))})")
                     work.append(node)
                     continue
+            deferred_streak = 0
 
             visited.add(node)
 
@@ -1879,6 +2150,14 @@ class Engine:
             cur_vars = node.variables
             node.evaluated = True
 
+            if node.condition_node and self._cond_of(node) and self._cond_of(node)[2] \
+                    and not self._is_bottom_env(cur_vars):
+                # (2026-11-30) 조건식 안의 부수효과 — 노드 출력 상태에 한 번 적용(IN 은 적용 전)
+                if node.in_variables is None:
+                    node.in_variables = VariableEnv.copy_variables(cur_vars)
+                cur_vars = self._apply_cond_effects(node, cur_vars)
+                node.variables = cur_vars
+
             if self._is_bottom_env(cur_vars):
                 for nxt in list(G.successors(node)):
                     if _is_sink(nxt): continue
@@ -1887,7 +2166,7 @@ class Engine:
                 continue
 
             if node.condition_node:
-                condition_expr = node.condition_expr
+                condition_expr = self._cond_expr(node)   # (2026-11-30) 부수효과 없는 식
 
                 if node.condition_node_type in ["if", "else if"]:
                     true_succs  = [s for s in G.successors(node) if G.edges[node, s].get('condition') is True]
@@ -1904,8 +2183,8 @@ class Engine:
                     can_true  = self._branch_feasible(true_variables,  condition_expr, True)
                     can_false = self._branch_feasible(false_variables, condition_expr, False)
 
-                    if not can_true and not can_false:
-                        continue
+                    # (2026-11-30) 두 갈래가 모두 불가(조건식 평가가 ⊥ — 예: 0 으로 나누는 경로뿐)여도 후속 노드에 ⊥ 를 넣어
+                    #   전파한다. 예전엔 여기서 `continue` 해 후속 노드가 해석되지 않은 채 남았다(불변식 오류, FullMath).
 
                     t = true_succs[0]; f = false_succs[0]
                     if can_true:
@@ -2023,6 +2302,16 @@ class Engine:
 
         return return_values
 
+    def _zero_value_of_type(self, t):
+        """(2026-11-30) 타입 t 의 0 값 — 값 타입은 값(구간 등), 복합 타입은 0 으로 채운 객체."""
+        obj = self.an._create_variable_object(t, "_ret", None)
+        if isinstance(obj, (StructVariable, ArrayVariable)):
+            self._delete_composite(obj)
+            return obj
+        if isinstance(obj, MappingVariable):
+            return obj
+        return self._zero_of(obj)
+
     def _extract_return_value(self, fcfg: FunctionCFG, return_values: list, log_implicit: bool = False):
         """return_values 리스트에서 최종 반환값을 추출."""
         rec = self.rec
@@ -2060,6 +2349,14 @@ class Engine:
                     for v in exit_retvals[1:]:
                         joined = self._join_return_value(joined, v, fcfg)
                     return joined
+                # (2026-11-30) 이름 없는 반환을 선언했는데 return 없이 끝나는 함수(빈 virtual 기본 구현
+                #   `function _readAll(uint256) internal view virtual returns (uint256, uint256) {}`, OracleAbstract) — 반환값은 타입의 0.
+                #   예전엔 None 이라 `(rate, ) = _readAll(..)` 가 "right-hand side is not a tuple value" 로 실패했다.
+                #   (출구에 닿지 않는 callee 는 여기 오기 전에 호출자 env 가 ⊥ 가 된다 — _interpret_callee_body)
+                rts = list(getattr(fcfg, "return_types", None) or [])
+                if rts:
+                    zs = [self._zero_value_of_type(t) for t in rts]
+                    return zs[0] if len(zs) == 1 else zs
                 return None
         elif len(return_values) == 1:
             return return_values[0]
