@@ -2476,8 +2476,11 @@ class EngineSession:
                 continue
             # (2026-12-02, 규칙 A) 인덱스 변수(mapping 키 값에 영향을 주는 진입 이름)는 값 하나로만 — 범위면 이 입력만 거부
             _ivn = key if slot.kind == "GlobalVar" else _parse_label(key)[0]
-            _ivk = self._index_kind_of(key, slot.kind) if slot.kind in ("StateVar", "Param", "GlobalVar") else None
-            if _ivk and val.get("t") == "interval" and not _single_interval(val):
+            _ivk = None
+            if slot.kind in ("StateVar", "Param", "GlobalVar") and val.get("t") == "interval" and not _single_interval(val):
+                self._ensure_index_vars()               # (2026-12-02) 지연 계산 — 범위 입력이 실제로 올 때만
+                _ivk = self._index_kind_of(key, slot.kind)
+            if _ivk:
                 errors.append(Diagnostic(line=0, severity="error", inputVerdict="Invalid", inputReason="index_var_range",
                                          message=f"{key}: `{_ivn}` 는 mapping 키 값에 영향을 주는 인덱스 변수라 값 하나로만 입력한다"
                                                  f"(규칙 A, 경로: {_ivk})"))
@@ -2520,6 +2523,9 @@ class EngineSession:
         if applied == 0 and self._last_value_errors:
             # 넣은 값이 전부 입력 오류 — 조용히 ⊤ 로 실행하지 않는다(오류만 보인다)
             return fcfg, None
+        _w = self._index_warning() if getattr(self, "_index_vars", None) is not None else None
+        if _w is not None:
+            self._last_value_errors.append(_w)
         # (2026-11-27) 입력 0개(오류 없음) = 모든 진입 값 ⊤ 로 해석한다. 예전엔 해석하지 않았다.
 
         self._ca._frozen_debug_fcfg = None
@@ -2666,20 +2672,53 @@ class EngineSession:
                 sl.arrayElements = {"dynamic": bool(t.isDynamicArray),
                                     "length": (t.arrayLength if not t.isDynamicArray and isinstance(t.arrayLength, int) else None),
                                     "leaves": _element_leaves(t.arrayBaseType)}
-        self._mark_index_vars(fcfg, ccf, slots)
+        # (2026-12-02, 사용자 승인) 규칙 A 인덱스 변수 분석은 지연 계산 — structure 에서 돌리지 않는다.
+        #   범위 입력이 정수 슬롯에 실제로 들어올 때(_queue_debug_values) 또는 index_vars_info() 를 부를 때 한 번 계산해 캐시한다.
+        #   생성기는 index_vars_info() 를 오프라인으로 불러 결과를 케이스와 함께 저장한다(디버깅 지연 측정에 넣지 않는다).
+        self._index_ctx = (fcfg, ccf, slots)
+        self._index_vars = None
+        self._index_kinds = False
+        self._index_unknown = []
+        self._index_ms = 0.0
         self._slots = {s.key: s for s in slots}
         self._slot_locals = _declared_locals(fcfg) - set(getattr(fcfg, "parameters", []) or [])
         return Structure(scope=self._scope, cfg=cfg, debug_slots=slots, diagnostics=diags)
 
-    def _mark_index_vars(self, fcfg, ccf, slots) -> None:
+    def index_vars_info(self) -> dict:
+        """(2026-12-02) 마지막 structure 함수의 규칙 A 인덱스 변수 — {"vars": {이름: direct|data|control}, "unknown": [...], "ms": 계산 시간}.
+        경로 종류까지 계산하고 슬롯에 `indexVar` 를 표시한다. 생성기·화면용(지연 계산, 결과 캐시)."""
+        self._ensure_index_vars(kinds=True)
+        return {"vars": dict(self._index_vars or {}), "unknown": list(self._index_unknown or []), "ms": self._index_ms}
+
+    def _index_warning(self) -> Optional[Diagnostic]:
+        if not getattr(self, "_index_unknown", None):
+            return None
+        # (2026-12-02, 검토 라운드 11) 규칙 A 분류가 완전하지 않다 — 인덱스 변수 표시·범위 거부가 빠졌을 수 있다
+        return Diagnostic(line=0, severity="warning", category="semantic",
+                          message="규칙 A 인덱스 변수 분석이 따라가지 못한 곳이 있다(인덱스 변수가 빠졌을 수 있음): "
+                                  + "; ".join(self._index_unknown[:5]) + (" …" if len(self._index_unknown) > 5 else ""))
+
+    def _ensure_index_vars(self, kinds: bool = False) -> None:
+        """지연 계산. kinds=False 면 입력 거부에 필요한 전체 분석만, True 면 경로 종류(직접·데이터)까지."""
+        ctx = getattr(self, "_index_ctx", None)
+        if ctx is None:
+            self._index_vars = self._index_vars or {}
+            return
+        if self._index_vars is not None and (self._index_kinds or not kinds):
+            return
+        self._mark_index_vars(*ctx, kinds=kinds)
+
+    def _mark_index_vars(self, fcfg, ccf, slots, kinds: bool = True) -> None:
         """(2026-12-02, INPUT_KEY_MODEL_DESIGN §3.1 규칙 A) 인덱스 변수 분석(Analyzer/IndexDeps — 함수 단위 요약) → 슬롯에 `indexVar` 표시.
-        세 번 돈다 — 직접(지역변수를 따라가지 않음) ⊆ 데이터(제어 의존 없음) ⊆ 전체. 경로 종류는 가장 앞 단계로 매긴다.
-        캐시는 이 호출 안에서만 쓴다(측정 후 지속 캐시·pkl 사전 계산을 정한다 — 2026-12-02 사용자 승인 순서)."""
+        전체(제어 포함) 분석 하나로 인덱스 변수를 정한다. kinds 면 직접(지역변수를 따라가지 않음)·데이터(제어 없음)도 돌려 경로 종류를
+        가장 앞 단계로 매긴다(전체가 비면 건너뜀). kinds 가 아니면 종류는 "index". 캐시는 이 structure 안에서만."""
         import time as _time
         from Analyzer.IndexDeps import IndexDepAnalyzer, entry_name
         t0 = _time.perf_counter()
+        prev_full = None if self._index_vars is None else set(self._index_vars)
         self._index_vars = {}
         if fcfg is None:
+            self._index_kinds = True
             return
         cfgs = getattr(self._ca, "contract_cfgs", None) or {}
         statevars = {k: v for k, v in _all_state_vars(ccf, cfgs).items() if not getattr(v, "isConstant", False)}
@@ -2694,8 +2733,10 @@ class EngineSession:
                 m = self._ca._find_in_ancestors(ccf, name)
             return m if getattr(m, "function_type", None) == "modifier" else None
 
-        cache: dict = {}
-        unknown = set()
+        cache: dict = getattr(self, "_index_cache", None) if prev_full is not None else None
+        if cache is None:
+            cache = self._index_cache = {}
+        unknown = set(self._index_unknown or [])
 
         def run(follow, ctl):
             a = IndexDepAnalyzer(ccf, cfgs, libs, ev, statevars, find_modifier=find_mod, cache=cache,
@@ -2704,18 +2745,21 @@ class EngineSession:
             unknown.update(a.unknown)
             return r
         # 전체(입력 거부에 필요한 것) 먼저 — 비면 경로 종류 분석(직접·데이터)은 건너뛴다
-        full = run(True, True)
-        direct = run(False, False) if full else set()
-        data = run(True, False) if full else set()
+        full = prev_full if prev_full is not None else run(True, True)
+        direct = run(False, False) if (full and kinds) else set()
+        data = run(True, False) if (full and kinds) else set()
         for nm in full:
-            self._index_vars[nm] = "direct" if nm in direct else ("data" if nm in data else "control")
-        for s in slots:
-            if s.kind in ("StateVar", "Param", "GlobalVar"):
-                k = self._index_kind_of(s.key, s.kind)
-                if k:
-                    s.indexVar = k
+            self._index_vars[nm] = ("index" if not kinds else
+                                    "direct" if nm in direct else ("data" if nm in data else "control"))
+        self._index_kinds = kinds
+        if kinds:
+            for s in slots:
+                if s.kind in ("StateVar", "Param", "GlobalVar"):
+                    k = self._index_kind_of(s.key, s.kind)
+                    if k:
+                        s.indexVar = k
         self._index_unknown = sorted(unknown)
-        self._index_ms = (_time.perf_counter() - t0) * 1000
+        self._index_ms = (self._index_ms or 0.0) + (_time.perf_counter() - t0) * 1000
 
     def _index_kind_of(self, key: str, kind: str) -> Optional[str]:
         """(2026-12-02) 키가 인덱스 변수(경로 단위 — `markets.isListed`, `x`, `msg.sender`) 의 일부이거나 그것을 품으면 그 경로 종류.
@@ -2732,7 +2776,7 @@ class EngineSession:
         best = None
         for nm, k in ivs.items():
             if path == nm or path.startswith(nm + ".") or nm.startswith(path + "."):
-                if best is None or ("direct", "data", "control").index(k) < ("direct", "data", "control").index(best):
+                if best is None or ("direct", "data", "control", "index").index(k) < ("direct", "data", "control", "index").index(best):
                     best = k
         return best
 

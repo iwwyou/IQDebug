@@ -26,7 +26,8 @@ def ivars(body, func="f", contract="C"):
             s = engine_api.EngineSession()
             s.analyze_source(P + body)
             st = s.structure(contract=contract, func=func)
-        return dict(s._index_vars), {d.key: d.indexVar for d in st.debug_slots}, s, None
+            info = s.index_vars_info()          # (2026-12-02) 지연 계산 — structure 는 인덱스 변수를 계산하지 않는다
+        return dict(info["vars"]), {d.key: d.indexVar for d in st.debug_slots}, s, None
     except Exception as e:                      # noqa: BLE001
         return {}, {}, None, f"{type(e).__name__}: {str(e)[:200]}"
 
@@ -251,6 +252,139 @@ check("state write path-sensitive: other field not mixed", "bals" not in iv and 
       err or (iv, sl))
 
 
+# (2026-12-02, 검토 라운드 11) 놓침 회귀 — 각 경우 인덱스 변수가 빠지면 안 된다
+SD = "    uint256 key;\n    struct D {\n        uint256 key;\n    }\n    D d;\n"
+iv, sl, _s, err = ivars(C("""    function upd(D storage p, uint256 x) internal {
+        p.key = x;
+    }
+    function f(uint256 x) public {
+        upd(d, x);
+        r = m[d.key];
+    }""", extra=SD))
+check("R11 storage-ref param write reaches caller storage", "x" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x) public {
+        D storage p = d;
+        p.key = x;
+        r = m[d.key];
+    }""", extra=SD))
+check("R11 local storage-ref alias write", "x" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    modifier ch(uint256 x) {
+        key = x;
+        _;
+    }
+    function f(uint256 x) public ch(x) {
+        r = m[key];
+    }""", extra=SD))
+check("R11 modifier write -> body key", "x" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    modifier post() {
+        _;
+        r = m[key];
+    }
+    function f(uint256 x) public post {
+        key = x;
+    }""", extra=SD))
+check("R11 body write -> modifier key after _", "x" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    function g() internal view returns (uint256) {
+        return m[key];
+    }
+    function f(uint256 x) public {
+        key = x;
+        r = g();
+    }""", extra=SD))
+check("R11 caller write -> callee key", "x" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    function setKey() internal {
+        key = 1;
+    }
+    function f(bool flag) public {
+        key = 0;
+        if (flag) {
+            setKey();
+        }
+        r = m[key];
+    }""", extra=SD))
+check("R11 conditional callee write -> control", iv.get("flag") == "control", err or iv)
+
+iv, sl, _s, err = ivars(C("""    function walk(uint256 n, uint256 k, uint256 inc) internal returns (uint256) {
+        if (n == 0) {
+            return m[k];
+        }
+        return walk(n - 1, k + inc, inc);
+    }
+    function f(uint256 x) public {
+        r = walk(2, 0, x);
+    }"""))
+check("R11 recursion: summary iterated", "x" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(bool reset) public {
+        if (reset) {
+            delete key;
+        }
+        r = m[key];
+    }""", extra=SD))
+check("R11 delete under branch", iv.get("reset") == "control", err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(bool flag) public {
+        uint256 i = 0;
+        bool ig = flag && (++i > 0);
+        r = m[i];
+    }"""))
+check("R11 side effect inside expression (guarded)", "flag" in iv, err or iv)
+
+_chain = "\n".join(f"        uint256 a{i};" for i in range(66)) + "\n" + \
+         "\n".join(f"        a{i} = a{i - 1};" for i in range(65, 0, -1)) + "\n        a0 = x;\n        r = m[a65];"
+iv, sl, _s, err = ivars(C("    function f(uint256 x) public {\n" + _chain + "\n    }"))
+check("R11 long reverse chain converges (no 60 cap)", "x" in iv and not getattr(_s, "_index_unknown", None), err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x) public {
+        assembly {
+            sstore(0, x)
+        }
+        r = m[key];
+    }""", extra=SD))
+check("R11 Yul storage write -> dependency_unknown", bool(_s and _s._index_unknown), err or (iv, _s and _s._index_unknown))
+
+iv, sl, _s, err = ivars("""library L {
+    function keyOf(uint256 self, uint256 x) internal pure returns (uint256) {
+        return self + x;
+    }
+}
+contract C {
+    using L for uint;
+    mapping(uint256 => uint256) m;
+    uint256 r;
+    function f(uint256 x) public {
+        uint256 a = 3;
+        r = m[a.keyOf(x)];
+    }
+}""")
+check("R11 using-for uint vs uint256 keeps candidate", "x" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    struct St {
+        uint256 index;
+        uint256 blk;
+    }
+    mapping(uint256 => St) st;
+    function f(uint256 c, uint256 amt) public {
+        St storage s = st[c];
+        s.blk = amt;
+        r = m[c];
+    }"""))
+check("R11 storage-ref index dep is not an alias target (no false key)", "amt" not in iv and "c" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x, uint256 k) public returns (uint256) {
+        if (x == 0) {
+            return m[1];
+        }
+        return m[2] + k;
+    }"""))
+check("R11 early return choosing between constant keys: x not counted", "x" not in iv, err or iv)
+
+
 # 범위 입력 거부
 def ev(body, vals, func="f"):
     buf = io.StringIO()
@@ -273,6 +407,24 @@ e = ev(C("""    function f(uint256 x, uint256 z) public {
         r = m[i] + z;
     }"""), {"x": {"t": "interval", "lo": "2", "hi": "2"}})
 check("singleton on index var accepted", not (e.diagnostics or []), [(d.message) for d in e.diagnostics or []])
+
+# (2026-12-02, 사용자 승인) 지연 계산 — structure·값 하나 입력에서는 분석하지 않고, 정수 슬롯에 범위가 올 때만
+_LZ = C("""    function f(uint256 x, uint256 z) public {
+        uint256 i = x * 2;
+        r = m[i] + z;
+    }""")
+with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+    _s = engine_api.EngineSession()
+    _s.analyze_source(P + _LZ)
+    _s.structure(contract="C", func="f")
+    _a = _s._index_vars is None
+    _s.evaluate({"x": {"t": "interval", "lo": "2", "hi": "2"}, "z": {"t": "interval", "lo": "1", "hi": "1"}}, contract="C", func="f")
+    _b = _s._index_vars is None
+    _e = _s.evaluate({"x": {"t": "interval", "lo": "1", "hi": "3"}}, contract="C", func="f")
+    _c = _s._index_vars is not None and not _s._index_kinds
+check("lazy: structure and singleton inputs do not run the analysis", _a and _b, (_a, _b))
+check("lazy: range input runs only the full pass and rejects", _c and any(d.inputReason == "index_var_range" for d in _e.diagnostics or []),
+      (_c, [(d.message) for d in _e.diagnostics or []]))
 
 print(f"\n{len(FAILS)} failed" + (": " + ", ".join(FAILS) if FAILS else ""))
 sys.exit(1 if FAILS else 0)
