@@ -5,13 +5,17 @@
 `--validate` 면 생성한 IQDebug 입력으로 evaluate 를 돌려 생성 품질(입력 거부·정상 출구 도달)을 기록하고,
 입력이 거부된 케이스는 유효 케이스에서 뺀다(`_invalid/`) — 실험 결과가 아니라 생성 품질 검사다.
 
-  .venv/Scripts/python.exe evaluation/Dataset/make_cases.py --jobs 2 --validate
+  .venv/Scripts/python.exe evaluation/Dataset/make_cases.py --validate                (직렬 — 병렬 금지, 메모리)
   .venv/Scripts/python.exe evaluation/Dataset/make_cases.py --only Vault --jobs 1 --validate
   .venv/Scripts/python.exe evaluation/Dataset/make_cases.py --every 5 --validate      (표본: 5 번째 파일마다)
 
 격리·세션 정책은 `f0_measure.py` 와 같다(타깃 파일 하나 = 하위 프로세스 하나, 함수마다 새 세션).
 d1-a.2 (2026-12-01, 외부 검토 라운드 10 반영): 값 → 경로 두 단계, 주소 id 가 엔진 예약값(0·1=this·100·101)과 겹치지 않게,
 mapping 한 개에 한 방식, 범위용 index 출처(`index_sources`), 입력 거부 케이스 분리, 빠진 함수 보충, overload 확인, 메타데이터.
+d1-c.1 (2026-12-02, P1-4 — INPUT_KEY_MODEL_DESIGN §3.1·§3.4·§15): 인덱스 변수(규칙 A, `index_vars_info()`)는 폭 0 — `range.vars` 에서 뺀다
+(`reinstantiate` 는 생기지 않는다 — 생기면 생성 오류로 센다). 규칙 A 분석이 unknown 인 함수는 범위 실험에서 뺀다(`range.excluded`).
+별칭 주소 id = hex 의 정수값(엔진 리터럴 주소 id 와 같은 체계). bytesN 값(16진수, 엔진 입력 `{"t":"bytes"}`).
+storage 경로마다 baseline 용 실제 슬롯(`storage_paths.py` — solc storageLayout + keccak)을 계산해 붙이고, 못 하면 케이스에 표시한다.
 """
 from __future__ import annotations
 
@@ -31,16 +35,18 @@ import time
 DS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(DS))
 import f0_measure as F                                   # noqa: E402  데이터셋 접근·세션 준비 재사용
+import storage_paths as SP                                # noqa: E402  (d1-c.1) baseline 용 storage 위치
 from engine_api import _parse_label                       # noqa: E402
 
-VERSION = "d1-b.4"
+VERSION = "d1-c.1"
 OUT = DS / "cases"
 PY = sys.executable
 
 ARRAY_LEN = 3                 # 동적 배열 원소 수(길이) — 처음·중간·끝이 모두 있게(2026-12-01 사용자 제안, 예전 2)
 STATIC_MAX = 8                # 정적 배열에서 채우는 원소 수 상한
 # 엔진이 이미 쓰는 기호 주소 id: 0 = address(0)·block.coinbase, 1 = address(this), 100 = tx.origin 기본, 101 = msg.sender 기본
-SENDER_ID, SELF_ID, ALIAS_BASE = 101, 1, 1000
+SENDER_ID, SELF_ID = 101, 1
+ALIAS_HEX_BASE = 0x10000          # 별칭 aN = 0x10000 + N (id = hex 값, d1-c.1)
 SENDER_HEX = "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
 CONTEXT = {"block.timestamp": 1700000000, "block.number": 18000000, "block.chainid": 1, "msg.value": 0,
            "block.basefee": 1, "block.gaslimit": 30000000, "block.difficulty": 1, "block.prevrandao": 1,
@@ -293,12 +299,15 @@ class Builder:
     """한 함수의 슬롯 → 케이스. 값 규칙은 CASE_SCHEMA.md §4.
     1 단계(`assign`)에서 슬롯마다 값을 정하고, 2 단계(`emit`)에서 그 값으로 baseline 경로를 해석한다(검토 라운드 10 — 순서 의존 제거)."""
 
-    def __init__(self, f, slots, elem_slot=None, conditions=None):
+    def __init__(self, f, slots, elem_slot=None, conditions=None, index_kind=None, rule_a_unknown=None):
         from engine_api import _index_texts
+        # (d1-c.1) 규칙 A — 키(슬롯 키) → 인덱스 변수 경로 종류 | None. unknown 이면 범위 실험에서 뺀다
+        self.index_kind = index_kind or (lambda key, kind: None)
+        self.rule_a_unknown = list(rule_a_unknown or [])
         self.f, self.slots = f, [s for s in slots if not s.key.endswith(".length")]
         self.elem_slot = elem_slot               # 원소 키 → 원소 슬롯(엔진 match_slot) — 배열 전체 슬롯용
         self.params = [p["name"] for p in f["params"]]
-        self.n_int, self.n_addr = 0, 0
+        self.n_int, self.n_addr, self.n_bytes = 0, 0, 0
         self.addresses = {"sender": {"hex": SENDER_HEX, "id": SENDER_ID},
                           "self": {"hex": "deployed", "id": SELF_ID},
                           "zero": {"hex": "0x" + "0" * 40, "id": 0}}
@@ -322,9 +331,11 @@ class Builder:
 
     # ── 1 단계: 값 ───────────────────────────────────────────────────────
     def _new_alias(self):
+        # (2026-12-02, d1-c.1 — 설계 §3.4) 별칭 id = hex 의 정수값. 엔진은 리터럴 주소의 id 를 그 값으로 쓰므로 소스의 `address(0x10001)` 과
+        #   별칭 a1 이 엔진·baseline 양쪽에서 같은 주소가 된다(예전: id 1001 ↔ hex 0x10001 로 어긋났다).
         self.n_addr += 1
-        a, i = "a%d" % self.n_addr, ALIAS_BASE + self.n_addr
-        self.addresses[a] = {"hex": "0x%040x" % (0x10000 + self.n_addr), "id": i}
+        a, i = "a%d" % self.n_addr, ALIAS_HEX_BASE + self.n_addr
+        self.addresses[a] = {"hex": "0x%040x" % i, "id": i}
         self.id_alias[i] = a
         return a
 
@@ -379,6 +390,14 @@ class Builder:
                 v = 0 if (s.kind == "Param" and s.key in self.idx_params) else self._next_int(s)
                 v = self.plan.clamp(s.key, v)
             return v, {"t": "interval", "lo": str(v), "hi": str(v)}
+        if vk == "bytes" and s.bits:
+            # (d1-c.1) bytesN — 슬롯마다 서로 다른 값(첫 바이트 0x11, 0x12, …, 나머지 0 — `hex"11"` 의 오른쪽 0 채움). 같은 칸 우연 일치를 피한다
+            self.n_bytes += 1
+            nb = s.bits // 8
+            h = "0x" + ("%02x" % (0x10 + self.n_bytes % 0xF0)).ljust(nb * 2, "0")
+            return h, {"t": "bytes", "hex": h}
+        if vk == "bytes":
+            return None, "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
         if vk == "array":
             return None, "배열·mapping 전체 슬롯 — 원소·길이를 받는 입력 형식이 없다"
         return None, "%s 값은 IQDebug 입력 형식이 없다" % vk
@@ -506,10 +525,14 @@ class Builder:
     def emit(self):
         params_out = {p["name"]: {"name": p["name"], "type": p["type"]} for p in self.f["params"]}
         state, externals, rng = [], [], []
-        range_keys = set()
+        range_keys, index_fixed = set(), []
         for s, key, val in self.placed:
             if self.iq[key].get("t") == "interval" and s.kind in ("Param", "StateVar"):
-                range_keys.add(key)
+                k = self.index_kind(key, s.kind)
+                if k:
+                    index_fixed.append({"slot": key, "kind": k})   # 규칙 A — 폭 0
+                else:
+                    range_keys.add(key)
         for s, container, n in self.array_lengths:
             cpath, une, src = self.to_path(container)
             ent = {"path": cpath, "length": n, **({"path_expr": True} if une else {}),
@@ -537,6 +560,7 @@ class Builder:
                 if une:
                     rv["path_expr"] = True
             path, une, src = self.to_path(key)
+            # (d1-c.1) 인덱스 변수가 폭 0 이라 범위 변수가 키를 바꾸는 일은 없다 — 생기면 규칙 A 분석이 놓친 것(생성 오류로 센다)
             extra = {**({"path_expr": True} if une else {}), **({"index_sources": src} if src else {}),
                      **({"reinstantiate": True} if set(src) & range_keys else {})}
             if s.kind == "Param":
@@ -553,10 +577,14 @@ class Builder:
             if key in range_keys:
                 rng.append({"slot": key, "center": val, "signed": bool(s.signed), "bits": s.bits or 256,
                             **({"boundary": self.plan.info[key]} if key in self.plan.info else {})})
+        range_out = {"vars": rng, "index_fixed": index_fixed}
+        if self.rule_a_unknown:
+            # (설계 §15, 사용자 결정 2026-12-02) 규칙 A 분류가 완전하지 않은 함수는 범위 실험에서 뺀다 — 폭 0(w = 0) 케이스로만 쓴다
+            range_out = {"vars": [], "index_fixed": index_fixed, "excluded": "rule_a_unknown", "unknown": self.rule_a_unknown}
         return {"addresses": self.addresses, "sender": "sender", "value": self.env.get("msg.value", 0),
                 "context": {k: self.env[k] for k in CONTEXT if k in self.env},
                 "params": list(params_out.values()), "state": state, "externals": externals,
-                "unfilled": self.unfilled, "range": {"vars": rng}, "boundary": self.plan.summary(), "iqdebug": self.iq}
+                "unfilled": self.unfilled, "range": range_out, "boundary": self.plan.summary(), "iqdebug": self.iq}
 
     def unify_cells(self):
         """(d1-b.2) 같은 구체 칸을 가리키는 키들은 같은 값 — 주소 묶음으로 `m[a]` 와 `m[msg.sender]` 가 같은 칸이 되면 앞의 값으로 맞춘다
@@ -643,8 +671,16 @@ def worker(target, validate, commit):
                 row["stage"], row["reason"] = "resolve", "overload 해석 근거 없음: %s" % res.get("selected_by")
                 print(json.dumps({"row": row}, ensure_ascii=False), flush=True)
                 continue
+            row["stage"] = "rule_a"
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                ia = s.index_vars_info()                 # (d1-c.1) 규칙 A — 오프라인 계산, 비용은 따로 기록(디버깅 지연이 아니다)
+            row["rule_a_ms"] = round(ia["ms"], 1)
+            row["rule_a_vars"] = len(ia["vars"])
+            row["rule_a_unknown"] = len(ia["unknown"])
             row["stage"] = "build"
-            body = Builder(f, st.debug_slots, elem_slot=s.match_slot, conditions=s.entry_conditions()).build()
+            body = Builder(f, st.debug_slots, elem_slot=s.match_slot, conditions=s.entry_conditions(),
+                           index_kind=s._index_kind_of, rule_a_unknown=ia["unknown"]).build()
+            body["rule_a"] = {"index_vars": ia["vars"], "unknown": ia["unknown"]}
             case = {"case_id": "%s::%s.%s" % (tid, f["contract"], f["sig"]), "definition_id": f["definition_id"],
                     "target": target,
                     "file": "norm_sources/%s/%s" % (man.get("id", tid), man.get("entry", os.path.basename(target))),
@@ -655,9 +691,20 @@ def worker(target, validate, commit):
                     "generator": {"version": VERSION, "engine_commit": commit,
                                   "slot_fingerprint": _fingerprint(st.debug_slots),
                                   "source_sha256": (man.get("sha256") or {})}}
+            # (d1-c.1) baseline 준비 — storage 경로마다 실제 위치(slot·offset·타입). 못 푼 경로는 사유를 남기고 케이스를 표시한다
+            row["stage"] = "storage"
+            bsum = SP.annotate_case(case)
+            case["baseline"] = {"storage_resolved": bsum["resolved"], "storage_unresolved": len(bsum["unresolved"]),
+                                "layout_error": bsum["error"],
+                                "ready": bsum["error"] is None and not bsum["unresolved"]}
+            row.update({"storage_unresolved": len(bsum["unresolved"]), "layout_error": bsum["error"],
+                        "storage_unresolved_reasons": sorted({why[:50] for _p, why in bsum["unresolved"]}),
+                        "baseline_ready": case["baseline"]["ready"]})
             row.update({"slots": len(st.debug_slots), "filled": len(case["iqdebug"]), "unfilled": len(case["unfilled"]),
                         "unfilled_reasons": sorted({u["reason"][:60] for u in case["unfilled"]}),
                         "range_vars": len(case["range"]["vars"]),
+                        "index_fixed": len(case["range"]["index_fixed"]),
+                        "range_excluded": case["range"].get("excluded"),
                         "boundary_centers": len(case["boundary"]["centers"]),
                         "boundary_unresolved": len(case["boundary"]["unresolved"]),
                         "boundary_conflicts": len(case["boundary"]["conflicts"]),
@@ -711,7 +758,7 @@ def main():
     ap.add_argument("--commit", default="unknown")
     ap.add_argument("--only")
     ap.add_argument("--every", type=int, default=1)
-    ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--jobs", type=int, default=1)          # 직렬이 기본(메모리 — 2026-12-02)
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--out", default=str(OUT))
@@ -764,6 +811,13 @@ def main():
         "unfilled_reasons": dict(C(x for r in ok for x in r.get("unfilled_reasons", []))),
         "with_path_expr": sum(1 for r in ok if r.get("path_expr")),
         "with_reinstantiate": sum(1 for r in ok if r.get("reinstantiate")),
+        "with_index_fixed": sum(1 for r in ok if r.get("index_fixed")),
+        "range_excluded": dict(C(r.get("range_excluded") for r in ok if r.get("range_excluded"))),
+        "rule_a_ms": ({"median": sorted(x["rule_a_ms"] for x in ok if "rule_a_ms" in x)[len([x for x in ok if "rule_a_ms" in x]) // 2],
+                       "max": max(x["rule_a_ms"] for x in ok if "rule_a_ms" in x)} if any("rule_a_ms" in x for x in ok) else None),
+        "baseline_ready": sum(1 for r in ok if r.get("baseline_ready")),
+        "storage_unresolved_reasons": dict(C(x for r in ok for x in r.get("storage_unresolved_reasons", []))),
+        "layout_errors": sum(1 for r in ok if r.get("layout_error")),
         "with_boundary_center": sum(1 for r in ok if r.get("boundary_centers")),
         "with_boundary_unresolved": sum(1 for r in ok if r.get("boundary_unresolved")),
         "with_boundary_conflict": sum(1 for r in ok if r.get("boundary_conflicts")),

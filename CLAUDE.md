@@ -58,7 +58,7 @@ npx tsc --noEmit             # 타입체크
 
 - 통과: `test_session_flow`, `test_update`, `test_delete_cfg`, `test_try_catch`, `test_sparse_array`,
   `test_set_intents`, `test_ireturn_cast`, `test_blank_during`, `smoke_engine_api`(의존성 로드 단계 제외),
-  `test_overload_target`(2026-10-28 추가 — overload 타깃 지정), `test_try_catch`, `test_nav_symmetry`, `test_registry`, `test_normalize_source`·`test_multiline`(2026-11-06 추가), `test_intent_keywords`(2026-11-13 추가), `test_delete_fallthrough`(2026-11-16 추가 — 증분 update ≡ 새 analyze 차분), `test_this_context`(2026-11-16 추가 — `this.f()` 의 msg.sender/msg.value), `test_input_model`(2026-12-01 추가 — 규칙 B·키 단위 거부·미설정 배열, `evaluation/INPUT_KEY_MODEL_DESIGN.md`), `test_index_deps`(2026-12-02 추가 — 규칙 A 인덱스 변수 분석 `Analyzer/IndexDeps.py`)
+  `test_overload_target`(2026-10-28 추가 — overload 타깃 지정), `test_try_catch`, `test_nav_symmetry`, `test_registry`, `test_normalize_source`·`test_multiline`(2026-11-06 추가), `test_intent_keywords`(2026-11-13 추가), `test_delete_fallthrough`(2026-11-16 추가 — 증분 update ≡ 새 analyze 차분), `test_this_context`(2026-11-16 추가 — `this.f()` 의 msg.sender/msg.value), `test_input_model`(2026-12-01 추가 — 규칙 B·키 단위 거부·미설정 배열, `evaluation/INPUT_KEY_MODEL_DESIGN.md`), `test_index_deps`(2026-12-02 추가 — 규칙 A 인덱스 변수 분석 `Analyzer/IndexDeps.py`), `test_storage_paths`(2026-12-02 추가 — 케이스 storage 경로 → 실제 slot, `evaluation/Dataset/storage_paths.py`, Foundry `cast` 대조)
 - ⚠ 여러 스크립트가 `⊤`·`—` 를 출력해 **cp949 콘솔에서 UnicodeEncodeError 로 죽는다**(단언 자체는 통과).
   `PYTHONIOENCODING=utf-8` 로 실행할 것.
 - 부분 실패(데이터셋 의존): `test_transaction` T8 — 옛 데이터셋 파일(`evaluation/Dataset/target_contraction_auto/*.sol`)이
@@ -129,6 +129,8 @@ DebugInitializer=입력→추상값, YulEval).
 
 ## 참고 문서
 
+- **`evaluation/DECISIONS.md` — 확정 결정 모음(논문 소스: 입력 모델·입력 생성기·실험 설정·연산 의미론, 2026-12-02~).** 확정된 결정만, 출처(파일 §절) 필수.
+  새 결정이 확정되면 여기에도 한 줄 추가한다. F 절 = 사용자 확인이 필요한 충돌·모호.
 - `paper/SEMANTICS_AUDIT.md`, `paper/ISSTA_PLAN.md` — 이번 논문 작업 문서.
 - `docs_ref/` — IntentKeeper 에서 가져온 사본: `CLAUDE.md`(원본), `REFACTOR_PLAN.md`(§1 설계결정 D1–D11,
   §7 future work·§7.5 환경 구조 설계안), `PROGRESS.md`(단일 진실원 로그),

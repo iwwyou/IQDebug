@@ -95,11 +95,18 @@ class AddressValue(TypedDict):
     id: int  # symbolicAddress N
 
 
+class BytesValue(TypedDict):
+    """(2026-12-02, P1-3) bytesN 값 하나 — 16진수(`0x` 생략 가능). N 바이트보다 짧으면 Solidity `hex"…"` 처럼 **오른쪽을 0 으로** 채운다.
+    엔진에는 정수 `[v,v]` 로 넘어가고 bytesN 칸에서 BytesSet 한 값이 된다(`coerce_to_declared`). 동적 bytes·string 은 입력 형식이 없다."""
+    t: Literal["bytes"]
+    hex: str
+
+
 class NoneValue(TypedDict):
     t: Literal["none"]
 
 
-RangeValue = Union[IntervalValue, BoolValue, AddressValue, NoneValue]
+RangeValue = Union[IntervalValue, BoolValue, AddressValue, BytesValue, NoneValue]
 SlotKey = str  # "balance" | "a" | "msg.sender" | "token.balanceOf()"
 
 
@@ -842,7 +849,27 @@ def _value_text(v: RangeValue) -> Optional[str]:
         # (2026-11-27) 멤버 이름 하나(`B` 또는 `S.B`). 비우면 미입력(= 모름)
         m = str(v.get("v") or "").strip()
         return m or None
+    if t == "bytes":
+        h = str(v.get("hex") or "").strip()
+        return h or None                        # 비우면 미입력
     return None
+
+
+def _bytes_value_text(v, slot):
+    """(2026-12-02, P1-3) bytesN 값 → (`[n,n]`, None) | (None, 오류). 오른쪽 0 채움(`hex"…"` 의미)."""
+    h = str(v.get("hex") or "").strip()
+    if h.lower().startswith("0x"):
+        h = h[2:]
+    bits = int(getattr(slot, "bits", 0) or 0) if slot is not None else 0
+    if not bits:
+        return None, "동적 bytes·string 칸은 입력 형식이 없다(bytesN 만)"
+    nbytes = bits // 8
+    if not h or len(h) % 2 or any(c not in "0123456789abcdefABCDEF" for c in h):
+        return None, f"bytes 값은 짝수 자리 16진수여야 한다('{v.get('hex')}')"
+    if len(h) > nbytes * 2:
+        return None, f"bytes{nbytes} 보다 길다({len(h) // 2} 바이트)"
+    n = int(h.ljust(nbytes * 2, "0"), 16)
+    return f"[{n},{n}]", None
 
 
 def _debug_value_text(v: RangeValue, slot: Optional["DebugSlot"]):
@@ -875,6 +902,10 @@ def _debug_value_text(v: RangeValue, slot: Optional["DebugSlot"]):
     if t == "enum":
         # (2026-11-27) 멤버 이름 하나. 비우면 미입력(= 모름)
         return _value_text(v), None
+    if t == "bytes":
+        if slot is not None and getattr(slot, "valueKind", None) != "bytes":
+            return None, "bytes 값은 bytesN 칸에만 넣는다"
+        return _bytes_value_text(v, slot)
     return None, None
 
 
@@ -1027,8 +1058,10 @@ def _valuekind_of(typeInfo, class_name: str = "", name: str = ""):
             return "interval", False, False, (tbits or _bits_from(e) or 256)
         if e.startswith("int"):
             return "interval", False, True, (tbits or _bits_from(e) or 256)
+        if e.startswith("bytes") and e[5:].isdigit():
+            return "bytes", False, None, int(e[5:]) * 8   # (2026-12-02, P1-3) bytesN — 값 하나(16진수) 입력, bits = N*8
         if e.startswith("bytes") or e == "string":
-            return "bytes", True, None, None  # advanced (값 입력 후순위)
+            return "bytes", True, None, None  # 동적 bytes·string — 입력 형식 없음(이번 판 범위 밖)
     # typeInfo 없는 글로벌 등 → 이름 기반 폴백
     if name in _GLOBAL_ADDR:
         return "address", False, None, None

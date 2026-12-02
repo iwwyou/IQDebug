@@ -16,6 +16,8 @@ export function valueToText(v: RangeValue): string {
       return v.path // storage 파라미터 위치(엔진이 어노테이션이 아니라 진입 바인딩으로 쓴다)
     case 'enum':
       return v.v
+    case 'bytes':
+      return v.hex // 엔진이 슬롯 타입(bytesN)으로 정수 [n,n] 으로 바꾼다
     case 'none':
       return ''
   }
@@ -50,6 +52,9 @@ export function emptyValue(slot: DebugSlot): RangeValue {
       return { t: 'location', path: '' } // 비우면 별도 칸
     case 'enum':
       return { t: 'enum', v: '' } // 비우면 모름
+    case 'bytes':
+      // (2026-12-02, P1-3) bytesN(bits 있음)만 입력 형식이 있다. 동적 bytes·string 은 none
+      return slot.bits ? { t: 'bytes', hex: '' } : { t: 'none' }
     default:
       return { t: 'none' }
   }

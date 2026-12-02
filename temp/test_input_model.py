@@ -184,5 +184,62 @@ st, ds, err = run(M9, {"k": iv(3), "h[3][0]": iv(9)})
 check("array in mapping: entered -> count, other entry ⊤", st is not None and norm(st.get("a")) == "[1,1]"
       and "1,1" not in norm(st.get("b")), err or (st, ds))
 
+# ───── (2026-12-02) P1-3 — 키 사이 의존(해결 순서 무관)·서로 기대는 키·bytesN 입력 ─────
+KD = """contract C {
+    mapping(uint256 => uint256) m;
+    mapping(uint256 => uint256) n;
+    function f(uint256 x) public returns (uint256 r) {
+        r = m[n[0]] + m[x];
+    }
+}"""
+_ka = {"n[0]": iv(3), "m[n[0]]": iv(5), "x": iv(4), "m[x]": iv(1)}
+_kb = {"m[x]": iv(1), "m[n[0]]": iv(5), "x": iv(4), "n[0]": iv(3)}
+sta, dsa, erra = run(KD, _ka)
+stb, dsb, errb = run(KD, _kb)
+check("P1-3 key depending on another input: order-independent", sta is not None and stb is not None and not dsa and not dsb
+      and norm(sta.get("r")) == norm(stb.get("r")) == "[6,6]", (erra, errb, sta and sta.get("r"), stb and stb.get("r"), dsa, dsb))
+st, ds, err = run(KD, {"m[n[0]]": iv(5), "m[3]": iv(7), "n[0]": iv(3)})
+check("P1-3 resolved key vs literal key contradiction", reasons(ds, "m[n[0]]") == ["contradictory"] and reasons(ds, "m[3]") == ["contradictory"],
+      err or ds)
+st, ds, err = run(KD, {"m[n[0]]": iv(5), "x": iv(4)})
+check("P1-3 dependency not given -> missing_dependency, others kept", reasons(ds, "m[n[0]]") == ["missing_dependency"]
+      and st is not None and norm(st.get("x")) == "[4,4]", err or ds)
+# 서로의 칸 값에 기대는 키(a[b[0]] 의 b[0] 를 b[a[1]] 이 줄 수도 있는 꼴) — 해결 순서가 없다 → 둘 다 missing_dependency(거부)
+KC = """contract C {
+    mapping(uint256 => uint256) a;
+    mapping(uint256 => uint256) b;
+    function f() public returns (uint256 r) {
+        r = a[b[0]] + b[a[1]];
+    }
+}"""
+st, ds, err = run(KC, {"a[b[0]]": iv(0), "b[a[1]]": iv(1)})
+check("P1-3 mutually dependent keys rejected (no resolution order)", reasons(ds, "a[b[0]]") == ["missing_dependency"]
+      and reasons(ds, "b[a[1]]") == ["missing_dependency"], err or ds)
+
+BY = """contract C {
+    mapping(bytes32 => uint256) hb;
+    bytes32 tag;
+    function f(bytes32 k) public returns (uint256 r, uint256 s) {
+        r = hb[k];
+        s = hb[tag];
+    }
+}"""
+
+
+def bx(h):
+    return {"t": "bytes", "hex": h}
+
+
+st, ds, err = run(BY, {"k": bx("0x01"), "hb[k]": iv(5), "tag": bx("01"), "hb[tag]": iv(5)})
+check("P1-3 bytes32 key input (right-padded, same cell)", st is not None and not ds and norm(st.get("r")) == "[5,5]"
+      and norm(st.get("s")) == "[5,5]", err or (st and (st.get("r"), st.get("s")), ds))
+st, ds, err = run(BY, {"k": bx("01"), "hb[k]": iv(5), "tag": bx("01"), "hb[tag]": iv(7)})
+check("P1-3 bytes32 same key different values -> contradictory", reasons(ds, "hb[tag]") == ["contradictory"], err or ds)
+st, ds, err = run(BY, {"k": bx("02"), "hb[k]": iv(5), "tag": bx("01"), "hb[tag]": iv(7)})
+check("P1-3 bytes32 different keys -> different cells", st is not None and not ds and norm(st.get("r")) == "[5,5]"
+      and norm(st.get("s")) == "[7,7]", err or (st and (st.get("r"), st.get("s")), ds))
+st, ds, err = run(BY, {"k": bx("zz")})
+check("P1-3 malformed bytes rejected", any(k == "k" for k, _r, _m in ds), err or ds)
+
 print(f"\n{len(FAILS)} failed" + (": " + ", ".join(FAILS) if FAILS else ""))
 sys.exit(1 if FAILS else 0)
