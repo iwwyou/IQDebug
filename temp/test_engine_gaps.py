@@ -283,13 +283,17 @@ st, err = run("contract C {\n" + REF + """    function f(uint256 x, bool c) publ
     }
 }""", vals=XV)
 check("same-cell relation broken when x may change", st is not None and norm(st.get("r")) == MAXV, err or st.get("r"))
-st, err = run("contract C {\n" + REF + """    function f(uint256 x, uint256 y) public {
+# (2026-12-02, 규칙 A) x·y 가 키에 쓰이는 파라미터면 범위 입력이 거부된다 — 실행 중 범위 선택자는 입력이 아니라 조건식으로 만든다
+#   (c·e 는 bool 이고 미입력 ⊤ → x, y ∈ [0,5]).
+st, err = run("contract C {\n" + REF + """    function f(bool c, bool e) public {
+        uint256 x = c ? 0 : 5;
+        uint256 y = e ? 0 : 5;
         D storage d = s[x];
         d = s[y];
         d.v = 1;
         r = s[x].v;
     }
-}""", vals={**XV, "y": {"t": "interval", "lo": "0", "hi": "5"}})
+}""", vals={k: v for k, v in XV.items() if k != "x"})
 check("same-cell relation broken on rebind", st is not None and norm(st.get("r")) == "[1,2]", err or st.get("r"))
 
 # 13. (2026-12-01) immutable 은 디버깅 입력(슬롯)이고, 대상을 모르는 호출 요약이 ⊤ 로 지우지 않는다

@@ -270,6 +270,9 @@ class DebugSlot:
     #   {"dynamic": bool, "length": 정적 길이 | None, "leaves": 원소 안의 입력 칸 접미사(원소가 값 타입이면 [""], struct 면 [".a", ".b"])}.
     #   원소는 `key[0]`, `key[1].a` 처럼 **리터럴 index** 로 입력한다(배열 = 원소 목록, 동적 배열 길이 = 입력한 원소 수).
     arrayElements: Optional[dict] = None
+    # (2026-12-02, INPUT_KEY_MODEL_DESIGN §3.1 규칙 A) 이 슬롯의 뿌리가 mapping 키 값에 영향을 주는 진입 이름(인덱스 변수)이면 그 경로 —
+    #   "direct"(키 식에 바로 나옴) | "data"(지역변수·callee 반환을 거침) | "control"(키 값을 바꾸는 분기 조건). 값 하나로만 입력한다.
+    indexVar: Optional[str] = None
 
 
 @dataclass
@@ -1376,6 +1379,17 @@ def _constant_index(text: str) -> bool:
 _CAST_CALL = _re.compile(r"(address|payable|bool|string|bytes\d*|u?int\d*|[A-Z]\w*)$")
 
 
+def _single_interval(val: dict) -> bool:
+    """(2026-12-02) 구간 입력이 값 하나인가(lo == hi). 빈 경계 = 타입 끝까지(범위)."""
+    lo, hi = str(val.get("lo", "")).strip(), str(val.get("hi", "")).strip()
+    if not lo or not hi:
+        return False
+    try:
+        return int(lo, 0) == int(hi, 0)
+    except ValueError:
+        return lo == hi
+
+
 def _entry_index_ok(text: str, locs: set) -> bool:
     """바꾼 인덱스가 진입 시점에 부작용 없이 평가될 수 있는 식 모양인가 (지역변수·비-형변환 호출·++/대입 금지).
     형 변환은 기본 타입과 대문자로 시작하는 타입 이름(인터페이스·컨트랙트 캐스트) — 최종 순수성 검사는 엔진 Storage.resolve."""
@@ -2460,6 +2474,14 @@ class EngineSession:
                 errors.append(Diagnostic(line=0, severity="error",
                                          message=f"{key}: 인덱스가 함수 지역변수라 진입 시점 값이 없다 — 구체 인덱스로 지정"))
                 continue
+            # (2026-12-02, 규칙 A) 인덱스 변수(mapping 키 값에 영향을 주는 진입 이름)는 값 하나로만 — 범위면 이 입력만 거부
+            _ivn = key if slot.kind == "GlobalVar" else _parse_label(key)[0]
+            _ivk = self._index_kind_of(key, slot.kind) if slot.kind in ("StateVar", "Param", "GlobalVar") else None
+            if _ivk and val.get("t") == "interval" and not _single_interval(val):
+                errors.append(Diagnostic(line=0, severity="error", inputVerdict="Invalid", inputReason="index_var_range",
+                                         message=f"{key}: `{_ivn}` 는 mapping 키 값에 영향을 주는 인덱스 변수라 값 하나로만 입력한다"
+                                                 f"(규칙 A, 경로: {_ivk})"))
+                continue
             text, err = _debug_value_text(val, slot)
             if err is not None:
                 errors.append(Diagnostic(line=(slot.line if slot and slot.line else 0),
@@ -2644,9 +2666,75 @@ class EngineSession:
                 sl.arrayElements = {"dynamic": bool(t.isDynamicArray),
                                     "length": (t.arrayLength if not t.isDynamicArray and isinstance(t.arrayLength, int) else None),
                                     "leaves": _element_leaves(t.arrayBaseType)}
+        self._mark_index_vars(fcfg, ccf, slots)
         self._slots = {s.key: s for s in slots}
         self._slot_locals = _declared_locals(fcfg) - set(getattr(fcfg, "parameters", []) or [])
         return Structure(scope=self._scope, cfg=cfg, debug_slots=slots, diagnostics=diags)
+
+    def _mark_index_vars(self, fcfg, ccf, slots) -> None:
+        """(2026-12-02, INPUT_KEY_MODEL_DESIGN §3.1 규칙 A) 인덱스 변수 분석(Analyzer/IndexDeps — 함수 단위 요약) → 슬롯에 `indexVar` 표시.
+        세 번 돈다 — 직접(지역변수를 따라가지 않음) ⊆ 데이터(제어 의존 없음) ⊆ 전체. 경로 종류는 가장 앞 단계로 매긴다.
+        캐시는 이 호출 안에서만 쓴다(측정 후 지속 캐시·pkl 사전 계산을 정한다 — 2026-12-02 사용자 승인 순서)."""
+        import time as _time
+        from Analyzer.IndexDeps import IndexDepAnalyzer, entry_name
+        t0 = _time.perf_counter()
+        self._index_vars = {}
+        if fcfg is None:
+            return
+        cfgs = getattr(self._ca, "contract_cfgs", None) or {}
+        statevars = {k: v for k, v in _all_state_vars(ccf, cfgs).items() if not getattr(v, "isConstant", False)}
+        libs = dict(getattr(self._ca, "library_cfgs", {}) or {})
+        ev = getattr(self._ca, "evaluator", None)
+
+        def find_mod(name):
+            if ccf is None:
+                return None
+            m = ccf.get_function_cfg(name)
+            if m is None:
+                m = self._ca._find_in_ancestors(ccf, name)
+            return m if getattr(m, "function_type", None) == "modifier" else None
+
+        cache: dict = {}
+        unknown = set()
+
+        def run(follow, ctl):
+            a = IndexDepAnalyzer(ccf, cfgs, libs, ev, statevars, find_modifier=find_mod, cache=cache,
+                                 follow_locals=follow, with_control=ctl)
+            r = {entry_name(n) for n in a.index_vars(fcfg)}
+            unknown.update(a.unknown)
+            return r
+        # 전체(입력 거부에 필요한 것) 먼저 — 비면 경로 종류 분석(직접·데이터)은 건너뛴다
+        full = run(True, True)
+        direct = run(False, False) if full else set()
+        data = run(True, False) if full else set()
+        for nm in full:
+            self._index_vars[nm] = "direct" if nm in direct else ("data" if nm in data else "control")
+        for s in slots:
+            if s.kind in ("StateVar", "Param", "GlobalVar"):
+                k = self._index_kind_of(s.key, s.kind)
+                if k:
+                    s.indexVar = k
+        self._index_unknown = sorted(unknown)
+        self._index_ms = (_time.perf_counter() - t0) * 1000
+
+    def _index_kind_of(self, key: str, kind: str) -> Optional[str]:
+        """(2026-12-02) 키가 인덱스 변수(경로 단위 — `markets.isListed`, `x`, `msg.sender`) 의 일부이거나 그것을 품으면 그 경로 종류.
+        index 는 무시하고 멤버 경로로 비교한다(`markets[a].isListed` ~ `markets.isListed`)."""
+        ivs = getattr(self, "_index_vars", {}) or {}
+        if not ivs:
+            return None
+        if kind == "GlobalVar":
+            return ivs.get(key)
+        r, accs = _parse_label(key)
+        if r is None:
+            return None
+        path = r + "".join("." + x for k, x in accs if k == "member")
+        best = None
+        for nm, k in ivs.items():
+            if path == nm or path.startswith(nm + ".") or nm.startswith(path + "."):
+                if best is None or ("direct", "data", "control").index(k) < ("direct", "data", "control").index(best):
+                    best = k
+        return best
 
     def entry_conditions(self) -> list:
         """(2026-12-01, D1) 마지막 structure 가 모은 조건식 원자들(타깃 진입 이름) — 입력 생성기의 경계값 분석 재료."""

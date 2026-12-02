@@ -87,17 +87,30 @@ check("contradiction keeps other inputs", st is not None and norm(st.get("y")) =
 check("contradiction: rejected keys not applied (m[3] stays ⊤)", st is not None and norm(st.get("r")) not in ("[6,6]", "[8,8]")
       and norm(st.get("m[3]")).startswith("[0,1157920892"), err or (st and (st.get("r"), st.get("m[3]"))))
 
-# 4. 규칙 A·B — 인덱스 변수가 범위면 그 키만 거부(index_var_range), 인덱스 변수 입력은 그대로
+# 4. 규칙 B — 사용자 키의 인덱스 변수가 범위면 그 키만 거부(index_var_range), 인덱스 변수 입력은 그대로(키 단위·트랜잭션식).
+#    소스는 m[3] 만 읽으므로 x 는 소스상 인덱스 변수가 아니다(규칙 A 대상 아님) — 사용자가 넣은 키 `m[x]` 만 거부된다.
 M4 = """contract C {
     mapping(uint256 => uint256) m;
     function f(uint256 x) public returns (uint256 r, uint256 xx) {
-        r = m[x];
+        r = m[3];
         xx = x;
     }
 }"""
 st, ds, err = run(M4, {"x": iv(3, 4), "m[x]": iv(5)})
-check("range index var -> key rejected (index_var_range)", reasons(ds, "m[x]") == ["index_var_range"], err or ds)
+check("range index var in user key -> key rejected (index_var_range)", reasons(ds, "m[x]") == ["index_var_range"], err or ds)
 check("rejected key keeps x input", st is not None and norm(st.get("xx")) == "[3,4]", err or (st and st.get("xx")))
+# 4b. 규칙 A — 소스가 m[x] 를 읽으면 x 는 인덱스 변수: 범위 입력 자체를 거부(그 입력만)
+M4b = """contract C {
+    mapping(uint256 => uint256) m;
+    uint256 y;
+    function f(uint256 x) public returns (uint256 r, uint256 z) {
+        r = m[x];
+        z = y;
+    }
+}"""
+st, ds, err = run(M4b, {"x": iv(3, 4), "y": iv(1, 2)})
+check("rule A: range on source index var rejected, other range kept", reasons(ds, "x") == ["index_var_range"]
+      and st is not None and norm(st.get("z")) == "[1,2]", err or (ds, st and st.get("z")))
 
 # 5. 규칙 B — 인덱스 변수 미입력이면 missing_dependency
 M5 = """contract C {

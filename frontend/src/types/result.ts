@@ -214,6 +214,8 @@ export interface DebugSlot {
    * `leaves` = 원소 안의 입력 칸 접미사(값 타입 원소면 [""], struct 원소면 [".a", ".b"]).
    */
   arrayElements?: { dynamic: boolean; length: number | null; leaves: string[] } | null
+  /** (2026-12-02, 규칙 A) 인덱스 변수 — mapping 키 값에 영향을 주는 진입 이름. 값 하나로만 입력한다 */
+  indexVar?: 'direct' | 'data' | 'control' | null
 }
 
 export type DepStatus = 'ready' | 'building' | 'error'

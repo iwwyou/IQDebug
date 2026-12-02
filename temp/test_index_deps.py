@@ -1,0 +1,278 @@
+"""(2026-12-02) 규칙 A 의 대상(인덱스 변수) 분석 회귀 — Analyzer/IndexDeps, INPUT_KEY_MODEL_DESIGN v0.5 §3.1·§10.
+
+직접·데이터·제어 의존 / 접근 여부만 정하는 조건·require 는 제외 / callee 조기 반환 / 루프 / 배열 제외 / 배열을 거친 mapping 키 /
+IReturn 제외 / 상태변수 경유 / callee·modifier 인자 번역 / 범위 입력 거부(index_var_range).
+실행: PYTHONIOENCODING=utf-8 IQDEBUG_SOLC_DIR=<repo>/evaluation/solc .venv\\Scripts\\python.exe temp\\test_index_deps.py
+"""
+import sys, io, pathlib, contextlib, faulthandler
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import engine_api
+
+faulthandler.dump_traceback_later(600, exit=True)
+FAILS = []
+P = "pragma solidity ^0.8.0;\n"
+
+
+def check(name, cond, info=""):
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"  -- {info}"))
+    if not cond:
+        FAILS.append(name)
+
+
+def ivars(body, func="f", contract="C"):
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            s = engine_api.EngineSession()
+            s.analyze_source(P + body)
+            st = s.structure(contract=contract, func=func)
+        return dict(s._index_vars), {d.key: d.indexVar for d in st.debug_slots}, s, None
+    except Exception as e:                      # noqa: BLE001
+        return {}, {}, None, f"{type(e).__name__}: {str(e)[:200]}"
+
+
+def C(fn, extra=""):
+    return ("contract C {\n    mapping(uint256 => uint256) m;\n    uint256[] arr;\n    uint256 r;\n" + extra + fn + "\n}")
+
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x) public {
+        r = m[x];
+    }"""))
+check("direct key", iv.get("x") == "direct" and sl.get("x") == "direct", err or (iv, sl))
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x) public {
+        uint256 i = x * 2;
+        r = m[i];
+    }"""))
+check("data via local", iv.get("x") == "data", err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x) public {
+        uint256 i = 2;
+        if (x > 3) {
+            i = 1;
+        }
+        r = m[i];
+    }"""))
+check("control: branch changes key value", iv.get("x") == "control", err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x, uint256 k) public {
+        if (x < 10) {
+            r = m[k];
+        }
+    }"""))
+check("access-only condition not counted", "x" not in iv and iv.get("k") == "direct", err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x, uint256 k) public {
+        require(x > 0, "x");
+        uint256 i = k;
+        r = m[i];
+    }"""))
+check("require condition not counted", "x" not in iv and iv.get("k") == "data", err or iv)
+
+iv, sl, _s, err = ivars(C("""    function g(uint256 x) internal pure returns (uint256) {
+        if (x > 3) {
+            return 1;
+        }
+        return 2;
+    }
+    function f(uint256 y) public {
+        r = m[g(y)];
+    }"""))
+check("callee early return -> control through call", "y" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x) public {
+        uint256 i = 0;
+        while (i < x) {
+            i++;
+        }
+        r = m[i];
+    }"""))
+check("loop bound controls key", iv.get("x") == "control", err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x) public {
+        uint256 i = x * 2;
+        r = arr[i];
+    }"""))
+check("array index not counted", "x" not in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 i) public {
+        r = m[arr[i]];
+    }"""))
+check("mapping key through array element", iv.get("i") == "direct" and "arr" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f() public {
+        uint256 id = oracle.getId();
+        r = m[id];
+    }""", extra="    IOracle oracle;\n").replace("contract C {", "interface IOracle {\n    function getId() external view returns (uint256);\n}\ncontract C {"))
+check("IReturn is not a source", not ({k for k in iv} - {"oracle"}) and "oracle" not in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 x) public {
+        owner = x;
+        r = m[owner];
+    }""", extra="    uint256 owner;\n"))
+check("through state variable write", "x" in iv and "owner" in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    function h(uint256 p) internal view returns (uint256) {
+        return m[p];
+    }
+    function f(uint256 y, uint256 z) public {
+        r = h(y) + z;
+    }"""))
+check("callee key translated to caller arg", iv.get("y") == "direct" and "z" not in iv, err or iv)
+
+iv, sl, _s, err = ivars(C("""    modifier onlyM(uint256 p) {
+        require(m[p] > 0, "m");
+        _;
+    }
+    function f(uint256 q, uint256 z) public onlyM(q) {
+        r = z;
+    }"""))
+check("modifier key translated", "q" in iv and "z" not in iv, err or iv)
+
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 value) public {
+        bytes memory buffer = new bytes(3);
+        buffer[value % 3] = 0x30;
+        r = value;
+    }"""))
+check("local bytes index not counted (declared type)", "value" not in iv, err or iv)
+
+
+# (2026-12-02) 경로 단위 — 상태 struct 의 다른 필드·지역 struct 의 다른 필드는 인덱스 변수가 아니다
+iv, sl, _s, err = ivars(C("""    function f() public {
+        r = m[cfg.id] + cfg.amount;
+    }""", extra="    struct Cfg {\n        uint256 id;\n        uint256 amount;\n    }\n    Cfg cfg;\n"))
+check("state struct: only the key field", sl.get("cfg.id") == "direct" and not sl.get("cfg.amount"), err or sl)
+
+iv, sl, _s, err = ivars(C("""    struct V {
+        uint256 k;
+        uint256 sum;
+    }
+    function f(uint256 a, uint256 b) public {
+        V memory v;
+        v.k = a;
+        v.sum = b * 2;
+        r = m[v.k] + v.sum;
+    }"""))
+check("local struct: field-sensitive", iv.get("a") == "data" and "b" not in iv, err or iv)
+
+
+iv, sl, _s, err = ivars(C("""    function f(uint256 id) public {
+        Cfg storage c = cfgs[id];
+        r = m[c.key] + c.amount;
+    }""", extra="    struct Cfg {\n        uint256 key;\n        uint256 amount;\n    }\n    mapping(uint256 => Cfg) cfgs;\n"))
+check("storage ref member: only that field", sl.get("cfgs[id].key") == "data" and not sl.get("cfgs[id].amount")
+      and iv.get("id") == "direct", err or (sl, iv))   # cfgs[id] 자체가 mapping 접근
+
+
+# (2026-12-02) 경로 폭주 회귀 — 같은 상태변수의 필드를 읽어 다시 쓰기(ComptrollerG7 updateCompSupplyIndex 형태)가 고정점 반복마다
+#   경로를 늘려 지수적으로 커졌다(9GB). 빨리 끝나야 하고 키 필드만 잡혀야 한다.
+import time as _t
+_t0 = _t.perf_counter()
+iv, sl, _s, err = ivars(C("""    struct St {
+        uint256 index;
+        uint256 blk;
+    }
+    mapping(uint256 => St) st;
+    function upd(uint256 c) internal {
+        for (uint256 j = 0; j < 3; j++) {
+            st[c] = St({index: st[c].index + st[c].blk, blk: st[c].blk + st[c].index});
+        }
+    }
+    function f(uint256 c) public {
+        upd(c);
+        upd(c);
+        r = m[st[c].index];
+    }"""))
+check("self-referential struct write terminates quickly", err is None and _t.perf_counter() - _t0 < 30, err or (_t.perf_counter() - _t0))
+check("self-referential struct: key field marked", sl.get("st[c].index") in ("direct", "data"), err or sl)
+
+
+# (2026-12-02) using-for 후보는 받는 쪽 타입으로 거른다 — `apy.add(x)`(uint)가 같은 이름의 Set.add(set, value) 로 붙으면 안 된다(BSB)
+iv, sl, _s, err = ivars("""library SafeM {
+    function add(uint256 a, uint256 b) internal pure returns (uint256) {
+        return a + b;
+    }
+}
+library SetL {
+    struct S {
+        mapping(uint256 => uint256) idx;
+    }
+    function add(S storage s, uint256 v) internal returns (bool) {
+        s.idx[v] = 1;
+        return true;
+    }
+}
+contract C {
+    using SafeM for uint256;
+    using SetL for SetL.S;
+    SetL.S holders;
+    uint256 extra;
+    uint256 r;
+    function f(uint256 base) public {
+        uint256 apy = base;
+        apy = apy.add(extra);
+        r = apy;
+    }
+}""")
+check("using-for filtered by receiver type", "extra" not in iv and "base" not in iv, err or iv)
+
+
+# (2026-12-02) struct 파라미터도 경로 단위 — 키 필드만(BorrowLogic.executeBorrow 의 params.* 가 전부 잡혔다), callee 로 넘겨도
+iv, sl, _s, err = ivars(C("""    struct P {
+        uint256 id;
+        uint256 amount;
+    }
+    function g(P memory q) internal view returns (uint256) {
+        return m[q.id];
+    }
+    function f(P memory p) public {
+        r = g(p) + p.amount;
+    }"""))
+check("struct param: only key field (through callee)", sl.get("p.id") == "direct" and not sl.get("p.amount"), err or (sl, iv))
+
+
+# (2026-12-02) 상태변수 쓰기도 경로 단위 — 같은 struct 의 다른 필드에 쓴 값이 키 필드로 섞이지 않는다(AOC_BEP userInfo.balance/.level)
+iv, sl, _s, err = ivars(C("""    struct U {
+        uint256 bal;
+        uint256 level;
+    }
+    mapping(uint256 => U) ui;
+    mapping(uint256 => uint256) bals;
+    function upd(uint256 a) internal {
+        ui[a].bal = bals[a];
+        ui[a].level = 2;
+    }
+    function f(uint256 a) public {
+        upd(a);
+        r = m[ui[a].level];
+    }"""))
+check("state write path-sensitive: other field not mixed", "bals" not in iv and not sl.get("bals[a]") and sl.get("ui[a].level") in ("direct", "data"),
+      err or (iv, sl))
+
+
+# 범위 입력 거부
+def ev(body, vals, func="f"):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        s = engine_api.EngineSession()
+        s.analyze_source(P + body)
+        s.structure(contract="C", func=func)
+        e = s.evaluate(vals, contract="C", func=func)
+    return e
+
+
+e = ev(C("""    function f(uint256 x, uint256 z) public {
+        uint256 i = x * 2;
+        r = m[i] + z;
+    }"""), {"x": {"t": "interval", "lo": "1", "hi": "3"}, "z": {"t": "interval", "lo": "1", "hi": "3"}})
+rs = [(d.message.split(":", 1)[0], d.inputReason) for d in e.diagnostics or []]
+check("range on index var rejected, other range kept", ("x", "index_var_range") in rs and not any(k == "z" for k, _ in rs), rs)
+e = ev(C("""    function f(uint256 x, uint256 z) public {
+        uint256 i = x * 2;
+        r = m[i] + z;
+    }"""), {"x": {"t": "interval", "lo": "2", "hi": "2"}})
+check("singleton on index var accepted", not (e.diagnostics or []), [(d.message) for d in e.diagnostics or []])
+
+print(f"\n{len(FAILS)} failed" + (": " + ", ".join(FAILS) if FAILS else ""))
+sys.exit(1 if FAILS else 0)
