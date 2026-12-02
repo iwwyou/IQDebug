@@ -383,6 +383,17 @@ class EnhancedSolidityVisitor(SolidityVisitor):
         # ── ④ ‘constant’ 토큰 존재 여부 판별 ────────────────────────
         #     antlr4 는 토큰 이름으로 <rule>.<TokenName>() 메서드를 준다.
         has_constant = len(ctx.ConstantKeyword()) > 0
+        # (2026-12-01) immutable = 일반 상태변수처럼 **디버깅 입력**(사용자 결정 2026-11-20)이지만 배포 뒤 바뀌지 않는다 —
+        #   대상을 모르는 호출의 요약(구현 없는 internal·함수 포인터)이 ⊤ 로 지우지 않게 표시한다.
+        var_obj.isImmutable = len(ctx.ImmutableKeyword()) > 0
+        if var_obj.isImmutable and init_expr is not None and not has_constant:
+            # (2026-12-01 사용자 결정) 초기화식이 컴파일 타임 상수식(리터럴·다른 constant·산술)이면 배포 뒤 값이 그것 하나뿐이다 →
+            #   constant 와 같이 고정하고 입력 슬롯에서 뺀다. 생성자 대입·`msg.sender`·생성자 인자 등에 기대면 지금처럼 입력 슬롯.
+            try:
+                self.contract_analyzer.compile_time_constant(init_expr)
+                has_constant = True
+            except Exception:                    # noqa: BLE001  상수식이 아니다 — 입력 슬롯
+                pass
 
         if has_constant:
             # `constant`이면 별도 로직으로

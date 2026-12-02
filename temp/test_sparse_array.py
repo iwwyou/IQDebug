@@ -87,11 +87,14 @@ s2.analyze(slice_solidity(SRC2), contract="D", func="g")
 ev2 = s2.evaluate({"xs[1]": IV(4, 4)}, contract="D", func="g")
 r2 = next(n for n in ev2.cfg.nodes if n.name.startswith("Return"))
 check("xs[1] 입력 반영", "[4,4]" in str((r2.state or {}).get("xs[1]", "")) or "[4,4]" in str(r2.state), str(r2.state)[:120])
+# (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.4) 키 단위 거부 — 예전엔 evaluate 전체가 예외로 멈췄다. 이제 그 키만 Invalid(type_path) 진단.
 try:
-    s2.evaluate({"xs[5]": IV(1, 1)}, contract="D", func="g")
-    check("xs[5] = 잘못된 디버깅 입력", False)
+    ev3 = s2.evaluate({"xs[5]": IV(1, 1)}, contract="D", func="g")
+    d3 = [d for d in (ev3.diagnostics or []) if d.message.startswith("xs[5]")]
+    check("xs[5] = 잘못된 디버깅 입력", bool(d3) and d3[0].inputReason == "type_path" and "범위 밖" in d3[0].message,
+          str([(d.message[:80], d.inputReason) for d in d3]))
 except Exception as ex:
-    check("xs[5] = 잘못된 디버깅 입력", "범위 밖" in str(ex) or "slot" in str(ex).lower(), str(ex)[:90])
+    check("xs[5] = 잘못된 디버깅 입력", False, f"{type(ex).__name__}: {str(ex)[:90]}")
 
 print(f"\n=== RESULT: {passed} passed, {failed} failed ===")
 sys.exit(1 if failed else 0)

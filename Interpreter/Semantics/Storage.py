@@ -67,6 +67,11 @@ class Storage:
         self._assume_pending: list = []      # assume 로 고른 선택자 셀 — 값이 놓인 뒤 summary 에 join
         # 호출 프레임 스택: (함수 이름, {파라미터: (호출자 프레임의 선택자 텍스트, 그 프레임, 의존 변수)})
         self.frames: list = []
+        # (2026-12-01, I24-4-4) 참조의 숨은 index 변수 → 묶을 때의 index 선택자 (텍스트, 프레임, 의존 변수).
+        #   `D storage d = s[x]` 의 `d␞k0` 는 x 를 다시 대입하기 전까지 x 와 같은 값이다 — 그동안 `d.v` 와 `s[x].v` 는 같은 선택자 칸.
+        #   호출 대응(`frames`)과 같은 must-alias 이고, 같은 무효화로 끊는다(x·참조 재대입, 프레임 전환).
+        self.ref_alias: dict = {}
+        self._frozen_aliases: dict = {}
 
     @property
     def ev(self):
@@ -140,11 +145,14 @@ class Storage:
         """storage 참조 name 을 init_expr 가 가리키는 위치에 묶는다. index 는 지금 값으로 고정한다(숨은 변수).
         다시 묶을 때(`d = s[y]`)도 같은 경로로 — 숨은 변수에 새 값을 넣고, 그 변수를 읽던 선택자 셀을 버린다."""
         ref, hidden = self.freeze_ref(name, getattr(variables.get(name), "typeInfo", None), init_expr, variables)
+        aliases, self._frozen_aliases = self._frozen_aliases, {}
         for hk, hv in hidden.items():
             variables[hk] = hv
             self.on_assign(variables, hk)
         variables[name] = ref
         self.on_assign(variables, name)
+        # 숨은 index 변수 = 묶은 index 식의 지금 값 → 그 식을 다시 대입하기 전까지 같은 선택자 칸 (on_assign 뒤에 둔다 — 앞의 무효화가 지우지 않게)
+        self.ref_alias.update(aliases)
 
     def returned_ref(self, expr, type_info, variables):
         """`return 경로;` (storage 반환) — 위치와 그 숨은 index 값을 함께 내보낸다."""
@@ -322,14 +330,18 @@ class Storage:
         루프에서 같은 자리를 다시 묶으면 같은 이름이라 index 가 정수처럼 join·widening 된다."""
         counter = [0]
         hidden = {}
+        aliases = {}
         site = f"{id(init_expr) & 0xffffff:06x}"
 
-        def hidden_key(container, value):
+        def hidden_key(container, value, index_expr=None):
             hk = f"{name}{self.REF_SEP}{site}.k{counter[0]}"
             counter[0] += 1
             kt = (container.typeInfo.mappingKeyType if isinstance(container, MappingVariable)
                   else _UINT256)
             hidden[hk] = Variables(identifier=hk, value=VariableEnv._copy_value(value), scope="local", typeInfo=kt)
+            al = self._index_alias(index_expr)
+            if al is not None:
+                aliases[hk] = al
             return Expression(identifier=hk, context="IdentifierExpContext")
 
         def freeze(e, variables=variables):
@@ -369,7 +381,7 @@ class Storage:
                     key = self.ev.evaluate_expression(e.index, variables, None, None)
                     if isinstance(key, Variables) and not is_composite(key):
                         key = key.value
-                    out.append(Expression(base=base, index=hidden_key(container, self._coerce_key(container, key)),
+                    out.append(Expression(base=base, index=hidden_key(container, self._coerce_key(container, key), e.index),
                                           context="IndexAccessContext"))
                 return out
             raise ValueError(f"storage 참조 '{name}' = `{e}`: 이 형태의 위치는 지원하지 않는다")
@@ -377,7 +389,19 @@ class Storage:
         targets = freeze(expand_refs(init_expr, variables))
         if not targets:
             raise ValueError(f"storage 참조 '{name}' = `{init_expr}`: 가능한 위치가 없다")
+        self._frozen_aliases = aliases          # bind_ref 만 쓴다(callee 파라미터·반환은 프레임이 달라 대응을 두지 않는다)
         return StorageRef(identifier=name, typeInfo=type_info, targets=targets), hidden
+
+    def _index_alias(self, index_expr):
+        """참조를 묶는 index 식 → (선택자 텍스트, 프레임, 의존 변수). 이미 다른 참조의 숨은 변수면 그 대응을 잇는다(`e = d`).
+        순수하지 않은 식이면 None(대응 없음 — 숨은 변수 자신의 선택자, sound·비정밀)."""
+        if index_expr is None:
+            return None
+        hk = getattr(index_expr, "identifier", None)
+        if hk is not None and index_expr.base is None and index_expr.function is None and hk in self.ref_alias:
+            al = self.ref_alias[hk]
+            return al if al[1] == self._scope() else None
+        return self._alias_of(index_expr)
 
     # ───────────────────────────── 키 해석 ─────────────────────────────
     def resolve(self, c, index_expr: Expression, variables, *, debug=False) -> KeyRes:
@@ -404,6 +428,10 @@ class Storage:
         if expr.identifier is not None and expr.base is None and expr.function is None:
             al = self._aliases().get(expr.identifier)
             if al is not None:                    # 호출자 선택자와 같은 위치 (호출 대응)
+                return KeyRes("symbolic", key=al[0], vals=v, deps=al[2], scope=al[1])
+            al = self.ref_alias.get(expr.identifier)
+            if al is not None and al[1] == self._scope():
+                # (2026-12-01) 참조의 숨은 index 변수 — 묶은 index 식을 다시 대입하기 전까지 그 식과 같은 선택자 칸
                 return KeyRes("symbolic", key=al[0], vals=v, deps=al[2], scope=al[1])
         return KeyRes("symbolic", key=str(index_expr), vals=v, deps=deps, scope=self._scope())
 
@@ -584,11 +612,22 @@ class Storage:
 
     # ───────────────────────────── 진입 제약 (디버그 입력) ─────────────────────────────
     def assume_select(self, c, index_expr, variables, label):
+        from Interpreter.Semantics.InputVerdict import DebugInputError
         res = self.resolve(c, index_expr, variables, debug=True)
         if res.kind == "range":
-            raise ValueError(f"디버그 입력 `{label}`: 인덱스 `{index_expr}` 는 부수효과가 있는 식이라 위치를 정할 수 없다")
+            raise DebugInputError("malformed", f"디버그 입력 `{label}`: 인덱스 `{index_expr}` 는 부수효과가 있는 식이라 위치를 정할 수 없다")
         if res.kind == "bottom":
-            raise ValueError(f"디버그 입력 `{label}`: 인덱스 `{index_expr}` 의 값이 ⊥ 이다")
+            raise DebugInputError("malformed", f"디버그 입력 `{label}`: 인덱스 `{index_expr}` 의 값이 ⊥ 이다")
+        if res.kind == "symbolic":
+            # (2026-12-01, 규칙 B — INPUT_KEY_MODEL_DESIGN §3.1) 사용자 키는 진입 시점의 **구체 칸 하나**여야 한다.
+            #   예전엔 선택자 칸(같을 수도 있는 칸)으로 받아들였다. 값이 ⊤ 이면 위치를 정할 입력이 아직 없다(missing_dependency),
+            #   ⊤ 가 아닌데 값이 여럿이면 인덱스 변수가 범위다(index_var_range).
+            if _is_top_value(res.vals):
+                raise DebugInputError("missing_dependency",
+                                      f"디버그 입력 `{label}`: 인덱스 `{index_expr}` 의 진입 값이 정해지지 않았다 — 그 값을 먼저 입력")
+            raise DebugInputError("index_var_range",
+                                  f"디버그 입력 `{label}`: 인덱스 `{index_expr}` 가 값 하나로 정해지지 않는다({res.vals}) — "
+                                  f"인덱스 변수는 값 하나로 입력하거나 구체 키를 쓴다")
         # (2026-10-23) 정적 배열의 **존재하지 않는 위치**에 놓은 입력 = 잘못된 디버깅 입력(그런 진입 상태가 없다).
         #   예전엔 저장하지 않는 가상 셀에 써서 입력이 조용히 사라졌다. 인덱스 값 일부만 범위 밖인 경우는 미결정이라 그대로 둔다.
         if isinstance(c, ArrayVariable) and not c.typeInfo.isDynamicArray:
@@ -596,8 +635,8 @@ class Storage:
             lo = (int(res.key) if res.kind == "concrete"
                   else getattr(res.vals, "min_value", None) if isinstance(res.vals, _INTERVALS) else None)
             if lo is not None and lo >= n:
-                raise ValueError(f"잘못된 디버깅 입력 `{label}`: 인덱스 `{index_expr}` 가 길이 {n} 인 정적 배열 "
-                                 f"`{c.identifier}` 의 범위 밖이다 (그런 위치가 없다)")
+                raise DebugInputError("type_path", f"잘못된 디버깅 입력 `{label}`: 인덱스 `{index_expr}` 가 길이 {n} 인 정적 배열 "
+                                                   f"`{c.identifier}` 의 범위 밖이다 (그런 위치가 없다)")
         obj = self.select(c, res)
         if res.kind == "symbolic":
             self._assume_pending.append((c, res, obj))
@@ -623,6 +662,9 @@ class Storage:
             for _fn, al in self.frames:
                 for p in [p for p, t in al.items() if name in t[2]]:
                     del al[p]
+        # 참조의 숨은 index 대응: 숨은 변수를 다시 묶었거나(참조 재바인딩) 묶은 index 식이 읽는 변수를 바꿨으면 끊는다
+        for hk in [hk for hk, t in self.ref_alias.items() if hk == name or name in t[2]]:
+            del self.ref_alias[hk]
         if name not in self.dep_names:
             return
         for c in _containers(variables):
@@ -631,6 +673,8 @@ class Storage:
 
     def purge_scope(self, variables, scope):
         """callee 진입/복귀 — 그 함수 프레임에서 만든 선택자 셀을 버린다(같은 이름의 다음 호출이 낡은 셀을 잡지 않게)."""
+        for hk in [hk for hk, t in self.ref_alias.items() if t[1] == scope]:
+            del self.ref_alias[hk]
         for c in _containers(variables):
             for k in [k for k, m in c.sym.items() if m["scope"] == scope]:
                 _drop_cell(c, k)
@@ -825,6 +869,19 @@ def _pure_deps(e):
     if any(p is None for p in parts):
         return None
     return frozenset().union(*parts)
+
+
+def _is_top_value(v):
+    """(2026-12-01) 키 값이 ⊤ 인가 — 정해지지 않은 진입 값(미입력)에서 왔다는 표시. 판정 사유 구분에만 쓴다."""
+    if v is None:
+        return True
+    if isinstance(v, AddressSet):
+        return bool(v.is_top)
+    f = getattr(v, "is_top", None)
+    try:
+        return bool(f()) if callable(f) else bool(f)
+    except Exception:                       # noqa: BLE001 — 판정 보조, 실패하면 ⊤ 아님으로
+        return False
 
 
 def _is_bottom(v):

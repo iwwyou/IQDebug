@@ -1,0 +1,783 @@
+# -*- coding: utf-8 -*-
+"""D1 입력 생성기 — 선정 함수마다 정본 케이스(Canonical Case) 하나 (2026-12-01).
+
+형식·값 규칙은 `CASE_SCHEMA.md`. 채우는 상태 = IQDebug 가 도출한 디버깅 슬롯, 전부 구체값(범위 폭 0).
+`--validate` 면 생성한 IQDebug 입력으로 evaluate 를 돌려 생성 품질(입력 거부·정상 출구 도달)을 기록하고,
+입력이 거부된 케이스는 유효 케이스에서 뺀다(`_invalid/`) — 실험 결과가 아니라 생성 품질 검사다.
+
+  .venv/Scripts/python.exe evaluation/Dataset/make_cases.py --jobs 2 --validate
+  .venv/Scripts/python.exe evaluation/Dataset/make_cases.py --only Vault --jobs 1 --validate
+  .venv/Scripts/python.exe evaluation/Dataset/make_cases.py --every 5 --validate      (표본: 5 번째 파일마다)
+
+격리·세션 정책은 `f0_measure.py` 와 같다(타깃 파일 하나 = 하위 프로세스 하나, 함수마다 새 세션).
+d1-a.2 (2026-12-01, 외부 검토 라운드 10 반영): 값 → 경로 두 단계, 주소 id 가 엔진 예약값(0·1=this·100·101)과 겹치지 않게,
+mapping 한 개에 한 방식, 범위용 index 출처(`index_sources`), 입력 거부 케이스 분리, 빠진 함수 보충, overload 확인, 메타데이터.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import contextlib
+import hashlib
+import io
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+
+DS = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(DS))
+import f0_measure as F                                   # noqa: E402  데이터셋 접근·세션 준비 재사용
+from engine_api import _parse_label                       # noqa: E402
+
+VERSION = "d1-b.4"
+OUT = DS / "cases"
+PY = sys.executable
+
+ARRAY_LEN = 3                 # 동적 배열 원소 수(길이) — 처음·중간·끝이 모두 있게(2026-12-01 사용자 제안, 예전 2)
+STATIC_MAX = 8                # 정적 배열에서 채우는 원소 수 상한
+# 엔진이 이미 쓰는 기호 주소 id: 0 = address(0)·block.coinbase, 1 = address(this), 100 = tx.origin 기본, 101 = msg.sender 기본
+SENDER_ID, SELF_ID, ALIAS_BASE = 101, 1, 1000
+SENDER_HEX = "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+CONTEXT = {"block.timestamp": 1700000000, "block.number": 18000000, "block.chainid": 1, "msg.value": 0,
+           "block.basefee": 1, "block.gaslimit": 30000000, "block.difficulty": 1, "block.prevrandao": 1,
+           "tx.gasprice": 1, "block.blobbasefee": 1}
+_SENDER_GLOBALS = {"msg.sender", "tx.origin"}
+_IDENT = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*$")
+_RESOLVE_OK = {"unique", "param_types", "arity"}
+
+
+def _case_file(tid, f):
+    h = hashlib.sha1(f["sig"].encode("utf-8")).hexdigest()[:8]
+    return pathlib.Path(tid) / ("%s.%s__%s.json" % (f["contract"], f["name"], h))
+
+
+def _int_max(slot):
+    bits = slot.bits or 256
+    return (1 << (bits - 1)) - 1 if slot.signed else (1 << bits) - 1
+
+
+def _engine_commit():
+    try:
+        out = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, cwd=str(F.REPO), timeout=10)
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "Interpreter", "Domain", "Analyzer", "Utils",
+                                "engine_api.py"], capture_output=True, cwd=str(F.REPO), timeout=10)
+        return out.stdout.decode().strip() + ("+dirty" if dirty.stdout.strip() else "")
+    except Exception:                                    # noqa: BLE001
+        return "unknown"
+
+
+_NEG = {"==": "!=", "!=": "==", "<": ">=", "<=": ">", ">": "<=", ">=": "<"}
+_FLIP = {"==": "==", "!=": "!=", "<": ">", "<=": ">=", ">": "<", ">=": "<="}
+_ADDR_GLOBALS = {"msg.sender", "tx.origin"}
+_ZERO_ADDR = re.compile(r"^address\(\s*0(x0+)?\s*\)$")
+
+
+def _const_int(text):
+    """정수 상수식 라벨 → 값(리터럴·`1e18`·`10 ** 18`·괄호·사칙). 아니면 None. 솔버 없이 AST 로만."""
+    import ast
+    t = (text or "").replace("_", "").strip()
+    if not t or not re.fullmatch(r"[0-9a-fA-FxXeE\s()+\-*/%]+", t):
+        return None
+    t = re.sub(r"\b(\d+)[eE](\d+)\b", r"(\1*10**\2)", t)
+    try:
+        node = ast.parse(t, mode="eval")
+    except SyntaxError:
+        return None
+
+    def ev(n):
+        if isinstance(n, ast.Expression):
+            return ev(n.body)
+        if isinstance(n, ast.Constant) and isinstance(n.value, int):
+            return n.value
+        if isinstance(n, ast.BinOp):
+            a, b = ev(n.left), ev(n.right)
+            if a is None or b is None:
+                return None
+            if isinstance(n.op, ast.Add): return a + b
+            if isinstance(n.op, ast.Sub): return a - b
+            if isinstance(n.op, ast.Mult): return a * b
+            if isinstance(n.op, ast.Pow): return a ** b if b < 512 else None
+            if isinstance(n.op, (ast.FloorDiv, ast.Div)): return a // b if b else None
+            if isinstance(n.op, ast.Mod): return a % b if b else None
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
+            v = ev(n.operand)
+            return -v if v is not None else None
+        return None
+    return ev(node)
+
+
+def _center(op, c):
+    """`x op c` 가 참이 되는, 경계에 붙은 값(폭 0 의 값이자 범위 중심 — 폭을 넓히면 경계를 걸친다)."""
+    return {"<": c - 1, "<=": c, ">": c + 1, ">=": c, "==": c, "!=": c + 1}[op]
+
+
+class BoundaryPlan:
+    """(d1-b) 경계값 분석 — 엔진이 모은 조건식 원자(`EngineSession.entry_conditions`, 타깃 진입 이름)로 슬롯 값을 정한다.
+    솔버 없이: 정수 슬롯 vs 상수(구간 제약 누적 + 경계 중심), 정수 슬롯 vs 슬롯(관계), 주소 `==`(같은 별칭), bool 조건.
+    순서: modifier → require/assert → if·루프. if 경계는 누적된 require 구간 안일 때만 쓴다(검토 라운드 10 Q1).
+    맞출 수 없는 조건(지역변수·`||`·해시·외부 반환이 낀 식)은 unresolved, 서로 맞지 않는 제약은 conflicts 로 남긴다."""
+
+    def __init__(self, conds, slots, next_int):
+        self.by_key = {s.key: s for s in slots}
+        self.ints, self.bools, self.info = {}, {}, {}
+        self.parent, self.zero = {}, set()
+        self.iv, self.cand_if, self.neq, self.req_info = {}, {}, {}, {}
+        self.unresolved, self.conflicts = [], []
+        self.relations = []
+        if conds:
+            self._run(conds, next_int)
+
+    # 주소 union-find
+    def find(self, k):
+        while self.parent.get(k, k) != k:
+            k = self.parent[k]
+        return k
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra != rb:
+            # msg.sender 쪽을 대표로 — 그 묶음은 sender 별칭
+            if rb in _ADDR_GLOBALS:
+                ra, rb = rb, ra
+            self.parent[rb] = ra
+
+    def _kind(self, label):
+        if label in _ADDR_GLOBALS:
+            return "address"
+        if label is not None and _ZERO_ADDR.match(label.replace(" ", "")):
+            return "zero"
+        s = self.by_key.get(label)
+        if s is not None:
+            return s.valueKind
+        return "const" if _const_int(label) is not None else None
+
+    def _range(self, key):
+        s = self.by_key[key]
+        bits = s.bits or 256
+        return ((-(1 << (bits - 1)), (1 << (bits - 1)) - 1) if s.signed else (0, (1 << bits) - 1))
+
+    def _narrow(self, key, op, c):
+        lo, hi = self.iv.get(key) or self._range(key)
+        if op == "<": hi = min(hi, c - 1)
+        elif op == "<=": hi = min(hi, c)
+        elif op == ">": lo = max(lo, c + 1)
+        elif op == ">=": lo = max(lo, c)
+        elif op == "==": lo, hi = max(lo, c), min(hi, c)
+        self.iv[key] = (lo, hi)
+
+    def _run(self, conds, next_int):
+        """require = 제약(구간·피할 값)만, if 의 revert 갈래 = 그 갈래를 피하는 제약, 그 밖의 if·루프 = 경계 중심 후보(d1-b.2)."""
+        rank = {"require": 0, "assert": 0}
+        conds = sorted(conds, key=lambda c: (0 if c.get("modifier") else 1, rank.get(c.get("kind"), 1), c.get("order", 0)))
+        flipped = set()                          # 거짓으로 만들 조건(참 갈래가 revert) — && 원자 중 하나만 뒤집는다
+        for c in conds:
+            kind = c.get("kind")
+            is_req = kind in ("require", "assert")
+            if kind in ("if", "else if", "else_if"):
+                if c.get("true_reverts") and not c.get("false_reverts"):
+                    if c.get("order") in flipped:
+                        continue                 # 같은 조건의 다른 원자 — 하나만 거짓이면 충분하다
+                    c = {**c, "neg": not c.get("neg")}
+                    is_req = True
+                    flipped.add(c.get("order"))
+                elif c.get("false_reverts") and not c.get("true_reverts"):
+                    is_req = True
+            if not c.get("resolved"):
+                self.unresolved.append(c.get("text"))
+                continue
+            op, L, R = c.get("op"), c.get("left"), c.get("right")
+            if op == "bool":
+                if self._kind(L) == "bool":
+                    self.bools.setdefault(L, not c.get("neg"))
+                else:
+                    self.unresolved.append(c.get("text"))
+                continue
+            if c.get("neg"):
+                op = _NEG[op]
+            kl, kr = self._kind(L), self._kind(R)
+            if kl == "const" and kr == "interval":
+                L, R, kl, kr, op = R, L, kr, kl, _FLIP[op]
+            if kl == "interval" and kr == "const":
+                v = _const_int(R)
+                if is_req:
+                    self._narrow(L, op, v)
+                    if op == "!=":
+                        self.neq.setdefault(L, set()).add(v)
+                    self.req_info.setdefault(L, c)
+                else:
+                    self.cand_if.setdefault(L, (_center(op, v), c))
+            elif kl == "interval" and kr == "interval":
+                self.relations.append((L, op, R, c, is_req))
+            elif kl in ("address", "zero") and kr in ("address", "zero"):
+                if op == "==":
+                    if kl == "zero" and kr == "address":
+                        self.zero.add(R)
+                    elif kr == "zero" and kl == "address":
+                        self.zero.add(L)
+                    elif kl == "address" and kr == "address":
+                        self.union(L, R)
+                # `!=` — 기본(서로 다른 주소)이 이미 참이다
+            else:
+                self.unresolved.append(c.get("text"))
+        # 정수 중심 = if·루프 경계(require 구간 안일 때만). require 만 있는 슬롯은 대체값을 구간·피할 값으로 맞춘다(clamp)
+        for key in set(self.cand_if) | set(self.iv):
+            lo, hi = self.iv.get(key) or self._range(key)
+            if lo > hi:
+                self.conflicts.append({"slot": key, "reason": "require 제약이 서로 맞지 않는다"})
+                continue
+            if key in self.cand_if and lo <= self.cand_if[key][0] <= hi and self.cand_if[key][0] not in self.neq.get(key, ()):
+                v, c = self.cand_if[key]
+                self.ints[key] = v
+                self.info[key] = {"from": c.get("text"), "kind": c.get("kind"), "fn": c.get("fn")}
+        # 두 정수 슬롯의 관계 — 한쪽을 정하고 다른 쪽을 경계에 맞춘다(require 먼저)
+        for L, op, R, c, is_req in sorted(self.relations, key=lambda x: not x[4]):
+            if L not in self.ints and R not in self.ints:
+                self.ints[R] = self.clamp(R, next_int(self.by_key[R]))
+            if R in self.ints and L not in self.ints:
+                v = _center(op, self.ints[R])
+                lo, hi = self.iv.get(L) or self._range(L)
+                if lo <= v <= hi:
+                    self.ints[L] = v
+                    self.info[L] = {"from": c.get("text"), "kind": c.get("kind"), "fn": c.get("fn"), "relation": R}
+                else:
+                    self.conflicts.append({"slot": L, "reason": "관계 `%s` 를 타입·제약 안에서 맞출 수 없다" % c.get("text")})
+            elif L in self.ints and R not in self.ints:
+                v = _center(_FLIP[op], self.ints[L])
+                lo, hi = self.iv.get(R) or self._range(R)
+                if lo <= v <= hi:
+                    self.ints[R] = v
+                    self.info[R] = {"from": c.get("text"), "kind": c.get("kind"), "fn": c.get("fn"), "relation": L}
+                else:
+                    self.conflicts.append({"slot": R, "reason": "관계 `%s` 를 타입·제약 안에서 맞출 수 없다" % c.get("text")})
+            else:
+                a, b = self.ints[L], self.ints[R]
+                ok = {"<": a < b, "<=": a <= b, ">": a > b, ">=": a >= b, "==": a == b, "!=": a != b}[op]
+                if not ok and is_req:
+                    self.conflicts.append({"slot": L, "reason": "이미 정한 값이 require `%s` 를 어긴다" % c.get("text")})
+
+    def clamp(self, key, v):
+        """require 제약(구간·피할 값) 안으로 — 대체값이 이미 만족하면 그대로(require 를 경계 중심으로 쓰지 않는다, d1-b.2)."""
+        if key not in self.iv and key not in self.neq:
+            return v
+        lo, hi = self.iv.get(key) or self._range(key)
+        if lo > hi:
+            return v
+        w = min(max(v, lo), hi)
+        avoid = self.neq.get(key, set())
+        while w in avoid and w < hi:
+            w += 1
+        while w in avoid and w > lo:
+            w -= 1
+        if w != v and key not in self.info and key in self.req_info:
+            self.info[key] = {"from": self.req_info[key].get("text"), "kind": self.req_info[key].get("kind"),
+                              "fn": self.req_info[key].get("fn"), "clamped": True}
+        return w
+
+    def summary(self):
+        groups = collections.defaultdict(list)
+        for k in list(self.parent):
+            groups[self.find(k)].append(k)
+        for k, members in list(groups.items()):
+            if k not in members:
+                members.append(k)
+        return {"centers": self.info, "address_groups": [sorted(m) for m in groups.values() if len(m) > 1],
+                "zero_addresses": sorted(self.zero), "bools": self.bools,
+                "unresolved": sorted({u for u in self.unresolved if u}), "conflicts": self.conflicts}
+
+
+class Builder:
+    """한 함수의 슬롯 → 케이스. 값 규칙은 CASE_SCHEMA.md §4.
+    1 단계(`assign`)에서 슬롯마다 값을 정하고, 2 단계(`emit`)에서 그 값으로 baseline 경로를 해석한다(검토 라운드 10 — 순서 의존 제거)."""
+
+    def __init__(self, f, slots, elem_slot=None, conditions=None):
+        from engine_api import _index_texts
+        self.f, self.slots = f, [s for s in slots if not s.key.endswith(".length")]
+        self.elem_slot = elem_slot               # 원소 키 → 원소 슬롯(엔진 match_slot) — 배열 전체 슬롯용
+        self.params = [p["name"] for p in f["params"]]
+        self.n_int, self.n_addr = 0, 0
+        self.addresses = {"sender": {"hex": SENDER_HEX, "id": SENDER_ID},
+                          "self": {"hex": "deployed", "id": SELF_ID},
+                          "zero": {"hex": "0x" + "0" * 40, "id": 0}}
+        self.id_alias = {SENDER_ID: "sender", SELF_ID: "self"}
+        self.iq, self.env = {}, {}               # IQDebug 입력 · 슬롯 키 → 케이스 값
+        self.placed = []                         # (slot, key, value) — 1 단계 결과
+        self.unfilled = []
+        self.idx_params = {(_index_texts(s.key) or [None])[0] for s in self.slots
+                           if getattr(s, "containerKind", None) in ("array", "static-array")} & set(self.params)
+        # mapping 한 개에 한 방식(DEBUG_SLOTS §6.1): 리터럴 index 슬롯(= 값 방식)과 변수 방식 슬롯이 같은 컨테이너에 있으면
+        #   변수 방식 슬롯을 값 방식(구체 키)으로 바꾼다.
+        by_c = collections.defaultdict(set)
+        for s in self.slots:
+            if getattr(s, "containerKind", None) == "mapping":
+                lit = F._literal_indexes(s.key)
+                by_c[s.container].add("value" if lit else ("var" if s.varMode else "none"))
+        self.to_value_mode = {c for c, ms in by_c.items() if "value" in ms and "var" in ms}
+        # (d1-b) 경계값 분석 — 값을 정하는 규칙. 근거가 없는 슬롯만 아래 대체값
+        self.plan = BoundaryPlan(conditions, self.slots, self._next_int)
+        self.group_alias = {}
+
+    # ── 1 단계: 값 ───────────────────────────────────────────────────────
+    def _new_alias(self):
+        self.n_addr += 1
+        a, i = "a%d" % self.n_addr, ALIAS_BASE + self.n_addr
+        self.addresses[a] = {"hex": "0x%040x" % (0x10000 + self.n_addr), "id": i}
+        self.id_alias[i] = a
+        return a
+
+    def _next_int(self, slot):
+        self.n_int += 1
+        v, m = 10 * self.n_int, _int_max(slot)
+        return v if v <= m else (self.n_int % m) + 1
+
+    def value_for(self, s):
+        """(케이스 값, IQDebug 입력) 또는 (None, 사유)."""
+        if s.kind == "GlobalVar":
+            if s.key in _SENDER_GLOBALS:
+                return "sender", {"t": "address", "id": SENDER_ID}
+            if s.key in CONTEXT:
+                v = CONTEXT[s.key]
+                return v, {"t": "interval", "lo": str(v), "hi": str(v)}
+        vk = s.valueKind
+        if vk == "location":
+            opts = list(s.locationOptions or [])
+            if not opts:
+                return None, "storage 참조 파라미터의 후보 위치가 없다"
+            path = opts[0]
+            for h in ((s.locationIndexHints or {}).get(path) or []):
+                if not h:
+                    return None, "storage 참조 파라미터 index 힌트가 없다"
+                path = path.replace("[]", "[%s]" % h[0], 1)
+            if "[]" in path:
+                return None, "storage 참조 파라미터 index 를 채울 이름이 없다"
+            return {"location": path}, {"t": "location", "path": path}
+        if vk == "enum":
+            m = list(s.enumMembers or [])
+            if not m:
+                return None, "enum 멤버를 모른다"
+            return m[0], {"t": "enum", "v": m[0]}
+        if vk == "bool":
+            b = self.plan.bools.get(s.key, True)
+            return b, {"t": "bool", "v": "true" if b else "false"}
+        if vk == "address":
+            if s.key in self.plan.zero:
+                return "zero", {"t": "address", "id": 0}
+            root = self.plan.find(s.key)
+            if root in _ADDR_GLOBALS:
+                return "sender", {"t": "address", "id": SENDER_ID}
+            a = self.group_alias.get(root)
+            if a is None:
+                a = self.group_alias[root] = self._new_alias()
+            return a, {"t": "address", "id": self.addresses[a]["id"]}
+        if vk == "interval":
+            if s.key in self.plan.ints:
+                v = self.plan.ints[s.key]
+            else:
+                v = 0 if (s.kind == "Param" and s.key in self.idx_params) else self._next_int(s)
+                v = self.plan.clamp(s.key, v)
+            return v, {"t": "interval", "lo": str(v), "hi": str(v)}
+        if vk == "array":
+            return None, "배열·mapping 전체 슬롯 — 원소·길이를 받는 입력 형식이 없다"
+        return None, "%s 값은 IQDebug 입력 형식이 없다" % vk
+
+    def _assign_one(self, s, key):
+        val, iq = self.value_for(s)
+        if val is None:
+            self.unfilled.append({"slot": key, "reason": iq})
+            return
+        self.iq[key], self.env[key] = iq, val
+        self.placed.append((s, key, val))
+
+    def assign(self):
+        order = sorted(range(len(self.slots)), key=lambda i: (self.slots[i].kind not in ("Param", "GlobalVar"), i))
+        self.array_lengths = []                    # (slot, container, n)
+        for i in order:
+            s = self.slots[i]
+            ae = getattr(s, "arrayElements", None)
+            if s.valueKind == "array" and ae is not None and self.elem_slot is not None:
+                # (d1-a.3) 배열 전체 슬롯 — 원소 `key[k]` + 원소 안의 칸(leaf). 동적이면 길이 = 원소 수(ARRAY_LEN)
+                if not ae.get("leaves"):
+                    self.unfilled.append({"slot": s.key, "reason": "배열 원소가 컨테이너(배열·mapping)라 입력 칸이 없다"})
+                    continue
+                n = ARRAY_LEN if ae.get("dynamic") else min(ae.get("length") or 0, STATIC_MAX)
+                if not ae.get("dynamic") and (ae.get("length") or 0) > STATIC_MAX:
+                    self.unfilled.append({"slot": s.key, "reason": "정적 배열 원소 %d 개 중 앞 %d 개만 채운다"
+                                                                   % (ae["length"], STATIC_MAX)})
+                if ae.get("dynamic"):
+                    self.array_lengths.append((s, s.key, n))
+                for k in range(n):
+                    for leaf in ae["leaves"]:
+                        key = "%s[%d]%s" % (s.key, k, leaf)
+                        es = self.elem_slot(key)
+                        if es is None:
+                            self.unfilled.append({"slot": key, "reason": "엔진이 원소 키를 받지 않는다"})
+                            continue
+                        self._assign_one(es, key)
+                continue
+            if s.valueKind == "array" and ae is None:
+                self.unfilled.append({"slot": s.key, "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"})
+                continue
+            kind = getattr(s, "containerKind", None)
+            literal = kind is not None and F._literal_indexes(s.key)
+            if kind in ("array", "static-array") and not literal:
+                n = ARRAY_LEN if kind == "array" else min(s.containerLength or 0, STATIC_MAX)
+                if kind == "static-array" and (s.containerLength or 0) > STATIC_MAX:
+                    self.unfilled.append({"slot": s.key, "reason": "정적 배열 원소 %d 개 중 앞 %d 개만 채운다"
+                                                                   % (s.containerLength, STATIC_MAX)})
+                if kind == "array":
+                    self.array_lengths.append((s, s.container, n))
+                for k in range(n):
+                    key = F._with_first_index(s.key, str(k))
+                    if key is None:
+                        self.unfilled.append({"slot": s.key, "reason": "배열 원소 키를 만들 수 없다"})
+                        break
+                    self._assign_one(s, key)
+                continue
+            if kind == "mapping" and not literal and not getattr(s, "varMode", False):
+                self.unfilled.append({"slot": s.key, "reason": s.varModeReason or "변수 방식 입력이 안 되는 mapping 칸"})
+                continue
+            if s.requiresIndex and not literal:
+                self.unfilled.append({"slot": s.key, "reason": "index 가 함수 지역변수라 진입 시점 값이 없다"})
+                continue
+            self._assign_one(s, s.key)
+
+    # ── 2 단계: 경로 (baseline) ─────────────────────────────────────────
+    def _key_value(self, text):
+        """index 식 → (구체 키 문자열, 값을 준 슬롯 키) / 바꿀 수 없으면 (None, None)."""
+        t = text.strip()
+        m = re.fullmatch(r"(?:address|payable|[A-Z][A-Za-z0-9_$]*)\((.+)\)", t)
+        if m and not _ZERO_ADDR.match(t.replace(" ", "")):
+            return self._key_value(m.group(1))   # 형변환 `address(CToken(x))` = 안쪽 값(주소는 형변환해도 같은 값)
+        if _ZERO_ADDR.match(t.replace(" ", "")):
+            return "zero", None
+        if t in _SENDER_GLOBALS:
+            return "sender", t
+        if t == "address(this)":
+            return "self", None
+        if re.fullmatch(r"\d+", t):
+            return t, None
+        # 이름 하나든 다른 슬롯 경로든(`numCheckpoints[delegates[user]]` 의 `delegates[user]`) 그 슬롯에 정한 진입값을 쓴다
+        if t in self.env and not isinstance(self.env[t], dict):
+            v = self.env[t]
+            return (str(v).lower() if isinstance(v, bool) else str(v)), t
+        return None, None
+
+    def to_path(self, key):
+        """IQDebug 슬롯 키 → (baseline 경로 — index 는 진입 구체값, 바꿀 수 없음, index 출처 슬롯들)."""
+        from engine_api import _parse_label
+        root, accs = _parse_label(key)
+        out, unresolved, sources = root, False, []
+        for kind, x in accs:
+            if kind == "member":
+                out += "." + x
+            elif kind == "index":
+                v, src = self._key_value(x)
+                if v is None:
+                    unresolved, v = True, x
+                elif src is not None:
+                    sources.append(src)
+                out += "[%s]" % v
+            else:
+                out += "()"
+        return out, unresolved, sources
+
+    def _iq_value_key(self, key):
+        """변수 방식 키 → IQDebug 값 방식 키(index 를 구체값으로: 정수 십진수, 주소 `address(id)`)."""
+        from engine_api import _parse_label
+        root, accs = _parse_label(key)
+        out = root
+        for kind, x in accs:
+            if kind == "member":
+                out += "." + x
+            elif kind == "index":
+                v, _src = self._key_value(x)
+                if v is None:
+                    return None
+                if v in self.addresses:
+                    v = "address(%d)" % self.addresses[v]["id"]
+                out += "[%s]" % v
+            else:
+                return None
+        return out
+
+    def emit(self):
+        params_out = {p["name"]: {"name": p["name"], "type": p["type"]} for p in self.f["params"]}
+        state, externals, rng = [], [], []
+        range_keys = set()
+        for s, key, val in self.placed:
+            if self.iq[key].get("t") == "interval" and s.kind in ("Param", "StateVar"):
+                range_keys.add(key)
+        for s, container, n in self.array_lengths:
+            cpath, une, src = self.to_path(container)
+            ent = {"path": cpath, "length": n, **({"path_expr": True} if une else {}),
+                   **({"index_sources": src} if src else {})}
+            if s.kind == "StateVar":
+                state.append(ent)
+            elif s.kind == "Param":
+                p = params_out.get(container.split("[")[0].split(".")[0])
+                if p is not None:
+                    p.setdefault("fields", []).append(ent)
+        for s, key, val in list(self.placed):
+            # mapping 한 개에 한 방식 — 변수 방식 슬롯을 값 방식 키로
+            if getattr(s, "containerKind", None) == "mapping" and s.container in self.to_value_mode \
+                    and not F._literal_indexes(key):
+                vk = self._iq_value_key(key)
+                iq = self.iq.pop(key)
+                if vk is None:
+                    self.unfilled.append({"slot": key, "reason": "같은 mapping 에 값 방식 입력이 있어 구체 키가 필요한데 만들 수 없다"})
+                    continue
+                self.iq[vk] = iq
+            rv = {"slot": key, "value": val} if not isinstance(val, dict) else {"slot": key, **val}
+            if isinstance(val, dict) and "location" in val:
+                lp, une, src = self.to_path(val["location"])
+                rv["location_path"] = lp
+                if une:
+                    rv["path_expr"] = True
+            path, une, src = self.to_path(key)
+            extra = {**({"path_expr": True} if une else {}), **({"index_sources": src} if src else {}),
+                     **({"reinstantiate": True} if set(src) & range_keys else {})}
+            if s.kind == "Param":
+                root = key.split("[")[0].split(".")[0]
+                p = params_out.get(root)
+                if p is not None and key == root:
+                    p.update({"value": val} if not isinstance(val, dict) else {k: v for k, v in rv.items() if k != "slot"})
+                elif p is not None:
+                    p.setdefault("fields", []).append({"path": path, **extra, **rv})
+            elif s.kind == "StateVar":
+                state.append({"path": path, **extra, **rv})
+            elif s.kind == "IReturn":
+                externals.append({"group": "CG2", "sites": s.ireturnSites or 1, **rv})
+            if key in range_keys:
+                rng.append({"slot": key, "center": val, "signed": bool(s.signed), "bits": s.bits or 256,
+                            **({"boundary": self.plan.info[key]} if key in self.plan.info else {})})
+        return {"addresses": self.addresses, "sender": "sender", "value": self.env.get("msg.value", 0),
+                "context": {k: self.env[k] for k in CONTEXT if k in self.env},
+                "params": list(params_out.values()), "state": state, "externals": externals,
+                "unfilled": self.unfilled, "range": {"vars": rng}, "boundary": self.plan.summary(), "iqdebug": self.iq}
+
+    def unify_cells(self):
+        """(d1-b.2) 같은 구체 칸을 가리키는 키들은 같은 값 — 주소 묶음으로 `m[a]` 와 `m[msg.sender]` 가 같은 칸이 되면 앞의 값으로 맞춘다
+        (외부 검토 라운드 10 Q5 — 구체 위치별 충돌 검사). 예전엔 "디버그 입력 모순" 으로 케이스가 무효가 됐다."""
+        seen = {}
+        for i, (s, key, val) in enumerate(self.placed):
+            if isinstance(val, dict) or not _parse_label(key)[1]:
+                continue
+            path, une, _src = self.to_path(key)
+            if une:
+                continue
+            if path in seen and seen[path][1] != val:
+                first_key, first_val = seen[path]
+                self.placed[i] = (s, key, first_val)
+                self.env[key], self.iq[key] = first_val, dict(self.iq[first_key])
+                self.unified.append({"slot": key, "same_cell_as": first_key, "path": path})
+            else:
+                seen.setdefault(path, (key, val))
+
+    def build(self):
+        self.assign()
+        self.unified = []
+        self.unify_cells()
+        out = self.emit()
+        if self.unified:
+            out["boundary"]["same_cell"] = self.unified
+        return out
+
+
+def iqdebug_values(case, w):
+    """폭 w 의 IQDebug 입력 — range.vars 의 정수 슬롯마다 [c − ⌊w/2⌋, c + ⌈w/2⌉] (타입 범위로 자름), 나머지는 w = 0 그대로."""
+    out = dict(case["iqdebug"])
+    for r in case["range"]["vars"]:
+        c, bits = int(r["center"]), int(r["bits"])
+        lo_t, hi_t = ((-(1 << (bits - 1)), (1 << (bits - 1)) - 1) if r["signed"] else (0, (1 << bits) - 1))
+        lo, hi = max(lo_t, c - w // 2), min(hi_t, c + (w - w // 2))
+        if r["slot"] in out:
+            out[r["slot"]] = {"t": "interval", "lo": str(lo), "hi": str(hi)}
+    return out
+
+
+def _exit_kind(cfg):
+    """정상 출구 도달 — 엔진 기준(변수 하나라도 ⊥ 면 그 환경은 도달 불가)."""
+    ex = next((n for n in cfg.nodes if n.id == cfg.exit), None)
+    st = (ex.state if ex else None) or {}
+    if not st:
+        return "exit_state_missing"
+    return "normal_exit_unreachable" if any("⊥" in str(v) for v in st.values()) else "normal_exit_may_reach"
+
+
+def _fingerprint(slots):
+    rows = sorted("%s|%s|%s" % (s.kind, s.key, s.valueKind) for s in slots)
+    return hashlib.sha1("\n".join(rows).encode("utf-8")).hexdigest()[:16]
+
+
+# ── 하위 프로세스: 타깃 파일 하나 ─────────────────────────────────────────
+def worker(target, validate, commit):
+    import engine_api
+    rec = next(r for r in F.selected_files() if r["target"] == target)
+    info = json.loads((F.DEPS / "targets.json").read_text(encoding="utf-8"))["targets"][target]
+    man = json.loads((F.NORM / "manifest.json").read_text(encoding="utf-8"))["targets"][target]
+    root = F.DEPS / info["deps"]
+    source = (root / "sources" / (info["unit"] + ".sol")).read_text(encoding="utf-8")
+    tid = info["deps"]
+    for f in [f for f in rec["functions"] if f["selected"]]:
+        row = {"target": target, "id": tid, "definition_id": f["definition_id"], "contract": f["contract"],
+               "name": f["name"], "sig": f["sig"], "tier": f["tier"], "stage": None}
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                row["stage"] = "analyze"
+                s = engine_api.EngineSession(str(root), tuple(info["exclude"]))
+                s.analyze_source(source)
+                row["stage"] = "structure"
+                s.set_target_param_types([F.engine_param_type(p["type"]) for p in f["params"]])
+                st = s.structure(contract=f["contract"], func=f["name"])
+            res = s.target_resolution() or {}
+            row["resolution"] = res.get("selected_by")
+            if not st.cfg.nodes:
+                row["stage"], row["reason"] = "resolve", "함수 CFG 없음"
+                print(json.dumps({"row": row}, ensure_ascii=False), flush=True)
+                continue
+            if res.get("selected_by") not in _RESOLVE_OK:
+                # 의도한 overload 로 해석됐다는 근거가 없다(이름만으로 고름) — 다른 함수의 케이스가 될 수 있다
+                row["stage"], row["reason"] = "resolve", "overload 해석 근거 없음: %s" % res.get("selected_by")
+                print(json.dumps({"row": row}, ensure_ascii=False), flush=True)
+                continue
+            row["stage"] = "build"
+            body = Builder(f, st.debug_slots, elem_slot=s.match_slot, conditions=s.entry_conditions()).build()
+            case = {"case_id": "%s::%s.%s" % (tid, f["contract"], f["sig"]), "definition_id": f["definition_id"],
+                    "target": target,
+                    "file": "norm_sources/%s/%s" % (man.get("id", tid), man.get("entry", os.path.basename(target))),
+                    "contract": f["contract"], "function": f["name"], "sig": f["sig"], "tier": f["tier"],
+                    "visibility": f["visibility"], "mutability": f["mutability"], **body,
+                    "completeness": "full" if not body["unfilled"] else "partial",
+                    "observe": {"exit": ["ret", "state"]},
+                    "generator": {"version": VERSION, "engine_commit": commit,
+                                  "slot_fingerprint": _fingerprint(st.debug_slots),
+                                  "source_sha256": (man.get("sha256") or {})}}
+            row.update({"slots": len(st.debug_slots), "filled": len(case["iqdebug"]), "unfilled": len(case["unfilled"]),
+                        "unfilled_reasons": sorted({u["reason"][:60] for u in case["unfilled"]}),
+                        "range_vars": len(case["range"]["vars"]),
+                        "boundary_centers": len(case["boundary"]["centers"]),
+                        "boundary_unresolved": len(case["boundary"]["unresolved"]),
+                        "boundary_conflicts": len(case["boundary"]["conflicts"]),
+                        "address_groups": len(case["boundary"]["address_groups"]),
+                        "path_expr": sum(1 for x in case["state"] if x.get("path_expr")),
+                        "reinstantiate": sum(1 for x in case["state"] if x.get("reinstantiate")),
+                        "completeness": case["completeness"]})
+            valid = True
+            if validate:
+                row["stage"] = "evaluate"
+                t0 = time.time()
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    ev = s.evaluate(case["iqdebug"], contract=f["contract"], func=f["name"])
+                row["eval_sec"] = round(time.time() - t0, 3)
+                row["input_errors"] = len(ev.diagnostics)
+                if ev.diagnostics:
+                    row["input_error_first"] = str(ev.diagnostics[0].message)[:200]
+                    valid = False                  # 엔진이 거부한 입력이 든 케이스는 정본이 아니다
+                row["exit"] = _exit_kind(ev.cfg)
+                row["top_vars"] = len(ev.top_vars)
+            row["stage"] = "ok" if valid else "case_invalid"
+            print(json.dumps({"row": row, "case": case, "valid": valid,
+                              "file": str(_case_file(tid, f)).replace("\\", "/")}, ensure_ascii=False), flush=True)
+        except Exception as e:                                            # noqa: BLE001
+            row["reason"] = F.short_exc(e)
+            print(json.dumps({"row": row}, ensure_ascii=False), flush=True)
+    return 0
+
+
+def run_one(target, timeout, validate, commit):
+    args = [PY, __file__, "--worker", target, "--commit", commit] + (["--validate"] if validate else [])
+    try:
+        p = subprocess.run(args, capture_output=True, timeout=timeout, cwd=str(F.REPO),
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        out, status = p.stdout.decode("utf-8", "replace"), p.returncode
+    except subprocess.TimeoutExpired as e:
+        out, status = (e.stdout or b"").decode("utf-8", "replace"), "timeout"
+    items = []
+    for line in out.splitlines():
+        if line.startswith("{"):
+            try:
+                items.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    return target, status, items
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--worker")
+    ap.add_argument("--commit", default="unknown")
+    ap.add_argument("--only")
+    ap.add_argument("--every", type=int, default=1)
+    ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--validate", action="store_true")
+    ap.add_argument("--out", default=str(OUT))
+    a = ap.parse_args()
+    if a.worker:
+        return worker(a.worker, a.validate, a.commit)
+    out = pathlib.Path(a.out)
+    files = F.selected_files()[::a.every]
+    if a.only:
+        files = [r for r in files if a.only.lower() in r["target"].lower()]
+    (out / "_validate").mkdir(parents=True, exist_ok=True)
+    commit = _engine_commit()
+    import concurrent.futures as cf
+    manifest, invalid, rows, workers = {}, {}, [], {}
+    t0 = time.time()
+    with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        futs = [ex.submit(run_one, r["target"], a.timeout, a.validate, commit) for r in files]
+        for n, fu in enumerate(cf.as_completed(futs), 1):
+            target, status, items = fu.result()
+            workers[target] = {"status": status, "rows": len(items)}
+            seen = set()
+            for it in items:
+                rows.append(it["row"])
+                seen.add(it["row"]["definition_id"])
+                if "case" in it:
+                    sub = out if it.get("valid", True) else out / "_invalid"
+                    p = sub / it["file"]
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text(json.dumps(it["case"], ensure_ascii=False, indent=1), encoding="utf-8")
+                    (manifest if it.get("valid", True) else invalid)[it["case"]["case_id"]] = it["file"]
+            # 하위 프로세스가 시간 초과·비정상 종료로 기록하지 못한 함수도 분모에 남긴다(F0 의 report 와 같은 정책)
+            rec = next(r for r in files if r["target"] == target)
+            for f in [f for f in rec["functions"] if f["selected"] and f["definition_id"] not in seen]:
+                rows.append({"target": target, "definition_id": f["definition_id"], "contract": f["contract"],
+                             "name": f["name"], "sig": f["sig"], "tier": f["tier"],
+                             "stage": "timeout" if status == "timeout" else "worker_crash"})
+            if n % 25 == 0 or n == len(files):
+                print("  %d/%d (%.0fs)" % (n, len(files), time.time() - t0), flush=True)
+    (out / "_validate" / "rows.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                                                 encoding="utf-8")
+    C = collections.Counter
+    ok = [r for r in rows if r["stage"] == "ok"]
+    selected = sum(1 for r in files for f in r["functions"] if f["selected"])
+    summary = {
+        "generator": VERSION, "engine_commit": commit, "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "scope": a.only or ("every %d" % a.every), "validated": a.validate,
+        "selected_functions": selected, "rows": len(rows), "valid_cases": len(manifest), "invalid_cases": len(invalid),
+        "stage": dict(C(r["stage"] for r in rows)),
+        "completeness": dict(C(r.get("completeness") for r in ok)),
+        "unfilled_reasons": dict(C(x for r in ok for x in r.get("unfilled_reasons", []))),
+        "with_path_expr": sum(1 for r in ok if r.get("path_expr")),
+        "with_reinstantiate": sum(1 for r in ok if r.get("reinstantiate")),
+        "with_boundary_center": sum(1 for r in ok if r.get("boundary_centers")),
+        "with_boundary_unresolved": sum(1 for r in ok if r.get("boundary_unresolved")),
+        "with_boundary_conflict": sum(1 for r in ok if r.get("boundary_conflicts")),
+        "with_address_group": sum(1 for r in ok if r.get("address_groups")),
+        "exit": dict(C(r.get("exit") for r in ok)) if a.validate else None,
+        "workers_not_ok": {t: w for t, w in workers.items() if w["status"] != 0},
+    }
+    assert summary["rows"] == selected, "선정 함수 수와 기록 수가 다르다 — 누락 보충 확인"
+    (out / "manifest.json").write_text(json.dumps({"summary": summary, "cases": manifest, "invalid": invalid},
+                                                  ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(summary, ensure_ascii=False, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    raise SystemExit(main())

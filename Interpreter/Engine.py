@@ -364,6 +364,10 @@ class Engine:
             return variables
         r_val = (self.eval.evaluate_expression(rexpr, variables, None, None)
                  if isinstance(rexpr, Expression) else rexpr)
+        if self._is_bottom_env(variables):
+            # (2026-12-01) 오른쪽의 호출이 정상 출구 없이 끝났다(callee 가 늘 revert) — 이 경로는 도달 불가라 쓸 것이 없다.
+            #   예전엔 ⊥ env 에 왼쪽을 써 memory 변수 `vars` 를 "묶기 전에 쓴 storage 참조" 로 보고 죽었다(Pool.unlockAsset).
+            return variables
 
         should_record = self._record_enabled and not self._suppress_stmt_records
         line_num = getattr(stmt, 'src_line', None)
@@ -1026,7 +1030,12 @@ class Engine:
             if flow is None:
                 continue
             exit_env = VariableEnv.join_variables_simple(exit_env, flow)
-        exit_node.variables = VariableEnv.copy_variables(exit_env or {})
+        if exit_env is None:
+            # (2026-12-01) 루프를 빠져나오는 feasible 흐름이 없다(본문이 늘 revert — 길이 0 배열의 원소 읽기 등) → 출구 = ⊥.
+            #   예전엔 빈 env `{}` 를 넣어 ⊥ 로 판정되지 않았고, 뒤 문장이 변수 없는 env 에서 해석돼 "may not be declared" 로 죽었다.
+            exit_env = VariableEnv.copy_variables(start_env or {})
+            self._set_bottom_env(exit_env)
+        exit_node.variables = VariableEnv.copy_variables(exit_env)
 
         # ── (K3, 라운드10 §3) 루프 탈출 경로 요약 ─────────────────────────────
         #   루프 본문은 navigation 에서 블랙박스다(양방향 모두 진입 금지, 사용자 결정).

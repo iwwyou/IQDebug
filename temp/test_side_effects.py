@@ -111,9 +111,10 @@ ev = run(P + """contract C {
     function f(address s, uint256 nonce) public {
         require(nonce == nonces[s]++, "bad nonce");
     }
-}""", "f", {"nonce": iv((3, 3)), "nonces[s]": iv((3, 3))})
+}""", "f", {"nonce": iv((3, 3)), "s": {"t": "address", "id": 1001}, "nonces[s]": iv((3, 3))})   # (2026-12-01) 규칙 B — 키의 index 변수 s 를 입력
 st = exit_state(ev)
-check("nonces[s]++ applied (== 4)", has(st, "nonces[s]", "[4, 4]"), {k: v for k, v in st.items() if "nonce" in k})
+check("nonces[s]++ applied (== 4)", has(st, "nonces[AddressSet({1001})]", "[4, 4]"),   # 구체 칸(s = address 1001)
+      {k: v for k, v in st.items() if "nonce" in k})
 
 # 6. 단락 오른쪽의 부수효과 = 조건부 효과 (실행됐을 수도, 아닐 수도)
 ev = run(P + """contract C {

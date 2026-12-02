@@ -182,8 +182,10 @@ def _with_first_index(key, value):
 
 
 def _literal_indexes(key):
+    """index 가 **하나 이상** 있고 전부 리터럴인가 — index 없는 키(`assets`)는 False(외부 검토 라운드 10: all([]) == True)."""
     from engine_api import _index_texts, _constant_index
-    return all(_constant_index(t) for t in _index_texts(key))
+    xs = _index_texts(key)
+    return bool(xs) and all(_constant_index(t) for t in xs)
 
 
 def default_values(slots):
@@ -364,7 +366,8 @@ def worker(target: str) -> int:
             r["top_vars_engine"] = len(ev.top_vars)
             r["stage"] = "nav"
             r["nav"], r["nav_examples"] = nav_facts(ev.cfg)
-            r["stage"] = "ok"
+            # (2026-12-01, 외부 검토 라운드 10) 성공 = 분석 완료(예외 없음 + 상태 붙은 CFG + 탐색 불변식 S1–S4). 위반이 있으면 ok 가 아니다
+            r["stage"] = "nav_violation" if any(r["nav"].values()) else "ok"
         except Exception as e:                                                   # noqa: BLE001
             r["reason"] = short_exc(e)
             tb = traceback.extract_tb(e.__traceback__)
@@ -433,8 +436,9 @@ def report(files, metas):
                      "stage_reaching_unimpl": dict(C(x["stage"] for x in ab if x["ast"]["reaches_unimplemented"])),
                      "stage_not_reaching": dict(C(x["stage"] for x in ab if not x["ast"]["reaches_unimplemented"]))}
     ok = [x for x in rows if x["stage"] == "ok"]
+    navd = [x for x in rows if x.get("nav")]               # ok + nav_violation (위반 함수는 ok 가 아니다)
     for k in ("S1", "S2", "S3", "S4"):
-        s["nav_violations"][k] = sum(1 for x in ok if x["nav"][k])
+        s["nav_violations"][k] = sum(1 for x in navd if x["nav"][k])
     ev = [x for x in rows if x.get("slots")]
     s["slots"] = {"functions_with_slots": len(ev),
                   "total": sum(x["slots"]["total"] for x in ev),

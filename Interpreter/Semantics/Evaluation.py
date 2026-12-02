@@ -3565,7 +3565,8 @@ class Evaluation :
         owner_cfg = self._executing_contract_cfg()
         if getattr(ft, "functionVisibility", "internal") == "internal":
             for name, v in list(variables.items()):
-                if "." not in name and getattr(v, "scope", None) == "state" and not getattr(v, "isConstant", False):
+                if "." not in name and getattr(v, "scope", None) == "state" and not getattr(v, "isConstant", False) \
+                        and not getattr(v, "isImmutable", False):
                     self.engine._havoc(v, owner_cfg)
             for a in args:
                 if isinstance(a, (StructVariable, ArrayVariable, MappingVariable)):
@@ -3701,7 +3702,7 @@ class Evaluation :
     def _unimplemented_call_summary(self, fcfg, expr, variables):
         """(2026-11-20) 구현 없는 internal 함수 호출의 요약.
           · 인자는 평가한다(인자 식의 부수효과·오류는 그대로).
-          · view/pure 가 아니면 변경 가능한 상태변수 전체 ⊤ (constant·immutable 은 `isConstant` — 유지).
+          · view/pure 가 아니면 변경 가능한 상태변수 전체 ⊤ (constant 는 `isConstant`, immutable 은 `isImmutable` — 유지).
           · 복합 타입 인자(memory·storage 참조) ⊤ — pure 함수도 memory 인자는 바꿀 수 있다.
             view/pure 의 storage 참조 인자는 바뀔 수 없지만 여기서 둘을 구분하지 않는다(보수적).
           · 반환값 = 선언 반환 타입의 ⊤."""
@@ -3710,7 +3711,8 @@ class Evaluation :
         owner_cfg = self._executing_contract_cfg()
         if getattr(fcfg, "mutability", None) not in ("view", "pure"):
             for name, v in list(variables.items()):
-                if "." not in name and getattr(v, "scope", None) == "state" and not getattr(v, "isConstant", False):
+                if "." not in name and getattr(v, "scope", None) == "state" and not getattr(v, "isConstant", False) \
+                        and not getattr(v, "isImmutable", False):
                     self.engine._havoc(v, owner_cfg)
         for a in args:
             if isinstance(a, (StructVariable, ArrayVariable, MappingVariable)):

@@ -31,12 +31,15 @@ class DebugInitializer:
 
     def __init__(self, analyzer: "ContractAnalyzer"):
         self.an = analyzer
-        self._assumed: dict = {}     # 이번 디버깅 회차에 값을 놓은 셀 id → (슬롯, 값)  — 같은 위치 입력 모순 검사
+        self._assumed: dict = {}     # 이번 디버깅 회차에 값을 놓은 셀 id → (슬롯, 값, 배치 줄 번호)  — 같은 위치 입력 모순 검사
+        self.current_line = None     # (2026-12-01) 지금 적용 중인 배치 줄 번호 — Contradictory 의 상대 입력을 가리킨다
 
     def finalize_entry_arrays(self, variables):
-        """(2026-11-26) 디버깅 입력을 다 놓은 뒤 — 진입 시점의 동적 배열 = **입력한 원소 목록**. 길이 = 입력한 가장 큰 index + 1,
-        아무것도 넣지 않았으면 0(그 배열의 원소 접근은 revert). 비운 중간 원소는 ⊤. 길이를 따로 입력했거나(`.length`, `array[...]`)
-        변수 index 칸(`arr[i]`)으로 입력한 배열은 그대로 둔다. mapping 은 입력한 칸 안의 배열만(입력하지 않은 칸 = ⊤ 그대로)."""
+        """(2026-11-26) 디버깅 입력을 다 놓은 뒤 — 진입 시점의 동적 배열 = **입력한 원소 목록**. 길이 = 입력한 가장 큰 index + 1.
+        비운 중간 원소는 ⊤. 길이를 따로 입력했거나(`.length` — "빈 배열" 은 `.length = 0`) 변수 index 칸으로 입력한 배열은 그대로 둔다.
+        (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.2 미설정/빈 배열 구분) **원소를 하나도 넣지 않은 배열 = 미설정 → 길이 ⊤ 그대로.**
+        예전엔 그 함수에 입력이 하나라도 있으면 0 으로 만들었다(입력이 하나도 없으면 ⊤ — 입력 유무에 따라 달랐다).
+        mapping 은 입력한 칸 안의 배열만(입력하지 않은 칸 = ⊤ 그대로)."""
         seen = set()
 
         def walk(v):
@@ -44,7 +47,7 @@ class DebugInitializer:
                 return
             seen.add(id(v))
             if isinstance(v, ArrayVariable):
-                if v.typeInfo.isDynamicArray and v.length is None and not v.sym_cells:
+                if v.typeInfo.isDynamicArray and v.length is None and not v.sym_cells and v.elements:
                     self._snapshot_once_for_debug(v)
                     n = max(v.elements) + 1 if v.elements else 0
                     v.length = UnsignedIntegerInterval(n, n, 256)
@@ -626,10 +629,14 @@ class DebugInitializer:
             if hasattr(cur, "meet") and type(cur) is type(prev[1]):
                 met = cur.meet(prev[1])
                 if met.is_bottom():
-                    raise ValueError(f"디버그 입력 모순: `{prev[0]}` 와 `{label}` 는 같은 위치인데 값이 겹치지 않는다 "
-                                     f"({prev[1]} / {cur})")
+                    # (2026-12-01) Contradictory — 두 입력 모두 거부한다(어느 쪽을 남길지는 입력 순서에 기대므로)
+                    from Interpreter.Semantics.InputVerdict import DebugInputError
+                    raise DebugInputError("contradictory",
+                                          f"디버그 입력 모순: `{prev[0]}` 와 `{label}` 는 같은 위치인데 값이 겹치지 않는다 "
+                                          f"({prev[1]} / {cur})",
+                                          others=[prev[2]] if prev[2] is not None else [])
                 target.value = met
-        self._assumed[id(target)] = (label, target.value)
+        self._assumed[id(target)] = (label, target.value, self.current_line)
 
     def _snapshot_once_for_debug(self, target_var: Variables):
         """

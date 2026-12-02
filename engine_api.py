@@ -266,6 +266,10 @@ class DebugSlot:
     enumMembers: Optional[list[str]] = None
     # (2026-11-27) @IReturn 키가 덮는 호출 지점 수 — `IFace().f()` 처럼 여러 곳에 같은 입력이 적용될 때 화면이 알린다
     ireturnSites: Optional[int] = None
+    # (2026-12-01) 배열 **전체** 슬롯(valueKind "array" — 배열을 통째로 callee 에 넘기는 등 원소 접근 슬롯이 없을 때)의 원소 입력 정보.
+    #   {"dynamic": bool, "length": 정적 길이 | None, "leaves": 원소 안의 입력 칸 접미사(원소가 값 타입이면 [""], struct 면 [".a", ".b"])}.
+    #   원소는 `key[0]`, `key[1].a` 처럼 **리터럴 index** 로 입력한다(배열 = 원소 목록, 동적 배열 길이 = 입력한 원소 수).
+    arrayElements: Optional[dict] = None
 
 
 @dataclass
@@ -306,6 +310,11 @@ class Diagnostic:
     # (2026-10-22) syntax = 문법(SyntaxValid 게이트), semantic = 사용자 소스 의미 오류(SourceError)
     # (2026-11-24) compile = solc 오류
     category: Literal["syntax", "compile", "semantic"] = "syntax"
+    # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.4) 디버그 입력 판정 — 키 단위로 거부된 입력에만.
+    #   inputVerdict: Contradictory | Unsupported | Invalid,  inputReason: contradictory | unsupported | missing_dependency |
+    #   index_var_range | malformed | type_path
+    inputVerdict: Optional[str] = None
+    inputReason: Optional[str] = None
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1288,6 +1297,20 @@ def _type_at(t, accs):
     return t
 
 
+def _element_leaves(t, depth=0) -> list:
+    """(2026-12-01) 원소 타입 t 안의 입력 칸 접미사 — 값 타입이면 [""], struct 면 값 타입 멤버마다 ".m"(한 단계 중첩 struct 까지).
+    배열·mapping 멤버는 넣지 않는다(원소 안의 컨테이너 — 입력 대상이 아니다)."""
+    cat = getattr(t, "typeCategory", None)
+    if cat in ("array", "mapping") or t is None:
+        return []
+    if cat == "struct":
+        d = getattr(t, "structDef", None)
+        if d is None or depth > 1:
+            return []
+        return ["." + m + leaf for m, mt in (d.members or {}).items() for leaf in _element_leaves(mt, depth + 1)]
+    return [""]
+
+
 def _container_info(key, roots) -> dict:
     """경로 슬롯 키의 첫 index 가 고르는 컨테이너. {container, containerKind, containerLength} (모르면 빈 dict)."""
     root, accs = _parse_label(key)
@@ -1394,7 +1417,8 @@ def _is_address_this(b) -> bool:
 
 
 def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
-                        interface_names=None, contract_cfgs=None, an=None, intent_texts=()) -> list[DebugSlot]:
+                        interface_names=None, contract_cfgs=None, an=None, intent_texts=(),
+                        conditions_out: Optional[list] = None) -> list[DebugSlot]:
     """구조적 debug 슬롯 도출(값 이전). 디버그 입력 = **타깃 함수 진입 시점**의 값이므로, 이 함수가 실행 중 읽을 수 있는
     모든 것 — 타깃 본문 + (2026-10-23) 내부 호출·modifier·라이브러리·super/this 로 이어지는 함수들(footprint) — 을 본다.
       Param     = 파라미터(스칼라) · 복합 파라미터의 접근 경로(`accepted.valuation`, `self.balances[account]`)
@@ -1795,6 +1819,73 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                 elif depth > 0 and r in statevars and r not in frame["locs"] and r not in frame["sub"]:
                     modified.add(r)
 
+    # (2026-12-01, D1 경계값 분석) 조건식 수집 — 타깃·modifier·내부 callee 의 조건 노드를 원자 비교로 쪼개 **타깃 진입 이름**으로 번역한다.
+    #   입력 생성기가 슬롯 값의 중심을 정하는 재료다(엔진 해석에는 쓰지 않는다). `&&` 는 쪼개고, `||`·번역 불가(지역변수 등)는 unresolved.
+    _CMP = {"==", "!=", "<", "<=", ">", ">="}
+    order = [0]
+
+    def collect_conditions(n, frame, depth, f):
+        ce = getattr(n, "condition_expr", None)
+        kind = getattr(n, "condition_node_type", None)
+        if ce is None or kind is None or not getattr(n, "condition_node", False):
+            return
+        base = {"kind": kind, "fn": getattr(f, "function_name", None),
+                "modifier": getattr(f, "function_type", None) == "modifier", "depth": depth,
+                "line": getattr(n, "src_line", None), "order": order[0]}
+        order[0] += 1
+        if kind in ("if", "else if", "else_if"):
+            # 갈래가 합류 전에 바로 revert 로 가는가 — 입력 생성기는 revert 하지 않는 갈래를 고른다
+            G, err = f.graph, f.get_error_exit_node()
+            for want, name in ((True, "true_reverts"), (False, "false_reverts")):
+                start = [v for v in G.successors(n) if (G.get_edge_data(n, v) or {}).get("condition") is want]
+                seen, stack, hit = set(), list(start), False
+                while stack and not hit:
+                    u = stack.pop()
+                    if u in seen:
+                        continue
+                    seen.add(u)
+                    if u is err:
+                        hit = True
+                        break
+                    if getattr(u, "join_point_node", False) or len(seen) > 64:
+                        continue
+                    stack.extend(G.successors(u))
+                base[name] = hit
+
+        def side(e):
+            try:
+                return lab(e, frame)
+            except _Untranslatable:
+                return None
+
+        def atoms(e, neg=False):
+            op = getattr(e, "operator", None)
+            l, r = getattr(e, "left", None), getattr(e, "right", None)
+            if op == "!" and getattr(e, "expression", None) is not None and l is None and r is None:
+                yield from atoms(e.expression, not neg)
+                return
+            if op == "!" and r is not None and l is None:
+                yield from atoms(r, not neg)
+                return
+            if getattr(e, "context", None) in ("TupleExpressionContext", "ParenthesizedExpContext") and                     len(getattr(e, "elements", None) or []) == 1:
+                yield from atoms(e.elements[0], neg)
+                return
+            if op == "&&" and not neg and l is not None and r is not None:
+                yield from atoms(l)
+                yield from atoms(r)
+                return
+            if op in _CMP and l is not None and r is not None:
+                a, b = side(l), side(r)
+                yield {"op": op, "left": a, "right": b, "neg": neg, "text": str(e),
+                       "resolved": a is not None and b is not None}
+                return
+            a = side(e)
+            yield {"op": "bool", "left": a, "right": None, "neg": neg, "text": str(e), "resolved": a is not None
+                   and op not in ("||", "&&")}
+
+        for at in atoms(ce):
+            conditions_out.append({**base, **at})
+
     frame_depth = [0]
     enqueue(fcfg, {p: (p, "Param") for p in params}, lib_of(fcfg), 0)
     while queue:
@@ -1804,6 +1895,11 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             for e in _ap_node_exprs(n):
                 scan(e, frame)
             note_writes(n, frame, depth)
+            if conditions_out is not None:
+                try:
+                    collect_conditions(n, frame, depth, f)
+                except Exception:               # noqa: BLE001  수집은 보조 — 슬롯 도출을 막지 않는다
+                    pass
         modifiers_of(f, frame, depth)
 
     # ── intent 가 참조하는 진입 값 (2026-10-23, M8) ───────────────────
@@ -1867,14 +1963,13 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         if info and all(_constant_index(t) for t in idx):
             pass                        # index 가 전부 리터럴(`nodes[1]`, `xs[1]`) — 이미 구체 칸이다(값 방식의 칸)
         elif info.get("containerKind") == "mapping":
-            bad = sorted(set().union(*(_idents_in(t) for t in idx)) & modified)
+            # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.1) 키 = **진입 시점에 그 식이 가리키는 칸** — index 가 함수 안에서 바뀌어도
+            #   제약은 진입 칸에 남으므로 거부하지 않는다(예전: "index 가 함수 안에서 바뀐다" 로 변수 방식 거부).
             if req:
                 info.update(varMode=False, varModeReason="index 가 함수 지역변수라 진입 시점 값이 없다")
             elif any(_index_has_call(t, type_names) for t in idx):
                 # (2026-11-27 사용자 결정 (가)) index 에 함수 호출 — 진입 시점에 칸을 정하지 않는다(값 방식으로만)
                 info.update(varMode=False, varModeReason="index 에 함수 호출이 있어 진입 시점에 칸을 정할 수 없다")
-            elif bad:
-                info.update(varMode=False, varModeReason=f"index `{', '.join(bad)}` 가 함수 안에서 바뀐다")
             else:
                 info.update(varMode=True)
         elif info.get("containerKind") in ("array", "static-array"):
@@ -1934,6 +2029,10 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             #   값이 아니라 **타입**으로 판정한다 — mapping 을 지나는 경로(`h[o]._inner._entries.length`)는 칸이 없어 값으로 못 찾는다.
             bt = _type_at(getattr(ro, "typeInfo", None), accs[:-1])
             if getattr(bt, "typeCategory", None) == "array" and bt.isDynamicArray:
+                # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.2) 길이만 읽어도 그 배열은 입력 대상이다 — 배열 슬롯(원소 추가·"빈 배열")을 낸다.
+                #   예전엔 슬롯이 없어 원소도 빈 배열도 넣을 수 없었다(진입 길이는 입력이 있으면 0, 없으면 ⊤ 로 갈렸다).
+                arr_label = label[: label.rfind(".length")]
+                emit_path(arr_label, cls, _navigate(ro, accs[:-1]))
                 continue
         emit_path(label, cls, _navigate(ro, accs))
 
@@ -2314,19 +2413,8 @@ class EngineSession:
         errors: list[Diagnostic] = []
         self._ca._pending_ref_bindings = {}
         self._queued_keys = []
-        # (2026-11-27) 한 mapping 에는 한 방식 — 변수 방식(슬롯 키 그대로) 과 값 방식(index 를 구체값으로 바꾼 키) 을 섞지 않는다
-        modes: dict = {}
-        for key, val in (debug_values or {}).items():
-            slot = self.match_slot(key)
-            if slot is None or slot.containerKind != "mapping" or _value_text(val) is None:
-                continue                # 배열은 값 방식(원소 목록)뿐이다 — 변수 index 입력은 아래에서 따로 거부한다
-            literal = all(_constant_index(t) for t in _index_texts(slot.key))
-            modes.setdefault(slot.container, set()).add("var" if key == slot.key and not literal else "value")
-        mixed = {c for c, ms in modes.items() if len(ms) > 1}
-        for c, ms in sorted(modes.items()):
-            if len(ms) > 1:
-                errors.append(Diagnostic(line=0, severity="error",
-                                         message=f"{c}: 변수 방식 입력과 값 방식 입력을 함께 쓸 수 없다 — 한 방식으로 입력"))
+        # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.4) "한 mapping 에 한 방식(섞기 금지)" 폐지 — 모든 키가 진입 시점의 구체 칸 하나로
+        #   풀리므로(규칙 B, Storage.assume_select) 섞어도 두 키는 반드시 같은 칸이거나 반드시 다른 칸이다. 같은 칸이면 값 검사.
         # (2026-10-23) 디버그 입력은 **동시에** 성립하는 진입 제약이다 — 인덱스 슬롯(`m[i]`)이 위치를 고를 때 선택자(`i`)의
         #   입력값이 이미 놓여 있어야 한다. 접근 경로가 얕은 것부터(`[` 개수) 놓아 입력 순서와 무관하게 만든다.
         for key, val in sorted((debug_values or {}).items(), key=lambda kv: kv[0].count("[")):
@@ -2364,8 +2452,6 @@ class EngineSession:
             if slot is None:
                 errors.append(Diagnostic(line=0, message=f"{key}: 이 함수의 디버그 슬롯이 아니다", severity="error"))
                 continue
-            if slot.container in mixed:
-                continue                # 방식이 섞인 컨테이너의 입력은 하나도 놓지 않는다(위에서 오류로 알렸다)
             if slot.container and key == slot.key and not slot.varMode and slot.varModeReason:
                 errors.append(Diagnostic(line=0, severity="error",
                                          message=f"{key}: 변수 방식으로 입력할 수 없다 ({slot.varModeReason}) — 칸을 지정해 입력"))
@@ -2416,6 +2502,14 @@ class EngineSession:
 
         self._ca._frozen_debug_fcfg = None
         self._batch.flush(target=fcfg)  # interpret(P1): states 계산 + inline intent 검증 → (restore 직전 freeze)
+        # (2026-12-01) 키 단위로 거부된 입력 → 진단(판정·사유). 나머지 입력은 적용된 상태로 해석됐다.
+        rej = getattr(self._batch, "rejected", {}) or {}
+        for i in sorted(rej):
+            ex = rej[i]
+            key = self._queued_keys[i] if i < len(self._queued_keys) else "?"
+            self._last_value_errors.append(Diagnostic(line=0, severity="error", message=f"{key}: {ex}",
+                                                      inputVerdict=ex.verdict, inputReason=ex.reason))
+        self._last_applied = applied - len(rej)
         frozen = getattr(self._ca, "_frozen_debug_fcfg", None)
         if frozen is None:
             # fail-loud: freeze 안 됐으면 states 없음 → baseline 으로 덮지 않고 에러.
@@ -2525,13 +2619,38 @@ class EngineSession:
         lo_ln, hi_ln = (min(body_lines), max(body_lines)) if body_lines else (0, 1 << 30)
         func_src = "\n".join(r.get("code", "") for r in self._prev_records
                              if lo_ln <= r.get("startLine", -1) <= hi_ln)
+        self._entry_conditions = []
         slots = _derive_debug_slots(fcfg, ccf, func_src, func or "",
                                     interface_names=getattr(self._ca, "interface_names", None),
                                     contract_cfgs=getattr(self._ca, "contract_cfgs", None), an=self._ca,
-                                    intent_texts=[getattr(i, "text", "") for i in (getattr(self, "_intents", None) or [])])
+                                    intent_texts=[getattr(i, "text", "") for i in (getattr(self, "_intents", None) or [])],
+                                    conditions_out=self._entry_conditions)
+        # (2026-12-01) 배열 전체 슬롯에 원소 입력 정보 — match_slot 이 `key[0]`·`key[1].a` 를 원소 슬롯으로 받는다
+        self._whole_types = {}
+        self._root_types = {}
+        roots ={**{k: v for k, v in _all_state_vars(ccf, getattr(self._ca, "contract_cfgs", None)).items()},
+                 **(getattr(fcfg, "related_variables", {}) or {})} if ccf is not None else                 dict(getattr(fcfg, "related_variables", {}) or {})
+        for _r, _o in roots.items():
+            _t = getattr(_o, "typeInfo", None)
+            if _t is not None and getattr(_t, "typeCategory", None) in ("array", "mapping", "struct"):
+                self._root_types[_r] = _t
+        for sl in slots:
+            if sl.valueKind != "array" or _parse_label(sl.key)[1]:
+                continue
+            t = getattr(roots.get(sl.key), "typeInfo", None)
+            if t is not None and getattr(t, "typeCategory", None) in ("array", "mapping"):
+                self._whole_types[sl.key] = t
+            if t is not None and getattr(t, "typeCategory", None) == "array":
+                sl.arrayElements = {"dynamic": bool(t.isDynamicArray),
+                                    "length": (t.arrayLength if not t.isDynamicArray and isinstance(t.arrayLength, int) else None),
+                                    "leaves": _element_leaves(t.arrayBaseType)}
         self._slots = {s.key: s for s in slots}
         self._slot_locals = _declared_locals(fcfg) - set(getattr(fcfg, "parameters", []) or [])
         return Structure(scope=self._scope, cfg=cfg, debug_slots=slots, diagnostics=diags)
+
+    def entry_conditions(self) -> list:
+        """(2026-12-01, D1) 마지막 structure 가 모은 조건식 원자들(타깃 진입 이름) — 입력 생성기의 경계값 분석 재료."""
+        return list(getattr(self, "_entry_conditions", []) or [])
 
     def match_slot(self, key: str) -> Optional[DebugSlot]:
         """디버그 입력 키 → 슬롯. 슬롯 키 그대로이거나, 경로 슬롯의 **인덱스 자리만** 바꾼 키면 그 템플릿 슬롯
@@ -2556,7 +2675,57 @@ class EngineSession:
             if all(k1 == k2 and (k1 != "member" or x1 == x2) and (k1 != "index" or _entry_index_ok(x1, locs))
                    for (k1, x1), (k2, x2) in zip(accs, a2)):
                 return slot
-        return None
+        return self._element_slot(key, root, accs)
+
+    def _element_slot(self, key, root, accs) -> Optional[DebugSlot]:
+        """(2026-12-01) 배열·mapping **전체** 슬롯(`assets`)의 원소 키(`assets[0]`, `assets[1].amount`, `m[address(1001)]`) → 원소 슬롯.
+        배열은 리터럴 index 만(원소 목록 — 길이 = 입력한 원소 수), mapping 은 진입 시점 식 index(값 방식 칸).
+        원소 타입이 값 타입(정수·주소·bool·enum·bytes)이어야 한다."""
+        slots = getattr(self, "_slots", {}) or {}
+        whole = slots.get(root)
+        t0 = (getattr(self, "_whole_types", {}) or {}).get(root)
+        # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.2) 전체 슬롯이 없어도 **footprint 의 뿌리**(어떤 슬롯의 뿌리인 상태변수·파라미터)면
+        #   그 아래 컨테이너에 키·원소를 추가할 수 있다 — `arr.length` 만 읽는 함수의 `arr[0]`, `h[k].length` 를 읽는 함수의 `h[3][0]`.
+        if whole is None:
+            whole = next((s for k, s in slots.items() if _parse_label(k)[0] == root and s.kind in ("StateVar", "Param")), None)
+        if t0 is None:
+            t0 = (getattr(self, "_root_types", {}) or {}).get(root)
+        if whole is None or t0 is None or not accs:
+            return None
+        if not any(k == "index" for k, _x in accs) and accs[-1] != ("member", "length"):
+            return None                     # 원소·키 없는 멤버 경로는 여기서 다루지 않는다(일반 슬롯)
+        locs = getattr(self, "_slot_locals", set()) or set()
+        for n, (k, x) in enumerate(accs):
+            if k == "index":
+                tk = _type_at(t0, accs[:n])
+                cat = getattr(tk, "typeCategory", None)
+                if cat == "array" and not _re.fullmatch(r"\d+", x.strip()):
+                    return None             # 배열은 원소 위치(리터럴)로만 — 원소 목록
+                if cat not in ("array", "mapping") or not _entry_index_ok(x, locs):
+                    return None
+            elif k != "member":
+                return None
+        # (2026-12-01) `<동적 배열 경로>.length` — "빈 배열" 은 `.length = 0`(미설정 = 길이 ⊤ 와 구분, §3.2)
+        if accs[-1] == ("member", "length"):
+            tb = _type_at(t0, accs[:-1])
+            if getattr(tb, "typeCategory", None) != "array" or not getattr(tb, "isDynamicArray", False):
+                return None
+            return DebugSlot(kind=whole.kind, key=key, label=key, valueKind="interval", opaque=False, signed=False, bits=256,
+                             container=root)
+        t = _type_at(t0, accs)
+        if t is None:
+            return None
+        vk, opaque, signed, bits = _valuekind_of(t, "", key)
+        if vk == "array":
+            return None
+        info = {}
+        if vk == "enum" and getattr(t, "enumDef", None) is not None:
+            info["enumMembers"] = list(t.enumDef.members)
+        cat0 = getattr(t0, "typeCategory", None)
+        return DebugSlot(kind=whole.kind, key=key, label=key, valueKind=vk, opaque=bool(opaque), signed=signed, bits=bits,
+                         container=root,
+                         containerKind=("mapping" if cat0 == "mapping"
+                                        else ("array" if t0.isDynamicArray else "static-array")), **info)
 
     # ── 함수 목록(아웃라인) ────────────────────────────────────────────────
     def _function_span(self, fcfg) -> Optional[tuple[int, int]]:

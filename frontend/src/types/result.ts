@@ -208,6 +208,12 @@ export interface DebugSlot {
   enumMembers?: string[] | null
   /** @IReturn 키가 덮는 호출 지점 수(2 이상일 때만) — 같은 입력이 그 호출들에 모두 적용된다 */
   ireturnSites?: number | null
+  /**
+   * (2026-12-01) 배열 **전체** 슬롯(원소 접근 슬롯 없이 배열을 통째로 넘기는 경우)의 원소 입력 정보.
+   * 원소는 `key[0]`, `key[1].a` 처럼 리터럴 index 키로 입력한다(동적 배열 길이 = 입력한 원소 수).
+   * `leaves` = 원소 안의 입력 칸 접미사(값 타입 원소면 [""], struct 원소면 [".a", ".b"]).
+   */
+  arrayElements?: { dynamic: boolean; length: number | null; leaves: string[] } | null
 }
 
 export type DepStatus = 'ready' | 'building' | 'error'

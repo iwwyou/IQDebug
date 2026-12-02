@@ -34,6 +34,9 @@ export interface Diagnostic {
   line: number
   message: string
   severity: 'error' | 'warning'
+  /** (2026-12-01) 디버그 입력 판정 — 키 단위로 거부된 입력에만 (engine_api.Diagnostic 과 1:1) */
+  inputVerdict?: 'Contradictory' | 'Unsupported' | 'Invalid'
+  inputReason?: 'contradictory' | 'unsupported' | 'missing_dependency' | 'index_var_range' | 'malformed' | 'type_path'
 }
 
 // analyze() = CFG 구조 + 빈 슬롯 (값/상태 없음) + syntax diagnostics

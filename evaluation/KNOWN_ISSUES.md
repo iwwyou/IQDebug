@@ -275,7 +275,7 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
 1. 📝 enum 합류 `{A..C}` → 멤버 집합(≤256) — 하지 않음(2026-12-01, I24-6-6). 합류가 사이 멤버를 포함하는 정밀도 손실, 건전.
 2. 🔧 주소 `!=` — 한쪽이 값 하나, 다른 쪽이 유한 집합이면 그 값을 뺀다.
 3. 🔧 I20-6(`new S[](n)` 원소 0), I20-7(`abi.decode` struct·배열 타입 = 그 타입의 ⊤).
-4. 🔧 (마지막) 같은 칸 관계(`d = s[x]` 뒤 `s[x]`) — 기호 index 칸 도입, mapping 값 방식·배열에서만 생긴다.
+4. ✅ 2026-12-01(I24-6-7) 같은 칸 관계(`d = s[x]` 뒤 `s[x]`) — 숨은 index 변수 → 묶은 index 식 대응(`Storage.ref_alias`).
 5. 📝 storage 파라미터끼리 별칭(I22-3) — 위치 입력이 "앞선 같은 타입 파라미터" 를 후보로 주므로 기본값(서로 다른 칸)을 가정으로 문서화만.
 6. ⏸ 루프 widening 합(I20-2).
 
@@ -364,6 +364,43 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
    - 📝 **24-4-1 enum 멤버 집합은 하지 않는다(2026-12-01 사용자 결정 — 덜 정밀하지만 건전, 한계로 문서화)** — enum 은 11-27 에 멤버 번호 구간(uint8)으로 바꿔 합류·비교·좁히기를 정수 구간 연산에 맡겼다.
      멤버 집합으로 가려면 도메인을 하나 더 두고(구간 + 멤버 비트마스크의 축소 곱) 합류·`==`/`!=` 평가·정제·표시·복사를 손봐야 한다.
      데이터셋 소스 2,387 파일 중 enum 선언 78 파일, 표본 슬롯 4,096 중 enum 7 — 효과에 비해 비용이 크다.
+7. ✅ 2026-12-01 **24-4-4 storage 참조의 같은 칸 관계** — 회귀 전부 이전과 같음 + `temp/test_engine_gaps.py` 18 검사.
+   - `D storage d = s[x]` 의 숨은 index 변수 `d␞k0` 는 x 를 다시 대입하기 전까지 x 와 같은 값 → 그동안 `d.v` 와 `s[x].v` 를 같은 선택자 칸으로 해석
+     (`Storage.ref_alias`, 호출 대응과 같은 must-alias). `e = d` 는 대응을 잇는다. 끊는 때: index 식이 읽는 변수·숨은 변수 재대입, callee 진입·복귀.
+     예전: `d.v = 1` 뒤 `s[x].v` = `[1,2]`, `s[x].v = 7` 뒤 `d.v` = ⊤(입력 없는 요약과 join) — 둘 다 이제 정확.
+   - 건전성 확인: 분기·루프에서 x 가 바뀌는 경우·다시 묶기·callee 안 재대입은 넓게 남는다. forge Cases.sol 범위 입력 7 경우 전부 구체 결과와 같은 구간.
+   - 남은 손실: callee 파라미터를 index 로 묶은 참조(`g(x)` 안 `s[k]`)는 대응을 잇지 않는다(파라미터 재대입 추적이 호출 대응과 따로 — 잇다가 틀리지 않게).
+   - 표본(`temp/f0_tools/f0_new31`, 24-6-6·24-6-7 모두 반영) vs `f0_new28`: 성공 489 그대로, 성공↔실패 0, S1–S4 위반 0, 출구 ⊤ 1871 → 1868
+     (Payments `claimableBalance` 6 → 3), 출구 변수 14973 → 14948(같은 칸으로 합쳐져 따로 보이던 선택자 칸이 준 것 — ComptrollerG7 5 함수 등).
+     24-6-6 만 넣은 `f0_new30` 은 출구 ⊤ 그대로(기본 입력이 전 범위라 ⊥ 갈래가 드묾 — 좁힌 입력의 RQ2·RQ3 에서 드러날 개선).
+     ⚠ `f0_new30_mixed` 는 측정 준비 실수로 17 파일이 f0_new31 판으로 덮인 디렉터리 — 쓰지 않는다.
+8. ✅ 2026-12-01 **immutable 확인·정리** — 회귀 전부 이전과 같음 + `temp/test_engine_gaps.py` 19 검사.
+   - immutable 은 **이미 디버깅 입력(슬롯)이다**. 선언 줄은 상수 문맥으로 분류되지만 실제 파싱은 `stateVariableDeclaration` 이라
+     `process_state_variable` 로 간다(상수 경로는 `constant` 키워드만). `baselines/EXPERIMENT_PLAN.md` 0.6-2 의 "엔진이 isConstant 로 슬롯에서 뺀다"
+     는 지금 코드와 다르다(그 문서는 baseline 세션 소관 — 사용자가 전달).
+   - 고친 것: immutable 에 `isImmutable` 표시(`EnhancedSolidityVisitor.visitStateVariableDeclaration`) → 대상을 모르는 호출의 요약(구현 없는 internal
+     함수·internal 함수 포인터, `Evaluation._unimplemented_call_summary`·`_call_function_pointer`)이 ⊤ 로 지우지 않는다(건전 — 배포 뒤 바뀌지 않음).
+     외부 호출(CG3)은 원래 상태를 지우지 않는다(효과 미모델링) — immutable 이 유지된 것은 그래서였다.
+   - 초기화식이 **컴파일 타임 상수식**인 immutable(`uint256 immutable fee = 30;`, `= BASE * 2 + 1`)은 constant 처럼 고정하고 슬롯에서 뺀다
+     (2026-12-01 사용자 결정 — 배포 뒤 값이 그것 하나뿐). 판정 = `ContractAnalyzer.compile_time_constant` 성공. 생성자 대입·`msg.sender`·
+     생성자 인자 등에 기대는 immutable 은 입력 슬롯.
+   - **측정 도구 결함(표본만)**: 측정 사본에 `evaluation/DAppSCAN`·`evaluation/solc` 가 없어 F0 의 AST 단계가 늘 `ModuleNotFoundError: select_targets`
+     였다 — 표본(f0_new22~31)의 `ast`(미구현 함수 도달·immutable 참조·abstract) 항목은 전부 비어 있다. 저장소에서 돌린 11-20 전체 F0 는 정상.
+     `temp/f0_tools/mkf0.py` 가 사본의 `compile_survey.R` 을 실제 저장소로 바꾸게 고쳤다(이미 바꾼 사본에 다시 쓰면 거부).
+9. ✅ 2026-12-01 **D1 입력 생성기(d1-a.2)와 외부 검토 라운드 10 반영** — `evaluation/Dataset/make_cases.py`·`CASE_SCHEMA.md`,
+   검토 요청 `evaluation/reviews/REVIEW_PROMPT_round10_input_generator.md`. 회귀 전부 이전과 같음 + `temp/test_engine_gaps.py` 21 검사.
+   - 생성기: 값 → 경로 두 단계(상태변수 index 의 순서 의존 제거), 주소 별칭 id 를 엔진 예약값(0·1=`address(this)`·100·101)과 겹치지 않게(1000+N —
+     예전엔 a1 = 1 = `address(this)` 라 `balanceOf[_from]`·`balanceOf[address(this)]` 가 "디버그 입력 모순"), mapping 한 개에 한 방식(리터럴 index 와
+     변수 방식이 섞이면 값 방식 `m[address(id)]` 로), 범위 실험용 `index_sources`·`reinstantiate`(폭 w > 0 에서 baseline 이 조합마다 경로를 다시 만든다),
+     입력 거부 케이스 분리(`_invalid/`), 시간 초과·비정상 종료 함수 보충(기록 수 = 선정 함수 수), overload 해석 근거 확인, 메타데이터(엔진 커밋·
+     슬롯 fingerprint·소스 해시), `completeness`(full / partial), 다른 슬롯을 읽는 index(`numCheckpoints[delegates[user]]`)의 구체 경로.
+   - F0: 성공 = 분석 완료 — S1–S4 위반이 있으면 `nav_violation`(예전엔 위반이 있어도 `ok`). `_literal_indexes` 가 index 없는 키를 리터럴로 보던 것.
+   - **엔진 결함 2 — 구체 입력이 드러낸 "도달 불가 경로를 계속 해석"**: (1) 루프 본문이 늘 revert 하면(길이 0 배열 읽기) 루프 출구 env 가 빈 `{}` 라
+     ⊥ 로 판정되지 않아 뒤 문장이 "may not be declared" 로 죽음(`Engine.fixpoint` — 출구 흐름이 없으면 ⊥ env, BSB `getStakersList`).
+     (2) 대입 오른쪽의 호출이 정상 출구 없이 끝나도 왼쪽을 ⊥ env 에 써 memory struct 를 "묶기 전에 쓴 storage 참조" 로 보고 죽음
+     (`Engine._interpret_assignment` — 오른쪽 평가 뒤 env 가 ⊥ 면 건너뜀, Pool `unlockAsset`). 둘 다 F0 의 전 범위 입력에서는 경로가 살아 있어 숨어 있었다.
+   - 검토가 남긴 것(미착수): F0 AST 호출 추적의 `super.f()`·library 멤버 호출 누락, 시간 초과를 함수 초과·파일 예산 소진으로 구분,
+     탐색 검사를 실제 TypeScript 모듈로, IReturn mock 의 호출 지점 식별자(D1-c), RQ1 주 결과 = D1 입력(F0 입력은 보조).
 
 ## 해결됨
 

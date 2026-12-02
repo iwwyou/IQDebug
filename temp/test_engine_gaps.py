@@ -237,4 +237,166 @@ st, err = run("""contract C {
 }""")
 check("abi.decode dynamic array in tuple", st is not None and norm(st.get("k")) == "[1,1]", err or st.get("k"))
 
+# 12. (2026-12-01, I24-4-4) storage 참조의 같은 칸 관계 — `d = s[x]` 뒤 x 를 다시 대입하기 전까지 `d.v` 와 `s[x].v` 는 같은 칸
+REF = """    struct D {
+        uint256 v;
+    }
+    mapping(uint256 => D) s;
+    uint256 r;
+    uint256 r2;
+"""
+# (2026-12-01, 규칙 A·B) 범위 index 변수로 칸을 지정하는 입력(`s[x].v`, x ∈ [0,5])은 이제 거부된다 — 같은 진입 상태를
+#   구체 칸 s[0..5].v = 2 로 준다(실행 중 s[x] 는 여전히 범위 선택자라 이 절의 같은-칸 관계 검사는 그대로다).
+XV = {"x": {"t": "interval", "lo": "0", "hi": "5"}, **{f"s[{i}].v": {"t": "interval", "lo": "2", "hi": "2"} for i in range(6)}}
+MAXV = "[0,115792089237316195423570985008687907853269984665640564039457584007913129639935]"
+st, err = run("contract C {\n" + REF + """    function f(uint256 x) public {
+        D storage d = s[x];
+        d.v = 1;
+        r = s[x].v;
+    }
+}""", vals=XV)
+check("ref write seen through s[x]", st is not None and norm(st.get("r")) == "[1,1]", err or st.get("r"))
+st, err = run("contract C {\n" + REF + """    function f(uint256 x) public {
+        D storage d = s[x];
+        s[x].v = 7;
+        r = d.v;
+    }
+}""", vals=XV)
+check("s[x] write seen through ref", st is not None and norm(st.get("r")) == "[7,7]", err or st.get("r"))
+st, err = run("contract C {\n" + REF + """    function f(uint256 x) public {
+        D storage d = s[x];
+        D storage e = d;
+        e.v = 1;
+        r = s[x].v;
+        r2 = d.v;
+    }
+}""", vals=XV)
+check("ref of ref keeps same cell", st is not None and norm(st.get("r")) == "[1,1]" and norm(st.get("r2")) == "[1,1]",
+      err or (st.get("r"), st.get("r2")))
+st, err = run("contract C {\n" + REF + """    function f(uint256 x, bool c) public {
+        D storage d = s[x];
+        if (c) {
+            x = x + 1;
+        }
+        d.v = 1;
+        r = s[x].v;
+    }
+}""", vals=XV)
+check("same-cell relation broken when x may change", st is not None and norm(st.get("r")) == MAXV, err or st.get("r"))
+st, err = run("contract C {\n" + REF + """    function f(uint256 x, uint256 y) public {
+        D storage d = s[x];
+        d = s[y];
+        d.v = 1;
+        r = s[x].v;
+    }
+}""", vals={**XV, "y": {"t": "interval", "lo": "0", "hi": "5"}})
+check("same-cell relation broken on rebind", st is not None and norm(st.get("r")) == "[1,2]", err or st.get("r"))
+
+# 13. (2026-12-01) immutable 은 디버깅 입력(슬롯)이고, 대상을 모르는 호출 요약이 ⊤ 로 지우지 않는다
+st, err = run("""abstract contract C {
+    uint256 public immutable fee;
+    uint256 normal;
+    uint256 r;
+    uint256 r2;
+    constructor(uint256 f_) {
+        fee = f_;
+    }
+    function _hook() internal virtual;
+    function f() public {
+        _hook();
+        r = fee;
+        r2 = normal;
+    }
+}""", vals={"fee": {"t": "interval", "lo": "30", "hi": "30"}, "normal": {"t": "interval", "lo": "5", "hi": "5"}})
+check("immutable kept across unknown internal call", st is not None and norm(st.get("r")) == "[30,30]"
+      and norm(st.get("r2")) == MAXV, err or (st.get("r"), st.get("r2")))
+
+# 14. (2026-12-01 사용자 결정) 초기화식이 컴파일 타임 상수식인 immutable = 상수(슬롯 아님), 그 밖의 immutable = 입력 슬롯
+_buf = io.StringIO()
+try:
+    with contextlib.redirect_stdout(_buf), contextlib.redirect_stderr(_buf):
+        _s = engine_api.EngineSession()
+        _s.analyze_source(P + """contract C {
+    uint256 constant BASE = 10;
+    uint256 public immutable fixedFee = 30;
+    uint256 public immutable derived = BASE * 2 + 1;
+    address public immutable admin = msg.sender;
+    uint256 public immutable fee;
+    uint256 r;
+    constructor(uint256 f_) {
+        fee = f_;
+    }
+    function f(uint256 a) public {
+        r = a + fixedFee + derived + fee;
+        require(admin != address(0));
+    }
+}""")
+        _st = _s.structure(contract="C", func="f")
+        _ev = _s.evaluate({"a": {"t": "interval", "lo": "1", "hi": "1"}, "fee": {"t": "interval", "lo": "5", "hi": "5"}},
+                          contract="C", func="f")
+    _keys = sorted(d.key for d in _st.debug_slots)
+    _r = next((n.state or {}) for n in _ev.cfg.nodes if n.id == _ev.cfg.exit).get("r")
+    check("constant-initialized immutable is fixed", _keys == ["a", "admin", "fee", "r"] and norm(_r) == "[57,57]",
+          (_keys, _r))
+except Exception as e:                           # noqa: BLE001
+    check("constant-initialized immutable is fixed", False, f"{type(e).__name__}: {e}")
+
+# 15. (2026-12-01) 루프 본문이 늘 revert(길이 0 배열 읽기)하면 루프 출구 = ⊥ — 예전엔 빈 env 로 뒤 문장을 해석해 "may not be declared"
+st, err = run("""contract C {
+    address[] holders;
+    function f(uint256 n) public view returns (address[] memory out) {
+        address[] memory tmp = new address[](n);
+        for (uint256 i = 0; i < n; i++) {
+            tmp[i] = holders[i];
+        }
+        return tmp;
+    }
+}""", vals={"n": {"t": "interval", "lo": "2", "hi": "2"}, "holders.length": {"t": "interval", "lo": "0", "hi": "0"}})
+# (2026-12-01) 미설정 배열은 길이 ⊤ — "빈 배열" 은 `.length = 0` 으로 명시한다(INPUT_KEY_MODEL_DESIGN §3.2)
+check("loop that always reverts gives unreachable exit", st is not None and any("⊥" in str(v) for v in st.values()),
+      err or st)
+
+# 16. (2026-12-01) callee 가 늘 revert 하면 그 호출을 오른쪽에 둔 대입은 건너뛴다 — 예전엔 ⊥ env 에 memory struct 필드를 쓰다 죽었다(Pool.unlockAsset)
+st, err = run("""contract C {
+    struct V {
+        uint256 a;
+        uint256 b;
+    }
+    address owner;
+    function g(uint256 k) internal view returns (uint256, uint256) {
+        require(msg.sender == owner);
+        return (k, k);
+    }
+    function f(uint256 k) public view returns (uint256) {
+        V memory vars;
+        (vars.a, vars.b) = g(k);
+        return vars.a;
+    }
+}""", vals={"k": {"t": "interval", "lo": "1", "hi": "1"}, "owner": {"t": "address", "id": 1001}})
+check("assignment from always-reverting callee", st is not None and any("⊥" in str(v) for v in st.values()), err or st)
+
+# 17. (2026-12-01) 배열 전체 슬롯(통째로 callee 에 넘김)의 원소 입력 `xs[0]`·`ps[1].amt` — 길이 = 입력한 원소 수
+st, err = run("""contract C {
+    struct P {
+        address who;
+        uint256 amt;
+    }
+    uint256 r;
+    uint256 r2;
+    function h(P[] memory ps) internal {
+        r2 = ps[1].amt;
+    }
+    function g(address[] memory xs) internal {
+        r = xs.length;
+    }
+    function f(address[] calldata assets, P[] calldata ps) external {
+        g(assets);
+        h(ps);
+    }
+}""", vals={"assets[0]": {"t": "address", "id": 1001}, "assets[1]": {"t": "address", "id": 1002},
+            "ps[0].who": {"t": "address", "id": 1003}, "ps[0].amt": {"t": "interval", "lo": "5", "hi": "5"},
+            "ps[1].who": {"t": "address", "id": 1004}, "ps[1].amt": {"t": "interval", "lo": "7", "hi": "7"}})
+check("whole-array slot element inputs", st is not None and norm(st.get("r")) == "[2,2]" and norm(st.get("r2")) == "[7,7]",
+      err or (st.get("r"), st.get("r2")))
+
 print("\n" + ("ALL PASS" if not FAILS else f"FAILED: {FAILS}"))
