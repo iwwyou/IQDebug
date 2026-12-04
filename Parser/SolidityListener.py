@@ -566,6 +566,15 @@ class SolidityListener(ParseTreeListener):
         pass
 
 
+    # Enter a parse tree produced by SolidityParser#ireturnCastArg.
+    def enterIreturnCastArg(self, ctx:SolidityParser.IreturnCastArgContext):
+        pass
+
+    # Exit a parse tree produced by SolidityParser#ireturnCastArg.
+    def exitIreturnCastArg(self, ctx:SolidityParser.IreturnCastArgContext):
+        pass
+
+
     # Enter a parse tree produced by SolidityParser#ireturnAccessChain.
     def enterIreturnAccessChain(self, ctx:SolidityParser.IreturnAccessChainContext):
         pass
@@ -1400,6 +1409,15 @@ class SolidityListener(ParseTreeListener):
 
     # Exit a parse tree produced by SolidityParser#interactiveDoWhileDoStatement.
     def exitInteractiveDoWhileDoStatement(self, ctx:SolidityParser.InteractiveDoWhileDoStatementContext):
+        pass
+
+
+    # Enter a parse tree produced by SolidityParser#interactiveBareBlock.
+    def enterInteractiveBareBlock(self, ctx:SolidityParser.InteractiveBareBlockContext):
+        pass
+
+    # Exit a parse tree produced by SolidityParser#interactiveBareBlock.
+    def exitInteractiveBareBlock(self, ctx:SolidityParser.InteractiveBareBlockContext):
         pass
 
 

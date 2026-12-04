@@ -390,7 +390,10 @@ class DynamicCFGBuilder:
         G = fcfg.graph
 
         # ── ① join-노드 --------------------------------------------------
-        join = CFGNode(f"while_join_{line_no}", fixpoint_evaluation_node=True)
+        # (2026-12-04 사용자 승인, S3) 머리 노드(join·cond·exit)는 감싸는 블록의 루프 본문 표시를 물려받는다 — if·try 와 같다.
+        #   예전엔 바깥 루프 본문 안의 안쪽 루프 머리·출구(와 출구 뒤 문장)만 표시가 빠져 착지 노드로 샜다(KNOWN_ISSUES I26).
+        outer = bool(cur_block.is_loop_body)
+        join = CFGNode(f"while_join_{line_no}", fixpoint_evaluation_node=True, is_loop_body=outer)
         G.add_node(join)
 
         # cur_block → join
@@ -404,7 +407,8 @@ class DynamicCFGBuilder:
             f"while_cond_{line_no}",
             condition_node=True,
             condition_node_type="while",
-            src_line=line_no
+            src_line=line_no,
+            is_loop_body=outer,
         )
         cond.condition_expr = condition_expr
         G.add_node(cond)
@@ -419,7 +423,8 @@ class DynamicCFGBuilder:
             branch_node=True,
             is_true_branch=False,
             loop_exit_node=True,
-            src_line=(end_line if end_line is not None else line_no)  # ★ end_line 반영
+            src_line=(end_line if end_line is not None else line_no),  # ★ end_line 반영
+            is_loop_body=outer,
         )
         exit_.scope_anchor = join   # (Phase 3b, D8) 루프 진입 시점 변수만 루프 밖으로
 
@@ -487,14 +492,17 @@ class DynamicCFGBuilder:
             G.remove_edge(pre, s)
 
         # ── ① join ------------------------------------------------------
-        join = CFGNode(f"for_join_{line_no}", fixpoint_evaluation_node=True)
+        # (2026-12-04 사용자 승인, S3) 머리 노드(init·join·cond·incr·exit)는 감싸는 블록의 루프 본문 표시를 물려받는다(while 과 같다).
+        outer = bool(pre.is_loop_body)
+        join = CFGNode(f"for_join_{line_no}", fixpoint_evaluation_node=True, is_loop_body=outer)
 
         # ── ② condition -------------------------------------------------
         cond = CFGNode(
             f"for_cond_{line_no}",
             condition_node=True,
             condition_node_type="for",
-            src_line=line_no
+            src_line=line_no,
+            is_loop_body=outer,
         )
         cond.condition_expr = cond_expr
 
@@ -507,7 +515,8 @@ class DynamicCFGBuilder:
             branch_node=True,
             is_true_branch=False,
             loop_exit_node=True,
-            src_line=(end_line if end_line is not None else line_no)  # ★ end_line 반영
+            src_line=(end_line if end_line is not None else line_no),  # ★ end_line 반영
+            is_loop_body=outer,
         )
         exit_.scope_anchor = join   # (Phase 3b, D8) for-init 변수도 루프 밖에선 사라진다
 
@@ -515,8 +524,10 @@ class DynamicCFGBuilder:
         for n in (join, cond, body, exit_):
             G.add_node(n)
         if init_node:
+            init_node.is_loop_body = outer
             G.add_node(init_node)
         if incr_node:
+            incr_node.is_loop_body = outer
             G.add_node(incr_node)
 
         # pre → init? join?
@@ -621,8 +632,13 @@ class DynamicCFGBuilder:
                     raise ValueError(f"line {line_no}: {kw} — line {ln} 루프의 join/exit 노드 없음 (내부 오류)")
                 return cond, join, exit_
             if ctx == "do_while":
-                # do-while 의 조건 노드는 `} while (...)` 줄이 들어올 때 생긴다 — Phase 6(D6) 에서 연결.
-                raise ValueError(f"line {line_no}: {kw} inside do-while is not supported yet (Phase 6)")
+                # (2026-12-04 사용자 승인) do 의 루프 부분은 `do {` 줄에서 만든다(build_do_statement) — continue = join(조건 재평가),
+                #   break = exit. B′(루프 앞 사본)의 continue·break 는 복제할 때 다시 잇는다.
+                body = next((n for n in (ca.sa.line_info.get(ln, {}).get("cfg_nodes") or [])
+                             if getattr(n, "is_do_entry", False) and n in fcfg.graph), None)
+                if body is None:
+                    raise ValueError(f"line {line_no}: {kw} — line {ln} 의 do 본문 노드가 CFG 에 없음 (내부 오류)")
+                return body.do_cond, body.do_join, body.do_exit
             if ctx in ca._ASM_BOUNDARY:
                 break
             ln = ca._enclosing_open_brace_line(ln, inclusive=False)
@@ -936,79 +952,195 @@ class DynamicCFGBuilder:
     # Analyzer/DynamicCFGBuilder.py  내부 메소드 교체/추가
 
     def build_do_statement(
-            self, *, cur_block: CFGNode, line_no: int, fcfg: FunctionCFG, line_info: dict
+            self, *, cur_block: CFGNode, line_no: int, fcfg: FunctionCFG, line_info: dict,
+            end_line: int | None = None,
     ) -> None:
+        """(2026-12-04 사용자 승인) `do { B } while (c);` = `B′; while (c) { B }` — 본문을 루프 앞에 한 번 펼친다(loop peeling).
+
+        `do {` 줄에서는 **while 과 같은 루프 부분**을 만든다(조건식은 `} while (…);` 줄이 채운다):
+
+            cur_block → do_join(φ) → do_while_cond ─참→ do_body → [B] → do_end → do_join(back-edge)
+                                                   └거짓→ do_exit → (원래 후속)
+
+        본문 줄은 do_body 와 do_end 사이에 붙는다. `} while (c);` 줄에서 본문 그래프를 복제해 루프 앞(B′)에 둔다
+        (build_do_while_statement). 그래서 루프는 while 과 같은 모양·같은 탐색 규칙(머리 착지·본문 블랙박스·반복 요약)이고,
+        첫 반복은 루프 밖 B′ 에서 그 반복의 실제 상태로 해석된다. B 안의 continue = join(조건 재평가), break = exit.
+        예전 do-while 경로는 visitor 에서 불리지 않는 죽은 코드였고 `} while (c);` 가 일반 문장으로 파싱돼(ANTLR 복구)
+        본문이 빈 while 루프가 됐다 — 여러 번 도는 루프가 ⊥.
+        """
         G = fcfg.graph
-        do_entry = CFGNode(f"do_body_{line_no}", src_line=line_no, is_loop_body=True)
-        do_entry.is_do_entry = True
-        do_end = CFGNode(f"do_end_{line_no}", src_line=line_no, is_loop_body=False)
+        end_line = end_line if end_line is not None else line_no
+        outer = bool(cur_block.is_loop_body)            # (S3) 머리·출구는 감싸는 블록의 루프 본문 표시를 물려받는다
+        join = CFGNode(f"do_join_{line_no}", fixpoint_evaluation_node=True, is_loop_body=outer)
+        cond = CFGNode(f"do_while_cond_{line_no}", condition_node=True, condition_node_type="do_while",
+                       src_line=end_line, is_loop_body=outer)
+        cond.condition_expr = None                      # `} while (…);` 줄이 채운다
+        body = CFGNode(f"do_body_{line_no}", src_line=line_no, is_loop_body=True)
+        body.is_do_entry = True
+        do_end = CFGNode(f"do_end_{line_no}", src_line=end_line, is_loop_body=True)
         do_end.is_do_end = True
+        exit_ = CFGNode(f"do_while_exit_{line_no}", branch_node=True, is_true_branch=False,
+                        loop_exit_node=True, src_line=end_line, is_loop_body=outer)
+        exit_.is_do_exit = True                         # 조건과 같은 줄 — 프론트 착지 표시에서 뺀다(engine_api._node_flags)
+        exit_.scope_anchor = join
+        body.do_join, body.do_cond, body.do_exit, body.do_end = join, cond, exit_, do_end
+        do_end.do_body = body
 
-        # env
-
-        G.add_node(do_entry)
-        G.add_node(do_end)
-
-        # prev → do_entry → do_end
         old_succs = list(G.successors(cur_block))
-        for s in old_succs:
-            G.remove_edge(cur_block, s)
-        G.add_edge(cur_block, do_entry)
-        G.add_edge(do_entry, do_end)
+        for s_ in old_succs:
+            G.remove_edge(cur_block, s_)
+        G.add_nodes_from([join, cond, body, do_end, exit_])
+        G.add_edge(cur_block, join)
+        G.add_edge(join, cond)
+        G.add_edge(cond, body, condition=True)
+        G.add_edge(cond, exit_, condition=False)
+        G.add_edge(body, do_end)
+        G.add_edge(do_end, join)
+        for s_ in old_succs:
+            G.add_edge(exit_, s_)
 
-        # do_end → (원래 succ들)
-        for s in old_succs:
-            G.add_edge(do_end, s)
+        # line_info: 여는 줄 = 본문 머리, 닫는 줄 = [do_end, (cond), exit] — 순서가 삽입 지점 규칙(get_current_block)과 맞물린다:
+        #   본문 문장은 "다음 줄 첫 노드(do_end)의 선행" 뒤에, 루프 뒤 문장은 "앞 줄 마지막 노드(exit)" 뒤에 붙는다(while 의 닫는 줄 =
+        #   exit 와 같다). do_end 는 `} while` 줄이 같은 줄을 다시 쓰게 하는 SolidityAnalyzer 의 is_do_end 규칙에도 쓰인다.
+        line_info.setdefault(line_no, {"open": 0, "close": 0, "cfg_nodes": []})["cfg_nodes"].append(body)
+        bc_end = line_info.setdefault(end_line, {"open": 0, "close": 0, "cfg_nodes": []})["cfg_nodes"]
+        bc_end.extend([do_end, exit_])
 
-        # line_info: do 시작 라인에는 do_entry만 추가
-        # do_end는 while 조건 라인에서 찾을 수 있도록 그래프 구조로만 연결
-        bc = line_info.setdefault(line_no, {"open": 0, "close": 0, "cfg_nodes": []})
-        bc["cfg_nodes"].append(do_entry)
+    @staticmethod
+    def _loop_member_nodes(G, cond) -> set:
+        """루프 조건 cond 의 루프에 속한 노드 — cond 에서 전진하되 자기 거짓 간선(출구)에서 끊는다(Engine.traverse_loop_nodes 와 같은 규칙)."""
+        out, stack = set(), [cond]
+        while stack:
+            n = stack.pop()
+            if n in out:
+                continue
+            out.add(n)
+            for s_ in G.successors(n):
+                if n is cond and G[n][s_].get("condition") is False:
+                    continue
+                if s_ is not cond:
+                    stack.append(s_)
+        return out
 
     def build_do_while_statement(
-            self, *, do_entry: CFGNode, while_line: int, fcfg: FunctionCFG,
+            self, *, do_end: CFGNode, while_line: int, fcfg: FunctionCFG,
             condition_expr, line_info: dict
     ) -> CFGNode:
+        """(2026-12-04 사용자 승인) `} while (c);` — 조건식을 채우고 본문을 루프 앞에 복제한다(B′).
+
+            (루프 밖 선행) → B′(do_body 사본 …) ─본문 끝·continue→ do_join → do_while_cond …
+                                               └break→ do_exit
+        B′ 의 노드는 새 uid·`_peel` 이름이고 루프 본문 표시를 뗀다(착지 가능 — B′ 안의 중첩 루프 본문 표시는 남긴다). B′ 의 블록은
+        do_join·do_exit 로 들어갈 때 닫힌다(scope_anchor = B′ 머리 — 그 env 가 블록 진입 시점). return·revert 는 같은 sink 로 간다."""
         G = fcfg.graph
-
-        # do_end = successor of do_entry (직결)
-        succs = list(G.successors(do_entry))
-        if not succs:
-            raise ValueError("do_while: do_entry has no successor.")
-        do_end = succs[0]
-
-        # do_end 의 후속 간선을 잠시 떼어낸다
-        post_succs = list(G.successors(do_end))
-        for s in post_succs:
-            G.remove_edge(do_end, s)
-
-        # φ / cond / exit
-        phi = CFGNode(f"do_while_phi_{while_line}", fixpoint_evaluation_node=True, src_line=while_line)
-
-        cond = CFGNode(f"do_while_cond_{while_line}", condition_node=True,
-                       condition_node_type="do_while", src_line=while_line)
+        body = do_end.do_body
+        cond, exit_ = body.do_cond, body.do_exit
+        if cond.condition_expr is not None:
+            raise ValueError(f"line {while_line}: do-while at line {body.src_line} is already closed")
         cond.condition_expr = condition_expr
-
-        exit_ = CFGNode(f"do_while_exit_{while_line}", loop_exit_node=True, src_line=while_line)
-
-        G.add_nodes_from([phi, cond, exit_])
-
-        # 배선: do_end→φ→cond,  cond True→do_entry(Back-edge),  False→exit_,  exit_→post_succs
-        G.add_edge(do_end, phi)
-        G.add_edge(phi, cond)
-        G.add_edge(cond, do_entry, condition=True)
-        G.add_edge(cond, exit_, condition=False)
-        for s in post_succs:
-            G.add_edge(exit_, s)
-
-        # line_info: while 라인에는 cond만 추가
-        bc = line_info.setdefault(while_line, {"open": 0, "close": 0, "cfg_nodes": []})
-        bc["cfg_nodes"].append(cond)
-
-        # exit은 별도 end_line이 있다면 거기에 추가되어야 하지만,
-        # do-while은 보통 } while (cond); 형태로 한 줄이므로 여기서는 추가 안함
-
+        cond.src_line = while_line
+        exit_.src_line = while_line
+        self.peel_do_while(body, fcfg)
+        nodes = line_info.setdefault(while_line, {"open": 0, "close": 0, "cfg_nodes": []})["cfg_nodes"]
+        nodes.insert(nodes.index(exit_) if exit_ in nodes else len(nodes), cond)   # exit 가 그 줄의 마지막으로 남게
         return exit_
+
+    @staticmethod
+    def _do_body_nodes(G, body) -> list:
+        """do-while 본문 부분 그래프 B = do_body 에서 루프 경계(do_end·join·cond·exit)와 함수 sink 전까지."""
+        stop = {body.do_end, body.do_join, body.do_cond, body.do_exit}
+        B, seen, stack = [], set(), [body]
+        while stack:
+            n = stack.pop()
+            if n in seen or n in stop:
+                continue
+            if (getattr(n, "function_exit_node", False) or getattr(n, "return_exit_node", False)
+                    or getattr(n, "error_exit_node", False)):
+                continue
+            seen.add(n)
+            B.append(n)
+            stack.extend(G.successors(n))
+        return B
+
+    def peel_do_while(self, body: CFGNode, fcfg: FunctionCFG) -> None:
+        """B′ 만들기 — 본문 B 를 복제해 루프 앞에 둔다. B′ 는 B 만으로 정해지는 사본이라 증분 편집 때는 떼었다가(unpeel)
+        B 를 수술한 뒤 이 함수로 다시 만든다(2026-12-04 사용자 승인, KNOWN_ISSUES I27).
+        B′ 의 노드는 새 uid·`_peel` 이름이고 루프 본문 표시를 뗀다(착지 가능 — B′ 안의 중첩 루프 본문 표시는 남긴다). B′ 의 블록은
+        do_join·do_exit 로 들어갈 때 닫힌다(scope_anchor = B′ 머리 — 그 env 가 블록 진입 시점). return·revert 는 같은 sink 로 간다."""
+        import copy as _copy
+        import uuid as _uuid
+        G = fcfg.graph
+        do_end, join, exit_ = body.do_end, body.do_join, body.do_exit
+        if getattr(body, "peel_head", None) is not None:
+            raise ValueError(f"do-while at line {body.src_line}: already peeled (내부 오류)")
+        B = self._do_body_nodes(G, body)
+        seen = set(B)
+        outside = [p for p in G.predecessors(join) if p is not do_end and p not in seen]   # 루프 밖 선행 — 복제 전에 정한다
+        nested = set()
+        for n in B:
+            if getattr(n, "condition_node", False) and n.condition_node_type in ("while", "for", "do_while"):
+                nested |= self._loop_member_nodes(G, n)
+
+        # 복제 — 노드끼리 가리키는 속성은 사본끼리 다시 잇는다
+        mp = {}
+        for n in B:
+            c = _copy.copy(n)
+            c.uid = _uuid.uuid4().hex[:12]
+            c.name = f"{n.name}_peel"
+            c.statements = [_copy.copy(st) for st in n.statements]
+            c.variables, c.before_envs, c.in_variables = {}, {}, None
+            c.fixpoint_evaluation_node_vars, c.join_baseline_env = {}, None
+            # 바깥 루프 본문 안의 do-while 이면 B′ 도 그 본문이다(exit_ 가 바깥 표시를 들고 있다 — S3)
+            c.is_loop_body = (bool(n.is_loop_body) and n in nested) or bool(exit_.is_loop_body)
+            mp[n] = c
+        mp[body].is_loop_body = True                    # B′ 머리는 문장 없는 자리표시(착지하지 않는다)
+        mp[body].is_do_entry = False
+        for c in mp.values():
+            for k, v in list(c.__dict__.items()):
+                if isinstance(v, CFGNode) and v in mp:
+                    setattr(c, k, mp[v])
+            # 사본은 떼기·다시 만들기의 대상이 아니다 — B 안 중첩 do-while 의 B′ 기록은 원본에만 둔다
+            c.is_peel_clone = True
+            c.peel_head, c.peel_nodes = None, None
+        G.add_nodes_from(mp.values())
+        for n in B:
+            for s_ in list(G.successors(n)):
+                t = mp.get(s_) or (join if s_ in (do_end, join) else s_)
+                G.add_edge(mp[n], t, **dict(G[n][s_]))
+
+        # 루프 밖 선행 → B′ 머리
+        for p in outside:
+            data = dict(G[p][join])
+            G.remove_edge(p, join)
+            G.add_edge(p, mp[body], **data)
+        join.scope_anchor = mp[body]                    # B′ 블록 닫기(본문 끝·continue) — B′ 머리 env = 블록 진입 시점
+        exit_.scope_anchor = mp[body]                   # break 도. 루프 출구의 이름 = 같은 진입 시점
+        body.peel_head, body.peel_nodes = mp[body], list(mp.values())
+
+    def unpeel_do_while(self, body: CFGNode, fcfg: FunctionCFG) -> None:
+        """B′ 떼기 — peel_do_while 의 역. 루프 밖 선행 → do_join 으로 되돌리고 B′ 노드를 지운다(`} while` 을 읽기 전
+        while 모양). 증분 수술은 이 모양 위에서 B 만 고친다 — 줄 정보에 등록된 것은 B 뿐이다."""
+        G = fcfg.graph
+        head, join, exit_ = body.peel_head, body.do_join, body.do_exit
+        for p in list(G.predecessors(head)):
+            data = dict(G[p][head])
+            G.remove_edge(p, head)
+            G.add_edge(p, join, **data)
+        for c in body.peel_nodes:
+            if G.has_node(c):
+                G.remove_node(c)
+        join.scope_anchor = None
+        exit_.scope_anchor = join                       # build_do_statement 와 같다
+        body.peel_head, body.peel_nodes = None, None
+
+    def peeled_do_bodies(self, fcfg: FunctionCFG) -> list:
+        """B′ 가 붙어 있는 do-while 본문 머리들 — 바깥 do-while 이 앞(떼는 순서). 다시 만들 때는 뒤집어 안쪽부터."""
+        G = fcfg.graph
+        bodies = [n for n in G.nodes if getattr(n, "is_do_entry", False)
+                  and getattr(n, "peel_head", None) is not None and not getattr(n, "is_peel_clone", False)]
+        inner = {b: self._do_body_nodes(G, b) for b in bodies}
+        depth = {b: sum(1 for o in bodies if o is not b and b in inner[o]) for b in bodies}
+        return sorted(bodies, key=lambda b: depth[b])
 
     def build_try_skeleton(
             self, *, cur_block: CFGNode, function_expr, line_no: int,
@@ -1296,9 +1428,11 @@ class DynamicCFGBuilder:
             return None
 
         def _find_cond_in_nodes(nodes: list[CFGNode]) -> CFGNode | None:
-            """Find condition node in list (search from end)."""
+            """Find condition node in list (search from end).
+            (2026-12-04) 여는 줄의 조건(if·while·for 헤더)만 — do-while 조건은 닫는 줄(`} while (c);`)에 있어 그 참 갈래는
+            루프 맨 앞(φ)이다. 루프 뒤 문장을 거기 붙이면 안 된다."""
             for n in reversed(nodes):
-                if _is_cond(n):
+                if _is_cond(n) and _get_cond_type(n) != "do_while":
                     return n
             return None
 

@@ -45,6 +45,31 @@ MAX_ROUNDS_SLACK = 2
 # (R5) 타깃 의존 폐포가 전부 Complete 여야 로드한다. (2026-10-24 사용자 승인으로 켬 — 42 프로젝트 전부 Complete 확인 후)
 REQUIRE_COMPLETE = True
 
+# (2026-12-04 사용자 승인) 빌드를 만든 엔진 코드의 지문. 단위 pkl 은 파서·분석기가 만든 CFG·식 객체를 그대로 굽기 때문에
+#   엔진이 바뀌면 같은 소스라도 내용이 달라진다. 예전엔 소스 sha 만 확인해 옛 엔진의 빌드를 조용히 썼다(문법 오른쪽 결합 수정 뒤
+#   의존성 ReserveLogic 의 `a = b = e` 가 여전히 `(a = b) = e` — DECISIONS D2-35·D2-36). 엔진 전체(분석기가 해석기 모듈도 쓴다)를 넣는다.
+ENGINE_DIRS = ("Parser", "Analyzer", "Interpreter", "Domain", "Utils", "Dependencies")
+
+
+def engine_fingerprint() -> str:
+    global _ENGINE_FP
+    if _ENGINE_FP is None:
+        base = pathlib.Path(__file__).resolve().parents[1]
+        h = hashlib.sha256()
+        for d in ENGINE_DIRS:
+            for p in sorted((base / d).rglob("*.py")):
+                h.update(p.relative_to(base).as_posix().encode("utf-8") + b"\0")
+                h.update(p.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+        _ENGINE_FP = h.hexdigest()
+    return _ENGINE_FP
+
+
+_ENGINE_FP = None
+
+
+class StaleBuild(RuntimeError):
+    """의존성 빌드가 지금과 다른 엔진 코드로 만들어졌다 — 다시 빌드해야 한다(옛 빌드를 쓰지 않는다)."""
+
 
 # ── 선언·참조 스캔 (어휘) ───────────────────────────────────────────────────────
 
@@ -377,7 +402,7 @@ class ProjectRegistry:
         bdir = builds / f"build_{n:03d}"
         (bdir / "units").mkdir(parents=True)
         manifest = {"build": bdir.name, "created": datetime.datetime.now().isoformat(timespec="seconds"),
-                    "rounds": self.rounds, "collisions": self.collisions, "units": {}}
+                    "engine": engine_fingerprint(), "rounds": self.rounds, "collisions": self.collisions, "units": {}}
         for uid, u in sorted(self.units.items()):
             classes = {}
             if u.status != "Invalid" or u.cfgs:
@@ -539,12 +564,18 @@ def _class(spec: str):
     return obj
 
 
-def current_build(root: pathlib.Path) -> tuple[pathlib.Path, dict]:
+def current_build(root: pathlib.Path, check_engine: bool = True) -> tuple[pathlib.Path, dict]:
+    """현재 빌드와 manifest. check_engine=False 는 소스만 읽는 쪽(solc 게이트) — 단위 pkl 을 쓰지 않는다."""
     cur = root / "CURRENT"
     if not cur.is_file():
         raise FileNotFoundError(f"project deps not built (no {cur}) — build_project_deps.py 먼저")
     bdir = root / "builds" / cur.read_text(encoding="utf-8").strip()
-    return bdir, json.loads((bdir / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((bdir / "manifest.json").read_text(encoding="utf-8"))
+    if check_engine and manifest.get("engine") != engine_fingerprint():
+        raise StaleBuild(f"{root.name}/{bdir.name}: 의존성 빌드가 지금과 다른 엔진 코드로 만들어졌다 "
+                         f"(빌드 {str(manifest.get('engine'))[:12]} / 현재 {engine_fingerprint()[:12]}) — 다시 빌드한다"
+                         f"(evaluation/Dataset/build_deps.py 또는 registry --root)")
+    return bdir, manifest
 
 
 def select_units(manifest: dict, exclude) -> tuple[list[str], str | None]:

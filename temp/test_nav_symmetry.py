@@ -38,6 +38,14 @@ def is_loop_head(n):
     return has(n, "condition") and (n.cond_type or "") in LOOP_CONDS
 
 
+def loc_key(n):
+    """CFG 안의 위치 (파일, 줄, modifier 호출 순번) — navGraph.ts `locKey`, S2 의 위치와 같다."""
+    o = getattr(n, "origin", None)
+    site = getattr(n, "modifier_site", None)
+    return ("dep:%s" % (o.contract or "?") if (o is not None and o.dependency) else "",
+            n.display_line, site.index if site is not None else -1)
+
+
 class NG:
     """navGraph.ts 의 이식 — 규칙을 바꿀 때 반드시 양쪽을 같이 고친다."""
 
@@ -52,6 +60,7 @@ class NG:
             self.succ_raw.setdefault(e.from_, []).append(e)
             self.pred_raw.setdefault(e.to, []).append(e)
         self._edges = None
+        self.header_locs = {loc_key(n) for n in cfg.nodes if has(n, "condition")}   # I8 규칙
 
     # ── 원시 전방 간선 (루프 헤더는 false 간선만) ─────────────────────────
     def fwd_edges(self, nid):
@@ -85,6 +94,9 @@ class NG:
         if has(n, "loop_init") or has(n, "loop_incr"):      # K1
             return False
         if (has(n, "branch_then") or has(n, "branch_else")) and not has(n, "loop_exit"):
+            return False
+        # (2026-12-04, I8) 블록을 닫는 노드(merge·loop_exit)가 조건 헤더와 같은 줄이면 통과(`} catch {}`, `if (c) {}`)
+        if (has(n, "merge") or has(n, "loop_exit")) and loc_key(n) in self.header_locs:
             return False
         if self.is_collapsed_join(n):
             return False
@@ -287,6 +299,52 @@ CASES = {
         "            }\n"
         "        }\n"
         "        total = s;"),
+    # (2026-12-04, KNOWN_ISSUES I26) 바깥 루프 본문 안 if 속의 안쪽 루프 — 안쪽 루프 머리·출구가 바깥 본문 표시를 잃어
+    #   출구 → if_join → (본문 안 다음 if 의 조건, 후속 2개) 로 land closure 가 새던 S3 위반(Comptroller.claimComp 형).
+    "loop in if in loop": wrap(
+        "for (uint256 i = 0; i < 3; i = i + 1) {\n"
+        "            if (n > 5) {\n"
+        "                for (uint256 j = 0; j < 2; j = j + 1) {\n"
+        "                    s = s + 1;\n"
+        "                }\n"
+        "            }\n"
+        "            if (n > 7) {\n"
+        "                s = s + 2;\n"
+        "            }\n"
+        "        }\n"
+        "        total = s;"),
+    "while after loop in loop": wrap(
+        "while (s < 3) {\n"
+        "            for (uint256 j = 0; j < 2; j = j + 1) {\n"
+        "                s = s + 1;\n"
+        "            }\n"
+        "            if (n > 7) {\n"
+        "                s = s + 2;\n"
+        "            }\n"
+        "        }\n"
+        "        total = s;"),
+    # (2026-12-04, I8) 블록이 헤더 줄에서 닫히는 한 줄 빈 블록 — 닫는 노드(merge·loop_exit)는 통과(한 줄 한 착지, S2)
+    "one-line empty if": wrap(
+        "if (n > 8) {}\n"
+        "        total = s;"),
+    "one-line empty else-if": wrap(
+        "if (n > 8) {\n"
+        "            s = 1;\n"
+        "        } else if (n > 5) {}\n"
+        "        total = s;"),
+    "one-line empty while": wrap(
+        "while (s < 3) {}\n"
+        "        total = s;"),
+    "do-while in loop": wrap(
+        "for (uint256 i = 0; i < 3; i = i + 1) {\n"
+        "            do {\n"
+        "                s = s + 1;\n"
+        "            } while (s < 2);\n"
+        "            if (n > 7) {\n"
+        "                s = s + 2;\n"
+        "            }\n"
+        "        }\n"
+        "        total = s;"),
 }
 
 
@@ -375,6 +433,12 @@ TRY_CASES = {
         "            }\n"
         "        }\n"
         "        total = s;"),
+    # (2026-12-04, KNOWN_ISSUES I8) 빈 catch 를 한 줄로 닫는 `} catch {}` — 그 줄에 try_join 과 catch_cond 가 함께 착지(S2).
+    "one-line empty catch": wrap_try(
+        "try this.h(n) returns (uint256 r) {\n"
+        "            s = r;\n"
+        "        } catch {}\n"
+        "        total = s;"),
     "catch body returns": wrap_try(
         "try this.h(n) returns (uint256 r) {\n"
         "            s = r;\n"
@@ -446,7 +510,9 @@ def check(label, cfg):
         allowed = set()
         for le in n.loop_exits:
             if le.feasible and le.kind != "revert":
-                allowed.add(cfg.exit if le.to == cfg.return_exit else le.to)
+                # (2026-12-04) 요약 간선의 대상 = le.to 에서 처음 닿는 착지 노드(`_loop_exit_edges` 와 같다). while 은 출구가 착지
+                #   노드라 le.to 그대로였다. do-while 출구는 조건과 같은 줄이라 착지하지 않으므로 그 다음 노드가 대상이다.
+                allowed.add(cfg.exit if le.to == cfg.return_exit else (ng.land_fwd(le.to) or le.to))
         for t in ng.succ(n.id):
             if t not in allowed:
                 bad.append("S4: loop head %s has Succ %s not in its exit summary"

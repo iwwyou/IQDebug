@@ -87,16 +87,16 @@ class _Purifier:
         if not isinstance(e, Expression):
             return e
         if e.context == "IndexAccessContext":
-            out = _copy.copy(e)
+            out = _derive(e)
             out.base = self.place(e.base)
             out.index = self.expr(e.index)
             return out
         if e.context == "MemberAccessContext":
-            out = _copy.copy(e)
+            out = _derive(e)
             out.base = self.place(e.base)
             return out
         if e.context == "TupleExpressionContext":
-            out = _copy.copy(e)
+            out = _derive(e)
             out.elements = [self.place(x) if x is not None else None for x in (e.elements or [])]
             return out
         return e
@@ -119,19 +119,25 @@ class _Purifier:
             back = "-" if e.operator == "++" else "+"
             return Expression(left=tgt, operator=back, right=_one(), context="AdditiveOpContext")
         if ctx == "AssignmentOpContext":
+            n0 = len(self.reads)
             rhs = self.expr(e.right)
             tgt = self.place(e.left)
+            # (2026-12-04 사용자 승인) 이 대입의 **오른쪽 안에서** 같은 자리를 읽는 것은 그 쓰기보다 먼저다(오른쪽을 다 평가한 뒤
+            #   저장 — `x = x + 1` 과 같다). 평가 순서와 무관하므로 겹침 검사에서 뺀다. 같은 식의 다른 곳에서 읽는 것
+            #   (`b = (x = 3) + x`)과 두 번 바꾸는 것은 계속 거부한다. 예전엔 Aave `uint256 unbacked = reserve.unbacked =
+            #   reserve.unbacked + x;` 를 거부했다(KNOWN_ISSUES I30-3).
+            self.reads[n0:] = [r for r in self.reads[n0:] if r != str(tgt)]
             self.targets.append(str(tgt))
             self.effects.append(Statement("assignment", left=tgt, operator=e.operator, right=rhs, src_line=self.line))
             return tgt
         if e.operator in ("&&", "||") and has_side_effect(e.right):
-            out = _copy.copy(e)
+            out = _derive(e)
             out.left = self.expr(e.left)
             out.right, effs = self._sub(e.right)
             self.effects.append(Guarded(out.left, e.operator == "&&", effs))
             return out
         if ctx == "ConditionalExpContext" and (has_side_effect(e.true_expr) or has_side_effect(e.false_expr)):
-            out = _copy.copy(e)
+            out = _derive(e)
             out.condition = self.expr(e.condition)
             out.true_expr, t_effs = self._sub(e.true_expr)
             out.false_expr, f_effs = self._sub(e.false_expr)
@@ -140,7 +146,7 @@ class _Purifier:
             if f_effs:
                 self.effects.append(Guarded(out.condition, False, f_effs))
             return out
-        out = _copy.copy(e)
+        out = _derive(e)
         # 평가 순서 = 필드 순서(left → right, function → arguments, base → index)
         for f in _SINGLE:
             v = getattr(e, f, None)
@@ -187,6 +193,20 @@ class _Purifier:
             seen.add(t)
             if t in self.reads:
                 raise SideEffectUnsupported(f"미지원: 한 {where} 안에서 `{t}` 를 바꾸고 다른 곳에서 읽는다(평가 순서에 따라 값이 다르다)")
+
+
+def _derive(e):
+    """(2026-12-03 사용자 승인) 정리한 식의 사본 — 원본 식을 `_se_orig` 로 기억한다. 엔진은 사본을 평가하지만 호출 지점 대응
+    (Engine._call_ordinal: 노드의 원래 문장에서 몇 번째 호출인가)은 원래 식 객체 기준이다. 예전엔 `init(p = i, v)` 를
+    `init(p, v)` 사본으로 바꾼 뒤 원래 식에서 그 사본을 찾다 실패했다(ProxyFactory). 사본의 사본도 맨 처음 원본을 가리킨다."""
+    out = _copy.copy(e)
+    out._se_orig = getattr(e, "_se_orig", e)
+    return out
+
+
+def origin_of(e):
+    """정리 전 원래 식(정리되지 않았으면 e 자신)."""
+    return getattr(e, "_se_orig", e)
 
 
 def purify_expr(e, line=None):

@@ -11,6 +11,8 @@
 
 ## I3. constructor 의 EXIT 줄이 따라오지 않는다 — S2 위반 153 함수
 
+**빈도 (2026-12-04, F0 d1-c.6 전체 2,653 함수).** 0 — constructor 는 선정 대상이 아니다. 에디터에서 constructor 를 디버깅할 때만 나온다.
+
 **증상.** constructor 본문이 있으면 EXIT 의 `src_line` 이 닫는 `}` 가 아니라 **첫 문장 줄**에 남아 착지 노드 둘이
 한 줄에 놓인다. 일반 함수·modifier·fallback·receive 는 정상이다.
 
@@ -50,28 +52,6 @@ solc 컴파일 게이트로는 막을 수 없다. 이 소스는 합법이기 때
 
 ---
 
-## I8. `} catch {}` 줄에 착지 노드 둘 — S2 위반 1 함수
-
-**증상.** `try x() {` ⏎ `} catch {}` 에서 `try_join` 과 `catch_cond` 가 같은 줄에 착지 가능하다
-(`IncentiveController.updateOracle`). `} catch {` ⏎ `}` 로 펼치면 정상이다. 원본 `try x() {} catch {}` 를 정규화가
-펼친 결과다. I7 과 같은 "빈 블록 한 줄" 계열이다.
-
----
-
-## I9. 코드 줄의 ANTLR 구문 오류가 콘솔에만 찍힌다 — 조용한 오분석의 통로
-
-**증상.** `ParserHelpers.generate_parse_tree` 는 코드 줄에 `ConsoleErrorListener` 만 붙인다. 구문 오류가 나면 콘솔에
-한 줄 찍고, ANTLR 이 복구한 트리를 방문자가 정상 입력처럼 분석한다. 어노테이션 줄은 반대로
-`AnnotationSyntaxError` 로 멈춘다.
-
-**예.** 문법 수정 전 `revert Errors.NotGov();` 는 `.` 에서 오류가 났고, 복구된 트리가 `revert Errors` + `.NotGov()`
-호출 두 문장이 되어 노드 둘이 생긴 뒤 `evaluate` 에서 죽었다. 진단은 없었다.
-
-**해결 방향(제안, 미착수).** 코드 줄도 구문 오류를 모아 `SourceError` 로 올린다. 그 전에 데이터셋에서 구문 오류가
-나는 줄 수를 측정한다 — 지금 "오류를 낸 채 통과하던" 줄이 실패로 바뀐다.
-
----
-
 ## I10. Yul `x.slot` 등이 렉싱 오류를 낸다
 
 **증상.** 파일럿 출력에 `token recognition error at: '.'` 가 약 25 줄 나온다. assembly 안의 `_preBytes.slot`,
@@ -98,6 +78,7 @@ solc 컴파일 게이트로는 막을 수 없다. 이 소스는 합법이기 때
 4. `This 'ERC721' is may be array or struct but may not be declared` — 9. 컨트랙트 이름을 식에 쓴 경우로 보인다.
 5. `@IReturn: function 'balanceOf' not found in interface 'IERC20Metadata'` — 9. 부모 인터페이스의 함수를 찾지 않는다.
 6. `states 없음 (입력 0개 또는 전부 입력 오류)` — 9. 입력이 하나도 없으면 해석하지 않는 구조(`evaluate({})` = 빈 상태) 때문일 수 있다.
+   (→ 2026-12-04 F0 전체 0: 원인은 F0 기본 입력이 인덱스 변수에 전 범위를 넣어 규칙 A 로 거부된 것 — I25 6.)
 7. `unresolved member '.sub' on UnsignedIntegerInterval` — 6, `Cannot resolve overload for 'mul_'` — 6.
 8. 그 밖: Yul `if`·`for` 미지원(명시적 거부), `unsupported 'new' type`, `tuple assignment: right-hand side is not a tuple value`,
    `return join ... BytesSet with UnsignedIntegerInterval`, `'int' object has no attribute 'is_bottom'` 등 각 1~5.
@@ -251,8 +232,8 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
 
 ### 24-2. 설계상 한계 — ⛔ 명시적 미지원 유지
 
-1. **memory 객체를 확정되지 않은 index 에 별칭 저장** — `list[i] = o;`(i 가 구간) 뒤 `o.amount = 5` 가 어느 칸을 바꾸는지 "아마도 별칭" 을
-   추적해야 한다. `Engine._store_memory_pointer` 가 거부. 표본 0. 전체 F0 빈도를 보고 재판단.
+1. ✅ (2026-12-03 해소 — 이 줄은 늦게 고침) **memory 객체를 확정되지 않은 index 에 별칭 저장** — 이제 거부하지 않고 고를 수 있는 칸마다
+   "옛 객체 또는 새 객체"(DECISIONS D2-13(e), `Engine._store_memory_pointer`, `test_memory_model`).
 2. **assembly `.slot`** — 데이터셋 고유 파일에 대입 15 · 읽기 14. 논문 예시 후보:
    - VotingPower `VotingPowerStorage.appStorage()`: `bytes32 position = keccak256("voting.power.app.storage"); assembly { app.slot := position }`
      (고정 위치 저장소 패턴 — 가장 짧고 전형적).
@@ -402,7 +383,137 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
    - 검토가 남긴 것(미착수): F0 AST 호출 추적의 `super.f()`·library 멤버 호출 누락, 시간 초과를 함수 초과·파일 예산 소진으로 구분,
      탐색 검사를 실제 TypeScript 모듈로, IReturn mock 의 호출 지점 식별자(D1-c), RQ1 주 결과 = D1 입력(F0 입력은 보조).
 
+## I25. 전체 케이스 생성(d1-c.3) 실패 묶음 — 2026-12-03 (415 파일 · 2,653 함수 → 유효 케이스 2,170)
+
+기준: 의존성 전체 재빌드(2026-12-03, 415 전부 Complete) 뒤 `make_cases.py --validate` 전체. 기록은 `evaluation/Dataset/cases/_validate/rows.jsonl`.
+같은 날 고친 것(해결): 규칙 A 분석 이름 폭주(VotingEscrow 165 s·Aave 로직 라이브러리 3 GB → 1–2 s), using-for 한정자 타입 이름(놓침),
+타깃 오버로드 한정자 타입 이름(Compound `mul_` 8 함수 structure 실패), `Refine.py` ⊥ 구간 TypeError, 의존성 빌드가 엔진보다 오래돼 상수 immutable 이 슬롯으로 샘.
+
+1. **인라인 어셈블리 — 235 함수(evaluate).** Yul 메모리·저장소 연산(`mload`·`sstore` …) 111, Yul 제어 흐름 62, `.slot`/`.offset` 62.
+   지원 범위 결정 사항(round9 §9)이라 버그가 아니다 — 케이스에서 빠지는 수로 보고한다.
+2. **엔진 버그 — 49 함수(evaluate, 미수정).**
+   - 주소 멤버를 못 찾음(`.sendValue`·`.update` 등 using-for 라이브러리 함수 미해석) 15 — Keep3rV2OracleFactory 등.
+   - 이름 미해결(`UnresolvedName: … may be elementary variable`) 5, `… may be array or struct` 1 — Consideration(Seaport) 계열.
+   - 값 객체에 멤버 없음(`unresolved member … on Variables`) 4 — DateString, (`on MappingVariable`) 2 — PrimitiveEngine.
+   - `AttributeError` 3 — CompoundLens.getGovBravoProposals, ConsiderationPure._convertOrdersToAdvanced, StringHelpers.parseAddr.
+   - 외부 호출 반환 타입 미해결(GovernorAlpha.proposals()·Comp.delegates()) 4 — CompoundLens(인터페이스가 아니라 컨트랙트 타입 수신자).
+   - 디버그 입력 위치를 못 찾음(`VarRefMemberAccess (member: mantissa|selector) (base: None)`) 4 — Controller, RewardsManager.
+   - callee capture 실패 2(ProxyFactory), using-for 수신자 정적 타입 미상 1(CDaiDelegate.accrueInterest), Yul 의 enum 대입 1,
+     storage 참조를 묶기 전에 씀 1, `TypeError: - None` 1(MinHeap.removeExpiryFromHeap — Refine 과 다른 곳), memory 에 StorageRef 대입 1,
+     BytesSet 시프트 1, 리터럴 좌변 1, return join str↔BytesSet 1, `type(UniswapV2Pair).creationCode` 1.
+3. **메모리 상한(3 GB) — evaluate 단계 5 함수.** `Multicall.multicall`(두 판, 최대 4.5 GB), `StringHelpers.strConcat`, `TemplateUtils.getTemplates`,
+   `DepositContract.get_deposit_root`, `AaveProtocolDataProvider.getAllReservesTokens`. 공통점: bytes·string·배열을 루프에서 다룬다 — 해석 쪽 폭주 의심
+   (규칙 A 단계 상한 6 함수는 이름 폭주 수정으로 해결). 생성기는 상한을 넘은 함수만 빼고 같은 타깃의 나머지는 이어서 처리한다(2026-12-03).
+4. **시간 초과 5 함수**(타깃 하나 15 분 상한), **입력 거부 119**(대부분 인덱스 진입 값 미정 — 원인 셋, 사용자 결정 대기: keccak 상수 키·주소→정수 형변환·
+   거부 키 처리 정책).
+
+5. **경과 — d1-c.4 → d1-c.5 → d1-c.6 (2026-12-04).** 유효 케이스 2,358 → 2,398 → **2,409**, 메모리 상한 7 → 0 → 0, 입력 거부 2 → 0 → 0.
+   - d1-c.6 의 evaluate 실패 241 은 **전부 인라인 어셈블리**(1 의 지원 범위 결정). 위 2 의 엔진 버그 묶음은 d1-c.4~c.6 사이에 모두 고쳤다
+     (DECISIONS D2-24–31: 블록 닫기·라이브러리/리터럴 오버로드·지역변수 0 기본값·do-while·구문 오류·입력 칸·시그니처).
+   - 함수 시간 초과 3(PrimitiveEngine `swap` evaluate, VariableDebtToken `initialize`·`balanceOf` analyze)은 **엔진 원인이 아니다**:
+     단독 재실행 64 s·1 s·1 s. VariableDebtToken 두 건의 기록 시간(4,453 s·8,436 s)은 PC 절전 구간과 맞는다(Windows Kernel-Power 506→507,
+     07:27:14 → 09:47:53 = 8,439 s) — 감시 스레드가 깨어난 뒤 경과 시간을 재서 끊었다. 측정용 생성은 절전을 끄고 다시 돌려야 한다.
+     `swap` 은 원래 무거운 함수(d1-c.5 165 s, B5 대상).
+   - completeness full 1,430 → 1,697, partial 968 → 712(D2-30 입력 칸 정리). 슬롯 합 20,670 → 19,484, 미입력 3,246 → 1,980.
+   - **입력 값이 불변식을 어겨 늘 revert 하는 케이스 24**(정상 출구 도달 가능 → 불가): 예전엔 그 칸이 비어(⊤) 두 갈래가 다 살았는데,
+     이제 채워지면서 생성기의 구체값이 계약 불변식과 어긋난다. 엔진 결과는 그 입력의 실제 실행과 같다 — 예: EnumerableSet `_indexes[v] = 10`
+     인데 `_values.length = 3` → `_values[9]` 범위 밖 Panic(AccessControl·ERC721·MerkleDistributor 계열), Aave `dropReserve` 의
+     `totalSupply() = 120 ≠ 0` → `validateDropReserve` revert. 생성기 품질 문제(케이스 가치)이지 엔진 버그가 아니다 — baseline 세션이 정상 출구 비율을
+     볼 때 참고. 반대로 불가 → 가능 3(Quickselect 2 — do-while, Vesting `_claim`).
+   - **긴 해석 시간 = 255주 루프의 설계상 비용, 엔진 결함 아님 (B5, 2026-12-04).** VotingEscrow(Amplify) `_delegate` 의 시간 초과(단독 82–680 s,
+     기계 부하로 흔들림)와 F0 `ve.sol`(veMULTI) 파일 제한 900 s 초과는 Curve 계열 `_checkpoint`·`_supply_at` 의 `for (i = 0; i <= 255 / < 255; …)`
+     를 지연 widening 규칙(d = min(N̂, 300), 2026-10-23 결정)대로 끝까지 도는 비용이다 — 본문이 매 반복 `timeIndex += WEEK`·`epoch += 1` 로 값을
+     바꿔 그 전에 수렴하지 않는다. forge 실행(같은 케이스 입력, solc 0.8.4)도 두 `_checkpoint` 모두 256 회 다 돈다(break 없음, epoch 10 → 522, gas 1,750 만).
+     `ve.sol` 900 s 의 내역: 분석 110 s + 평가 770 s, 그중 `_checkpoint` 를 부르는 11 함수가 약 740 s(함수당 35–166 s), `balanceOfAtNFT` 2(128 회
+     이분 탐색) 약 30 s. 제한에 걸려 못 잰 7 함수는 단독(케이스 입력)으로 6 정상(`totalSupply` 계열 15–22 s), `_tokenURI` 1 은 Base64 Yul 미지원.
+     d1-c.6 생성기는 함수당 제한이라 `ve.sol` 케이스 35 가 정상 생성됐다. 지연 시간 지표는 생성 중 기록(`eval_sec`)을 쓰지 말고 같은 조건에서 따로 잰다.
+     (참고: F0 기본 입력(전 범위)은 인덱스 변수에서 규칙 A 로 거부돼 states 없음이 된다 — `totalSupply` 계열 등 F0 "states 없음" 109 의 원인.
+     → 아래 6 에서 해소.)
+
+6. **F0 재측정 (2026-12-04, S3·I8 수정 + 규칙 A 기본 입력, 2,653 함수).** 이전 ok 2,236 / evaluate 406 / 시간 초과 7 / S1–S4 위반 4
+   → **ok 2,357 / evaluate 296 / 시간 초과 0 / 위반 0**(S1–S4 전부 0).
+   - `f0_measure` 기본 입력이 규칙 A 를 지킨다: 인덱스 변수(`index_vars_info`)의 정수 칸은 전 범위 대신 값 하나(GlobalVar 는 `make_cases.CONTEXT`
+     값, 나머지 0). "states 없음" 109 → 0: 108 ok, 1(VestingVault `claim`)은 실행이 진행돼 Yul `.slot` 미지원이 드러났다.
+   - 이전 시간 초과 7 = `ve.sol` 함수(위 B5) — 이번엔 끝까지 돌아 6 ok, `_tokenURI` Yul 미지원.
+   - 실행 중 ComptrollerG7 이 900 s 를 넘겨 마지막 4 함수가 빠졌으나 **엔진 원인 아님**: 13:30–14:30 에 돈 파일만 분석·평가가 일제히 3–4 배
+     느렸고(인덱스 변수 없는 함수도 4.5 → 18 s) 14:32 이후는 이전과 같다. 단독 재실행 43 함수 모두 ok, 268 s(이전 269 s). 위 수치는 재실행 반영.
+     이 실행의 시간 기록은 지연 시간 지표로 쓰지 않는다.
+   - 경로가 바뀐 경우: Consideration 계열 3 함수가 Yul `mload` 실패 → ok(인덱스가 값 하나로 정해져 assembly 에 닿지 않음 — EXIT ⊥ 변수 16–33 개로,
+     대부분 revert 경로로 끝났을 가능성; ok ≠ 본문 전체 실행). ConsiderationInternal `_performFinalChecksAndExecuteOrders` 는
+     `merge: 변수 종류가 다르다 (Variables vs StorageRef)` → Yul `mstore` 로 실패 이유가 바뀌었다 — **merge 결함은 고쳐진 게 아니라 가려졌을 수 있다**(미조사).
+   - solc 호출 대상 대조(`evaluation/Dataset/solc_resolution_check.py`, 393 타깃): 정확 일치 5,988 · 느슨 일치 304(modifier 안 호출 — 실행 중 함수
+     표기 차이로 줄·호출 이름 대응) · **mismatch 0 · unmatched 0** · 오류 0. 이전 mismatch 195·unmatched 305 는 대조 스크립트 개선 전 실행
+     (`array` vs `address[]` 표기, modifier 호출 지점)이었다. 데이터셋 안에서 엔진이 solc 와 다른 함수를 조용히 고른 경우는 없다.
+
+## I31. 같은 코드·입력에서 실행마다 해석 시간(종료 여부)이 달라진다 — 2026-12-04 발견, 조사 전
+
+입력 없는 동적 memory 구조체 배열 루프 `for (i = 0; i < rs.length; ++i) { R memory r = rs[i]; total = r.oi; }` 가 6 번 중 1 번은 2 초에
+끝나고 5 번은 40 초 안에 끝나지 않는다. `PYTHONHASHSEED` 를 고정해도 같은 시드에서 갈린다(5 초 / 시간 초과). 끝난 실행의 결과값은 같았다(total ⊤)
+— 지금 확인된 것은 시간·종료의 비결정성이다. `R memory r = rs[i];` 만이면 약 5 초, `total = total + 1` 루프는 1 초. D2-41 수정 전에도 같다.
+- 가설(미검증): 메모리 주소로 짓는 이름 — `Evaluation.memory_pointer` 의 `@heapp{id(expr)}`, `new_{id(expr)}`, `temp_…_{id(expr)}`,
+  `Update` 의 `symbolic_index_{id(expr)}`, `Engine` shadow `@{id(stmt)}` — 이 실행마다 달라 이름 정렬·합류 순서가 바뀌고 fixpoint 진행이 달라진다.
+- 영향: DECISIONS 8(결정적), 지연 시간 측정의 전제. VotingEscrow `_delegate` 의 82–680 s 흔들림(I25 B5, "기계 부하")이 이것일 가능성(미확인).
+- 다음: `id()` 이름을 결정적 이름(호출 지점·노드·순번)으로 바꾼 사본으로 반복 실행해 가설 검증. F0 재측정은 이 뒤에.
+
+---
+
+## I30. F0 비-Yul 실패 — 남은 것 (2026-12-04)
+
+F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1. 1–4 는 해결(아래 해결됨 I30), 남은 것:
+1. D2-41(memory 포인터 풀기)의 **최소 재현 회귀 사례가 없다** — 작은 예제 9 개(필드 인덱스·지역 인덱스·입력 없음)는 수정 전에도 통과했다. 실제
+   Seaport `_applyCriteriaResolvers` 에서는 함수 진입 입력 객체(`@heapframe:…advancedOrders:target[0].parameters`)의 `offer` 필드가 다른 heap 객체를
+   가리키는 포인터로 들어 있었다(이 조건을 아직 작은 예제로 만들지 못함). 재현이 어려우면 실제 함수를 회귀 사례로 쓴다.
+2. ConsiderationInternal `_performFinalChecksAndExecuteOrders` 의 `merge: Variables 와 StorageRef` 는 같은 계열로 추정 — 지금은 Yul `mstore` 에
+   가려져 확인할 수 없다.
+3. Yul — Seaport 2(함수 타입·enum 변수에 Yul 대입)와 288 은 명시적 미지원(DECISIONS E-14).
+
+---
+
 ## 해결됨
+
+### I30. F0 비-Yul 실패 1–4 + 루프 밖 조건부 부수효과(I29) — ✅ 2026-12-04
+
+조사·수정안은 몽키패치로 실제 실패 함수와 회귀 전체(34)를 먼저 확인한 뒤 적용했다. 최종 코드로 실패 함수 재실행은 F0 재측정에서(I31 뒤).
+1. 주소 리터럴이 정수로 평가됐다(Harvester `getHarvestTransaction`, 예외 없는 오답 + 합류 시 merge 오류) — DECISIONS D2-38.
+2. `this.f()` 가 구현 없는 함수면 예외(Lender `redeemInternal`) — 이름 호출과 같은 미구현 요약. DECISIONS D2-37.
+3. 부수효과 검사 오탐(Aave Pool·BridgeLogic `mintUnbacked`, `uint256 unbacked = reserve.unbacked = reserve.unbacked + x;`) — DECISIONS D2-40.
+   이 두 함수는 고친 뒤 옛 의존성 pkl 의 `(a = b) = e`(ReserveLogic) 에서 D2-35 의 새 오류로 멈췄다 → 엔진 지문 검사와 재빌드(D2-36).
+4. memory 구조체 필드의 포인터를 위치 고정이 따라가지 못했다(Seaport `_applyCriteriaResolvers` — 고친 뒤 Yul enum 대입에서 멈춤) — DECISIONS D2-41.
+5. (I29) 루프 밖 일반 문장의 조건부 부수효과가 버려졌다 — `total = a > 0 ? (b = 3) : 4;` 가 b·total 을 그대로 뒀다(예외 없음). 루프 밖 worklist
+   경로가 문장 처리의 반환값(조건부 효과는 새 환경 객체)을 노드에 넣지 않았다. 데이터셋 해당 ProxyFactory 1 문장. — DECISIONS D2-39.
+회귀 `temp/test_expr_fixes.py`(A–E 18 검사). 회귀 전체 34 통과(`test_transaction` T8 은 기존).
+
+### I28. `**`·삼항·대입이 왼쪽 결합으로 파싱된다 — ✅ 2026-12-04
+
+문법에 `<assoc=right>` 가 없어 `a = b = 9` 가 `(a = b) = 9` 로 묶여 대입이 예외 없이 사라졌다(Aave StableDebtToken `mint`·`burn`, ReserveLogic
+`x = y = e` — F0 에서 ok 로 집계됐다). 중첩 삼항은 첫 조건이 참일 때만 실패(Counters `decrement`, F0 evaluate 실패 1), `2**3**2` 는 64.
+재측정: Counters `decrement` ok, StableDebtToken 12·ReserveLogic 7 함수 ok. — DECISIONS D2-35, 회귀 `temp/test_assoc.py`(forge 실측값).
+
+### I27. do-while 본문의 증분 편집이 조용히 틀린다 — ✅ 2026-12-04
+
+D2-28 의 loop peeling 이 만든 루프 앞 사본 B′ 를 증분 수술이 고치지 않아 옛 문장이 남았다(`t = 1` → `t = 7` 수정: 증분 [1,7] / 새 분석
+[7,7], 추가·삭제도 같음, 예외 없음). 꼬리 `} while (c);` 수정은 delete+add 로 가 do_end 를 지우고 실패했다. `update` 가 B′ 를 떼고 B 만
+수술한 뒤 다시 만든다. 꼬리 조건 수정은 in-place. — DECISIONS D2-34, 회귀 `temp/test_do_while_incremental.py`(증분 ≡ 새 분석 13 경우).
+
+### I26. 루프 본문 안 안쪽 루프의 머리·출구가 착지 노드로 샌다 — ✅ 2026-12-04
+
+F0(d1-c.6, 전 범위 입력)에서 S3 위반 3 함수(Comptroller·ComptrollerG7 `claimComp`, Rewards `claimAMPT` — d1-c.6 에서 처음 성공해 처음 검사됨).
+while·for 머리·출구가 감싸는 블록의 `is_loop_body` 를 물려받지 않아, 바깥 루프 본문 안에서 안쪽 루프 출구 → if_join → 본문 안 다음 if 조건
+(후속 2)으로 land closure 가 샜다. 루프 본문 안 try/catch 에서 예전에 고친 것과 같은 결함. 재측정 세 함수 ok. — DECISIONS D2-32, 회귀
+`test_nav_symmetry`("loop in if in loop" — 수정 전 S3 로 실패 확인).
+
+### I8. 블록이 헤더 줄에서 닫히면 착지 노드 둘 — ✅ 2026-12-04
+
+`} catch {}`(IncentiveController `updateOracle`, F0 d1-c.6 의 S2 위반 1 함수)만이 아니라 `if (c) {}`·`} else if (c) {}`·`while (c) {}` 도
+같았다 — 블록을 닫는 merge·loop_exit 노드가 마지막 `}` 줄 = 조건 헤더 줄에 놓인다. 그 노드는 착지하지 않고 통과한다(탐색 규칙). 재측정 ok.
+— DECISIONS D2-33, 회귀 `test_nav_symmetry`(한 줄 빈 블록 4).
+
+### I9. 코드 줄의 ANTLR 구문 오류가 콘솔에만 찍힌다 — ✅ 2026-12-04
+
+코드 줄의 렉서·파서 오류를 모아 `GrammarGapError`(엔진 내부 실패, `SourceError` 아님)로 올린다(`Utils/Helper.generate_parse_tree`). 해석하는
+코드는 solc 게이트를 통과했으므로 ANTLR 오류는 우리 문법·문맥 판정의 결손이다. 드러난 숨은 오류 둘을 고쳤다: do-while 꼬리 `} while (c);`
+(문맥 `doWhileWhile`), 데이터셋 13 타깃의 함수 안 단독 블록 `{ … }`(문법 `interactiveBareBlock`, 문맥 판정의 키워드 단어 경계).
+고친 뒤 데이터셋 415 타깃 분석 예외 0. — DECISIONS D2-29, 회귀 `temp/test_grammar_gap.py`.
 
 ### I21. 도달 불가 경로·bytesN 값 표현 — ✅ 2026-11-26
 

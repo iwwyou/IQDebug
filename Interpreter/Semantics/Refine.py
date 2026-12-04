@@ -38,6 +38,10 @@ class Refine:
             variables: { var_name: Variables }  (CFGNode 상의 변수 상태)
             """
 
+        # (2026-12-03 사용자 승인) refine 은 ⊥ 에서 strict — 도달 불가 환경은 그대로 둔다(refine(⊥) = ⊥). `&&` 의 앞 조건이나 비교의
+        #   한쪽을 좁혀 ⊥ 가 된 뒤 나머지를 계속 좁히다 ⊥ index 로 터졌다(MinHeap `i < size && heap[i] != v`).
+        if VariableEnv.is_bottom_env(variables):
+            return
         if self._is_read_only_expr(condition_expr, variables): return
 
         # 1) condition_expr.operator 파악
@@ -148,56 +152,36 @@ class Refine:
             cond_expr: Expression,
             is_true_branch: bool) -> None:
 
-        _NON_LVALUE_CONTEXTS = frozenset({
-            'FunctionCallContext', 'InterfaceFunctionCallContext',
-            'LibraryFunctionCallContext', 'SuperFunctionCallContext',
-            'ThisFunctionCallContext',
-            'BinaryExpContext', 'UnaryExpContext',
-            'LiteralExpContext', 'TupleExpContext',
-            'TypeConversionContext',
-        })
+        def _strip_parens(e):
+            # `(x)` = 원소 하나짜리 TupleExpressionContext
+            while (getattr(e, 'context', '') == 'TupleExpressionContext'
+                   and len(getattr(e, 'elements', None) or []) == 1):
+                e = e.elements[0]
+            return e
 
-        def _has_non_lvalue_in_chain(e, variables):
-            """expression의 base chain에 refine 불가능한 context가 있는지 확인"""
-            while e is not None:
-                ctx = getattr(e, 'context', '')
-                if ctx in _NON_LVALUE_CONTEXTS:
-                    return True
-                # operator 기반 체크 (binary/unary)
-                op = getattr(e, 'operator', None)
-                if op in ('+', '-', '*', '/', '%', '**', '&&', '||', '!',
-                          '<<', '>>', '&', '|', '^', '~'):
-                    return True
-                # `EnumType.Member`(예: `Status.Invalid`) 또는 qualified library
-                # 상수(예: `TickMath.MIN_TICK`) — base가 실제 변수가 아니라
-                # enum 타입 이름이나 라이브러리 이름 자체를 가리키는
-                # MemberAccessContext는 상수 리터럴이지 narrow 가능한 lvalue가
-                # 아님(enum 쪽은 web3bugs_42_H_01, `details[_id].status !=
-                # Status.Invalid`에서 발견; 라이브러리 쪽은 web3bugs_35_H_08/
-                # 35_H_12 재검증 중 `Ticks.sol`의 `lower == TickMath.MIN_TICK`
-                # 에서 발견 — 둘 다 base를 변수로 착각해 `update_left_var`가
-                # 죽던 같은 계열 문제, 라이브러리 쪽은 base_obj가 `{"isLibrary":
-                # True, ...}` dict라서 에러 메시지 조립조차 실패하며 크래시함).
-                # base 식별자가 `variables`에 없고 알려진 enum 타입 이름 또는
-                # 라이브러리 이름과 일치하면 상수로 판정.
-                if ctx == 'MemberAccessContext':
-                    base = getattr(e, 'base', None)
-                    if (base is not None
-                            and getattr(base, 'context', '') == 'IdentifierExpContext'
-                            and getattr(base, 'identifier', None)
-                            and base.identifier not in variables
-                            and (self.ev._find_enum_in_chain(base.identifier)
-                                 or base.identifier in getattr(self.an.sa, 'file_level_enums', {})
-                                 or base.identifier in self.an.library_cfgs)):
-                        return True
-                e = getattr(e, 'base', None)
+        def _is_narrowable_lvalue(e, variables):
+            """(2026-12-03 사용자 승인) 조건으로 좁힐 수 있는 식 = 저장 위치가 있는 식(lvalue)만 — 양의 정의.
+            변수 식별자(환경에 있는 것), 그 위의 인덱스 접근·멤버 접근, 그리고 그것을 감싼 괄호.
+            예전엔 "lvalue 가 아닌 context" 목록(블랙리스트)으로 걸렀는데 그 목록의 이름이 visitor 와 달라
+            (`TupleExpContext` ↔ 실제 `TupleExpressionContext`, `BinaryExpContext` 는 없음) 괄호 상수 `(2**128 - 1)` 를
+            좁힐 대상으로 잡아 대입하다 터졌다(StringHelpers.indexOf). enum 멤버·라이브러리 상수(`Status.Invalid`,
+            `TickMath.MIN_TICK`)는 base 가 환경의 변수가 아니므로 자동으로 제외된다."""
+            e = _strip_parens(e)
+            ctx = getattr(e, 'context', '')
+            if ctx == 'IdentifierExpContext':
+                return getattr(e, 'identifier', None) in variables
+            if ctx in ('IndexAccessContext', 'MemberAccessContext'):
+                return _is_narrowable_lvalue(getattr(e, 'base', None), variables)
             return False
 
         def _maybe_update(expr, variables, new_iv):
+            if VariableEnv.is_bottom_env(variables):   # (2026-12-03) 앞 단계가 환경을 ⊥ 로 만들었다 — 더 좁히지 않는다
+                return
+            expr = _strip_parens(expr)
             if self._is_read_only_expr(expr, variables):
                 return  # read-only → 변수 상태 수정 X
-            if _has_non_lvalue_in_chain(expr, variables):
-                return  # non-l-value → narrowing 대상 아님
+            if not _is_narrowable_lvalue(expr, variables):
+                return  # lvalue 가 아님 → narrowing 대상 아님
 
             # ★ Update.py의 전략 적용: 매핑/배열 접근에서 심볼릭 인덱스 처리
             # IndexAccessContext일 때 인덱스가 interval인지 확인
@@ -251,6 +235,12 @@ class Refine:
 
         left_val = self.ev.evaluate_expression(left_expr, variables, None, None)
         right_val = self.ev.evaluate_expression(right_expr, variables, None, None)
+        # (2026-12-03 사용자 승인) 피연산자 값이 ⊥(예: 길이 밖 원소 — 그 읽기는 revert)이면 비교는 참도 거짓도 될 수 없다 → 이 갈래는 도달
+        #   불가. 예전엔 그 ⊥ 값을 좁히려다 쓰기 경로에서 오류가 났다(Seaport `batch[batchIndex].token == address(0)`).
+        if any(getattr(v, "is_bottom", None) and v.is_bottom() for v in (left_val, right_val)
+               if not isinstance(v, Variables)):
+            self.an.engine._set_bottom_env(variables)
+            return
 
         # ───────── CASE 1 : 둘 다 Interval ─────────────────────
         if VariableEnv.is_interval(left_val) and VariableEnv.is_interval(right_val):

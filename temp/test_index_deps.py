@@ -376,6 +376,25 @@ iv, sl, _s, err = ivars(C("""    struct St {
     }"""))
 check("R11 storage-ref index dep is not an alias target (no false key)", "amt" not in iv and "c" in iv, err or iv)
 
+# (2026-12-03) using-for 받는 쪽이 라이브러리 struct(한정자 붙은 타입 이름 `L.S` ↔ 파라미터 `S`) — 진짜 후보가 빠지면 안 된다(ERC721 EnumerableMap)
+iv, sl, _s, err = ivars("""library L {
+    struct S {
+        mapping(bytes32 => uint256) idx;
+    }
+    function get(S storage s, uint256 key) internal view returns (uint256) {
+        return s.idx[bytes32(key)];
+    }
+}
+contract C {
+    using L for L.S;
+    L.S owners;
+    uint256 r;
+    function f(uint256 tokenId) public {
+        r = owners.get(tokenId);
+    }
+}""")
+check("R11 using-for on qualified library struct type", iv.get("tokenId") in ("direct", "data"), err or iv)
+
 iv, sl, _s, err = ivars(C("""    function f(uint256 x, uint256 k) public returns (uint256) {
         if (x == 0) {
             return m[1];

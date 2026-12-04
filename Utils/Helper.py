@@ -5,7 +5,7 @@ from antlr4 import *
 from Parser.SolidityLexer  import SolidityLexer
 from Parser.SolidityParser import SolidityParser
 from antlr4.error.ErrorListener import ErrorListener, ConsoleErrorListener
-from Utils.Errors import AnnotationSyntaxError
+from Utils.Errors import AnnotationSyntaxError, GrammarGapError
 
 from Domain.Variable import (StorageRef, Variables, ArrayVariable, GlobalVariable,
                              StructVariable, MappingVariable, EnumVariable)
@@ -44,6 +44,8 @@ class ParserHelpers:
         'unchecked':'interactiveBlockUnit',
 
         'doWhileWhile':'interactiveDoWhileUnit',
+        'do_while':'interactiveBlockUnit',
+        'block':'interactiveBlockUnit',      # (2026-12-04, I9) 함수 안 단독 블록 `{ … }`   # (2026-12-04) `do {` — ContractAnalyzer 가 이 이름으로 준다(예전엔 사상이 없어 다른 규칙으로 파싱)
 
         'intentUnit':'intentUnit',  # @Param, @During, @Post etc.
         'catch':'interactiveCatchClauseUnit',
@@ -98,37 +100,39 @@ class ParserHelpers:
         token_stream  = CommonTokenStream(lexer)
         parser        = SolidityParser(token_stream)
 
-        # ── ① 에러 리스너 부착 ───────────────────────────────
-        if verbose:
-            # 기본 ConsoleErrorListener 제거
-            parser.removeErrorListeners()
+        # ── ① 에러 리스너 — (2026-12-04 사용자 승인, I9) 코드 줄의 구문 오류도 모아서 멈춘다(어노테이션 줄과 같다).
+        #   해석하는 코드는 solc 게이트를 통과했으므로 여기서 나는 오류는 우리 문법·문맥 판정의 결손이다(GrammarGapError).
+        #   예전엔 콘솔에만 찍고 ANTLR 이 복구한 트리(입력 일부가 빠진 다른 문장)를 그대로 분석했다.
+        errors = []
 
-            # ▶ 한 줄짜리 익명 ErrorListener
-            parser.addErrorListener(
-                type(
-                    "InlineErr", (ErrorListener,), {
-                        "syntaxError": lambda self, recognizer, offendingSymbol,
-                                              line, column, msg, e:
-                        print(f"[ANTLR] {line}:{column} {msg}")
-                    }
-                )()
-            )
-        else:
-            # 최소한 기본 오류 출력은 유지하고 싶다면
-            parser.removeErrorListeners()
-            parser.addErrorListener(ConsoleErrorListener.INSTANCE)
+        class _Collect(ErrorListener):
+            def syntaxError(self, recognizer, offendingSymbol, line, column, msg, e):
+                errors.append(f"{line}:{column} {msg}")
+                if verbose:
+                    print(f"[ANTLR] {line}:{column} {msg}")
+
+        lexer.removeErrorListeners()
+        lexer.addErrorListener(_Collect())
+        parser.removeErrorListeners()
+        parser.addErrorListener(_Collect())
 
         rule = ParserHelpers.map_context_type(ctx_type)
 
         match rule:
-            case 'interactiveStructUnit':     return parser.interactiveStructUnit()
-            case 'interactiveEnumUnit':       return parser.interactiveEnumUnit()
-            case 'interactiveBlockUnit':      return parser.interactiveBlockUnit()
-            case 'interactiveDoWhileUnit':    return parser.interactiveDoWhileUnit()
-            case 'interactiveIfElseUnit':     return parser.interactiveIfElseUnit()
-            case 'interactiveCatchClauseUnit':return parser.interactiveCatchClauseUnit()
-            case 'intentUnit':                 return parser.intentUnit()
-            case _:                           return parser.interactiveSourceUnit()
+            case 'interactiveStructUnit':     tree = parser.interactiveStructUnit()
+            case 'interactiveEnumUnit':       tree = parser.interactiveEnumUnit()
+            case 'interactiveBlockUnit':      tree = parser.interactiveBlockUnit()
+            case 'interactiveDoWhileUnit':    tree = parser.interactiveDoWhileUnit()
+            case 'interactiveIfElseUnit':     tree = parser.interactiveIfElseUnit()
+            case 'interactiveCatchClauseUnit':tree = parser.interactiveCatchClauseUnit()
+            case 'intentUnit':                tree = parser.intentUnit()
+            case _:                           tree = parser.interactiveSourceUnit()
+        if errors:
+            raise GrammarGapError(src, rule or f"interactiveSourceUnit(ctx={ctx_type})", errors)
+        return tree
+
+
+STR_TOP = "symbol_⊤"   # (2026-12-03) 동적 string·bytes 평평한 격자의 ⊤ — 내용을 모르는 아무 바이트열
 
 class VariableEnv:
     """
@@ -367,20 +371,34 @@ class VariableEnv:
             return v1
 
         # ① primitive -----------------------------------------------------
+        #   (2026-12-03 사용자 승인) 동적 string·bytes 값(심볼 문자열)은 **평평한 격자** — 특정 심볼 | ⊤(STR_TOP). 서로 다르면 join·widen
+        #   = ⊤, narrow 는 ⊤ 가 아닌 쪽. 예전엔 `symbolicJoin(a,b)` 새 문자열을 만들어 높이가 무한했고 루프 고정점에서 문자열이 반복마다
+        #   두 배로 자라 수렴하지 않았다(multicall·strConcat 의 메모리 상한, 수십~100 MB 문자열). 엔진은 문자열 내용을 의미에 쓰지 않는다
+        #   (비교 = [0,1], keccak 정확 계산은 AST 상수만).
+        if isinstance(v1, str) or isinstance(v2, str):
+            if not (isinstance(v1, str) and isinstance(v2, str)):
+                raise ValueError(f"merge: 값 종류가 다르다 — {type(v1).__name__} 와 {type(v2).__name__} "
+                                 f"({str(v1)[:60]} / {str(v2)[:60]})")
+            if v1 == v2:
+                return v1
+            if mode == "narrow":
+                return v2 if v1 == STR_TOP else v1
+            return STR_TOP
         if not isinstance(v1, (Variables, ArrayVariable, StructVariable,
                                MappingVariable, EnumVariable)):
-            # ★ 문자열(symbolic 값)은 str.join 등 호출 방지
-            if isinstance(v1, str):
-                return v1 if v1 == v2 else f"symbolic{mode.capitalize()}({v1},{v2})"
             if mode == "widen" and not _should_widen(v1):
                 return VariableEnv._merge_values(v1, v2, "join")
-            if hasattr(v1, mode):
-                return getattr(v1, mode)(v2)
-            return f"symbolic{mode.capitalize()}({v1},{v2})"
+            if type(v1) is not type(v2) or not hasattr(v1, mode):
+                # (2026-12-03 사용자 승인) 서로 다른 값 종류의 합류는 표현 오류 — 명시적 예외(예전엔 `symbolicJoin(..)` 문자열을 값 자리에
+                #   넣어 원인과 먼 곳에서 터졌다. 예: 해시가 uint ⊤ 를 돌려줘 bytes32 변수와 합류 — get_deposit_root)
+                raise ValueError(f"merge: 값 종류가 다르다 — {type(v1).__name__} 와 {type(v2).__name__} "
+                                 f"({str(v1)[:60]} / {str(v2)[:60]})")
+            return getattr(v1, mode)(v2)
 
-        # ② 래퍼 타입 but 서로 다른 클래스 → symbolic*
+        # ② 래퍼 타입이 서로 다른 클래스 — 같은 위치의 두 값이 다른 종류다(표현 오류) → 명시적 예외
         if type(v1) is not type(v2):
-            return f"symbolic{mode.capitalize()}({v1},{v2})"
+            raise ValueError(f"merge: 변수 종류가 다르다 — {type(v1).__name__} 와 {type(v2).__name__} "
+                             f"({getattr(v1, 'identifier', '?')})")
 
         # ②-b storage 참조 — 후보 위치의 합집합(숨은 index 변수는 환경에서 따로 join 된다)
         if isinstance(v1, StorageRef):
@@ -444,7 +462,7 @@ class VariableEnv:
             new_map.summary = VariableEnv._merge_summary(v1, v2, mode)
             return new_map
 
-        return f"symbolic{mode.capitalize()}({v1},{v2})"
+        raise ValueError(f"merge: 합칠 수 없는 값 — {type(v1).__name__} ({str(v1)[:60]})")
 
     @staticmethod
     def _merge_sym_cells(c1, c2, cells1, cells2, mode):
@@ -470,7 +488,11 @@ class VariableEnv:
 
     @staticmethod
     def is_bottom_var(v) -> bool:
-        """Variable 하나(또는 하위 원소)가 ⊥ 인가 — `Engine._is_bottom_var` 와 같은 기준."""
+        """Variable 하나(또는 하위 원소)가 ⊥ 인가 — 엔진 전체의 기준(Engine._is_bottom_var 도 이것을 쓴다).
+        (2026-12-03) ⊥ 참조(도달 불가 경로의 storage·memory 참조)도 ⊥ — 예전엔 값이 문자열이라 못 봤고 Engine 의 문장 실행 앞에
+        참조 전용 검사가 따로 있었다."""
+        if isinstance(v, StorageRef):
+            return v.is_bottom() or (getattr(v, "memory", False) and not v.targets)
         if isinstance(v, ArrayVariable):
             return any(VariableEnv.is_bottom_var(e) for e in v.elements.values()) or \
                 (v.summary is not None and VariableEnv.is_bottom_var(v.summary))

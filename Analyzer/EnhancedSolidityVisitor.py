@@ -3,6 +3,7 @@ from Parser.SolidityVisitor import SolidityVisitor
 # 맨 위 import 부분
 from antlr4.tree.Tree import TerminalNodeImpl
 
+import re
 from fractions import Fraction
 from Domain.Variable import (Variables, GlobalVariable, ArrayVariable, StructVariable,
                             EnumVariable, MappingVariable, StructDefinition, EnumDefinition)
@@ -830,8 +831,7 @@ class EnhancedSolidityVisitor(SolidityVisitor):
             type_obj.interfaceName = type_name
             type_obj.elementaryTypeName = "address"
             type_obj.intTypeLength = 160
-        elif _is_contract_cfg(self.contract_analyzer.contract_cfgs.get(type_name)) or (
-                _pre is not None and _pre.kinds.get(type_name) in ("contract", "interface")):
+        elif self._is_contract_type_name(type_name):
             # Contract 타입 (부모 컨트랙트 등): interface와 동일하게 address 취급
             # ★ 예전 조건은 `type_name in contract_cfgs and type_name not in library_cfgs`
             #   였다. `make_library_cfg` 가 라이브러리를 contract_cfgs 에도 넣기 때문에
@@ -1085,7 +1085,7 @@ class EnhancedSolidityVisitor(SolidityVisitor):
     def visitIReturnPatternB(self, ctx):
         # (2026-11-27) 수신자 = 캐스트 `IFace(경로)` 또는 `IFace()`(이름 붙지 않는 그 인터페이스 호출 전부)
         interface_name = ctx.intentIdentifier().getText()
-        inner = ctx.varRef().getText() if ctx.varRef() is not None else ""
+        inner = ctx.ireturnCastArg().getText() if ctx.ireturnCastArg() is not None else ""   # (2026-12-03) 중첩 캐스트 포함
         func_name = ctx.intentMemberName().getText()
         access_chain = self._parse_ireturn_access_chain(ctx.ireturnAccessChain())
         value = self._parse_debug_value(ctx.debugValue())
@@ -2143,11 +2143,12 @@ class EnhancedSolidityVisitor(SolidityVisitor):
 
     # Visit a parse tree produced by SolidityParser#interactiveDoWhileDoStatement.
     def visitInteractiveDoWhileDoStatement(self, ctx:SolidityParser.InteractiveDoWhileDoStatementContext):
-        return self.visitChildren(ctx)
+        # (2026-12-04 사용자 승인) 예전엔 visitChildren 뿐이라 do 가 CFG 에 없었다(process_do_statement 는 죽은 코드였다)
+        self.contract_analyzer.process_do_statement()
 
     # Visit a parse tree produced by SolidityParser#interactiveDoWhileWhileStatement.
     def visitInteractiveDoWhileWhileStatement(self, ctx:SolidityParser.InteractiveDoWhileWhileStatementContext):
-        return self.visitChildren(ctx)
+        self.contract_analyzer.process_do_while_statement(self.visitExpression(ctx.expression()))
 
     # Visit a parse tree produced by SolidityParser#interactiveTryStatement.
     def visitInteractiveTryStatement(self, ctx:SolidityParser.InteractiveTryStatementContext):
@@ -2498,8 +2499,7 @@ class EnhancedSolidityVisitor(SolidityVisitor):
 
         # 2.7. interface/contract type cast 감지: IERC20(_token) 등
         func_id = getattr(function_expr, 'identifier', None)
-        if func_id and (func_id in self.contract_analyzer.interface_names
-                        or func_id in self.contract_analyzer.contract_cfgs):
+        if func_id and self._is_contract_type_name(func_id):
             # user-defined type cast → TypeConversion과 동일 구조
             arg_expr = arguments[0] if arguments else None
             return Expression(
@@ -2519,6 +2519,17 @@ class EnhancedSolidityVisitor(SolidityVisitor):
         )
 
         return result_expr
+
+    def _is_contract_type_name(self, name) -> bool:
+        """(2026-12-03 사용자 승인) name 이 컨트랙트·인터페이스 **타입** 이름인가 — 줄 분석이 이미 만든 CFG 와, 줄 분석 전에 소스 전체에서
+        모은 선언(Analyzer/Declarations.Predeclared.kinds)을 함께 본다. Solidity 는 선언보다 먼저 쓰는 것을 허용하므로 줄 분석 시점에
+        만들어진 CFG 만 보면 뒤에 선언된 타입을 놓친다 — `PotLike(p).drip()` 에서 `interface PotLike` 가 컨트랙트 아래에 있어
+        형변환이 함수 호출로 기록됐다(CDaiDelegate). 변수 타입 판정과 형변환 판정이 같은 함수를 쓴다. 라이브러리는 타입이 아니다."""
+        ca = self.contract_analyzer
+        if name in ca.interface_names or _is_contract_cfg(ca.contract_cfgs.get(name)):
+            return True
+        pre = ca.predeclared
+        return pre is not None and pre.kinds.get(name) in ("contract", "interface")
 
     def visitPayableFunctionCall(self, ctx):
         # 1. 'payable' 키워드 처리
@@ -2630,10 +2641,16 @@ class EnhancedSolidityVisitor(SolidityVisitor):
             #   `uint256 ratio = 0xfffcb933...` 처럼 16진 리터럴을 대입받은 변수까지
             #   signed 로 오염돼 이후 `ratio >> 128` 도 줄줄이 실패했다
             #   (TickMath/PRBMath/FixedPoint/BitMath 등 156건).
-            #   ※ 주소 리터럴을 여기서 구분하지 않는 이유: Solidity 주소는
-            #     address(0x..) **타입 변환**으로 들어오고(별도 경로), 맨몸 40-hex 는
-            #     이 리포에선 전부 비트마스크였다(SafeTransferLib 의 0xff..ff 4건).
-            #     길이로 판정하면 그걸 주소로 오분류한다.
+            # ★ (2026-12-04 사용자 승인) **정확히 40 자리 16진 = 주소 리터럴**(타입 address). Solidity 는 40 자리 hex 가
+            #   checksum 을 통과하면 address, 통과하지 못하면 컴파일 오류다 — 입력은 solc 게이트를 지났으므로 코드 안의 40 자리
+            #   hex 는 전부 주소다. 예전엔 "맨몸 40-hex 는 비트마스크(0xff..ff)" 라며 정수로 두었는데, 그 마스크는 데이터셋에서
+            #   전부 **Yul** 안에 있었다(Yul 리터럴은 YulHelper 가 따로 파싱 — 여기 오지 않는다). 그 결과 `r = 0x7Fc6…;` 가 주소
+            #   변수에 정수 구간을 넣었고(예외 없음), 기본값 주소와 합류할 때만 merge 오류가 났다(Harvester, KNOWN_ISSUES I30-1).
+            if num_ctx is not None and num_ctx.HexNumber() is not None and \
+                    re.fullmatch(r"0[xX][0-9a-fA-F]{40}", literal_value):
+                result_expr.expr_type = 'address'
+                result_expr.type_length = 160
+                return result_expr
             result_expr.expr_type = 'uint'
             result_expr.type_length = 256  # 기본적으로 256비트로 가정
 

@@ -270,6 +270,25 @@ def _reject_redeclared_inherited(defs: dict, name: str, me: str) -> None:
         raise ValueError(f"'{me}': '{name}' 은 부모 '{owner}' 에 이미 선언돼 있다")
 
 
+def using_overloads(cfg, target_type, function_name) -> dict:
+    """(2026-12-04 사용자 승인) `using L for T` 로 수신자 타입 T 에 붙은 **같은 이름 함수 전부** = 오버로드 집합
+    `{(라이브러리, sig): FunctionCFG}`. Solidity 는 T 에 붙은 모든 라이브러리(`using … for *` 포함)의 같은 이름 함수를 한 집합으로
+    놓고 수신자를 첫 인자로 넣어 오버로드를 고른다 — 고르기는 `Evaluation._select_overload`. 예전엔 인자 개수만 맞는 첫 함수를
+    집어 EnumerableSet `members.add(account)` 가 `add(Bytes32Set, bytes32)` 로 해석됐다(AccessControl)."""
+    from Utils.TypeKey import same_type
+    libs = []
+    if target_type is not None:
+        for key, ls in cfg.using_libraries.items():
+            if same_type(key, target_type):
+                libs += [lib for lib in ls if lib not in libs]
+    libs += [lib for lib in cfg.using_all_libraries if lib not in libs]
+    out = {}
+    for lib in libs:
+        for sig, fc in ((lib.functions or {}).get(function_name) or {}).items():
+            out[(lib.library_name, sig)] = fc
+    return out
+
+
 class ContractCFG(CFG):
     def __init__(self, contract_name):
         super().__init__('contract')
@@ -442,7 +461,12 @@ class ContractCFG(CFG):
             return next(iter(sub.values()))
         if param_types is not None:
             sig = "(" + ",".join(param_types) + ")"
-            return sub.get(sig)
+            if sig in sub:
+                return sub[sig]
+            # (2026-12-04, B2) 표기가 달라도(헤더 글자 `uint[] memory` ↔ 등록 `uint256[]`) 같은 시그니처면 그것 — 표준 형태 비교
+            from Utils.TypeKey import same_signature
+            hits = [f for f in sub.values() if same_signature(getattr(f, "parameter_types", None), param_types)]
+            return hits[0] if len(hits) == 1 else None
         return next(iter(sub.values()))  # default: 첫 번째
 
     @staticmethod
@@ -491,36 +515,16 @@ class ContractCFG(CFG):
                         return result
             return None
 
-        # 특정 타입에 대한 라이브러리 검색
-        if target_type in self.using_libraries:
-            result = _search_libs(self.using_libraries[target_type])
-            if result:
-                return result
-        # (2026-11-27) 타입 별칭 — `using SafeMath for uint;` 의 키 `uint` 는 수신자 타입 `uint256` 과 같다(int·byte 도).
-        #   의존성 pkl 에 이미 별칭 키로 저장돼 있으므로 등록이 아니라 조회에서 맞춘다.
-        _canon = {"uint": "uint256", "int": "int256", "byte": "bytes1"}
-        _ct = _canon.get(target_type, target_type)
-        for key, libs in self.using_libraries.items():
-            if key != target_type and _canon.get(key, key) == _ct:
-                result = _search_libs(libs)
-                if result:
-                    return result
-
-        # `using Lib for Lib.Struct;` 처럼 qualified 이름으로 등록된 경우 대비:
-        # target_type이 bare 이름("uq144x112")이면 마지막 dot-segment가 일치하는
-        # qualified key("FixedPoint.uq144x112")도 같이 찾아본다 (반대 방향도 마찬가지).
-        if "." not in target_type:
+        # (2026-12-03 사용자 승인) 등록 키와 수신자 타입을 표준 형태로 비교한다(Utils/TypeKey) — 별칭(`uint`↔`uint256`)·한정자
+        #   (`Lib.S`↔`S`)·mapping 키(`mapping(address => M.Data)`)를 한 규칙으로. 예전엔 별칭·한정자를 단계별로 따로 맞췄고
+        #   mapping 은 맞추지 못했다(PrimitiveEngine). 의존성 pkl 에 저장된 예전 키도 비교 때 표준화되므로 다시 만들 필요 없다.
+        from Utils.TypeKey import same_type
+        if target_type is not None:
             for key, libs in self.using_libraries.items():
-                if "." in key and key.rsplit(".", 1)[-1] == target_type:
+                if same_type(key, target_type):
                     result = _search_libs(libs)
                     if result:
                         return result
-        else:
-            bare = target_type.rsplit(".", 1)[-1]
-            if bare in self.using_libraries:
-                result = _search_libs(self.using_libraries[bare])
-                if result:
-                    return result
 
         # using * 라이브러리들에서 검색
         result = _search_libs(self.using_all_libraries)
@@ -844,7 +848,11 @@ class LibraryCFG(CFG):
             return next(iter(sub.values()))
         if param_types is not None:
             sig = "(" + ",".join(param_types) + ")"
-            return sub.get(sig)
+            if sig in sub:
+                return sub[sig]
+            from Utils.TypeKey import same_signature     # (2026-12-04, B2) ContractCFG.get_function_cfg 와 같다
+            hits = [f for f in sub.values() if same_signature(getattr(f, "parameter_types", None), param_types)]
+            return hits[0] if len(hits) == 1 else None
         return next(iter(sub.values()))
 
     def has_function(self, function_name: str) -> bool:
@@ -912,24 +920,14 @@ class LibraryCFG(CFG):
                         return result
             return None
 
-        if target_type in self.using_libraries:
-            result = _search_libs(self.using_libraries[target_type])
-            if result:
-                return result
-
-        # `using Lib for Lib.Struct;` 처럼 qualified 이름으로 등록된 경우 대비 (반대 방향도 포함)
-        if "." not in target_type:
+        # (2026-12-03 사용자 승인) ContractCFG.find_library_function 과 같은 표준 형태 비교(Utils/TypeKey)
+        from Utils.TypeKey import same_type
+        if target_type is not None:
             for key, libs in self.using_libraries.items():
-                if "." in key and key.rsplit(".", 1)[-1] == target_type:
+                if same_type(key, target_type):
                     result = _search_libs(libs)
                     if result:
                         return result
-        else:
-            bare = target_type.rsplit(".", 1)[-1]
-            if bare in self.using_libraries:
-                result = _search_libs(self.using_libraries[bare])
-                if result:
-                    return result
 
         result = _search_libs(self.using_all_libraries)
         if result:

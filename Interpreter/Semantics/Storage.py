@@ -173,7 +173,12 @@ class Storage:
 
     @staticmethod
     def join_refs(a, b):
-        """두 참조의 join = 후보 위치의 합집합(같은 경로는 하나로). 숨은 index 는 이름이 묶은 자리마다 달라 그대로 합친다."""
+        """두 참조의 join = 후보 위치의 합집합(같은 경로는 하나로). 숨은 index 는 이름이 묶은 자리마다 달라 그대로 합친다.
+        ⊥ 참조(도달 불가 경로)는 항등원이다(2026-12-03)."""
+        if a is None or a.is_bottom():
+            return VariableEnv.copy_single_variable(b) if b is not None else a
+        if b is None or b.is_bottom():
+            return VariableEnv.copy_single_variable(a)
         seen, targets = set(), []
         for t in list(a.targets) + list(b.targets):
             if str(t) not in seen:
@@ -198,9 +203,46 @@ class Storage:
         key = site if isinstance(site, str) else f"{id(site) & 0xffffff:06x}"
         return f"{self.HEAP}{self.REF_SEP}{key}"
 
-    def alloc(self, variables, site, obj, type_info, name="@mem"):
-        """obj 의 사본을 지점 site 의 heap 객체로 두고 그것을 가리키는 참조를 돌려준다."""
+    # (2026-12-03 사용자 승인) memory 객체 표현의 통일 —
+    #   1. memory 객체 안의 복합 멤버·원소(struct·배열)는 **항상** 다른 heap 객체를 가리키는 포인터다(Solidity 의 memory 배치와 같다).
+    #      예전엔 할당 경로에 따라 값(인라인)이기도 포인터이기도 해서 둘이 만나면 표현이 어긋났다(`res[i] = P(..)` 가 `new P[](n)` 원소와
+    #      합쳐질 때 문자열 symbolicJoin — CompoundLens·Seaport, 원소 다시 묶기 c23 오답, 중첩 멤버 c19·c21 ⊥).
+    #   2. 실제 객체 여러 개를 대표하는 heap 객체(**다중 객체**) — 배열 요약 원소(구체화되지 않은 원소 전부)의 중첩 객체, 같은 지점에서
+    #      다시 할당된 객체(루프) — 에 쓰기는 weak(옛 값 ⊔ 새 값). 하나만 대표하는 객체에만 strong. 표시 = 환경의 숨은 칸 `<heap 키>␞multi`
+    #      (환경과 함께 복사·합류된다).
+    MULTI = "multi"
+
+    def multi_key(self, hk) -> str:
+        return f"{hk}{self.REF_SEP}{self.MULTI}"
+
+    def is_multi(self, variables, hk) -> bool:
+        return self.multi_key(hk) in variables
+
+    def _heapify(self, variables, obj, key, multi):
+        """obj(heap 객체 본체) 안의 인라인 복합 멤버·원소를 각자의 heap 객체로 옮기고 포인터로 바꾼다(제자리). 요약 원소는 다중 객체."""
+        def child(v, site, many):
+            if self.is_memory_ref(v) or isinstance(v, StorageRef) or not isinstance(v, (StructVariable, ArrayVariable)):
+                return v
+            ptr = self.alloc(variables, site, v, getattr(v, "typeInfo", None), getattr(v, "identifier", None) or site,
+                             multi=many)
+            ptr.identifier = getattr(v, "identifier", None)
+            return ptr
+        if isinstance(obj, StructVariable):
+            for m, mv in list(obj.members.items()):
+                obj.members[m] = child(mv, f"{key}.{m}", multi)
+        elif isinstance(obj, ArrayVariable):
+            for k, ev_ in list(obj.elements.items()):
+                obj.elements[k] = child(ev_, f"{key}[{k}]", multi)
+            if getattr(obj, "summary", None) is not None:
+                obj.summary = child(obj.summary, f"{key}[*]", True)
+            for k, ev_ in list((getattr(obj, "sym_cells", None) or {}).items()):
+                obj.sym_cells[k] = child(ev_, f"{key}[?{k}]", True)
+
+    def alloc(self, variables, site, obj, type_info, name="@mem", multi=False):
+        """obj 의 사본을 지점 site 의 heap 객체로 두고 그것을 가리키는 참조를 돌려준다. 안쪽 복합 멤버·원소도 각자의 heap 객체가 된다
+        (_heapify). 같은 지점에 이미 객체가 있으면(루프·같은 호출 지점 반복) 합치고 다중 객체로 표시한다."""
         hk = self.heap_name(site)
+        key = hk[len(self.HEAP) + len(self.REF_SEP):]
         new = VariableEnv.copy_single_variable(obj)
         new.identifier = hk
         if getattr(new, "typeInfo", None) is not None and getattr(type_info, "typeCategory", None) == new.typeInfo.typeCategory:
@@ -208,11 +250,34 @@ class Storage:
             new.typeInfo = _copy.copy(new.typeInfo)
             new.typeInfo.dataLocation = "memory"
         old = variables.get(hk)
+        many = multi or old is not None or self.is_multi(variables, hk)
+        self._heapify(variables, new, key, many)
+        if many:
+            variables[self.multi_key(hk)] = Variables(identifier=self.multi_key(hk), value=BoolInterval(1, 1), scope="local")
         variables[hk] = VariableEnv._merge_values(old, new, "join") if old is not None else new
         ref = StorageRef(identifier=name, typeInfo=type_info,
                          targets=[Expression(identifier=hk, context="IdentifierExpContext")])
         ref.memory = True
         return ref
+
+    def to_memory(self, expr, variables, site, type_info, name):
+        """(2026-12-03 사용자 승인) memory 자리(변수 선언·반환값·memory 객체의 복합 멤버)에 식 expr 의 값을 넣을 때의 참조 —
+        Solidity 의 데이터 위치 규칙을 한 곳에서: 이미 있는 memory 객체를 가리키는 식이면 그 객체(별칭), memory 참조를 돌려주는
+        호출이면 그 참조, **storage 위치**(storage 를 반환하는 내부 호출 `getStakeReport(i)` 등)면 그 위치의 값을 **복사**한 새 객체,
+        그 밖의 struct·배열 값(storage·calldata 에서 읽은 값, 생성자, new)도 새 객체. 예전엔 이 규칙이 세 곳에 따로 있었고 셋 다
+        storage 참조를 값으로 풀지 않아 `D memory d = get(i);` 가 예외였다(Oracle.softenQuorum)."""
+        ptr = self.ev.memory_pointer(expr, variables)
+        if ptr is not None:
+            return ptr
+        v = (self.ev.evaluate_ref_call(expr, variables) if getattr(expr, "context", None) == "FunctionCallContext"
+             else self.ev.evaluate_expression(expr, variables, None, None))
+        if self.is_memory_ref(v):
+            return v
+        if isinstance(v, StorageRef):
+            v = self.value_at(v, variables)              # storage → memory = 복사
+        if not isinstance(v, (StructVariable, ArrayVariable)):
+            raise ValueError(f"memory '{name}' = `{expr}`: 값이 struct·배열이 아니다({type(v).__name__})")
+        return self.alloc(variables, site, v, type_info, name)
 
     @staticmethod
     def is_memory_ref(v) -> bool:
@@ -222,8 +287,17 @@ class Storage:
         """(M3b) 값이 memory 포인터면 가리키는 객체(후보가 여럿이면 합친 값), 아니면 그대로."""
         if not self.is_memory_ref(v):
             return v
+        return self.value_at(v, variables)
+
+    def value_at(self, v, variables):
+        """참조(storage·memory)가 가리키는 위치의 값 — 후보 위치가 여럿이면 그 값들의 join. 숨은 index 는 참조가 들고 온 값.
+        ⊥ 참조의 값은 그 타입의 ⊥(2026-12-03)."""
+        if v.is_bottom():
+            out = VariableEnv.top_from_soltype(v.typeInfo, v.identifier)
+            self.an.engine._make_bottom(out)
+            return out
         if not v.targets:
-            raise ValueError(f"memory 참조 '{v.identifier}' 가 가리키는 객체가 없다")
+            raise ValueError(f"참조 '{v.identifier}' 가 가리키는 위치가 없다")
         env = {**variables, **(getattr(v, "hidden", None) or {})}
         objs = [self.ev.evaluate_expression(t, env, None, None) for t in v.targets]
         out = objs[0]
@@ -311,6 +385,8 @@ class Storage:
         """식이 가리키는 위치들의 뿌리 변수 이름(참조를 펼친 뒤). 위치 식(이름·멤버·index·후보)이 아니면 None."""
         def roots(e):
             ctx = getattr(e, "context", None)
+            if ctx == "IdentifierExpContext" and getattr(e, "_state_root", False):
+                return [state_root_key(e, variables)]
             if ctx == "RefChoiceContext":
                 out = [roots(x) for x in e.elements]
                 return None if any(r is None for r in out) else [r for rs in out for r in rs]
@@ -366,8 +442,17 @@ class Storage:
                 env = {**variables, **v.hidden}
                 return [t for x in v.targets for t in freeze(x, env)]
             if ctx == "IdentifierExpContext":
-                if e.identifier not in variables:
+                key = state_root_key(e, variables)
+                if key not in variables:
                     raise ValueError(f"storage 참조 '{name}': '{e.identifier}' 를 찾지 못했다")
+                if getattr(variables[key], "scope", None) == "state":
+                    # (2026-12-03 사용자 승인) 위치의 뿌리 = 상태변수 — 이름이 아니라 "상태변수 X" 로 표시한다. 위치는 여기(묶는 쪽 스코프)에서
+                    #   정해지고, 뒤에 다른 스코프(callee)에서 같은 이름의 지역·파라미터가 그 이름을 가려도 같은 상태변수로 풀린다.
+                    #   예전엔 이름 `ms` 만 적어 두어 라이브러리 `take(mapping(..) storage ms)` 안에서 `ms` 가 파라미터 자신으로 풀렸다(무한 재귀).
+                    root = _copy_expr(e)
+                    root.identifier = e.identifier
+                    root._state_root = True
+                    return [root]
                 return [e]
             if ctx == "MemberAccessContext" and e.base is not None:
                 return [Expression(base=b, member=e.member, context="MemberAccessContext") for b in freeze(e.base, variables)]
@@ -691,10 +776,35 @@ def _uint256():
 _UINT256 = _uint256()
 
 
+STATE_SHADOW = "state"      # callee 에서 파라미터·지역 이름에 가려진 상태변수의 보관 키 접미어(Engine.SHADOW_SEP + "state")
+
+
+def _copy_expr(e):
+    import copy
+    return copy.copy(e)
+
+
+def state_root_key(e, variables):
+    """(2026-12-03 사용자 승인) 식별자 e 가 가리키는 환경 키. 상태변수 뿌리(`_state_root`)면 **상태변수** 쪽 — 같은 이름이 지역·파라미터로
+    가려졌으면 보관 키(`이름␟state`·블록 shadowing 의 `이름␟shadow@..`) 중 상태변수인 것. 표시 없는 식별자는 이름 그대로."""
+    name = getattr(e, "identifier", None)
+    if not getattr(e, "_state_root", False) or not variables:
+        return name
+    v = variables.get(name)
+    if v is not None and getattr(v, "scope", None) == "state":
+        return name
+    for k, x in variables.items():
+        if k.startswith(name + "") and getattr(x, "scope", None) == "state":
+            return k
+    raise ValueError(f"storage 위치의 뿌리 상태변수 '{name}' 를 이 환경에서 찾지 못했다")
+
+
 def expand_refs(e, variables):
     """식 안의 storage 참조 식별자를 그 고정 경로로 바꾼 사본. 참조가 없으면 e 그대로(복사하지 않는다)."""
     if not isinstance(e, Expression) or not variables:
         return e
+    if e.context == "IdentifierExpContext" and getattr(e, "_state_root", False):
+        return e                                  # 이미 위치(상태변수 뿌리) — 같은 이름의 참조로 펼치지 않는다
     if e.context == "IdentifierExpContext" and e.base is None:
         v = variables.get(e.identifier)
         if isinstance(v, StorageRef):

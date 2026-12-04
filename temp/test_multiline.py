@@ -22,8 +22,12 @@ def wrap(b):
     return HEAD + "\n".join("        " + x for x in b.split("\n")) + "\n    }\n}"
 V = {"n": {"t": "interval", "lo": "0", "hi": "10"}, "total": {"t": "interval", "lo": "0", "hi": "0"}}
 
-def session(src):
+def session(src, files=None):
     s = engine_api.EngineSession()
+    if files is not None:
+        # (2026-12-04) solc 게이트(2026-11-24) 뒤로 import 한 파일이 실제로 있어야 컴파일된다 — 의존성 원본을 직접 준다
+        import solc_gate
+        s._solc_project = solc_gate.Project(files=files)
     s.analyze_source(src, contract="C", func="f")
     return s
 
@@ -107,7 +111,7 @@ try:
 except SourceError:
     check("두 문장 거부", True)
 src = 'import {\n    A\n} from "./A.sol";\n' + wrap("total = n;")
-got, _ = quiet(lambda: total(session(src)))
+got, _ = quiet(lambda: total(session(src, files={"A.sol": "contract A {}"})))
 check("여러 줄 import 뒤 분석", got == "[0,10]", got)
 
 print("실패 %d" % fails)

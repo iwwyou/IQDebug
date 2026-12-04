@@ -319,6 +319,11 @@ class SolidityVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by SolidityParser#ireturnCastArg.
+    def visitIreturnCastArg(self, ctx:SolidityParser.IreturnCastArgContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by SolidityParser#ireturnAccessChain.
     def visitIreturnAccessChain(self, ctx:SolidityParser.IreturnAccessChainContext):
         return self.visitChildren(ctx)
@@ -781,6 +786,11 @@ class SolidityVisitor(ParseTreeVisitor):
 
     # Visit a parse tree produced by SolidityParser#interactiveDoWhileDoStatement.
     def visitInteractiveDoWhileDoStatement(self, ctx:SolidityParser.InteractiveDoWhileDoStatementContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by SolidityParser#interactiveBareBlock.
+    def visitInteractiveBareBlock(self, ctx:SolidityParser.InteractiveBareBlockContext):
         return self.visitChildren(ctx)
 
 

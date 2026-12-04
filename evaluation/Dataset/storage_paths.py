@@ -21,91 +21,105 @@ REPO = DS.parent.parent
 NORM = DS / "norm_sources"
 SOLC_DIR = REPO / "evaluation" / "solc"
 
-# ─────────────────────────── keccak256 (Keccak-f[1600], rate 136, 패딩 0x01…0x80) ───────────────────────────
-_RC = [0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x8000000080008000, 0x000000000000808B,
-       0x0000000080000001, 0x8000000080008081, 0x8000000000008009, 0x000000000000008A, 0x0000000000000088,
-       0x0000000080008009, 0x000000008000000A, 0x000000008000808B, 0x800000000000008B, 0x8000000000008089,
-       0x8000000000008003, 0x8000000000008002, 0x8000000000000080, 0x000000000000800A, 0x800000008000000A,
-       0x8000000080008081, 0x8000000000008080, 0x0000000080000001, 0x8000000080008008]
-_ROT = [[0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61], [28, 55, 25, 21, 56], [27, 20, 39, 8, 14]]
-_M = (1 << 64) - 1
-
-
-def _rol(x, n):
-    n %= 64
-    return ((x << n) | (x >> (64 - n))) & _M if n else x
-
-
-def _f(A):
-    for rc in _RC:
-        C = [A[x][0] ^ A[x][1] ^ A[x][2] ^ A[x][3] ^ A[x][4] for x in range(5)]
-        D = [C[(x - 1) % 5] ^ _rol(C[(x + 1) % 5], 1) for x in range(5)]
-        A = [[A[x][y] ^ D[x] for y in range(5)] for x in range(5)]
-        B = [[0] * 5 for _ in range(5)]
-        for x in range(5):
-            for y in range(5):
-                B[y][(2 * x + 3 * y) % 5] = _rol(A[x][y], _ROT[x][y])
-        A = [[B[x][y] ^ ((~B[(x + 1) % 5][y]) & B[(x + 2) % 5][y]) for y in range(5)] for x in range(5)]
-        A[0][0] ^= rc
-    return A
-
-
-def keccak256(data: bytes) -> bytes:
-    rate = 136
-    msg = bytearray(data)
-    msg.append(0x01)
-    while len(msg) % rate:
-        msg.append(0)
-    msg[-1] |= 0x80
-    A = [[0] * 5 for _ in range(5)]
-    for off in range(0, len(msg), rate):
-        blk = msg[off:off + rate]
-        for i in range(rate // 8):
-            x, y = i % 5, i // 5
-            A[x][y] ^= int.from_bytes(blk[8 * i:8 * i + 8], "little")
-        A = _f(A)
-    out = b"".join(A[i % 5][i // 5].to_bytes(8, "little") for i in range(4))
-    return out
+import sys as _sys
+if str(REPO) not in _sys.path:
+    _sys.path.insert(0, str(REPO))
+from Utils.Keccak import keccak256          # noqa: E402  (2026-12-03) 엔진과 같은 구현
 
 
 def _u256(n: int) -> bytes:
     return (n % (1 << 256)).to_bytes(32, "big")
 
 
-# ─────────────────────────── storage layout ───────────────────────────
-_LAYOUT_CACHE: dict = {}
+# ─────────────────────────── 컴파일 단위 (storage layout · selector · immutable 위치) ───────────────────────────
+_UNIT_CACHE: dict = {}
 
 
-def compile_layout(sources: dict, solc: str, contract: str, entry: str | None = None):
-    """소스 묶음 → (그 컨트랙트의 storageLayout, 오류|None)."""
+class Unit:
+    """정규화본 하나를 기록된 solc 로 한 번 컴파일한 결과 — storageLayout, 외부 함수 selector(methodIdentifiers), immutable 이
+    배포 코드에 박히는 위치(deployedBytecode.immutableReferences + AST 의 선언 id). optimizer off(compile_survey 와 같은 설정)."""
+
+    def __init__(self, out: dict | None, err: str | None, entry: str | None = None):
+        self.out, self.err, self.entry = out or {}, err, entry
+
+    def _contract(self, name):
+        cands = [(f, cs[name]) for f, cs in self.out.get("contracts", {}).items() if name in cs]
+        cands.sort(key=lambda fc: fc[0] != self.entry)       # 타깃 파일의 컨트랙트를 먼저
+        return cands[0][1] if cands else None
+
+    def layout(self, contract):
+        if self.err:
+            return None, self.err
+        c = self._contract(contract)
+        return (c.get("storageLayout"), None) if c is not None else (None, "컨트랙트 `%s` 가 없다" % contract)
+
+    def selectors(self, fname):
+        """함수 이름 → [(시그니처, selector)] — 단위 안 모든 컨트랙트·인터페이스에서(오버로드·같은 이름 전부)."""
+        out = set()
+        for cs in self.out.get("contracts", {}).values():
+            for c in cs.values():
+                for sig, sel in ((c.get("evm") or {}).get("methodIdentifiers") or {}).items():
+                    if sig.split("(")[0] == fname:
+                        out.add((sig, "0x" + sel))
+        return sorted(out)
+
+    def immutables(self, contract):
+        """그 컨트랙트 배포 코드의 immutable → {이름: [{start, length}]}(바이트 위치). 상속한 immutable 도."""
+        c = self._contract(contract)
+        refs = (((c or {}).get("evm") or {}).get("deployedBytecode") or {}).get("immutableReferences") or {}
+        names = {}
+
+        def walk(n):
+            if isinstance(n, dict):
+                if n.get("nodeType") == "VariableDeclaration" and n.get("stateVariable") and n.get("mutability") == "immutable":
+                    names[str(n.get("id"))] = n.get("name")
+                for v in n.values():
+                    walk(v)
+            elif isinstance(n, list):
+                for v in n:
+                    walk(v)
+        for src in self.out.get("sources", {}).values():
+            walk(src.get("ast"))
+        return {names[i]: r for i, r in refs.items() if i in names}
+
+
+def compile_unit(sources: dict, solc, entry: str | None = None) -> Unit:
     req = {"language": "Solidity", "sources": {k: {"content": v} for k, v in sources.items()},
            "settings": {"optimizer": {"enabled": False}, "metadata": {"bytecodeHash": "none"},
-                        "outputSelection": {"*": {"*": ["storageLayout"]}}}}
+                        "outputSelection": {"*": {"*": ["storageLayout", "evm.methodIdentifiers",
+                                                        "evm.deployedBytecode.immutableReferences"], "": ["ast"]}}}}
     try:
         p = subprocess.run([str(solc), "--standard-json"], input=json.dumps(req).encode("utf-8"), capture_output=True, timeout=600)
         out = json.loads(p.stdout.decode("utf-8", "replace"))
     except Exception as e:                                   # noqa: BLE001
-        return None, "solc 실패: %s" % str(e)[:120]
+        return Unit(None, "solc 실패: %s" % str(e)[:120], entry)
     errs = [e for e in out.get("errors", []) if e.get("severity") == "error"]
     if errs:
-        return None, "컴파일 오류: " + errs[0].get("message", "")[:150]
-    cands = [(f, cs[contract]) for f, cs in out.get("contracts", {}).items() if contract in cs]
-    cands.sort(key=lambda fc: fc[0] != entry)                # 타깃 파일의 컨트랙트를 먼저
-    return (cands[0][1].get("storageLayout"), None) if cands else (None, "컨트랙트 `%s` 가 없다" % contract)
+        return Unit(None, "컴파일 오류: " + errs[0].get("message", "")[:150], entry)
+    return Unit(out, None, entry)
 
 
-def storage_layout(target: str, contract: str):
-    """(storageLayout dict, 오류 문자열|None). 정규화본 전체를 기록된 solc 로 컴파일해 그 컨트랙트의 layout(타깃·컨트랙트별 캐시)."""
-    key = (target, contract)
-    if key not in _LAYOUT_CACHE:
+def compile_layout(sources: dict, solc, contract: str, entry: str | None = None):
+    """소스 묶음 → (그 컨트랙트의 storageLayout, 오류|None)."""
+    return compile_unit(sources, solc, entry).layout(contract)
+
+
+def unit_of(target: str) -> Unit:
+    """타깃(DAppSCAN 상대 경로) → 정규화본 컴파일 단위(캐시)."""
+    if target not in _UNIT_CACHE:
         man = json.loads((NORM / "manifest.json").read_text(encoding="utf-8"))["targets"].get(target)
         if man is None:
-            _LAYOUT_CACHE[key] = (None, "norm_sources 에 없는 타깃")
+            _UNIT_CACHE[target] = Unit(None, "norm_sources 에 없는 타깃")
         else:
             root = NORM / man["id"]
             sources = {rel: (root / rel).read_text(encoding="utf-8") for rel in man["files"]}
-            _LAYOUT_CACHE[key] = compile_layout(sources, SOLC_DIR / ("solc-%s.exe" % man["solc"]), contract, man.get("entry"))
-    return _LAYOUT_CACHE[key]
+            _UNIT_CACHE[target] = compile_unit(sources, SOLC_DIR / ("solc-%s.exe" % man["solc"]), man.get("entry"))
+    return _UNIT_CACHE[target]
+
+
+def storage_layout(target: str, contract: str):
+    """(storageLayout dict, 오류 문자열|None)."""
+    return unit_of(target).layout(contract)
 
 
 # ─────────────────────────── 경로 → 위치 ───────────────────────────
@@ -211,11 +225,21 @@ def resolve(layout: dict, path: str, addresses: dict) -> dict:
 
 
 def annotate_case(case: dict) -> dict:
-    """케이스의 state 줄·storage 참조 파라미터 위치에 `storage` 를 붙인다. → 요약 {"resolved", "unresolved": [(경로, 사유)], "error"}."""
-    layout, err = storage_layout(case["target"], case["contract"])
-    summ = {"resolved": 0, "unresolved": [], "error": err}
+    """케이스에 baseline 용 위치를 붙인다 → 요약 {"resolved", "immutable", "unresolved": [(경로, 사유)], "error"}.
+    - state 줄·storage 참조 파라미터 위치: `storage`(slot·offset·타입)
+    - immutable 상태변수 줄(storage 가 아니라 배포 코드에 박힌다): `immutable = {"code_refs": [{start, length}]}` — baseline 은 배포 코드의 그 바이트
+      위치에 32 바이트 값을 써 넣는다(`vm.etch`·`anvil_setCode`). (2026-12-03 baseline 세션 요청)
+    - CG2 외부 반환(`externals`): `call.selectors` = 그 함수 이름의 [시그니처, selector] 전부 — mock 은 인자와 무관하게 같은 값(DEBUG_SLOTS §8)."""
+    unit = unit_of(case["target"])
+    layout, err = unit.layout(case["contract"])
+    summ = {"resolved": 0, "immutable": 0, "unresolved": [], "error": err}
+    for ex in case.get("externals") or []:
+        fn = (ex.get("call") or {}).get("function")
+        if fn and unit.err is None:
+            ex["call"]["selectors"] = [list(x) for x in unit.selectors(fn)]
     if layout is None:
         return summ
+    imm = unit.immutables(case["contract"])
     addrs = case.get("addresses") or {}
 
     def one(holder, path_key):
@@ -230,6 +254,11 @@ def annotate_case(case: dict) -> dict:
             holder["storage" if path_key == "path" else "location_storage"] = resolve(layout, p, addrs)
             summ["resolved"] += 1
         except (Unresolved, KeyError) as e:
+            root = re.match(r"[A-Za-z_$][\w$]*", p)
+            if path_key == "path" and root and root.group(0) == p and p in imm:
+                holder["immutable"] = {"code_refs": imm[p]}
+                summ["immutable"] += 1
+                return
             why = str(e) if isinstance(e, Unresolved) else "layout 타입 `%s` 없음" % e
             summ["unresolved"].append((p, why))
             holder["storage_unresolved"] = why

@@ -150,8 +150,21 @@ def engine_param_type(t: str) -> str:
 ARRAY_ELEMS = int(os.environ.get("F0_ARRAY_ELEMS", "1"))
 
 
+# (2026-12-04 사용자 승인) 규칙 A 인덱스 변수(mapping 키 값에 영향을 주는 진입 이름)의 기본 입력 = 값 하나. 전 범위는 엔진이
+#   입력 오류로 거부해 states 없음이 됐다(F0 d1-c.6 109 함수). 값은 생성기(make_cases)와 같은 규칙: 블록 문맥 전역 = CONTEXT,
+#   그 밖 = 0(생성기가 index 파라미터에 주는 값).
+def _index_value(s):
+    if s.valueKind != "interval":
+        return None
+    from make_cases import CONTEXT
+    v = CONTEXT.get(s.key, 0) if s.kind == "GlobalVar" else 0
+    return {"t": "interval", "lo": str(v), "hi": str(v)}
+
+
 def _full_value(s, aid):
-    """슬롯 타입의 전 범위 값. 반환 (값 | None, 다음 주소 id)."""
+    """슬롯 타입의 전 범위 값(규칙 A 인덱스 변수는 값 하나). 반환 (값 | None, 다음 주소 id)."""
+    if getattr(s, "indexVar", None) and s.valueKind == "interval":
+        return _index_value(s), aid
     if s.valueKind == "interval":
         b = s.bits or 256
         lo, hi = ((-(1 << (b - 1)), (1 << (b - 1)) - 1) if s.signed else (0, (1 << b) - 1))
@@ -191,6 +204,7 @@ def _literal_indexes(key):
 def default_values(slots):
     """F0 기본 입력 = 가장 덜 좁힌 입력. (2026-11-27) 3단계 슬롯 규칙에 맞춘다:
     - 일반 슬롯: 타입 전 범위.
+    - (2026-12-04) 규칙 A 인덱스 변수 슬롯: 값 하나(`_index_value` — 블록 문맥 전역은 생성기 CONTEXT, 그 밖 0).
     - mapping 변수 방식이 되는 슬롯: 키 그대로 전 범위. 안 되는 슬롯(index 가 함수 안에서 바뀜 등): 넣지 않는다 —
       추가하지 않은 칸 = ⊤ 이라 전 범위 입력과 같은 뜻이고, 값 방식과 섞지 않는다.
     - 동적 배열(첫 index 가 배열): 원소 `ARRAY_ELEMS` 개를 index 0.. 로 넣는다(진입 길이 = 그 수).
@@ -343,6 +357,12 @@ def worker(target: str) -> int:
                 emit(r)
                 continue
             kinds = collections.Counter(s.kind for s in st.debug_slots)
+            t0 = time.time()
+            with contextlib.redirect_stdout(io.StringIO()):
+                ia = sess.index_vars_info()      # 규칙 A — 슬롯에 indexVar 표시(기본 입력이 값 하나가 되게). 오프라인 비용
+            r["time"]["rule_a"] = round(time.time() - t0, 3)
+            r["rule_a"] = {"index_vars": len(ia["vars"]), "unknown": len(ia["unknown"]),
+                           "index_slots": sum(1 for s in st.debug_slots if getattr(s, "indexVar", None))}
             vals, skipped = default_values(st.debug_slots)
             r["slots"] = {"total": len(st.debug_slots), **dict(kinds), **slot_facts(st.debug_slots, vals),
                           "opaque": sum(1 for s in st.debug_slots if s.opaque),

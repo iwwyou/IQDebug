@@ -1,0 +1,63 @@
+"""(2026-12-04) 블록 닫기는 간선마다, 합류 전 (DECISIONS D2-24). 블록 지역변수가 같은 이름의 상태변수 mapping 을 가릴 때
+if·else-if·루프 출구(break)·중첩 루프·루프 안 if 에서 합류가 서로 다른 종류의 변수를 만나지 않고, 블록이 끝난 뒤 이름은
+상태변수로 돌아온다. 원본: temp/block_scope/Scope.sol (Comptroller `updateCompSupplyIndex` 의 `uint compAccrued`)."""
+import sys, io, contextlib, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import engine_api
+
+SRC = (pathlib.Path(__file__).parent / "block_scope" / "Scope.sol").read_text(encoding="utf-8")
+
+
+def iv(lo, hi=None):
+    return {"t": "interval", "lo": str(lo), "hi": str(lo if hi is None else hi)}
+
+
+A = {"a": {"t": "address", "id": 65537}, "acc[a]": iv(7), "total": iv(0)}
+# (함수, 입력, {변수: (lo, hi) 정확히 같아야 하는 구간 또는 int(포함)})
+CASES = [
+    ("f1", {**A, "d": iv(3), "speed": iv(2)}, {"acc[a]": (8, 8), "speed": (6, 6)}),
+    ("f1", {**A, "d": iv(0, 5), "speed": iv(2)}, {"acc[a]": (8, 8), "speed": (2, 10)}),
+    ("f2", {**A, "d": iv(2), "s": iv(0)}, {"acc[a]": (8, 8), "s": (0, 0)}),
+    ("f2", {**A, "d": iv(1), "s": iv(0)}, {"acc[a]": (8, 8), "s": (5, 5)}),
+    ("f3", {**A, "n": iv(5)}, {"acc[a]": (8, 8), "total": 12}),
+    ("f4", {**A}, {"acc[a]": (8, 8), "total": 4}),
+    ("f5", {**A}, {"acc[a]": (8, 8), "total": 2}),
+]
+
+
+def get(st, k):
+    if k == "acc[a]":
+        k = next((x for x in st if x.startswith("acc[")), k)
+    return str(st.get(k)).strip()
+
+
+def check(text, want):
+    if not (text.startswith("[") and text.endswith("]")):
+        return False
+    lo, hi = map(int, text[1:-1].split(","))
+    return (lo, hi) == want if isinstance(want, tuple) else lo <= want <= hi
+
+
+bad = 0
+for fn, vals, truth in CASES:
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze_source(SRC)
+            s.structure(contract="Scope", func=fn)
+            ev = s.evaluate(vals, contract="Scope", func=fn)
+        st = next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit).state
+    except Exception as e:                                   # noqa: BLE001
+        print(f"FAIL {fn} {vals}: {type(e).__name__}: {str(e)[:200]}")
+        bad += 1
+        continue
+    if any("\x1f" in k for k in st):
+        print(f"FAIL {fn}: 블록 보관 키가 함수 출구에 남았다 {[k for k in st if chr(31) in k]}")
+        bad += 1
+    for k, v in truth.items():
+        t = get(st, k)
+        ok = check(t, v)
+        bad += not ok
+        print(("ok   " if ok else "FAIL ") + f"{fn}: {k} = {t} (기대 {v})")
+print("FAILED" if bad else "ALL PASS", bad)
+sys.exit(1 if bad else 0)

@@ -118,19 +118,23 @@ def build_one(args):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", help="타깃 경로에 이 문자열이 들어간 것만")
+    ap.add_argument("--ids", help="타깃 id(deps 디렉터리 이름) 목록 파일 — 그것만 빌드하고 targets.json 에 합친다(포그라운드 묶음 재빌드용, 2026-12-03)")
     ap.add_argument("--jobs", type=int, default=4)
     a = ap.parse_args()
 
     generated, work = load_targets()
     if a.only:
         work = [w for w in work if a.only.lower() in w[0].lower()]
+    if a.ids:
+        want = {x.strip() for x in pathlib.Path(a.ids).read_text(encoding="utf-8").split() if x.strip()}
+        work = [w for w in work if tid_of(w[0]) in want]
     print("타깃 %d (target_functions.json %s), 폐포 크기 합 %d, 폐포 해석 실패 %d"
           % (len(work), generated, sum(len(w[1]) for w in work), sum(bool(w[2]) for w in work)), flush=True)
 
     DEPS.mkdir(exist_ok=True)
     report_path = DEPS / "targets.json"
     done = {}
-    if a.only and report_path.exists():
+    if (a.only or a.ids) and report_path.exists():
         done = json.loads(report_path.read_text(encoding="utf-8")).get("targets", {})
     t0 = time.time()
     with cf.ProcessPoolExecutor(max_workers=a.jobs) as ex:

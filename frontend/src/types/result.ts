@@ -217,6 +217,8 @@ export interface DebugSlot {
   arrayElements?: { dynamic: boolean; length: number | null; leaves: string[] } | null
   /** (2026-12-02, 규칙 A) 인덱스 변수 — mapping 키 값에 영향을 주는 진입 이름. 값 하나로만 입력한다 */
   indexVar?: 'direct' | 'data' | 'control' | null
+  /** (2026-12-02) 키 안 내부 호출을 진입 시점 식으로 바꾼 키(`userInfo[_msgSender()]` → `userInfo[msg.sender]`). 이 키로 입력하면 된다 */
+  entryKey?: string | null
 }
 
 export type DepStatus = 'ready' | 'building' | 'error'

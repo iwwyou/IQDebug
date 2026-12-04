@@ -7,9 +7,18 @@ baseline 쪽 원래 초안은 `evaluation/baselines/EXPERIMENT_PLAN.md` §6.1 �
 결정 근거: `evaluation/ROADMAP.md` §0.A-2·9·10, §0.1-3·4·6, §0.2-3·4, §0.B-8.
 
 **판 d1-c.1 (2026-12-02, 구현 세션 P1-4)** — 새 입력 모델(`evaluation/INPUT_KEY_MODEL_DESIGN.md` v0.6)을 생성기에 반영. baseline 쪽에 영향이 있는 변경:
-인덱스 변수 폭 0(`range.index_fixed`, `reinstantiate` 없어짐) · 규칙 A 분석이 불완전한 함수는 범위 실험에서 제외(`range.excluded`) ·
+인덱스 변수 폭 0(`range.index_fixed` — mapping 키 경로의 `reinstantiate` 없어짐) · 규칙 A 분석이 불완전한 함수는 범위 실험에서 제외(`range.excluded`) ·
 별칭 주소 id = hex 값 · bytesN 값 · **storage 경로마다 실제 위치(`storage`: slot·offset·타입)** · 케이스별 `baseline.ready`.
 전달 메모 = `evaluation/reviews/HANDOFF_baseline_d1c1.md`.
+**판 d1-c.4 (2026-12-03)** — `sender` 별칭 id = 그 hex 의 정수값(예전 예약 id 101; 엔진이 주소 → 정수 형변환을 id 값으로 한다), keccak 상수 키·주소 형변환 키가
+구체 키가 됨(엔진), 거부된 키 → unfilled(케이스는 partial). 전달 메모 §6.
+**판 d1-c.5·d1-c.6 (2026-12-04)** — 형식(필드)은 그대로이고 **어떤 칸이 슬롯인가**가 바뀌었다(DECISIONS D2-30, 전달 메모 §7):
+storage 위치로만 쓰이는 식(storage 참조 인자·포인터 초기화식)은 칸이 아니다 · 지역 storage 포인터를 거친 접근은 포인터가 묶일 수 있는 실제 위치로
+번역된 칸 · struct 값은 잎 멤버 칸만 · mapping 아래 동적 배열(경로 배열, 예: `_roles[r].members._inner._values`)도 길이 줄(`length`) + 원소 줄로 채운다.
+`unfilled` 사유 "mapping 전체 슬롯" 은 이제 진짜 mapping 전체 칸만이고, 인덱스가 지역변수인 칸·변수 방식 불가 칸은 각자 사유로 나뉜다.
+엔진 쪽 수정(D2-24–31)으로 케이스 수 2,409(d1-c.4 2,358), full 1,697 · partial 712.
+**판 d1-c.2 (2026-12-02)** — 키에 내부 함수 호출이 있는 mapping 칸(`userInfo[_msgSender()]`)을 진입 시점 동등 키(`userInfo[msg.sender]`)로 채운다
+(`INPUT_KEY_MODEL_DESIGN.md` §3.6). 형식 변경은 `entry_keyed` 목록 하나 — 그 칸의 `state[].slot` 은 원래 키, `path`·IQDebug 입력은 동등 키 기준.
 
 ## 1. 원칙
 
@@ -20,7 +29,7 @@ baseline 쪽 원래 초안은 `evaluation/baselines/EXPERIMENT_PLAN.md` §6.1 �
 3. **IQDebug 슬롯은 전부 구체값으로 채운다**(§0.1-3). 채우지 못한 슬롯은 `unfilled` 에 사유와 함께 남기고 케이스를 표시한다.
 4. **범위는 정수만**(§0.1-4). 주소·bool·enum 은 구체값 하나. 범위 폭 w ∈ {0,1,2,3,4,5} 는 모든 정수 변수에 같게 준다(실행할 때 매개변수).
    **예외: 인덱스 변수는 폭 0**(2026-12-01, `INPUT_KEY_MODEL_DESIGN.md` §3.1 규칙 A) — mapping 키 값에 데이터·제어 의존으로 영향을 주는 진입 변수는
-   `range.vars` 에 넣지 않는다(`range.index_fixed` 에 따로 적는다). 그래서 키 경로가 조합마다 바뀌지 않고 `reinstantiate` 가 필요 없다(d1-c.1 부터 반영).
+   `range.vars` 에 넣지 않는다(`range.index_fixed` 에 따로 적는다). 그래서 mapping 키 경로는 조합마다 바뀌지 않는다(d1-c.1 부터). 배열 index 는 규칙 A 대상이 아니므로(배열 입력은 위치), 범위 변수가 배열 index 면 `reinstantiate` 가 남는다(파일럿 224 케이스 중 1).
    규칙 A 분석이 흐름을 따라가지 못한 함수(`rule_a.unknown`)는 인덱스 변수가 빠졌을 수 있어 **범위 실험에서 뺀다**(`range.vars` = [], `range.excluded`
    = `"rule_a_unknown"`) — 폭 0(w = 0) 비교에는 그대로 쓴다(2026-12-02 사용자 결정).
 5. **결정적.** 같은 데이터셋·같은 생성기 버전이면 같은 케이스가 나온다(무작위 없음).
@@ -59,7 +68,9 @@ baseline 쪽 원래 초안은 `evaluation/baselines/EXPERIMENT_PLAN.md` §6.1 �
     {"path": "queue", "length": 3},
     {"path": "queue[0]", "slot": "queue[0]", "value": 40}
   ],
-  "externals": [{"group": "CG2", "slot": "IOracle.price()", "value": 40, "sites": 1}],
+  "externals": [{"group": "CG2", "slot": "oracle.price()", "value": 40, "sites": 1,
+                 "call": {"receiver": "oracle", "receiver_address": "a3", "function": "price", "returns": null, "args": "any",
+                          "selectors": [["price()", "0xa035b1fe"]]}}],
   "unfilled": [{"slot": "m[i]", "reason": "index 가 함수 지역변수라 진입 시점 값이 없다"}],
   "range": {"vars": [{"slot": "shares[msg.sender]", "center": 20, "signed": false, "bits": 256}],
             "index_fixed": [{"slot": "amt", "kind": "direct"}]},
@@ -74,16 +85,18 @@ baseline 쪽 원래 초안은 `evaluation/baselines/EXPERIMENT_PLAN.md` §6.1 �
 ```
 
 - `addresses` — 별칭 ↔ hex ↔ IQDebug 기호 주소 id. 같은 별칭 = 같은 주소, 다른 별칭 = 다른 주소(§0.1-6). 엔진이 이미 쓰는 id 를 피한다:
-  0 = `address(0)`, **1 = `address(this)` = 별칭 `self`**(baseline 은 배포 주소), 100 = `tx.origin` 기본값, 101 = `msg.sender` 기본값 = `sender`.
+  0 = `address(0)`, **1 = `address(this)` = 별칭 `self`**(baseline 은 배포 주소), 100 = `tx.origin` 기본값, 101 = `msg.sender` 기본값(입력이 없을 때).
+  생성기의 `sender`(msg.sender·tx.origin) 는 d1-c.4 부터 id = `0xf39f…2266` 의 정수값.
   `tx.origin` 도 직접 호출이므로 `sender`. 그 밖의 별칭 `aN` 은 hex `0x10000 + N`, **id = 그 hex 의 정수값**(d1-c.1 — 엔진은 소스의 주소 리터럴
   id 를 그 값으로 쓰므로 별칭과 리터럴이 엔진·baseline 양쪽에서 같은 체계가 된다. 예전 판: id 1000 + N ≠ hex, 그 전에는 1 부터라 `address(this)` 와 겹쳤다).
 - `params` — 함수 파라미터 전부(선언 순). 값 = 정수 십진수 / 주소 별칭 / `true`·`false` / enum 멤버 이름.
   struct·배열 파라미터의 필드·원소는 `params[].fields` (`{"path": "p.amount", "value": ...}`). storage 참조 파라미터는 `"location": "poolInfo[pid]"`.
 - `state` — 상태 경로 문법은 `이름`, `이름[키]`, `이름.필드` 의 조합(§0.1-6). 키는 **구체값**(정수 / 주소 별칭 / `self`).
   동적 배열은 `{"path": "arr", "length": n}` 한 줄 + 원소 줄. `slot` = 이 값이 채우는 IQDebug 슬롯 키(IQDebug 는 `slot`, baseline 은 `path` 를 읽는다).
-  키를 구체값으로 바꿀 수 없는 경우(`m[a + 1]` 같은 식) `"path_expr": true` — baseline 이 진입 상태에서 그 식을 평가해야 한다.
+  키를 구체값으로 바꿀 수 없는 경우(`m[a + 1]` 같은 식) `"path_expr": true`. d1-c.3 부터 생성기가 형변환(`bytes32(tokenId)`·`uint160(a)`)과
+  `address(this)` 를 구체 키로 푼다 — 남은 `path_expr` 줄은 `baseline.ready = false` 로 따로 센다(baseline 하네스에 식 평가기를 두지 않는다).
   `index_sources` = 경로의 index 값을 준 슬롯들. 인덱스 변수는 폭 0 이라 범위 실험에서도 `path` 가 바뀌지 않는다(d1-c.1).
-  `reinstantiate: true` 는 d1-c.1 부터 나오지 않는다 — 나오면 규칙 A 분석이 놓친 것이라 생성 요약 `with_reinstantiate` 로 센다(0 이어야 한다).
+  `reinstantiate: true` 는 d1-c.1 부터 **배열 index** 가 범위 변수일 때만 나온다(mapping 키는 인덱스 변수 폭 0) — 그 줄은 예전처럼 조합마다 `slot` 의 index 식에 그 조합 값을 넣어 경로를 다시 만든다(`storage` 는 중심값 기준). 생성 요약 `with_reinstantiate` 로 센다.
   **`storage`**(d1-c.1) = 그 경로의 실제 storage 위치 — `slot`(32 바이트 hex), `offset`(slot 안 바이트 위치, 값 타입 압축), `type`(solc 타입 label),
   `bytes`(크기), `encoding`. 정규화본을 기록된 solc 로 컴파일한 storageLayout + keccak(mapping 키는 abi 패딩, bytesN 키는 왼쪽 정렬)으로 계산했다
   (`evaluation/Dataset/storage_paths.py`, Foundry `cast index` 와 대조 회귀 `temp/test_storage_paths.py`). baseline 은 `vm.store`/`anvil_setStorageAt`
@@ -93,9 +106,17 @@ baseline 쪽 원래 초안은 `evaluation/baselines/EXPERIMENT_PLAN.md` §6.1 �
   — `slot` 은 원래 키 그대로 남는다. (입력 모델 v0.5 부터 섞기는 허용이지만, 생성기는 결정성을 위해 이 변환을 유지한다 — 둘 다 유효한 입력이다.)
   storage 참조 파라미터의 `location` 은 IQDebug 용(진입 이름), `location_path` 는 baseline 용(구체값).
 - `externals` — CG2(인터페이스 view/pure 반환, IReturn 슬롯) 값. CG3 mock 은 D1-c(아직 없음).
+  **`call`**(d1-c.3, baseline 세션 요청) = mock 정보 — `receiver`(수신자 식), `receiver_address`(수신자가 이 케이스의 주소 슬롯·그 형변환이면 그
+  별칭, 아니면 null — baseline 이 실행 때 수신자 값을 읽어 정한다), `function`, `returns`(반환값 접근 — 튜플 원소·struct 멤버), `selectors`(그 이름의
+  [시그니처, selector] 전부 — 정규화본 컴파일의 methodIdentifiers). **`args: "any"`** — IQDebug 의 IReturn 값은 인자와 무관하게 수신자·함수당 하나다
+  (DEBUG_SLOTS §8 사용자 결정 2026-11-27) → baseline mock 도 selector 만으로 모든 인자에 같은 값(`vm.mockCall(addr, selector, ret)`)이어야 같은 입력이다.
+- `entry_keyed`(d1-c.2) — 진입 시점 동등 키로 채운 슬롯 `[{"slot": 원래 키, "entry_key": 동등 키}]`. 동등 키가 쓰는 이름이 모두 이 케이스의
+  슬롯일 때만 채우고, 아니면 `unfilled`.
 - `unfilled` — 채우지 못한 IQDebug 슬롯과 사유. 이 슬롯은 IQDebug 에서 ⊤, baseline 에서 그 도구의 기본값(보통 0).
   baseline 상태가 IQDebug 진입 상태의 한 원소라는 포함 관계는 성립하지만 **같은 제약에서 출발하는 것은 아니다** — 그래서 `completeness` 로 나눠 집계한다:
-  `full`(모든 슬롯 구체화 — RQ2·RQ3 주 비교) / `partial`(일부 미입력 — 따로 집계, 조건부 포함 검사). 입력이 거부되면 케이스가 아니다(`_invalid`).
+  `full`(모든 슬롯 구체화 — RQ2·RQ3 주 비교) / `partial`(일부 미입력 — 따로 집계, 조건부 포함 검사). **d1-c.4**: 엔진이 키 단위로 거부한 입력은
+  `unfilled` 로 옮기고(사유 = 엔진 판정, `rejected_to_unfilled` 에 키 목록, 그 줄은 `state`·`params`·`externals`·`range.vars` 에서도 뺀다) 케이스는 `partial`.
+  키 단위가 아닌 입력 오류가 남을 때만 케이스가 아니다(`_invalid`). 경고는 무효로 만들지 않는다.
 - `baseline` — `ready` = 모든 storage 경로·storage 참조 파라미터 위치(`location_storage`)를 실제 위치로 풀었다. `false` 면 baseline 이 그 줄을
   실행 때 풀어야 한다(`storage_unresolved` 사유).
 - `rule_a` — 규칙 A 인덱스 변수(진입 이름 → `direct`·`data`·`control`)와 분석이 따라가지 못한 곳(`unknown`). 생성기가 오프라인으로 계산한다
@@ -124,7 +145,9 @@ baseline 쪽 원래 초안은 `evaluation/baselines/EXPERIMENT_PLAN.md` §6.1 �
    변수 방식이 안 되는 슬롯(index 가 지역변수·함수 안에서 바뀜·함수 호출)은 `unfilled`. 리터럴 index 는 그대로.
 6. **storage 참조 파라미터** = 첫 후보 위치, `[]` 는 첫 힌트 이름. 힌트가 없으면 `unfilled`.
 7. **블록 문맥** — `block.timestamp` 1700000000, `block.number` 18000000, `block.chainid` 1, `msg.value` 0, 그 밖의 블록 값 1.
-8. **immutable** — 입력 슬롯이면 정수·주소 규칙 그대로. 초기화식이 상수식인 immutable 은 상수라 슬롯이 아니다(2026-12-01).
+8. **immutable** — 입력 슬롯이면 정수·주소 규칙 그대로. immutable 은 storage 가 아니라 배포 코드에 박히므로 그 `state` 줄에는 `storage` 대신
+   **`immutable.code_refs`**(배포 코드 안 바이트 위치 [{start, length=32}], solc `immutableReferences`, 상속한 것 포함)를 싣는다 — baseline 은 배포 뒤
+   그 위치에 32 바이트 값을 써 넣는다(`vm.etch`·`anvil_setCode`). 생성자 인자 역산은 하지 않는다(일반적으로 풀 수 없다; d1-c.3). 초기화식이 상수식인 immutable 은 상수라 슬롯이 아니다(2026-12-01).
 9. **해석 대상 확인** — overload 해석이 `unique`·`param_types`·`arity` 가 아니면(이름만으로 고름) 케이스를 만들지 않는다(`resolve`).
 
 ## 4.1 검증 지표 (`--validate`, 생성 품질)

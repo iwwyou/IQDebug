@@ -14,11 +14,14 @@ from Domain.BytesSet import BytesSet
 from Domain.IR import Expression
 
 from Utils.Helper import VariableEnv
+from Utils.TypeKey import canonical_type
 from Interpreter.Semantics.Storage import _join_into, is_composite
 
 from decimal import Decimal, InvalidOperation
 import re
 import copy
+ELEMENT_OBJECTS_CAP = 20   # (2026-12-03 사용자 승인) `new S[](n)` 원소마다 객체를 따로 두는 길이 상한 — 넘으면 요약 객체(weak)
+_re_hexlit = re.compile(r"0[xX][0-9a-fA-F]+")   # (2026-12-03) hex 리터럴 문자열 — 명시적 정수 변환의 피연산자
 
 def _is_yul_ctx(expr) -> bool:
     """이 표현식이 Yul(inline assembly) 문맥에서 만들어졌는가.
@@ -120,6 +123,29 @@ def _is_constant_expr(expr) -> bool:
     return False
 
 
+def _literal_convertible(kind, param_type_name) -> bool:
+    """(2026-12-04 사용자 승인) 리터럴·상수식(kind = Evaluation._literal_arg_kind)이 파라미터 타입으로 암시적으로 변환되는가 —
+    Solidity 규칙: 숫자는 값이 들어가는 intN/uintN, 0 또는 자릿수가 정확히 맞는 16진은 bytesN, 40자리 16진은 address
+    (체크섬은 컴파일 게이트가 이미 확인). bool·문자열 리터럴은 그 타입(문자열은 string·bytes·bytesN). 그 밖(struct·contract 등)은 아니다."""
+    from Utils.TypeKey import canonical_type
+    p = canonical_type(param_type_name or "")
+    if kind[0] == "bool":
+        return p == "bool"
+    if kind[0] == "str":
+        return p in ("string", "bytes") or re.fullmatch(r"bytes\d+", p) is not None
+    _, v, hexd = kind
+    m = re.fullmatch(r"(u?)int(\d*)", p)
+    if m:
+        bits = int(m.group(2) or 256)
+        return 0 <= v < (1 << bits) if m.group(1) else -(1 << (bits - 1)) <= v < (1 << (bits - 1))
+    m = re.fullmatch(r"bytes(\d+)", p)
+    if m:
+        return v == 0 or hexd == 2 * int(m.group(1))
+    if p == "address":
+        return hexd == 40
+    return False
+
+
 def _int_bounds(cls, w: int) -> tuple[int, int]:
     if cls is IntegerInterval:
         return -(1 << (w - 1)), (1 << (w - 1)) - 1
@@ -216,6 +242,40 @@ def _expr_has_call(e) -> bool:
         if _expr_has_call(getattr(e, f, None)):
             return True
     return any(_expr_has_call(x) for x in (getattr(e, "arguments", None) or []) + (getattr(e, "elements", None) or []))
+
+
+def _const_bytes(e):
+    """(2026-12-03) 컴파일 시점 상수 바이트열이면 그 바이트, 아니면 None — keccak256 인자용.
+    문자열 리터럴(이스케이프 없음, UTF-8), `hex"…"` 리터럴, 그것들의 `abi.encodePacked(...)`(문자열·bytes 는 패딩 없이 이어 붙임),
+    `bytes(...)` 형변환. 정수·주소 등 패딩 규칙이 타입에 걸리는 값은 모르는 것으로 둔다(None → 기존대로 ⊤)."""
+    if not isinstance(e, Expression):
+        return None
+    lit = getattr(e, "literal", None)
+    if isinstance(lit, str):
+        t = lit.strip()
+        if t[:4] in ('hex"', "hex'") and t[-1] == t[3]:
+            h = t[4:-1].replace("_", "")
+            try:
+                return bytes.fromhex(h)
+            except ValueError:
+                return None
+        if t[:8] in ('unicode"', "unicode'"):
+            t = t[7:]
+        if len(t) >= 2 and t[0] in ("'", '"') and t[-1] == t[0] and "\\" not in t[1:-1]:
+            return t[1:-1].encode("utf-8")
+        return None
+    if getattr(e, "typeName", None) == "bytes" and getattr(e, "expression", None) is not None:
+        return _const_bytes(e.expression)
+    fn = getattr(e, "function", None)
+    if fn is not None:
+        base = getattr(fn, "base", None) if getattr(fn, "base", None) is not None else getattr(fn, "expression", None)
+        if getattr(fn, "member", None) == "encodePacked" and getattr(base, "identifier", None) == "abi":
+            parts = [_const_bytes(a) for a in (getattr(e, "arguments", None) or [])]
+            return b"".join(parts) if parts and all(p is not None for p in parts) else None
+        if getattr(fn, "identifier", None) == "bytes" and len(getattr(e, "arguments", None) or []) == 1:
+            return _const_bytes(e.arguments[0])
+    return None
+
 
 class Evaluation :
 
@@ -454,7 +514,7 @@ class Evaluation :
                              f"'{getattr(fcfg, 'function_name', '?')}' not found")
         return (self.an.contract_cfgs or {}).get(cname) or (self.an.library_cfgs or {}).get(cname)
 
-    def _using_for_on_cast(self, type_name, member, implicit_arg):
+    def _using_for_on_cast(self, type_name, member, implicit_arg, receiver_expr):
         """`T(x).f(...)` 에서 T 가 f 를 선언하지 않았으면 using-for 로 T 에 붙은 라이브러리 함수 호출 표현을 만든다
         (2026-10-22 — 예전엔 무조건 외부 호출로 보내 "반환 타입 미해결" 로 멈췄다). T 가 f 를 선언했거나 T 를 못 찾으면
         None(외부 호출 경로). 선언도 없고 using-for 라이브러리에도 없으면 오류 — 컴파일되는 코드면 둘 중 하나는 있다."""
@@ -469,6 +529,7 @@ class Evaluation :
         result_expr._library_base_type = type_name
         result_expr._library_contract_cfg = ccf
         result_expr._implicit_first_arg = implicit_arg
+        result_expr._receiver_expr = receiver_expr          # (2026-12-04) 오버로드 선택에서 첫 인자(정적 타입)
         return result_expr
 
     def _type_declares_member(self, type_name, member):
@@ -535,17 +596,38 @@ class Evaluation :
                 return self._top_of_type(rts[0], cfg, f"{name}.{func_name}_ret")
             svn = getattr(cfg, 'state_variable_node', None)
             sv = (getattr(svn, 'variables', {}) or {}).get(func_name) if svn is not None else None
-            if sv is not None and getattr(sv, 'typeInfo', None) is not None \
-                    and not isinstance(sv, (MappingVariable, ArrayVariable)):
-                return self._top_of_type(sv.typeInfo, cfg, f"{name}.{func_name}_getter")
+            if sv is not None and getattr(sv, 'typeInfo', None) is not None:
+                return self._getter_return(sv.typeInfo, cfg, f"{name}.{func_name}_getter")
             # parent chain 추가
             for pname in list(getattr(cfg, 'parent_contracts', []) or []) + \
                          list((getattr(cfg, 'parent_cfgs', {}) or {}).keys()):
                 if pname not in visited:
                     queue.append(pname)
+        loaded = interface_name in (getattr(self.an, 'contract_cfgs', {}) or {})
         raise ValueError(
             f"external call return type unresolved: {interface_name}.{func_name}() — "
-            f"'{interface_name}' 의 선언(interface pkl / 로드된 contract / public getter)을 찾지 못함 (의존성 누락)")
+            + (f"'{interface_name}' 은 로드됐지만 그 계층에 함수·public 상태변수 '{func_name}' 가 없다" if loaded else
+               f"'{interface_name}' 의 선언이 로드되지 않았다(의존성 누락)"))
+
+    def _getter_return(self, sol_t, owner_cfg, ident):
+        """(2026-12-03 사용자 승인) public 상태변수 자동 getter 의 반환값 — Solidity 규칙: mapping 은 키마다, 배열은 index 마다 인자를
+        받아 안쪽으로 내려가고(`mapping(a => mapping(b => T))` → T), 끝의 타입이 struct 면 **mapping·배열 멤버를 뺀**(bytes·string 은
+        남는다) 멤버들을 선언 순서대로 돌려준다(하나면 그 값, 여럿이면 튜플). 예전엔 mapping·배열 상태변수를 getter 로 보지 않아
+        `comp.delegates(a)`·`governor.proposals(id)` 가 "의존성 누락" 예외였다(CompoundLens — 선언은 로드돼 있었다)."""
+        t = sol_t
+        while getattr(t, "typeCategory", None) in ("mapping", "array"):
+            t = t.mappingValueType if t.typeCategory == "mapping" else t.arrayBaseType
+        if getattr(t, "typeCategory", None) == "struct":
+            sdef = getattr(t, "structDef", None)
+            if sdef is None:
+                raise ValueError(f"getter '{ident}': struct '{getattr(t, 'structTypeName', '?')}' 의 정의가 없다")
+            outs = [(m, mt) for m, mt in sdef.members.items()
+                    if getattr(mt, "typeCategory", None) not in ("mapping", "array")]
+            vals = [self._top_of_type(mt, owner_cfg, f"{ident}.{m}") for m, mt in outs]
+            if not vals:
+                raise ValueError(f"getter '{ident}': struct 의 모든 멤버가 mapping·배열이라 getter 가 없다")
+            return vals[0] if len(vals) == 1 else vals
+        return self._top_of_type(t, owner_cfg, ident)
 
     def _find_interface_struct_def(self, interface_name, struct_name):
         """interface pkl에서 struct 정의 조회 (parent chain 포함) — qualified
@@ -634,7 +716,14 @@ class Evaluation :
             return getattr(t, "interfaceName", None)
         if cat == "array":
             base = Evaluation._type_name(getattr(t, "arrayBaseType", None))
-            return f"{base}[]" if base else None
+            if not base:
+                return None
+            n = getattr(t, "arrayLength", None)
+            return f"{base}[{n}]" if not getattr(t, "isDynamicArray", True) and n else f"{base}[]"
+        if cat == "mapping":
+            k = Evaluation._type_name(getattr(t, "mappingKeyType", None))
+            v = Evaluation._type_name(getattr(t, "mappingValueType", None))
+            return f"mapping({k}=>{v})" if k and v else None
         return None
 
     def _static_type_of(self, expr, variables):
@@ -785,11 +874,10 @@ class Evaluation :
         cat = getattr(t, "typeCategory", None)
         if cat == "elementary":
             return getattr(t, "aliasName", None) or getattr(t, "elementaryTypeName", None)
-        if cat == "array":
-            base = Evaluation._type_name(getattr(t, "arrayBaseType", None))
-            return f"{base}[]" if base else None
-        if cat == "mapping":
-            return "mapping"
+        if cat in ("array", "mapping"):
+            # (2026-12-03 사용자 승인) 완전한 타입 이름 — 예전엔 mapping 을 `"mapping"` 하나로 돌려줘 `using M for mapping(address => M.Data)`
+            #   등록 키와 맞지 않았다(PrimitiveEngine). 비교는 표준 형태로(Utils/TypeKey, CFG.find_library_function).
+            return Evaluation._type_name(t)
         if cat == "struct":
             return getattr(t, "structTypeName", None)
         if cat == "enum":
@@ -898,9 +986,14 @@ class Evaluation :
         key = self._using_type_key(base_t)
         if key is not None:
             ccf = self._executing_contract_cfg()
-            lib_f = ccf.find_library_function(key, member, n_args=1 + n_explicit) if ccf is not None else None
-            if lib_f is not None:
-                return self._single_return_type(lib_f)
+            # (2026-12-04) 반환 타입도 호출과 같은 오버로드 선택(수신자 = 첫 인자). 예전엔 인자 개수만 맞는 첫 함수
+            from Utils.CFG import using_overloads
+            overloads = using_overloads(ccf, key, member) if ccf is not None else {}
+            if overloads:
+                lib_f = self._select_overload(overloads, [base_e] + list(getattr(expr, "arguments", None) or []),
+                                              dict(getattr(expr, "named_arguments", None) or {}), variables, member)
+                if lib_f is not None:
+                    return self._single_return_type(lib_f)
         if getattr(base_t, "typeCategory", None) == "interface":
             visited, queue = set(), [getattr(base_t, "interfaceName", None)]
             while queue:
@@ -977,10 +1070,26 @@ class Evaluation :
         def _ptypes(f):
             rv = getattr(f, "related_variables", {}) or {}
             return [self._type_name(getattr(rv.get(p), "typeInfo", None)) for p in (getattr(f, "parameters", []) or [])]
-        fit = [f for f in cands if all(a is None or a == t for a, t in zip(arg_t, _ptypes(f)))]
-        rts = {self._type_name(self.declared_return_types(f)[0]) for f in fit}
-        if fit and len(rts) == 1 and next(iter(rts)) is not None:
-            return self.declared_return_types(fit[0])[0]
+        # (2026-12-04) 같은 규칙으로: 리터럴은 값으로, 아는 타입은 암시적 변환으로 거르고(예전엔 문자열 정확 일치라 `uint256` 인자가
+        #   `uint` 파라미터를 못 받았다 — Controller `div_(mul_(r, expScale), 100)`), 반환 타입이 여럿이면 표준 이름 정확 일치로 한 번 더.
+        args = list(getattr(expr, "arguments", None) or [])
+        lits = {i: self._literal_arg_kind(a, variables) for i, a in enumerate(args)}
+
+        def _fit(f, exact):
+            for i, (a, t) in enumerate(zip(arg_t, _ptypes(f))):
+                if lits.get(i) is not None:
+                    if not _literal_convertible(lits[i], t):
+                        return False
+                elif a is None:
+                    continue
+                elif not (canonical_type(a) == canonical_type(t) if exact else self._implicitly_convertible(a, t)):
+                    return False
+            return True
+        for exact in (False, True):
+            fit = [f for f in cands if _fit(f, exact)]
+            rts = {self._type_name(self.declared_return_types(f)[0]) for f in fit}
+            if fit and len(rts) == 1 and next(iter(rts)) is not None:
+                return self.declared_return_types(fit[0])[0]
         return None
 
     def find_function_overloads_in_hierarchy(self, contract_cfg, function_name: str):
@@ -1018,6 +1127,8 @@ class Evaluation :
         """
         if arg_type_name is None or param_type_name is None:
             return True                      # 모르면 배제하지 않는다
+        from Utils.TypeKey import canonical_type   # (2026-12-03) 표기 차이(`uint`/`uint256`, `Lib.S`/`S`)는 같은 타입
+        arg_type_name, param_type_name = canonical_type(arg_type_name), canonical_type(param_type_name)
         if arg_type_name == param_type_name:
             return True
 
@@ -1052,30 +1163,64 @@ class Evaluation :
 
         # 위치 인자만 타입 비교 (named 인자는 이름으로 이미 매칭된다)
         arg_types = [self._static_type_of(a, variables) for a in arguments]
-        known = [i for i, t in enumerate(arg_types) if t is not None]
         arg_names = [self._type_name(t) for t in arg_types]
+        # (2026-12-04 사용자 승인) 리터럴·상수식 인자 — Solidity 에서 독립 타입이 없고 값으로 변환 가능성이 정해진다
+        #   (`div_(m, 100)` 의 `100` 은 uint 에는 가고 struct `Exp` 에는 못 간다). 예전엔 "모름"으로 두어 가르지 못했다.
+        lits = {i: k for i, k in ((i, self._literal_arg_kind(a, variables)) for i, a in enumerate(arguments))
+                if k is not None}
 
         def _ptypes(f):
             return getattr(f, 'parameter_types', None) or []
 
-        if known:
-            exact = [f for f in cands
-                     if all(i < len(_ptypes(f)) and _ptypes(f)[i] == arg_names[i]
-                            for i in known)]
-            if len(exact) == 1:
-                return exact[0]
-            pool = exact or cands
-            conv = [f for f in pool
-                    if all(i < len(_ptypes(f))
-                           and self._implicitly_convertible(arg_names[i], _ptypes(f)[i])
-                           for i in known)]
-            if len(conv) == 1:
-                return conv[0]
+        def fits(f, exact):
+            pt = _ptypes(f)
+            for i in range(len(arguments)):
+                if i >= len(pt):
+                    return False
+                if i in lits:
+                    if not _literal_convertible(lits[i], pt[i]):
+                        return False
+                elif arg_names[i] is None:
+                    continue                             # 정적 타입을 모르는 인자는 배제하지 않는다
+                elif exact:
+                    if canonical_type(arg_names[i]) != canonical_type(pt[i]):   # (2026-12-04) 표기 차이(`uint`/`uint256`)는 같은 타입
+                        return False
+                elif not self._implicitly_convertible(arg_names[i], pt[i]):
+                    return False
+            return True
+
+        # Solidity 규칙 = 모든 인자가 암시적으로 변환되는 후보가 하나. 여럿이면 정확 일치로 한 번 더 가른다(타입 바인딩 결손 대비).
+        conv = [f for f in cands if fits(f, False)]
+        if len(conv) == 1:
+            return conv[0]
+        exact = [f for f in conv if fits(f, True)]
+        if len(exact) == 1:
+            return exact[0]
 
         raise ValueError(
             f"Cannot resolve overload for '{function_name}': "
-            f"arg types={arg_names}, candidates={[_ptypes(f) for f in cands]}"
+            f"arg types={[('literal:' + str(lits[i][0])) if i in lits else n for i, n in enumerate(arg_names)]}, "
+            f"candidates={[_ptypes(f) for f in cands]}"
         )
+
+    def _literal_arg_kind(self, a, variables):
+        """(2026-12-04) 인자가 리터럴·상수식이면 그 종류와 값 — ("num", 값, 16진 자릿수|None) / ("bool",) / ("str",). 아니면 None."""
+        if _is_constant_expr(a):
+            v = self.evaluate_expression(a, variables, None, None)
+            v = getattr(v, "value", v)
+            lo, hi = getattr(v, "min_value", None), getattr(v, "max_value", None)
+            if lo is None or lo != hi:
+                raise ValueError(f"constant argument did not evaluate to a single value: {v}")
+            lit = getattr(a, "literal", None) if getattr(a, "context", None) == "LiteralExpContext" else None
+            hexd = len(lit[2:].replace("_", "")) if isinstance(lit, str) and lit[:2].lower() == "0x" else None
+            return ("num", lo, hexd)
+        if getattr(a, "context", None) == "LiteralExpContext":
+            et = getattr(a, "expr_type", None)
+            if et == "bool":
+                return ("bool",)
+            if et == "string":
+                return ("str",)
+        return None
 
     # ── (2026-10-23) 상속 선형화와 디스패치 ────────────────────────────────
     @staticmethod
@@ -1259,6 +1404,45 @@ class Evaluation :
             self.an.engine._set_bottom_env(variables)
             return UnsignedIntegerInterval(None, None, EnumVariable.BITS)
         return UnsignedIntegerInterval(lo, hi, EnumVariable.BITS)
+
+    def _static_interface_of(self, base_expr, variables):
+        """수신자 식의 정적 타입이 인터페이스·컨트랙트 타입이면 그 이름, 아니면(주소·모름) None."""
+        if base_expr is None:
+            return None
+        try:
+            st = self._static_type_of(base_expr, variables)
+        except Exception:                       # noqa: BLE001 — 정적 타입을 못 정하면 값 태그로
+            return None
+        if getattr(st, "typeCategory", None) in ("interface", "contract"):
+            return getattr(st, "interfaceName", None)
+        return None
+
+    def _contract_scope_member(self, contract_name: str, member: str):
+        """(2026-12-03 사용자 승인) 컨트랙트·인터페이스 스코프의 이름 `C.X`(호출 아님) — enum 타입(→ EnumDefinition, 이어지는
+        `.Member` 접근용)과 상수(→ 그 값). 선언은 C 와 그 조상에서 찾는다(상속된 선언도 C 의 이름으로 쓸 수 있다).
+        struct 타입은 값 자리에 오지 않는다(타입 자리·생성자 호출은 다른 경로). 못 찾으면 명시적 예외."""
+        cfg = (self.an.contract_cfgs or {}).get(contract_name)
+        if cfg is None:
+            raise ValueError(f"'{contract_name}.{member}': contract '{contract_name}' not loaded")
+        ed = self._search_enum_recursive(cfg, member)
+        if ed is not None:
+            return ed
+        seen, stack = set(), [cfg]
+        while stack:
+            c = stack.pop()
+            if id(c) in seen:
+                continue
+            seen.add(id(c))
+            g = (getattr(c, "globals", None) or {}).get(member)
+            if g is not None and getattr(g, "isConstant", False):
+                return g.value
+            sv_node = getattr(c, "state_variable_node", None)
+            sv = (getattr(sv_node, "variables", None) or {}).get(member) if sv_node is not None else None
+            if sv is not None and getattr(sv, "isConstant", False):
+                return sv.value if hasattr(sv, "value") else sv
+            stack.extend((getattr(c, "parent_cfgs", None) or {}).values())
+        raise ValueError(f"unresolved contract-scope member '{contract_name}.{member}' "
+                         f"(enum 타입·상수 어디에도 없음)")
 
     def _is_qualifying_contract(self, name: str) -> bool:
         """(2026-11-27) `Name.f()` 의 Name 이 정적 호출의 시작점이 될 수 있는 컨트랙트인가 — 타깃 컨트랙트 자신·그 조상,
@@ -1567,6 +1751,14 @@ class Evaluation :
                         z.value = self.engine._zero_of(z)
                     arr.elements = {}
                     arr.summary = z
+                    # (2026-12-03 사용자 승인) 길이가 구체적이고 작으면(≤ ELEMENT_OBJECTS_CAP) 원소마다 자기 객체 — 할당(Storage.alloc)이
+                    #   원소마다 따로 heap 객체를 만든다(정밀). 길이를 모르거나 크면 요약 원소 하나 = 다중 객체(weak, 건전).
+                    if isinstance(z, (ArrayVariable, StructVariable)) and length_iv is not None \
+                            and length_iv.min_value == length_iv.max_value and length_iv.max_value <= ELEMENT_OBJECTS_CAP:
+                        for i in range(length_iv.max_value):
+                            e = VariableEnv.copy_single_variable(z)
+                            e.identifier = f"{fresh_id}[{i}]"
+                            arr.elements[i] = e
                 except ValueError:
                     pass
 
@@ -1779,13 +1971,22 @@ class Evaluation :
             #   그 위치에 이미 다른 객체를 가리키는 포인터가 들어 있으면 그 포인터(M3b).
             from Interpreter.Semantics.Storage import expand_refs
             st = self.an.storage
-            ex = expand_refs(expr, variables)
-            root = ex
-            while getattr(root, "context", None) in ("MemberAccessContext", "IndexAccessContext"):
-                root = root.base
+            # (2026-12-04 사용자 승인) 경로 안의 memory 포인터를 그 대상 경로로 푼다 — 쓰기 경로(`Update.update_left_var`,
+            #   `Engine._store_memory_pointer`)와 같은 단계. 예전엔 여기만 빠져 `p.offer[i]`(필드 `offer` = 다른 heap 객체를
+            #   가리키는 포인터)의 위치 고정이 "`…offer` 는 mapping·배열이 아니다" 로 실패했다(Seaport, KNOWN_ISSUES I30-4).
+            ex = st.expand_pointers(expand_refs(expr, variables), variables)
             heap = st.HEAP + st.REF_SEP
-            if not (getattr(root, "context", None) == "IdentifierExpContext"
-                    and str(getattr(root, "identifier", "")).startswith(heap)):
+
+            def heap_rooted(e):
+                # 뿌리가 heap 객체 — 포인터를 푼 경로는 후보 모음(RefChoice, 포인터가 여러 객체를 가리킬 때)일 수 있다: 후보 모두
+                c = getattr(e, "context", None)
+                if c == "RefChoiceContext":
+                    return bool(e.elements) and all(heap_rooted(x) for x in e.elements)
+                if c in ("MemberAccessContext", "IndexAccessContext"):
+                    return heap_rooted(e.base)
+                return c == "IdentifierExpContext" and str(getattr(e, "identifier", "")).startswith(heap)
+
+            if not heap_rooted(ex):
                 return None
             cur = self.evaluate_expression(ex, variables, None, None)
             if Storage.is_memory_ref(cur):
@@ -1806,7 +2007,18 @@ class Evaluation :
 
     def evaluate_identifier_context(self, expr: Expression, variables, callerObject=None, callerContext=None):
         ident_str = expr.identifier
+        if getattr(expr, "_state_root", False) and callerObject is None:
+            # (2026-12-03) storage 위치의 뿌리 = 상태변수 — 지역·파라미터에 가려졌으면 보관 키로(Storage.state_root_key)
+            from Interpreter.Semantics.Storage import state_root_key
+            ident_str = state_root_key(expr, variables)
+            v = variables[ident_str]
+            if callerContext is not None or isinstance(v, (StructVariable, ArrayVariable, MappingVariable)):
+                return v
+            return v.value
         ref = variables.get(ident_str) if isinstance(variables, dict) else None
+        if isinstance(ref, StorageRef) and callerObject is None and ref.is_bottom():
+            # (2026-12-03) ⊥ 참조(도달 불가 경로) — 읽으면 그 타입의 ⊥ 값("묶기 전에 썼다" 와 구분)
+            return self.an.storage.value_at(ref, variables)
         if isinstance(ref, StorageRef) and callerObject is None:     # (2026-11-26) storage 참조 = 그 위치
             if ref.target is None:
                 raise ValueError(f"storage 참조 '{ident_str}' 를 묶기 전에 썼다")
@@ -2045,6 +2257,10 @@ class Evaluation :
                     # (super.foo()와 비슷하지만 조상 하나를 이름으로 못박는 문법)
                     # (2026-11-27) 자기 이름(`ERC721.ownerOf()` — OpenZeppelin ERC721)도 같다: 그 컨트랙트에서 시작하는 정적 호출
                     return {"isBaseContract": True, "contractName": ident_str}
+                elif ident_str in (self.an.contract_cfgs or {}):
+                    # (2026-12-03 사용자 승인) 상속 관계가 없는 컨트랙트·인터페이스 이름도 스코프다 — 그 안에 선언된 enum·struct 타입과
+                    #   상수를 `C.X` 로 쓸 수 있다(Solidity 이름 해석). 예: `uint8(Pool.Access.Private)`(Controller.lendAllowed).
+                    return {"isContractScope": True, "contractName": ident_str}
                 else:
                     from Utils.Errors import UnresolvedName
                     raise UnresolvedName(ident_str, f"This '{ident_str}' is may be array or struct but may not be declared")
@@ -2140,6 +2356,7 @@ class Evaluation :
                         result_expr._library_base_type = base_type
                         result_expr._library_contract_cfg = contract_cfg
                         result_expr._implicit_first_arg = implicit_arg
+                        result_expr._receiver_expr = expr.base      # (2026-12-04) 오버로드 선택에서 첫 인자(정적 타입)
                         return result_expr
         
         # ──────────────────────────────────────────────────────────────
@@ -2214,7 +2431,14 @@ class Evaluation :
                 result_expr._dispatch_L = self.linearize(base_cfg)
                 return result_expr
 
-            raise ValueError(f"'{contract_name}.{member}' used outside a call (base-contract member)")
+            return self._contract_scope_member(contract_name, member)
+
+        if isinstance(baseVal, dict) and baseVal.get("isContractScope"):
+            contract_name = baseVal["contractName"]
+            if callerContext == "functionCallContext":
+                # 상속 관계가 없는 컨트랙트의 함수는 `C.f()` 로 부를 수 없다(인스턴스 `C(addr).f()` 가 필요) — Solidity 가 거부하는 식
+                raise ValueError(f"'{contract_name}.{member}()': '{contract_name}' is not a base contract of the executing contract")
+            return self._contract_scope_member(contract_name, member)
 
         # ──────────────────────────────────────────────────────────────
         # 0-2. this 키워드 처리 (this.foo(), this.balance, address(this).balance 등)
@@ -2246,6 +2470,30 @@ class Evaluation :
             if getattr(st, "typeCategory", None) == "elementary" \
                     and getattr(st, "elementaryTypeName", None) in ("bytes", "string"):
                 return UnsignedIntegerInterval.top(256)
+
+        # ──────────────────────────────────────────────────────────────
+        # 0-2c. 동적 bytes 의 `.push` / `.pop` (2026-12-03 사용자 결정)
+        #   동적 bytes·string 의 내용·길이는 모델링하지 않는다(값 = 심볼, 길이 = ⊤). 원소 쓰기 `b[i] = x` 와 같은 규칙(KNOWN_ISSUES I24-3,
+        #   Update.update_left_var_of_index_access_context): 바뀐 변수 — storage 참조면 그 위치(`bytes storage o = bytes(s)` 의 s) — 의 값을
+        #   ⊤ 로, memory 면 별칭일 수 있는 모든 memory bytes·string 도 ⊤. 길이는 원래 ⊤ 라 바꿀 것이 없다.
+        # ──────────────────────────────────────────────────────────────
+        if member in ("push", "pop") and callerContext == "functionCallContext":
+            st = self._static_type_of(expr.base, variables)
+            if getattr(st, "typeCategory", None) == "elementary"                     and getattr(st, "elementaryTypeName", None) == "bytes":
+                args, self._call_args = getattr(self, "_call_args", None) or [], None
+                for a_ in args:                               # 인자의 부수효과·오류는 그대로
+                    self.evaluate_expression(a_, variables)
+                up = self.an.updater
+                tgt = up.resolve_lhs_expr(expr.base, variables)
+                up.flush_resolved_write()
+                if not getattr(tgt, "typeInfo", None) or not hasattr(tgt, "value"):
+                    raise ValueError(f"`{expr.base}.{member}()`: 받는 bytes 변수를 찾지 못했다")
+                tgt.value = VariableEnv.top_from_soltype(tgt.typeInfo, tgt.identifier).value
+                if getattr(tgt.typeInfo, "dataLocation", None) != "storage":
+                    up.havoc_memory_bytes(variables)
+                    self.an.memory_bytes_writes = getattr(self.an, "memory_bytes_writes", 0) + 1
+                # `b.push()`(인자 없음)는 새로 붙인 0 바이트를 가리킨다 — 값 0. `push(x)`·`pop()` 은 값이 없다.
+                return BytesSet({0}, byte_size=1) if (member == "push" and not args) else None
 
         # ──────────────────────────────────────────────────────────────
         # 0-3. address 변수 (Phase 4b)
@@ -2290,54 +2538,8 @@ class Evaluation :
                     else:
                         raise ValueError(f"There is no global variable in function")
 
-            if baseVal.startswith("type(") and member == "max":
-                inner = baseVal[5:-1].strip()  # "uint256", "int224", "address", "MyERC20", ...
-                m = member  # 읽기 편하게 별도 변수로
-
-                if inner.startswith("uint") or inner.startswith("int"):
-                    signed = inner.startswith("int")
-                    bits_txt = inner.lstrip("uintint")  # '' 면 기본 256
-                    bits = int(bits_txt) if bits_txt else 256
-                    if signed:
-                        i_min = -2 ** (bits - 1)
-                        i_max = 2 ** (bits - 1) - 1
-                        if m == "max":
-                            return IntegerInterval(i_max, i_max, bits)
-                        elif m == "min":
-                            return IntegerInterval(i_min, i_min, bits)
-                    else:
-                        u_min = 0
-                        u_max = 2 ** bits - 1
-                        if m == "max":
-                            return UnsignedIntegerInterval(u_max, u_max, bits)
-                        elif m == "min":
-                            return UnsignedIntegerInterval(u_min, u_min, bits)
-
-                    # ---- address ------------------------------------------------------
-                if inner == "address":
-                    if m == "max":
-                        # ★ address의 max는 모든 주소 가능 → TOP
-                        return AddressSet.top()
-                    if m == "min":
-                        # ★ address의 min은 0 주소
-                        return AddressSet(ids={0})
-
-                    # ---- bytes<M>  (고정 길이) ----------------------------------------
-                if inner.startswith("bytes") and inner != "bytes":
-                    # 컴파일 타임 바이트 시퀀스 최대/최소 → 심볼릭 문자열이면 충분
-                    return f"{inner}.{m}"  # 예: "bytes32.max"
-
-                    # ---- 컨트랙트 타입  (MyERC20) --------------------------------------
-                    # creationCode / runtimeCode / interfaceId
-                if m in {"creationCode", "runtimeCode", "interfaceId"}:
-                    return f"symbolic_{inner}_{m}"  # 심볼릭 스트링
-
-                    # ---- type(SomeType).name ------------------------------------------
-                if m == "name":
-                    return inner  # 그냥 타입 이름 문자열
-
-                    # ---- 기타 미지원 멤버 ---------------------------------------------
-                return f"symbolicMeta({inner}.{m})"
+            # (2026-12-03 사용자 승인) 예전 문자열 기반 `type(...)` 분기(member == "max" 일 때만 들어가던 죽은 코드)는 지웠다 —
+            #   `type(T)` 는 MetaTypeContext → {"isType": True} 하나로만 평가되고 그 멤버는 아래 5 절 하나에서 처리한다.
 
             # address.code / address.code.length
             if baseVal == "code":
@@ -2352,7 +2554,7 @@ class Evaluation :
             # interface cast된 address에서 interface 함수 호출 (IERC20(x).balanceOf())
             cast_ifc = getattr(baseVal, '_cast_interface', None)
             if cast_ifc and callerContext == "functionCallContext":
-                lib_call = self._using_for_on_cast(cast_ifc, member, baseVal)
+                lib_call = self._using_for_on_cast(cast_ifc, member, baseVal, expr.base)
                 if lib_call is not None:
                     return lib_call
                 # interface function lookup → return type 기반 top 반환
@@ -2511,9 +2713,12 @@ class Evaluation :
                     return [BoolInterval.top(), f"symbol_{member}_returndata"]
 
             # interface cast된 address의 함수 호출 (IERC20(x).balanceOf())
-            cast_ifc = getattr(baseVal, '_cast_interface', None)
+            #   (2026-12-03 사용자 승인) 어느 인터페이스인지는 **수신자 식의 정적 타입**으로 정한다(Solidity 와 같다). 값의 태그
+            #   `_cast_interface` 는 형변환 결과에 정적 타입을 적어 둔 것일 뿐이라 정적 타입을 못 정할 때만 쓴다. 예전엔 태그만 봐서
+            #   디버그 입력으로 넣은 인터페이스 타입 값(`feeds[p]`·`pool.token` — 태그 없음)의 호출이 "unresolved address member" 였다.
+            cast_ifc = self._static_interface_of(expr.base, variables) or getattr(baseVal, '_cast_interface', None)
             if cast_ifc and callerContext == "functionCallContext":
-                lib_call = self._using_for_on_cast(cast_ifc, member, baseVal)
+                lib_call = self._using_for_on_cast(cast_ifc, member, baseVal, expr.base)
                 if lib_call is not None:
                     return lib_call
                 result_expr = Expression(
@@ -2544,9 +2749,15 @@ class Evaluation :
         # 5. Solidity type(uint).max / min  (baseVal == dict with "isType")
         # ──────────────────────────────────────────────────────────────
         if isinstance(baseVal, dict) and baseVal.get("isType"):
+            # (2026-12-03 사용자 승인) `type(T)` 의 멤버 — Solidity 정의 전부를 여기 한 곳에서. 예전엔 creationCode·runtimeCode·name 이
+            #   죽은 문자열 분기에만 있어 `type(UniswapV2Pair).creationCode` 가 예외였다.
             T = baseVal["typeName"]
             if member == "interfaceId":
                 return BytesSet.top(4)          # (2026-11-30) `type(I).interfaceId` — 인터페이스로 정해지는 bytes4 상수 → ⊤(4)
+            if member in ("creationCode", "runtimeCode"):
+                return f"symbol_type({T}).{member}"     # 동적 `bytes memory` — 엔진 규칙대로 심볼
+            if member == "name":
+                return f'"{T}"'                          # 컨트랙트 이름 문자열 리터럴(리터럴 표현과 같게 따옴표 포함)
             if member not in {"max", "min"}:
                 raise ValueError(f"Unsupported type property '{member}' for {T}")
 
@@ -2696,6 +2907,8 @@ class Evaluation :
             bits_str = "".join(ch for ch in type_name[4:] if ch.isdigit())  # "256" or "8" 등
             bits = int(bits_str) if bits_str else 256
 
+            # (2026-12-03 사용자 승인, INPUT_KEY_MODEL_DESIGN §3.4 주소 id 불변식) 주소 → 정수 규칙은 convert_to_uint 안으로 옮겼다
+            #   (EnumerableSet `bytes32(uint256(uint160(account)))` 키).
             # 2) sub_val이 IntegerInterval/UnsignedIntegerInterval 이라면:
             #    - 음수 부분은 0으로 clamp
             #    - 상한은 2^bits - 1로 clamp
@@ -3028,6 +3241,15 @@ class Evaluation :
                 return BoolInterval.bottom()
             return _bottom(leftInterval if not left_bottom else rightInterval)
 
+        # (2026-12-03 사용자 승인) bytesN 의 시프트·비트 연산 — Solidity 는 `bytesN << k`·`bytesN >> k`(k 는 부호 없는 정수)와
+        #   `bytesN & bytesN`·`|`·`^`(같은 N, 또는 그 크기에 맞는 숫자 리터럴)를 정의하고 결과는 bytesN 이다. 값은 big-endian 정수로
+        #   계산하고 N 바이트로 자른다. 예전엔 정수 구간만 받아 `data[i] >> 4`·`data[i] & 0x0f` 가 예외였다(RevertReasonParser).
+        if operator in ('<<', '>>', '&', '|', '^') and (isinstance(leftInterval, BytesSet) or isinstance(rightInterval, BytesSet)):
+            result = self._bytes_binary(expr, operator, leftInterval, rightInterval)
+            if isinstance(callerObject, (ArrayVariable, MappingVariable)):
+                return self.evaluate_binary_operator_of_index(result, callerObject)
+            return result
+
         # (Phase 4b) 산술·비트 연산은 공통 타입에서 계산 — 왼쪽 폭이 아니라(Solidity 의미)
         if operator in _ARITH_OPS:
             leftInterval, rightInterval = _unify_operand_types(expr, leftInterval, rightInterval)
@@ -3152,6 +3374,52 @@ class Evaluation :
         else:
             return result
 
+    @staticmethod
+    def _bytes_binary(expr, operator, L, R):
+        """bytesN 시프트·비트 연산(evaluate_binary_operator 참고). 값 집합끼리 모든 조합을 계산하고 BytesSet 의 상한(K)을 넘거나
+        한쪽이 ⊤ 이면 ⊤. 타입이 맞지 않는 조합(크기가 다른 bytes, 리터럴이 아닌 정수 등)은 Solidity 가 허용하지 않으므로 예외."""
+        def lit_value(e, v):
+            while getattr(e, "context", "") == "TupleExpressionContext" and len(getattr(e, "elements", None) or []) == 1:
+                e = e.elements[0]
+            if getattr(e, "context", "") == "LiteralExpContext" and isinstance(v, UnsignedIntegerInterval)                     and v.min_value is not None and v.min_value == v.max_value:
+                return v.min_value
+            return None
+
+        if operator in ('<<', '>>'):
+            if not isinstance(L, BytesSet) or not isinstance(R, (UnsignedIntegerInterval, IntegerInterval)):
+                raise ValueError(f"bytes shift: left must be bytesN and right an integer, got {type(L).__name__} and {type(R).__name__}")
+            n = L.byte_size
+            if L.is_bottom() or R.is_bottom():
+                return BytesSet.bot(n)
+            if L.is_top or R.min_value is None or R.max_value is None or R.min_value < 0                     or (R.max_value - R.min_value + 1) * len(L.values) > BytesSet.K:
+                return BytesSet.top(n)
+            mask = (1 << (8 * n)) - 1
+            out = {((v << k) if operator == '<<' else (v >> k)) & mask
+                   for v in L.values for k in range(R.min_value, R.max_value + 1)}
+            return BytesSet(out, byte_size=n) if len(out) <= BytesSet.K else BytesSet.top(n)
+
+        # & | ^
+        if isinstance(L, BytesSet) and not isinstance(R, BytesSet):
+            n, lv = L.byte_size, lit_value(expr.right, R)
+            if lv is None or lv >= (1 << (8 * n)):
+                raise ValueError(f"bytes bitwise: right operand must be bytes{n} or a fitting literal, got {type(R).__name__}")
+            R = BytesSet({lv}, byte_size=n)
+        elif isinstance(R, BytesSet) and not isinstance(L, BytesSet):
+            n, lv = R.byte_size, lit_value(expr.left, L)
+            if lv is None or lv >= (1 << (8 * n)):
+                raise ValueError(f"bytes bitwise: left operand must be bytes{n} or a fitting literal, got {type(L).__name__}")
+            L = BytesSet({lv}, byte_size=n)
+        if L.byte_size != R.byte_size:
+            raise ValueError(f"bytes bitwise: size mismatch bytes{L.byte_size} {operator} bytes{R.byte_size}")
+        n = L.byte_size
+        if L.is_bottom() or R.is_bottom():
+            return BytesSet.bot(n)
+        if L.is_top or R.is_top or len(L.values) * len(R.values) > BytesSet.K:
+            return BytesSet.top(n)
+        f = {'&': lambda x, y: x & y, '|': lambda x, y: x | y, '^': lambda x, y: x ^ y}[operator]
+        out = {f(x, y) for x in L.values for y in R.values}
+        return BytesSet(out, byte_size=n) if len(out) <= BytesSet.K else BytesSet.top(n)
+
     _ELEMENTARY_RE = re.compile(r"^(address|addresspayable|bool|string|bytes\d*|u?int\d*)$")
 
     def _soltype_of_type_expr(self, t) -> SolType:
@@ -3216,29 +3484,6 @@ class Evaluation :
             raise ValueError(f"abi.decode: type '{name}' is not defined")
         return st
 
-    def _elementary_type_top(self, type_name: str):
-        """
-        elementary 타입 이름 문자열(예: "uint256", "address", "bytes32") → 그 타입의
-        top 값. `abi.decode`의 타입-리스트 원소처럼 SolType 객체 없이 타입 이름만
-        있는 상황 전용 — 실제 SolType이 있는 경우는 Utils.Helper.top_from_soltype을 쓸 것.
-        """
-        t = (type_name or "").strip()
-        if t in ("address", "addresspayable", "address payable"):
-            return AddressSet.top()
-        if t == "bool":
-            return BoolInterval.top()
-        if t.startswith("uint"):
-            bits = int(t[4:]) if t[4:].isdigit() else 256
-            return UnsignedIntegerInterval.top(bits)
-        if t.startswith("int"):
-            bits = int(t[3:]) if t[3:].isdigit() else 256
-            return IntegerInterval.top(bits)
-        if t.startswith("bytes") and t[5:].isdigit():
-            return BytesSet.top(int(t[5:]))
-        if t in ("bytes", "string"):
-            return BytesSet.top()
-        raise ValueError(f"abi.decode: unsupported elementary type name '{type_name}'")
-
     def _evaluate_abi_call(self, expr, member_name: str):
         """
         abi.decode / abi.encode / abi.encodePacked / abi.encodeWithSelector /
@@ -3260,11 +3505,11 @@ class Evaluation :
 
             # (2026-12-01, I20-7) struct·배열·enum·컨트랙트 타입도 — 그 타입의 ⊤ (예전엔 기본 타입 이름만 알아보고 예외).
             results = []
+            #   (2026-12-03 사용자 승인) 기본 타입도 top_from_soltype 하나로 — 예전 `_elementary_type_top` 은 동적 string·bytes 를
+            #   32 바이트 BytesSet 으로 만들어 엔진 규칙("동적 string·bytes = 심볼")과 어긋났다(Timelock `_getRevertMsg` 의
+            #   `return "silent"` 와 `return abi.decode(d,(string))` 의 join 실패).
             for i, t in enumerate(type_exprs):
                 st = self._soltype_of_type_expr(t)
-                if st.typeCategory == "elementary":
-                    results.append(self._elementary_type_top(st.elementaryTypeName))
-                    continue
                 tv = VariableEnv.top_from_soltype(st, identifier=f"abi.decode_ret{i}")
                 if isinstance(tv, Variables) and \
                         not isinstance(tv, (StructVariable, ArrayVariable, MappingVariable, EnumVariable)):
@@ -3275,7 +3520,8 @@ class Evaluation :
 
         if member_name in ("encode", "encodePacked", "encodeWithSelector",
                             "encodeWithSignature", "encodeCall"):
-            return BytesSet.top()
+            # 반환 타입은 동적 `bytes memory` — 엔진 규칙대로 심볼(예전엔 32 바이트 BytesSet ⊤ 라 다른 동적 bytes 와 표현이 달랐다)
+            return f"symbol_abi.{member_name}"
 
         raise ValueError(f"abi.{member_name} is not a recognised abi function")
 
@@ -3407,16 +3653,23 @@ class Evaluation :
                     if lib_fcfg is None and func_name in lib_enums and n_args == 1:
                         return self._mapping_lookup_if_needed(
                             self._enum_cast(lib_enums[func_name], expr.arguments[0], variables), callerObject)
-                    # overload: 인자 개수로 매칭
-                    if lib_fcfg and len(lib_fcfg.parameters) != n_args:
-                        if func_name in ccfg.functions:
-                            for sig, fc in ccfg.functions[func_name].items():
-                                if len(fc.parameters) == n_args:
-                                    lib_fcfg = fc
-                                    break
+                    # (2026-12-04 사용자 승인) 오버로드 = 내부 호출과 같은 규칙(`_select_overload`: 개수 → 정확 일치 → 암시적
+                    #   변환, 못 고르면 예외). 예전엔 인자 개수만 맞는 첫 함수였다.
+                    overloads = (ccfg.functions or {}).get(func_name) or {}
+                    if overloads:
+                        lib_fcfg = self._select_overload(overloads, list(expr.arguments or []),
+                                                         dict(getattr(expr, "named_arguments", None) or {}),
+                                                         variables, func_name)
                 else:
-                    # n_args를 전달하여 처음부터 올바른 overload 선택
-                    lib_fcfg = ccfg.find_library_function(base_type, func_name, n_args=n_args)
+                    # (2026-12-04 사용자 승인) using-for — 수신자 타입에 붙은 같은 이름 함수 전부에서, 수신자를 첫 인자로 넣어
+                    #   내부 호출과 같은 규칙으로 고른다. 예전엔 인자 개수만 맞는 첫 함수(EnumerableSet `add(AddressSet, address)`
+                    #   대신 `add(Bytes32Set, bytes32)`).
+                    from Utils.CFG import using_overloads
+                    overloads = using_overloads(ccfg, base_type, func_name)
+                    lib_fcfg = (self._select_overload(overloads, [function_result._receiver_expr] + list(expr.arguments or []),
+                                                      dict(getattr(expr, "named_arguments", None) or {}),
+                                                      variables, func_name)
+                                if overloads else None)
 
                 return self._mapping_lookup_if_needed(
                     self.evaluate_library_function_call_context(
@@ -3499,16 +3752,7 @@ class Evaluation :
 
     def _member_pointer(self, arg_expr, proto, variables):
         """(M3b) memory 객체의 복합 멤버·원소에 넣을 포인터."""
-        ptr = self.memory_pointer(arg_expr, variables)
-        if ptr is None:
-            v = (self.evaluate_ref_call(arg_expr, variables) if getattr(arg_expr, "context", None) == "FunctionCallContext"
-                 else self.evaluate_expression(arg_expr, variables, None, None))
-            if self.an.storage.is_memory_ref(v):
-                ptr = v
-            else:
-                if not isinstance(v, (StructVariable, ArrayVariable)):
-                    raise ValueError(f"memory 멤버 `{arg_expr}`: 값이 struct·배열이 아니다({type(v).__name__})")
-                ptr = self.an.storage.alloc(variables, arg_expr, v, getattr(proto, "typeInfo", None), proto.identifier)
+        ptr = self.an.storage.to_memory(arg_expr, variables, arg_expr, getattr(proto, "typeInfo", None), proto.identifier)
         out = VariableEnv.copy_single_variable(ptr)
         out.identifier = proto.identifier
         return out
@@ -3781,52 +4025,69 @@ class Evaluation :
         return self.engine.invoke_callee(super_function_cfg, values, variables, kind="super", call_expr=expr)
 
     def evaluate_this_function_call_context(self, expr, variables, dispatch_L):
-        """this.f(...) — 외부 호출이므로 인자는 복사(참조 의미 없음). (Phase 4) 못 찾으면 예외(예전엔 ⊤/문자열)."""
+        """this.f(...) — 외부 호출이므로 인자는 복사(참조 의미 없음). (Phase 4) 못 찾으면 예외(예전엔 ⊤/문자열).
+        (2026-12-04 사용자 승인) 구현이 없는 함수(abstract 계약의 미구현 virtual — 구현은 하위 계약이 정한다)면 이름 호출과 같은
+        미구현 요약(`_unimplemented_call_summary`, DECISIONS D2-37). 예전엔 이 경로만 요약을 쓰지 않아 같은 함수를 `getCash()` 로
+        부르면 요약, `this.getCash()` 로 부르면 예외였다(Lender `redeemInternal`). 외부 호출이어도 같은 storage 에서 돌므로 요약의
+        "view/pure 가 아니면 상태 ⊤" 가 그대로 맞다."""
         this_function_cfg = self._dispatch(dispatch_L, expr.function.member, expr.arguments or [],
-                                           expr.named_arguments or {}, variables)
+                                           expr.named_arguments or {}, variables, allow_abstract=True)
+        if not this_function_cfg.has_body:
+            return self._unimplemented_call_summary(this_function_cfg, expr, variables)
         param_names = list(getattr(this_function_cfg, 'parameters', []) or [])
         values = self._ordered_call_args(expr.arguments or [], expr.named_arguments or {}, param_names,
                                          variables, this_function_cfg.function_name)
         return self.engine.invoke_callee(this_function_cfg, values, variables, kind="this", call_expr=expr)
 
     def convert_to_uint(self, sub_val, bits):
-        """
-        sub_val을 uintN 범위 [0 .. 2^bits−1] 로 변환/클램프
-        """
-        type_max = (1 << bits) - 1  # 2**bits - 1 과 동일
+        """명시적 변환 `uintN(x)` 의 값. (2026-12-03 사용자 승인) 원천 타입별 Solidity 규칙:
+        정수 → 2의 보수 자르기(_wrap_integer_range), bool → 0/1, bytesN → 그 바이트열의 big-endian 정수값(크기가 같아야 하는 변환),
+        주소 → 160 비트 값(주소 id 불변식, §3.4 — 예약 기호 id 1·100·101 과 여러 id 는 값을 모르므로 타입 전체),
+        hex 문자열 리터럴 → 그 값. 그 밖의 값(동적 string 심볼 등)은 Solidity 가 허용하지 않는 변환이거나 엔진 표현 오류이므로
+        명시적 예외 — 예전엔 `"symbolicUintN(..)"` 문자열을 값 자리에 돌려줘 다음 연산에서 엉뚱하게 터졌다(StringHelpers)."""
+        return self._convert_to_integer(sub_val, bits, signed=False)
 
-        # ────────────────────────────────────────────────────────
-        # 1) Interval 계열 (Unsigned / Integer)
-        # ────────────────────────────────────────────────────────
+    def _convert_to_integer(self, sub_val, bits, *, signed):
+        mk = IntegerInterval if signed else UnsignedIntegerInterval
+
+        def rng(lo, hi):
+            w_lo, w_hi = self._wrap_integer_range(lo, hi, bits, signed=signed)
+            return mk(w_lo, w_hi, bits)
+
+        def full():
+            return mk(-(1 << (bits - 1)), (1 << (bits - 1)) - 1, bits) if signed else mk(0, (1 << bits) - 1, bits)
+
         if isinstance(sub_val, (UnsignedIntegerInterval, IntegerInterval)):
-            if sub_val.is_bottom():  # ★ bottom 우선 검사 (도달 불가는 그대로 전파)
-                return UnsignedIntegerInterval(None, None, bits)
-            lo, hi = self._wrap_integer_range(sub_val.min_value, sub_val.max_value, bits, signed=False)
-            return UnsignedIntegerInterval(lo, hi, bits)
-
-        # ────────────────────────────────────────────────────────
-        # 2) BoolInterval  (0 또는 1)
-        # ────────────────────────────────────────────────────────
+            if sub_val.is_bottom():                       # 도달 불가는 그대로 전파
+                return mk(None, None, bits)
+            return rng(sub_val.min_value, sub_val.max_value)
         if isinstance(sub_val, BoolInterval):
-            return UnsignedIntegerInterval(
-                sub_val.min_value, sub_val.max_value, bits
-            )  # 이미 0‥1 범위
-
-        # ────────────────────────────────────────────────────────
-        # 3) 문자열(리터럴·symbolic) → symbolic 래퍼
-        # ────────────────────────────────────────────────────────
-        if isinstance(sub_val, str):
-            return f"symbolicUint{bits}({sub_val})"
-
-        # ────────────────────────────────────────────────────────
-        # 4) 기타(정수 등) → 그대로 Interval 로 래핑
-        # ────────────────────────────────────────────────────────
-        try:
-            v = int(sub_val)
-            lo, hi = self._wrap_integer_range(v, v, bits, signed=False)
-            return UnsignedIntegerInterval(lo, hi, bits)
-        except (ValueError, TypeError):
-            return f"symbolicUint{bits}({sub_val})"
+            if sub_val.is_bottom():
+                return mk(None, None, bits)
+            return mk(sub_val.min_value, sub_val.max_value, bits)
+        if isinstance(sub_val, BytesSet):
+            if sub_val.is_bottom():
+                return mk(None, None, bits)
+            if sub_val.is_top:
+                return full()
+            return rng(min(sub_val.values), max(sub_val.values))
+        if isinstance(sub_val, AddressSet):
+            if sub_val.is_bottom():
+                return mk(None, None, bits)
+            ids = list(getattr(sub_val, "ids", None) or [])
+            if (not getattr(sub_val, "is_top", False) and len(ids) == 1 and isinstance(ids[0], int)
+                    and ids[0] not in (1, 100, 101) and ids[0] >= 0):
+                return rng(ids[0], ids[0])
+            return full()
+        if isinstance(sub_val, bool):
+            return rng(int(sub_val), int(sub_val))
+        if isinstance(sub_val, int):
+            return rng(sub_val, sub_val)
+        if isinstance(sub_val, str) and _re_hexlit.fullmatch(sub_val.strip()):
+            v = int(sub_val.strip(), 16)
+            return rng(v, v)
+        raise ValueError("명시적 정수 변환 %sint%d(...) 의 피연산자 값을 정수로 해석할 수 없다: %r (%s)"
+                         % ("" if signed else "u", bits, sub_val, type(sub_val).__name__))
 
     @staticmethod
     def _wrap_integer_range(lo: int, hi: int, bits: int, *, signed: bool) -> tuple[int, int]:
@@ -3849,49 +4110,8 @@ class Evaluation :
         return t_lo, t_hi
 
     def convert_to_int(self, sub_val, bits):
-        """
-        주어진 sub_val(Interval·리터럴·symbolic)을
-        signed int<bits> 범위 [-2^(bits-1) .. 2^(bits-1)-1] 로 변환/클램프한다.
-        """
-        type_min = -(1 << (bits - 1))
-        type_max = (1 << (bits - 1)) - 1
-
-        # ────────────────────────────────────────────────────────
-        # 1) Interval → Interval
-        #    ⊥(bottom) 은 그대로 bottom 반환
-        # ────────────────────────────────────────────────────────
-        if isinstance(sub_val, (IntegerInterval, UnsignedIntegerInterval)):
-            if sub_val.is_bottom():  # ★ bottom 체크 (도달 불가는 그대로 전파)
-                return IntegerInterval(None, None, bits)
-            lo, hi = self._wrap_integer_range(sub_val.min_value, sub_val.max_value, bits, signed=True)
-            return IntegerInterval(lo, hi, bits)
-
-        # ────────────────────────────────────────────────────────
-        # 2) BoolInterval → 0/1 로 압축 후 위와 동일
-        # ────────────────────────────────────────────────────────
-        if isinstance(sub_val, BoolInterval):
-            # 0‥1 과 int<bits> 의 교집합은 그대로 0‥1
-            return IntegerInterval(
-                max(type_min, sub_val.min_value),
-                min(type_max, sub_val.max_value),
-                bits
-            )
-
-        # ────────────────────────────────────────────────────────
-        # 3) 문자열(리터럴·심볼릭)  → 그대로 symbolic 래퍼
-        # ────────────────────────────────────────────────────────
-        if isinstance(sub_val, str):
-            return f"symbolicInt{bits}({sub_val})"
-
-        # ────────────────────────────────────────────────────────
-        # 4) 기타(정수 등) → 그대로 Interval 로 래핑
-        # ────────────────────────────────────────────────────────
-        try:
-            v = int(sub_val)
-            lo, hi = self._wrap_integer_range(v, v, bits, signed=True)
-            return IntegerInterval(lo, hi, bits)
-        except (ValueError, TypeError):
-            return f"symbolicInt{bits}({sub_val})"
+        """명시적 변환 `intN(x)` 의 값 — convert_to_uint 와 같은 규칙(부호 있는 2의 보수 재해석)."""
+        return self._convert_to_integer(sub_val, bits, signed=True)
 
     def evaluate_type_wrap_unwrap(self, expr, variables, callerObject=None, callerContext=None):
         """
@@ -4042,9 +4262,20 @@ class Evaluation :
                 return self._mapping_lookup_if_needed(a.multiply(b).modulo(n), callerObject)
             return self._mapping_lookup_if_needed(UnsignedIntegerInterval.top(), callerObject)
 
-        # keccak256, sha256, ripemd160, blockhash → TOP (bytes32)
+        # (2026-12-03 사용자 승인 — ROADMAP 구현결정 2 "keccak256 은 계산하지 않는다" 의 좁은 예외) 인자가 **컴파일 시점 상수
+        #   바이트열**(문자열·hex 리터럴, 그것들의 abi.encodePacked, bytes(...) 형변환)이면 keccak256 을 정확히 계산한다 —
+        #   AccessControl 역할 상수 `ROLE = keccak256("ROLE")` 가 ⊤ 라 `_roles[ROLE]` 키가 칸 하나로 정해지지 않았다(입력 거부 52).
+        #   그 밖의 keccak256(진입 값이 섞인 인자)은 지금처럼 ⊤.
+        if function_name == "keccak256" and len(args) == 1:
+            raw = _const_bytes(args[0])
+            if raw is not None:
+                from Utils.Keccak import keccak256 as _k
+                return self._mapping_lookup_if_needed(BytesSet(values={int.from_bytes(_k(raw), "big")}, byte_size=32),
+                                                      callerObject)
+        # keccak256, sha256, blockhash → bytes32 ⊤, ripemd160 → bytes20 ⊤ — (2026-12-03 사용자 승인) Solidity 반환 타입대로. 예전엔 uint ⊤ 를
+        #   돌려줘 bytes32 변수와 합류할 때 값 종류가 어긋났다(get_deposit_root `node = sha256(..)`).
         if function_name in ("keccak256", "sha256", "ripemd160", "blockhash"):
-            return self._mapping_lookup_if_needed(UnsignedIntegerInterval.top(), callerObject)
+            return self._mapping_lookup_if_needed(BytesSet.top(20 if function_name == "ripemd160" else 32), callerObject)
 
         # ecrecover → TOP (address)
         if function_name == "ecrecover":

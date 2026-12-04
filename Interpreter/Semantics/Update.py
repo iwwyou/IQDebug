@@ -111,6 +111,13 @@ class Update :
             return True
         return False
 
+    def _multi_rooted(self, expr, variables) -> bool:
+        """경로의 뿌리가 다중 heap 객체인가(Storage.MULTI)."""
+        r = expr
+        while getattr(r, "context", None) in ("MemberAccessContext", "IndexAccessContext"):
+            r = r.base
+        return self._heap_rooted(expr) and self.an.storage.is_multi(variables, getattr(r, "identifier", ""))
+
     def _heap_rooted(self, expr) -> bool:
         st = self.an.storage
         r = expr
@@ -136,6 +143,20 @@ class Update :
         if isinstance(rVal, (StructVariable, ArrayVariable)) and self.an.storage.has_pointer(rVal) and \
                 not self._heap_rooted(expr):
             rVal = self.an.storage.materialize(rVal, variables)     # (M3b) memory → storage 등 복사 = 포인터를 푼 값
+        if not assume and rVal is not None and not getattr(self, "_in_weak", False) and self._multi_rooted(expr, variables):
+            # (2026-12-03 사용자 승인) 다중 heap 객체(실제 객체 여럿을 대표)에 쓰기 = weak — 옛 값 ⊔ 새 값 (Storage.MULTI)
+            #   = (쓰지 않은 환경) ⊔ (쓴 환경) — 그 객체가 대표하는 다른 실제 객체는 그대로일 수 있다. 쓰면 revert 하는 경우는 ⊥ 라 빠진다.
+            self._in_weak = True
+            try:
+                env = VariableEnv.copy_variables(variables)
+                self.update_left_var(expr, rVal, operator, env, callerObject, callerContext,
+                                     log, line_no, top_expr, assume)
+                merged = VariableEnv._merge_by_mode(VariableEnv.copy_variables(variables), env, "join")
+            finally:
+                self._in_weak = False
+            variables.clear()
+            variables.update(merged)
+            return None
         alts = split_choice(expr)
         if alts is not None:
             # 후보가 여럿인 위치에 쓰기 — 어느 후보인지 모르므로 후보마다 "옛 값 ∪ 새 값"(weak). 좁히기(assume)는 하지 않는다.
@@ -143,11 +164,17 @@ class Update :
                 return None
             if rVal is None:
                 raise ValueError(f"`{expr}`: 후보가 여럿인 storage 참조를 통한 delete·객체 찾기는 지원하지 않는다")
+            # (2026-12-03 사용자 승인) 정의 그대로 — 결과 환경 = ⊔_후보 (그 후보에 쓴 환경). 후보마다 환경 사본에 쓰고 합친다. 그 후보에 쓰면
+            #   revert 하는(길이 밖) 후보는 ⊥ 환경이라 합류의 항등원으로 빠진다. 예전엔 한 환경에 후보를 차례로 "옛 값 ∪ 새 값" 으로 써서
+            #   길이 0 인 후보 하나가 환경 전체를 ⊥ 로 만들었다(memory 회귀 c26, 길이를 모르는 배열의 요약 객체).
+            acc = None
             for alt in alts:
-                old = VariableEnv.copy_single_variable(self.resolve_lhs_expr(alt, variables))
-                self.update_left_var(alt, rVal, operator, variables, callerObject, callerContext,
+                env = VariableEnv.copy_variables(variables)
+                self.update_left_var(alt, rVal, operator, env, callerObject, callerContext,
                                      log, line_no, top_expr, assume)
-                _join_into(self.resolve_lhs_expr(alt, variables), old)
+                acc = VariableEnv._merge_by_mode(acc, env, "join")
+            variables.clear()
+            variables.update(acc)
             return None
         saved = (self._pending, self._assume)
         self._pending, self._assume = [], assume
@@ -249,6 +276,11 @@ class Update :
         # 이 폴백을 태워서 cast 표현식(.expression/.typeName만 있고 .left/.right는
         # 없음)이 인덱스로 쓰이면 조용히 None을 리턴하고 대입 자체가 사라졌음
         # (web3bugs_70_H_04, `totalLiquidityWeight[uint256(Paths.VADER)] = ...`에서 발견).
+        elif callerObject is None and callerContext is None and not self._assume:
+            # (2026-12-04 사용자 승인) 대입문의 왼쪽 식 자체가 저장 위치가 아니다 — 예전엔 아래 두 길로 조용히 None 이 되어 대입이
+            #   사라졌다. 문법이 `a = b = 9` 를 `(a = b) = 9` 로 묶던 때 Aave StableDebtToken·ReserveLogic 의 연쇄 대입이 이렇게
+            #   예외 없이 무시됐다(Parser/Solidity.g4 오른쪽 결합 수정). 조건 정제(assume)는 좁히기라 위치가 아니면 건너뛴다(건전).
+            raise ValueError(f"대입 대상 `{expr}` ({expr.context}) 은 저장 위치가 아니다 — 해석하지 못하는 대입을 건너뛰지 않는다")
         elif (expr.left is not None and expr.right is not None) or \
                 (callerObject is not None and callerContext == "IndexAccessContext"):
             return self.update_left_var_of_binary_exp_context(expr, rVal, operator, variables,
@@ -853,6 +885,10 @@ class Update :
             top_expr = None
     ):
         ident = expr.identifier
+        if getattr(expr, "_state_root", False) and caller_object is None:
+            # (2026-12-03) storage 위치의 뿌리 = 상태변수 — 지역·파라미터에 가려졌으면 보관 키로(Storage.state_root_key)
+            from Interpreter.Semantics.Storage import state_root_key
+            ident = state_root_key(expr, variables)
 
         # line_no를 헬퍼 함수에서 접근하기 위해 미리 결정
         actual_line_no = line_no if line_no is not None else self.an.current_start_line

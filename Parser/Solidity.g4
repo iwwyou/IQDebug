@@ -288,10 +288,18 @@ debugParam
 
 // (2026-11-27) 수신자 일반화 — Interpreter/Semantics/IReturnKey.py 의 키 규칙과 같다.
 //   A: 수신자 = 경로(식별자·멤버·index)          `token.f()`, `s.token.f()`, `pools[pid].f()`
-//   B: 수신자 = 캐스트, 안은 경로 또는 비움(`IFace()` = 원문 키로 이름 붙지 않는 그 인터페이스의 호출 전부)
+//   B: 수신자 = 캐스트, 안은 경로·기본 타입 캐스트의 중첩(`IFace(address(this))`, `IFace(address(s.token))`) 또는 비움
+//      (`IFace()` = 원문 키로 이름 붙지 않는 그 인터페이스의 호출 전부). (2026-12-03) 키 규칙(원문)과 맞춰 중첩 캐스트를 받는다 —
+//      예전엔 `IERC721Ownable(address(this)).ownerOf()` 키를 입력 문법이 읽지 못했다(NFTPermit).
 debugIReturn
     : '@IReturn' varRef '.' intentMemberName '(' ')' ireturnAccessChain? '=' debugValue        # IReturnPatternA
-    | '@IReturn' intentIdentifier '(' varRef? ')' '.' intentMemberName '(' ')' ireturnAccessChain? '=' debugValue   # IReturnPatternB
+    | '@IReturn' intentIdentifier '(' ireturnCastArg? ')' '.' intentMemberName '(' ')' ireturnAccessChain? '=' debugValue   # IReturnPatternB
+    ;
+
+ireturnCastArg
+    : varRef
+    | elementaryTypeName '(' ireturnCastArg ')'
+    | intentIdentifier '(' ireturnCastArg ')'
     ;
 
 ireturnAccessChain
@@ -546,6 +554,7 @@ interactiveStatement
   | interactiveForStatement
   | interactiveWhileStatement
   | interactiveDoWhileDoStatement
+  | interactiveBareBlock // (2026-12-04) 함수 안 단독 블록 `{ … }` 의 여는 줄
   | continueStatement // 일반적인 파서와 동일
   | breakStatement // 일반적인 파서와 동일
   | interactiveTryStatement
@@ -571,6 +580,9 @@ interactiveWhileStatement
 
 interactiveDoWhileDoStatement
   : 'do' '{' '}' ;
+
+interactiveBareBlock
+  : '{' '}' ;
 
 interactiveDoWhileWhileStatement
   : 'while' '(' expression ')' ';' ;
@@ -600,6 +612,8 @@ Fixed
 Ufixed
   : 'ufixed' | ( 'ufixed' [0-9]+ 'x' [0-9]+ ) ;
 
+// (2026-12-04) `**`·`?:`·대입은 오른쪽 결합(solc 0.8.0·0.8.38 forge 실측: 2**3**2 = 512, a = b = 9 → 둘 다 9).
+//   예전엔 표시가 없어 왼쪽 결합으로 파싱돼 연쇄 대입이 조용히 무시됐다(Aave StableDebtToken·ReserveLogic).
 expression
   : expression '[' expression? ']'                        # IndexAccess
   | expression '[' expression? ':' expression? ']'        # IndexRangeAccess
@@ -611,7 +625,7 @@ expression
   | 'type' '(' typeName ')'                               # MetaType
   | ('++'|'--'|'!'|'~'|'delete'|'-') expression           # UnaryPrefixOp
   | expression ('++'|'--')                                # UnarySuffixOp
-  | expression '**' expression                            # Exponentiation
+  | <assoc=right> expression '**' expression              # Exponentiation
   | expression ('*'|'/'|'%') expression                   # MultiplicativeOp
   | expression ('+' | '-') expression                     # AdditiveOp
   | expression ('<<' | '>>' | '>>>') expression           # ShiftOp
@@ -622,8 +636,8 @@ expression
   | expression ('==' | '!=') expression                   # EqualityOp
   | expression '&&' expression                            # AndOperation
   | expression '||' expression                            # OrOperation
-  | expression '?' expression ':' expression              # ConditionalExp
-  | expression ('=' | '|=' | '^=' | '&=' | '<<=' | '>>=' | '>>>=' | '+=' | '-=' | '*=' | '/=' | '%=') expression  # Assignment
+  | <assoc=right> expression '?' expression ':' expression              # ConditionalExp
+  | <assoc=right> expression ('=' | '|=' | '^=' | '&=' | '<<=' | '>>=' | '>>>=' | '+=' | '-=' | '*=' | '/=' | '%=') expression  # Assignment
   | 'new' typeName                                        # NewExp
   | tupleExpression                                       # TupleExp
   | inlineArrayExpression                                 # InlineArrayExp

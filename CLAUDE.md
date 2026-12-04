@@ -58,7 +58,7 @@ npx tsc --noEmit             # 타입체크
 
 - 통과: `test_session_flow`, `test_update`, `test_delete_cfg`, `test_try_catch`, `test_sparse_array`,
   `test_set_intents`, `test_ireturn_cast`, `test_blank_during`, `smoke_engine_api`(의존성 로드 단계 제외),
-  `test_overload_target`(2026-10-28 추가 — overload 타깃 지정), `test_try_catch`, `test_nav_symmetry`, `test_registry`, `test_normalize_source`·`test_multiline`(2026-11-06 추가), `test_intent_keywords`(2026-11-13 추가), `test_delete_fallthrough`(2026-11-16 추가 — 증분 update ≡ 새 analyze 차분), `test_this_context`(2026-11-16 추가 — `this.f()` 의 msg.sender/msg.value), `test_input_model`(2026-12-01 추가 — 규칙 B·키 단위 거부·미설정 배열, `evaluation/INPUT_KEY_MODEL_DESIGN.md`), `test_index_deps`(2026-12-02 추가 — 규칙 A 인덱스 변수 분석 `Analyzer/IndexDeps.py`), `test_storage_paths`(2026-12-02 추가 — 케이스 storage 경로 → 실제 slot, `evaluation/Dataset/storage_paths.py`, Foundry `cast` 대조)
+  `test_overload_target`(2026-10-28 추가 — overload 타깃 지정), `test_try_catch`, `test_nav_symmetry`, `test_registry`, `test_normalize_source`·`test_multiline`(2026-11-06 추가), `test_intent_keywords`(2026-11-13 추가), `test_delete_fallthrough`(2026-11-16 추가 — 증분 update ≡ 새 analyze 차분), `test_this_context`(2026-11-16 추가 — `this.f()` 의 msg.sender/msg.value), `test_input_model`(2026-12-01 추가 — 규칙 B·키 단위 거부·미설정 배열, `evaluation/INPUT_KEY_MODEL_DESIGN.md`), `test_index_deps`(2026-12-02 추가 — 규칙 A 인덱스 변수 분석 `Analyzer/IndexDeps.py`), `test_storage_paths`(2026-12-02 추가 — 케이스 storage 경로 → 실제 slot, `evaluation/Dataset/storage_paths.py`, Foundry `cast` 대조), `test_entry_equiv`(2026-12-02 추가 — 키 안 내부 호출의 진입 시점 동등 키 `entryKey`, `Analyzer/EntryEquiv.py`), `test_memory_model`(2026-12-03 추가 — memory 객체 모델 34 경우, forge 실측값 포함 검사, `temp/memory_model/MemCases.sol`), `test_state_root`(2026-12-03 추가 — storage 참조 뿌리 = 상태변수, 이름 가로채기), `test_bottom_strict`(2026-12-03 추가 — ⊥ 환경 strictness: refine·분기 판정·문장 실행), `test_block_scope_join`·`test_library_overload`·`test_literal_overload`·`test_local_defaults`(2026-12-04 추가 — 블록 닫기는 합류 전·라이브러리 오버로드·리터럴 오버로드·지역변수 0 기본값, DECISIONS D2-24–27), `test_do_while`(2026-12-04 추가 — do-while = 본문 한 번 + while, forge 실측·S1–S4, D2-28), `test_grammar_gap`(2026-12-04 추가 — 코드 줄 구문 오류 = GrammarGapError, 단독 블록, 키워드 단어 경계, D2-29), `test_slot_containers`(2026-12-04 추가 — 입력 칸 = 실제로 읽는 칸: 위치 전용 식·지역 포인터 번역·경로 배열 원소, D2-30), `test_do_while_incremental`(2026-12-04 추가 — do-while 본문 증분 편집 ≡ 새 분석, B′ 떼기·다시 만들기, D2-34), `test_assoc`(2026-12-04 추가 — `**`·삼항·대입 오른쪽 결합, forge 실측값, D2-35), `test_expr_fixes`(2026-12-04 추가 — 의존성 빌드 엔진 지문·`this.f()` 미구현 요약·40 자리 hex = address·문장 반환값 = 노드 OUT·대입 오른쪽 읽기 순서, D2-36–40). `test_nav_symmetry` 에 중첩 루프 착지(D2-32)·한 줄 빈 블록(D2-33) 사례 추가
 - ⚠ 여러 스크립트가 `⊤`·`—` 를 출력해 **cp949 콘솔에서 UnicodeEncodeError 로 죽는다**(단언 자체는 통과).
   `PYTHONIOENCODING=utf-8` 로 실행할 것.
 - 부분 실패(데이터셋 의존): `test_transaction` T8 — 옛 데이터셋 파일(`evaluation/Dataset/target_contraction_auto/*.sol`)이
@@ -120,11 +120,13 @@ DebugInitializer=입력→추상값, YulEval).
 - `sess.structure()` 를 스코프 없이 호출하면 폴백이 **컨트랙트의 마지막 함수**를 집는다. 항상
   `contract`, `func` 를 명시할 것.
 - 분석 실패가 예외가 아니라 **조용한 오분석**으로 나타나는 경우가 많다 → 결과가 이상하면 diagnostics 부터.
-  코드 줄의 ANTLR 구문 오류는 콘솔에만 찍히고 복구된 트리가 그대로 분석된다(`KNOWN_ISSUES.md` I9).
+  코드 줄의 ANTLR 구문 오류는 2026-12-04 부터 `GrammarGapError` 로 멈춘다(`KNOWN_ISSUES.md` I9 해결) — 이 오류가 나면 문법·문맥 판정의 결손이다.
 - 렉서는 `ParserHelpers.new_lexer(src, intent=…)` 로만 만든다. intent 전용 단어(`array`, `Entry`, `not` …)는
   `intent=True` 일 때만 키워드이고 코드에서는 `Identifier` 다(2026-11-13).
 - 의존성 로드는 `Dependencies.main.load_project_deps(sa, ca, deps_root, exclude)` 하나다. 데이터셋 deps 는
   `evaluation/Dataset/build_deps.py` 가 타깃 import 폐포마다 `deps/<타깃 id>/` 로 만든다(생성물, git 제외).
+  빌드는 만든 엔진 코드의 지문을 갖는다 — 엔진(`Parser`·`Analyzer`·`Interpreter`·`Domain`·`Utils`·`Dependencies`)을 고치면 로드가
+  `StaleBuild` 로 멈추므로 `build_deps.py --jobs 1` 로 다시 빌드한다(415 타깃 약 7 분, 2026-12-04 D2-36).
   재현된 미해결 오류는 `evaluation/KNOWN_ISSUES.md`.
 
 ## 참고 문서

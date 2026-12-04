@@ -241,5 +241,29 @@ check("P1-3 bytes32 different keys -> different cells", st is not None and not d
 st, ds, err = run(BY, {"k": bx("zz")})
 check("P1-3 malformed bytes rejected", any(k == "k" for k, _r, _m in ds), err or ds)
 
+# ───── (2026-12-03, 사용자 승인) keccak256 상수 키 · 주소 → 정수 형변환 키 ─────
+KK = """contract C {
+    bytes32 public constant ROLE = keccak256("POOL_ADMIN");
+    mapping(bytes32 => uint256) roles;
+    function f() public returns (uint256 r) {
+        r = roles[ROLE];
+    }
+}"""
+st, ds, err = run(KK, {"roles[ROLE]": iv(5)})
+check("keccak256 of string-literal constant is a concrete key", st is not None and not ds and norm(st.get("r")) == "[5,5]",
+      err or (st and st.get("r"), ds))
+KA = """contract C {
+    mapping(bytes32 => uint256) idx;
+    function f(address account) public returns (uint256 r) {
+        r = idx[bytes32(uint256(uint160(account)))];
+    }
+}"""
+st, ds, err = run(KA, {"account": ad(0x10001), "idx[bytes32(uint256(uint160(account)))]": iv(9)})
+check("address -> uint cast of a concrete address id is a concrete key", st is not None and not ds and norm(st.get("r")) == "[9,9]",
+      err or (st and st.get("r"), ds))
+st, ds, err = run(KA, {"account": ad(101), "idx[bytes32(uint256(uint160(account)))]": iv(9)})
+check("reserved id (msg.sender default 101) is not a value -> key rejected", reasons(ds, "idx[bytes32(uint256(uint160(account)))]") != [],
+      err or ds)
+
 print(f"\n{len(FAILS)} failed" + (": " + ", ".join(FAILS) if FAILS else ""))
 sys.exit(1 if FAILS else 0)

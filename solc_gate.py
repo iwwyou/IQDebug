@@ -86,7 +86,7 @@ class Project:
     def load(cls, deps_root, exclude=()) -> "Project":
         from Dependencies.registry import current_build, select_units
         root = pathlib.Path(deps_root)
-        _, manifest = current_build(root)
+        _, manifest = current_build(root, check_engine=False)      # 소스만 읽는다(단위 pkl 을 쓰지 않음)
         _, tid = select_units(manifest, exclude)
         files, target = {}, None
         for uid, m in manifest["units"].items():

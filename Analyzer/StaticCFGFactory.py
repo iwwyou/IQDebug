@@ -255,12 +255,13 @@ class StaticCFGFactory:
 
     @staticmethod
     def param_type_str(p_type) -> str:
-        """파라미터 타입 → 시그니처 문자열 (오버로드 구분용)."""
-        return (getattr(p_type, 'elementaryTypeName', None) or
-                getattr(p_type, 'structTypeName', None) or
-                getattr(p_type, 'enumTypeName', None) or
-                getattr(p_type, 'interfaceName', None) or
-                str(p_type.typeCategory or "unknown"))
+        """파라미터 타입 → 시그니처 문자열 (오버로드 구분용). (2026-12-04 사용자 승인, B2) 정확한 선언 타입(`Utils/TypeKey.type_str`) —
+        예전엔 배열 `array`·mapping `mapping`·컨트랙트 타입 `address` 로 거칠어 서로 다른 오버로드가 같은 키로 겹칠 수 있었다."""
+        from Utils.TypeKey import type_str
+        s = type_str(p_type)
+        if s is None:
+            raise ValueError(f"parameter type has no signature string: {getattr(p_type, 'typeCategory', None)}")
+        return s
 
     @staticmethod
     def make_function_cfg(an: ContractAnalyzer,
@@ -454,7 +455,15 @@ class StaticCFGFactory:
             elif et == "address":
                 # address의 기본값은 address(0)
                 v.value = AddressSet(ids={0}) if is_return_param else AddressSet.top()
-            else:  # bytes / string …
+            elif et.startswith("bytes") and et[5:].isdigit():
+                # (2026-12-04 사용자 승인) bytesN — 이름 붙은 반환 변수는 0 으로 시작한다(Solidity 기본값). 예전엔 둘 다 심볼 문자열이라
+                #   0 으로 초기화되지 않았고 BytesSet 과 합류하면 예외였다.
+                from Domain.BytesSet import BytesSet
+                n = int(et[5:])
+                v.value = BytesSet(values={0}, byte_size=n) if is_return_param else BytesSet.top(n)
+            elif et in ("string", "bytes") and is_return_param:
+                v.value = ""                # (2026-12-04) 빈 문자열·빈 bytes 로 시작(지역변수의 기본값과 같은 표현)
+            else:  # 파라미터 string / bytes — 심볼(입력마다 다른 값)
                 v.value = f"symbol_{ident}"
 
             an.register_var(v)

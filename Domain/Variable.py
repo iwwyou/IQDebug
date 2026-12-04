@@ -88,7 +88,12 @@ class StorageRef(Variables):
         self.targets = list(targets) if targets is not None else ([target] if target is not None else [])
         self.hidden = hidden or {}
         self.dangling = None        # pop·delete 로 배열 밖이 된 원소를 가리키면 그 이유(쓰면 오류) — Storage.mark_dangling
+        # (2026-12-03 사용자 승인) 도달 불가 경로의 참조(⊥) — "아직 묶이지 않은 참조"(targets 빈 선언)와 구분한다
+        self.bottom = False
         self.value = "→ " + " | ".join(str(t) for t in self.targets) if self.targets else "→ (unbound)"
+
+    def is_bottom(self) -> bool:
+        return bool(getattr(self, "bottom", False))
 
     @property
     def target(self):

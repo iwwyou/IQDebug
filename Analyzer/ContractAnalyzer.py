@@ -146,9 +146,10 @@ class ContractAnalyzer:
 
         # 새로 추가된 코드 블록의 컨텍스트를 분석
         if stripped_code.endswith(';'):
-            if 'while' in stripped_code :
-                self.current_context_type = "doWhileWhile"
-                pass
+            # (2026-12-04 사용자 승인) do-while 꼬리 `} while (c);` — 정규화 뒤 중괄호 없는 `while (…) …;` 는 이것뿐이다
+            #   (본문 없는 while 은 Solidity 에 없고, 한 줄 본문은 normalize_source 가 중괄호로 감싼다). 예전엔 'while' 이 들어 있으면
+            #   이 값을 넣고 바로 아래에서 simpleStatement 로 덮어써, 일반 문장으로 파싱(ANTLR 오류 복구)돼 빈 while 루프가 됐다.
+            is_do_tail = re.match(r"while\s*\(", stripped_code) is not None and "{" not in stripped_code
 
             parent_context = self.find_parent_context(start_line)
             if parent_context in ["contract", "library", "interface",
@@ -193,7 +194,7 @@ class ContractAnalyzer:
                 self.current_target_contract = self.find_contract_context(start_line)
                 self.current_target_struct = self.find_struct_context(start_line)
             else:  # constructor, function, --- # 시작 규칙 : interactiveBlockUnit
-                self.current_context_type = "simpleStatement"
+                self.current_context_type = "doWhileWhile" if is_do_tail else "simpleStatement"
                 self.current_target_contract = self.find_contract_context(start_line)
                 self.current_target_function, self.current_target_function_param_types = self.find_function_context(start_line)
 
@@ -353,7 +354,8 @@ class ContractAnalyzer:
         if shadows and chain:
             inner = self.sa.full_code_lines.get(chain[0], "").strip().lstrip("}").strip()
             is_fn = self.determine_top_level_context(inner) in self._ASM_BOUNDARY
-            unsupported = (not is_fn) and (inner == "{" or inner.startswith(("unchecked", "do", "try", "catch")))
+            # (2026-12-04) do 블록은 이제 출구(do_exit·back-edge)에서 닫힌다 — 제한 목록에서 뺐다
+            unsupported = (not is_fn) and (inner == "{" or inner.startswith(("unchecked", "try", "catch")))
         return shadows, unsupported
 
     @staticmethod
@@ -614,56 +616,26 @@ class ContractAnalyzer:
             if stripped_code.startswith("}"):
                 stripped_code = stripped_code[1:].lstrip()
 
-            if stripped_code.startswith("abstract contract"):
-                return "abstract contract"
-            elif stripped_code.startswith("contract"):
-                return "contract"
-            elif stripped_code.startswith("interface"):
-                return "interface"
-            elif stripped_code.startswith("library"):
-                return "library"
-            elif stripped_code.startswith("function"):
-                return "functionDefinition"
-            elif stripped_code.startswith("constructor"):
-                return "constructor"
-            elif stripped_code.startswith("fallback"):
-                return "fallback"
-            elif stripped_code.startswith("receive"):
-                return "receive"
-            elif stripped_code.startswith("modifier"):
-                return "modifier"
-            elif stripped_code.startswith("struct"):
-                return "struct"
-            elif stripped_code.startswith("enum"):
-                return "enum"
-            elif stripped_code.startswith("event"):
-                return "event"
-            elif stripped_code.startswith("if"):
-                return "if"
-            elif stripped_code.startswith("else if"):
-                return "else_if"
-            elif stripped_code.startswith("else"):
-                return "else"
-            elif stripped_code.startswith("for"):
-                return "for"
-            elif stripped_code.startswith("while"):
-                return "while"
-            elif stripped_code.startswith("do"):
-                return "do_while"
-            elif stripped_code.startswith("try"):
-                return "try"
-            elif stripped_code.startswith("catch"):
-                return "catch"
-            elif stripped_code.startswith("assembly"):
-                return "assembly"
-            elif stripped_code.startswith("unchecked"):
-                return "unchecked"
-            elif stripped_code.startswith("return") :
-                return "return"
-            else:
-                # User-defined type 변수 선언 또는 일반 statement
-                # (예: LockedStake memory x = ..., mapping assignment 등)
-                return "simpleStatement"
+            # (2026-12-04 사용자 승인) 키워드는 단어 경계까지 본다 — 예전엔 접두어 비교라 `doTransfer(…) {`·`format(…) {`·
+            #   `returnValue = …` 가 do-while·for·return 으로 분류될 수 있었다(do-while 이 실제로 CFG 를 만들게 되며 드러남).
+            def kw(word):
+                return re.match(re.escape(word) + r"(?![\w$])", stripped_code) is not None
+
+            if re.fullmatch(r"\{\s*\}?", stripped_code):   # `{` 줄 또는 레코드 `{⏎}`
+                return "block"                 # (2026-12-04, I9) 함수 안의 단독 블록 `{ … }` — 예전엔 문맥이 없어 소스 단위로 파싱됐다
+            for word, ctx_name in (("abstract contract", "abstract contract"), ("contract", "contract"),
+                                   ("interface", "interface"), ("library", "library"),
+                                   ("function", "functionDefinition"), ("constructor", "constructor"),
+                                   ("fallback", "fallback"), ("receive", "receive"), ("modifier", "modifier"),
+                                   ("struct", "struct"), ("enum", "enum"), ("event", "event"),
+                                   ("if", "if"), ("else if", "else_if"), ("else", "else"), ("for", "for"),
+                                   ("while", "while"), ("do", "do_while"), ("try", "try"), ("catch", "catch"),
+                                   ("assembly", "assembly"), ("unchecked", "unchecked"), ("return", "return")):
+                if kw(word):
+                    return ctx_name
+            # User-defined type 변수 선언 또는 일반 statement
+            # (예: LockedStake memory x = ..., mapping assignment 등)
+            return "simpleStatement"
 
         except ValueError as e:
             print(f"Error: {e}")
@@ -1166,7 +1138,12 @@ class ContractAnalyzer:
         from Utils.Helper import ParserHelpers
         from Analyzer.EnhancedSolidityVisitor import EnhancedSolidityVisitor
         from Parser.SolidityParser import SolidityParser
-        tree = ParserHelpers.generate_parse_tree(f"__iq_loc = {text};", "simpleStatement")
+        from Utils.Errors import GrammarGapError
+        try:
+            tree = ParserHelpers.generate_parse_tree(f"__iq_loc = {text};", "simpleStatement")
+        except GrammarGapError as e:
+            # 디버그 입력의 위치 식 — 구문 오류는 문법 결손이 아니라 입력 오류다(2026-12-04)
+            raise ValueError(f"위치 식 `{text}` 의 구문 오류: {'; '.join(e.errors[:2])}") from e
         stack = [tree]
         while stack:
             n = stack.pop()
@@ -2430,49 +2407,41 @@ class ContractAnalyzer:
     # Analyzer/ContractAnalyzer.py  내부 메소드들 추가/교체
 
     def process_do_statement(self):
+        """(2026-12-04 사용자 승인) `do {` — 루프 골격(φ·본문·cond·exit)을 만든다(DynamicCFGBuilder.build_do_statement)."""
         ccf = self.contract_cfgs[self.current_target_contract]
         self.current_target_function_cfg = ccf.get_function_cfg(self.current_target_function, param_types=self.current_target_function_param_types)
         fcfg = self.current_target_function_cfg
         if not fcfg:
             raise ValueError("No current target function to attach do-while.")
-
-        pred = self.builder.get_current_block()  # prev 앵커
-        self.builder.build_do_statement(
-            cur_block=pred, line_no=self.current_start_line,
-            fcfg=fcfg, line_info = self.sa.line_info
-        )
+        pred = self.builder.get_current_block()
+        self.builder.build_do_statement(cur_block=pred, line_no=self.current_start_line, fcfg=fcfg,
+                                        line_info=self.sa.line_info, end_line=getattr(self, "current_end_line", None))
+        ccf.update_function_cfg(self.current_target_function, fcfg)
 
     def process_do_while_statement(self, condition_expr):
+        """(2026-12-04 사용자 승인) `} while (c);` — 같은 줄(닫는 `}` 줄을 다시 쓴다)에 등록된 do_end 의 루프를 닫는다."""
         ccf = self.contract_cfgs[self.current_target_contract]
         self.current_target_function_cfg = ccf.get_function_cfg(self.current_target_function, param_types=self.current_target_function_param_types)
         fcfg = self.current_target_function_cfg
         if not fcfg:
             raise ValueError("No current target function to attach do-while.")
-
-        # while 라인에서의 pred 앵커 = do_end_*
-        pred = self.builder.get_current_block()
-        if not getattr(pred, "is_do_end", False):
-            raise ValueError("`while (...)` arrived but preceding `do {}` was not found.")
-
-        # do_entry = pred(do_end)
-        G = fcfg.graph
-        do_entry = None
-        for pp in G.predecessors(pred):
-            if getattr(pp, "is_do_entry", False):
-                do_entry = pp
-                break
-        if do_entry is None:
-            raise ValueError("do-while: do_entry could not be found behind do_end.")
-
-        # ★ builder 가 exit 노드를 반환하도록
-        exit_node = self.builder.build_do_while_statement(
-            do_entry=do_entry, while_line=self.current_start_line,
-            fcfg=fcfg,
-            condition_expr = condition_expr,
-            line_info = self.sa.line_info
-        )
-
-        # ★ seed = loop exit
+        line = self.current_start_line
+        if self.current_edit_event == "modify":
+            # (2026-12-04, I27) 조건만 바뀐 in-place 수정 — while 과 같다(조건 노드는 B′ 밖이라 B′ 는 그대로 맞다)
+            closed = [n for n in (self.sa.line_info.get(line, {}).get("cfg_nodes") or [])
+                      if getattr(n, "is_do_end", False) and n in fcfg.graph
+                      and n.do_body.do_cond.condition_expr is not None]
+            if len(closed) != 1:
+                raise ValueError(f"line {line}: `while (...);` 수정 — 이 줄에서 닫힌 do 블록을 찾지 못했다(후보 {len(closed)})")
+            closed[0].do_body.do_cond.condition_expr = condition_expr
+            return
+        ends = [n for n in (self.sa.line_info.get(line, {}).get("cfg_nodes") or [])
+                if getattr(n, "is_do_end", False) and n in fcfg.graph and n.do_body.do_cond.condition_expr is None]
+        if len(ends) != 1:
+            raise ValueError(f"line {line}: `while (...);` — 닫을 do 블록을 찾지 못했다(후보 {len(ends)})")
+        self.builder.build_do_while_statement(do_end=ends[0], while_line=line, fcfg=fcfg,
+                                              condition_expr=condition_expr, line_info=self.sa.line_info)
+        ccf.update_function_cfg(self.current_target_function, fcfg)
 
     def process_try_statement(self, function_expr, returns):
         ccf = self.contract_cfgs[self.current_target_contract]

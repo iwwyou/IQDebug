@@ -43,6 +43,18 @@ class AnnotationSyntaxError(ValueError):
         self.errors = errors
 
 
+class GrammarGapError(ValueError):
+    """(2026-12-04 사용자 승인, KNOWN_ISSUES I9) 코드 줄이 IQDebug 문법(Parser/Solidity.g4 의 interactive 규칙)에 맞지 않는다.
+    해석하는 코드는 solc 컴파일 게이트를 통과했으므로 소스 오류(SourceError)가 아니라 **우리 문법·문맥 판정의 결손**이다 —
+    엔진 내부 실패로 분류한다. 예전엔 ANTLR 오류를 콘솔에만 찍고 복구된 트리를 정상 입력처럼 분석했다(조용한 오분석 —
+    `} while (c);` 가 빈 while 루프가 된 do-while, `revert Errors.NotGov();` 가 두 문장이 된 것)."""
+    def __init__(self, text: str, rule: str, errors: list):
+        super().__init__(f"문법 결손(파서 규칙 {rule}) `{text[:120]}`: " + "; ".join(errors[:3]))
+        self.text = text
+        self.rule = rule
+        self.errors = errors
+
+
 class UndefinedType(SourceError, UnresolvedName):
     """어디에도 선언이 없는 타입 이름 — 소스 오류(SourceError)이면서 미해석 이름(UnresolvedName)."""
     def __init__(self, name: str, message: str, line: int | None = None):

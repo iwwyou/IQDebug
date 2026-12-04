@@ -66,11 +66,15 @@ def _cap(path: str) -> str:
     return ".".join(path.split(".")[:_MAX_SEG + 1])
 
 
-def _extend(names, suffix):
-    """저장소·파라미터 경로 이름에 멤버 경로를 이어 붙인다(전역은 그대로). 길이는 _cap."""
+def _extend(names, suffix, container=None):
+    """저장소·파라미터 경로 이름에 멤버 경로를 이어 붙인다(전역은 그대로). 길이는 _cap.
+    container(이름) 가 주어지면 그 이름이 컨테이너(struct·배열·mapping)를 가리킬 때만 잇고, 아니면 이름을 그대로 둔다(2026-12-03) —
+    값(스칼라) 이름에 멤버를 이으면 `_operationBalances.amount.currentBlock.currentBlock…` 같은 뜻 없는 이름이 조합으로 불어나
+    VotingEscrow 에서 이름 4,126 개·165 초였다. 그대로 둔 이름은 close() 가 그 아래 경로까지 풀므로 막는 쪽이다."""
     if not suffix:
         return set(names)
-    return {(k, _cap(p + suffix)) if k in ("s", "p") else (k, p) for k, p in names}
+    return {(k, _cap(p + suffix)) if k in ("s", "p") and (container is None or container((k, p + suffix))) else (k, p)
+            for k, p in names}
 
 
 def _member_base(e):
@@ -370,6 +374,30 @@ class IndexDepAnalyzer:
                 return True
             return getattr(t, "typeCategory", None) in ("struct", "array", "mapping")
 
+        def path_type(k, q):
+            """이름(종류, 경로) → 그 경로의 타입(index 는 mapping·배열을 건너 struct 까지 내려가 멤버를 찾는다). 모르면 None."""
+            parts = q.split(".")
+            t = root_type(k, parts[0])
+            for m in parts[1:]:
+                for _ in range(8):
+                    cat = getattr(t, "typeCategory", None)
+                    if cat == "mapping":
+                        t = getattr(t, "mappingValueType", None)
+                    elif cat == "array":
+                        t = getattr(t, "arrayBaseType", None)
+                    else:
+                        break
+                d = getattr(t, "structDef", None) if getattr(t, "typeCategory", None) == "struct" else None
+                if d is None:
+                    return None
+                mt = d.members.get(m)
+                t = getattr(mt, "typeInfo", mt)
+            return t
+
+        def container(nm):
+            """이어 붙인 경로가 실제 타입으로 풀리는가(멤버가 그 struct 에 있다) — 아니면 잇지 않는다."""
+            return nm[0] in ("s", "p") and path_type(nm[0], nm[1]) is not None
+
         def local_is_ref(v):
             t = ltypes.get(v)
             if t is None:
@@ -487,7 +515,7 @@ class IndexDepAnalyzer:
                     # 가리키는 경로에 멤버를 이어 붙인다(그 경로에 별칭으로 쓴 값은 끝에서 close 가 푼다) ∪ 어느 칸인지 정한 값의 의존
                     r |= (dep[name] - alias[name]) | _extend(alias[name], suffix)
                 elif suffix and is_local:
-                    r |= _extend(dep[name], suffix)      # 별칭을 모르는 참조(호출이 돌려준 storage 참조 등) — 의존 전체를 이어 붙인다
+                    r |= _extend(dep[name], suffix, container)   # 별칭을 모르는 참조(호출이 돌려준 storage 참조 등) — 컨테이너 이름에만 잇는다
                 else:
                     r |= set(dep[name])
             pfx = name
@@ -603,7 +631,7 @@ class IndexDepAnalyzer:
                     res |= memo[2]
                     continue
                 tmemo: dict = {}
-                tr = lambda names: self._translate(names, bind, tmemo)
+                tr = lambda names: self._translate(names, bind, tmemo, container)
                 r_ret = tr(s.ret)
                 res |= r_ret
                 out.keys |= tr(s.keys)
@@ -742,7 +770,7 @@ class IndexDepAnalyzer:
                 mps = list(getattr(mod, "parameters", []) or [])
                 bind = {p: E(a) for p, a in zip(mps, margs)}
                 bloc = {p: loc_of(a) for p, a in zip(mps, margs)}
-                tr = lambda names, bind=bind: self._translate(names, bind)
+                tr = lambda names, bind=bind: self._translate(names, bind, None, container)
                 out.keys |= tr(s.keys)
                 for sv, d in s.writes.items():
                     write_path(sv, tr(d))
@@ -773,7 +801,7 @@ class IndexDepAnalyzer:
 
     # ───────────────────────── 도우미 ─────────────────────────
     @staticmethod
-    def _translate(names, bind, memo=None):
+    def _translate(names, bind, memo=None, container=None):
         """callee 이름 → 호출자 이름. 파라미터 경로(`p.f`)는 인자의 의존에 `.f` 를 이어 붙인다(경로 단위, 2026-12-02).
         memo: 한 호출 지점 안에서 이름별 번역 재사용(같은 이름이 쓰기 항목마다 되풀이된다)."""
         r = set()
@@ -783,7 +811,7 @@ class IndexDepAnalyzer:
                 if t is None:
                     root, _, rest = nm[1].partition(".")
                     d = bind.get(root, set()) or set()
-                    t = _extend(d, "." + rest) if rest else d
+                    t = _extend(d, "." + rest, container) if rest else d
                     if memo is not None:
                         memo[nm] = t
                 r |= t
@@ -857,20 +885,28 @@ class IndexDepAnalyzer:
                     using.append(lib)
                 seen = set()
                 rt = self._type_name_of(base, env, ltypes)
+                # (2026-12-03) 타입 이름은 한정자를 떼고 비교한다 — `EnumerableMap.UintToAddressMap` 과 라이브러리 파라미터의
+                #   `UintToAddressMap` 이 달라 진짜 후보가 빠졌고 `_tokenOwners.get(tokenId)` 의 tokenId 를 놓쳤다(ERC721, 외부 검토 라운드 11 Q7).
+                from Utils.TypeKey import canonical_type as short       # (2026-12-03) 엔진 공통 표준 형태
+                named = []
                 for l in using:
                     if id(l) in seen:
                         continue
                     seen.add(id(l))
                     for g in (getattr(l, "functions", {}).get(member) or {}).values():
+                        named.append(g)
                         # (2026-12-02) 받는 쪽 타입과 첫 파라미터 타입이 다르면 후보가 아니다 — 이름만 보면 `apy.add(x)`(SafeMath)에
                         #   EnumerableSet.add 까지 붙어 `_indexes[value]` 가 키로 잡혔다(BSB). 모르면 후보로 둔다(막는 쪽).
                         if rt is not None:
                             ps = list(getattr(g, "parameters", []) or [])
                             pt = getattr((getattr(g, "related_variables", {}) or {}).get(ps[0]), "typeInfo", None) if ps else None
                             pn = self._tname(pt) if pt is not None else None
-                            if pn is not None and pn != rt:
+                            if pn is not None and short(pn) != short(rt):
                                 continue
                         out.append((g, base))
+                if named and not any(r is base for _g, r in out):
+                    # 이름이 맞는 후보가 있는데 타입 비교로 전부 빠졌다 — 타입 이름 표기 차이일 수 있으니 전부 둔다(막는 쪽)
+                    out += [(g, base) for g in named]
         out = [(g, r) for g, r in out if getattr(g, "graph", None) is not None]
         # (2026-12-02) 오버로드는 인자 개수로 거른다(수신자 = using-for 첫 파라미터). 맞는 후보가 없으면 전부 둔다(막는 쪽).
         #   안 거르면 `mul_(Exp, Exp)` 가 모든 `mul_` 에 붙어 오버로드끼리 거짓 재귀 묶음이 된다(ComptrollerG7).

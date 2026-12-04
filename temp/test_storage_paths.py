@@ -92,5 +92,30 @@ for p, why in [("bal[self]", "배포 주소"), ("named[abc]", "동적"), ("cfg.n
     except SP.Unresolved as e:
         check("unresolved " + p, why in str(e), str(e))
 
+# (2026-12-03) immutable 의 배포 코드 위치 · 외부 함수 selector(baseline mock 용)
+SRC2 = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+interface IOracle {
+    function price() external view returns (uint256);
+    function price(address a) external view returns (uint256);
+}
+contract Base {
+    address public immutable owner;
+    constructor(address o) { owner = o; }
+}
+contract K is Base {
+    uint256 public immutable cap;
+    IOracle oracle;
+    constructor(uint256 c) Base(msg.sender) { cap = c; }
+    function f() external view returns (uint256) { return oracle.price() + cap + uint160(owner); }
+}"""
+U = SP.compile_unit({"K.sol": SRC2}, solc, "K.sol")
+check("compile unit", U.err is None, U.err)
+im = U.immutables("K")
+check("immutable code refs (own + inherited)", set(im) == {"owner", "cap"} and all(r and r[0]["length"] == 32 for r in im.values()), im)
+sels = dict(U.selectors("price"))
+ref = subprocess.run([str(_cast), "sig", "price()"], capture_output=True, text=True).stdout.strip().splitlines()[-1] if _cast.exists() else None
+check("selectors of all overloads", set(sels) == {"price()", "price(address)"} and (ref is None or sels["price()"] == ref), (sels, ref))
+
 print(f"\n{len(FAILS)} failed" + (": " + ", ".join(FAILS) if FAILS else ""))
 sys.exit(1 if FAILS else 0)
