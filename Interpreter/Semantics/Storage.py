@@ -200,7 +200,7 @@ class Storage:
     HEAP = "@heap"
 
     def heap_name(self, site) -> str:
-        key = site if isinstance(site, str) else f"{id(site) & 0xffffff:06x}"
+        key = site if isinstance(site, str) else f"{id(site):x}"      # (2026-12-05) 자르지 않는다 — 24 비트면 서로 다른 지점이 겹친다(D2-42(b))
         return f"{self.HEAP}{self.REF_SEP}{key}"
 
     # (2026-12-03 사용자 승인) memory 객체 표현의 통일 —
@@ -399,15 +399,19 @@ class Storage:
             return None
         return roots(expand_refs(expr, variables))
 
-    def freeze_ref(self, name, type_info, init_expr, variables):
+    def freeze_ref(self, name, type_info, init_expr, variables, site_expr=None):
         """(StorageRef, {숨은 변수 이름: 값 칸}) — 경로의 index 를 variables 에서 지금 값으로 고정한다. 환경은 바꾸지 않는다
         (callee 파라미터는 호출자 환경에서 고정하고 callee 환경에 넣는다).
         숨은 변수 이름은 묶는 자리(식)마다 다르다(`d␞<자리>.k0`) — 분기마다 다른 곳에 묶은 참조가 합류해도 서로의 index 가 섞이지 않고,
-        루프에서 같은 자리를 다시 묶으면 같은 이름이라 index 가 정수처럼 join·widening 된다."""
+        루프에서 같은 자리를 다시 묶으면 같은 이름이라 index 가 정수처럼 join·widening 된다.
+        (2026-12-05 사용자 승인) `<자리>` 는 `site_expr`(없으면 init_expr) — **CFG 문장에 붙어 해석 내내 같은 원래 식 객체**여야 한다.
+        계산용 init_expr 가 참조를 펼친 사본이면(memory_pointer) 해석할 때마다 새 객체라 반복마다 새 숨은 변수가 생겨 환경이 계속
+        커졌고, fixpoint 가 수렴하지 못해 실행마다 시간이 달랐다(해제된 주소가 우연히 재사용될 때만 멈춤 — KNOWN_ISSUES I31).
+        주소는 자르지 않는다 — 24 비트로 자르면 서로 다른 자리의 이름이 겹쳐 숨은 index 가 덮어써질 수 있다(DECISIONS D2-42)."""
         counter = [0]
         hidden = {}
         aliases = {}
-        site = f"{id(init_expr) & 0xffffff:06x}"
+        site = f"{id(site_expr if site_expr is not None else init_expr):x}"
 
         def hidden_key(container, value, index_expr=None):
             hk = f"{name}{self.REF_SEP}{site}.k{counter[0]}"

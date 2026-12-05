@@ -445,24 +445,32 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
      표기 차이로 줄·호출 이름 대응) · **mismatch 0 · unmatched 0** · 오류 0. 이전 mismatch 195·unmatched 305 는 대조 스크립트 개선 전 실행
      (`array` vs `address[]` 표기, modifier 호출 지점)이었다. 데이터셋 안에서 엔진이 solc 와 다른 함수를 조용히 고른 경우는 없다.
 
-## I31. 같은 코드·입력에서 실행마다 해석 시간(종료 여부)이 달라진다 — 2026-12-04 발견, 조사 전
+## I32. 결정성 수정(D2-42) 뒤 남은 것 — 2026-12-05
 
-입력 없는 동적 memory 구조체 배열 루프 `for (i = 0; i < rs.length; ++i) { R memory r = rs[i]; total = r.oi; }` 가 6 번 중 1 번은 2 초에
-끝나고 5 번은 40 초 안에 끝나지 않는다. `PYTHONHASHSEED` 를 고정해도 같은 시드에서 갈린다(5 초 / 시간 초과). 끝난 실행의 결과값은 같았다(total ⊤)
-— 지금 확인된 것은 시간·종료의 비결정성이다. `R memory r = rs[i];` 만이면 약 5 초, `total = total + 1` 루프는 1 초. D2-41 수정 전에도 같다.
-- 가설(미검증): 메모리 주소로 짓는 이름 — `Evaluation.memory_pointer` 의 `@heapp{id(expr)}`, `new_{id(expr)}`, `temp_…_{id(expr)}`,
-  `Update` 의 `symbolic_index_{id(expr)}`, `Engine` shadow `@{id(stmt)}` — 이 실행마다 달라 이름 정렬·합류 순서가 바뀌고 fixpoint 진행이 달라진다.
-- 영향: DECISIONS 8(결정적), 지연 시간 측정의 전제. VotingEscrow `_delegate` 의 82–680 s 흔들림(I25 B5, "기계 부하")이 이것일 가능성(미확인).
-- 다음: `id()` 이름을 결정적 이름(호출 지점·노드·순번)으로 바꾼 사본으로 반복 실행해 가설 검증. F0 재측정은 이 뒤에.
+외부 LLM 검토가 지적한 것과 D2-42 가 다루지 않은 것. 우선순위 순.
+1. ~~참조 의미론 검증~~ — ✅ 2026-12-05 확인: forge 6 경우(`temp/ref_semantics/RefSem.sol`, `test_ref_semantics`) 전부 건전. 3 정확(같은 함수
+   두 번 호출이 돌려준 참조, 별칭 대조군, 묶은 뒤 인덱스 변경), 3 넓음(`saved = r` 뒤 재바인딩 total [10,20]/forge 10, 루프 뒤 불확실한 참조로 쓰기
+   [7,10]/10·[7,20]/7 — weak 로 됨, 복사해 둔 참조로 쓰기 [10,99]/99). 넓은 것은 루프 머리가 모든 반복의 i 를 합치는 비관계형 손실 — saved 가 r 을
+   "따라 움직이는" 위험은 틀린 값이 아니라 정밀도 손실로만 나타났다(루프 본문이 머리의 합친 i 로 해석되므로). 정밀도를 올리려면 루프 펼치기·관계형 도메인.
+2. **주소로 짓는 다른 이름** — 24 비트 자르기는 2026-12-05 전부 없앴다(`Storage.heap_name`, 호출 인자 객체 `arg:…@id`, 호출 프레임 `@id` —
+   서로 다른 지점이 겹치는 위험). 남은 것: 이름이 주소라 실행 간 비교 불가(`heap_name(site)`·shadow `@{id(stmt)}`·`symbolic_index_`·`new_`·`temp_`).
+   원래 객체를 넘기는 한 실행 안에서는 안정 — **결과에는 영향 없음**(결정성 회귀로 확인). 프로그램 위치 기반 이름(함수·문장·식 경로)으로 한 번에
+   정리하는 것은 다음 단계(외부 검토 권고안).
+3. narrowing 종료(N_MAX 30) — 2026-12-05 구현 확인: 수렴 상태에서 transfer 를 다시 적용하는 표준 하강 반복이고 join 노드는 위 경계만 좁힌다
+   (`Interval.narrow`) → transfer 가 단조면 어디서 끊어도 건전. 결함이 아니라 보증용 검사(post-fixpoint 단언) 후보로 남긴다.
+4. `.k<n>` 번호 — 후보 순서가 바뀌면 다른 index 가 같은 번호를 공유해 index 범위가 넓어질 수 있다 → 정밀도 위험(값이 넓어질 뿐, 범위 밖 index 는
+   그 경로 ⊥). 후보 순서는 이제 결정적(D2-42). 확인만.
+5. ~~`traverse_loop_nodes` 가 루프 밖 노드를 담는가~~ — 2026-12-05 확인: 함수 출구 sink(`RETURN`·`ERROR`)가 루프 노드 집합에 들어가지만 엔진이
+   처리한다 — 루프 안 `return`/`break`/`revert` 5 경우(n 구체·범위) 값이 정확([7,100]·[100,107]·revert 경로 제외 등).
 
 ---
 
 ## I30. F0 비-Yul 실패 — 남은 것 (2026-12-04)
 
 F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1. 1–4 는 해결(아래 해결됨 I30), 남은 것:
-1. D2-41(memory 포인터 풀기)의 **최소 재현 회귀 사례가 없다** — 작은 예제 9 개(필드 인덱스·지역 인덱스·입력 없음)는 수정 전에도 통과했다. 실제
-   Seaport `_applyCriteriaResolvers` 에서는 함수 진입 입력 객체(`@heapframe:…advancedOrders:target[0].parameters`)의 `offer` 필드가 다른 heap 객체를
-   가리키는 포인터로 들어 있었다(이 조건을 아직 작은 예제로 만들지 못함). 재현이 어려우면 실제 함수를 회귀 사례로 쓴다.
+1. ~~D2-41 최소 재현 회귀 사례~~ — 작은 예제 15 개로는 재현 못 함(수정 전에도 통과) → 실제 함수로 회귀(`test_dataset_regressions`: Seaport
+   `_applyCriteriaResolvers` 이유가 포인터 오류가 아니라 Yul — 수정 전 코드로는 실패 확인, 2026-12-05). 같은 테스트가 I28·I30 의 고친 함수 7 개를
+   F0 조건(기본 입력·새 의존성 빌드)으로 다시 돌린다 — 전부 기대대로(ok).
 2. ConsiderationInternal `_performFinalChecksAndExecuteOrders` 의 `merge: Variables 와 StorageRef` 는 같은 계열로 추정 — 지금은 Yul `mstore` 에
    가려져 확인할 수 없다.
 3. Yul — Seaport 2(함수 타입·enum 변수에 Yul 대입)와 288 은 명시적 미지원(DECISIONS E-14).
@@ -470,6 +478,16 @@ F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1
 ---
 
 ## 해결됨
+
+### I31. 같은 코드·입력에서 실행마다 해석 시간(종료 여부)이 달라진다 — ✅ 2026-12-05
+
+입력 없는 memory 구조체 배열 루프 `for (i = 0; i < rs.length; ++i) { R memory r = rs[i]; total = r.oi; }` 가 실행마다 1.6 s ~ 끝나지 않음
+(transfer 207/519/621/…, `PYTHONHASHSEED` 고정해도 갈림). 원인: `memory_pointer` 가 숨은 index 변수 이름을 참조를 펼친 **사본**의 주소로
+지어 반복마다 새 숨은 변수가 생겼다(바퀴마다 그때의 i 범위를 담은 새 칸 A=[0,0], B=[0,1], …, 옛 칸은 남음) → 환경이 계속 커져 수렴 실패,
+해제된 주소가 우연히 재사용될 때만 멈춤. `id()` 를 순번으로 바꾸는 실험은 효과 없음(새 객체엔 새 번호) — 원인과 맞는다. 부수 원인:
+`traverse_loop_nodes` 의 `set` 순회 순서(transfer 41/42). 수정: 이름 자리 = 원래 식, 주소 자르기 제거, 루프 노드 발견 순서 — DECISIONS D2-42.
+외부 LLM 검토 동의. 결과 transfer 41 고정·0.1–0.3 s. 회귀 `temp/test_determinism.py`. 기존 회귀 34 통과. 남은 것 I32.
+VotingEscrow `_delegate` 의 82–680 s 흔들림(I25 B5)과의 관계는 미확인(F0 기본 입력으로는 수정 전후 모두 1 s — 흔들림은 케이스 생성기 입력에서였다).
 
 ### I30. F0 비-Yul 실패 1–4 + 루프 밖 조건부 부수효과(I29) — ✅ 2026-12-04
 

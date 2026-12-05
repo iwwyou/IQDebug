@@ -18,6 +18,19 @@ from Interpreter.Semantics.Evaluation import coerce_to_declared
 from collections import deque
 from typing import cast
 
+
+class _OrderedNodes(dict):
+    """(2026-12-05) 발견 순서를 지키는 노드 집합 — `add`·`in`·순회·`len`. 순회는 그 시점 사본(순회 중 add 해도 안전).
+    `traverse_loop_nodes` 가 쓴다: 루프 fixpoint 의 작업 순서가 실행마다 같아야 한다(DECISIONS D2-42)."""
+    __slots__ = ()
+
+    def add(self, x):
+        self[x] = None
+
+    def __iter__(self):
+        return iter(list(self.keys()))
+
+
 class Engine:
     def __init__(self, an: "ContractAnalyzer"):
         self.an = an
@@ -861,7 +874,7 @@ class Engine:
                 return None
             return p_vars
 
-        loop_nodes: set[CFGNode] = self.traverse_loop_nodes(head)
+        loop_nodes = self.traverse_loop_nodes(head)          # 발견 순서 집합(D2-42)
         from collections import defaultdict
         visit_cnt: defaultdict[CFGNode, int] = defaultdict(int)
         in_vars: dict[CFGNode, dict[str, Variables] | None] = {n: None for n in loop_nodes}
@@ -1443,7 +1456,7 @@ class Engine:
                     #   인자가 memory 객체가 아니면(상태변수·calldata·새 값) 호출 지점에 새 객체(복사 의미)
                     ptr = self.eval.memory_pointer(aexpr, caller_env) if (aexpr is not None and caller_env is not None) else None
                     if ptr is None:
-                        ptr = storage.alloc(bindings, f"arg:{fcfg.function_name}:{pname}@{id(call_expr) & 0xffffff:06x}",
+                        ptr = storage.alloc(bindings, f"arg:{fcfg.function_name}:{pname}@{id(call_expr):x}",
                                             val, proto.typeInfo, pname)
                     nb = VariableEnv.copy_single_variable(ptr)
                     nb.identifier, nb.typeInfo = pname, proto.typeInfo
@@ -1600,7 +1613,7 @@ class Engine:
         # (Phase 4) 인자 바인딩 — invoke_callee 가 만든 새 파라미터 객체
         for pname, b in (param_bindings or {}).items():
             start_block.variables[pname] = b
-        self._memoryize_frame(start_block.variables, fcfg, f"@{id(_call_expr) & 0xffffff:06x}")
+        self._memoryize_frame(start_block.variables, fcfg, f"@{id(_call_expr):x}")
         # (2026-10-23) 이 함수 프레임의 선택자 셀은 이 호출에서 새로 묶인다 — 이전 호출(같은 함수)이 남긴 셀을 쓰지 않는다
         an.storage.purge_scope(start_block.variables, fcfg.function_name)
 
@@ -2686,7 +2699,7 @@ class Engine:
         return None
 
     # Engine 클래스 내부에 추가
-    def traverse_loop_nodes(self, loop_head: CFGNode) -> set[CFGNode]:
+    def traverse_loop_nodes(self, loop_head: CFGNode) -> "_OrderedNodes":
         """
         loop_head(while/for/do-while 의 조건 노드)에서 전진하며 루프 본문 노드를 수집한다.
         절단점은 **이 루프 자신의 exit** = 자기 헤더의 False 엣지가 가리키는 노드뿐이다.
@@ -2703,11 +2716,16 @@ class Engine:
           넣기 때문에 바깥 루프 카운터가 ⊤ 로 남을 수 있다(알려진 정밀도 비용).
           대안인 hierarchical(recursive) 방식은 2중 루프에서 14배 느리고(47s) 증분 빌드
           중간 상태에서 터져서 채택하지 않았다 — 상세는 decision #49.
+
+        ★ (2026-12-05 사용자 승인) 돌려주는 집합은 **발견 순서를 지킨다**(`_OrderedNodes`). CFG 노드는 주소 기반 해시라 `set` 의
+          순회 순서가 실행마다 달랐고, 이 순서가 widening·narrowing 작업 목록(`reachable = [n for n in loop_nodes …]`, N_MAX 로 끊김)과
+          출구 계산의 순서를 정해 같은 입력에서 작업량이 갈렸다(KNOWN_ISSUES I31, DECISIONS D2-42). successors 순서는 간선 삽입
+          순서(networkx)라 결정적이다.
         """
         G = self.an.current_target_function_cfg.graph
         own_exit = {s for s in G.successors(loop_head)
                     if G[loop_head][s].get("condition") is False}
-        visited: set[CFGNode] = set()
+        visited = _OrderedNodes()
         stack = [loop_head]
         while stack:
             cur = stack.pop()

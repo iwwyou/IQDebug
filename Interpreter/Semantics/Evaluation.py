@@ -1991,7 +1991,9 @@ class Evaluation :
             cur = self.evaluate_expression(ex, variables, None, None)
             if Storage.is_memory_ref(cur):
                 return cur
-            ref, hidden = st.freeze_ref(f"{heap}p{id(expr) & 0xffffff:06x}", None, ex, variables)
+            # (2026-12-05 사용자 승인) 숨은 index 이름의 자리 = 원래 식 `expr`(문장에 붙은 객체) — 계산은 펼친 사본 `ex` 로 하지만
+            #   `ex` 는 호출마다 새 객체라 그 주소로 이름을 지으면 루프에서 반복마다 새 숨은 변수가 생긴다(KNOWN_ISSUES I31, D2-42).
+            ref, hidden = st.freeze_ref(f"{heap}p{id(expr):x}", None, ex, variables, site_expr=expr)
             variables.update(hidden)
             ref.memory = True
             return ref
