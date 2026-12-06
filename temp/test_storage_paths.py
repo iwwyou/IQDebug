@@ -117,5 +117,53 @@ sels = dict(U.selectors("price"))
 ref = subprocess.run([str(_cast), "sig", "price()"], capture_output=True, text=True).stdout.strip().splitlines()[-1] if _cast.exists() else None
 check("selectors of all overloads", set(sels) == {"price()", "price(address)"} and (ref is None or sels["price()"] == ref), (sels, ref))
 
+# (2026-12-05, d1-c.7) 배포 코드에 위치가 없는 immutable — 추상 컨트랙트 / 그 immutable 을 읽는 external 함수가 없는 컨트랙트.
+# 예전엔 "layout 에 없다" 로 줄이 baseline 준비에서 빠졌다(OZ EIP712·Seaport ConsiderationInternal 등 80 줄). 이제 AST 로 immutable 판정.
+SRC3 = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+abstract contract E {
+    bytes32 private immutable _H;
+    constructor(string memory n) { _H = keccak256(bytes(n)); }
+    function _sep() internal view returns (bytes32) { return _H; }
+}
+contract I is E {
+    uint256 internal immutable _C;
+    constructor() E("x") { _C = block.chainid; }
+    function _g() internal view returns (uint256) { return _C + uint256(_sep()); }
+}"""
+U3 = SP.compile_unit({"E.sol": SRC3}, solc, "E.sol")
+check("compile unit (no-ref immutables)", U3.err is None, U3.err)
+check("abstract / internal-only: no code refs", U3.immutables("E") == {} and U3.immutables("I") == {}, (U3.immutables("E"), U3.immutables("I")))
+check("immutable decls by AST (own + inherited)", U3.immutable_decls("I") == {"_C": "I", "_H": "E"} and U3.immutable_decls("E") == {"_H": "E"},
+      (U3.immutable_decls("I"), U3.immutable_decls("E")))
+_c3 = {"target": None, "contract": "I", "state": [{"path": "_H", "value": 5}, {"path": "_C", "value": 1}], "params": [], "externals": []}
+_orig_unit = SP.unit_of
+SP.unit_of = lambda _t: U3
+try:
+    _s3 = SP.annotate_case(_c3)
+finally:
+    SP.unit_of = _orig_unit
+check("annotate: no-ref immutable → code_refs null + declared_in, not unresolved",
+      not _s3["unresolved"] and _s3["immutable_harness"] == 2
+      and all(x["immutable"]["code_refs"] is None and x["immutable"]["code_refs_missing"] for x in _c3["state"])
+      and _c3["state"][0]["immutable"]["declared_in"] == "E", (_s3, _c3["state"]))
+
+# (2026-12-05, d1-c.7) reinstantiate 줄의 배열 index 위치 정보 — slot = base + index·slots_per_element + rest_slot_delta
+_arr = []
+r = SP.resolve(L, "nest[7][a1].list[2]", A, _arr)
+check("array_index: dynamic array under mapping",
+      len(_arr) == 1 and _arr[0]["dynamic"] and _arr[0]["index_pos"] == 2 and _arr[0]["index"] == 2
+      and int(_arr[0]["base_slot"], 16) + 2 * _arr[0]["slots_per_element"] + _arr[0]["rest_slot_delta"] == int(r["slot"], 16), (_arr, r))
+_arr = []
+r = SP.resolve(L, "packed[5]", A, _arr)
+check("array_index: packed elements (uint64, 4 per slot)",
+      _arr[0]["elements_per_slot"] == 4 and int(_arr[0]["base_slot"], 16) + 5 // 4 == int(r["slot"], 16) and r["offset"] == (5 % 4) * 8, (_arr, r))
+_arr = []
+r = SP.resolve(L, "fixedArr[2]", A, _arr)
+check("array_index: static array base = own slot", not _arr[0]["dynamic"] and int(_arr[0]["base_slot"], 16) == slot_of("fixedArr"), _arr)
+_arr = []
+SP.resolve(L, "nest[7][a1].b", A, _arr)
+check("array_index: none for mapping-only path", _arr == [], _arr)
+
 print(f"\n{len(FAILS)} failed" + (": " + ", ".join(FAILS) if FAILS else ""))
 sys.exit(1 if FAILS else 0)

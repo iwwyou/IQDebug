@@ -82,6 +82,40 @@ class Unit:
             walk(src.get("ast"))
         return {names[i]: r for i, r in refs.items() if i in names}
 
+    def immutable_decls(self, contract):
+        """그 컨트랙트(상속 선형화 전부)의 immutable 상태변수 → 선언한 컨트랙트 이름. 배포 코드 위치(`immutables`)와 별개로 AST 로만 정한다:
+        추상 컨트랙트는 배포 코드가 없고, external 함수가 그 immutable 을 읽지 않으면 solc 가 박을 위치를 만들지 않아 `immutableReferences` 가 빈다
+        (예: OZ `EIP712`·Seaport `ConsiderationInternal`). 더 파생된 쪽 선언이 먼저(같은 이름이면 그것)."""
+        defs = {}
+
+        def walk(n):
+            if isinstance(n, dict):
+                if n.get("nodeType") == "ContractDefinition":
+                    defs[n.get("id")] = n
+                for v in n.values():
+                    walk(v)
+            elif isinstance(n, list):
+                for v in n:
+                    walk(v)
+        entry_ast = None
+        for f, src in self.out.get("sources", {}).items():
+            walk(src.get("ast"))
+            if f == self.entry:
+                entry_ast = src.get("ast")
+        cands = [d for d in defs.values() if d.get("name") == contract]
+        if entry_ast is not None:                                  # 타깃 파일의 컨트랙트를 먼저(같은 이름이 여럿일 때)
+            in_entry = [d for d in cands if any(x is d for x in (entry_ast.get("nodes") or []))]
+            cands = in_entry or cands
+        if not cands:
+            return {}
+        out = {}
+        for cid in cands[0].get("linearizedBaseContracts") or []:
+            d = defs.get(cid) or {}
+            for m in d.get("nodes") or []:
+                if m.get("nodeType") == "VariableDeclaration" and m.get("stateVariable") and m.get("mutability") == "immutable":
+                    out.setdefault(m.get("name"), d.get("name"))
+        return out
+
 
 def compile_unit(sources: dict, solc, entry: str | None = None) -> Unit:
     req = {"language": "Solidity", "sources": {k: {"content": v} for k, v in sources.items()},
@@ -184,16 +218,22 @@ def _elem_place(base_slot: int, i: int, etype: dict):
     return base_slot + i * ((nb + 31) // 32), 0
 
 
-def resolve(layout: dict, path: str, addresses: dict) -> dict:
-    """경로 → {"slot": "0x…", "offset": 바이트, "type": 타입 label, "bytes": 크기}. 못 풀면 Unresolved."""
+def resolve(layout: dict, path: str, addresses: dict, arrays_out: list | None = None) -> dict:
+    """경로 → {"slot": "0x…", "offset": 바이트, "type": 타입 label, "bytes": 크기}. 못 풀면 Unresolved.
+    arrays_out 을 주면 경로의 배열 index 단계마다 위치 계산 정보를 넣는다(`reinstantiate` 줄 — 범위 실험에서 index 를 바꿔 다시 계산, d1-c.7):
+    {index_pos(경로의 몇 번째 [..]), index(이 경로의 값), base_slot(정적 = 배열 slot, 동적 = keccak(slot)), dynamic, element_bytes,
+     elements_per_slot(원소 ≤16 바이트, 압축) | slots_per_element, rest_slot_delta·rest_offset(뒤가 struct 멤버뿐일 때 원소 → 최종 위치, 아니면 null)}."""
     types = layout.get("types") or {}
     root, toks = _parse(path)
     ent = next((e for e in layout.get("storage", []) if e["label"] == root), None)
     if ent is None:
         raise Unresolved("상태변수 `%s` 가 layout 에 없다(상속·immutable·constant?)" % root)
     slot, off, tid = int(ent["slot"]), int(ent["offset"]), ent["type"]
-    for kind, x in toks:
+    arrays, n_index = [], -1
+    for ti, (kind, x) in enumerate(toks):
         t = types[tid]
+        if kind == "index":
+            n_index += 1
         enc = t.get("encoding")
         if kind == "member":
             if x == "length" and enc in ("dynamic_array",):
@@ -216,10 +256,23 @@ def resolve(layout: dict, path: str, addresses: dict) -> dict:
                 et = types[t["base"]]
                 base = slot if enc == "inplace" else int.from_bytes(keccak256(_u256(slot)), "big")
                 slot, off = _elem_place(base, i, et)
+                nb = int(et["numberOfBytes"])
+                arrays.append({"index_pos": n_index, "index": i, "base_slot": "0x%064x" % base,
+                               "dynamic": enc == "dynamic_array", "element_bytes": nb,
+                               **({"elements_per_slot": 32 // nb} if nb <= 16 else {"slots_per_element": (nb + 31) // 32}),
+                               "_tok": ti, "_elem_slot": slot})
                 tid = t["base"]
             else:
                 raise Unresolved("`%s` 는 index 할 수 없는 타입(%s)" % (x, t.get("label")))
     t = types.get(tid, {})
+    for a in arrays if arrays_out is not None else ():
+        # 그 index 뒤가 struct 멤버뿐이면 원소 위치에서 최종 위치까지의 거리(slot 차·offset)를 싣는다. 뒤에 index·mapping 이 더 있으면 null
+        # (그 뒤 위치는 이 index 값에 따라 keccak 으로 바뀌므로 경로를 다시 풀어야 한다)
+        tail_members = all(k == "member" for k, _ in toks[a.pop("_tok") + 1:])
+        es = a.pop("_elem_slot")
+        a["rest_slot_delta"] = (slot - es) if tail_members else None
+        a["rest_offset"] = off if tail_members else None
+        arrays_out.append(a)
     return {"slot": "0x%064x" % (slot % (1 << 256)), "offset": off, "type": t.get("label", tid),
             "bytes": int(t.get("numberOfBytes", 32)), "encoding": t.get("encoding")}
 
@@ -227,12 +280,15 @@ def resolve(layout: dict, path: str, addresses: dict) -> dict:
 def annotate_case(case: dict) -> dict:
     """케이스에 baseline 용 위치를 붙인다 → 요약 {"resolved", "immutable", "unresolved": [(경로, 사유)], "error"}.
     - state 줄·storage 참조 파라미터 위치: `storage`(slot·offset·타입)
-    - immutable 상태변수 줄(storage 가 아니라 배포 코드에 박힌다): `immutable = {"code_refs": [{start, length}]}` — baseline 은 배포 코드의 그 바이트
-      위치에 32 바이트 값을 써 넣는다(`vm.etch`·`anvil_setCode`). (2026-12-03 baseline 세션 요청)
+    - immutable 상태변수 줄(storage 가 아니라 배포 코드에 박힌다): `immutable = {"code_refs": [{start, length}], name, declared_in}` — baseline 은
+      배포 코드의 그 바이트 위치에 32 바이트 값을 써 넣는다(`vm.etch`·`anvil_setCode`). (2026-12-03 baseline 세션 요청)
+      대상 배포 코드에 위치가 없으면(추상 컨트랙트·그 immutable 을 읽는 external 함수 없음) `code_refs = null` + `code_refs_missing` 사유 —
+      위치는 하네스 컴파일에서 이름으로 찾는다(d1-c.7, 2026-12-05 baseline 회신 §2-3).
+    - `reinstantiate` 줄: `array_index` = 경로의 배열 index 단계별 위치 계산 정보(`resolve` 의 arrays_out, 회신 §2-4).
     - CG2 외부 반환(`externals`): `call.selectors` = 그 함수 이름의 [시그니처, selector] 전부 — mock 은 인자와 무관하게 같은 값(DEBUG_SLOTS §8)."""
     unit = unit_of(case["target"])
     layout, err = unit.layout(case["contract"])
-    summ = {"resolved": 0, "immutable": 0, "unresolved": [], "error": err}
+    summ = {"resolved": 0, "immutable": 0, "immutable_harness": 0, "unresolved": [], "error": err}
     for ex in case.get("externals") or []:
         fn = (ex.get("call") or {}).get("function")
         if fn and unit.err is None:
@@ -240,6 +296,7 @@ def annotate_case(case: dict) -> dict:
     if layout is None:
         return summ
     imm = unit.immutables(case["contract"])
+    imm_decl = unit.immutable_decls(case["contract"])
     addrs = case.get("addresses") or {}
 
     def one(holder, path_key):
@@ -251,13 +308,25 @@ def annotate_case(case: dict) -> dict:
             holder["storage_unresolved"] = "키가 식이다(path_expr)"
             return
         try:
-            holder["storage" if path_key == "path" else "location_storage"] = resolve(layout, p, addrs)
+            arrays = [] if holder.get("reinstantiate") else None
+            holder["storage" if path_key == "path" else "location_storage"] = resolve(layout, p, addrs, arrays)
+            if arrays:
+                holder["array_index"] = arrays
             summ["resolved"] += 1
         except (Unresolved, KeyError) as e:
             root = re.match(r"[A-Za-z_$][\w$]*", p)
             if path_key == "path" and root and root.group(0) == p and p in imm:
-                holder["immutable"] = {"code_refs": imm[p]}
+                holder["immutable"] = {"code_refs": imm[p], "name": p, "declared_in": imm_decl.get(p)}
                 summ["immutable"] += 1
+                return
+            if path_key == "path" and root and root.group(0) == p and p in imm_decl:
+                # (d1-c.7) 대상 배포 코드에 박힐 위치가 없다 — 추상 컨트랙트이거나, 이 immutable 을 읽는 external 함수가 없다.
+                # baseline 은 그 함수를 부를 하네스를 만들어 배포하므로 위치는 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다.
+                holder["immutable"] = {"code_refs": None, "name": p, "declared_in": imm_decl[p],
+                                       "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 "
+                                                            "external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"}
+                summ["immutable"] += 1
+                summ["immutable_harness"] += 1
                 return
             why = str(e) if isinstance(e, Unresolved) else "layout 타입 `%s` 없음" % e
             summ["unresolved"].append((p, why))

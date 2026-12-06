@@ -40,9 +40,13 @@ DS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(DS))
 import f0_measure as F                                   # noqa: E402  데이터셋 접근·세션 준비 재사용
 import storage_paths as SP                                # noqa: E402  (d1-c.1) baseline 용 storage 위치
+import z3_plan as ZP                                      # noqa: E402  (d1-c.7) 진입 조건 함께 풀기 — DECISIONS B-27-10
 from engine_api import _parse_label                       # noqa: E402
 
-VERSION = "d1-c.6"
+VERSION = "d1-c.7-pre"
+# (2026-12-05, d1-c.7) if 갈래를 "revert 갈래" 로 볼 기준 — must = 그 갈래의 모든 길이 revert(엔진 `*_reverts`), may = 어떤 길이 revert
+#   (`*_may_revert`, d1-c.6 까지의 동작). 비교 실행용으로만 may 를 남긴다. 하위 프로세스에는 환경변수로 넘긴다.
+BRANCH_REVERT = os.environ.get("IQDEBUG_GEN_BRANCH_REVERT", "must")
 OUT = DS / "cases"
 PY = sys.executable
 
@@ -141,6 +145,14 @@ class BoundaryPlan:
         self.iv, self.cand_if, self.neq, self.req_info = {}, {}, {}, {}
         self.unresolved, self.conflicts = [], []
         self.relations = []
+        # (2026-12-05, d1-c.7 — DECISIONS B-27-10) 문맥 전역(block.timestamp·msg.value …)은 값이 고정이다(`Builder.value_for` 가 CONTEXT 를
+        #   쓴다). 예전엔 `block.timestamp <= expiry` 에서 expiry 에 대체값 10 을 주고 block.timestamp 를 10 에 맞췄는데 실제 입력은
+        #   1700000000 이라 조건을 어겼다(첫 실패 resolved_violated 23 개). 이제 처음부터 정한 값으로 두어 관계식이 반대쪽을 맞춘다.
+        self.fixed = set()
+        for s in slots:
+            if s.kind == "GlobalVar" and s.key in CONTEXT and s.valueKind == "interval":
+                self.ints[s.key] = CONTEXT[s.key]
+                self.fixed.add(s.key)
         if conds:
             self._run(conds, next_int)
 
@@ -191,6 +203,8 @@ class BoundaryPlan:
             kind = c.get("kind")
             is_req = kind in ("require", "assert")
             if kind in ("if", "else if", "else_if"):
+                sfx = "_reverts" if BRANCH_REVERT == "must" else "_may_revert"
+                c = {**c, "true_reverts": c.get("true" + sfx), "false_reverts": c.get("false" + sfx)}
                 if c.get("true_reverts") and not c.get("false_reverts"):
                     if c.get("order") in flipped:
                         continue                 # 같은 조건의 다른 원자 — 하나만 거짓이면 충분하다
@@ -241,6 +255,10 @@ class BoundaryPlan:
             lo, hi = self.iv.get(key) or self._range(key)
             if lo > hi:
                 self.conflicts.append({"slot": key, "reason": "require 제약이 서로 맞지 않는다"})
+                continue
+            if key in self.fixed:
+                if not lo <= self.ints[key] <= hi or self.ints[key] in self.neq.get(key, ()):
+                    self.conflicts.append({"slot": key, "reason": "고정 문맥값 %d 이 require 제약을 어긴다" % self.ints[key]})
                 continue
             if key in self.cand_if and lo <= self.cand_if[key][0] <= hi and self.cand_if[key][0] not in self.neq.get(key, ()):
                 v, c = self.cand_if[key]
@@ -336,6 +354,8 @@ class Builder:
         self.to_value_mode = {c for c, ms in by_c.items() if "value" in ms and "var" in ms}
         # (d1-b) 경계값 분석 — 값을 정하는 규칙. 근거가 없는 슬롯만 아래 대체값
         self.plan = BoundaryPlan(conditions, self.slots, self._next_int)
+        self.conditions = list(conditions or [])
+        self.z3_info = None
         self.group_alias = {}
 
     # ── 1 단계: 값 ───────────────────────────────────────────────────────
@@ -678,14 +698,121 @@ class Builder:
             else:
                 seen.setdefault(path, (key, val))
 
+    # ── 1.5 단계: z3 로 진입 조건 함께 풀기 (2026-12-05, d1-c.7 — DECISIONS B-27-10) ──────────────
+    def _hard_conditions(self, plan):
+        """정상 출구로 가려면 지켜야 하는 조건(require·assert = 참, "반드시 revert" 갈래만 있는 if = 그 갈래를 피하는 값)을
+        충분 조건 z3 식으로. 경계 계획(`BoundaryPlan._run`)과 같은 판정. 원자 여러 개가 한 조건(order)을 나누므로 조건마다 한 번."""
+        hard, untranslated, seen = [], [], set()
+        for c in self.conditions:
+            o = c.get("order")
+            if o in seen or not c.get("expr"):
+                continue
+            seen.add(o)
+            kind = c.get("kind")
+            if kind in ("require", "assert"):
+                want = True
+            elif kind in ("if", "else if", "else_if"):
+                sfx = "_reverts" if BRANCH_REVERT == "must" else "_may_revert"
+                tr, fr = c.get("true" + sfx), c.get("false" + sfx)
+                if tr and not fr:
+                    want = False
+                elif fr and not tr:
+                    want = True
+                else:
+                    continue
+            else:
+                continue
+            parts = _conjuncts(c["expr"]) if want else [c["expr"]]
+            wb = set(c.get("written_before") or ())
+            for part in parts:
+                # (2026-12-06, B-27-12) 조건보다 먼저 쓰였을 수 있는 이름을 읽는 조건은 진입 값 조건이 아니다 — 풀지 않는다
+                stale = sorted(ZP.ref_roots(part) & wb)
+                if stale:
+                    untranslated.append("written-before(%s): %s" % (",".join(stale), _render(part)))
+                    continue
+                f = plan.formula(part, want)
+                (untranslated.append(_render(part)) if f is None else hard.append((f, _render(part))))
+        return hard, untranslated
+
+    def z3_adjust(self):
+        vars_, where = {}, {}
+        for i, (s, key, val) in enumerate(self.placed):
+            if isinstance(val, dict) or s.kind == "GlobalVar":
+                continue
+            vk = s.valueKind
+            if vk == "bool" and isinstance(val, bool):
+                vars_[key] = {"kind": "bool", "pref": val}
+            elif vk == "interval" and isinstance(val, int) and not isinstance(val, bool):
+                vars_[key] = {"kind": "int", "signed": bool(s.signed), "bits": s.bits or 256, "pref": val}
+            elif vk == "address" and val in self.addresses:
+                vars_[key] = {"kind": "addr", "pref": self.addresses[val]["id"]}
+            else:
+                continue
+            where[key] = i
+        fixed = {k: v for k, v in self.env.items() if k in CONTEXT and isinstance(v, int) and not isinstance(v, bool)}
+        fixed.update({"msg.sender": SENDER_ID, "tx.origin": SENDER_ID, "this": SELF_ID})
+        ids = sorted({a["id"] for a in self.addresses.values()})
+        plan = ZP.Z3Plan(vars_, fixed, self.constants, addr_domain=ids)
+        hard, untranslated = self._hard_conditions(plan)
+        res = plan.solve(hard)
+        info = {"status": res["status"], "hard": len(hard), "untranslated": sorted(set(untranslated)), "changed": []}
+        for key, v in sorted(res["changed"].items()):
+            i = where[key]
+            s, _k, old = self.placed[i]
+            kind = vars_[key]["kind"]
+            if kind == "bool":
+                new, iq = v, {"t": "bool", "v": "true" if v else "false"}
+            elif kind == "int":
+                new, iq = v, {"t": "interval", "lo": str(v), "hi": str(v)}
+            else:
+                new = self._new_alias() if v < 0 else ("zero" if v == 0 else self.id_alias.get(v))
+                if new is None:
+                    raise RuntimeError("z3 주소 값 %r 의 별칭이 없다" % v)
+                iq = {"t": "address", "id": self.addresses[new]["id"]}
+            self.placed[i] = (s, key, new)
+            self.env[key], self.iq[key] = new, iq
+            self.plan.info[key] = {"from": "z3", "kind": "z3"}
+            info["changed"].append({"slot": key, "from": old, "to": new})
+        self.z3_info = info
+
     def build(self):
         self.assign()
+        self.z3_adjust()
         self.unified = []
         self.unify_cells()
         out = self.emit()
         if self.unified:
             out["boundary"]["same_cell"] = self.unified
+        out["boundary"]["z3"] = self.z3_info
         return out
+
+
+def _conjuncts(t):
+    """조건 트리 맨 위 `&&` 를 쪼갠다 — require(A && B) 는 A·B 를 따로 지킨다(번역 못 하는 쪽만 빠진다)."""
+    if t.get("t") == "bin" and t.get("op") == "&&":
+        return _conjuncts(t["l"]) + _conjuncts(t["r"])
+    return [t]
+
+
+def _render(t):
+    k = t.get("t")
+    if k == "ref":
+        return t["label"]
+    if k == "lit":
+        return str(t["v"])
+    if k == "opaque":
+        return t.get("text", "?")
+    if k == "not":
+        return "!(%s)" % _render(t["a"])
+    if k == "neg":
+        return "-(%s)" % _render(t["a"])
+    if k == "cast":
+        return "%s(%s)" % (t["type"], _render(t["a"]))
+    if k == "bin":
+        return "(%s %s %s)" % (_render(t["l"]), t["op"], _render(t["r"]))
+    if k == "guard":
+        return "%s{%s}" % (t.get("fn") or "call", _render(t["v"]))
+    return "?"
 
 
 def iqdebug_values(case, w):
@@ -757,6 +884,126 @@ def _exit_kind(cfg):
     if not st:
         return "exit_state_missing"
     return "normal_exit_unreachable" if any("⊥" in str(v) for v in st.values()) else "normal_exit_may_reach"
+
+
+# ── (2026-12-05, d1-c.7 1 단계) 생성 입력의 첫 실패 지점 · 경로 지표 ─────────────────────────────────────────
+#   정상 출구에 닿지 못한 케이스에서 "어디서 막혔나" 를 엔진 결과(CFG-with-states)로 짚는다. 값 하나짜리 입력이면 엔진 해석은 사실상
+#   구체 실행이다(partial 케이스는 ⊤ 칸이 있어 근사 — `approx`). 막힌 지점 = 들어온 상태가 ⊥ 이 아닌데 정상 쪽 다음 노드가 모두 ⊥ 인 노드.
+#   revert 문이면 그 문장을 지배하는 가장 가까운 조건 노드로 올라가 조건을 찾는다. 호출 노드에서 막혔고 callee CFG 가 있으면 그 안으로 들어간다.
+_SINKS = ("ENTRY", "EXIT", "RETURN", "ERROR")
+
+
+def _bottom(st):
+    return any("⊥" in str(v) for v in (st or {}).values())
+
+
+def _reached(n):
+    return bool(n.in_state) and not _bottom(n.in_state)
+
+
+def _blocking(cfg, callees, depth=0):
+    """cfg 안 첫(진입부터 너비 우선) 막힌 노드 → {node, cfg, chain} | None."""
+    byid = {n.id: n for n in cfg.nodes}
+    succ, pred = collections.defaultdict(list), collections.defaultdict(list)
+    for e in cfg.edges:
+        succ[e.from_].append(e.to)
+        pred[e.to].append(e.from_)
+    sinks_bad = {cfg.error_exit}
+    order, seen, q = [], {cfg.entry}, collections.deque([cfg.entry])
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in succ[u]:
+            if v not in seen:
+                seen.add(v)
+                q.append(v)
+    for nid in order:
+        n = byid.get(nid)
+        if n is None or n.name in _SINKS or not _reached(n):
+            continue
+        normal = [byid[v] for v in succ[nid] if v not in sinks_bad and v in byid]
+        to_err = any(v in sinks_bad for v in succ[nid])
+        normal_dead = all(not _reached(v) and (v.name not in ("EXIT", "RETURN") or _bottom(v.state) or not v.state)
+                          for v in normal)
+        out_dead = (not n.state) or _bottom(n.state)
+        if (to_err and normal_dead) or (not to_err and out_dead and normal):
+            if not to_err and depth < 6:
+                for cr in n.callees or []:
+                    sub = callees.get(cr.key)
+                    if sub is not None:
+                        hit = _blocking(sub, callees, depth + 1)
+                        if hit is not None:
+                            hit["chain"] = [cr.label] + hit["chain"]
+                            return hit
+            ctl = n
+            if to_err and not n.cond_type:                     # revert 문 — 지배하는 가장 가까운 조건 노드
+                cur, hops = nid, 0
+                while hops < 16 and len(pred[cur]) == 1:
+                    cur = pred[cur][0]
+                    hops += 1
+                    if byid[cur].cond_type:
+                        ctl = byid[cur]
+                        break
+            return {"node": n, "control": ctl, "to_error": to_err, "chain": [],
+                    "calls": [cr.label for cr in (n.callees or [])] if not to_err else []}
+    return None
+
+
+def _classify(texts, atoms, iq_keys, implicit, calls_unfollowed=False):
+    """막은 조건의 종류(생성기 보강 대상) — 우선순위 순으로 하나."""
+    if calls_unfollowed:
+        return "call_reverts"                                  # 호출 문장에서 막혔고 그 callee 안의 막힌 곳을 따라가지 못했다(중첩 callee CFG 없음 등)
+    if implicit:
+        return "implicit_check"                                # 호출 없는 문장에서 막힘(overflow·0 나누기·배열 범위 등)
+    if not texts:
+        return "unknown"
+    t = " ".join(texts)
+    if "||" in t:
+        return "or"
+    calls = re.findall(r"([A-Za-z_$][\w$.]*)\s*\(", t)
+    calls = [c for c in calls if c not in ("require", "assert", "address", "uint256", "uint", "int", "bytes32", "keccak256", "type")]
+    if calls:
+        if any(any(k.startswith(c.split(".")[-1]) or k.startswith(c) or (c + "()") in k for k in iq_keys) for c in calls):
+            return "external_return"
+        return "internal_call"
+    if ".length" in t:
+        return "length"
+    if re.search(r"[^=!<>]\s*[-+*/%]\s*[^=]", t):
+        return "arith"
+    if atoms and all(a.get("resolved") for a in atoms):
+        return "resolved_violated"                             # 생성기가 맞출 수 있었던 원자 — 충돌·관계·불리언 등
+    return "other"
+
+
+def _diagnose(ev, conds, iq_keys, fname, approx):
+    """→ (first_failure | None, path 지표)."""
+    cfg = ev.cfg
+    inner = [n for n in cfg.nodes if n.name not in _SINKS]
+    reached = [n for n in inner if _reached(n)]
+    entered = sorted({cr.key for n in reached for cr in (n.callees or []) if cr.enterable and cr.key in ev.callees})
+    ex = next((n for n in cfg.nodes if n.id == cfg.exit), None)
+    ent = next((n for n in cfg.nodes if n.id == cfg.entry), None)
+    changed = []
+    if ex is not None and ent is not None and ex.state and not _bottom(ex.state):
+        base = ent.state or ent.in_state or {}
+        changed = sorted(k for k, v in ex.state.items() if k in base and str(base[k]) != str(v))
+    path = {"nodes": len(inner), "reached": len(reached), "callees_entered": len(entered), "changed_vars": len(changed)}
+    if ex is not None and ex.state and not _bottom(ex.state):
+        return None, path
+    hit = _blocking(cfg, ev.callees)
+    if hit is None:
+        return {"category": "not_found", "approx": approx}, path
+    n, ctl = hit["node"], hit["control"]
+    fn = (ctl.origin.name if getattr(ctl, "origin", None) else None)
+    if fn is None:
+        fn = hit["chain"][-1].split(".")[-1] if hit["chain"] else fname
+    line = ctl.src_line
+    atoms = [c for c in conds or [] if c.get("line") == line and c.get("fn") == fn] if ctl.cond_type else []
+    texts = sorted({c.get("text") for c in atoms if c.get("text")})
+    implicit = not hit["to_error"] and not ctl.cond_type
+    return {"category": _classify(texts, atoms, iq_keys, implicit, bool(implicit and hit["calls"])), "fn": fn, "line": line,
+            "node": n.name, "cond_type": ctl.cond_type, "via": hit["chain"], "calls": hit["calls"][:4], "texts": texts[:4],
+            "modifier": bool(getattr(ctl, "origin", None)), "approx": approx}, path
 
 
 def _fingerprint(slots):
@@ -867,7 +1114,8 @@ def worker(target, validate, commit):
             row["rule_a_vars"] = len(ia["vars"])
             row["rule_a_unknown"] = len(ia["unknown"])
             row["stage"] = "build"
-            body = Builder(f, st.debug_slots, elem_slot=s.match_slot, conditions=s.entry_conditions(),
+            conds = s.entry_conditions()
+            body = Builder(f, st.debug_slots, elem_slot=s.match_slot, conditions=conds,
                            index_kind=s._index_kind_of, rule_a_unknown=ia["unknown"], constants=_constants(s, f["contract"])).build()
             body["rule_a"] = {"index_vars": ia["vars"], "unknown": ia["unknown"]}
             case = {"case_id": "%s::%s.%s" % (tid, f["contract"], f["sig"]), "definition_id": f["definition_id"],
@@ -884,6 +1132,7 @@ def worker(target, validate, commit):
             row["stage"] = "storage"
             bsum = SP.annotate_case(case)
             case["baseline"] = {"storage_resolved": bsum["resolved"], "immutable_code_refs": bsum["immutable"],
+                                "immutable_harness": bsum["immutable_harness"],     # (d1-c.7) 위치는 하네스 컴파일에서
                                 "storage_unresolved": len(bsum["unresolved"]), "layout_error": bsum["error"],
                                 "externals_without_address": sum(1 for x in case["externals"]
                                                                  if not (x.get("call") or {}).get("receiver_address")),
@@ -901,6 +1150,9 @@ def worker(target, validate, commit):
                         "boundary_unresolved": len(case["boundary"]["unresolved"]),
                         "boundary_conflicts": len(case["boundary"]["conflicts"]),
                         "address_groups": len(case["boundary"]["address_groups"]),
+                        "z3": (case["boundary"].get("z3") or {}).get("status"),
+                        "z3_changed": len((case["boundary"].get("z3") or {}).get("changed") or []),
+                        "z3_untranslated": len((case["boundary"].get("z3") or {}).get("untranslated") or []),
                         "path_expr": sum(1 for x in case["state"] if x.get("path_expr")),
                         "reinstantiate": sum(1 for x in case["state"] if x.get("reinstantiate")),
                         "completeness": case["completeness"]})
@@ -933,6 +1185,12 @@ def worker(target, validate, commit):
                 row["unfilled_reasons"] = sorted({u["reason"][:60] for u in case["unfilled"]})
                 row["exit"] = _exit_kind(ev.cfg)
                 row["top_vars"] = len(ev.top_vars)
+                try:
+                    ff, pth = _diagnose(ev, conds, set(case["iqdebug"]), f["name"], bool(case["unfilled"]))
+                except Exception as e:                                # noqa: BLE001  진단은 보조 — 케이스를 막지 않는다
+                    ff, pth = {"category": "diagnose_error", "error": F.short_exc(e)}, None
+                row["first_failure"] = ff
+                row["path"] = pth
             row["stage"] = "ok" if valid else "case_invalid"
             print(json.dumps({"row": row, "case": case, "valid": valid,
                               "file": str(_case_file(tid, f)).replace("\\", "/")}, ensure_ascii=False), flush=True)
@@ -949,7 +1207,8 @@ def run_one(target, timeout, validate, commit):
     items, done, status = [], set(), 0
     for _round in range(50):
         before = len(done)
-        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "IQDEBUG_GEN_SKIP": "".join(sorted(done))}
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "IQDEBUG_GEN_SKIP": "".join(sorted(done)),
+               "IQDEBUG_GEN_BRANCH_REVERT": BRANCH_REVERT}
         try:
             p = subprocess.run(args, capture_output=True, timeout=timeout, cwd=str(F.REPO), env=env)
             out, status = p.stdout.decode("utf-8", "replace"), p.returncode
@@ -993,7 +1252,12 @@ def main():
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--branch-revert", choices=("must", "may"), default=None,
+                    help="if 갈래 revert 판정 기준(기본 must, d1-c.7). may = d1-c.6 동작 — 비교 실행용")
     a = ap.parse_args()
+    global BRANCH_REVERT
+    if a.branch_revert:
+        BRANCH_REVERT = a.branch_revert
     if a.worker:
         return worker(a.worker, a.validate, a.commit)
     out = pathlib.Path(a.out)
@@ -1068,10 +1332,19 @@ def main():
         "storage_unresolved_reasons": dict(C(x for r in ok for x in r.get("storage_unresolved_reasons", []))),
         "layout_errors": sum(1 for r in ok if r.get("layout_error")),
         "with_boundary_center": sum(1 for r in ok if r.get("boundary_centers")),
+        "z3": dict(collections.Counter(r.get("z3") for r in ok)), "z3_version": ZP.Z3_VERSION,
         "with_boundary_unresolved": sum(1 for r in ok if r.get("boundary_unresolved")),
         "with_boundary_conflict": sum(1 for r in ok if r.get("boundary_conflicts")),
         "with_address_group": sum(1 for r in ok if r.get("address_groups")),
         "exit": dict(C(r.get("exit") for r in ok)) if a.validate else None,
+        # (d1-c.7 1 단계) 정상 출구에 닿지 못한 케이스의 첫 실패 지점 종류 · partial(⊤ 칸이 있어 근사)인 것 · 경로 지표
+        "branch_revert": BRANCH_REVERT,
+        "first_failure": dict(C((r.get("first_failure") or {}).get("category") for r in ok if r.get("first_failure"))) if a.validate else None,
+        "first_failure_approx": sum(1 for r in ok if (r.get("first_failure") or {}).get("approx")) if a.validate else None,
+        "first_failure_in_modifier": sum(1 for r in ok if (r.get("first_failure") or {}).get("modifier")) if a.validate else None,
+        "path_reached_ratio_median": (sorted(r["path"]["reached"] / r["path"]["nodes"] for r in ok
+                                             if r.get("path") and r["path"]["nodes"])[len([1 for r in ok if r.get("path") and r["path"]["nodes"]]) // 2]
+                                      if a.validate and any(r.get("path") and r["path"]["nodes"] for r in ok) else None),
         "workers_not_ok": {t: w for t, w in workers.items() if w["status"] != 0},
         "memory_cap": memcaps,
         "func_timeout": functimeouts, "func_timeout_s": FUNC_TIMEOUT_S,

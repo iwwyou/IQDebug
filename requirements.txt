@@ -20,3 +20,5 @@ websockets>=12
 matplotlib>=3.8
 numpy>=1.26
 scipy>=1.11
+# evaluation/Dataset/z3_plan.py (입력 생성기 — 재현성 위해 판 고정, DECISIONS B-27-10)
+z3-solver==5.5.0.0

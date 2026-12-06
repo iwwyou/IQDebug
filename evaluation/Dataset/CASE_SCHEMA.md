@@ -17,6 +17,10 @@ storage 위치로만 쓰이는 식(storage 참조 인자·포인터 초기화식
 번역된 칸 · struct 값은 잎 멤버 칸만 · mapping 아래 동적 배열(경로 배열, 예: `_roles[r].members._inner._values`)도 길이 줄(`length`) + 원소 줄로 채운다.
 `unfilled` 사유 "mapping 전체 슬롯" 은 이제 진짜 mapping 전체 칸만이고, 인덱스가 지역변수인 칸·변수 방식 불가 칸은 각자 사유로 나뉜다.
 엔진 쪽 수정(D2-24–31)으로 케이스 수 2,409(d1-c.4 2,358), full 1,697 · partial 712.
+**판 d1-c.7 (2026-12-05, 작업 중 — 재생성 전)** — baseline 회신(`evaluation/reviews/REPLY_baseline_d1c6.md`) 반영:
+배포 코드 위치가 없는 immutable 줄도 `immutable`(`code_refs = null` + `code_refs_missing`, `name`·`declared_in`)로 싣는다(§4-8) ·
+`reinstantiate` 줄에 `array_index`(§3) · 생성 엔진을 F0(2026-12-05)와 같은 판으로 · if 갈래 revert 판정 = 반드시(B-27-7) · 첫 실패 지점·경로 지표(§4.1, B-27-8) ·
+(다음 단계) 정상 종료까지 가는 입력을 z3 로 다시 고르기(외부 검토 반영 설계 — 경로 기준·실현 가능성·미지원 도달 시 멈춤). 특수 경우 목록은 §6.
 **판 d1-c.2 (2026-12-02)** — 키에 내부 함수 호출이 있는 mapping 칸(`userInfo[_msgSender()]`)을 진입 시점 동등 키(`userInfo[msg.sender]`)로 채운다
 (`INPUT_KEY_MODEL_DESIGN.md` §3.6). 형식 변경은 `entry_keyed` 목록 하나 — 그 칸의 `state[].slot` 은 원래 키, `path`·IQDebug 입력은 동등 키 기준.
 
@@ -97,6 +101,10 @@ storage 위치로만 쓰이는 식(storage 참조 인자·포인터 초기화식
   `address(this)` 를 구체 키로 푼다 — 남은 `path_expr` 줄은 `baseline.ready = false` 로 따로 센다(baseline 하네스에 식 평가기를 두지 않는다).
   `index_sources` = 경로의 index 값을 준 슬롯들. 인덱스 변수는 폭 0 이라 범위 실험에서도 `path` 가 바뀌지 않는다(d1-c.1).
   `reinstantiate: true` 는 d1-c.1 부터 **배열 index** 가 범위 변수일 때만 나온다(mapping 키는 인덱스 변수 폭 0) — 그 줄은 예전처럼 조합마다 `slot` 의 index 식에 그 조합 값을 넣어 경로를 다시 만든다(`storage` 는 중심값 기준). 생성 요약 `with_reinstantiate` 로 센다.
+  (d1-c.7) `reinstantiate` 줄에는 **`array_index`** = 경로의 배열 index 단계마다 `{index_pos(경로의 몇 번째 [..], 0 부터 — mapping 키 포함), index(이 경로의 값),
+  base_slot(정적 배열 = 배열 slot, 동적 = keccak(slot)), dynamic, element_bytes, elements_per_slot(원소 ≤ 16 바이트, 압축) | slots_per_element,
+  rest_slot_delta·rest_offset(그 index 뒤가 struct 멤버뿐일 때 원소 위치 → 최종 위치; 뒤에 index·mapping 이 더 있으면 null — 경로를 다시 풀어야 한다)}`.
+  조합 값 `i` 의 위치: 압축이면 slot = base + ⌊i/eps⌋, offset = (i mod eps)·element_bytes, 아니면 slot = base + i·spe + rest_slot_delta, offset = rest_offset.
   **`storage`**(d1-c.1) = 그 경로의 실제 storage 위치 — `slot`(32 바이트 hex), `offset`(slot 안 바이트 위치, 값 타입 압축), `type`(solc 타입 label),
   `bytes`(크기), `encoding`. 정규화본을 기록된 solc 로 컴파일한 storageLayout + keccak(mapping 키는 abi 패딩, bytesN 키는 왼쪽 정렬)으로 계산했다
   (`evaluation/Dataset/storage_paths.py`, Foundry `cast index` 와 대조 회귀 `temp/test_storage_paths.py`). baseline 은 `vm.store`/`anvil_setStorageAt`
@@ -148,6 +156,10 @@ storage 위치로만 쓰이는 식(storage 참조 인자·포인터 초기화식
 8. **immutable** — 입력 슬롯이면 정수·주소 규칙 그대로. immutable 은 storage 가 아니라 배포 코드에 박히므로 그 `state` 줄에는 `storage` 대신
    **`immutable.code_refs`**(배포 코드 안 바이트 위치 [{start, length=32}], solc `immutableReferences`, 상속한 것 포함)를 싣는다 — baseline 은 배포 뒤
    그 위치에 32 바이트 값을 써 넣는다(`vm.etch`·`anvil_setCode`). 생성자 인자 역산은 하지 않는다(일반적으로 풀 수 없다; d1-c.3). 초기화식이 상수식인 immutable 은 상수라 슬롯이 아니다(2026-12-01).
+   (d1-c.7) `immutable` 에 `name`·`declared_in`(선언한 컨트랙트)을 함께 싣는다. **대상 배포 코드에 위치가 없는 immutable** — 추상 컨트랙트(배포 코드 없음)이거나
+   그 immutable 을 읽는 external 함수가 없는 컨트랙트(solc 가 박을 위치를 만들지 않음) — 은 `code_refs: null` + `code_refs_missing`(사유)이다.
+   baseline 은 이 함수를 하네스로 감싸 배포하므로 위치는 **하네스 컴파일의 `immutableReferences` 에서 이름으로** 찾는다(AST 선언 id 는 컴파일마다 바뀐다).
+   d1-c.6 까지는 이 줄이 "layout 에 없다" 로 `ready = false` 였다(80 줄: OZ EIP712·ERC20Permit·PullPayment, Seaport ConsiderationInternal 등). `baseline.immutable_harness` 로 센다.
 9. **해석 대상 확인** — overload 해석이 `unique`·`param_types`·`arity` 가 아니면(이름만으로 고름) 케이스를 만들지 않는다(`resolve`).
 
 ## 4.1 검증 지표 (`--validate`, 생성 품질)
@@ -155,9 +167,49 @@ storage 위치로만 쓰이는 식(storage 참조 인자·포인터 초기화식
 - `normal_exit_may_reach` / `normal_exit_unreachable` / `exit_state_missing` — 생성 입력으로 IQDebug 의 정상 출구 상태가 도달 가능한가
   (엔진 기준: 변수 하나라도 ⊥ 면 그 환경은 도달 불가). 즉시 revert 비율을 보는 생성 품질 지표이고, 실제 종료 양상은 baseline 이 기록한다.
 - `input_errors` > 0 → `case_invalid`(정본에서 뺌).
+- (d1-c.7) `first_failure` — `normal_exit_unreachable` 인 케이스의 첫 실패 지점(DECISIONS B-27-8): `category`(or · external_return · internal_call ·
+  length · arith · resolved_violated · implicit_check · call_reverts · other · not_found), `fn`·`line`(dependency callee 면 그 파일 줄)·`node`·`cond_type`,
+  `via`(callee 경로), `calls`(호출 문장에서 막혔을 때 그 호출들), `texts`(조건 원자 텍스트), `modifier`, `approx`(partial — ⊤ 칸이 있어 근사).
+  `path` — 모든 케이스: `nodes`·`reached`(타깃 CFG 노드 중 상태가 ⊥ 아닌 것)·`callees_entered`·`changed_vars`(정상 출구에서 진입과 값이 다른 변수).
+  생성 요약: `first_failure`(종류별 수)·`first_failure_approx`·`first_failure_in_modifier`·`path_reached_ratio_median`·`branch_revert`(B-27-7).
+- (d1-c.7) `boundary.z3` — z3 계획기 결과(DECISIONS B-27-10): `status`(kept = 경계 계획 값이 이미 모든 번역 조건을 지킴 · changed · unsat = 번역한
+  조건끼리 맞지 않음(값은 경계 계획 그대로) · unknown = 예산 초과), `hard`(번역한 조건 수), `untranslated`(번역 못 한 조건 텍스트), `changed`[{`slot`, `from`, `to`}].
+  z3 가 바꾼 칸의 `boundary.centers[칸]` = `{"from": "z3", "kind": "z3"}`. 행: `z3`·`z3_changed`·`z3_untranslated`, 요약: `z3`(상태별 수)·`z3_version`.
+  조건 트리(`entry_conditions()[*].expr`) 노드: `ref`·`lit`·`opaque`·`not`·`neg`·`cast`·`bin`, (2026-12-06, B-27-11) `guard` = 펼친 호출
+  {`fn`, `conds`(callee 본문 require/assert 조건 트리 — 참이어야 revert 하지 않는다), `v`(return 식 트리)}. `untranslated` 텍스트에서는 `fn{값}` 으로 적는다.
+  (2026-12-06, B-27-12) 펼친 본문 안의 상태변수 경로(callee 가 컨트랙트 함수일 때, 파라미터는 호출 쪽 라벨로 치환)와 `msg`/`block`/`tx` 전역(`this.f()`
+  문맥이 아닐 때)도 `ref` 다. callee 조건에서 라벨로 옮기지 못하는 인자(호출 결과·식)에 묶인 파라미터는 호출 쪽 인자 트리로 바뀐다(callee 안에서 다시
+  대입되면 그대로 opaque). 조건 원자마다 `written_before` = 그 조건보다 먼저 쓰였을 수 있는 진입 이름 뿌리(상태변수·타깃 파라미터) — 그 뿌리를
+  읽는 조각은 z3 에 넣지 않고 `untranslated` 에 `written-before(뿌리): 조건` 으로 남긴다.
 
 ## 5. 다음 단계
 
 - ~~코드 분석(다음 판)~~ — d1-b 에서 구현(§4). 해시·외부 반환·비선형 조건은 `boundary.unresolved` 로 남는다.
 - **D1-c** CG3 mock 반환값(콜백 없음), 분기 전환 witness.
 - baseline 세션: 이 형식에서 forge 테스트·cast 명령·Hardhat 스크립트 생성, `expected_termination` 등 정답 기록.
+
+## 6. 특수 경우 기록 (생성기·baseline 이 따로 다뤄야 하는 경우)
+
+새 경우를 발견하면 여기에 한 꼭지를 더한다 — 무엇인가 / 왜 생기나 / 케이스에 어떻게 나타나나 / 수(판) / 예 / 상태. 수는 d1-c.6(2026-12-04) 기준.
+
+1. **배포 코드 위치가 없는 immutable** — 추상 컨트랙트이거나 그 immutable 을 읽는 external 함수가 없다. `immutable.code_refs = null` + `code_refs_missing`.
+   80 줄. 예: OZ `EIP712._HASHED_NAME`(추상), Seaport `ConsiderationInternal._CHAIN_ID`(구체지만 external 함수 없음). d1-c.7 에서 해결(§4-8, DECISIONS B-27-5).
+2. **배열 index 가 범위 변수(`reinstantiate`)** — 배열 index 는 규칙 A 대상이 아니라 폭이 남는다. `reinstantiate: true` + `array_index`.
+   6 함수(15 줄). 예: `AccessControlEnumerable.getRoleMember` 의 `_roleMembers[role]._inner._values[index]`, Controller `poolApplications[p][…mapIndex].lender`. d1-c.7 에서 위치 정보 추가(§3, B-27-6).
+3. **식 키(`path_expr`)** — 키가 생성기가 구체값으로 못 바꾸는 식(`m[a + 1]`). `path_expr: true`, `ready = false`. 35 줄. baseline 은 따로 센다(식 평가기 없음, B-27-3).
+4. **배포 주소 키(`self`)** — `m[address(this)]` 처럼 키가 배포 주소. `storage_unresolved` = "배포 주소(`self`)가 키". 9 줄. baseline 이 배포 뒤 keccak 으로 계산.
+5. **생성 입력으로 정상 종료에 닿지 못함** — 생성기의 조건 풀이(구간·관계)가 `||`, 외부 반환값이 낀 조건, 칸 사이 불변식(예: EnumerableSet
+   `_indexes[v] ≤ _values.length`)을 못 맞춘다. 검증 지표 `normal_exit_unreachable`. 616 / 2,409. 예: `SafeERC20.safeApprove`
+   (`require(value == 0 || allowance == 0)` 를 value 10·allowance 30 으로 어김), Aave `dropReserve`(`totalSupply() = 120 ≠ 0`).
+   상태: **고칠 예정**(d1-c.7 설계 중 — 정상 종료 확인 후 다시 고르기). 처음부터 정상 종료가 불가능한 함수는 사유와 함께 따로 센다.
+6. **이른 revert 에 가려진 미지원 기능** — 케이스 입력이 assembly 앞에서 revert 해 검증을 통과했지만, 넓은 입력(F0)에서는 Yul 에서 멈춘다.
+   50 함수(케이스 있음 · F0 2026-12-05 evaluate 실패). 예: `SafeERC20.safeApprove` → `Address.verifyCallResult` 의 `mload`. 5 를 고치면 대부분
+   케이스 단계에서 Yul 로 드러나 케이스가 빠질 것으로 본다(미확인). 쌍 비교 집합은 같은 엔진으로 만든 케이스 기준으로 잡는다.
+7. **인라인 어셈블리(Yul) 함수** — IQDebug 범위 밖(DECISIONS E-14). 케이스 없음. d1-c.6 241, F0(2026-12-05) 291. baseline 은 개수만 보고.
+8. **생성 중 시간 초과** — d1-c.6 3 함수(PrimitiveEngine `swap`, VariableDebtToken `initialize`·`balanceOf`). F0(2026-12-05)에서는 ok — PC 부하 원인(KNOWN_ISSUES I25-5).
+9. **규칙 A 분석 불완전** — 인덱스 변수 판정이 unknown 이라 범위 실험에서 뺀다. `range.excluded = rule_a_unknown`. 26 케이스.
+10. **입력 칸이 없는 칸(`unfilled`)** — 진입 시점에 정할 수 없는 칸: 지역변수 index 257, mapping 전체 270, 동적 bytes·string 210, storage 참조 파라미터 후보 없음 102 등.
+    케이스는 `partial`(712). baseline 은 그 칸을 0(기본값)으로 둔다 — IQDebug 는 ⊤.
+11. **압축 slot** — 한 slot 에 여러 변수(`offset` 이 다름). baseline 은 같은 slot 의 줄을 한 word 로 합쳐 쓴다(회신 §3-3). slot 접근 대조에서 다른 변수를 읽은 것으로 보일 수 있다.
+12. **delegatecall 이 있는 함수** — 대상 주소의 storage 를 다른 코드가 읽는다. 47 함수. slot 접근 대조에서 따로 표시(회신 §4-3).
+
