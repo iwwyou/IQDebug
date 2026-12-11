@@ -1,0 +1,55 @@
+cases a10 182 a11 182 | only a10 0 only a11 0
+completeness 전이:
+   full -> full : 110
+   full -> partial : 6
+   partial -> partial : 39
+   unsupported -> unsupported : 27
+바뀐 함수 7, 바뀐 케이스 9
+
+## AniaLottery.getUserTicketValue
+  - AniaLottery_2f084b1e::AniaLottery.getUserTicketValue(address)#C0  completeness full -> partial  engine_check ok -> ok
+      unfilled +: [('tokenStaking.hasStakeWithRewards()', 'contract_receiver_return')]
+
+## CToken.seizeInternal
+  - CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#C0  completeness full -> partial  engine_check ok -> ok
+      unfilled +: [('comptroller.seizeAllowed()', 'contract_receiver_return')]
+  - CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#C3  completeness full -> partial  engine_check ok -> ok
+      unfilled +: [('comptroller.seizeAllowed()', 'contract_receiver_return')]
+
+## CompoundLens.getCompBalanceMetadata
+  - CompoundLens_abf584a1::CompoundLens.getCompBalanceMetadata(contract Comp,address)#C0  completeness full -> partial  engine_check ok -> ok
+      unfilled +: [('comp.balanceOf()', 'contract_receiver_return'), ('comp.getCurrentVotes()', 'contract_receiver_return')]
+
+## Comptroller.getAccountLiquidity
+  - Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#C0  completeness full -> partial  engine_check ok -> ok
+      unfilled +: [('asset.getAccountSnapshot()', 'contract_receiver_return'), ('oracle.getUnderlyingPrice()', 'contract_receiver_return')]
+
+## GovernorAlpha.queue
+  - GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#C0  completeness partial -> partial  engine_check ok -> ok
+      unfilled +: [('timelock.queuedTransactions()', 'ireturn_varying_args')]
+      iq keys -: ['timelock.queuedTransactions()'] 
+  - GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#C2a  completeness partial -> partial  engine_check ok -> ok
+      unfilled +: [('timelock.queuedTransactions()', 'ireturn_varying_args')]
+      iq keys -: ['timelock.queuedTransactions()'] 
+
+## Keep3rV2OracleFactory.work
+  - Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#C0  completeness full -> partial  engine_check ok -> ok
+      unfilled +: [('feeds[_pairs[i]].update()', 'contract_receiver_return'), ('feeds[_pairs[i]].updateable()', 'contract_receiver_return')]
+
+## Pool.getUserAccountData
+  - Pool_ed7a711b::Pool.getUserAccountData(address)#C0  completeness partial -> partial  engine_check ok -> ok
+      state -a10: {('_reserves[a5].configuration.data', 'val'): 100, ('_reserves[a6].configuration.data', 'val'): 110, ('_reserves[a7].configuration.data', 'val'): 120, ('_reserves[a8].configuration.data', 'val'): 130, ('_reserves[a9].configuration.data', 'val'): 140, ('_reserves[a10].configuration.data', 'val'): 150, ('_reserves[a11].configuration.data', 'val'): 160, ('_reserves[a12].configuration.data', 'val'): 170} …
+      state +a11: {('_reserves[a5].configuration.data', 'val'): 90, ('_reserves[a6].configuration.data', 'val'): 100, ('_reserves[a7].configuration.data', 'val'): 110, ('_reserves[a8].configuration.data', 'val'): 120, ('_reserves[a9].configuration.data', 'val'): 130, ('_reserves[a10].configuration.data', 'val'): 140, ('_reserves[a11].configuration.data', 'val'): 150, ('_reserves[a12].configuration.data', 'val'): 160} …
+      unfilled +: [('IPriceOracleGetter(params.oracle).getAssetPrice()', 'ireturn_varying_args')]
+      iq keys -: ['IPriceOracleGetter(params.oracle).getAssetPrice()'] 
+
+[JSON 전체 비교(generator 제외)] 바뀐 케이스 9
+  - AniaLottery_2f084b1e::AniaLottery.getUserTicketValue(address)#C0 : completeness, unfilled
+  - CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#C0 : completeness, unfilled
+  - CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#C3 : completeness, unfilled
+  - CompoundLens_abf584a1::CompoundLens.getCompBalanceMetadata(contract Comp,address)#C0 : completeness, unfilled
+  - Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#C0 : completeness, unfilled
+  - GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#C0 : externals, iqdebug, unfilled
+  - GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#C2a : externals, iqdebug, unfilled
+  - Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#C0 : completeness, unfilled
+  - Pool_ed7a711b::Pool.getUserAccountData(address)#C0 : baseline, externals, iqdebug, range, state, unfilled

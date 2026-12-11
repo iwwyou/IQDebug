@@ -258,3 +258,8 @@ IQDebug · forge · Hardhat 이 **같은 파일**을 쓰도록 만든 정규화 
 1. `target_functions.json` 의 `files[]` 는 569 개 전부다. 각 항목의 `stage` 가 그 파일이 어디서 빠졌는지(`F2_duplicate` 면 `duplicate_of`), 통과했으면 `selected` 다.
 2. 각 파일의 `functions[]` 는 F4 후보 전부이고, 함수마다 `selected`, `layer`(structural/operation), `exclusion_reason`, `tier`, 원시 `features`, 태그(`cg3_effect`, `has_delegatecall`, `is_root`, `callers_in_closure`, `requires_storage_binding`, `params`), `definition_id`(스냅샷|파일|계약|정규화본 AST 바이트 범위)가 있다.
 3. 평가 대상 = `stage == "selected"` 인 파일의 `selected == true` 인 함수다.
+4. (2026-12-11, DECISIONS 27-20) 평가 대상 중 storage 참조 파라미터를 받는 라이브러리 함수(`contract_kind == "library"` ∧ `requires_storage_binding`)
+   **110** 개는 데이터셋에 그대로 두고 결과에서 `unsupported`(사유 `library_storage_param`)로 보고한다 — 호출 문맥 없이는 storage 인자가
+   가리키는 위치가 정해지지 않는다. 데이터셋 수(415 파일 · 2,653 함수)는 바뀌지 않는다. 재현:
+   `.venv/Scripts/python.exe evaluation/Dataset/count_library_storage_param.py evaluation/Dataset/library_storage_param.csv`
+   → "정본 태그 110 · 다시 컴파일 110 · 차이 0"(태그와 정규화본 재컴파일 AST 두 경로로 세서 같은 집합인지 확인, `IQDEBUG_SOLC_DIR=evaluation/solc`).

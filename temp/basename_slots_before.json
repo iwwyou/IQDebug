@@ -1,0 +1,524 @@
+{
+ "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee|HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/IndexERC721.sol|IndexERC721|1001:284:0": [
+  "_token",
+  "_tokenApprovals[0]",
+  "_tokenId",
+  "_tokenOwners._inner._entries",
+  "_tokenOwners._inner._indexes",
+  "_tokenOwners._inner._indexes[bytes32(0)]",
+  "msg.sender"
+ ],
+ "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee|HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/IndexERC721.sol|IndexERC721|1292:216:0": [
+  "_tokenApprovals[0]",
+  "_tokenOwners._inner._entries",
+  "_tokenOwners._inner._indexes",
+  "_tokenOwners._inner._indexes[bytes32(0)]",
+  "address(this).balance",
+  "msg.sender"
+ ],
+ "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee|HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/IndexERC721.sol|IndexERC721|1515:267:0": [
+  "IERC20(_token).balanceOf()",
+  "_token",
+  "_tokenApprovals[0]",
+  "_tokenOwners._inner._entries",
+  "_tokenOwners._inner._indexes",
+  "_tokenOwners._inner._indexes[bytes32(0)]",
+  "msg.sender"
+ ],
+ "Hacken-Travelcare/TravelCare0x826e5Ec70DbC5607fF9218011FBb97F9a8D97953|Hacken-Travelcare/TravelCare0x826e5Ec70DbC5607fF9218011FBb97F9a8D97953/contracts/TravelCare.sol|TravelCare|6023:1083:5": [
+  "_balances[marketingWallet]",
+  "_balances[sender]",
+  "_owner",
+  "_totalSupply",
+  "amount",
+  "burningFee",
+  "isExcludedFromFee[recipient]",
+  "isExcludedFromFee[sender]",
+  "marketingFee",
+  "marketingWallet",
+  "maxTxAmount",
+  "recipient",
+  "sender"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol|ERC721|2200:401:3": [
+  "_operatorApprovals[owner][_msgSender()]",
+  "_tokenApprovals[tokenId]",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol|ERC721|3306:279:3": [
+  "_balances[from]",
+  "_balances[to]",
+  "_operatorApprovals",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol|ERC721|3594:179:3": [
+  "_balances[from]",
+  "_balances[to]",
+  "_operatorApprovals",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol|ERC721|3782:320:3": [
+  "_balances[from]",
+  "_balances[to]",
+  "_data",
+  "_operatorApprovals",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol|ERC721|4585:342:3": [
+  "_operatorApprovals[owner][spender]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "spender",
+  "tokenId"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol|ERC721|5778:322:3": [
+  "_balances[owner]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "tokenId"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol|ERC721|6117:510:3": [
+  "_balances[from]",
+  "_balances[to]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "to",
+  "tokenId"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|626:253:4": [
+  "_ownedTokens[owner][index]",
+  "index",
+  "owner"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|1008:230:4": [
+  "_allTokens[index]",
+  "index"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|1259:572:4": [
+  "_allTokens",
+  "_allTokensIndex[tokenId]",
+  "_ownedTokens",
+  "_ownedTokensIndex[tokenId]",
+  "from",
+  "to",
+  "tokenId"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|1842:217:4": [
+  "_ownedTokensIndex[tokenId]",
+  "_ownedTokens[to][length]",
+  "to",
+  "tokenId"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|2244:547:4": [
+  "_ownedTokensIndex[lastTokenId]",
+  "_ownedTokensIndex[tokenId]",
+  "_ownedTokens[from][lastTokenIndex]",
+  "_ownedTokens[from][tokenIndex]",
+  "from",
+  "tokenId"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|1662:339:12": [
+  "MarketContract",
+  "_allTokens",
+  "_allTokensIndex[_tokenId]",
+  "_balances[MarketContract]",
+  "_balances[_buyer]",
+  "_buyer",
+  "_category",
+  "_operatorApprovals",
+  "_ownedTokens",
+  "_ownedTokensIndex[_tokenId]",
+  "_owners[_tokenId]",
+  "_seller",
+  "_tokenApprovals[_tokenId]",
+  "_tokenId",
+  "allowCountNftForCategories[_category]",
+  "categoriesNftCounter[_buyer][_category]",
+  "categoriesNftCounter[_seller][_category]",
+  "msg.sender"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|4641:672:12": [
+  "_allTokens",
+  "_allTokensIndex[tokenId]",
+  "_balances",
+  "_categories[tokenId]",
+  "_ownedTokens",
+  "_ownedTokensIndex[tokenId]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "_verifier",
+  "categoriesNftCounter[_msgSender()][category]",
+  "msg.sender",
+  "nonce",
+  "sig",
+  "tokenId",
+  "usedNonces[nonce]"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|5876:328:12": [
+  "_balances[account]",
+  "_ownedTokens[account][i]",
+  "account"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|6211:467:12": [
+  "_allTokens",
+  "_allTokensIndex[_tokens[i]]",
+  "_allTokensIndex[newTokenId]",
+  "_balances[_msgSender()]",
+  "_balances[address(this)]",
+  "_currentTokenId",
+  "_operatorApprovals",
+  "_ownedTokens",
+  "_ownedTokensIndex[_tokens[i]]",
+  "_ownedTokensIndex[newTokenId]",
+  "_owners[_tokens[i]]",
+  "_owners[newTokenId]",
+  "_sets[newTokenId]",
+  "_tokenApprovals[_tokens[i]]",
+  "_tokens",
+  "_tokens[i]",
+  "msg.sender"
+ ],
+ "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|6685:669:12": [
+  "_allTokens",
+  "_allTokensIndex[_setId]",
+  "_allTokensIndex[_sets[_setId][i]]",
+  "_balances[_msgSender()]",
+  "_balances[address(this)]",
+  "_operatorApprovals",
+  "_ownedTokens",
+  "_ownedTokensIndex[_setId]",
+  "_ownedTokensIndex[_sets[_setId][i]]",
+  "_owners[_setId]",
+  "_owners[_sets[_setId][i]]",
+  "_setId",
+  "_sets[_setId]",
+  "_sets[_setId][i]",
+  "_tokenApprovals[_setId]",
+  "_tokenApprovals[_sets[_setId][i]]",
+  "_verifier",
+  "msg.sender",
+  "nonce",
+  "sig",
+  "usedNonces[nonce]"
+ ],
+ "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC721/ERC721.sol|ERC721|1530:299:0": [
+  "_tokenApprovals[tokenId]",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC721/ERC721.sol|ERC721|1835:243:0": [
+  "_balances[from]",
+  "_balances[to]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC721/ERC721.sol|ERC721|2084:268:0": [
+  "_owners[tokenId]",
+  "spender",
+  "tokenId"
+ ],
+ "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC721/ERC721.sol|ERC721|2805:427:0": [
+  "_balances[from]",
+  "_balances[to]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "to",
+  "tokenId"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|2233:401:7": [
+  "_operatorApprovals[owner][_msgSender()]",
+  "_tokenApprovals[tokenId]",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|3339:279:7": [
+  "_balances[from]",
+  "_balances[to]",
+  "_operatorApprovals",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|3627:179:7": [
+  "_balances[from]",
+  "_balances[to]",
+  "_operatorApprovals",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|3815:320:7": [
+  "_balances[from]",
+  "_balances[to]",
+  "_data",
+  "_operatorApprovals",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|4618:344:7": [
+  "_operatorApprovals[owner][spender]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "spender",
+  "tokenId"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|5813:322:7": [
+  "_balances[owner]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "tokenId"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|6152:510:7": [
+  "_balances[from]",
+  "_balances[to]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "to",
+  "tokenId"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol|ERC721Enumerable|638:253:9": [
+  "_ownedTokens[owner][index]",
+  "index",
+  "owner"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol|ERC721Enumerable|1020:230:9": [
+  "_allTokens[index]",
+  "index"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol|ERC721Enumerable|1271:572:9": [
+  "_allTokens",
+  "_allTokensIndex[tokenId]",
+  "_ownedTokens",
+  "_ownedTokensIndex[tokenId]",
+  "from",
+  "to",
+  "tokenId"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol|ERC721Enumerable|1854:217:9": [
+  "_ownedTokensIndex[tokenId]",
+  "_ownedTokens[to][length]",
+  "to",
+  "tokenId"
+ ],
+ "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol|ERC721Enumerable|2256:547:9": [
+  "_ownedTokensIndex[lastTokenId]",
+  "_ownedTokensIndex[tokenId]",
+  "_ownedTokens[from][lastTokenIndex]",
+  "_ownedTokens[from][tokenIndex]",
+  "from",
+  "tokenId"
+ ],
+ "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol|ERC721|3127:395:2": [
+  "_tokenApprovals[tokenId]",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol|ERC721|4227:249:2": [
+  "_holderTokens[from]._inner._indexes[bytes32(tokenId)]",
+  "_holderTokens[from]._inner._values",
+  "_holderTokens[to]._inner._indexes[bytes32(tokenId)]",
+  "_holderTokens[to]._inner._values",
+  "_tokenApprovals[tokenId]",
+  "_tokenOwners._inner._entries",
+  "_tokenOwners._inner._indexes",
+  "_tokenOwners._inner._indexes[bytes32(tokenId)]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol|ERC721|4485:149:2": [
+  "_holderTokens[from]._inner._indexes[bytes32(tokenId)]",
+  "_holderTokens[from]._inner._values",
+  "_holderTokens[to]._inner._indexes[bytes32(tokenId)]",
+  "_holderTokens[to]._inner._values",
+  "_tokenApprovals[tokenId]",
+  "_tokenOwners._inner._entries",
+  "_tokenOwners._inner._indexes",
+  "_tokenOwners._inner._indexes[bytes32(tokenId)]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol|ERC721|4643:282:2": [
+  "_data",
+  "_holderTokens[from]._inner._indexes[bytes32(tokenId)]",
+  "_holderTokens[from]._inner._values",
+  "_holderTokens[to]._inner._indexes[bytes32(tokenId)]",
+  "_holderTokens[to]._inner._values",
+  "_tokenApprovals[tokenId]",
+  "_tokenOwners._inner._entries",
+  "_tokenOwners._inner._indexes",
+  "_tokenOwners._inner._indexes[bytes32(tokenId)]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol|ERC721|5370:351:2": [
+  "_tokenApprovals[tokenId]",
+  "_tokenOwners._inner._entries",
+  "_tokenOwners._inner._indexes",
+  "_tokenOwners._inner._indexes[bytes32(tokenId)]",
+  "spender",
+  "tokenId"
+ ],
+ "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol|ERC721|6529:449:2": [
+  "_holderTokens[owner]._inner._indexes[bytes32(tokenId)]",
+  "_holderTokens[owner]._inner._values",
+  "_tokenApprovals[tokenId]",
+  "_tokenOwners._inner._entries",
+  "_tokenOwners._inner._indexes",
+  "_tokenOwners._inner._indexes[bytes32(tokenId)]",
+  "_tokenURIs[tokenId]",
+  "tokenId"
+ ],
+ "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol|ERC721|6995:516:2": [
+  "_holderTokens[from]._inner._indexes[bytes32(tokenId)]",
+  "_holderTokens[from]._inner._values",
+  "_holderTokens[to]._inner._indexes[bytes32(tokenId)]",
+  "_holderTokens[to]._inner._values",
+  "_tokenApprovals[tokenId]",
+  "_tokenOwners._inner._entries",
+  "_tokenOwners._inner._indexes",
+  "_tokenOwners._inner._indexes[bytes32(tokenId)]",
+  "from",
+  "to",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721.sol|ERC721|2272:395:0": [
+  "_tokenApprovals[tokenId]",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721.sol|ERC721|3372:249:0": [
+  "_balances[from]",
+  "_balances[to]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721.sol|ERC721|3630:149:0": [
+  "_balances[from]",
+  "_balances[to]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721.sol|ERC721|3788:282:0": [
+  "_balances[from]",
+  "_balances[to]",
+  "_data",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "msg.sender",
+  "to",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721.sol|ERC721|4515:351:0": [
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "spender",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721.sol|ERC721|5653:322:0": [
+  "_balances[owner]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721.sol|ERC721|5992:480:0": [
+  "_balances[from]",
+  "_balances[to]",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "from",
+  "to",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Burnable.sol|ERC721Burnable|150:190:1": [
+  "_balances",
+  "_owners[tokenId]",
+  "_tokenApprovals[tokenId]",
+  "msg.sender",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol|ERC721Enumerable|638:253:1": [
+  "_ownedTokens[owner][index]",
+  "index",
+  "owner"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol|ERC721Enumerable|1020:230:1": [
+  "_allTokens[index]",
+  "index"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol|ERC721Enumerable|1271:542:1": [
+  "_allTokens",
+  "_allTokensIndex[tokenId]",
+  "_ownedTokens",
+  "_ownedTokensIndex[tokenId]",
+  "from",
+  "to",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol|ERC721Enumerable|1824:217:1": [
+  "_ownedTokensIndex[tokenId]",
+  "_ownedTokens[to][length]",
+  "to",
+  "tokenId"
+ ],
+ "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol|ERC721Enumerable|2226:547:1": [
+  "_ownedTokensIndex[lastTokenId]",
+  "_ownedTokensIndex[tokenId]",
+  "_ownedTokens[from][lastTokenIndex]",
+  "_ownedTokens[from][tokenIndex]",
+  "from",
+  "tokenId"
+ ]
+}

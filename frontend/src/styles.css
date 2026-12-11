@@ -210,8 +210,6 @@ body {
 .badge.custom { background: #1f3a4f; color: #4fc1ff; margin-right: 3px; }
 .spec-note { font-size: 11px; color: #9a9a9a; margin: 0 0 4px 14px; }
 .input-row .var.bad { color: #f48771; }
-.ghost { color: #777; font-style: italic; font-size: 12px; margin: 2px 0 6px 60px; }
-.ghost .accept { color: #4fc1ff; cursor: pointer; margin-left: 6px; }
 
 .intent-list { margin-bottom: 8px; }
 .intent-line { display: inline-block; margin-right: 14px; padding: 2px 0; }

@@ -19,3 +19,20 @@ evaluation/Dataset/cases/
 
 # Claude Code 프로젝트 스킬 — Dropbox 절대 경로·실명이 들어 있어 추적하지 않는다 (2026-11-30)
 .claude/
+
+# halmos 시제품·배치 결과(실험 보조, 2026-12-07) — 작업 폴더 w/ 포함
+temp/halmos_backup/
+
+# 다른 LLM 검토용 사본(경로 지움, 2026-12-07)
+temp/llm_review/
+
+# 입력 생성기 2 판 생성물(gen_cases.py, 결정적 재생성, 2026-12-07)
+evaluation/Dataset/cases_v2/
+
+# 생성기 작업 폴더 — gen_cases.py 가 <out>.building 에 다 쓴 뒤 바꿔치기하고, 이전 판은 잠시 <out>.old (2026-12-12)
+evaluation/Dataset/cases_v2.building/
+evaluation/Dataset/cases_v2.old/
+
+# 회귀 실행의 스크립트별 출력(재실행으로 재현) — summary.txt·run_regress.sh·고치기 전 실패 로그(before_fix_*)·생성/감사 로그·비교 출력은 추적한다 (2026-12-12)
+evaluation/reviews/runlogs/**/test_*.log
+evaluation/reviews/runlogs/**/smoke_engine_api.log

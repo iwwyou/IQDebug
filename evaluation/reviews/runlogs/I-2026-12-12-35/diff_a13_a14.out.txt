@@ -1,0 +1,20 @@
+cases a10 182 a11 182 | only a10 0 only a11 0
+completeness 전이:
+   full -> full : 116
+   partial -> partial : 39
+   unsupported -> unsupported : 27
+바뀐 함수 2, 바뀐 케이스 2
+
+## Pool.getUserAccountData
+  - Pool_ed7a711b::Pool.getUserAccountData(address)#C0  completeness partial -> partial  engine_check ok -> ok
+      unfilled +: [('_reserves[_reservesList[0]].aTokenAddress', 'loop_key_not_case_slot'), ('_reserves[_reservesList[0]].configuration.data', 'loop_key_not_case_slot'), ('_reserves[_reservesList[0]].currentLiquidityRate', 'loop_key_not_case_slot'), ('_reserves[_reservesList[0]].currentVariableBorrowRate', 'loop_key_not_case_slot'), ('_reserves[_reservesList[0]].lastUpdateTimestamp', 'loop_key_not_case_slot'), ('_reserves[_reservesList[0]].liquidityIndex', 'loop_key_not_case_slot')]
+
+## Pool.setUserUseReserveAsCollateral
+  - Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#C0  completeness partial -> partial  engine_check ok -> ok
+      state +a11: {('_reserves[a9].configuration.data', 'val'): 270, ('_reserves[a9].aTokenAddress', 'val'): 'a10', ('_reserves[a9].stableDebtTokenAddress', 'val'): 'a11', ('_reserves[a9].variableDebtTokenAddress', 'val'): 'a12', ('_reserves[a9].lastUpdateTimestamp', 'val'): 350, ('_reserves[a9].liquidityIndex', 'val'): 430, ('_reserves[a9].currentLiquidityRate', 'val'): 510, ('_reserves[a9].variableBorrowIndex', 'val'): 590} …
+      unfilled +: [('_reserves[_reservesList[vars.i]].aTokenAddress', 'loop_cap'), ('_reserves[_reservesList[vars.i]].configuration.data', 'loop_cap'), ('_reserves[_reservesList[vars.i]].currentLiquidityRate', 'loop_cap'), ('_reserves[_reservesList[vars.i]].currentVariableBorrowRate', 'loop_cap'), ('_reserves[_reservesList[vars.i]].lastUpdateTimestamp', 'loop_cap'), ('_reserves[_reservesList[vars.i]].liquidityIndex', 'loop_cap')]
+      iq keys +: ['_reserves[_reservesList[0]].aTokenAddress', '_reserves[_reservesList[0]].configuration.data', '_reserves[_reservesList[0]].currentLiquidityRate', '_reserves[_reservesList[0]].currentVariableBorrowRate', '_reserves[_reservesList[0]].lastUpdateTimestamp', '_reserves[_reservesList[0]].liquidityIndex', '_reserves[_reservesList[0]].stableDebtTokenAddress', '_reserves[_reservesList[0]].variableBorrowIndex'] …
+
+[JSON 전체 비교(generator 제외)] 바뀐 케이스 2
+  - Pool_ed7a711b::Pool.getUserAccountData(address)#C0 : unfilled
+  - Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#C0 : addresses, baseline, entry_keyed, iqdebug, range, same_cell, state, unfilled

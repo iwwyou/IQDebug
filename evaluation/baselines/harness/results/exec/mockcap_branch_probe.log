@@ -1,0 +1,3 @@
+cases: manifest d2-a.15, 182 케이스, manifest 밖 파일 0 개 무시
+[67] Keep3rV2OracleFactory.work()#C0                            BAD H3_execute:mock_rounds_exceeded | revert  @Keep3rV2OracleFactory.sol:388 environment E1=True E2=False stmts=7 miss=0 mocks=1
+done 2.5s → C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\mockcap_branch_probe.jsonl

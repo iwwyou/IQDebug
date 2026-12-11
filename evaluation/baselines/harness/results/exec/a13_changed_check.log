@@ -1,0 +1,9 @@
+cases: manifest d2-a.13, 182 케이스, manifest 밖 파일 0 개 무시
+[11] GovernorAlpha.propose(address[],uint256[],string[],bytes[] OK   | revert GovernorAlpha::propose: propos @GovernorAlpha.sol:147 target_on_env_value E1=True E2=False stmts=4 miss=0 mocks=0
+[11] GovernorAlpha.propose(address[],uint256[],string[],bytes[] OK   | revert GovernorAlpha::propose: propos @GovernorAlpha.sol:147 target_on_env_value E1=True E2=False stmts=4 miss=0 mocks=0
+[24] AOC_BEP.transferFrom(address,address,uint256)#C0           OK   | revert Pausable: paused @@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol:58 target E1=False E2=False stmts=2 miss=0 mocks=0
+[24] AOC_BEP.transferFrom(address,address,uint256)#C2a          OK   | revert Pausable: paused @@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol:58 target E1=False E2=False stmts=2 miss=0 mocks=0
+[24] AOC_BEP.transferFrom(address,address,uint256)#C2b          OK   | revert Pausable: paused @@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol:58 target E1=False E2=False stmts=2 miss=0 mocks=0
+[93] GovernorAlpha.propose(address[],uint256[],string[],bytes[] OK   | revert GovernorAlpha: proposer votes  @GovernorAlpha.sol:151 target_on_env_value E1=True E2=False stmts=4 miss=0 mocks=0
+[93] GovernorAlpha.propose(address[],uint256[],string[],bytes[] OK   | revert GovernorAlpha: proposer votes  @GovernorAlpha.sol:151 target_on_env_value E1=True E2=False stmts=4 miss=0 mocks=0
+done 8.9s → C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\a13_changed_check.jsonl

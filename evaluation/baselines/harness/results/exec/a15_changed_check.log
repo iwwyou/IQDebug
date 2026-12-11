@@ -1,0 +1,12 @@
+cases: manifest d2-a.15, 182 케이스, manifest 밖 파일 0 개 무시
+[32] Payment.approve(address,address,uint256)#C0                OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=0
+[32] Payment.approve(address,address,uint256)#C2a               OK   | normal  @None:None  E1=True E2=True stmts=21 miss=0 mocks=0
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[53] Pool.getUserAccountData(address)#C0                        OK   | revert  @protocol/libraries/logic/GenericLogic.sol:176 environment E1=True E2=True stmts=62 miss=0 mocks=3
+[54] Pool.setUserUseReserveAsCollateral(address,bool)#C0        OK   | revert 2 @protocol/libraries/logic/ValidationLogic.sol:448 target_on_env_value E1=True E2=True stmts=26 miss=0 mocks=3
+[67] Keep3rV2OracleFactory.work()#C0                            OK   | revert  @Keep3rV2OracleFactory.sol:388 environment E1=True E2=False stmts=8 miss=0 mocks=3
+[82] EnumerableMap._get(struct EnumerableMap.Map,bytes32,string OK   | panic 0x32 @EnumerableMap.sol:180 target E1=True E2=True stmts=4 miss=0 mocks=0
+done 26.1s → C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\a15_changed_check.jsonl

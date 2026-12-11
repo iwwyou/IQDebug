@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStore, keyOf } from '../state/store'
 import type { AnalysisResult, DebugKind, DebugSlot, RangeValue } from '../types/result'
 import { emptyValue, slotToAnnotation } from './serialize'
-import { differentSelector, indexesOf, matchesTemplate, parseLabel, withIndexes } from './slotTemplate'
+import { differentSelector, indexesOf, matchesTemplate, parseLabel, suggestKeys, withIndexes } from './slotTemplate'
 
 /** (2026-11-27) 블록 안 템플릿이 이 수 이상이면 처음엔 접고, 펼쳐도 앞의 이만큼만(+ 입력·오류 있는 것) 보인다 */
 const COLLAPSE_AT = 8
@@ -36,9 +36,19 @@ export default function DebugInputPanel({ result }: { result: AnalysisResult }) 
   const slotKeys = new Set(result.debugSlots.map((s) => s.key))
   const extraKeys = Object.keys(values).filter((k) => !slotKeys.has(k))
   const specOf = (slot: DebugSlot) => extraKeys.filter((k) => matchesTemplate(k, slot))
-  const orphans = extraKeys.filter((k) => !result.debugSlots.some((s) => matchesTemplate(k, s)))
+  const arraySlots = result.debugSlots.filter(isArrayBlockSlot)
+  const orphans = extraKeys.filter(
+    (k) => !result.debugSlots.some((s) => matchesTemplate(k, s)) && !arraySlots.some((s) => arrayElementOf(k, s) !== null),
+  )
   const addSpecialized = (slot: DebugSlot) => {
-    // 인덱스 자리를 0, 1, … 로 채운 새 키 (이미 있으면 다음 번호). 값은 비워 둔다(none = 미입력).
+    // (2026-12-10, DECISIONS 27-18) 엔진이 준 형식 정보(loopIndex·entryKey)가 있으면 그 후보 중 아직 없는 첫 키 — 반복 머리대로
+    //   `levels[1].start`, `levels[2].start` … 또는 진입 시점 동등 키. 값은 비워 둔다(none = 미입력) — 값은 사용자가 정한다.
+    const sug = suggestKeys(slot, 64).keys.find((k) => !(k in values) && !slotKeys.has(k))
+    if (sug !== undefined) {
+      setDebugValue(activeFunction, sug, { t: 'none' })
+      return
+    }
+    // 그 밖: 인덱스 자리를 0, 1, … 로 채운 새 키 (이미 있으면 다음 번호).
     for (let n = 0; ; n++) {
       const k = withIndexes(slot.key, indexesOf(slot.key).map(() => String(n)))
       if (!(k in values) && !slotKeys.has(k)) {
@@ -46,6 +56,11 @@ export default function DebugInputPanel({ result }: { result: AnalysisResult }) 
         return
       }
     }
+  }
+
+  const addAllSuggested = (slot: DebugSlot) => {
+    // 반복 끝 값이 리터럴일 때 — 반복이 닿는 키 전부(최대 8)를 한 번에
+    for (const k of suggestKeys(slot).keys) if (!(k in values) && !slotKeys.has(k)) setDebugValue(activeFunction, k, { t: 'none' })
   }
 
   return (
@@ -77,9 +92,12 @@ export default function DebugInputPanel({ result }: { result: AnalysisResult }) 
         const slots = bySlot(g)
         if (slots.length === 0) return null
         // (2026-11-27) 같은 컨테이너(첫 index 가 고르는 mapping·배열)의 슬롯은 한 블록으로 묶는다(ROADMAP 결정 3·4·12)
-        const plain = slots.filter((s) => !s.container)
+        // (2026-12-11, LOG_impl I-25) 동적 배열(과 원소 입력 정보가 있는 배열 칸)은 배열 블록 하나 — + 로 원소를 넣고 길이 = 넣은 원소 수
+        const arrays = slots.filter(isArrayBlockSlot)
+        const plain = slots.filter((s) => !s.container && !isArrayBlockSlot(s))
         const blocks = new Map<string, DebugSlot[]>()
-        for (const s of slots) if (s.container) blocks.set(s.container, [...(blocks.get(s.container) ?? []), s])
+        for (const s of slots)
+          if (s.container && !isArrayBlockSlot(s)) blocks.set(s.container, [...(blocks.get(s.container) ?? []), s])
         const rows = plain.map((slot) => (
           <div key={slot.key}>
             <SlotRow
@@ -87,6 +105,7 @@ export default function DebugInputPanel({ result }: { result: AnalysisResult }) 
               value={valueOf(slot)}
               onChange={(v) => setDebugValue(activeFunction, slot.key, v)}
               onSpecialize={slot.specializable ? () => addSpecialized(slot) : undefined}
+              onAddAll={slot.specializable ? () => addAllSuggested(slot) : undefined}
             />
             {specOf(slot).map((k) => (
               <SpecializedRow
@@ -101,6 +120,18 @@ export default function DebugInputPanel({ result }: { result: AnalysisResult }) 
             ))}
           </div>
         ))
+        for (const a of arrays) {
+          rows.push(
+            <ArrayBlock
+              key={`arr:${a.key}`}
+              slot={a}
+              values={values}
+              errors={valueErrors.map((e) => e.message)}
+              onChange={(k, v) => setDebugValue(activeFunction, k, v)}
+              onRemove={(k) => removeDebugValue(activeFunction, k)}
+            />,
+          )
+        }
         for (const [c, bs] of blocks) {
           rows.push(
             <ContainerBlock
@@ -115,6 +146,7 @@ export default function DebugInputPanel({ result }: { result: AnalysisResult }) 
               onRename={(k, to) => renameDebugKey(activeFunction, k, to)}
               onRemove={(k) => removeDebugValue(activeFunction, k)}
               onSpecialize={addSpecialized}
+              onAddAll={addAllSuggested}
             />,
           )
         }
@@ -165,6 +197,8 @@ export default function DebugInputPanel({ result }: { result: AnalysisResult }) 
         interval 은 <b>한쪽을 비우면 무제약</b>(예: <code>[5, ]</code> = ≥5, <code>[ , 10]</code> = ≤10).
         <br />인덱스가 있는 경로는 <b>+ 원소</b>로 특정 원소(예: <code>pegObservations[0]</code>)에 값을 줄 수 있다.
         인덱스가 함수 지역변수(루프 <code>i</code> 등)인 경로는 진입 시점 값이 없으므로 원소를 지정해야만 입력된다.
+        반복 변수면 <b>+ 원소</b>가 반복 머리(<code>i = 1 … i &lt;= 4</code>)대로 다음 키를 만들고, 진입 시점 키로 바꿔 쓸 수 있는
+        경로는 그 키를 먼저 제안한다(값은 직접 넣는다).
         <br />mapping 은 <b>변수 방식</b>(코드의 <code>m[x]</code> 그대로 — 진입 시점 <code>x</code> 가 고르는 칸)과
         <b>값 방식</b>(칸을 구체값으로 추가) 중 하나로 입력한다. 동적 배열은 원소 목록이고 길이는 입력한 원소 수다.
         <br />storage 파라미터는 가리킬 곳을 고른다. 비우면 상태변수와 겹치지 않는 별도 칸이다.
@@ -179,13 +213,14 @@ function SlotRow({
   value,
   onChange,
   onSpecialize,
+  onAddAll,
 }: {
   slot: DebugSlot
   value: RangeValue
   onChange: (v: RangeValue) => void
   onSpecialize?: () => void
+  onAddAll?: () => void
 }) {
-  const sugg = slot.suggestion
   return (
     <div>
       <div className="input-row">
@@ -208,16 +243,32 @@ function SlotRow({
             + 원소
           </button>
         )}
+        {onAddAll && <AddAllButton slot={slot} onAddAll={onAddAll} />}
       </div>
-      {sugg && (
-        <div className="ghost">
-          ⇠ {preview(sugg.value)} ({sugg.backend}, {Math.round(sugg.confidence * 100)}%)
-          <span className="accept" onClick={() => onChange(sugg.value)}>
-            [Tab 수락]
-          </span>
-        </div>
-      )}
+      <SuggestNote slot={slot} />
     </div>
+  )
+}
+
+/** (2026-12-10, DECISIONS 27-18) 엔진이 구문으로 읽은 키 형식 — 반복 머리·진입 시점 동등 키. (+) 가 이 후보로 칸을 만든다. */
+function SuggestNote({ slot }: { slot: DebugSlot }) {
+  const { note } = suggestKeys(slot)
+  if (!note) return null
+  return (
+    <div className="cell-note" title="(+) 를 누르면 이 형식대로 다음 칸 키를 만든다 — 값은 직접 넣는다">
+      {note}
+    </div>
+  )
+}
+
+/** 반복 끝 값이 정수 리터럴이면 반복이 닿는 칸 전부(최대 8)를 한 번에 추가한다. */
+function AddAllButton({ slot, onAddAll }: { slot: DebugSlot; onAddAll: () => void }) {
+  const { keys, complete } = suggestKeys(slot)
+  if (!slot.loopIndex?.length || !complete || keys.length < 2) return null
+  return (
+    <button className="spec-btn" title={keys.join(', ')} onClick={onAddAll}>
+      + 반복 칸 {keys.length}개
+    </button>
   )
 }
 
@@ -369,6 +420,191 @@ function firstIndex(k: string): number | null {
   return Number.isInteger(n) ? n : null
 }
 
+type ArraySchema = NonNullable<DebugSlot['arrayElements']>
+
+/** (2026-12-11, LOG_impl I-25·I-27) 원소 입력 형식이 있는 배열 칸 — 배열 블록으로 그린다. */
+function isArrayBlockSlot(s: DebugSlot): boolean {
+  const ae = s.arrayElements
+  return (
+    s.valueKind === 'array' &&
+    !s.requiresIndex &&
+    !!ae &&
+    ((ae.leaves?.length ?? 0) > 0 || Object.keys(ae.subArrays ?? {}).length > 0)
+  )
+}
+
+function escapeRe(x: string): string {
+  return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** 키 k 가 배열 base(형식 ae)의 입력이면 그 원소 index(빈 배열 `base.length` 면 -1), 아니면 null.
+ *  원소 안 배열의 입력(`nested[0][1]`, `ps[2].arr.length`)도 그 원소의 것이다. */
+function arrayIndexOf(k: string, base: string, ae: ArraySchema): number | null {
+  if (k === `${base}.length`) return ae.dynamic ? -1 : null
+  const m = k.match(new RegExp(`^${escapeRe(base)}\\[(\\d+)\\](.*)$`))
+  if (!m) return null
+  const rest = m[2]
+  if (ae.leaves.includes(rest)) return Number(m[1])
+  for (const [suf, sub] of Object.entries(ae.subArrays ?? {})) {
+    if (rest.startsWith(suf) && arrayIndexOf(k, `${base}[${m[1]}]${suf}`, sub) !== null) return Number(m[1])
+  }
+  return null
+}
+
+function arrayElementOf(k: string, s: DebugSlot): number | null {
+  return s.arrayElements ? arrayIndexOf(k, s.key, s.arrayElements) : null
+}
+
+/** (2026-12-11, LOG_impl I-25·I-27) 배열 칸 블록 — 원소 목록(DECISIONS A-29·A-30). */
+function ArrayBlock({
+  slot,
+  values,
+  errors,
+  onChange,
+  onRemove,
+}: {
+  slot: DebugSlot
+  values: Record<string, RangeValue>
+  errors: string[]
+  onChange: (k: string, v: RangeValue) => void
+  onRemove: (k: string) => void
+}) {
+  const blockErr = errors.find((m) => m.startsWith(`${slot.key}:`) || m.startsWith(`${slot.key}[`))
+  return (
+    <details className={`dbg-block${blockErr ? ' has-error' : ''}`} open>
+      <summary>
+        <span className="blk-name">{slot.key}</span>
+        <span className="badge kind">{slot.arrayElements!.dynamic ? '동적 배열' : '정적 배열'}</span>
+      </summary>
+      {blockErr && <div className="value-error">⚠ {blockErr}</div>}
+      <ArrayEditor base={slot.key} ae={slot.arrayElements!} slot={slot} values={values} onChange={onChange} onRemove={onRemove} />
+    </details>
+  )
+}
+
+/** 배열 하나의 원소 목록 편집 — 동적 배열: + 로 원소 추가, 길이 = 넣은 가장 큰 index + 1, 아무것도 안 넣으면 미설정(길이 ⊤),
+ *  "빈 배열" 은 `.length = 0`. 정적 배열: 선언 길이 안에서. 원소마다 값 칸(struct 면 멤버마다)과 원소 안 배열(다시 이 편집기). */
+function ArrayEditor({
+  base,
+  ae,
+  slot,
+  values,
+  onChange,
+  onRemove,
+}: {
+  base: string
+  ae: ArraySchema
+  slot: DebugSlot
+  values: Record<string, RangeValue>
+  onChange: (k: string, v: RangeValue) => void
+  onRemove: (k: string) => void
+}) {
+  const lenKey = `${base}.length`
+  const entered = (k: string) => values[k] !== undefined && values[k].t !== 'none'
+  const rows = new Map<number, string[]>()
+  for (const k of Object.keys(values)) {
+    const i = arrayIndexOf(k, base, ae)
+    if (i !== null && i >= 0) rows.set(i, [...(rows.get(i) ?? []), k])
+  }
+  const idxs = [...rows.keys()].sort((a, b) => a - b)
+  const filled = idxs.filter((i) => (rows.get(i) ?? []).some(entered))
+  const lv = values[lenKey]
+  const empty = ae.dynamic && lv !== undefined && lv.t === 'interval' && lv.lo === '0' && lv.hi === '0'
+  const length = ae.dynamic ? (filled.length ? filled[filled.length - 1] + 1 : empty ? 0 : null) : ae.length
+  const subs = Object.entries(ae.subArrays ?? {})
+  const leafSlot = (k: string, leaf: string): DebugSlot => {
+    const lk = ae.leafKinds?.[leaf]
+    return {
+      ...slot,
+      key: k,
+      label: k,
+      valueKind: lk?.valueKind ?? 'interval',
+      signed: lk?.signed ?? null,
+      bits: lk?.bits ?? null,
+      enumMembers: lk?.enumMembers ?? null,
+      opaque: false,
+      arrayElements: null,
+      specializable: false,
+      requiresIndex: false,
+    }
+  }
+  // 원소 하나를 자리만 만든다(값은 비움 = 미입력). 값 칸이 없는 원소(배열의 배열)는 안쪽 첫 원소 자리를 만든다
+  const place = (b: string, s: ArraySchema, n: number) => {
+    for (const leaf of s.leaves) {
+      const k = `${b}[${n}]${leaf}`
+      if (!(k in values)) onChange(k, { t: 'none' })
+    }
+    if (s.leaves.length === 0) for (const [suf, sub] of Object.entries(s.subArrays ?? {})) place(`${b}[${n}]${suf}`, sub, 0)
+  }
+  const add = () => {
+    let n = idxs.length ? idxs[idxs.length - 1] + 1 : 0
+    if (!ae.dynamic) {
+      n = 0
+      while (rows.has(n)) n++
+      if (ae.length !== null && n >= ae.length) return
+    }
+    if (empty) onRemove(lenKey)
+    place(base, ae, n)
+  }
+  return (
+    <div className="arr-editor">
+      <div className="input-row">
+        <span className="blk-len" title={ae.dynamic ? '진입 길이 = 입력한 원소 수 (가장 큰 index + 1)' : '선언 길이'}>
+          {base}.length = {length === null ? '⊤ (미설정)' : length}
+        </span>
+      </div>
+      {ae.dynamic && ae.minLength !== undefined && ae.minLength > 0 && (
+        <div className="cell-note">
+          함수가 리터럴 index 로 원소 {ae.minLength - 1} 에 접근한다 — 원소를 {ae.minLength} 개 이상 넣어야 그 접근이 범위 안이다.
+        </div>
+      )}
+      {idxs.map((i) => (
+        <div key={i} className="arr-elem">
+          <div className="input-row spec-row">
+            <span className="spec-key">[{i}]</span>
+            {ae.leaves.map((leaf) => {
+              const k = `${base}[${i}]${leaf}`
+              return (
+                <span key={leaf} className="leaf-in" title={k}>
+                  {leaf && <span className="var">{leaf}</span>}
+                  <ValueInput slot={leafSlot(k, leaf)} value={values[k] ?? { t: 'none' }} onChange={(v) => onChange(k, v)} />
+                </span>
+              )
+            })}
+            <button className="spec-btn" title="이 원소 입력 제거" onClick={() => (rows.get(i) ?? []).forEach(onRemove)}>
+              ×
+            </button>
+          </div>
+          {subs.map(([suf, sub]) => (
+            <div key={suf} className="arr-sub" style={{ marginLeft: 18 }}>
+              <ArrayEditor
+                base={`${base}[${i}]${suf}`}
+                ae={sub}
+                slot={slot}
+                values={values}
+                onChange={onChange}
+                onRemove={onRemove}
+              />
+            </div>
+          ))}
+        </div>
+      ))}
+      <button className="spec-btn add-elem" onClick={add} disabled={!ae.dynamic && ae.length !== null && idxs.length >= ae.length}>
+        + 원소 추가
+      </button>
+      {ae.dynamic && idxs.length === 0 && (
+        <button
+          className="spec-btn"
+          title="길이 0 으로 둔다(미설정 = 길이 ⊤ 와 다르다)"
+          onClick={() => (empty ? onRemove(lenKey) : onChange(lenKey, { t: 'interval', lo: '0', hi: '0' }))}
+        >
+          {empty ? '빈 배열 취소' : '빈 배열'}
+        </button>
+      )}
+    </div>
+  )
+}
+
 /** (2026-11-27) 한 컨테이너(mapping·배열)의 슬롯 블록. */
 function ContainerBlock({
   container,
@@ -381,6 +617,7 @@ function ContainerBlock({
   onRename,
   onRemove,
   onSpecialize,
+  onAddAll,
 }: {
   container: string
   slots: DebugSlot[]
@@ -392,6 +629,7 @@ function ContainerBlock({
   onRename: (k: string, to: string) => void
   onRemove: (k: string) => void
   onSpecialize: (slot: DebugSlot) => void
+  onAddAll: (slot: DebugSlot) => void
 }) {
   const kind = slots[0].containerKind
   const isMap = kind === 'mapping'
@@ -491,12 +729,16 @@ function ContainerBlock({
                 {isMap && mode === 'var' ? (
                   <span className="needs-index">{slot.varModeReason ?? '변수 방식 불가'}</span>
                 ) : (
-                  <button className="spec-btn" onClick={() => onSpecialize(slot)}>
-                    {isMap ? '+ 칸 추가' : '+ 원소'}
-                  </button>
+                  <>
+                    <button className="spec-btn" onClick={() => onSpecialize(slot)}>
+                      {isMap ? '+ 칸 추가' : '+ 원소'}
+                    </button>
+                    <AddAllButton slot={slot} onAddAll={() => onAddAll(slot)} />
+                  </>
                 )}
               </div>
             )}
+            {!direct && <SuggestNote slot={slot} />}
             {cell && direct && <div className="cell-note">지금 → {cell}</div>}
             {err && <div className="value-error">⚠ {err.slice(slot.key.length + 1).trim()}</div>}
             {!direct &&

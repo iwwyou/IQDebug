@@ -228,12 +228,19 @@ def free_port():
 
 
 class Anvil:
-    def __init__(self, port=None):
+    def __init__(self, port=None, chain_id=None, manual_mining=False, no_code_size_limit=False):
+        """manual_mining: 자동 채굴은 RPC 응답과 비동기라 부하가 있으면 eth_sendTransaction 직후 영수증이 아직 없다
+        (2026-12-07 실측: 부하 중 40 회에 1 회, 1 ms 늦음). 실행 기록 장치는 채굴을 evm_mine 으로 직접 한다."""
         self.port = port or free_port()
         self.url = f"http://127.0.0.1:{self.port}"
+        self.extra = ["--chain-id", str(chain_id)] if chain_id is not None else []
+        if manual_mining:
+            self.extra.append("--no-mining")
+        if no_code_size_limit:
+            self.extra.append("--disable-code-size-limit")
 
     def __enter__(self):
-        self.p = subprocess.Popen([ANVIL, "--port", str(self.port), "--silent"],
+        self.p = subprocess.Popen([ANVIL, "--port", str(self.port), "--silent", *self.extra],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(100):
             try:

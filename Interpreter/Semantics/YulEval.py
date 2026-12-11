@@ -21,6 +21,7 @@ from Domain.Interval import UnsignedIntegerInterval, IntegerInterval, BoolInterv
 from Domain.AddressSet import AddressSet
 from Domain.BytesSet import BytesSet
 from Domain.IR import Expression
+from Utils.Errors import YulUnsupported
 from Domain.Variable import Variables, StructVariable, ArrayVariable, MappingVariable, EnumVariable
 
 W = 256
@@ -108,7 +109,7 @@ class YulEvaluator:
             v = self.ev.evaluate_expression(expr, variables, None, None)
             if isinstance(v, UnsignedIntegerInterval):
                 return word(v.min_value, v.max_value)
-            raise ValueError(f"Yul literal {expr.literal!r} is not a number word (string literal 미지원)")
+            raise YulUnsupported("value", "string literal", f"Yul literal {expr.literal!r} is not a number word (string literal 미지원)")
         if ctx == "IdentifierExpContext":
             var = variables.get(expr.identifier) or self.ev.an.file_constant(expr.identifier)
             if var is None:
@@ -136,11 +137,11 @@ class YulEvaluator:
         if w.is_bottom():
             raise ValueError("Yul assignment of ⊥ word")
         if isinstance(var, (StructVariable, ArrayVariable, MappingVariable)):
-            raise ValueError(f"Yul assignment to reference-type variable '{var.identifier}' "
-                             f"(메모리/storage 포인터 재지정) is not supported yet")
+            raise YulUnsupported("pointer", var.identifier, f"Yul assignment to reference-type variable '{var.identifier}' "
+                                                            f"(메모리/storage 포인터 재지정) is not supported yet")
         if isinstance(var, EnumVariable):
-            raise ValueError(f"Yul assignment to enum variable '{var.identifier}' is not supported "
-                             f"(enum 값 도메인에 ⊤ 표현이 없다)")
+            raise YulUnsupported("value", var.identifier, f"Yul assignment to enum variable '{var.identifier}' is not supported "
+                                                          f"(enum 값 도메인에 ⊤ 표현이 없다)")
         t = getattr(var, "typeInfo", None)
         cat = getattr(t, "typeCategory", None)
         et = getattr(t, "elementaryTypeName", None) or ""
@@ -180,22 +181,25 @@ class YulEvaluator:
             return BytesSet.top(int(et[5:]))
         if et in ("bytes", "string"):
             return f"symbol_yul_{var.identifier}"      # 동적 bytes/string 내용은 모델링하지 않는다(심볼)
-        raise ValueError(f"Yul assignment to variable '{var.identifier}' of type {et or cat} is not supported")
+        raise YulUnsupported("value", var.identifier,
+                             f"Yul assignment to variable '{var.identifier}' of type {et or cat} is not supported")
 
     # ── builtin ──────────────────────────────────────────────────────────────
     def builtin(self, expr, variables):
         name = expr.identifier
         args = expr.arguments or []
         if name in ("return", "stop", "selfdestruct", "tstore", "revert", "invalid"):
-            raise ValueError(f"Yul '{name}' inside an expression is not supported")
+            # (2026-12-11, DECISIONS 27-21) tstore 는 transient storage 쓰기라 state_op, 나머지는 실행 종료
+            raise YulUnsupported("state_op" if name == "tstore" else "terminate", name,
+                                 f"Yul '{name}' inside an expression is not supported")
         if name in _ENV_GLOBALS:
             gv = variables.get(_ENV_GLOBALS[name])
             return self._var_word(gv) if gv is not None else top()
         if name in _MEMORY_STORAGE:
             # (2026-11-30 사용자 결정) Yul 은 산술·비트·비교와 Solidity 변수 대입만 해석한다. memory·storage 를 직접 읽고 쓰는
             #   연산과 외부 호출·생성은 값을 추적하지 않는다 — 예전의 ⊤/havoc 근사 대신 명시적 미지원(KNOWN_ISSUES I24-6-4).
-            raise ValueError(f"inline assembly: Yul memory/storage operation `{name}` is not supported "
-                             f"(Yul 은 산술·비트·비교 연산만 해석한다)")
+            raise YulUnsupported("state_op", name, f"inline assembly: Yul memory/storage operation `{name}` is not supported "
+                                                  f"(Yul 은 산술·비트·비교 연산만 해석한다)")
         a = [self.word_of(x, variables) for x in args]          # 인자는 왼쪽부터 평가 (부작용 포함)
         f = getattr(self, f"_op_{name}", None)
         if f is not None:
@@ -204,8 +208,8 @@ class YulEvaluator:
             return top()
         if name in _NO_EFFECT:
             return None
-        raise ValueError(f"Yul function '{name}' is not supported "
-                         f"(builtin 효과 표에 없음 — 사용자 정의 Yul 함수 호출은 블록 단위 해석 단계에서 지원)")
+        raise YulUnsupported("control", name, f"Yul function '{name}' is not supported "
+                                              f"(builtin 효과 표에 없음 — 사용자 정의 Yul 함수 호출은 블록 단위 해석 단계에서 지원)")
 
     # 산술 (mod 2^256)
     def _op_add(self, x, y):

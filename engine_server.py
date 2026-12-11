@@ -29,7 +29,7 @@ from pydantic import BaseModel
 
 from Dependencies.main import slice_solidity
 import engine_api
-from engine_api import EngineSession, IntentItem, to_analysis_result, _cfg_to_dict
+from engine_api import EngineSession, IntentItem, _cfg_to_dict
 
 app = FastAPI(title="IQDebug engine_api")
 app.add_middleware(
@@ -224,12 +224,6 @@ def verify(r: Req) -> dict:
     verdict = _session(r).verify(_to_intents(r.intents), contract=r.contract, func=r.func,
                                  debug_values=r.inputs)
     return {"verdict": [asdict(v) for v in verdict]}
-
-
-@app.post("/analyze_once")
-def analyze_once(r: Req) -> dict:
-    return engine_api.analyze_once(
-        slice_solidity(r.source), r.inputs, _to_intents(r.intents))
 
 
 if __name__ == "__main__":

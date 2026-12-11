@@ -1,0 +1,31 @@
+[w] 칸:
+   msg.sender                               requiresIndex=False entryKey=None varMode=False reason= distinctFrom=None
+   ob[msg.sender].end                       requiresIndex=False entryKey=None varMode=True reason= distinctFrom=None
+   sc[ob[msg.sender].end]                   requiresIndex=False entryKey=None varMode=True reason= distinctFrom=None
+   sc[old.end]                              requiresIndex=True entryKey=None varMode=False reason=index 가 함수 지역변수라 진입 시점 값이 없다 distinctFrom=None
+   w: sc[ob[msg.sender].end] = 90 → normal_exit_may_reach 
+   w: sc[ob[msg.sender].end] = 91 → normal_exit_unreachable 
+   w: sc[old.end] = 90 → normal_exit_may_reach ['sc[old.end]: 변수 방식으로 입력할 수 없다 (index 가 함수 지역변수라 진입 시점 값이 없다) — 칸을 지정해 입력']
+   w: sc[old.end] = 91 → normal_exit_may_reach ['sc[old.end]: 변수 방식으로 입력할 수 없다 (index 가 함수 지역변수라 진입 시점 값이 없다) — 칸을 지정해 입력']
+[w2] 칸:
+   msg.sender                               requiresIndex=False entryKey=None varMode=False reason= distinctFrom=None
+   ob[msg.sender].end                       requiresIndex=False entryKey=None varMode=True reason= distinctFrom=None
+   sc[ob[msg.sender].end]                   requiresIndex=False entryKey=None varMode=True reason= distinctFrom=None
+   sc[old.end]                              requiresIndex=True entryKey=None varMode=False reason=index 가 함수 지역변수라 진입 시점 값이 없다 distinctFrom=None
+   w2: sc[ob[msg.sender].end] = 90 → normal_exit_may_reach 
+   w2: sc[ob[msg.sender].end] = 91 → normal_exit_unreachable 
+[g1] 칸:
+   cnt                                      requiresIndex=False entryKey=None varMode=False reason= distinctFrom=None
+   ids[id]                                  requiresIndex=True entryKey=None varMode=False reason=index 가 함수 지역변수라 진입 시점 값이 없다 distinctFrom=None
+   g1: cnt=20, ids[id] = 0 → normal_exit_may_reach ['ids[id]: 변수 방식으로 입력할 수 없다 (index 가 함수 지역변수라 진입 시점 값이 없다) — 칸을 지정해 입력']
+   g1: cnt=20, ids[id] = 7 → normal_exit_may_reach ['ids[id]: 변수 방식으로 입력할 수 없다 (index 가 함수 지역변수라 진입 시점 값이 없다) — 칸을 지정해 입력']
+[g2] 칸:
+   cnt                                      requiresIndex=False entryKey=None varMode=False reason= distinctFrom=None
+   ids[cnt]                                 requiresIndex=False entryKey=None varMode=True reason= distinctFrom=None
+   g2: cnt=20, ids[cnt] = 0 → normal_exit_may_reach 
+   g2: cnt=20, ids[cnt] = 7 → normal_exit_may_reach 
+[g3] 칸:
+   cnt                                      requiresIndex=False entryKey=None varMode=False reason= distinctFrom=None
+   ids[cnt]                                 requiresIndex=False entryKey=None varMode=True reason= distinctFrom=None
+   g3: cnt=20, ids[cnt] = 0 → normal_exit_may_reach 
+   g3: cnt=20, ids[cnt] = 7 → normal_exit_unreachable 

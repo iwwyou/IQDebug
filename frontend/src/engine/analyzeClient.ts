@@ -3,7 +3,7 @@
 //   코드 편집 → analyzeStructure (+ 하위 evaluate/verify)
 //   값 변경   → evaluate (+ verify)
 //   intent 변경 → setIntents(슬롯 재도출, M8) + verify
-// navigation 은 로컬(0콜). 실험/격리용 1콜 = analyzeOnce.
+// navigation 은 로컬(0콜).
 // 서버 세션("contract.func")이 3콜을 묶어 states 캐시/standalone P2 활용.
 
 import type {
@@ -123,9 +123,4 @@ export async function evaluate(req: AnalyzeRequest): Promise<EvaluateResult | nu
 /** intent tier — states 읽어 판정. [intent 변경 트리거] */
 export async function verify(req: AnalyzeRequest): Promise<VerifyResult> {
   return post<VerifyResult>('/verify', req)
-}
-
-/** 실험/격리용 1콜 — 통짜 Result (engine_api.analyze_once 대응). */
-export async function analyzeOnce(req: AnalyzeRequest): Promise<AnalysisResult | null> {
-  return post<AnalysisResult>('/analyze_once', req)
 }

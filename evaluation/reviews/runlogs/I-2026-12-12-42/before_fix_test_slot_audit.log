@@ -1,0 +1,29 @@
+[덮이는 접근 — dropped 없음]
+  ok  plain: dropped 없음, 칸·배열 칸 기록
+  ok  sR (27-26 storage 파라미터 묶임): dropped 없음, whole 기록
+  ok  ptrOk (옮길 수 있는 지역 포인터): dropped 없음
+  ok  viaRet (storage 참조를 돌려주는 호출 뒤 .a): dropped 아님(via_storage_call), qm[k] 칸 있음
+  ok  nr (이름 있는 storage 반환 q = qm[k]; q.a += 1 — G1, I-35): q 를 거친 접근이 칸(slot qm[k].a)으로 옮겨진다, 버려짐 기록 없음
+  ok  pc (storage 반환 호출로 초기화한 대상 함수 지역 포인터를 _hq(p) 로 넘김 — VERIFY_I-31 §9): spurious 로 숨지 않는다
+    gt (this.total() — public getter) 기록: [] 칸: ['total']
+  ok  gt (this.total() public getter — VERIFY_I-31 §17): 감사 기록과 칸을 고정(아래 출력 — 칸 total 이 있어야 덮임)
+    gm (this.mp(k) — public mapping getter) 기록: [] 칸: ['k', 'mp']
+  ok  gm (this.mp(k)): 감사 기록 없음(사각) — 칸은 이름 참조로 생긴 전체 칸 mp 뿐(키 칸 mp[k] 없음)
+  ok  ptr (callee 지역 포인터 p = lu[c], c 옮길 수 없음 — G2, I-35): 버려짐 없음, 뿌리 전체 칸 lu(whole 기록)
+  ok  ys (Yul q.slot := k 로 정한 storage 반환에 묶인 포인터 — G3, I-35): covered_by_runtime_unsupported, 버려짐 없음
+  ok  ys2 (Yul .slot 함수를 return 으로 한 번 감싼 _wrap — LockingVault _deposits 꼴, I-35): covered_by_runtime_unsupported
+  ok  ys3 (감싼 Yul 함수 호출 뒤 바로 접근 _wrap(k).b — VERIFY_I-36 (f) 반례 1, 감사 v4): covered_by_runtime_unsupported, via_storage_call 아님
+  ok  ys4 (이름 있는 storage 반환 s = _slotOf(k) 로만 감싼 _wrapN — VERIFY_I-36 (f) 반례 2, 감사 v4): covered_by_runtime_unsupported, dropped_but_covered 아님
+  FAIL ys5 (이름 있는 storage 반환 + Yul r.slot — OZ StorageSlot.getAddressSlot(S).value, VERIFY_I-39 §6, 감사 v5): 기록이 생기고 covered_by_runtime_unsupported, via_storage_call 아님
+        []
+  FAIL nr2 (이름 있는 storage 반환 q = qm[k] 의 직접 꼴 _getN(k).a — VERIFY_I-39 §6, 감사 v5): via_storage_call 기록, 칸 qm[k] 계열 있음
+        ([{'kind': 'slot', 'fn': '_getN', 'text': 'qm[k]', 'detail': 'qm[k]'}], ['k', 'qm[k].a', 'qm[k].b'])
+  FAIL sp (_hN(_getN(k)) — 이름 있는 storage 반환 호출을 storage 인자로 넘김, VERIFY_I-39 §6, 감사 v5): spurious_binding 아님
+        [{'kind': 'spurious_binding', 'fn': '_hN', 'text': 'p.b', 'detail': {'name': 'p', 'pointer': False, 'param': True, 'named_return': False, 'whole_use': False, 'suffix': '.b', 'cands': [], 'calls': [{'caller': 'sp', 'arg': '_getN(k)', 'storage_arg': False}]}}, {'kind': 'spurious_binding', 'fn': '_hN', 'text': 'p', 'detail': {'name': 'p', 'pointer': False, 'param': True, 'named_return': False, 'whole_use': True, 'suffix': '', 'cands': [], 'calls': [{'caller': 'sp', 'arg': '_getN(k)', 'storage_arg': False}]}}, {'kind': 'slot', 'fn': '_getN', 'text': 'qm[k]', 'detail': 'qm[k]'}]
+    cgt (callee 안 this.total()) 기록: [] 칸: []
+  ok  cgt (callee _cg 안의 this.total() — VERIFY_I-33 권고 1): 사각 고정 — 감사 기록도 칸 total 도 없다(말없이 full 가능, 미해결)
+[아직 버려지는 자리 — 감사가 잡는다]
+  ok  alias (callee 안 r = p, p = qm[k] — 포인터를 포인터로 묶음): dropped_storage_ref 로 잡힌다, 칸 qm[k].b 없음(미해결 갈래)
+[일부 묶음만 옮긴 포인터 — I-35]
+  ok  mix (p = qm[k] 또는 p = _getq(c), c 옮길 수 없음): 옮긴 묶음은 칸 qm[k].a, 호출 묶음은 callee return 의 전체 칸 qm 이 덮어 dropped_but_covered(직접 쓴 _getq(c).a 의 via_storage_call 과 같은 규칙)
+FAILED 3

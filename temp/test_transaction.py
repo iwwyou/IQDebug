@@ -50,7 +50,9 @@ print("=== T1. 오류 → 지움 → struct 추가 → 다시 씀 (사용자 시
 s = engine_api.EngineSession(); s.analyze(slice_solidity(S0), contract="C", func="g")
 r = s.update(S1)
 check("S1 거부(ok=False)", r["ok"] is False, str(r)[:100])
-check("S1 진단 = semantic, 줄 6", r["diagnostics"] and r["diagnostics"][0]["category"] == "semantic"
+# (2026-12-11, LOG_impl I-10) 2026-11-24 solc 게이트(engine_api._compile_errors) 이후 컴파일되지 않는 소스는 엔진 해석 전에
+#   category="compile" 진단으로 거부된다 — 미선언 타입 P 는 solc DeclarationError. 예전 기대값 "semantic" 은 게이트 이전 동작.
+check("S1 진단 = compile(solc 게이트), 줄 6", r["diagnostics"] and r["diagnostics"][0]["category"] == "compile"
       and r["diagnostics"][0]["line"] == 6, str(r["diagnostics"])[:120])
 check("S2 지움 ok", s.update(S0)["ok"] is True)
 check("S3 struct 추가 ok", s.update(S3)["ok"] is True)
@@ -86,14 +88,17 @@ check("거부", r["ok"] is False)
 check("앞 연산(c 선언)도 반영 안 됨", fp(s, "g") == before)
 
 print("\n=== T5. 엔진 내부 예외 → IncrementalSurgeryError, 정상 상태 보존, 이후 계속 사용 ===")
-s = engine_api.EngineSession(); s.analyze(slice_solidity(S3), contract="C", func="g")
+# (2026-12-11, LOG_impl I-10) 지우는 편집은 컴파일되는 소스여야 _apply_delete 까지 간다. 예전 입력(`uint256 b = a;` 삭제)은
+#   `return b;` 가 미선언이 되어 solc 게이트에서 먼저 거부되므로 주입한 예외가 일어나지 않았다 — 참조되지 않는 문장을 지운다.
+S5 = S3.replace("        uint256 b = a;\n", "        uint256 b = a;\n        uint256 c = 1;\n")
+s = engine_api.EngineSession(); s.analyze(slice_solidity(S5), contract="C", func="g")
 before = fp(s, "g")
 orig = engine_api.EngineSession._apply_delete
 def boom(self, *a, **k):
     raise RuntimeError("injected")
 engine_api.EngineSession._apply_delete = boom
 try:
-    s.update(S3.replace("        uint256 b = a;\n", "")); check("내부 예외 전파", False)
+    s.update(S3); check("내부 예외 전파", False)
 except engine_api.IncrementalSurgeryError as ex:
     check("내부 예외 = IncrementalSurgeryError (SourceError 로 위장 안 함)", True, str(ex)[:70])
 finally:
@@ -117,22 +122,29 @@ check("VarDecl 노드 id 유지", ids0.get("VarDecl_6") == ids1.get("VarDecl_6")
 
 print("\n=== T8. 의존성 CFG 는 후보와 공유되고 타깃 분석으로 바뀌지 않는다 ===")
 root = pathlib.Path(__file__).parent.parent
-src = (root / "evaluation/Dataset/target_contraction_auto/web3bugs_70_H_04.sol").read_text(encoding="utf-8")
-import re as _re   # 드라이버(run_cases.declared_names)와 같게: 타깃이 스스로 선언하는 이름은 의존성에서 뺀다
-_own = sorted(set(_re.findall(r"^\s*(?:abstract\s+)?(?:contract|library|interface)\s+(\w+)",
-                               _re.sub(r"//[^\n]*", "", src), _re.M)))
-s = engine_api.EngineSession(str(root / "evaluation/Dataset/deps/w70"), tuple(_own))
-deps = {k: v for k, v in s._ca.contract_cfgs.items() if getattr(v, "from_dependency", False)}
-snap = {k: pickle.dumps(v) for k, v in deps.items()}
-s.analyze(slice_solidity(src))
-check("analyze 후 의존성 CFG 불변", all(pickle.dumps(deps[k]) == snap[k] for k in deps),
-      str([k for k in deps if pickle.dumps(deps[k]) != snap[k]])[:100])
-check("후보와 의존성 객체 공유(identity)", all(s._ca.contract_cfgs[k] is deps[k] for k in deps))
+_t8 = root / "evaluation/Dataset/target_contraction_auto/web3bugs_70_H_04.sol"
+# (2026-12-11, LOG_impl I-13) 옛 데이터셋 파일이 없으면 T8 만 건너뛴다 — 예전엔 FileNotFoundError 로 스크립트가 멈춰 T9·T10 이 돌지 않았다.
+if not _t8.exists():
+    print("  SKIP T8 — 옛 데이터셋 파일이 없다:", _t8.relative_to(root))
+else:
+    src = _t8.read_text(encoding="utf-8")
+    import re as _re   # 드라이버(run_cases.declared_names)와 같게: 타깃이 스스로 선언하는 이름은 의존성에서 뺀다
+    _own = sorted(set(_re.findall(r"^\s*(?:abstract\s+)?(?:contract|library|interface)\s+(\w+)",
+                                   _re.sub(r"//[^\n]*", "", src), _re.M)))
+    s = engine_api.EngineSession(str(root / "evaluation/Dataset/deps/w70"), tuple(_own))
+    deps = {k: v for k, v in s._ca.contract_cfgs.items() if getattr(v, "from_dependency", False)}
+    snap = {k: pickle.dumps(v) for k, v in deps.items()}
+    s.analyze(slice_solidity(src))
+    check("analyze 후 의존성 CFG 불변", all(pickle.dumps(deps[k]) == snap[k] for k in deps),
+          str([k for k in deps if pickle.dumps(deps[k]) != snap[k]])[:100])
+    check("후보와 의존성 객체 공유(identity)", all(s._ca.contract_cfgs[k] is deps[k] for k in deps))
 
 print("\n=== T9. 컨트랙트 수준 선언 삭제·수정 = 현재 소스 전체 재분석 (2026-10-22) ===")
 s = engine_api.EngineSession(); s.analyze(slice_solidity(S4), contract="C", func="f")
 r = s.update(S4.replace("    struct P {\n        uint256 x;\n    }\n", ""))
-check("참조되는 struct 삭제 → 거부(semantic)", r["ok"] is False and r["diagnostics"][0]["category"] == "semantic",
+# (2026-12-11, LOG_impl I-13) T1 과 같이 solc 게이트(2026-11-24)가 먼저 거부한다 — 미선언 struct P 는 DeclarationError(compile).
+#   T8 이 스크립트를 멈춰 이 검사는 그동안 실행되지 않았다.
+check("참조되는 struct 삭제 → 거부(compile, solc 게이트)", r["ok"] is False and r["diagnostics"][0]["category"] == "compile",
       str(r["diagnostics"])[:90])
 check("거부 후 정상 상태(P 유지)", "P" in s._ca.contract_cfgs["C"].structDefs)
 SD = S4.replace("        uint256 x;\n", "        uint256 x;\n        uint256 y;\n")

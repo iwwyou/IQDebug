@@ -5,7 +5,8 @@
 - storage layout = 정규화본(`norm_sources/<id>/`)을 기록된 solc 로 컴파일한 `storageLayout`(optimizer off — compile_survey 와 같은 설정).
 - 경로 문법 = 케이스 `state[].path`: `이름`, `[키]`, `.필드` 의 조합. 키 = 정수 십진수 / 주소 별칭(`sender`·`zero`·`aN`) / `0x…`(bytesN) / `true`·`false`.
 - Solidity storage 규칙: 값 타입 압축(offset), struct 멤버 상대 slot, 정적 배열 압축, 동적 배열 = keccak(slot) 부터, `.length`·배열 자체 = 그 slot,
-  mapping = keccak(pad32(키) ‖ slot). 동적 bytes·string 키, `self`(배포 주소 — 생성 시점에 모름)는 풀지 않고 사유를 남긴다.
+  mapping = keccak(pad32(키) ‖ slot), string·bytes 키 = keccak(키 바이트 ‖ slot)(2026-12-10 — 키 글 `"…"`·`0x…`). 그 밖의 동적 키,
+  `self`(배포 주소 — 생성 시점에 모름)는 풀지 않고 사유를 남긴다.
 - keccak256 은 순수 파이썬(외부 패키지 없음). `cast index` 와 대조한 회귀는 `temp/test_storage_paths.py`.
 """
 from __future__ import annotations
@@ -185,6 +186,16 @@ def _key_word(text: str, ktype: dict, addresses: dict) -> bytes:
     label = ktype.get("label", "")
     t = text.strip()
     if ktype.get("encoding") != "inplace":
+        # (2026-12-10) mapping(string|bytes ⇒ …) 키 = 패딩 없는 원래 바이트(slot = keccak(키 바이트 ‖ pad32(p))). 키 글은 생성기가 정한
+        #   상수 값 — 문자열은 JSON 문자열 `"…"`(ast_conds.contract_constants), bytes 는 `0x…`.
+        if label == "string" and t.startswith('"'):
+            import json
+            try:
+                return json.loads(t).encode("utf-8")
+            except ValueError:
+                raise Unresolved("string 키 `%s`" % t)
+        if label == "bytes" and re.fullmatch(r"0x(?:[0-9a-fA-F]{2})*", t):
+            return bytes.fromhex(t[2:])
         raise Unresolved("동적 bytes·string 키")
     if label.startswith("address") or label.startswith("contract ") or label.startswith("interface "):
         if t in addresses:

@@ -75,3 +75,42 @@ export function withIndexes(slotKey: string, indexes: string[]): string {
 export function indexesOf(key: string): string[] {
   return parseLabel(key).accs.filter((a) => a.kind === 'index').map((a) => a.text)
 }
+
+/** (2026-12-10, DECISIONS 27-18) 반복 변수 이름을 값으로 바꾼다(식별자 경계). */
+function substVar(t: string, v: string, val: number): string {
+  const esc = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') // `vars.i` 같은 멤버 경로 반복 변수 — 정규식 특수문자 이스케이프
+  return t.replace(new RegExp('(?<![\\w$.])' + esc + '(?![\\w$])', 'g'), String(val))
+}
+
+/**
+ * (2026-12-10, DECISIONS 27-18) (+) 로 만들 칸 키 후보 — 엔진이 준 입력 형식 정보만 쓴다(값은 정하지 않는다).
+ *   loopIndex 가 있으면 템플릿(entryKey ?? key)의 반복 변수 자리에 init, init+step, … — 끝 값이 정수 리터럴이면 그 전까지 전부,
+ *   진입 시점 식이면(값은 사용자 입력에 달렸다) 앞 `limit` 개. 없고 entryKey 가 있으면 그 진입 시점 동등 키 하나. 둘 다 없으면 [].
+ *   `complete` = 후보가 반복이 닿는 키 전부인가(끝 값이 리터럴이고 limit 안).
+ */
+export function suggestKeys(slot: DebugSlot, limit = 8): { keys: string[]; complete: boolean; note: string | null } {
+  const li = slot.loopIndex ?? []
+  const tmpl = slot.entryKey ?? slot.key
+  if (li.length > 0) {
+    let combos: Record<string, number>[] = [{}]
+    let complete = true
+    const parts: string[] = []
+    for (const l of li) {
+      const lit = /^\d+$/.test(l.bound.trim()) ? Number(l.bound) : null
+      const hi = lit === null ? null : l.op === '<=' ? lit : lit - 1
+      const vals: number[] = []
+      // 1 씩 센다(2026-12-10 사용자 결정) — 증가량이 커도 실제로 거치는 값은 이 목록 안에 있다(쓰지 않는 칸은 해가 없다)
+      for (let x = l.init; vals.length < limit && (hi === null || x <= hi); x += 1) vals.push(x)
+      if (hi === null || hi - l.init + 1 > limit) complete = false
+      combos = combos.flatMap((c) => vals.map((x) => ({ ...c, [l.var]: x })))
+      parts.push(`${l.var} = ${l.init}${l.step === 1 ? '' : ` (+${l.step})`} … ${l.var} ${l.op} ${l.bound}`)
+    }
+    const keys = combos.slice(0, limit).map((c) => Object.entries(c).reduce((k, [v, x]) => substVar(k, v, x), tmpl))
+    if (combos.length > limit) complete = false
+    return { keys, complete, note: `반복 ${parts.join(', ')}` }
+  }
+  if (slot.entryKey && slot.entryKey !== slot.key) {
+    return { keys: [slot.entryKey], complete: true, note: `진입 시점 키: ${slot.entryKey}` }
+  }
+  return { keys: [], complete: false, note: null }
+}

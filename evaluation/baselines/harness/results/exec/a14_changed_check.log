@@ -1,0 +1,4 @@
+cases: manifest d2-a.14, 182 케이스, manifest 밖 파일 0 개 무시
+[53] Pool.getUserAccountData(address)#C0                        OK   | revert  @protocol/libraries/logic/GenericLogic.sol:176 target_on_env_value E1=True E2=True stmts=29 miss=2 mocks=1
+[54] Pool.setUserUseReserveAsCollateral(address,bool)#C0        OK   | revert 2 @protocol/libraries/logic/ValidationLogic.sol:448 target_on_env_value E1=True E2=True stmts=26 miss=0 mocks=3
+done 14.3s → C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\a14_changed_check.jsonl

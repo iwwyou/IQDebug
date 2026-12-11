@@ -172,14 +172,21 @@ export type RangeValue =
   | { t: 'bytes'; hex: string } // (2026-12-02, P1-3) bytesN 값 하나 — 16진수, 짧으면 오른쪽 0 채움. 비우면 미입력
   | { t: 'none' }
 
-export interface Suggestion {
-  value: RangeValue
-  backend: 'llm' | 'solver' | 'hybrid' // 2번 결정 보류 → 추상화
-  confidence: number
-}
-
 // ★ 분석이 주는 "debuggable slot" — 사용자는 값만 채움.
 //   엔진이 상태변수/파라미터/글로벌/인터페이스호출을 알고 슬롯 생성.
+/** (2026-12-11, LOG_impl I-25·I-27) 배열 칸의 원소 입력 형식. 원소는 `key[0]`, `key[1].a`, 원소 안 배열이면 `key[0][2]`·`key[1].arr[0]`.
+ *  `leaves` = 원소 안 값 칸 접미사, `leafKinds` = 그 값 종류, `subArrays` = 원소 안 배열(접미사 → 그 배열의 형식, 원소마다 다시 + 로),
+ *  `noFormat` = 형식이 없는 원소 안 칸(mapping 등), `minLength` = 리터럴 index 로 접근한 가장 큰 원소 + 1(안내). */
+export interface ArraySchema {
+  dynamic: boolean
+  length: number | null
+  leaves: string[]
+  leafKinds?: Record<string, { valueKind: ValueKind; signed?: boolean | null; bits?: number | null; enumMembers?: string[] }>
+  subArrays?: Record<string, ArraySchema>
+  noFormat?: string[]
+  minLength?: number
+}
+
 export interface DebugSlot {
   kind: DebugKind
   key: string // 캐논 타겟: "balance" | "a" | "msg.sender" | "token.balanceOf()"
@@ -187,7 +194,6 @@ export interface DebugSlot {
   valueKind: ValueKind
   opaque?: boolean // @IReturn/외부 등 도출 불가
   line?: number // debug는 대체로 함수-스코프 → 보통 생략
-  suggestion?: Suggestion // ghost 제안 (LLM/solver)
   signed?: boolean | null // interval 빈 경계 치환용 (엔진 Fix B)
   bits?: number | null
   /** (2026-10-23) 인덱스 자리가 있는 경로 — 구체 인덱스로 바꾼 키(`poolInfo[1]`)로도 입력 가능 */
@@ -213,12 +219,24 @@ export interface DebugSlot {
    * (2026-12-01) 배열 **전체** 슬롯(원소 접근 슬롯 없이 배열을 통째로 넘기는 경우)의 원소 입력 정보.
    * 원소는 `key[0]`, `key[1].a` 처럼 리터럴 index 키로 입력한다(동적 배열 길이 = 입력한 원소 수).
    * `leaves` = 원소 안의 입력 칸 접미사(값 타입 원소면 [""], struct 원소면 [".a", ".b"]).
+   * (2026-12-11, LOG_impl I-25) 동적 배열은 어디서 접근하든 이 배열 칸 하나로 나온다. `leafKinds` = 원소 칸마다 값 종류(화면 입력용),
+   * `minLength` = 리터럴 index 로 접근한 가장 큰 원소 + 1(그 접근이 범위 안이려면 넣어야 하는 원소 수 — 안내용).
    */
-  arrayElements?: { dynamic: boolean; length: number | null; leaves: string[] } | null
+  arrayElements?: ArraySchema | null
   /** (2026-12-02, 규칙 A) 인덱스 변수 — mapping 키 값에 영향을 주는 진입 이름. 값 하나로만 입력한다 */
   indexVar?: 'direct' | 'data' | 'control' | null
   /** (2026-12-02) 키 안 내부 호출을 진입 시점 식으로 바꾼 키(`userInfo[_msgSender()]` → `userInfo[msg.sender]`). 이 키로 입력하면 된다 */
   entryKey?: string | null
+  /**
+   * (2026-12-10, DECISIONS 27-18) index 가 for 반복 변수 — 머리(init·step·op·bound)를 구문으로 읽은 것. 키 템플릿(entryKey ?? key)의
+   * var 자리에 init, init+step, … (bound 전까지)를 넣은 구체 키로 칸을 만든다((+) 입력 후보). bound 는 정수 리터럴 또는 진입 시점 식.
+   */
+  loopIndex?: { var: string; init: number; step: number; op: '<' | '<='; bound: string }[] | null
+  /**
+   * (2026-12-10) 키 템플릿이 진입 시점 키인 조건 — [읽는 경로, 먼저 쓰였을 수 있는 경로] 쌍이 모두 서로 다른 칸일 때만.
+   * 입력한 값으로 두 경로가 같은 칸이 되면 이 칸은 실제 접근을 덮지 못한다(입력 자체는 진입 시점 칸 제약 그대로).
+   */
+  distinctFrom?: [string, string][] | null
 }
 
 export type DepStatus = 'ready' | 'building' | 'error'

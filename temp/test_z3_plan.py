@@ -244,6 +244,16 @@ def unit():
     gb = {"t": "guard", "fn": "ok", "conds": [{"t": "bin", "op": ">", "l": ref("x"), "r": lit(5)}], "v": {"t": "lit", "v": "true"}}
     f = p.formula({"t": "not", "a": gb}, True)
     check("bool guard 를 거짓으로 = 불가능(값이 늘 참) — 곁조건이 거짓인 해를 쓰지 않는다", p.solve([(f, "!ok(x)")])["status"] == "unsat")
+    # (2026-12-07) 40 자리 hex 리터럴 = 주소(Solidity 주소 리터럴, 엔진 D2-38 과 같은 규칙). 예전엔 parse_literal 이 정수로 먼저 잡아
+    #   주소 칸과의 비교가 종류 불일치로 번역에서 빠졌다(외부 LLM 검토가 짚음)
+    A40 = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"
+    av = {"owner": {"kind": "addr", "signed": False, "bits": 160, "pref": 1}}
+    p = ZP.Z3Plan(av, {}, {})
+    f = p.formula({"t": "bin", "op": "==", "l": ref("owner"), "r": lit(A40)}, True)
+    check("주소 칸 == 40 자리 hex 리터럴 — 번역된다", f is not None)
+    r = p.solve([(f, "owner==A40")]) if f is not None else None
+    check("주소 칸 == 40 자리 hex 리터럴 — 그 주소로 맞춘다", r is not None and r.get("changed", {}).get("owner") == int(A40, 16), r)
+    check("40 자리 hex 가 아닌 16 진 = 정수 그대로", ZP.parse_literal("0xff") == ("int", 255))
 
 
 def e2e():
@@ -375,12 +385,38 @@ def written_before():
     check("withdraw: 정상 출구", ff is None and not errs, (ff, [str(d.message) for d in errs], body["iqdebug"]))
 
 
+SRC_LIT = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract L {
+    address owner;
+    uint256 z;
+    function f(uint256 a) public {
+        require(owner == 0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed, "owner");
+        z = a;
+    }
+}
+"""
+
+
+def address_literal():
+    print("[주소 리터럴 — 40 자리 hex]")
+    body, conds, errs, ff = build(SRC_LIT, "L", "f", [{"name": "a", "type": "uint256"}])
+    lit = int("0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed", 16)
+    al = [k for k, v in body["addresses"].items() if v.get("id") == lit]
+    check("f: 리터럴 주소 별칭이 생긴다(hex = 그 주소, id = 정수값)", len(al) == 1 and body["addresses"][al[0]]["hex"] == "0x%040x" % lit,
+          body["addresses"])
+    check("f: owner = 그 주소", body["iqdebug"].get("owner", {}).get("id") == lit, body["iqdebug"].get("owner"))
+    check("f: z3 번역 불가 없음", not body["boundary"]["z3"]["untranslated"], body["boundary"]["z3"])
+    check("f: 정상 출구", ff is None and not errs, (ff, [str(d.message) for d in errs]))
+
+
 if __name__ == "__main__":
     unit()
     e2e()
     inline()
     args_and_paths()
     written_before()
+    address_literal()
     print()
     if fails:
         print("FAILED - %d" % fails)

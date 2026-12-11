@@ -1,0 +1,41 @@
+cases a10 182 a11 182 | only a10 0 only a11 0
+completeness 전이:
+   full -> full : 116
+   partial -> partial : 39
+   unsupported -> unsupported : 27
+바뀐 함수 4, 바뀐 케이스 7
+
+## GovernorAlpha.queue
+  - GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#C0  completeness partial -> partial  engine_check ok -> ok
+      state -a10: {('proposals[10].targets[1]', 'val'): 'a2', ('proposals[10].targets[2]', 'val'): 'a2', ('proposals[10].eta', 'val'): 30, ('proposals[10].startBlock', 'val'): 40, ('proposals[10].endBlock', 'val'): 50, ('proposals[10].forVotes', 'val'): 60, ('proposals[10].againstVotes', 'val'): 70} 
+      state +a11: {('proposals[10].values', 'len'): 3, ('proposals[10].signatures', 'len'): 3, ('proposals[10].calldatas', 'len'): 3, ('proposals[10].targets[1]', 'val'): 'a3', ('proposals[10].targets[2]', 'val'): 'a4', ('proposals[10].values[0]', 'val'): 30, ('proposals[10].values[1]', 'val'): 40, ('proposals[10].values[2]', 'val'): 50} …
+      unfilled -: [('proposals[proposalId].calldatas[i]', 'local_index'), ('proposals[proposalId].signatures[i]', 'local_index'), ('proposals[proposalId].targets[i]', 'local_index'), ('proposals[proposalId].values[i]', 'local_index')]
+      unfilled +: [('proposals[proposalId].calldatas[0]', 'dynamic_bytes'), ('proposals[proposalId].calldatas[1]', 'dynamic_bytes'), ('proposals[proposalId].calldatas[2]', 'dynamic_bytes'), ('proposals[proposalId].signatures[0]', 'dynamic_bytes'), ('proposals[proposalId].signatures[1]', 'dynamic_bytes'), ('proposals[proposalId].signatures[2]', 'dynamic_bytes')]
+      iq keys +: ['proposals[proposalId].values[0]', 'proposals[proposalId].values[1]', 'proposals[proposalId].values[2]'] 
+  - GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#C2a  completeness partial -> partial  engine_check ok -> ok
+      state -a10: {('proposals[0].targets[1]', 'val'): 'a2', ('proposals[0].targets[2]', 'val'): 'a2', ('proposals[0].eta', 'val'): 30, ('proposals[0].startBlock', 'val'): 40, ('proposals[0].endBlock', 'val'): 50, ('proposals[0].forVotes', 'val'): 60, ('proposals[0].againstVotes', 'val'): 70} 
+      state +a11: {('proposals[0].values', 'len'): 3, ('proposals[0].signatures', 'len'): 3, ('proposals[0].calldatas', 'len'): 3, ('proposals[0].targets[1]', 'val'): 'a3', ('proposals[0].targets[2]', 'val'): 'a4', ('proposals[0].values[0]', 'val'): 30, ('proposals[0].values[1]', 'val'): 40, ('proposals[0].values[2]', 'val'): 50} …
+      unfilled -: [('proposals[proposalId].calldatas[i]', 'local_index'), ('proposals[proposalId].signatures[i]', 'local_index'), ('proposals[proposalId].targets[i]', 'local_index'), ('proposals[proposalId].values[i]', 'local_index')]
+      unfilled +: [('proposals[proposalId].calldatas[0]', 'dynamic_bytes'), ('proposals[proposalId].calldatas[1]', 'dynamic_bytes'), ('proposals[proposalId].calldatas[2]', 'dynamic_bytes'), ('proposals[proposalId].signatures[0]', 'dynamic_bytes'), ('proposals[proposalId].signatures[1]', 'dynamic_bytes'), ('proposals[proposalId].signatures[2]', 'dynamic_bytes')]
+      iq keys +: ['proposals[proposalId].values[0]', 'proposals[proposalId].values[1]', 'proposals[proposalId].values[2]'] 
+
+## Keep3rV2OracleFactory.work
+  - Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#C0  completeness full -> full  engine_check ok -> ok
+      state -a10: {('_pairs[1]', 'val'): 'a1', ('_pairs[2]', 'val'): 'a1', ('feeds[a1]', 'val'): 'a3'} 
+      state +a11: {('_pairs[1]', 'val'): 'a2', ('_pairs[2]', 'val'): 'a3', ('feeds[a1]', 'val'): 'a5', ('feeds[a2]', 'val'): 'a5', ('feeds[a3]', 'val'): 'a5'} 
+
+## StakingRewardsDualV2.removeMigrator
+  - StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.removeMigrator(address)#C0  completeness full -> full  engine_check ok -> ok
+      state -a10: {('validMigratorsArray[1]', 'val'): 'a4', ('validMigratorsArray[2]', 'val'): 'a4'} 
+      state +a11: {('validMigratorsArray[1]', 'val'): 'a5', ('validMigratorsArray[2]', 'val'): 'a6'} 
+  - StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.removeMigrator(address)#C3  completeness full -> full  engine_check ok -> ok
+      state -a10: {('validMigratorsArray[1]', 'val'): 'a4', ('validMigratorsArray[2]', 'val'): 'a4'} 
+      state +a11: {('validMigratorsArray[1]', 'val'): 'a5', ('validMigratorsArray[2]', 'val'): 'a6'} 
+
+## Staking.unstake
+  - Staking_ee890a71::Staking.unstake(address)#C0  completeness full -> full  engine_check ok -> ok
+      state -a10: {('_validators[1]', 'val'): 'a2', ('_validators[2]', 'val'): 'a2', ('_delegatedStaker[a1]', 'val'): 'a3'} 
+      state +a11: {('_validators[1]', 'val'): 'a3', ('_validators[2]', 'val'): 'a4', ('_delegatedStaker[a1]', 'val'): 'a5'} 
+  - Staking_ee890a71::Staking.unstake(address)#C3  completeness full -> full  engine_check ok -> ok
+      state -a10: {('_validators[1]', 'val'): 'a2', ('_validators[2]', 'val'): 'a2'} 
+      state +a11: {('_validators[1]', 'val'): 'a3', ('_validators[2]', 'val'): 'a4'} 

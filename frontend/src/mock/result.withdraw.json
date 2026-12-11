@@ -50,8 +50,7 @@
     { "kind": "GlobalVar", "key": "block.timestamp", "label": "block.timestamp", "valueKind": "interval" },
     {
       "kind": "IReturn", "key": "token.balanceOf()", "label": "token.balanceOf()",
-      "valueKind": "interval", "opaque": true,
-      "suggestion": { "value": { "t": "interval", "lo": "0", "hi": "1000" }, "backend": "solver", "confidence": 0.6 }
+      "valueKind": "interval", "opaque": true
     }
   ]
 }

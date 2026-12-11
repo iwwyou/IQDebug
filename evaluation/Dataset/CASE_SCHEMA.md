@@ -6,6 +6,68 @@ baseline 쪽 원래 초안은 `evaluation/baselines/EXPERIMENT_PLAN.md` §6.1 �
 
 결정 근거: `evaluation/ROADMAP.md` §0.A-2·9·10, §0.1-3·4·6, §0.2-3·4, §0.B-8.
 
+**판 d2-a.15 (2026-12-12, DECISIONS 27-30 · LOG_impl I-39)** — 형식(필드·열)은 d2-a.14 와 같다(`same_cell.path` 의 외부 반환 꼴만 바뀜). 바뀐 것(생성기): (1) 주소 별칭을 칸의 틀이 아니라 **구체 키**마다 준다 — 반복·배열을 펼친 키(`_reservesList[0..7]`)가 같은 주소가 되어 그 주소를 키로 쓰는 칸이 한 칸으로 겹치던 것(경계 계획이 묶은 칸만 묶음 값). (2) 키 index 안 경로가 이미 값을 놓은 구체 키(`_reservesList[0]`)면 받는다 — 반복 칸은 `[` 가 적은 것부터 채운다. (3) 외부 반환은 수신자 주소·함수·반환 접근이 같을 때만 같은 칸(`unify_cells`) — 수신자가 다른 두 호출을 묶어 값을 강제로 같게 만들던 것. (4) 같은 구체 키는 한 번만 놓는다 — 배열 원소 채우기와 변수 index 칸 펼치기가 같은 키를 두 번 놓아, d2-a.14 EnumerableMap._get C0 은 baseline 값(0x12·0x14·0x16)과 IQDebug 값(0x18·0x19·0x1a)이 달랐다.
+파일럿 집계 d2-a.15(2026-12-12T04:52:36, 100 함수 182 케이스, `--defs pilot_defs.txt`): full 116 · partial 39 · unsupported 27(yul 16, library_storage_param 11) · engine_check ok 165·yul_unsupported 17 · unfilled_by tool 112·generator 168·unknown 0. d2-a.14 와 다른 것(`evaluation/reviews/evidence/diff_a14_a15.out.txt`): completeness 변화 0, 바뀐 케이스 10 — BorrowLogic.executeRepay C0·C2a·C2b·C3(외부 반환 2 개가 다른 값), EnumerableMap._get C0(같은 키 값 하나, same_cell 3 행 없어짐), Keep3rV2OracleFactory.work C0(`feeds[_pairs[k]]` 주소가 서로 다름), Payment.approve C0·C2a(같은 수신자 a2·같은 함수 `token.allowance()`·`IBEP20(token).allowance()` 가 새로 same_cell — d2-a.14 는 IQDebug 20·30 대 baseline mock 한 값으로 어긋났다), Pool.getUserAccountData C0(반복 키 주소가 서로 다르고 `_reserves[_reservesList[0..7]].*` 72 행을 채움 — generator 빈칸 240 → 168), Pool.setUserUseReserveAsCollateral C0(반복 키 주소가 서로 다름, same_cell 44 행 없어짐). same_cell 57 → 7 행(C3 5·Payment 2). 판 내용 해시 `9cf41dd283fe94397916092fe2235c0f79a1c28e79d3ac3b4493498b6e18421d`(183 파일). CSV: unfilled 280·cases 182.
+
+**판 d2-a.14 (2026-12-12, DECISIONS 27-29 · LOG_impl I-35)** — 형식(필드·열)은 d2-a.13 과 같다. 바뀐 것(엔진 칸 도출): (1) 이름 있는 storage 반환 변수를 지역 포인터로 다룬다(G1). (2) 옮길 수 없는 초기화식의 지역 storage 포인터를 거친 접근은 27-18 동등 라벨로 옮기거나 뿌리 전체 칸을 남긴다(G2). (3) struct 라벨 칸을 멤버 칸으로 펼칠 때 동등 키·반복 머리(loopIndex)·distinctFrom 을 멤버 칸에 물려준다.
+파일럿 집계 d2-a.14(2026-12-12T03:20:55, 100 함수 182 케이스, `--defs pilot_defs.txt`): full 116 · partial 39 · unsupported 27(yul 16, library_storage_param 11) · engine_check ok 165·yul_unsupported 17 · unfilled_by tool 112·generator 240·unknown 0. d2-a.13 과 다른 것: completeness 변화 0, 바뀐 케이스 2 — Pool.getUserAccountData C0(빈칸 행만: `_reserves[_reservesList[0]].*` loop_key_not_case_slot)·setUserUseReserveAsCollateral C0(반복 키 칸 `_reserves[_reservesList[0]].*` 를 채우고 loop_cap 행, 그에 따라 값 번호가 밀림). 둘 다 G2 로 새로 옮겨진 `currentReserve` 접근이다. (3) 없이 처음 생성한 판은 이 두 케이스가 engine_error(`vars` 미해결)였다(LOG_impl I-35, 버림). 판 내용 해시 `2ac7f970c6d185beea29d82838d6a6654479db816f3745872ea28c6a40e8d508`(183 파일). CSV: unfilled 352·cases 182.
+
+**판 d2-a.13 (2026-12-11, DECISIONS 27-26·27-28 · LOG_impl I-29)** — 형식(필드·열)은 d2-a.12 와 같다. 바뀐 것: (1) storage 참조 파라미터가 옮길 수 없는 위치에 묶여도 그 파라미터를 거친 접근이 뿌리 전체 칸을 남긴다(27-26). (2) 새 빈칸 사유 `entry_index_written`(generator) — 27-22 의 먼저 쓰임 판정으로만 남은 mapping 전체 칸. 예전엔 `whole_mapping` 에 섞여 있었다(I37 집계용, 27-28).
+파일럿 집계 d2-a.13(2026-12-11T23:34:42, 100 함수 182 케이스, `--defs pilot_defs.txt`): full 116 · partial 39 · unsupported 27(yul 16, library_storage_param 11) · engine_check ok 165·yul_unsupported 17 · unfilled_by tool 112·generator 150·unknown 0. d2-a.12 와 다른 것: completeness 변화 0, 바뀐 케이스 5(빈칸 사유만) — AOC_BEP.transferFrom 3(`levels`)·GovernorAlpha.propose 2(`proposals`)의 whole_mapping → entry_index_written. (1)로 바뀐 파일럿 케이스는 없다. 판 내용 해시 `ec2a5bc3…`.
+
+**판 d2-a.12 (2026-12-11, DECISIONS 27-25 · LOG_impl I-27)** — 형식(필드·열)은 d2-a.11 과 같다. 바뀐 것: (1) 원소 안 배열도 원소 목록 — 안쪽 배열 원소 행(`nested[0][1]`, `criteriaResolvers[0].criteriaProof[2]`)과 **안쪽 배열마다 길이 행**(`nested[0]` 길이, 파라미터면 `fields` 의 `criteriaResolvers[0].criteriaProof` 길이)이 생긴다. (2) 파라미터 배열도 배열 칸 하나 — 리터럴 index 접근이면 그만큼 원소, 원소마다 주소 별칭이 다르다(예전엔 원소 칸 템플릿 하나로 정해 `tokens[0..2]` 가 모두 a1). (3) 동적 배열을 지나는 옮길 수 없는 순수 대입은 전체 칸 빈칸(`whole_mapping` 등). (4) 새 빈칸 사유 `elem_inner_mapping`(tool) — 원소 안 mapping 을 옮길 수 없게 접근한 동적 배열 전체 칸. (5) callee storage 파라미터를 거친 옮길 수 없는 접근의 전체 칸이 묶인 상태변수 이름으로 나온다(예전엔 파라미터 이름으로 표시돼 칸이 없었다).
+파일럿 집계 d2-a.12(2026-12-11T23:03:56, 100 함수 182 케이스, `--defs pilot_defs.txt`): full 116 · partial 39 · unsupported 27(yul 16, library_storage_param 11) · engine_check ok 165·yul_unsupported 17 · unfilled_by tool 112·generator 150·unknown 0. d2-a.11 과 다른 것: completeness 변화 0, 바뀐 케이스 6(JSON 전체 비교, 4 함수) — Consideration.fulfillAdvancedOrder 2(파라미터 `criteriaResolvers[i].criteriaProof` 안쪽 배열 원소 9 + 안쪽 길이 행 3, bytes32 상수 값 번호 재배정), ERC1155.balanceOfBatch 1·RewardsManager.rescueTokens 2(파라미터 주소 원소 별칭이 원소마다 다름), Pool.setUserUseReserveAsCollateral 1(SupplyLogic 의 storage 파라미터를 거친 접근 → 전체 칸 `_reserves`·`_reservesList` whole_mapping 2 행, 원래 partial). 판 내용 해시 `91c03f39…`.
+
+**판 d2-a.11 (2026-12-11, DECISIONS 27-23 · LOG_impl I-25)** — 형식(필드·열)은 d2-a.10 과 같다. 바뀐 것: (1) 엔진이 동적 배열을 배열 칸 하나로 낸다 — 원소 값 행(`state` 의 `arr[0]`·`arr[1].a` …)과 길이 행의 모양은 그대로이고, 원소 index 를 옮길 수 없어 `local_index` 로 남던 동적 배열 원소 칸이 배열 칸으로 채워진다. (2) 원소 수 = max(3, 리터럴 index 최대 + 1). (3) 길이 행은 배열마다 하나이고 값은 그 배열에 넣은 원소 수의 최댓값(엔진 길이 규칙과 같다). (4) 원소 칸 값은 원소마다 따로 정한다 — 주소 원소가 모두 같은 별칭이던 것(`_validators[1] = _validators[2] = a2`)이 원소마다 다른 별칭이 된다(배열 칸 경로가 원소마다 칸을 따로 채운다).
+파일럿 집계 d2-a.11(2026-12-11T22:07:01, 100 함수 182 케이스, `--defs pilot_defs.txt`): full 116 · partial 39 · unsupported 27(yul 16 = control 2·state_op 8·pointer 6, library_storage_param 11) · engine_check ok 165·yul_unsupported 17 · unfilled_by tool 112·generator 148·unknown 0. d2-a.10 과 다른 것: completeness 변화 0, 바뀐 케이스 7(4 함수) — GovernorAlpha.queue 2 케이스(`proposals[proposalId].{targets,values,signatures,calldatas}[i]` local_index 4 행 → 배열 칸, signatures·calldatas 원소는 dynamic_bytes 6 행), Keep3rV2OracleFactory.work·StakingRewardsDualV2.removeMigrator·Staking.unstake 5 케이스(주소 원소 별칭이 원소마다 달라짐, Keep3r 는 그에 따라 `feeds[..]` 키 3 개). 판 내용 해시(`evaluation/reviews/evidence/cases_digest.py`) `1f2516e4…`.
+
+**판 d2-a.10 (2026-12-11, DECISIONS 27-21 보완 · LOG_impl I-10)** — 형식(필드·열)은 d2-a.9 와 같고 뜻을 고정한다.
+(1) 사유 우선순위: `library_storage_param` > `yul` > `engine_error`. (2) `unsupported_detail` 은 **고른 사유에 딸린 값**이다 — 사유가 `yul` 일 때만 kind 를 적고, 다른 사유면 없다. 사유가 겹친 케이스(예: History._clear — library_storage_param 이면서 엔진도 Yul 로 멈춤)의 Yul 종류는 `engine_check.kind` 에만 남는다. (3) `yul_unsupported` 판정은 맨 바깥 예외이거나 `raise … from` 사슬일 때만(`__context__` 는 따라가지 않는다). (4) d2-a.8·9 에서 뜻이 바뀐 기존 값: `completeness = unsupported` 는 '엔진 evaluate 가 멈춤'(d2-a.3)에서 '엔진이 멈췄거나 태그 판정으로 미지원'으로 넓어졌다 — 엔진이 멈췄는지는 `engine_check.status` 로 센다. `engine_check.status = engine_error` 는 d2-a.8 까지 Yul 미지원을 포함했고 d2-a.9 부터는 예상 못 한 예외만이다 — 판을 넘는 비교는 판을 표시한다. (5) **manifest 의 `cases`(·`invalid`)가 이 판의 유일한 정본 목록이다.** 생성기는 임시 폴더에 다 쓴 뒤 바꿔치기하므로 폴더 안 케이스 파일 집합 = manifest 목록이고, 소비자는 폴더를 훑지 말고 manifest 를 읽으며 케이스마다 `generator.version` 이 manifest `summary.generator` 와 같은지 확인한다. 범위를 좁힌 생성(`--only`·`--ids`·`--defs`·`--every`)은 `--out` 을 명시해야 한다. `_export` 는 바꿔치기 때 사라지므로 `export_cases_csv.py` 로 다시 만든다. 생성 전 사전 점검(solc·의존성 빌드가 보이는지, 상대경로 `IQDEBUG_SOLC_DIR` 은 절대경로로)을 하고, 성공 함수가 0 이거나, 이전 판과 범위(scope·irel)가 다르거나, 같은 범위의 이전 판보다 성공 함수가 줄거나, 출력 폴더는 있는데 이전 manifest 를 읽지 못하면 바꿔치기를 멈춘다(`--force-replace` 로만 덮는다, LOG_impl I-15·I-17·I-19). 출력 폴더가 없을 때만 처음 생성으로 본다. 판 고정 해시는 `evaluation/reviews/evidence/cases_digest.py`. (6) 판마다 이 절에 파일럿 집계를 남긴다(이전 판과 비교할 수 있게 — VERIFY_I-2026-12-11-03 (e)): 아래 '파일럿 집계' 줄.
+파일럿 집계 d2-a.10(2026-12-11T18:29:42, 100 함수 182 케이스, `--defs pilot_defs.txt`): full 116 · partial 39 · unsupported 27(yul 16 = control 2·state_op 8·pointer 6, library_storage_param 11) · engine_check ok 165·yul_unsupported 17 · unfilled_by tool 100·generator 156·unknown 0. d2-a.9 와 다른 것: AOC_BEP.transferFrom 3 케이스 full → partial(27-22, `levels`). (참고 d2-a.9: full 119 · partial 36 · unsupported 27, unfilled_by tool 100·generator 151.)
+
+**판 d2-a.9 (2026-12-11, DECISIONS 27-21)** — 엔진이 Yul 미지원(`YulUnsupported`)으로 멈춘 케이스는 `engine_check.status = "yul_unsupported"`(+ `kind`), `unsupported_reason = "yul"`, `unsupported_detail` = kind(control·terminate·pointer·state_op·value·unparsed). `engine_error` 는 그 밖의 예상 못 한 예외만. `_export/cases.csv` 에 `unsupported_detail` 열, manifest summary 에 `unsupported_yul_detail` 집계.
+
+**판 d2-a.8 (2026-12-11, DECISIONS 27-20)** — 케이스에 `unsupported_reason` 필드가 생겼다(completeness == `unsupported` 일 때만): `library_storage_param`(storage 참조 파라미터를 받는 라이브러리 함수 — 타입 AST 태그로 판정, 110 함수, 재현 `count_library_storage_param.py`) 또는 `engine_error`(evaluate 예외, d2-a.3). 두 사유가 겹치면 `library_storage_param`. 케이스 자체는 그대로 만든다(슬롯·값·engine_check). `_export/cases.csv` 에 `unsupported_reason` 열, manifest summary 에 `unsupported_reason` 집계.
+
+**판 d2-a.7 (2026-12-10, DECISIONS 27-19)** — 형식은 d2-a.6 과 같다. 엔진 슬롯의 `distinctFrom` 이 있으면 생성기가 각 (읽는 경로, 쓴 경로) 를
+이 케이스 값으로 구체 경로로 풀어 서로 다를 때만 채우고, 아니면 unfilled(`entry_key_aliased`, by generator). 반복 키는 1 씩 센다. 구조체 생성 인자·enum 형변환
+키가 채워진다(`_eModeCategories[_usersEModeCategory[user]]`, `byMode[L.Mode(v)]`). 한정 이름 형변환 키 값은 안쪽 값.
+
+**판 d2-a.6 (2026-12-10, DECISIONS 27-18)** — `unfilled[]` 마다 `code`(고정 사유 코드)·`by`(`tool` = IQDebug 가 그 칸을 입력으로 받을 형식이 없다 —
+사용자도 넣을 수 없다 / `generator` = 도구는 받는다((+) 구체 키 칸·원소 입력) — 생성기에 키·값 규칙이 없다)가 붙는다. 분류표 = `make_cases.UNFILLED_CODES`
+(사유 문구 앞부분으로 맞춘다 — 엔진 문구 `varModeReason`·입력 거부 진단도 같은 표). tool: `dynamic_bytes`·`storage_ref_no_location`·`engine_rejected`·
+`whole_container_no_format`·`elem_key_rejected`·`elem_is_container`·`enum_members_unknown`·`no_input_format`. generator: `local_index`·`call_index`·`loop_index`·
+`array_template`·`whole_mapping`·`mapping_no_var_mode`·`loop_bound_unknown`·`loop_key_not_case_slot`·`loop_cap`·`static_array_cap`·`elem_key_build`·
+`storage_ref_no_hint`·`storage_ref_no_index_name`·`concrete_key_needed`. 표에 없으면 `unknown`/`null`(test_gen_cases 가 막는다).
+`_validate/cases.jsonl` 에 `unfilled_tool`·`unfilled_generator`·`unfilled_unknown`, `manifest.json` summary 에 `unfilled_by`.
+엑셀용 CSV: `python evaluation/Dataset/export_cases_csv.py` → `cases_v2/_export/unfilled.csv`(빈 칸 한 줄)·`cases.csv`(케이스 한 줄), UTF-8 BOM.
+주의: 엔진이 템플릿 칸조차 내지 못한 접근(I35 같은 결손)은 `unfilled` 에 나타나지 않는다 — baseline SLOAD 대조("케이스 밖 칸 읽음")로만 드러난다.
+
+**판 d2-a.5 (2026-12-10, DECISIONS 27-18)** — 형식은 d2-a.4 와 같다. 반복 index 칸(엔진 슬롯 `loopIndex`)을 반복 머리대로 만든 구체 키로 채운다 —
+`entry_keyed` 에 `{slot: "levels[i].start", entry_key: "levels[1].start"}` 처럼 키마다 한 줄. 끝 값을 이 케이스 입력으로 못 정하면 unfilled(`반복 끝 값(…)을 …`),
+키가 8 개를 넘으면 앞 8 개만(unfilled `반복 키 N 개 중 앞 8 개만`).
+
+**판 d2-a.4 (2026-12-10, DECISIONS 27-18)** — 형식은 d2-a.3 과 같다. `entry_keyed` 가 지역변수 키 칸에도 생기고(`_ownedTokens[from][tokenIndex]` →
+`_ownedTokens[from][_ownedTokensIndex[tokenId]]`), 예전에 mapping 전체 칸이던 callee 지역변수 접근이 동등 라벨 칸(`list[to][count[to]]`)으로 나온다.
+동등 키의 index 는 다른 칸 경로일 수 있고(그 칸에 넣은 값이 키), `칸 ± 상수` 는 생성기가 계산한다.
+
+**판 d2-a.3 (2026-12-10, DECISIONS 27-17)** — 형식은 d2-a.2 와 같다. `completeness` 값에 `unsupported` 가 더해졌다: `engine_check.status = engine_error`
+(엔진 evaluate 예외)인 케이스. full/partial 집계에 넣지 않는다.
+
+**판 d2-a.2 (2026-12-10, DECISIONS 27-16)** — 형식은 d2-a.1 과 같다. constant 이름 키(`roles[ROLE_X]`·`m[deadAddress]`)의 구체 키 값이
+solc AST 초기식 계산값이 됐고, mapping(string ⇒ …) 의 문자열 constant 키가 풀린다(state `path` 의 키 글 = JSON 문자열 `"…"`, `storage` = keccak(키 바이트 ‖ slot)).
+함수 행에 `const_diff{이름: [엔진 값, AST 값]}`(대조용 — 값에는 AST 쪽만 쓴다).
+
+**판 d2-a.1 (2026-12-07, 생성기 2 판 `gen_cases.py` — DECISIONS 27-14·27-15)** — 값을 IQDebug 분석에 의존하지 않고 코드(solc AST)와 타입으로만 정한다.
+함수마다 케이스가 여러 개다: `case_id` 끝에 `#C0`·`#C2a`·`#C2b`·`#C3`·(`--irel` 일 때) `#CR`, 파일 이름 끝 `__C0.json` 등. 출력 폴더 `evaluation/Dataset/cases_v2/`.
+- `case_kind` — `C0`(타입별 기본값) · `C2`(직접 비교 상수) · `C3`(주소 같은 별칭) · `CR`(정수 관계, 기본 꺼짐).
+- `variant`(C0 에는 없음) — `{rule: slot_eq_const | addr_same_alias | int_same_value, slot, from, to, same_as?, op, cond(require·assert·IfStatement…),
+  where{file, line, src = "파일:시작:길이"}, via[호출 경로 함수 이름]}`. 근거 비교는 solc AST 에서 찾은 것이고 결과를 보지 않고 정한 순서(순회 순)다.
+- 빠진 것: `boundary`(경계 계획·z3) 블록, 엔진 진단(`first_failure` 등) — 2 판은 값을 정하는 데 엔진 조건을 쓰지 않는다.
+- `same_cell`(있으면) — 서로 다른 두 키가 같은 구체 칸이 되어 앞의 값으로 맞춘 기록(예: C3 로 `m[owner]`·`m[msg.sender]` 가 같은 칸). d2-a.15 부터 외부 반환(IReturn)은 `path` 가 `<수신자 별칭>.<함수>()<반환 접근>` 이고, 수신자 주소·함수·반환 접근이 모두 같을 때만 같은 칸이다(baseline mock 이 (주소, selector) 단위이고 인자를 보지 않으므로 — 예 Payment.approve 의 `token.allowance()`·`IBEP20(token).allowance()`). 수신자 주소가 없는 외부 반환은 묶지 않는다. 같은 구체 키는 한 번만 놓으므로 자기 자신과의 행은 없다. 형식(필드)은 그대로다.
+- 나머지 필드(addresses·params·state·externals·unfilled·range·iqdebug·baseline)는 1 판과 같다. 함수 행(`_validate/rows.jsonl`)에
+  비교 통계(`comparisons`·`direct`·`indirect`)와 칸 집합 완전성(`slot_check{ast_only, slot_only}` — 뿌리 이름 수준, 과대근사)이 있다.
+
 **판 d1-c.1 (2026-12-02, 구현 세션 P1-4)** — 새 입력 모델(`evaluation/INPUT_KEY_MODEL_DESIGN.md` v0.6)을 생성기에 반영. baseline 쪽에 영향이 있는 변경:
 인덱스 변수 폭 0(`range.index_fixed` — mapping 키 경로의 `reinstantiate` 없어짐) · 규칙 A 분석이 불완전한 함수는 범위 실험에서 제외(`range.excluded`) ·
 별칭 주소 id = hex 값 · bytesN 값 · **storage 경로마다 실제 위치(`storage`: slot·offset·타입)** · 케이스별 `baseline.ready`.
@@ -93,6 +155,7 @@ storage 위치로만 쓰이는 식(storage 참조 인자·포인터 초기화식
   생성기의 `sender`(msg.sender·tx.origin) 는 d1-c.4 부터 id = `0xf39f…2266` 의 정수값.
   `tx.origin` 도 직접 호출이므로 `sender`. 그 밖의 별칭 `aN` 은 hex `0x10000 + N`, **id = 그 hex 의 정수값**(d1-c.1 — 엔진은 소스의 주소 리터럴
   id 를 그 값으로 쓰므로 별칭과 리터럴이 엔진·baseline 양쪽에서 같은 체계가 된다. 예전 판: id 1000 + N ≠ hex, 그 전에는 1 부터라 `address(this)` 와 겹쳤다).
+  (2026-12-07) 별칭 `litN` = z3 계획기가 소스 조건의 주소 리터럴(`require(owner == 0x5aAe…)`)에 맞춰 칸에 넣은 주소 — hex = 그 리터럴, id = 그 정수값.
 - `params` — 함수 파라미터 전부(선언 순). 값 = 정수 십진수 / 주소 별칭 / `true`·`false` / enum 멤버 이름.
   struct·배열 파라미터의 필드·원소는 `params[].fields` (`{"path": "p.amount", "value": ...}`). storage 참조 파라미터는 `"location": "poolInfo[pid]"`.
 - `state` — 상태 경로 문법은 `이름`, `이름[키]`, `이름.필드` 의 조합(§0.1-6). 키는 **구체값**(정수 / 주소 별칭 / `self`).

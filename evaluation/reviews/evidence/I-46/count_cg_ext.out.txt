@@ -1,0 +1,6 @@
+walked 100
+functions with cross-instance contract calls: 4
+  Comptroller.getAccountLiquidity [('CToken.getAccountSnapshot', 'view')]
+  CompoundLens.getCompBalanceMetadata [('Comp.balanceOf', 'view'), ('Comp.getCurrentVotes', 'view')]
+  AniaLottery.getUserTicketValue [('AniaStake.hasStakeWithRewards', 'view')]
+  Keep3rV2OracleFactory.work [('Keep3rV2Oracle.update', 'nonpayable'), ('Keep3rV2Oracle.updateable', 'view')]

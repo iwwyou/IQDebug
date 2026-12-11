@@ -1,0 +1,4143 @@
+{
+ "summary": {
+  "generated": "2026-12-12T00:48:41",
+  "scope": "pilot_defs.txt",
+  "functions": 100,
+  "status": {
+   "ok": 100
+  },
+  "records": {
+   "container": 15,
+   "dropped_but_covered": 6,
+   "dropped_storage_ref": 72,
+   "entry_eq": 23,
+   "ireturn": 99,
+   "param_root": 3,
+   "slot": 400,
+   "spurious_binding": 27,
+   "via_call": 103,
+   "via_storage_call": 4,
+   "whole": 12,
+   "write_no_read": 24
+  },
+  "dropped_records": {
+   "dropped_storage_ref": 72
+  },
+  "functions_with_dropped": 7,
+  "functions_with_dropped_in_full_case": 1,
+  "sec": 184
+ },
+ "functions": [
+  {
+   "target": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol",
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|10473:492:0",
+   "contract": "ve",
+   "name": "_transferFrom",
+   "sig": "_transferFrom(address,address,uint256,address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 14,
+    "entry_eq": 2,
+    "write_no_read": 4
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 15,
+   "sec": 4.84,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol",
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|13037:218:0",
+   "contract": "ve",
+   "name": "_mint",
+   "sig": "_mint(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 4,
+    "write_no_read": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 5,
+   "sec": 4.27,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol",
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|19028:707:0",
+   "contract": "ve",
+   "name": "merge",
+   "sig": "merge(uint256,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 16,
+    "entry_eq": 3,
+    "whole": 4,
+    "write_no_read": 7,
+    "ireturn": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 28,
+   "sec": 4.32,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/pools/bond/Equation.sol",
+   "definition_id": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088|BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/pools/bond/Equation.sol|Equation|51:178:0",
+   "contract": "Equation",
+   "name": "fx",
+   "sig": "fx(uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 1,
+   "sec": 0.63,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20Delegator.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20Delegator.sol|CErc20Delegator|2302:228:0",
+   "contract": "CErc20Delegator",
+   "name": "redeem",
+   "sig": "redeem(uint256)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 1.23,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20Delegator.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20Delegator.sol|CErc20Delegator|4494:255:0",
+   "contract": "CErc20Delegator",
+   "name": "approve",
+   "sig": "approve(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 0.56,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|16733:1342:0",
+   "contract": "CToken",
+   "name": "seizeInternal",
+   "sig": "seizeInternal(address,address,address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1,
+    "slot": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 11,
+   "sec": 3.19,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|10956:440:2",
+   "contract": "Comptroller",
+   "name": "liquidateBorrowVerify",
+   "sig": "liquidateBorrowVerify(address,address,address,address,uint256,uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 7,
+   "sec": 5.56,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|13764:273:2",
+   "contract": "Comptroller",
+   "name": "getAccountLiquidity",
+   "sig": "getAccountLiquidity(address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 1,
+    "entry_eq": 1,
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 5.95,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|6699:260:2",
+   "contract": "ComptrollerG7",
+   "name": "redeemVerify",
+   "sig": "redeemVerify(address,address,uint256,uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 5.62,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|32903:190:2",
+   "contract": "ComptrollerG7",
+   "name": "_setCompSpeed",
+   "sig": "_setCompSpeed(contract CToken,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 16,
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 12,
+   "sec": 5.72,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|2327:2328:0",
+   "contract": "GovernorAlpha",
+   "name": "propose",
+   "sig": "propose(address[],uint256[],string[],bytes[],string)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 2,
+    "slot": 26
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 35,
+   "sec": 1.45,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|2088:2462:0",
+   "contract": "GovernorBravoDelegate",
+   "name": "propose",
+   "sig": "propose(address[],uint256[],string[],bytes[],string)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 2,
+    "slot": 27
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 40,
+   "sec": 1.67,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Lens/CompoundLens.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Lens/CompoundLens.sol|CompoundLens|12862:318:11",
+   "contract": "CompoundLens",
+   "name": "getCompBalanceMetadata",
+   "sig": "getCompBalanceMetadata(contract Comp,address)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 3
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 1.86,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol",
+   "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|2261:345:0",
+   "contract": "PrimitiveEngine",
+   "name": "balanceRisky",
+   "sig": "balanceRisky()",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1,
+    "ireturn": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 1,
+   "sec": 2.2,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol",
+   "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|3774:504:0",
+   "contract": "PrimitiveEngine",
+   "name": "_updateLastTimestamp",
+   "sig": "_updateLastTimestamp(bytes32)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 1.67,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol",
+   "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|7523:544:0",
+   "contract": "PrimitiveEngine",
+   "name": "withdraw",
+   "sig": "withdraw(address,uint256,uint256)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 3,
+    "ireturn": 3,
+    "dropped_but_covered": 3,
+    "slot": 1
+   },
+   "dropped": [],
+   "covered_refs": [
+    {
+     "kind": "dropped_but_covered",
+     "fn": "withdraw",
+     "text": "margin",
+     "detail": {
+      "name": "margin",
+      "pointer": false,
+      "param": false,
+      "named_return": true,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "margins[msg.sender]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_but_covered",
+     "fn": "withdraw",
+     "text": "margin.balanceRisky",
+     "detail": {
+      "name": "margin",
+      "pointer": false,
+      "param": false,
+      "named_return": true,
+      "whole_use": false,
+      "suffix": ".balanceRisky",
+      "cands": [
+       "margins[msg.sender]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_but_covered",
+     "fn": "withdraw",
+     "text": "margin.balanceStable",
+     "detail": {
+      "name": "margin",
+      "pointer": false,
+      "param": false,
+      "named_return": true,
+      "whole_use": false,
+      "suffix": ".balanceStable",
+      "cands": [
+       "margins[msg.sender]"
+      ],
+      "calls": []
+     }
+    }
+   ],
+   "spurious": [],
+   "slots": 9,
+   "sec": 1.77,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol",
+   "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|8076:1587:0",
+   "contract": "PrimitiveEngine",
+   "name": "allocate",
+   "sig": "allocate(bytes32,address,uint256,uint256,bool,bytes)",
+   "status": "ok",
+   "kinds": {
+    "slot": 14,
+    "via_call": 8,
+    "ireturn": 3,
+    "dropped_but_covered": 3
+   },
+   "dropped": [],
+   "covered_refs": [
+    {
+     "kind": "dropped_but_covered",
+     "fn": "withdraw",
+     "text": "margin",
+     "detail": {
+      "name": "margin",
+      "pointer": false,
+      "param": false,
+      "named_return": true,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "margins[msg.sender]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_but_covered",
+     "fn": "withdraw",
+     "text": "margin.balanceRisky",
+     "detail": {
+      "name": "margin",
+      "pointer": false,
+      "param": false,
+      "named_return": true,
+      "whole_use": false,
+      "suffix": ".balanceRisky",
+      "cands": [
+       "margins[msg.sender]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_but_covered",
+     "fn": "withdraw",
+     "text": "margin.balanceStable",
+     "detail": {
+      "name": "margin",
+      "pointer": false,
+      "param": false,
+      "named_return": true,
+      "whole_use": false,
+      "suffix": ".balanceStable",
+      "cands": [
+       "margins[msg.sender]"
+      ],
+      "calls": []
+     }
+    }
+   ],
+   "spurious": [],
+   "slots": 22,
+   "sec": 1.63,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "Chainsulting-ApeCoin/0x4d224452801ACEd8B2F0aebE155379bb5D594381/token/ERC20/ERC20.sol",
+   "definition_id": "Chainsulting-ApeCoin/0x4d224452801ACEd8B2F0aebE155379bb5D594381|Chainsulting-ApeCoin/0x4d224452801ACEd8B2F0aebE155379bb5D594381/token/ERC20/ERC20.sol|ERC20|1139:172:0",
+   "contract": "ERC20",
+   "name": "transfer",
+   "sig": "transfer(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 5,
+   "sec": 0.87,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol",
+   "definition_id": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa|Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol|SpaceMonkey|12219:444:2",
+   "contract": "SpaceMonkey",
+   "name": "_getRValues",
+   "sig": "_getRValues(uint256,uint256,uint256,uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 2.16,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol",
+   "definition_id": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa|Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol|SpaceMonkey|17447:124:2",
+   "contract": "SpaceMonkey",
+   "name": "transferToAddressETH",
+   "sig": "transferToAddressETH(address payable,uint256)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 1.79,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/RBAC.sol",
+   "definition_id": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607|Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/RBAC.sol|RBAC|431:151:0",
+   "contract": "RBAC",
+   "name": "hasRole",
+   "sig": "hasRole(address,string)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1,
+    "slot": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 0.66,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/Whitelist.sol",
+   "definition_id": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607|Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/Whitelist.sol|Whitelist|305:132:3",
+   "contract": "Whitelist",
+   "name": "addAddressToWhitelist",
+   "sig": "addAddressToWhitelist(address)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1,
+    "slot": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 0.69,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605/contracts/AOC_BEP.sol",
+   "definition_id": "Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605|Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605/contracts/AOC_BEP.sol|AOC_BEP|4087:430:11",
+   "contract": "AOC_BEP",
+   "name": "transferFrom",
+   "sig": "transferFrom(address,address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 18,
+    "entry_eq": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 22,
+   "sec": 1.48,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605/contracts/AOC_BEP.sol",
+   "definition_id": "Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605|Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605/contracts/AOC_BEP.sol|AOC_BEP|10087:552:11",
+   "contract": "AOC_BEP",
+   "name": "updateUserInfo",
+   "sig": "updateUserInfo(address,uint256,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 7
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 11,
+   "sec": 0.71,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/ERC721TokenVault.sol",
+   "definition_id": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee|HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/ERC721TokenVault.sol|TokenVault|6940:290:0",
+   "contract": "TokenVault",
+   "name": "_sendETHOrWETH",
+   "sig": "_sendETHOrWETH(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1,
+    "ireturn": 3
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 1.25,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol",
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|3684:114:1",
+   "contract": "AniaLottery",
+   "name": "withdraw",
+   "sig": "withdraw()",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 1.75,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol",
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|5391:455:1",
+   "contract": "AniaLottery",
+   "name": "getUserTicketValue",
+   "sig": "getUserTicketValue(address)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 9,
+   "sec": 1.12,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol",
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol|BSB_StakingSmartStakers|6687:571:0",
+   "contract": "BSB_StakingSmartStakers",
+   "name": "getRewardsLeft",
+   "sig": "getRewardsLeft()",
+   "status": "ok",
+   "kinds": {
+    "via_call": 4,
+    "slot": 9,
+    "spurious_binding": 9,
+    "container": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._values.push()",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._values.push()",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._values",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._values",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._indexes[value]",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes[value]",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._indexes",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._values.length",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._values.length",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_contains",
+     "text": "set._indexes[value]",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes[value]",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_contains",
+     "text": "set._indexes",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_contains",
+     "text": "set",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       }
+      ]
+     }
+    }
+   ],
+   "slots": 14,
+   "sec": 2.54,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol",
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol|BSB_StakingSmartStakers|19440:273:0",
+   "contract": "BSB_StakingSmartStakers",
+   "name": "claimDivs",
+   "sig": "claimDivs()",
+   "status": "ok",
+   "kinds": {
+    "via_call": 15,
+    "slot": 16,
+    "ireturn": 1,
+    "spurious_binding": 9
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._values.push()",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._values.push()",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._values",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._values",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._indexes[value]",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes[value]",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._indexes",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._values.length",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._values.length",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_contains",
+     "text": "set._indexes[value]",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes[value]",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_contains",
+     "text": "set._indexes",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_contains",
+     "text": "set",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       }
+      ]
+     }
+    }
+   ],
+   "slots": 20,
+   "sec": 2.27,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol",
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol|BSB_StakingStrongStakers|7266:3466:0",
+   "contract": "BSB_StakingStrongStakers",
+   "name": "updateAccount",
+   "sig": "updateAccount(address,bool,bool)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 14,
+    "slot": 15,
+    "ireturn": 1,
+    "spurious_binding": 9
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._values.push()",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._values.push()",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._values",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._values",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._indexes[value]",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes[value]",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._indexes",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_add",
+     "text": "set._values.length",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._values.length",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       },
+       {
+        "caller": "add",
+        "arg": "set._inner",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_contains",
+     "text": "set._indexes[value]",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes[value]",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_contains",
+     "text": "set._indexes",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": "._indexes",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "spurious_binding",
+     "fn": "_contains",
+     "text": "set",
+     "detail": {
+      "name": "set",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       },
+       {
+        "caller": "_add",
+        "arg": "set",
+        "storage_arg": false
+       }
+      ]
+     }
+    }
+   ],
+   "slots": 22,
+   "sec": 2.58,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "Hacken-CGU/CGUToken0x747D74dB20cc422F39ab54EDB2A3Ce21f3C98AF1/contracts/ERC20.sol",
+   "definition_id": "Hacken-CGU/CGUToken0x747D74dB20cc422F39ab54EDB2A3Ce21f3C98AF1|Hacken-CGU/CGUToken0x747D74dB20cc422F39ab54EDB2A3Ce21f3C98AF1/contracts/ERC20.sol|ERC20|1148:172:0",
+   "contract": "ERC20",
+   "name": "transfer",
+   "sig": "transfer(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 5,
+   "sec": 0.97,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/Payment.sol",
+   "definition_id": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf|Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/Payment.sol|Payment|663:289:6",
+   "contract": "Payment",
+   "name": "approve",
+   "sig": "approve(address,address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 7
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 5,
+   "sec": 0.85,
+   "case_completeness": [
+    "full",
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/tenderizer/WithdrawalLocks.sol",
+   "definition_id": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62|Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/tenderizer/WithdrawalLocks.sol|WithdrawalLocks|292:367:1",
+   "contract": "WithdrawalLocks",
+   "name": "unlock",
+   "sig": "unlock(struct WithdrawalLocks.Locks,address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 7,
+   "sec": 0.67,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/Address.sol",
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/Address.sol|Address|285:312:0",
+   "contract": "Address",
+   "name": "sendValue",
+   "sig": "sendValue(address payable,uint256)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 0.77,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/ERC20.sol",
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/ERC20.sol|ERC20|19580:405:2",
+   "contract": "ERC20",
+   "name": "decreaseAllowance",
+   "sig": "decreaseAllowance(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 2.52,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol",
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|1842:217:4",
+   "contract": "ERC721Enumerable",
+   "name": "_addTokenToOwnerEnumeration",
+   "sig": "_addTokenToOwnerEnumeration(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 3
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 5,
+   "sec": 0.84,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/Strings.sol",
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/Strings.sol|Strings|985:441:0",
+   "contract": "Strings",
+   "name": "toHexString",
+   "sig": "toHexString(uint256,uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 0.74,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol",
+   "definition_id": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f|Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol|Staking|1350:258:0",
+   "contract": "Staking",
+   "name": "stake",
+   "sig": "stake(address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 5,
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 9,
+   "sec": 0.8,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol",
+   "definition_id": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f|Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol|Staking|1614:138:0",
+   "contract": "Staking",
+   "name": "unstake",
+   "sig": "unstake(address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 8,
+    "container": 2,
+    "write_no_read": 1,
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 8,
+   "sec": 0.14,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/ArthController.sol",
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/ArthController.sol|ArthController|7265:316:0",
+   "contract": "ArthController",
+   "name": "setETHGMUOracle",
+   "sig": "setETHGMUOracle(address)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 9,
+   "sec": 1.4,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPool.sol",
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPool.sol|ArthPool|7214:335:5",
+   "contract": "ArthPool",
+   "name": "toggleCollateralPrice",
+   "sig": "toggleCollateralPrice(uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 5,
+   "sec": 2.38,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/SushiToken.sol",
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/SushiToken.sol|SushiToken|1534:1188:2",
+   "contract": "SushiToken",
+   "name": "delegateBySig",
+   "sig": "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+   "status": "ok",
+   "kinds": {
+    "slot": 5,
+    "whole": 3,
+    "entry_eq": 2,
+    "write_no_read": 3
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 15,
+   "sec": 1.05,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Oracle/UniswapPairOracle.sol",
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Oracle/UniswapPairOracle.sol|UniswapPairOracle|3762:732:1",
+   "contract": "UniswapPairOracle",
+   "name": "consult",
+   "sig": "consult(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 4,
+    "slot": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 11,
+   "sec": 0.93,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Router/ArthPoolRouter.sol",
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Router/ArthPoolRouter.sol|ArthPoolRouter|3358:568:9",
+   "contract": "ArthPoolRouter",
+   "name": "mintFractionalARTHAndStakeWithETH",
+   "sig": "mintFractionalARTHAndStakeWithETH(contract IARTHPool,uint256,uint256,uint256,contract IStakingRewards,bool,uint256)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 6,
+    "via_call": 3
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 14,
+   "sec": 1.04,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewardsDualV2.sol",
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewardsDualV2.sol|StakingRewardsDualV2|10204:266:8",
+   "contract": "StakingRewardsDualV2",
+   "name": "setRewardRates",
+   "sig": "setRewardRates(uint256,uint256,bool)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 3,
+    "via_call": 10
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 25,
+   "sec": 3.54,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewardsDualV2.sol",
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewardsDualV2.sol|StakingRewardsDualV2|18608:512:8",
+   "contract": "StakingRewardsDualV2",
+   "name": "removeMigrator",
+   "sig": "removeMigrator(address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2,
+    "container": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 6,
+   "sec": 2.72,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol",
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol|ArthLendingAMO|10543:265:16",
+   "contract": "ArthLendingAMO",
+   "name": "fnxInputCFNXForUnwinding",
+   "sig": "fnxInputCFNXForUnwinding()",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 3
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 6,
+   "sec": 1.69,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/introspection/ERC165Storage.sol",
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/introspection/ERC165Storage.sol|ERC165Storage|170:188:1",
+   "contract": "ERC165Storage",
+   "name": "supportsInterface",
+   "sig": "supportsInterface(bytes4)",
+   "status": "ok",
+   "kinds": {
+    "slot": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 0.67,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Inspex-SimpliChef, Token, ZapBSC & Broker/simpli-smart-contract-4823d1ebbd84a35dd7e8f9fd7f5207ef5c85c419/contracts/timelock/access/AccessControl.sol",
+   "definition_id": "Inspex-SimpliChef, Token, ZapBSC & Broker/simpli-smart-contract-4823d1ebbd84a35dd7e8f9fd7f5207ef5c85c419|Inspex-SimpliChef, Token, ZapBSC & Broker/simpli-smart-contract-4823d1ebbd84a35dd7e8f9fd7f5207ef5c85c419/contracts/timelock/access/AccessControl.sol|AccessControl|1911:214:0",
+   "contract": "AccessControl",
+   "name": "renounceRole",
+   "sig": "renounceRole(bytes32,address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 0.86,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Inspex-xALPACA/xALPACA-contract-8c58dd3aaade09ae51de49dc44e7784fd63efa53/contracts/8.7/SafeToken.sol",
+   "definition_id": "Inspex-xALPACA/xALPACA-contract-8c58dd3aaade09ae51de49dc44e7784fd63efa53|Inspex-xALPACA/xALPACA-contract-8c58dd3aaade09ae51de49dc44e7784fd63efa53/contracts/8.7/SafeToken.sol|SafeToken|157:130:0",
+   "contract": "SafeToken",
+   "name": "myBalance",
+   "sig": "myBalance(address)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 0.72,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/configuration/UserConfiguration.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/configuration/UserConfiguration.sol|UserConfiguration|2873:735:1",
+   "contract": "UserConfiguration",
+   "name": "getIsolationModeState",
+   "sig": "getIsolationModeState(struct DataTypes.UserConfigurationMap,mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address))",
+   "status": "ok",
+   "kinds": {
+    "slot": 6,
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 5,
+   "sec": 1.03,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/BorrowLogic.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/BorrowLogic.sol|BorrowLogic|4621:3025:19",
+   "contract": "BorrowLogic",
+   "name": "executeRepay",
+   "sig": "executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 6,
+    "slot": 31,
+    "ireturn": 13,
+    "param_root": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 40,
+   "sec": 1.77,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/Pool.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/Pool.sol|Pool|7296:386:37",
+   "contract": "Pool",
+   "name": "setUserUseReserveAsCollateral",
+   "sig": "setUserUseReserveAsCollateral(address,bool)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 6,
+    "slot": 16,
+    "ireturn": 7,
+    "whole": 2,
+    "entry_eq": 4,
+    "dropped_storage_ref": 16
+   },
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration.getParams()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration.getParams()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedIncome()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedIncome()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.aTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedDebt()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedDebt()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 40,
+   "sec": 2.55,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/Pool.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/Pool.sol|Pool|10610:864:37",
+   "contract": "Pool",
+   "name": "getUserAccountData",
+   "sig": "getUserAccountData(address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2,
+    "via_call": 1,
+    "entry_eq": 4,
+    "ireturn": 4,
+    "dropped_storage_ref": 16
+   },
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration.getParams()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration.getParams()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedIncome()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedIncome()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.aTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedDebt()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedDebt()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 16,
+   "sec": 1.99,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol|PoolConfigurator|3976:331:23",
+   "contract": "PoolConfigurator",
+   "name": "disableBorrowingOnReserve",
+   "sig": "disableBorrowingOnReserve(address)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 5
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 8,
+   "sec": 1.72,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol|PoolConfigurator|8874:335:23",
+   "contract": "PoolConfigurator",
+   "name": "setSupplyCap",
+   "sig": "setSupplyCap(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 5
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 9,
+   "sec": 1.06,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/IncentivizedERC20.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/IncentivizedERC20.sol|IncentivizedERC20|3043:336:10",
+   "contract": "IncentivizedERC20",
+   "name": "transferFrom",
+   "sig": "transferFrom(address,address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 4,
+    "ireturn": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 9,
+   "sec": 1.03,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b/contracts/contracts/FeeRegistry.sol",
+   "definition_id": "PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b|PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b/contracts/contracts/FeeRegistry.sol|FeeRegistry|557:296:0",
+   "contract": "FeeRegistry",
+   "name": "setFees",
+   "sig": "setFees(uint256,uint256,uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 8,
+   "sec": 0.67,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/core/modules/ModuleGlobals.sol",
+   "definition_id": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4|PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/core/modules/ModuleGlobals.sol|ModuleGlobals|2299:322:0",
+   "contract": "ModuleGlobals",
+   "name": "_setTreasury",
+   "sig": "_setTreasury(address)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 0.82,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "QuillAudits-AgriUT Smart Contract/AgriUT-a3638774be81be9f113ae0ddc54f4a5b84038947/AgriUTToken.sol",
+   "definition_id": "QuillAudits-AgriUT Smart Contract/AgriUT-a3638774be81be9f113ae0ddc54f4a5b84038947|QuillAudits-AgriUT Smart Contract/AgriUT-a3638774be81be9f113ae0ddc54f4a5b84038947/AgriUTToken.sol|AgriUTToken|1746:649:0",
+   "contract": "AgriUTToken",
+   "name": "_transfer",
+   "sig": "_transfer(address,address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 4
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 8,
+   "sec": 0.94,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "QuillAudits-AgriUT Smart Contract/AgriUT-a3638774be81be9f113ae0ddc54f4a5b84038947/AgriUTToken.sol",
+   "definition_id": "QuillAudits-AgriUT Smart Contract/AgriUT-a3638774be81be9f113ae0ddc54f4a5b84038947|QuillAudits-AgriUT Smart Contract/AgriUT-a3638774be81be9f113ae0ddc54f4a5b84038947/AgriUTToken.sol|AgriUTToken|4847:391:0",
+   "contract": "AgriUTToken",
+   "name": "burnFrom",
+   "sig": "burnFrom(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 4
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 7,
+   "sec": 0.26,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC721/ERC721.sol",
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC721/ERC721.sol|ERC721|2805:427:0",
+   "contract": "ERC721",
+   "name": "_transfer",
+   "sig": "_transfer(address,address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 5
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 7,
+   "sec": 0.91,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol",
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|8366:713:1",
+   "contract": "VotingEscrow",
+   "name": "withdraw",
+   "sig": "withdraw()",
+   "status": "ok",
+   "kinds": {
+    "slot": 9,
+    "ireturn": 1,
+    "whole": 2,
+    "write_no_read": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 16,
+   "sec": 2.3,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/InterestRate/WhitePaperInterestRateModel.sol",
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/InterestRate/WhitePaperInterestRateModel.sol|WhitePaperInterestRateModel|598:216:1",
+   "contract": "WhitePaperInterestRateModel",
+   "name": "utilizationRate",
+   "sig": "utilizationRate(uint256,uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 0.77,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "QuillAudits-Checkdot Smart Contract/CheckdotERC20Contract-8a47ef13ace93e0bd473fb1c3893790569a2adc8/contracts/CheckDot.sol",
+   "definition_id": "QuillAudits-Checkdot Smart Contract/CheckdotERC20Contract-8a47ef13ace93e0bd473fb1c3893790569a2adc8|QuillAudits-Checkdot Smart Contract/CheckdotERC20Contract-8a47ef13ace93e0bd473fb1c3893790569a2adc8/contracts/CheckDot.sol|CheckDot|404:117:0",
+   "contract": "CheckDot",
+   "name": "burn",
+   "sig": "burn(uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 0.7,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/DepositSecurityModule.sol",
+   "definition_id": "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2|QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/DepositSecurityModule.sol|DepositSecurityModule|6557:294:0",
+   "contract": "DepositSecurityModule",
+   "name": "_addGuardian",
+   "sig": "_addGuardian(address)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1,
+    "slot": 3
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 1.26,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/strategies-keep3r/contracts-no-compile/keep3r/Keep3rV2OracleFactory.sol",
+   "definition_id": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee|QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/strategies-keep3r/contracts-no-compile/keep3r/Keep3rV2OracleFactory.sol|Keep3rV2OracleFactory|8249:566:0",
+   "contract": "Keep3rV2OracleFactory",
+   "name": "pairForUni",
+   "sig": "pairForUni(address,address)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 1.52,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/strategies-keep3r/contracts-no-compile/keep3r/Keep3rV2OracleFactory.sol",
+   "definition_id": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee|QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/strategies-keep3r/contracts-no-compile/keep3r/Keep3rV2OracleFactory.sol|Keep3rV2OracleFactory|10621:157:0",
+   "contract": "Keep3rV2OracleFactory",
+   "name": "work",
+   "sig": "work()",
+   "status": "ok",
+   "kinds": {
+    "slot": 3,
+    "via_call": 2,
+    "container": 2,
+    "entry_eq": 1,
+    "ireturn": 4
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 5,
+   "sec": 0.7,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/Tranche.sol",
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/Tranche.sol|Tranche|1949:1282:1",
+   "contract": "Tranche",
+   "name": "prefundedDeposit",
+   "sig": "prefundedDeposit(address)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 2,
+    "slot": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 8,
+   "sec": 0.9,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/libraries/History.sol",
+   "definition_id": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90|Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/libraries/History.sol|History|2385:528:0",
+   "contract": "History",
+   "name": "find",
+   "sig": "find(struct History.HistoricalBalances,address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 1,
+    "dropped_storage_ref": 2
+   },
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "find",
+     "text": "storageData",
+     "detail": {
+      "name": "storageData",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "storageMapping[who]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_find",
+     "text": "data",
+     "detail": {
+      "name": "data",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "find",
+        "arg": "storageData",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 0.94,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/libraries/History.sol",
+   "definition_id": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90|Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/libraries/History.sol|History|4814:392:0",
+   "contract": "History",
+   "name": "_clear",
+   "sig": "_clear(uint256,uint256,uint256[])",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 0.25,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/LockingVault.sol",
+   "definition_id": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90|Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/LockingVault.sol|LockingVault|2649:524:4",
+   "contract": "LockingVault",
+   "name": "withdraw",
+   "sig": "withdraw(uint256)",
+   "status": "ok",
+   "kinds": {
+    "via_storage_call": 2,
+    "dropped_storage_ref": 5,
+    "ireturn": 1
+   },
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "withdraw",
+     "text": "userData.amount",
+     "detail": {
+      "name": "userData",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".amount",
+      "cands": [
+       "_deposits()[msg.sender]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "withdraw",
+     "text": "userData",
+     "detail": {
+      "name": "userData",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "_deposits()[msg.sender]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "withdraw",
+     "text": "userData.who",
+     "detail": {
+      "name": "userData",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".who",
+      "cands": [
+       "_deposits()[msg.sender]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "loadTop",
+     "text": "userData",
+     "detail": {
+      "name": "userData",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "_getMapping(votingPower.cachedPointer)[delegate]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "push",
+     "text": "storageData",
+     "detail": {
+      "name": "storageData",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    }
+   ],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 0.92,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/VestingVault.sol",
+   "definition_id": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90|Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/VestingVault.sol|VestingVault|1920:156:5",
+   "contract": "VestingVault",
+   "name": "getGrant",
+   "sig": "getGrant(address)",
+   "status": "ok",
+   "kinds": {
+    "via_storage_call": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 1,
+   "sec": 1.33,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/libraries/Address.sol",
+   "definition_id": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26|Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/libraries/Address.sol|Address|2644:388:0",
+   "contract": "Address",
+   "name": "functionDelegateCall",
+   "sig": "functionDelegateCall(address,bytes,string)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 0.76,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol",
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol|Payments|6708:738:0",
+   "contract": "Payments",
+   "name": "activePaymentBalances",
+   "sig": "activePaymentBalances(address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 8
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 12,
+   "sec": 1.7,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol",
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|11158:1145:0",
+   "contract": "RewardsManager",
+   "name": "rescueTokens",
+   "sig": "rescueTokens(address[],uint256[],address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2,
+    "container": 2,
+    "ireturn": 4
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 7,
+   "sec": 2.0,
+   "case_completeness": [
+    "full",
+    "unsupported"
+   ]
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/VotingPower.sol",
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/VotingPower.sol|VotingPower|8225:546:0",
+   "contract": "VotingPower",
+   "name": "_stake",
+   "sig": "_stake(address,address,uint256,uint256)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 2,
+    "dropped_storage_ref": 22
+   },
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_stake",
+     "text": "ss.stakes[voter][token].amount",
+     "detail": {
+      "name": "ss",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stakes[voter][token].amount",
+      "cands": [
+       "VotingPowerStorage.stakeStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_stake",
+     "text": "ss.stakes[voter][token]",
+     "detail": {
+      "name": "ss",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stakes[voter][token]",
+      "cands": [
+       "VotingPowerStorage.stakeStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_stake",
+     "text": "ss.stakes[voter]",
+     "detail": {
+      "name": "ss",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stakes[voter]",
+      "cands": [
+       "VotingPowerStorage.stakeStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_stake",
+     "text": "ss.stakes",
+     "detail": {
+      "name": "ss",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stakes",
+      "cands": [
+       "VotingPowerStorage.stakeStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_stake",
+     "text": "ss",
+     "detail": {
+      "name": "ss",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "VotingPowerStorage.stakeStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_stake",
+     "text": "ss.stakes[voter][token].votingPower",
+     "detail": {
+      "name": "ss",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stakes[voter][token].votingPower",
+      "cands": [
+       "VotingPowerStorage.stakeStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_increaseVotingPower",
+     "text": "cs.numCheckpoints[voter]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".numCheckpoints[voter]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_increaseVotingPower",
+     "text": "cs.numCheckpoints",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".numCheckpoints",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_increaseVotingPower",
+     "text": "cs",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_increaseVotingPower",
+     "text": "cs.checkpoints[voter][checkpointNum - 1].votes",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter][checkpointNum - 1].votes",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_increaseVotingPower",
+     "text": "cs.checkpoints[voter][checkpointNum - 1]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter][checkpointNum - 1]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_increaseVotingPower",
+     "text": "cs.checkpoints[voter]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_increaseVotingPower",
+     "text": "cs.checkpoints",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints[voter][nCheckpoints - 1].fromBlock",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter][nCheckpoints - 1].fromBlock",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints[voter][nCheckpoints - 1]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter][nCheckpoints - 1]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints[voter]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints[voter][nCheckpoints - 1].votes",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter][nCheckpoints - 1].votes",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints[voter][nCheckpoints]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter][nCheckpoints]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.numCheckpoints[voter]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".numCheckpoints[voter]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.numCheckpoints",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".numCheckpoints",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    }
+   ],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 5,
+   "sec": 1.37,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/VotingPower.sol",
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/VotingPower.sol|VotingPower|10482:682:0",
+   "contract": "VotingPower",
+   "name": "_writeCheckpoint",
+   "sig": "_writeCheckpoint(address,uint32,uint256,uint256)",
+   "status": "ok",
+   "kinds": {
+    "dropped_storage_ref": 9
+   },
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints[voter][nCheckpoints - 1].fromBlock",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter][nCheckpoints - 1].fromBlock",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints[voter][nCheckpoints - 1]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter][nCheckpoints - 1]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints[voter]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints[voter][nCheckpoints - 1].votes",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter][nCheckpoints - 1].votes",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.checkpoints[voter][nCheckpoints]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".checkpoints[voter][nCheckpoints]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.numCheckpoints[voter]",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".numCheckpoints[voter]",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_writeCheckpoint",
+     "text": "cs.numCheckpoints",
+     "detail": {
+      "name": "cs",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".numCheckpoints",
+      "cands": [
+       "VotingPowerStorage.checkpointStorage()"
+      ],
+      "calls": []
+     }
+    }
+   ],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 5,
+   "sec": 0.68,
+   "case_completeness": [
+    "full",
+    "unsupported"
+   ]
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol",
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol|ERC721Enumerable|638:253:9",
+   "contract": "ERC721Enumerable",
+   "name": "tokenOfOwnerByIndex",
+   "sig": "tokenOfOwnerByIndex(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 0.87,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/PrismProxy.sol",
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/PrismProxy.sol|PrismProxy|3111:132:0",
+   "contract": "PrismProxy",
+   "name": "proxyAdmin",
+   "sig": "proxyAdmin()",
+   "status": "ok",
+   "kinds": {
+    "dropped_storage_ref": 2
+   },
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "proxyAdmin",
+     "text": "s.admin",
+     "detail": {
+      "name": "s",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".admin",
+      "cands": [
+       "proxyStorage()"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "proxyAdmin",
+     "text": "s",
+     "detail": {
+      "name": "s",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "proxyStorage()"
+      ],
+      "calls": []
+     }
+    }
+   ],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 0,
+   "sec": 0.9,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Solidity_Finance-OKLG - Smart Contract/contracts-e167d0d742d21bcc62d7a5b770a1f0ed1cf31eca/contracts/utils/Counters.sol",
+   "definition_id": "Solidity_Finance-OKLG - Smart Contract/contracts-e167d0d742d21bcc62d7a5b770a1f0ed1cf31eca|Solidity_Finance-OKLG - Smart Contract/contracts-e167d0d742d21bcc62d7a5b770a1f0ed1cf31eca/contracts/utils/Counters.sol|Counters|775:293:0",
+   "contract": "Counters",
+   "name": "decrement",
+   "sig": "decrement(struct Counters.Counter)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 0.68,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Utils/EnumerableMap.sol",
+   "definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Utils/EnumerableMap.sol|EnumerableMap|2399:252:0",
+   "contract": "EnumerableMap",
+   "name": "_get",
+   "sig": "_get(struct EnumerableMap.Map,bytes32,string)",
+   "status": "ok",
+   "kinds": {
+    "slot": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 7,
+   "sec": 1.0,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Math/Math.sol",
+   "definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Math/Math.sol|Math|278:137:0",
+   "contract": "Math",
+   "name": "average",
+   "sig": "average(uint256,uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 0.66,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol",
+   "definition_id": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402|Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol|WadRayMath|659:258:1",
+   "contract": "WadRayMath",
+   "name": "wadMul",
+   "sig": "wadMul(uint256,uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 0.72,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol",
+   "definition_id": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402|Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol|WadRayMath|1776:248:1",
+   "contract": "WadRayMath",
+   "name": "rayToWad",
+   "sig": "rayToWad(uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 1,
+   "sec": 0.1,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol",
+   "definition_id": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402|Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol|WadRayMath|2033:206:1",
+   "contract": "WadRayMath",
+   "name": "wadToRay",
+   "sig": "wadToRay(uint256)",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 1,
+   "sec": 0.1,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344/contracts/libraries/Units.sol",
+   "definition_id": "Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344|Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344/contracts/libraries/Units.sol|Units|749:180:1",
+   "contract": "Units",
+   "name": "scalefromX64",
+   "sig": "scalefromX64(int128,uint256)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 2,
+   "sec": 0.85,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/Consideration.sol",
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/Consideration.sol|Consideration|6494:395:0",
+   "contract": "Consideration",
+   "name": "fulfillAdvancedOrder",
+   "sig": "fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 7,
+    "whole": 1,
+    "write_no_read": 4,
+    "param_root": 1,
+    "entry_eq": 1,
+    "ireturn": 4
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 34,
+   "sec": 1.85,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/Consideration.sol",
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/Consideration.sol|Consideration|13650:112:0",
+   "contract": "Consideration",
+   "name": "DOMAIN_SEPARATOR",
+   "sig": "DOMAIN_SEPARATOR()",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 6,
+   "sec": 1.12,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol",
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|33785:981:8",
+   "contract": "ConsiderationInternal",
+   "name": "_transfer",
+   "sig": "_transfer(struct ReceivedItem,address,address)",
+   "status": "ok",
+   "kinds": {
+    "slot": 6,
+    "via_call": 2,
+    "ireturn": 4
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 12,
+   "sec": 7.21,
+   "case_completeness": [
+    "full",
+    "unsupported"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol",
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol|ConsiderationInternalView|4740:182:7",
+   "contract": "ConsiderationInternalView",
+   "name": "_domainSeparator",
+   "sig": "_domainSeparator()",
+   "status": "ok",
+   "kinds": {},
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 6,
+   "sec": 1.88,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationPure.sol",
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationPure.sol|ConsiderationPure|26959:674:6",
+   "contract": "ConsiderationPure",
+   "name": "_verifyProof",
+   "sig": "_verifyProof(uint256,uint256,bytes32[])",
+   "status": "ok",
+   "kinds": {
+    "slot": 1,
+    "container": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 2.66,
+   "case_completeness": [
+    "unsupported"
+   ]
+  },
+  {
+   "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol",
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|2323:1979:0",
+   "contract": "GovernorAlpha",
+   "name": "propose",
+   "sig": "propose(address[],uint256[],string[],bytes[],string)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 2,
+    "slot": 21
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 31,
+   "sec": 1.41,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol",
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|4308:561:0",
+   "contract": "GovernorAlpha",
+   "name": "queue",
+   "sig": "queue(uint256)",
+   "status": "ok",
+   "kinds": {
+    "ireturn": 4,
+    "slot": 9,
+    "container": 4
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 19,
+   "sec": 0.66,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/Tribe.sol",
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/Tribe.sol|Tribe|4684:643:0",
+   "contract": "Tribe",
+   "name": "transferFrom",
+   "sig": "transferFrom(address,address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 8,
+    "entry_eq": 3,
+    "write_no_read": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 16,
+   "sec": 1.38,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155.sol",
+   "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155.sol|ERC1155|1248:530:0",
+   "contract": "ERC1155",
+   "name": "balanceOfBatch",
+   "sig": "balanceOfBatch(address[],uint256[])",
+   "status": "ok",
+   "kinds": {
+    "slot": 3,
+    "container": 2
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 3,
+   "sec": 1.18,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155.sol",
+   "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155.sol|ERC1155|1787:306:0",
+   "contract": "ERC1155",
+   "name": "setApprovalForAll",
+   "sig": "setApprovalForAll(address,bool)",
+   "status": "ok",
+   "kinds": {
+    "slot": 1
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 4,
+   "sec": 0.5,
+   "case_completeness": [
+    "full"
+   ]
+  },
+  {
+   "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol",
+   "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol|ERC721Enumerable|2226:547:1",
+   "contract": "ERC721Enumerable",
+   "name": "_removeTokenFromOwnerEnumeration",
+   "sig": "_removeTokenFromOwnerEnumeration(address,uint256)",
+   "status": "ok",
+   "kinds": {
+    "slot": 5
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 7,
+   "sec": 0.86,
+   "case_completeness": [
+    "partial"
+   ]
+  },
+  {
+   "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/util/AccessControlEnumerable.sol",
+   "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/util/AccessControlEnumerable.sol|AccessControlEnumerable|572:162:1",
+   "contract": "AccessControlEnumerable",
+   "name": "grantRole",
+   "sig": "grantRole(bytes32,address)",
+   "status": "ok",
+   "kinds": {
+    "via_call": 2,
+    "slot": 7
+   },
+   "dropped": [],
+   "covered_refs": [],
+   "spurious": [],
+   "slots": 8,
+   "sec": 0.75,
+   "case_completeness": [
+    "full"
+   ]
+  }
+ ]
+}

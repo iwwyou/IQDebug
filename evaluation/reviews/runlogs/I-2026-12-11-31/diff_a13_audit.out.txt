@@ -1,0 +1,8 @@
+cases a10 182 a11 182 | only a10 0 only a11 0
+completeness 전이:
+   full -> full : 116
+   partial -> partial : 39
+   unsupported -> unsupported : 27
+바뀐 함수 0, 바뀐 케이스 0
+
+[JSON 전체 비교(generator 제외)] 바뀐 케이스 0

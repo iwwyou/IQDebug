@@ -35,6 +35,8 @@ from Utils.Helper import VariableEnv
 
 _INTERVALS = (IntegerInterval, UnsignedIntegerInterval, BoolInterval)
 _ADDR_KEY = re.compile(r"AddressSet\(\{([\d, ]*)\}\)")
+_BYTES_KEY = re.compile(r"BytesSet\(\{([0-9a-fA-Fx, ]*)\}, size=(\d+)\)")
+_BYTESN = re.compile(r"bytes(\d+)")
 # 형 변환처럼 쓰는 호출 — 순수하다
 _CAST_FUNCS = re.compile(r"(address|payable|bool|string|bytes\d*|u?int\d*)$")
 _IMPURE_OPS = {"=", "+=", "-=", "*=", "/=", "%=", "|=", "&=", "^=", "<<=", ">>=", "++", "--", "delete"}
@@ -538,6 +540,20 @@ class Storage:
                     if v.min_value == v.max_value:
                         return AddressSet(ids={v.min_value})
                     return AddressSet.top()
+            # (2026-12-10) bytesN 키 매핑에 정수(리터럴 `m[0x22…]`·디버그 입력 키) → 그 크기의 BytesSet — 값으로 찾는 키
+            #   (`_concrete_key(BytesSet)`)와 같은 문자열이 되게 한다. 예전엔 정수 키 문자열(10진)이 되어 같은 칸이 다른 칸이 됐다
+            #   (bytes32 구체 키 입력이 무시됨, evaluation/KEY_REWRITE_DESIGN.md §3, KNOWN_ISSUES I34).
+            m = _BYTESN.fullmatch(getattr(kt, "elementaryTypeName", None) or "")
+            if m:
+                n = int(m.group(1))
+                if isinstance(v, int) and not isinstance(v, bool):
+                    return BytesSet(values={v}, byte_size=n) if 0 <= v < 1 << (8 * n) else v
+                if isinstance(v, _INTERVALS):
+                    if v.is_bottom():
+                        return BytesSet.bot(n)
+                    if v.min_value == v.max_value and 0 <= v.min_value < 1 << (8 * n):
+                        return BytesSet(values={v.min_value}, byte_size=n)
+                    return BytesSet.top(n)
         return v
 
     # ───────────────────────────── 셀 열거 · alias ─────────────────────────────
@@ -1041,6 +1057,10 @@ def _key_point(k):
     if m:
         ids = {int(x) for x in m.group(1).replace(" ", "").split(",") if x}
         return AddressSet(ids=ids)
+    m = _BYTES_KEY.fullmatch(k)
+    if m:                                           # (2026-12-10) bytesN 구체 키 — `str(BytesSet)` 형식(작은 값 10진·큰 값 hex)
+        vals = {int(x, 0) for x in m.group(1).replace(" ", "").split(",") if x}
+        return BytesSet(values=vals, byte_size=int(m.group(2)))
     return None
 
 

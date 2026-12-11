@@ -1,0 +1,17 @@
+[외부 반환값 — 인자가 달라지는 IReturn 칸 비우기·컨트랙트 타입 수신자 빈칸 행]
+  FAIL loopVary: 반복마다 바뀌는 인자(assets[i])의 IReturn 칸 oracle.price() 는 비운다(ireturn_varying_args), 입력에 없음
+        (['assets', 'oracle', 'oracle.price()', 'z'], {}, ['assets[0]', 'assets[1]', 'assets[2]', 'oracle', 'oracle.price()', 'z'])
+  ok  loopVary: 엔진이 입력을 받는다
+  ok  loopSame: 반복 안이어도 인자가 없으면 값 하나(oracle.latest() 채움)
+  FAIL twoArgs: 같은 칸을 서로 다른 인자(a·b)로 두 곳에서 부르면 비운다
+        (['a', 'b', 'oracle', 'oracle.price()', 'z'], {})
+  ok  sameArgs: 같은 인자로 두 번 부르면 값 하나(채움)
+  FAIL viaContract: 컨트랙트 타입 수신자 k.get() — IReturn 칸 없음, 빈칸 행 contract_receiver_return(케이스 partial)
+        (['k', 'z'], {})
+  ok  viaContract: 엔진이 입력을 받는다
+    crossArgs 칸: ['IO(address(oracle)).price()', 'a', 'b', 'oracle', 'oracle.price()', 'z'] 빈칸: {} same_cell: [{'slot': 'oracle.price()', 'same_cell_as': 'IO(address(oracle)).price()', 'path': 'a3.price()'}]
+  FAIL crossArgs: 원문이 다른 두 칸(oracle.price()·IO(address(oracle)).price())이 같은 수신자로 묶이고 인자가 다르면 둘 다 비운다(검증 세션 지적, 27-35)
+        (['IO(address(oracle)).price()', 'a', 'b', 'oracle', 'oracle.price()', 'z'], {}, [{'slot': 'oracle.price()', 'same_cell_as': 'IO(address(oracle)).price()', 'path': 'a3.price()'}])
+  ok  crossArgs: 엔진이 입력을 받는다
+  ok  crossSame: 같은 인자면 묶어 값 하나(same_cell 한 행)
+fails 4

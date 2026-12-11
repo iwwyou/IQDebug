@@ -55,6 +55,26 @@ class GrammarGapError(ValueError):
         self.errors = errors
 
 
+class YulUnsupported(ValueError):
+    """(2026-12-11 사용자 승인, DECISIONS 27-21) 인라인 어셈블리(Yul) 중 엔진이 해석하지 않는 구문이 **실행되려 한다** —
+    결과가 sound 하지 않으므로 명시적으로 멈춘다. 엔진 내부 실패가 아니라 정해 둔 미지원 범위다(생성기는 unsupported 사유 `yul`).
+    `kind` 는 표식을 만든 자리(visitor·YulEval)가 정한다 — 메시지 문자열로 다시 가르지 않는다.
+      control    Yul 제어 흐름·사용자 정의 함수(if·for·switch·case·default·function·leave·break·continue·다중 반환)
+      terminate  실행 컨텍스트 종료(return·stop·selfdestruct, 식 안의 revert·invalid)
+      pointer    참조의 위치를 직접 다룸 — storage 참조의 `.slot`/`.offset`, 참조 타입 변수에 Yul 대입(포인터 재지정)
+      state_op   memory·storage·외부 호출·생성 연산(mload·mstore·sload·sstore·tstore·call·create …)
+      value      Yul word 와 Solidity 값 도메인 사이를 옮기지 못함(string 리터럴, enum·그 밖 타입 변수에 대입)
+      unparsed   줄 하나로는 문장이 아닌 Yul 조각
+    그 밖의 Yul 오류(선언 안 된 이름, ⊥ word, 모르는 식 문맥)는 엔진 결손이므로 이 예외를 쓰지 않는다."""
+    KINDS = ("control", "terminate", "pointer", "state_op", "value", "unparsed")
+
+    def __init__(self, kind: str, what: str, message: str):
+        assert kind in self.KINDS, kind
+        super().__init__(message)
+        self.kind = kind
+        self.what = what
+
+
 class UndefinedType(SourceError, UnresolvedName):
     """어디에도 선언이 없는 타입 이름 — 소스 오류(SourceError)이면서 미해석 이름(UnresolvedName)."""
     def __init__(self, name: str, message: str, line: int | None = None):

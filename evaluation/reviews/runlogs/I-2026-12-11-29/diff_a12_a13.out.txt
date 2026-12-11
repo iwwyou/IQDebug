@@ -1,0 +1,32 @@
+cases a10 182 a11 182 | only a10 0 only a11 0
+completeness 전이:
+   full -> full : 116
+   partial -> partial : 39
+   unsupported -> unsupported : 27
+바뀐 함수 2, 바뀐 케이스 5
+
+## AOC_BEP.transferFrom
+  - AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#C0  completeness partial -> partial  engine_check ok -> ok
+      unfilled -: [('levels', 'whole_mapping')]
+      unfilled +: [('levels', 'entry_index_written')]
+  - AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#C2a  completeness partial -> partial  engine_check ok -> ok
+      unfilled -: [('levels', 'whole_mapping')]
+      unfilled +: [('levels', 'entry_index_written')]
+  - AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#C2b  completeness partial -> partial  engine_check ok -> ok
+      unfilled -: [('levels', 'whole_mapping')]
+      unfilled +: [('levels', 'entry_index_written')]
+
+## GovernorAlpha.propose
+  - GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#C0  completeness partial -> partial  engine_check ok -> ok
+      unfilled -: [('proposals', 'whole_mapping')]
+      unfilled +: [('proposals', 'entry_index_written')]
+  - GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#C2a  completeness partial -> partial  engine_check ok -> ok
+      unfilled -: [('proposals', 'whole_mapping')]
+      unfilled +: [('proposals', 'entry_index_written')]
+
+[JSON 전체 비교(generator 제외)] 바뀐 케이스 5
+  - AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#C0 : unfilled
+  - AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#C2a : unfilled
+  - AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#C2b : unfilled
+  - GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#C0 : unfilled
+  - GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#C2a : unfilled

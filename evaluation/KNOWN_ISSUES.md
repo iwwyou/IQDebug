@@ -479,6 +479,92 @@ F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1
 
 ## 해결됨
 
+### I33. 같은 mapping 에 구체 키 칸이 있으면 옮길 수 없는 접근의 "전체" 칸이 사라진다 — 완전성 표시 누락 (2026-12-07) — ✅ 2026-12-10
+
+**증상.** 함수가 같은 mapping 을 진입 시점 칸으로 옮길 수 없는 키(지역변수 등)와 옮길 수 있는 키 둘 다로 읽으면, 슬롯 도출이
+옮길 수 없는 쪽의 "mapping 전체" 칸(valueKind array)을 만들지 않는다. 예: OZ `_burn` 의 `address owner = ERC721.ownerOf(tokenId);
+… _balances[owner] -= 1;` 과 `_beforeTokenTransfer(owner, address(0))` → `ERC721.balanceOf(address(0))` 의 `_balances[address(0)]` —
+`_balances[address(0)]` 칸만 남고 `_balances` 전체 칸이 없다. 구체 키 접근을 빼면 전체 칸이 다시 생긴다(이름 없는 호출·`B.f()` 모두 같음).
+
+**영향.** 값의 효과는 같다(그 접근은 IQDebug ⊤, baseline 0). 그러나 전체 칸이 있으면 생성기가 `unfilled`("mapping 전체 슬롯")로 적어
+케이스가 partial 이 되는데, 이 경우엔 표시가 없어 **full 로 잡힐 수 있다** — 완전성 집계가 실제보다 좋게 나온다.
+
+**재현.** 2026-12-07 D2-43(기반 이름 호출) 대조에서 TestNFT.burn(`_balances` → `_balances[address(0)]`). 최소 예는
+`temp/i33_whole_slot/`(based·plain·plain_without_keyed — 마지막 것만 `_balances` 전체 칸이 나온다, 함수 `burn`) — 고칠 때 회귀 테스트로 옮길 것. 원인 위치(슬롯 정리 단계의 규칙)는 아직 찾지 않았다.
+
+**다음.** 원인 규칙을 찾아, 옮길 수 없는 접근이 남아 있으면 구체 키 칸과 함께 전체 칸(또는 그 접근의 unfilled 사유)을 남기게 한다.
+
+**2026-12-10 조사.** 원인 = `engine_api._derive_debug_slots` 2 단계(상태변수 스칼라)의 규칙 — 뿌리가 `compound_roots`(키 경로 칸이 하나라도
+있는 뿌리)면 mapping·배열 전체 칸을 만들지 않는다(10-28 최초 복사 때부터, "원소 접근 칸이 없을 때만 전체 칸" 설계). 옮길 수 없는 접근은
+라벨이 None 이 되어도 뿌리를 `scalars` 에 넣으므로, 전체 칸이 사실상 "옮길 수 없는 접근이 있다" 표시였고 구체 키 칸(죽은 코드의 것이라도)이
+생기면 그 표시가 사라졌다. 영향은 완전성 표시뿐(입력·해석 무관). 옮길 수 없는 키에 사용자가 구체 키 칸을 더하면 실행이 그 값을 쓴다
+(`temp/test_i33_dynamic_key.py`). 같은 날 키 식 바꿔 쓰기(`evaluation/KEY_REWRITE_DESIGN.md` §1)로 옮길 수 있는 접근이 늘었고, 바꿔 쓴 칸을
+만들 때는 같은 뿌리에 "먼저 쓰여" 바꾸지 못한 문맥이 있으면 새 칸을 만들지 않아 이 결함을 키우지 않게 했다. 남은 수정(옮길 수 없는 뿌리를
+기록해 2 단계 규칙에서 빼기)은 미적용.
+
+**수정(2026-12-10, 사용자 승인).** `untranslatable_roots` — 어느 칸으로도 옮기지 못한 접근(동등 라벨도 없음, 또는 먼저 쓰여 동등이 아님)이 남은
+상태변수 뿌리는 키 칸이 있어도 전체 칸을 남긴다(생성기가 채우지 못해 `whole_mapping` → partial). 순수 대입 `m[k] = v` 의 왼쪽은 읽지 않으므로
+세지 않는다(`pure_lhs`) — 그 뿌리를 참조 상태변수(`scalars`)로도 넣지 않아, 쓰기만 하는 callee 접근 때문에 전체 칸이 생기던 예전 과대근사(ve `_addTokenToOwnerList`)도 없앴다. 키 식 바꿔 쓰기 때 넣은 임시 규칙(먼저 쓰인 문맥이 있는 뿌리엔 새 칸을 만들지 않음)은 이 수정으로 대체했다.
+파일럿 d2-a.6: 드러난 옮길 수 없는 읽기 — SushiToken `numCheckpoints`, VotingEscrow `slopeChanges`, ve `slope_changes`(전부 이미 partial 이던 케이스). 케이스 full 112 → 115(182 케이스 기준, 쓰기만 하던 전체 칸이 사라짐: ve `_transferFrom` 등).
+회귀 `temp/test_key_rewrite.py`(burn · writeOnly).
+
+### I40. callee 안에서 `this.x()` 로 부르는 public getter 는 칸이 없다 — 말없이 full 가능 (2026-12-12) — ⏸ 보류(고칠 방식 미정)
+
+public 상태변수 getter(본문 없는 자동 함수)는 칸 도출이 따라가지 않는다. 대상 함수 본문에 `this.total()` 이 있으면 본문 글자 참조로 전체 칸 `total` 이 생겨 덮이지만,
+callee 안(`_cg()` 안 `this.total()`)이면 칸도 감사 기록도 없다(검증 세션 VERIFY_I-2026-12-12-33 권고 1). 회귀 `temp/test_slot_audit.py` cgt 가 지금 동작을 고정한다.
+고칠 방식(getter 를 그 상태변수 읽기로 보고 칸을 낼지, D2-37 요약과 맞출지)은 엔진 실행 의미 확인과 함께 정한다 — `evaluation/SLOT_COVERAGE_DEFINITION.md` §4 한계 5.
+
+### I39. callee 안에서 지역 storage 포인터를 다른 지역 포인터로 묶으면(`Q storage r = p;`) 그 포인터를 거친 접근이 버려진다 (2026-12-12) — ⏸ 보류
+
+`pointer_bindings` 는 묶음 오른쪽을 진입 이름으로 옮긴다. callee(strict) 에서 오른쪽이 지역 포인터 `p` 면 옮길 수 없고, 뿌리도 정할 수 없어(`uroot_of` 가 상태변수·uroot 파라미터만 본다) 묶음이 빠진다.
+`r.b` 는 칸도 빈칸 표시도 없다 — 감사가 `dropped_storage_ref` 로 잡는다(회귀 `test_slot_audit` alias, LOG_impl I-35 에서 찾음). 대상 함수(깊이 0)에서는 지역 이름을 그대로 적어 이 꼴이 아니다.
+고치려면 포인터 묶음을 포인터의 묶음으로 이어야 한다(D2-30 (b) 의 합집합을 전이적으로). 파일럿·전체 데이터셋 감사에서 건수를 보고 정한다.
+
+### I38. 동적 배열 원소 안의 mapping 은 원소 입력 형식이 받지 못한다 (2026-12-11, 2026-12-11 범위 좁힘 — DECISIONS 27-25) — ⏸ 보류
+
+원소 안 배열은 27-25 (가)로 원소 목록이 되었고, 남는 것은 원소 안 mapping(`qs[i].m[k]`)이다. mapping 은 원소처럼 0 부터 다 채울 수 없고 키 칸이 따로 있어야 해서 배열 칸의 원소 형식(`arrayElements`)에 넣지 않았다.
+- 접근을 진입 이름으로 옮길 수 있으면 예전 원소 칸 `qs[i].m[k]` 을 둔다. 생성기는 첫 index 를 0..2 로 바꿔 `qs[0].m[k]` … 를 채우고 바깥 길이 행 3 을 낸다. mapping 에는 길이가 없으므로 하네스 위치와 맞는다. 리터럴 바깥 index(`qs[5].m[k]`)도 길이 행 index + 1 을 낸다.
+- 어느 index 든 옮길 수 없으면(callee 지역 `qs[jj].m[k] = v` 포함, 27-25 (다)) 전체 칸 `qs` 에 원소 형식을 붙이지 않고 빈칸 사유 `elem_inner_mapping`(tool)으로 둔다 — 케이스는 partial.
+- 원소 안 mapping 의 값이 다시 배열인 꼴(`qs[i].m[k][j]`)은 그 안쪽 배열 길이 행이 없다(파일럿 0 건).
+고치려면 원소 형식에 mapping 키 칸(원소마다 mapping 규칙, INPUT §3.2)을 넣어 엔진·생성기·화면이 함께 받아야 한다.
+
+관찰(이번 변경과 무관한 기존 동작): 리터럴 index 로 길이 밖 원소를 **읽으면**(`values[5]`, 원소 3 개) 엔진은 revert 를 확정하지 않고 정상 종료 "도달 가능" 으로 둔다(건전한 쪽 — 값만 ⊥, `Storage.read`; 쓰기는 경계 검사로 revert 를 확정한다). 회귀 `temp/test_dyn_array_slot.py` 를 만들며 봤다.
+
+### I37. 먼저 쓴 칸을 다시 읽어도 index 가 접근 전에 쓰였으면 전체 칸이 생긴다 — 27-22 의 보수(과대 partial) (2026-12-11) — ⏸ 보류
+
+(2026-12-11, DECISIONS 27-28) 이 경로로만 남은 mapping 전체 칸은 빈칸 사유 `entry_index_written` 으로 따로 센다 — 전체 데이터셋에서 건수를 보고 must-write 로 고칠지, 한계로 적을지 정한다.
+
+DECISIONS 27-22 의 '먼저 쓰임' 판정은 index 가 읽는 진입 이름(`cnt`)이 접근 전에 쓰였는지만 본다. `cnt++; ids[cnt] = 1; return ids[cnt];` 처럼 그 칸을 같은 함수에서 먼저 쓰고 다시 읽으면
+입력이 필요 없는데도 전체 칸 `ids` 가 남아 케이스가 partial(`whole_mapping`)이 된다(`temp/` 탐침 g5 로 확인). 파일럿 d2-a.10 에서는 GovernorAlpha(ee535697).propose 의 `proposals` 하나이고
+그 케이스는 원래 dynamic_bytes 로 partial 이라 completeness 는 바뀌지 않았다. 건전성 문제는 아니다(과대 근사). 고치려면 '그 칸이 모든 경로에서 먼저 쓰였다'(must-write)를 알아야 한다 — 지금은 may-write 만 있다.
+
+### I36. 효과 표에 없는 Yul 이름은 모두 control(사용자 정의 함수)로 분류된다 — 표 누락이 결손이 아니라 미지원으로 집계될 수 있다 (2026-12-11) — ⏸ 보류(사용자 결정)
+
+`Interpreter/Semantics/YulEval.py` `builtin` 의 마지막 갈래는 `_ENV_GLOBALS`·`_MEMORY_STORAGE`·`_op_*`·`_VALUE_TOP`·`_NO_EFFECT` 어디에도 없는 이름을
+`YulUnsupported("control")`(사용자 정의 Yul 함수 호출)로 멈춘다. 표에서 어떤 builtin 이 빠지면 그것은 엔진 결손인데도 "정해 둔 미지원 control" 로 집계된다(DECISIONS 27-21).
+지금 표에 없는 이름은 `clz`(데이터셋 pragma 범위 밖 EVM)와 Yul 객체 전용 builtin(`loadimmutable`·`setimmutable`·`linkersymbol`·`memoryguard`·`verbatim_*` —
+인라인 어셈블리에서 solc 가 거부)뿐이라, 컴파일되는 데이터셋 코드에서 실제 오분류는 없다고 본다(VERIFY_I-2026-12-11-02 §7). 근본 수정은 visitor 가 같은
+assembly 블록의 `function` 정의 이름을 넘기고, 정의된 이름만 control·그 밖은 일반 ValueError(결손)로 두는 것이다 — 코어 수정이라 보류.
+확인 방법(엔진 실행 없이): 케이스 `engine_check.first` 에 "builtin 효과 표에 없음" 이 든 케이스 수 — 0 이어야 한다(전체 생성 전에 센다).
+
+### I35. 괄호로 감싼 접근의 바깥 index 를 놓친다 — `(m[a])[b]` (2026-12-10) — ✅ 2026-12-10
+
+**증상.** ve `(ownerToOperators[owner])[_spender]` 에서 칸이 `ownerToOperators[owner]`(값이 mapping — "mapping 전체" 로 unfilled)로 잡히고
+바깥 `[_spender]` 가 없다. 완전성 표시는 맞다(partial). 키 식 바꿔 쓰기 뒤 파일럿에서 `ownerToOperators[idToOwner[_tokenId]]` 로 드러났다
+(ve `_transferFrom`·`merge`). **수정.** 원소 하나인 괄호(튜플) 식을 벗기는 `_ap_unparen` 을 접근 사슬(`_ap_spine`·`_ap_side_exprs`)·라벨(`_ap_label`·`lab`)에 넣었다. 해석은 원래 맞게 읽었다(`ops[o][sp]` 입력 false → 정상 종료 불가). 회귀 `test_key_rewrite`(I35).
+
+### I34. bytesN 키 mapping 의 구체 키가 두 문자열로 갈린다 — 구체 키 입력 무시·별칭 정밀도 손실 — ✅ 2026-12-10
+
+**증상.** `mapping(bytes32 => …)` 에 구체 키 칸(`bval[0x22…]`)을 입력해도 실행이 그 값을 쓰지 않고 ⊤ 로 본다. 소스의 리터럴 키
+`m[0x22…] = 5` 뒤 `m[r]`(r = 0x22…)를 읽어도 같은 칸으로 보지 않는다(건전 — "정상 종료 가능" — 하지만 정밀도 손실).
+**원인.** 정수로 평가되는 키(리터럴·디버그 입력 키)는 `_concrete_key` 가 10진 정수 문자열을, bytes32 값으로 평가되는 키는
+`str(BytesSet)` = `BytesSet({0x22…}, size=32)` 를 만들었다. `Storage._coerce_key` 가 address 키에만 정수 → 주소 집합 맞춤을 했다.
+**수정.** `_coerce_key` 가 bytesN 키 타입이면 정수(단일 구간 포함)를 그 크기의 BytesSet 으로 맞춘다(범위면 ⊤, ⊥ 는 ⊥).
+`_key_point` 가 BytesSet 키 문자열을 alias 판정 값으로 읽는다(예전엔 None = 모든 칸과 겹칠 수 있음).
+키 정규형은 여전히 `BytesSet.__str__` 이다 — 표시용 함수라 바꾸면 키가 깨진다는 점을 주의(작은 값은 10진으로 적는다, 양쪽이 같은 함수를 쓰므로 일치).
+**발견.** 입력 생성기 키 바꿔 쓰기 설계 중 AccessControl 형 `_roles[getRoleAdmin(role)]` 시험(`evaluation/KEY_REWRITE_DESIGN.md` §3).
+**회귀.** `temp/test_bytes_keys.py`(10 검사 — 수정 전 4 실패: 키 안 함수 호출·지역변수 키·bytes4 작은 값 키·리터럴 키 별칭).
+
 ### I31. 같은 코드·입력에서 실행마다 해석 시간(종료 여부)이 달라진다 — ✅ 2026-12-05
 
 입력 없는 memory 구조체 배열 루프 `for (i = 0; i < rs.length; ++i) { R memory r = rs[i]; total = r.oi; }` 가 실행마다 1.6 s ~ 끝나지 않음

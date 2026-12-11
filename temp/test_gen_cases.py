@@ -1,0 +1,460 @@
+# -*- coding: utf-8 -*-
+"""입력 생성기 2 판(evaluation/Dataset/gen_cases.py · ast_conds.py) 회귀 — DECISIONS 27-15 (2026-12-07).
+
+solc AST 순회(modifier → 본문, 내부·라이브러리·using-for·virtual·super 호출 펼치기, 파라미터 치환), 직접/간접 비교, 상수(리터럴·
+단위·constant 변수), C0 기본값·C2(비교마다 c 하나, 최대 2)·C3(주소 같은 별칭)·CR(--irel), 칸 집합 완전성, 결정성.
+사용: PYTHONIOENCODING=utf-8 IQDEBUG_SOLC_DIR=evaluation/solc .venv/Scripts/python.exe temp/test_gen_cases.py
+"""
+import contextlib
+import io
+import json
+import os
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "evaluation", "Dataset"))
+import engine_api  # noqa: E402
+import storage_paths as SP  # noqa: E402
+import ast_conds as AC  # noqa: E402
+import gen_cases as G  # noqa: E402
+import make_cases as MC  # noqa: E402
+from Dependencies.main import slice_solidity  # noqa: E402
+
+SOLC = SP.SOLC_DIR / "solc-0.8.9.exe"
+
+SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+library SafeM {
+    function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+        require(b <= a, "sub");
+        return a - b;
+    }
+}
+contract Base {
+    uint256 constant LIMIT = 1000;
+    address owner;
+    uint256 fee;
+    function check(uint256 x) internal view virtual {
+        require(x >= 1, "base");
+    }
+}
+contract C is Base {
+    using SafeM for uint256;
+    mapping(address => uint256) balances;
+    bool paused;
+    uint256 total;
+    modifier onlyOwner() {
+        require(msg.sender == owner, "owner");
+        _;
+    }
+    function check(uint256 x) internal view override {
+        require(x <= LIMIT, "limit");
+        super.check(x);
+    }
+    function f(uint256 amount, uint256 cap) public onlyOwner {
+        require(!paused, "paused");
+        check(amount);
+        require(balances[msg.sender] >= amount, "bal");
+        uint256 t = amount + fee;
+        require(t < 5 ether, "local");
+        total = total.sub(amount);
+        if (cap == 7) {
+            total = 0;
+        }
+    }
+}
+"""
+
+fails = 0
+
+
+def check(name, ok, extra=""):
+    global fails
+    print(("  ok  " if ok else "  FAIL ") + name + ("" if ok else "\n        " + str(extra)))
+    fails += 0 if ok else 1
+
+
+def walk_of(src, contract, fn):
+    u = SP.compile_unit({"T.sol": src}, SOLC)
+    assert u.out is not None, u.err
+    ast = AC.Ast(u.out, {"T.sol": src.encode()})
+    fd = next(n for n in ast.nodes.values() if n.get("nodeType") == "FunctionDefinition" and n.get("name") == fn
+              and ast.contract_of(n)["name"] == contract)
+    return AC.Walk(ast, fd, ast.contracts[contract][0])
+
+
+def ast_part():
+    print("[AST 순회]")
+    w = walk_of(SRC, "C", "f")
+    ren = [(w.render(*c["l"]), c["op"], w.render(*c["r"]), w.const(*c["l"]), w.const(*c["r"]), c["via"][-1]) for c in w.comparisons]
+    texts = [(a, op, b) for a, op, b, _x, _y, _v in ren]
+    check("순서: modifier → 본문, 호출 자리에서 callee(override → super → 라이브러리)",
+          texts == [("msg.sender", "==", "owner"), ("amount", "<=", "LIMIT"), ("amount", ">=", "1"),
+                    ("balances[msg.sender]", ">=", "amount"), (None, "<", "5"), ("amount", "<=", "total"),
+                    ("cap", "==", "7")], texts)
+    check("constant 변수 LIMIT = 1000", ren[1][4] == ("int", 1000), ren[1])
+    check("단위 5 ether = int_const", ren[4][4] == ("int", 5 * 10 ** 18), ren[4])
+    check("지역변수 t 는 칸이 아니다(None)", ren[4][0] is None, ren[4])
+    check("using-for: SafeM.sub(total, amount) 의 b <= a → amount <= total(파라미터 치환)", ren[5][:3] == ("amount", "<=", "total"), ren[5])
+    check("!paused 는 비교가 아니다(비교 목록에 없음)", all("paused" not in str(t) for t in texts))
+    check("읽는 뿌리: owner·paused·balances·fee·total·amount·cap·msg.sender",
+          {"owner", "paused", "balances", "fee", "total", "amount", "cap", "msg.sender"} <= w.reads, sorted(w.reads))
+    w2 = walk_of(SRC, "C", "f")
+    check("결정성: 같은 입력 → 같은 비교 목록", [c["where"] for c in w.comparisons] == [c["where"] for c in w2.comparisons])
+    check("위치: 파일·줄", w.comparisons[0]["where"]["file"] == "T.sol" and w.comparisons[0]["where"]["line"] == 23,
+          w.comparisons[0]["where"])
+
+
+def gen_part():
+    print("[C0·C2·C3·CR — 엔진 슬롯 위에서]")
+    params = [{"name": "amount", "type": "uint256"}, {"name": "cap", "type": "uint256"}]
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        s = engine_api.EngineSession()
+        s.analyze(slice_solidity(SRC), contract="C", func="f")
+        s.set_target_param_types([p["type"] for p in params])
+        st = s.structure(contract="C", func="f")
+    finfo = {"params": params, "contract": "C", "name": "f", "sig": "f(uint256,uint256)"}
+    kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "C")}
+    w = walk_of(SRC, "C", "f")
+    cases, stats = G.build_cases(finfo, st.debug_slots, kw, w, irel=True)
+    kinds = [k for k, _b, _v in cases]
+    check("케이스 종류: C0, C2a, C2b, C3, CR", kinds == ["C0", "C2a", "C2b", "C3", "CR"], kinds)
+    c0 = cases[0][1]["iqdebug"]
+    check("C0: 정수는 서로 다른 작은 값(경계 계획 없음)", c0["amount"]["lo"] != c0["cap"]["lo"] and int(c0["amount"]["lo"]) < 1000, c0)
+    check("C0: boundary 블록 없음", "boundary" not in cases[0][1])
+    v = {k: var for k, _b, var in cases[1:]}
+    check("C2a = amount ← LIMIT(1000) (첫 직접 상수 비교)", v["C2a"]["slot"] == "amount" and v["C2a"]["to"] == 1000, v["C2a"])
+    check("C2b = amount ← 1 (다음 비교의 c)", v["C2b"]["slot"] == "amount" and v["C2b"]["to"] == 1, v["C2b"])
+    check("C2 는 그 칸만 바꾼다", all(cases[1][1]["iqdebug"][k] == c0[k] for k in c0 if k != "amount"))
+    c3 = cases[3][1]["iqdebug"]
+    check("C3: owner = msg.sender 와 같은 별칭(sender)", v["C3"]["slot"] == "owner" and c3["owner"]["id"] == c0["msg.sender"]["id"]
+          if "msg.sender" in c0 else c3["owner"]["id"] == MC.SENDER_ID, (v["C3"], c3.get("owner")))
+    check("C3: owner 가 키인 경로도 다시 풀린다(balances[msg.sender] 경로 불변, owner 칸 = sender)",
+          any(x.get("slot") == "owner" and x.get("value") == "sender" for x in cases[3][1]["state"]), cases[3][1]["state"])
+    check("CR: balances[msg.sender] >= amount → amount = balances[msg.sender] 값",
+          v["CR"]["slot"] == "amount" and str(v["CR"]["to"]) == c0["balances[msg.sender]"]["lo"], (v["CR"], c0.get("balances[msg.sender]")))
+    check("비교 통계: 직접·간접", stats["direct"] >= 6 and stats["indirect"] == 1, stats)
+    sc = G.slot_check(st.debug_slots, w)
+    check("완전성: AST 만 읽는 뿌리 없음", not sc["ast_only"], sc)
+    check("C3: msg.sender 칸은 바꾸지 않는다", all(b["iqdebug"].get("msg.sender") == c0.get("msg.sender") for _k, b, _v in cases))
+    cases2, _ = G.build_cases(finfo, st.debug_slots, kw, w, irel=True)
+    check("결정성: 같은 입력 → 같은 케이스", json.dumps([b for _k, b, _v in cases], sort_keys=True, default=str)
+          == json.dumps([b for _k, b, _v in cases2], sort_keys=True, default=str))
+    cases3, _ = G.build_cases(finfo, st.debug_slots, kw, w, irel=False)
+    check("--irel 없으면 CR 없음", [k for k, _b, _v in cases3] == ["C0", "C2a", "C2b", "C3"], [k for k, _b, _v in cases3])
+    for k, b, _v in cases:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            ev = s.evaluate(b["iqdebug"], contract="C", func="f")
+        errs = [str(d.message) for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
+        check("%s: 엔진이 입력을 받는다(입력 오류 없음)" % k, not errs, errs)
+
+
+POOL_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+library G {
+    struct V {
+        uint256 i;
+        address cur;
+        uint256 acc;
+    }
+    struct Cfg {
+        uint256 data;
+    }
+    struct Res {
+        Cfg cfg;
+        uint256 rate;
+    }
+    function sumCfg(mapping(address => Res) storage rs, mapping(uint256 => address) storage list, uint256 n)
+        internal view returns (uint256)
+    {
+        V memory vars;
+        while (vars.i < n) {
+            vars.cur = list[vars.i];
+            Res storage c = rs[vars.cur];
+            vars.acc += cfgData(c.cfg) + c.rate;
+            ++vars.i;
+        }
+        return vars.acc;
+    }
+    function cfgData(Cfg memory self) internal pure returns (uint256) {
+        return self.data;
+    }
+}
+contract P {
+    mapping(address => G.Res) res3;
+    mapping(uint256 => address) list3;
+    uint256 cnt3;
+    uint256 z;
+    function poolCfg() public {
+        z = G.sumCfg(res3, list3, cnt3);
+    }
+}
+"""
+
+
+def loop_key_part():
+    """(2026-12-12, LOG_impl I-35 — 검증 세션 의견 6) 검출 단언: 생성기가 엔진에 넘기는 케이스 키에 진입 시점에 없는 이름(callee 지역
+    반복 자리표시자 `vars.i`)이 남지 않고, 엔진이 모든 케이스 입력을 받는다. d2-a.14 첫 생성에서 Pool 두 케이스가 이 꼴로 engine_error 였다
+    (struct 멤버 칸이 loopIndex 를 물려받지 못함). 폴백이 아니라 검출이다 — 생성기 동작은 바꾸지 않는다."""
+    print("[반복 자리표시자 키 — 케이스 키에 callee 지역 이름 없음·엔진이 입력을 받는다]")
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        s = engine_api.EngineSession()
+        s.analyze(slice_solidity(POOL_SRC), contract="P", func="poolCfg")
+        s.set_target_param_types([])
+        st = s.structure(contract="P", func="poolCfg")
+    finfo = {"params": [], "contract": "P", "name": "poolCfg", "sig": "poolCfg()"}
+    kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "P")}
+    cases, _st = G.build_cases(finfo, st.debug_slots, kw, walk_of(POOL_SRC, "P", "poolCfg"), irel=False)
+    bad = sorted({k for _k, b, _v in cases for k in b["iqdebug"] if "vars." in k})
+    check("케이스 키에 반복 자리표시자(vars.*)가 남지 않는다", not bad, bad)
+    uf = cases[0][1].get("unfilled") or []
+    um = sorted((u["slot"].replace(".cfg.data", ".*"), u["reason"]) for u in uf if u["slot"].endswith(".cfg.data"))
+    ur = sorted((u["slot"].replace(".rate", ".*"), u["reason"]) for u in uf if u["slot"].endswith(".rate"))
+    check("struct 멤버 통째로 넘긴 칸(.cfg.data)이 형제 칸(.rate)과 같은 반복 키 처리(빈칸 행·사유가 같다)", um and um == ur, (um, ur))
+    for k, b, _v in cases:
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                ev = s.evaluate(b["iqdebug"], contract="P", func="poolCfg")
+            errs = [str(d.message)[:160] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
+        except Exception as e:                  # noqa: BLE001 — 엔진이 입력을 거부(UnresolvedName 등)하면 실패로 센다
+            errs = ["%s: %s" % (type(e).__name__, str(e)[:160])]
+        check("%s: 엔진이 입력을 받는다(오류 없음)" % k, not errs, errs)
+
+
+DIST_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+interface IT {
+    function balanceOf(address a) external view returns (uint256);
+}
+contract D {
+    address[] arr;
+    mapping(uint256 => address) list;
+    mapping(address => uint256) bal;
+    uint256 cnt;
+    address ta;
+    address tb;
+    uint256 z;
+    function pick(uint256 i) public {
+        z = bal[arr[i]];
+    }
+    function loopSum() public {
+        for (uint256 i = 0; i < cnt; i++) {
+            z += bal[list[i]];
+        }
+    }
+    function ext(address u) public view returns (uint256) {
+        return IT(ta).balanceOf(u) + IT(tb).balanceOf(u);
+    }
+}
+library EM {
+    struct MapEntry {
+        bytes32 _key;
+        bytes32 _value;
+    }
+    struct Map {
+        MapEntry[] _entries;
+        mapping(bytes32 => uint256) _indexes;
+    }
+    function _get(Map storage map, bytes32 key) internal view returns (bytes32) {
+        uint256 keyIndex = map._indexes[key];
+        require(keyIndex != 0, "x");
+        return map._entries[keyIndex - 1]._value;
+    }
+}
+"""
+
+
+def _cases_of(src, contract, fn, params):
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        s = engine_api.EngineSession()
+        s.analyze(slice_solidity(src), contract=contract, func=fn)
+        s.set_target_param_types([p["type"] for p in params])
+        st = s.structure(contract=contract, func=fn)
+    finfo = {"params": params, "contract": contract, "name": fn, "sig": fn}
+    kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, contract)}
+    cases, _st = G.build_cases(finfo, st.debug_slots, kw, walk_of(src, contract, fn), irel=False)
+    return s, cases
+
+
+def distinct_key_part():
+    """(2026-12-12 사용자 승인, LOG_impl I-39) 같은 칸 겹침(same_cell)의 생성기 원인 — 구체 키마다 다른 주소(배열 펼침·반복 펼침),
+    이미 채운 구체 키 경로 수용, 외부 반환은 수신자 주소가 같을 때만 같은 칸, 같은 구체 키는 값 하나(baseline·IQDebug 같은 값)."""
+    print("[같은 칸 겹침 원인 — 구체 키마다 다른 주소·키 경로 수용·외부 반환 수신자·같은 키 값 하나]")
+    s, cases = _cases_of(DIST_SRC, "D", "pick", [{"name": "i", "type": "uint256"}])
+    iq = cases[0][1]["iqdebug"]
+    ids = [iq[k]["id"] for k in sorted(iq) if k.startswith("arr[")]
+    check("pick: 배열 펼침 arr[0..] 의 주소가 서로 다르다(틀 단위 별칭 아님)", len(ids) >= 2 and len(set(ids)) == len(ids), iq)
+    check("pick: same_cell 없음", not cases[0][1].get("same_cell"), cases[0][1].get("same_cell"))
+    s, cases = _cases_of(DIST_SRC, "D", "loopSum", [])
+    b = cases[0][1]
+    ids = [b["iqdebug"][k]["id"] for k in sorted(b["iqdebug"]) if k.startswith("list[")]
+    check("loopSum: 반복 펼침 list[0..] 의 주소가 서로 다르다", len(ids) >= 2 and len(set(ids)) == len(ids), b["iqdebug"])
+    nk = [u for u in b.get("unfilled") or [] if u["reason"].startswith("반복 키의 index 가 이 케이스의 칸이 아니다")]
+    check("loopSum: 이미 채운 구체 키(list[0]) 경로를 받는다 — loop_key_not_case_slot 없음, bal[list[k]] 칸 채움",
+          not nk and any(k.startswith("bal[") for k in b["iqdebug"]), (nk, sorted(b["iqdebug"])))
+    check("loopSum: same_cell 없음", not b.get("same_cell"), b.get("same_cell"))
+    for k, bb, _v in cases:
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                ev = s.evaluate(bb["iqdebug"], contract="D", func="loopSum")
+            errs = [str(d.message)[:160] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
+        except Exception as e:                  # noqa: BLE001
+            errs = ["%s: %s" % (type(e).__name__, str(e)[:160])]
+        check("loopSum %s: 엔진이 입력을 받는다(오류 없음)" % k, not errs, errs)
+    s, cases = _cases_of(DIST_SRC, "D", "ext", [{"name": "u", "type": "address"}])
+    iq = cases[0][1]["iqdebug"]
+    check("ext: 수신자가 다른 외부 반환(IT(ta)·IT(tb) balanceOf)은 다른 칸 — 값이 다르고 same_cell 없음",
+          iq["IT(ta).balanceOf()"] != iq["IT(tb).balanceOf()"] and not cases[0][1].get("same_cell"), (iq, cases[0][1].get("same_cell")))
+    s, cases = _cases_of(DIST_SRC, "EM", "_get", [{"name": "map", "type": "struct EM.Map"}, {"name": "key", "type": "bytes32"}])
+    b = cases[0][1]
+    fields = {f["path"]: f.get("value") for p in b["params"] for f in p.get("fields") or []}
+    vk = sorted(k for k in b["iqdebug"] if k.endswith("._value"))
+    check("EM._get: 같은 구체 키를 두 번 놓지 않는다 — 자기 자신과의 same_cell 없음", not b.get("same_cell"), b.get("same_cell"))
+    check("EM._get: baseline 값(params.fields)과 IQDebug 입력 값이 같다(a14 는 0x12 대 0x18 로 달랐다)",
+          vk and all(fields.get(k) == b["iqdebug"][k]["hex"] for k in vk), [(k, fields.get(k), b["iqdebug"][k]) for k in vk])
+
+
+EXT_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+interface IO {
+    function price(address a) external view returns (uint256);
+    function latest() external view returns (uint256);
+}
+contract K {
+    uint256 public s;
+    function get() external view returns (uint256) {
+        return s;
+    }
+}
+contract E {
+    IO oracle;
+    K k;
+    address[] assets;
+    uint256 z;
+    function loopVary() public {
+        for (uint256 i = 0; i < assets.length; i++) {
+            z += oracle.price(assets[i]);
+        }
+    }
+    function loopSame() public {
+        for (uint256 i = 0; i < assets.length; i++) {
+            z += oracle.latest();
+        }
+    }
+    function twoArgs(address a, address b) public {
+        z = oracle.price(a) + oracle.price(b);
+    }
+    function sameArgs(address a) public {
+        z = oracle.price(a) + oracle.price(a);
+    }
+    function viaContract() public {
+        z = k.get();
+    }
+    function crossArgs(address a, address b) public {
+        z = oracle.price(a) + IO(address(oracle)).price(b);
+    }
+    function crossSame(address a) public {
+        z = oracle.price(a) + IO(address(oracle)).price(a);
+    }
+}
+"""
+
+
+def ext_call_part():
+    """(2026-12-12 사용자 결정, DECISIONS 27-34·27-35 — LOG_impl I-48) 외부 반환값: 인자가 달라질 수 있는 IReturn 칸은 비운다(⊤,
+    ireturn_varying_args), 인자가 같은 호출만 덮는 칸은 값 하나, 컨트랙트 타입 수신자 호출은 칸 없이 빈칸 행(contract_receiver_return, partial)."""
+    print("[외부 반환값 — 인자가 달라지는 IReturn 칸 비우기·컨트랙트 타입 수신자 빈칸 행]")
+
+    def run(fn, params):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(EXT_SRC), contract="E", func=fn)
+            s.set_target_param_types([p["type"] for p in params])
+            st = s.structure(contract="E", func=fn)
+        w = walk_of(EXT_SRC, "E", fn)
+        finfo = {"params": params, "contract": "E", "name": fn, "sig": fn}
+        kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "E"),
+              "ireturn_varying": w.varying_iface_keys(), "contract_calls": w.contract_calls, "iface_args": w.iface_args()}
+        cases, _st = G.build_cases(finfo, st.debug_slots, kw, w, irel=False)
+        b = cases[0][1]
+        codes = {u["slot"]: MC.classify_unfilled(u["reason"])[0] for u in b.get("unfilled") or []}
+        errs = []
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                ev = s.evaluate(b["iqdebug"], contract="E", func=fn)
+            errs = [str(d.message)[:160] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
+        except Exception as e:                  # noqa: BLE001
+            errs = ["%s: %s" % (type(e).__name__, str(e)[:160])]
+        return sorted(x.key for x in st.debug_slots), b, codes, errs
+
+    sl, b, codes, errs = run("loopVary", [])
+    check("loopVary: 반복마다 바뀌는 인자(assets[i])의 IReturn 칸 oracle.price() 는 비운다(ireturn_varying_args), 입력에 없음",
+          codes.get("oracle.price()") == "ireturn_varying_args" and "oracle.price()" not in b["iqdebug"], (sl, codes, sorted(b["iqdebug"])))
+    check("loopVary: 엔진이 입력을 받는다", not errs, errs)
+    sl, b, codes, errs = run("loopSame", [])
+    check("loopSame: 반복 안이어도 인자가 없으면 값 하나(oracle.latest() 채움)",
+          "oracle.latest()" in b["iqdebug"] and "oracle.latest()" not in codes, (sl, codes, sorted(b["iqdebug"])))
+    sl, b, codes, errs = run("twoArgs", [{"name": "a", "type": "address"}, {"name": "b", "type": "address"}])
+    check("twoArgs: 같은 칸을 서로 다른 인자(a·b)로 두 곳에서 부르면 비운다",
+          codes.get("oracle.price()") == "ireturn_varying_args" and "oracle.price()" not in b["iqdebug"], (sl, codes))
+    sl, b, codes, errs = run("sameArgs", [{"name": "a", "type": "address"}])
+    check("sameArgs: 같은 인자로 두 번 부르면 값 하나(채움)",
+          "oracle.price()" in b["iqdebug"] and "oracle.price()" not in codes, (sl, codes, sorted(b["iqdebug"])))
+    sl, b, codes, errs = run("viaContract", [])
+    check("viaContract: 컨트랙트 타입 수신자 k.get() — IReturn 칸 없음, 빈칸 행 contract_receiver_return(케이스 partial)",
+          not any(k.startswith("k.get") for k in sl) and codes.get("k.get()") == "contract_receiver_return" and b.get("unfilled"),
+          (sl, codes))
+    check("viaContract: 엔진이 입력을 받는다", not errs, errs)
+    sl, b, codes, errs = run("crossArgs", [{"name": "a", "type": "address"}, {"name": "b", "type": "address"}])
+    print("    crossArgs 칸:", sl, "빈칸:", codes, "same_cell:", b.get("same_cell"))
+    irs = [k for k in sl if k.endswith(".price()")]
+    check("crossArgs: 원문이 다른 두 칸(oracle.price()·IO(address(oracle)).price())이 같은 수신자로 묶이고 인자가 다르면 둘 다 비운다(검증 세션 지적, 27-35)",
+          len(irs) == 2 and all(codes.get(k) == "ireturn_varying_args" for k in irs) and not b.get("same_cell")
+          and not any(k in b["iqdebug"] for k in irs), (sl, codes, b.get("same_cell")))
+    check("crossArgs: 엔진이 입력을 받는다", not errs, errs)
+    sl, b, codes, errs = run("crossSame", [{"name": "a", "type": "address"}])
+    irs = [k for k in sl if k.endswith(".price()")]
+    check("crossSame: 같은 인자면 묶어 값 하나(same_cell 한 행)",
+          len(irs) == 2 and all(k in b["iqdebug"] for k in irs) and len(b.get("same_cell") or []) == 1
+          and b["iqdebug"][irs[0]] == b["iqdebug"][irs[1]], (sl, codes, b.get("same_cell")))
+
+
+def by_part():
+    """(2026-12-10, d2-a.6) 빈 칸 사유 → code·by 분류표 — 생성기·엔진이 내는 사유 문구가 모두 표에 있다."""
+    print("[빈 칸 code·by 분류]")
+    samples = {
+        "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)": ("dynamic_bytes", "tool"),
+        "storage 참조 파라미터의 후보 위치가 없다": ("storage_ref_no_location", "tool"),
+        "엔진이 입력을 거부(index_var_range): 디버그 입력 `x`": ("engine_rejected", "tool"),
+        "location 값은 IQDebug 입력 형식이 없다": ("no_input_format", "tool"),
+        "index 가 함수 지역변수라 진입 시점 값이 없다": ("local_index", "generator"),
+        "index 에 함수 호출이 있어 진입 시점에 칸을 정할 수 없다": ("call_index", "generator"),
+        "index 가 반복 변수다 — 반복 값마다 구체 키로 입력한다(loopIndex)": ("loop_index", "generator"),
+        "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다": ("whole_mapping", "generator"),
+        "반복 끝 값(n)을 이 케이스 입력으로 정할 수 없다": ("loop_bound_unknown", "generator"),
+        "반복 키 12 개 중 앞 8 개만 채운다": ("loop_cap", "generator"),
+        "반복 키의 index 가 이 케이스의 칸이 아니다": ("loop_key_not_case_slot", "generator"),
+        "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)": ("ireturn_varying_args", "tool"),
+        "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, K.get view)": ("contract_receiver_return", "tool"),
+        "정적 배열 원소 10 개 중 앞 8 개만 채운다": ("static_array_cap", "generator"),
+    }
+    for r, want in samples.items():
+        got = MC.classify_unfilled(r)
+        check("%s → %s" % (r[:30], want), got == want, got)
+    check("모르는 사유 → (unknown, None)", MC.classify_unfilled("새 사유") == ("unknown", None))
+
+
+if __name__ == "__main__":
+    ast_part()
+    gen_part()
+    loop_key_part()
+    distinct_key_part()
+    ext_call_part()
+    by_part()
+    print()
+    if fails:
+        print("FAILED - %d" % fails)
+        sys.exit(1)
+    print("PASSED")

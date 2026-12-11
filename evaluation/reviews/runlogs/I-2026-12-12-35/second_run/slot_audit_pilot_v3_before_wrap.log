@@ -1,0 +1,38 @@
+  10/75 (172s)
+  20/75 (244s)
+  30/75 (290s)
+  40/75 (354s)
+  50/75 (410s)
+  60/75 (473s)
+  70/75 (558s)
+  75/75 (588s)
+{
+ "audit_version": "v3",
+ "generated": "2026-12-12T03:31:01",
+ "scope": "pilot_defs.txt",
+ "functions": 100,
+ "status": {
+  "ok": 100
+ },
+ "records": {
+  "container": 15,
+  "covered_by_runtime_unsupported": 37,
+  "dropped_storage_ref": 3,
+  "entry_eq": 43,
+  "ireturn": 99,
+  "param_root": 3,
+  "slot": 404,
+  "spurious_binding": 27,
+  "via_call": 109,
+  "via_storage_call": 4,
+  "whole": 12,
+  "write_no_read": 24
+ },
+ "dropped_records": {
+  "dropped_storage_ref": 3
+ },
+ "functions_with_dropped": 1,
+ "functions_with_dropped_in_full_case": 0,
+ "functions_with_runtime_unsupported_in_full_case": 1,
+ "sec": 589
+}

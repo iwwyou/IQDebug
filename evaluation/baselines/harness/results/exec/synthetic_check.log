@@ -1,0 +1,148 @@
+
+######## setX_owner  setX(uint256) ['3']
+  stmts: [('Synth.sol', 50, 'ExpressionStatement', 1), ('Synth.sol', 60, 'ExpressionStatement', 1)]
+  exit: {'kind': 'normal'}
+  [OK] exit: got=normal want=normal
+  [OK] E1: got=True want=True
+  [OK] modifier statements ≥: got=True want=True
+
+######## setX_nonowner  setX(uint256) ['3']
+  stmts: [('Synth.sol', 50, 'ExpressionStatement', 1)]
+  exit: {'kind': 'revert', 'panic_code': None, 'error_string': 'owner', 'revert_location': {'id': 'Synth.sol:1579:37', 'file': 'Synth.sol', 'line': 50, 'kind': 'ExpressionStatement'}, 'cause': 'target', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=revert want=revert
+  [OK] E1: got=False want=False
+  [OK] error string: got=owner want=owner
+  [OK] revert line: got=50 want=50
+  [OK] cause: got=target want=target
+
+######## guarded_ok  guarded(uint256) ['5']
+  stmts: [('Synth.sol', 65, 'ExpressionStatement', 1), ('Synth.sol', 55, 'ExpressionStatement', 1), ('Synth.sol', 66, 'ExpressionStatement', 1), ('Synth.sol', 67, 'Return', 1)]
+  exit: {'kind': 'normal'}
+  [OK] exit: got=normal want=normal
+  [OK] E1: got=True want=True
+  [OK] E2: got=True want=True
+  [OK] guard_prefix_len: got=1 want=1
+
+######## guarded_zero  guarded(uint256) ['0']
+  stmts: [('Synth.sol', 65, 'ExpressionStatement', 1), ('Synth.sol', 55, 'ExpressionStatement', 1)]
+  exit: {'kind': 'revert', 'panic_code': None, 'error_string': 'zero', 'revert_location': {'id': 'Synth.sol:1699:22', 'file': 'Synth.sol', 'line': 55, 'kind': 'ExpressionStatement'}, 'cause': 'target', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=revert want=revert
+  [OK] E1: got=True want=True
+  [OK] E2: got=False want=False
+  [OK] guard_prefix_len: got=1 want=1
+  [OK] guard_revert: got=True want=True
+  [OK] error string: got=zero want=zero
+  [OK] revert line: got=55 want=55
+  [OK] cause: got=target want=target
+
+######## inc_overflow  inc(uint256) ['115792089237316195423570985008687907853269984665640564039457584007913129639935']
+  stmts: [('Synth.sol', 72, 'Return', 1)]
+  exit: {'kind': 'panic', 'panic_code': '0x11', 'error_string': None, 'revert_location': {'id': 'Synth.sol:2162:12', 'file': 'Synth.sol', 'line': 72, 'kind': 'Return'}, 'cause': 'target', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=panic want=panic
+  [OK] panic code: got=0x11 want=0x11
+  [OK] revert line: got=72 want=72
+  [OK] cause: got=target want=target
+
+######## div_zero  div(uint256) ['0']
+  stmts: [('Synth.sol', 77, 'Return', 1)]
+  exit: {'kind': 'panic', 'panic_code': '0x12', 'error_string': None, 'revert_location': {'id': 'Synth.sol:2295:13', 'file': 'Synth.sol', 'line': 77, 'kind': 'Return'}, 'cause': 'target', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=panic want=panic
+  [OK] panic code: got=0x12 want=0x12
+  [OK] revert line: got=77 want=77
+  [OK] cause: got=target want=target
+
+######## at_oob  at(uint256) ['5']
+  stmts: [('Synth.sol', 82, 'Return', 1)]
+  exit: {'kind': 'panic', 'panic_code': '0x32', 'error_string': None, 'revert_location': {'id': 'Synth.sol:2423:13', 'file': 'Synth.sol', 'line': 82, 'kind': 'Return'}, 'cause': 'target', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=panic want=panic
+  [OK] panic code: got=0x32 want=0x32
+  [OK] revert line: got=82 want=82
+  [OK] cause: got=target want=target
+
+######## bal_mock_reverts  bal() []
+  stmts: [('Synth.sol', 87, 'Return', 1), ('Synth.sol', 22, 'ExpressionStatement', 1)]
+  exit: {'kind': 'revert', 'panic_code': None, 'error_string': 'mock', 'revert_location': {'id': 'Synth.sol:839:22', 'file': 'Synth.sol', 'line': 22, 'kind': 'ExpressionStatement'}, 'cause': 'environment', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=revert want=revert
+  [OK] error string: got=mock want=mock
+  [OK] revert line: got=22 want=22
+  [OK] cause: got=environment want=environment
+
+######## bal_codeless  bal() []
+  stmts: [('Synth.sol', 87, 'Return', 1)]
+  exit: {'kind': 'revert', 'panic_code': None, 'error_string': None, 'revert_location': {'id': 'Synth.sol:2589:34', 'file': 'Synth.sol', 'line': 87, 'kind': 'Return'}, 'cause': 'environment', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=revert want=revert
+  [OK] revert line: got=87 want=87
+  [OK] cause: got=environment want=environment
+
+######## need_low  need(uint256) ['100']
+  stmts: [('Synth.sol', 92, 'VariableDeclarationStatement', 1), ('Synth.sol', 22, 'ExpressionStatement', 1), ('Synth.sol', 23, 'Return', 1), ('Synth.sol', 93, 'ExpressionStatement', 1)]
+  exit: {'kind': 'revert', 'panic_code': None, 'error_string': 'low', 'revert_location': {'id': 'Synth.sol:2835:24', 'file': 'Synth.sol', 'line': 93, 'kind': 'ExpressionStatement'}, 'cause': 'target_on_env_value', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=revert want=revert
+  [OK] error string: got=low want=low
+  [OK] revert line: got=93 want=93
+  [OK] cause: got=target_on_env_value want=target_on_env_value
+  [OK] env calls: got=1 want=1
+
+######## need_ok  need(uint256) ['10']
+  stmts: [('Synth.sol', 92, 'VariableDeclarationStatement', 1), ('Synth.sol', 22, 'ExpressionStatement', 1), ('Synth.sol', 23, 'Return', 1), ('Synth.sol', 93, 'ExpressionStatement', 1), ('Synth.sol', 94, 'Return', 1)]
+  exit: {'kind': 'normal'}
+  [OK] exit: got=normal want=normal
+  [OK] env calls: got=1 want=1
+
+######## needFirst_big  needFirst(uint256) ['200']
+  stmts: [('Synth.sol', 99, 'ExpressionStatement', 1)]
+  exit: {'kind': 'revert', 'panic_code': None, 'error_string': 'big', 'revert_location': {'id': 'Synth.sol:3040:25', 'file': 'Synth.sol', 'line': 99, 'kind': 'ExpressionStatement'}, 'cause': 'target', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=revert want=revert
+  [OK] error string: got=big want=big
+  [OK] revert line: got=99 want=99
+  [OK] cause: got=target want=target
+  [OK] env calls: got=0 want=0
+
+######## take_zero  take(uint256) ['1']
+  stmts: [('Synth.sol', 106, 'ExpressionStatement', 1), ('Synth.sol', 27, 'ExpressionStatement', 1), ('Synth.sol', 28, 'Return', 1), ('Synth.sol', 107, 'ExpressionStatement', 1)]
+  exit: {'kind': 'revert', 'panic_code': None, 'error_string': 'pull', 'revert_location': {'id': 'Synth.sol:3361:19', 'file': 'Synth.sol', 'line': 107, 'kind': 'ExpressionStatement'}, 'cause': 'target_on_env_value', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=revert want=revert
+  [OK] error string: got=pull want=pull
+  [OK] revert line: got=107 want=107
+  [OK] cause: got=target_on_env_value want=target_on_env_value
+  [OK] env calls: got=1 want=1
+
+######## delegate  del() []
+  stmts: [('Synth.sol', 112, 'VariableDeclarationStatement', 1), ('Synth.sol', 37, 'ExpressionStatement', 1), ('Synth.sol', 113, 'ExpressionStatement', 1)]
+  exit: {'kind': 'normal'}
+  [OK] exit: got=normal want=normal
+  [OK] statements outside target contract ≥: got=True want=True
+  [OK] SLOAD slot 0 at Synth storage (delegatecall): got=True want=True
+
+######## same_cell  same() []
+  stmts: [('Synth.sol', 118, 'Return', 1)]
+  exit: {'kind': 'normal'}
+  [OK] exit: got=normal want=normal
+  [OK] return: got=10 want=10
+  [OK] same-cell merges: got=1 want=1
+
+######## same_cell_conflict  same() []
+  [OK] inject stops on same-cell conflict: got=True want=True
+    same-cell conflict at 0x5fbdb2315678afecb367f032d93f642f64180aa3 slot 0x499528c51356648db37e43952de9993f4899b24e72b85c8d22f7efa043247ceb: ['m[owner]']=5 vs m[msg.sender]=6
+
+######## origin_is_sender  who() []
+  stmts: [('Synth.sol', 123, 'Return', 1)]
+  exit: {'kind': 'normal'}
+  [OK] exit: got=normal want=normal
+  [OK] return: got=1 want=1
+
+######## poke_codeless  poke() []
+  stmts: [('Synth.sol', 128, 'ExpressionStatement', 1)]
+  exit: {'kind': 'revert', 'panic_code': None, 'error_string': None, 'revert_location': {'id': 'Synth.sol:4114:28', 'file': 'Synth.sol', 'line': 128, 'kind': 'ExpressionStatement'}, 'cause': 'environment', 'env_call_in_revert_stmt': False}
+  [OK] exit: got=revert want=revert
+  [OK] revert line: got=128 want=128
+  [OK] cause: got=environment want=environment
+  [OK] codeless detected via: got=['EXTCODESIZE'] want=['EXTCODESIZE']
+
+######## context  ctx() []
+  stmts: [('Synth.sol', 133, 'Return', 1)]
+  exit: {'kind': 'normal'}
+  [OK] exit: got=normal want=normal
+  [OK] return words: got=[1700000000, 18000000, 1] want=[1700000000, 18000000, 1]
+
+PASS → C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\synthetic.jsonl

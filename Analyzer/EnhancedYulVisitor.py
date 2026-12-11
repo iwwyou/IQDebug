@@ -40,13 +40,13 @@ class EnhancedYulVisitor(YulVisitor):
             # (2026-11-26) `p.slot` / `x.offset` — storage 참조를 칸 번호로 직접 다룬다(어느 변수인지 모른다, SEMANTICS_LOCATIONS §4)
             text = ca.sa.full_code_lines.get(ca.current_start_line, "")
             if re.search(r"\b[A-Za-z_$][\w$]*\.(slot|offset)\b", text):
-                return self._unsupported("storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)")
+                return self._unsupported("storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)", "pointer")
             # (2026-11-30) 여러 줄 Yul 식은 슬라이서가 괄호가 닫힐 때까지 이어 붙인다 — 여기 오는 것은 대부분 줄 하나로는 문장이
             #   아닌 제어 구문 조각(`switch x`, `case 0 { .. }`, `default { .. }`)이다. 실제 구문 이름으로 보고한다.
             m = re.match(r"\s*\}?\s*(switch|case|default|for|function|if|leave|break|continue)", text)
             if m:
-                return self._unsupported(m.group(1))
-            return self._unsupported("statement that does not parse on its own line")
+                return self._unsupported(m.group(1), "control")
+            return self._unsupported("statement that does not parse on its own line", "unparsed")
         for stmt in ctx.yulStatement():
             self.visitYulStatement(stmt)
         return None
@@ -55,7 +55,7 @@ class EnhancedYulVisitor(YulVisitor):
         # (2026-10-23) leave/break/continue 는 하위 규칙이 없는 토큰 대안이라 여기서 잡는다
         txt = ctx.getText()
         if txt in ("leave", "break", "continue"):
-            return self._unsupported(txt)
+            return self._unsupported(txt, "control")
         return self.visitChildren(ctx)
 
     def visitYulBlock(self, ctx: YulParser.YulBlockContext):
@@ -69,7 +69,7 @@ class EnhancedYulVisitor(YulVisitor):
         if not identifiers:
             return None
         if len(identifiers) > 1:
-            return self._unsupported("let a, b := f(...)")       # 다중 반환 = 사용자 정의 Yul 함수
+            return self._unsupported("let a, b := f(...)", "control")       # 다중 반환 = 사용자 정의 Yul 함수
         var_name = identifiers[0].getText()
 
         # := 이후 expression (없을 수도 있음: let x;)
@@ -103,7 +103,7 @@ class EnhancedYulVisitor(YulVisitor):
             return None
 
         if len(identifiers) > 1:
-            return self._unsupported("a, b := f(...)")
+            return self._unsupported("a, b := f(...)", "control")
         var_name = identifiers[0].getText()
         lhs = Expression(identifier=var_name, context="IdentifierExpContext")
         self.contract_analyzer.process_yul_assignment(lhs, rhs)
@@ -120,7 +120,7 @@ class EnhancedYulVisitor(YulVisitor):
             self.contract_analyzer.process_revert_statement(None, None, None)
             return None
         if name in ("return", "stop", "selfdestruct"):
-            return self._unsupported(name)
+            return self._unsupported(name, "terminate")
         self.contract_analyzer.process_yul_statement(self._build_function_call(call))
         return None
 
@@ -128,21 +128,24 @@ class EnhancedYulVisitor(YulVisitor):
     #   (`if iszero(a) { r := 7 }` 가 a=5 에서도 r=7, switch 는 모든 case 를 순서대로). 블록 단위 해석(P0-b) 전까지는
     #   그 자리에 미지원 표식을 둬서, 실행되면 명시적으로 멈춘다(표식이 본문보다 앞에 있으므로 본문은 실행되지 않는다).
     def visitYulIfStatement(self, ctx: YulParser.YulIfStatementContext):
-        return self._unsupported("if")
+        return self._unsupported("if", "control")
 
     def visitYulForStatement(self, ctx: YulParser.YulForStatementContext):
-        return self._unsupported("for")
+        return self._unsupported("for", "control")
 
     def visitYulSwitchStatement(self, ctx: YulParser.YulSwitchStatementContext):
-        return self._unsupported("switch")
+        return self._unsupported("switch", "control")
 
     def visitYulFunctionDefinition(self, ctx: YulParser.YulFunctionDefinitionContext):
-        return self._unsupported("function")
+        return self._unsupported("function", "control")
 
-    def _unsupported(self, what: str):
+    def _unsupported(self, what: str, kind: str):
+        """미지원 표식. `kind` = Utils.Errors.YulUnsupported.KINDS 중 하나 — 실행되면 그 종류로 멈춘다(2026-12-11)."""
         ca = self.contract_analyzer
         where = f"{ca.current_target_contract}.{ca.current_target_function} line {ca.current_start_line}"
-        ca.process_yul_statement(Expression(identifier=f"{what}` at `{where}", context="YulUnsupportedStatement"))
+        e = Expression(identifier=f"{what}` at `{where}", context="YulUnsupportedStatement")
+        e.yul_unsupported_kind = kind
+        ca.process_yul_statement(e)
         return None
 
     # ── Expression IR builders ──────────────────────────────

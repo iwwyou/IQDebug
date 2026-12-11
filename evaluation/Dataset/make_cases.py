@@ -324,7 +324,8 @@ class Builder:
     """한 함수의 슬롯 → 케이스. 값 규칙은 CASE_SCHEMA.md §4.
     1 단계(`assign`)에서 슬롯마다 값을 정하고, 2 단계(`emit`)에서 그 값으로 baseline 경로를 해석한다(검토 라운드 10 — 순서 의존 제거)."""
 
-    def __init__(self, f, slots, elem_slot=None, conditions=None, index_kind=None, rule_a_unknown=None, constants=None):
+    def __init__(self, f, slots, elem_slot=None, conditions=None, index_kind=None, rule_a_unknown=None, constants=None,
+                 ireturn_varying=None, contract_calls=None, iface_args=None):
         from engine_api import _index_texts
         # (d1-c.1) 규칙 A — 키(슬롯 키) → 인덱스 변수 경로 종류 | None. unknown 이면 범위 실험에서 뺀다
         self.index_kind = index_kind or (lambda key, kind: None)
@@ -357,6 +358,12 @@ class Builder:
         self.conditions = list(conditions or [])
         self.z3_info = None
         self.group_alias = {}
+        # (2026-12-12 사용자 결정, DECISIONS 27-34·27-35 — LOG_impl I-48) AST(ast_conds.Walk)로 정한 외부 호출 정보 — 값은 정하지 않는다.
+        #   ireturn_varying: 값 하나로 줄 수 없는 IReturn 칸 키(공백 없는 `수신자.f()`) — 비우고 ⊤.
+        #   contract_calls: 컨트랙트 타입 수신자 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(빈칸 행).
+        self.ireturn_varying = set(ireturn_varying or ())
+        self.contract_calls = list(contract_calls or ())
+        self.iface_args = dict(iface_args or {})    # IReturn 칸 키 → 호출 지점 인자 꼴 집합(칸을 넘는 인자 차이 판정)
 
     # ── 1 단계: 값 ───────────────────────────────────────────────────────
     def _new_alias(self):
@@ -368,13 +375,20 @@ class Builder:
         self.id_alias[i] = a
         return a
 
+    def _literal_alias(self, n):
+        """(2026-12-07) 소스 조건에 나온 주소 리터럴 n 의 별칭 `lit<k>` — hex = 그 주소, id = 그 정수값(엔진이 리터럴 주소에 쓰는 id 와 같다)."""
+        a = "lit%d" % (sum(1 for k in self.addresses if k.startswith("lit")) + 1)
+        self.addresses[a] = {"hex": "0x%040x" % n, "id": n}
+        self.id_alias[n] = a
+        return a
+
     def _next_int(self, slot):
         self.n_int += 1
         v, m = 10 * self.n_int, _int_max(slot)
         return v if v <= m else (self.n_int % m) + 1
 
-    def value_for(self, s):
-        """(케이스 값, IQDebug 입력) 또는 (None, 사유)."""
+    def value_for(self, s, key=None):
+        """(케이스 값, IQDebug 입력) 또는 (None, 사유). key = 값을 놓을 구체 키(반복·배열을 펼친 키 — 없으면 s.key)."""
         if s.kind == "GlobalVar":
             if s.key in _SENDER_GLOBALS:
                 return "sender", {"t": "address", "id": SENDER_ID}
@@ -408,9 +422,14 @@ class Builder:
             root = self.plan.find(s.key)
             if root in _ADDR_GLOBALS:
                 return "sender", {"t": "address", "id": SENDER_ID}
-            a = self.group_alias.get(root)
+            # (2026-12-12 사용자 승인, LOG_impl I-39) 별칭은 **구체 키**마다 새로 — 칸의 틀(`s.key`) 단위로 주면 반복·배열을 펼친
+            #   `_reservesList[0]`…`[7]`·`owners[0..2]` 가 모두 같은 주소가 되어 그 주소를 키로 쓰는 칸이 한 칸으로 겹쳤다(same_cell 42 행,
+            #   Pool C0). 경계 계획이 조건 때문에 일부러 묶은 칸(다른 칸과 union)만 묶음 값을 쓴다.
+            grouped = root != s.key or any(k != root and self.plan.find(k) == root for k in self.plan.parent)
+            gk = root if grouped else ("key", key or s.key)
+            a = self.group_alias.get(gk)
             if a is None:
-                a = self.group_alias[root] = self._new_alias()
+                a = self.group_alias[gk] = self._new_alias()
             return a, {"t": "address", "id": self.addresses[a]["id"]}
         if vk == "interval":
             if s.key in self.plan.ints:
@@ -435,7 +454,16 @@ class Builder:
         """동등 키의 index 가 쓰는 이름이 모두 이 케이스가 값을 주는 슬롯(파라미터·상태변수·전역)인가 — 아니면 IQDebug 에서 missing_dependency."""
         from engine_api import _index_texts
         keys = {x.key for x in self.slots}
+        # (2026-12-10) index 가 이 케이스의 다른 칸 경로면(`_roles[_roles[role].adminRole]` 의 `_roles[role].adminRole`) 그 칸 값이 키다 —
+        #   경로 전체를 먼저 지운다(`_key_value` 가 env 에서 그 칸 값을 쓴다). 예전엔 뿌리 이름(`_roles`)만 보고 거부했다.
+        # (2026-12-12 사용자 승인, LOG_impl I-39 — VERIFY_I-2026-12-12-36 (c)) 이미 값을 놓은 **구체 키**(반복·배열을 펼친 `_reservesList[0]`)도
+        #   경로로 받는다 — 칸 키(`self.slots`)만 보면 env 에 값이 있어도 거부돼 getUserAccountData C0 72 행이 loop_key_not_case_slot 이었다.
+        #   반복 칸은 다른 칸을 모두 채운 뒤에 채우므로(assign) 배열 칸이 펼친 키는 이때 env 에 있다.
+        paths = sorted((k for k in keys | set(self.env) if "[" in k or "." in k), key=len, reverse=True)
         for t in _index_texts(key):
+            t = t.replace(" ", "")
+            for p in paths:
+                t = t.replace(p.replace(" ", ""), "0")
             for m in re.finditer(r"(?<![\w$.])([A-Za-z_$][\w$]*)(\s*\.\s*[A-Za-z_$][\w$]*)?", t):
                 nm = m.group(1)
                 full = nm + (m.group(2) or "").replace(" ", "")
@@ -450,7 +478,12 @@ class Builder:
         return True
 
     def _assign_one(self, s, key):
-        val, iq = self.value_for(s)
+        if key in self.env:
+            # (2026-12-12 사용자 승인, LOG_impl I-39) 같은 구체 키는 값 하나 — 배열 전체 칸의 원소 채우기(`map._entries[0]._value`)와
+            #   변수 index 칸 펼치기(`map._entries[i]._value` → `[0]`)가 같은 키를 두 번 놓아 자기 자신과의 same_cell 이 생겼다
+            #   (EnumerableMap._get C0 3 행). 먼저 놓은 값을 둔다(unify_cells 가 하던 결과와 같다). 반복 칸(_assign_loop)과 같은 규칙.
+            return
+        val, iq = self.value_for(s, key)
         if val is None:
             self.unfilled.append({"slot": key, "reason": iq})
             return
@@ -460,36 +493,96 @@ class Builder:
     def assign(self):
         order = sorted(range(len(self.slots)), key=lambda i: (self.slots[i].kind not in ("Param", "GlobalVar"), i))
         self.array_lengths = []                    # (slot, container, n)
+        loop_slots, distinct_slots = [], []
         for i in order:
             s = self.slots[i]
+            if getattr(s, "loopIndex", None) and s.valueKind != "array":
+                loop_slots.append(s)               # (2026-12-10, 27-18 §2) 끝 값이 다른 칸(배열 길이·파라미터)에 기대므로 맨 뒤에
+                continue
+            if getattr(s, "distinctFrom", None):
+                distinct_slots.append(s)           # (2026-12-10, Tribe) 조건의 경로 값이 다른 칸에 기대므로 뒤에
+                continue
+            self._assign_slot(s)
+        for s in distinct_slots:
+            bad = self._aliased_pairs(s.distinctFrom)
+            if bad:
+                self.unfilled.append({"slot": getattr(s, "entryKey", None) or s.key,
+                                      "reason": "진입 시점 키가 먼저 쓰인 칸과 같을 수 있다(%s = %s)" % tuple(bad[0])})
+                continue
+            self._assign_slot(s)
+        # (2026-12-12 사용자 승인, LOG_impl I-39) 반복 칸끼리도 키의 index 가 다른 반복 칸 경로일 수 있다(`bal[list[i]]` 의 `list[i]`) —
+        #   index 안 경로는 그 키보다 덜 중첩되므로 `[` 가 적은 칸부터 채운다(같은 깊이는 원래 순서 — 결정적). 그래야 _entry_names_ok 가
+        #   이미 채운 구체 키(`list[0]`)를 env 에서 본다.
+        loop_slots.sort(key=lambda s: (getattr(s, "entryKey", None) or s.key).count("["))
+        for s in loop_slots:
+            self._assign_loop(s)
+        seen = set()
+        for c in self.contract_calls:
+            # (DECISIONS 27-34) 컨트랙트 타입 수신자 호출 — IReturn 칸을 붙이지 않는다(인터페이스만). 그 인스턴스 상태·반환은 입력이 아니므로
+            #   빈칸 행으로 드러낸다(케이스 partial). 지금 엔진은 step into 하지 않고 반환 ⊤.
+            if c["text"] in seen:
+                continue
+            seen.add(c["text"])
+            self.unfilled.append({"slot": c["text"], "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, %s %s)"
+                                                              % (c.get("callee"), c.get("mutability"))})
+
+    def _aliased_pairs(self, pairs):
+        """(2026-12-10, Tribe) [(읽는 경로, 먼저 쓰인 경로)] 중 이 케이스 값으로 **다르다고 확인되지 않는** 쌍 — 두 경로를 구체 경로로 풀어
+        (index 는 이 케이스가 넣은 값) 같거나 어느 쪽이든 못 풀면 그 쌍을 돌려준다."""
+        out = []
+        for a, b in pairs or []:
+            pa, ua, _sa = self.to_path(a)
+            pb, ub, _sb = self.to_path(b)
+            if ua or ub or pa == pb:
+                out.append((a, b))
+        return out
+
+    def _fill_array(self, s, base, ae):
+        """(2026-12-11 사용자 결정, LOG_impl I-25·I-27) 배열 칸의 원소 목록을 채운다 — 사용자의 + 입력을 생성기가 대신.
+        동적 배열 원소 수 = max(ARRAY_LEN, minLength(리터럴 index 접근 + 1)), 정적 = 선언 길이(최대 STATIC_MAX).
+        원소마다 값 칸(leaves)을 넣고, 원소 안 배열(subArrays)은 그 원소의 원소 목록으로 다시 채운다(INPUT §3.2).
+        동적 배열마다 길이 행 = 넣은 원소 수(엔진 finalize_entry_arrays 의 '가장 큰 index + 1' 과 같다)."""
+        n = max(ARRAY_LEN, int(ae.get("minLength") or 0)) if ae.get("dynamic") else min(ae.get("length") or 0, STATIC_MAX)
+        if not ae.get("dynamic") and (ae.get("length") or 0) > STATIC_MAX:
+            self.unfilled.append({"slot": base, "reason": "정적 배열 원소 %d 개 중 앞 %d 개만 채운다" % (ae["length"], STATIC_MAX)})
+        if ae.get("dynamic"):
+            self.array_lengths.append((s, base, n))
+        for k in range(n):
+            for leaf in ae.get("leaves") or []:
+                key = "%s[%d]%s" % (base, k, leaf)
+                es = self.elem_slot(key)
+                if es is None:
+                    self.unfilled.append({"slot": key, "reason": "엔진이 원소 키를 받지 않는다"})
+                    continue
+                self._assign_one(es, key)
+            for suf, sub in sorted((ae.get("subArrays") or {}).items()):
+                self._fill_array(s, "%s[%d]%s" % (base, k, suf), sub)
+
+    def _varying_ireturn(self, key):
+        k = key.replace(" ", "")
+        return any(k == p or (k.startswith(p) and k[len(p):len(p) + 1] in ("[", ".")) for p in self.ireturn_varying)
+
+    def _assign_slot(self, s):
+            if s.kind == "IReturn" and self._varying_ireturn(s.key):
+                # (DECISIONS 27-35) 같은 IReturn 칸이 인자가 다른 호출(반복마다 바뀌는 인자 포함)을 덮는다 — 값 하나는 "모든 인자에 같은 답" 이라는
+                #   실제와 다른 세계를 만든다. 비워서 IQDebug 는 ⊤, baseline 은 기본 mock(⊤ 에 포함)
+                self.unfilled.append({"slot": s.key, "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"})
+                return
             ae = getattr(s, "arrayElements", None)
             if s.valueKind == "array" and ae is not None and self.elem_slot is not None:
                 # (d1-a.3) 배열 전체 슬롯 — 원소 `key[k]` + 원소 안의 칸(leaf). 동적이면 길이 = 원소 수(ARRAY_LEN)
-                if not ae.get("leaves"):
+                if not ae.get("leaves") and not ae.get("subArrays"):
                     self.unfilled.append({"slot": s.key, "reason": "배열 원소가 컨테이너(배열·mapping)라 입력 칸이 없다"})
-                    continue
-                n = ARRAY_LEN if ae.get("dynamic") else min(ae.get("length") or 0, STATIC_MAX)
-                if not ae.get("dynamic") and (ae.get("length") or 0) > STATIC_MAX:
-                    self.unfilled.append({"slot": s.key, "reason": "정적 배열 원소 %d 개 중 앞 %d 개만 채운다"
-                                                                   % (ae["length"], STATIC_MAX)})
-                if ae.get("dynamic"):
-                    self.array_lengths.append((s, s.key, n))
-                for k in range(n):
-                    for leaf in ae["leaves"]:
-                        key = "%s[%d]%s" % (s.key, k, leaf)
-                        es = self.elem_slot(key)
-                        if es is None:
-                            self.unfilled.append({"slot": key, "reason": "엔진이 원소 키를 받지 않는다"})
-                            continue
-                        self._assign_one(es, key)
-                continue
+                    return
+                self._fill_array(s, s.key, ae)
+                return
             if s.valueKind == "array" and ae is None:
                 # (2026-12-04, D1) 사유를 정확히 — 경로 배열은 이제 원소 입력(arrayElements)을 받으므로, 여기 남는 것은 mapping 전체이거나
                 #   경로의 index 가 진입 시점에 정해지지 않는 칸이다(예전엔 전부 "mapping 전체 슬롯").
                 why = ("index 가 함수 지역변수라 진입 시점 값이 없다" if s.requiresIndex
                        else s.varModeReason or "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다")
                 self.unfilled.append({"slot": s.key, "reason": why})
-                continue
+                return
             kind = getattr(s, "containerKind", None)
             literal = kind is not None and F._literal_indexes(s.key)
             if kind in ("array", "static-array") and not literal:
@@ -505,20 +598,91 @@ class Builder:
                         self.unfilled.append({"slot": s.key, "reason": "배열 원소 키를 만들 수 없다"})
                         break
                     self._assign_one(s, key)
-                continue
+                return
             if kind == "mapping" and not literal and not getattr(s, "varMode", False):
                 ek = getattr(s, "entryKey", None)
                 if ek and self._entry_names_ok(ek):
                     # (d1-c.2) 진입 시점 동등 키로 채운다 — 원래 슬롯 키는 `slot` 에 남고 IQDebug 입력·baseline 경로는 동등 키 기준
                     self.entry_keyed.append({"slot": s.key, "entry_key": ek})
                     self._assign_one(s, ek)
-                    continue
+                    return
                 self.unfilled.append({"slot": s.key, "reason": s.varModeReason or "변수 방식 입력이 안 되는 mapping 칸"})
-                continue
+                return
             if s.requiresIndex and not literal:
                 self.unfilled.append({"slot": s.key, "reason": "index 가 함수 지역변수라 진입 시점 값이 없다"})
-                continue
+                return
+            if kind == "array" and literal and s.container and s.key.startswith(s.container + "["):
+                # (2026-12-11, I-27) 리터럴 index 원소 칸(원소 안 mapping 꼴 `ps[5].m[k]` — 배열 칸으로 자르지 않은 것)도 길이 행 = index + 1
+                #   (엔진 길이 = 넣은 가장 큰 index + 1). 예전엔 길이 행이 없어 하네스 길이가 0 이었다(VERIFY_B-2026-12-11-23).
+                m0 = re.match(r"\[\s*(\d+)\s*\]", s.key[len(s.container):])
+                if m0:
+                    self.array_lengths.append((s, s.container, int(m0.group(1)) + 1))
             self._assign_one(s, s.key)
+
+    LOOP_MAX = STATIC_MAX
+
+    def _loop_bound(self, b):
+        """(2026-12-10, 27-18 §2) 반복 끝 값 식 → 이 케이스 입력으로 정한 정수. 정수 리터럴, `배열.length`(이 케이스가 넣은 원소 수),
+        값을 준 칸(파라미터·상태변수). 못 정하면 None."""
+        t = b.replace(" ", "")
+        if re.fullmatch(r"\d+", t):
+            return int(t)
+        if t.endswith(".length"):
+            c = t[:-len(".length")]
+            ns = [n for _s, cont, n in self.array_lengths if str(cont).replace(" ", "") == c]
+            return max(ns) if ns else None      # (I-25) 길이 행과 같은 값 — 그 배열에 넣은 원소 수의 최댓값
+        v, _src = self._key_value(t)
+        return int(v) if v is not None and re.fullmatch(r"\d+", v) else None
+
+    def _assign_loop(self, s):
+        """(2026-12-10, 27-18 §2) 반복 index 칸 — 엔진이 구문으로 읽은 반복 머리(loopIndex)대로 init, init+step, … (끝 값 전까지)를 넣은
+        구체 키마다 칸을 채운다(사용자의 (+) 입력을 생성기가 대신). 키 값은 이 케이스 입력만으로 정한다(27-16)."""
+        import itertools
+        tmpl = getattr(s, "entryKey", None) or s.key
+        axes = []
+        for li in s.loopIndex:
+            b = self._loop_bound(str(li["bound"]))
+            if b is None:
+                self.unfilled.append({"slot": s.key, "reason": "반복 끝 값(%s)을 이 케이스 입력으로 정할 수 없다" % li["bound"]})
+                return
+            hi = b if li["op"] == "<=" else b - 1
+            axes.append((li["var"], list(range(int(li["init"]), hi + 1))))   # 1 씩(사용자 결정 2026-12-10 — 안전한 상위집합)
+        total = 1
+        for _v, ks in axes:
+            total *= len(ks)
+        if total > self.LOOP_MAX:
+            self.unfilled.append({"slot": s.key, "reason": "반복 키 %d 개 중 앞 %d 개만 채운다" % (total, self.LOOP_MAX)})
+        for combo in itertools.islice(itertools.product(*[ks for _v, ks in axes]), self.LOOP_MAX):
+            key = tmpl
+            for (v, _ks), k in zip(axes, combo):
+                key = re.sub(r"(?<![\w$.])%s(?![\w$])" % re.escape(v), str(k), key)
+            if key in self.env:
+                continue                           # 다른 칸이 이미 같은 키를 채웠다
+            pairs = []
+            for a, b in getattr(s, "distinctFrom", None) or []:
+                for (v, _ks), k in zip(axes, combo):
+                    a = re.sub(r"(?<![\w$.])%s(?![\w$])" % re.escape(v), str(k), a)
+                    b = re.sub(r"(?<![\w$.])%s(?![\w$])" % re.escape(v), str(k), b)
+                pairs.append((a, b))
+            bad = self._aliased_pairs(pairs)
+            if bad:
+                self.unfilled.append({"slot": key, "reason": "진입 시점 키가 먼저 쓰인 칸과 같을 수 있다(%s = %s)" % tuple(bad[0])})
+                continue
+            if not self._entry_names_ok(key):
+                self.unfilled.append({"slot": key, "reason": "반복 키의 index 가 이 케이스의 칸이 아니다"})
+                continue
+            self.entry_keyed.append({"slot": s.key, "entry_key": key})
+            self._assign_one(s, key)
+
+    def override(self, key, val, iq):
+        """(2026-12-07, DECISIONS 27-15 — gen_cases 의 C2·C3) assign 뒤 칸 하나의 값을 바꾼다. 경로(mapping 키 등)는 emit 이 다시 푼다.
+        반환: 바꿨으면 True(그 칸이 1 단계에서 값을 받은 칸일 때)."""
+        for i, (s, k, _v) in enumerate(self.placed):
+            if k == key:
+                self.placed[i] = (s, k, val)
+                self.env[key], self.iq[key] = val, iq
+                return True
+        return False
 
     # ── 2 단계: 경로 (baseline) ─────────────────────────────────────────
     def _key_value(self, text):
@@ -546,7 +710,8 @@ class Builder:
                     return None, None
                 return "0x" + format(n % (1 << (8 * nb)), "0%dx" % (2 * nb)), src
             return str(int(v, 0)), src
-        m = re.fullmatch(r"(?:address|payable|[A-Z][A-Za-z0-9_$]*)\((.+)\)", t)
+        # (2026-12-10) 한정 이름 형변환(`DataTypes.InterestRateMode(x)` — enum)도 안쪽 값
+        m = re.fullmatch(r"(?:address|payable|(?:[A-Za-z_$][\w$]*\.)?[A-Z][A-Za-z0-9_$]*)\((.+)\)", t)
         if m and not _ZERO_ADDR.match(t.replace(" ", "")):
             return self._key_value(m.group(1))   # 형변환 `address(CToken(x))` = 안쪽 값(주소는 형변환해도 같은 값)
         if _ZERO_ADDR.match(t.replace(" ", "")):
@@ -557,6 +722,15 @@ class Builder:
             return "self", None
         if re.fullmatch(r"\d+", t):
             return t, None
+        m = re.fullmatch(r"(.+?)\s*([+-])\s*(\d+)", t)
+        if m and m.group(1).count("(") == m.group(1).count(")") and m.group(1).count("[") == m.group(1).count("]"):
+            # (2026-12-10) 동등 키의 `칸 ± 상수`(`ownerToNFTokenIdList[o][ownerToNFTokenCount[o] - 1]`) — 왼쪽 값은 이 케이스가 그 칸에
+            #   넣은 정수. 음수가 되면(0.8 에서는 revert) 경로를 만들지 않는다.
+            v, src = self._key_value(m.group(1))
+            if v is not None and re.fullmatch(r"\d+", v):
+                r = int(v) + int(m.group(3)) if m.group(2) == "+" else int(v) - int(m.group(3))
+                return (str(r), src) if 0 <= r < 1 << 256 else (None, None)
+            return None, None
         if t in self.constants and t not in self.env:
             return str(self.constants[t]), None      # (d1-c.3) 상수 이름 — 값은 엔진이 선언에서 정한 한 값
         # 이름 하나든 다른 슬롯 경로든(`numCheckpoints[delegates[user]]` 의 `delegates[user]`) 그 슬롯에 정한 진입값을 쓴다
@@ -626,7 +800,14 @@ class Builder:
                     index_fixed.append({"slot": key, "kind": k})   # 규칙 A — 폭 0
                 else:
                     range_keys.add(key)
+        # (2026-12-11, I-25) 같은 배열의 길이 행은 하나 — 엔진 길이 = 넣은 원소의 가장 큰 index + 1 이므로 그 배열에 넣은 원소 수의 최댓값.
+        #   예전엔 같은 배열의 원소 칸마다 같은 길이 행이 따로 나갔다(값이 같아 하네스는 합쳤지만 중복).
+        _lens = {}
         for s, container, n in self.array_lengths:
+            k = str(container).replace(" ", "")
+            if k not in _lens or n > _lens[k][2]:
+                _lens[k] = (s, container, n)
+        for s, container, n in _lens.values():
             cpath, une, src = self.to_path(container)
             ent = {"path": cpath, "length": n, **({"path_expr": True} if une else {}),
                    **({"index_sources": src} if src else {})}
@@ -683,13 +864,25 @@ class Builder:
     def unify_cells(self):
         """(d1-b.2) 같은 구체 칸을 가리키는 키들은 같은 값 — 주소 묶음으로 `m[a]` 와 `m[msg.sender]` 가 같은 칸이 되면 앞의 값으로 맞춘다
         (외부 검토 라운드 10 Q5 — 구체 위치별 충돌 검사). 예전엔 "디버그 입력 모순" 으로 케이스가 무효가 됐다."""
+        self._blank_cross_slot_varying()
         seen = {}
         for i, (s, key, val) in enumerate(self.placed):
             if isinstance(val, dict) or not _parse_label(key)[1]:
                 continue
-            path, une, _src = self.to_path(key)
-            if une:
-                continue
+            if s.kind == "IReturn":
+                # (2026-12-12 사용자 승인, LOG_impl I-39) 외부 반환은 to_path 가 호출 부분을 `()` 로 바꿔 수신자를 버린다 — 수신자가 다른
+                #   `IERC20(r.variableDebtTokenAddress).balanceOf()` 와 `IERC20(r.stableDebtTokenAddress).balanceOf()`(a3 ≠ a2)가 한 칸으로 묶여
+                #   값이 강제로 같아졌다(BorrowLogic.executeRepay). baseline mock 은 (수신자 주소, selector) 단위이고 인자는 보지 않으므로
+                #   (call.args = any) 같은 칸은 수신자 주소·함수·반환 접근이 모두 같을 때뿐이다. 수신자 주소를 모르면 baseline 이 그 값을
+                #   쓰지 않으므로(하네스 no_receiver, F-21) 묶지 않는다.
+                ci = self._call_info(key)
+                if not ci.get("receiver_address"):
+                    continue
+                path = "%s.%s()%s" % (ci["receiver_address"], ci["function"], ci.get("returns") or "")
+            else:
+                path, une, _src = self.to_path(key)
+                if une:
+                    continue
             if path in seen and seen[path][1] != val:
                 first_key, first_val = seen[path]
                 self.placed[i] = (s, key, first_val)
@@ -697,6 +890,33 @@ class Builder:
                 self.unified.append({"slot": key, "same_cell_as": first_key, "path": path})
             else:
                 seen.setdefault(path, (key, val))
+
+    def _blank_cross_slot_varying(self):
+        """(2026-12-12, DECISIONS 27-35 — 검증 세션 지적: 칸을 넘는 인자 차이) 원문이 다른 IReturn 칸들도 (수신자 주소, 함수, 반환 접근)이
+        같으면 한 칸으로 묶인다(unify_cells). 그 칸들의 호출 인자가 서로 다르면 묶음은 "모든 인자에 같은 답" 을 다시 강제하므로, 묶이는 칸을
+        모두 비운다(⊤). 각 칸의 인자 꼴을 AST 로 확인할 수 있고 모두 하나의 같은 꼴일 때만 값 하나로 둔다(확인할 수 없으면 비운다 — ⊤ 쪽)."""
+        groups = collections.defaultdict(list)
+        for s, key, val in self.placed:
+            if s.kind != "IReturn" or isinstance(val, dict):
+                continue
+            ci = self._call_info(key)
+            if not ci.get("receiver_address"):
+                continue
+            groups["%s.%s()%s" % (ci["receiver_address"], ci["function"], ci.get("returns") or "")].append(key)
+        drop = set()
+        for _p, keys in groups.items():
+            if len(set(keys)) < 2:
+                continue
+            forms = [self.iface_args.get(_call_site_text(k)) for k in keys]
+            if not (all(f is not None and len(f) == 1 for f in forms) and len({next(iter(f)) for f in forms}) == 1):
+                drop.update(keys)
+        if not drop:
+            return
+        self.placed = [(s, k, v) for s, k, v in self.placed if k not in drop]
+        for k in sorted(drop):
+            self.env.pop(k, None)
+            self.iq.pop(k, None)
+            self.unfilled.append({"slot": k, "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤, 같은 수신자·함수의 다른 칸과 인자가 다름)"})
 
     # ── 1.5 단계: z3 로 진입 조건 함께 풀기 (2026-12-05, d1-c.7 — DECISIONS B-27-10) ──────────────
     def _hard_conditions(self, plan):
@@ -765,6 +985,8 @@ class Builder:
             elif kind == "int":
                 new, iq = v, {"t": "interval", "lo": str(v), "hi": str(v)}
             else:
+                if v > 0 and v not in self.id_alias and v in plan.addr_literals:
+                    self._literal_alias(v)          # (2026-12-07) 조건의 주소 리터럴 — 그 주소로 별칭을 만든다(id = hex 정수값)
                 new = self._new_alias() if v < 0 else ("zero" if v == 0 else self.id_alias.get(v))
                 if new is None:
                     raise RuntimeError("z3 주소 값 %r 의 별칭이 없다" % v)
@@ -825,6 +1047,65 @@ def iqdebug_values(case, w):
         if r["slot"] in out:
             out[r["slot"]] = {"t": "interval", "lo": str(lo), "hi": str(hi)}
     return out
+
+
+# (2026-12-10, DECISIONS 27-18 · KEY_REWRITE_DESIGN §0) 빈 칸 사유 → (고정 코드, by). by = "tool"(IQDebug 가 그 칸을 입력으로 받을 형식이 없다 —
+#   사용자도 넣을 수 없다) | "generator"(도구는 받는다 — (+) 구체 키 칸·원소 입력 — 실험용 생성기에 키·값을 정할 규칙이 없다).
+#   사유 문구는 생성기·엔진(varModeReason·입력 거부 진단)이 만든다 — 앞부분으로 맞추고, 표에 없는 사유는 ("unknown", None)
+#   (test_gen_cases 가 파일럿에 unknown 이 없는지 본다). 문구를 바꾸면 여기도 같이 바꾼다.
+UNFILLED_CODES = (
+    ("동적 bytes·string", "dynamic_bytes", "tool"),
+    ("storage 참조 파라미터의 후보 위치가 없다", "storage_ref_no_location", "tool"),
+    ("엔진이 입력을 거부", "engine_rejected", "tool"),
+    ("배열·mapping 전체 슬롯 — 원소·길이를 받는 입력 형식이 없다", "whole_container_no_format", "tool"),
+    ("엔진이 원소 키를 받지 않는다", "elem_key_rejected", "tool"),
+    ("배열 원소가 컨테이너", "elem_is_container", "tool"),
+    ("배열 원소 안에 mapping", "elem_inner_mapping", "tool"),   # (2026-12-11, I-27) 원소 안 mapping 을 옮길 수 없게 접근 — 원소 입력 형식이 받지 못한다
+    ("enum 멤버를 모른다", "enum_members_unknown", "tool"),
+    ("storage 참조 파라미터 index 힌트가 없다", "storage_ref_no_hint", "generator"),
+    ("storage 참조 파라미터 index 를 채울 이름이 없다", "storage_ref_no_index_name", "generator"),
+    ("정적 배열 원소", "static_array_cap", "generator"),
+    ("배열 원소 키를 만들 수 없다", "elem_key_build", "generator"),
+    ("index 가 함수 지역변수라", "local_index", "generator"),
+    ("index 에 함수 호출", "call_index", "generator"),
+    ("index 가 반복 변수다", "loop_index", "generator"),
+    ("배열은 원소 목록으로 입력한다", "array_template", "generator"),
+    ("mapping 전체 슬롯 — 어떤 키를", "whole_mapping", "generator"),
+    ("진입 시점 키의 index 가 접근 전에 쓰였을 수 있다", "entry_index_written", "generator"),   # (2026-12-11, I-29) 27-22 로만 남은 전체 칸(I37 집계)
+    ("변수 방식 입력이 안 되는 mapping 칸", "mapping_no_var_mode", "generator"),
+    ("반복 끝 값", "loop_bound_unknown", "generator"),
+    ("반복 키의 index 가", "loop_key_not_case_slot", "generator"),
+    ("반복 키 ", "loop_cap", "generator"),
+    ("같은 mapping 에 값 방식 입력이 있어", "concrete_key_needed", "generator"),
+    ("진입 시점 키가 먼저 쓰인 칸과 같을 수 있다", "entry_key_aliased", "generator"),
+    ("외부 반환값 칸이 서로 다른 인자의 호출을 덮는다", "ireturn_varying_args", "tool"),        # (2026-12-12, DECISIONS 27-35)
+    ("컨트랙트 타입 수신자의 외부 호출", "contract_receiver_return", "tool"),                   # (2026-12-12, DECISIONS 27-34)
+)
+
+
+def _call_site_text(key):
+    """IReturn 칸 키 → 호출 지점 원문 `수신자.f()`(공백 없음, 뒤의 반환 접근 `[0]`·`.x` 를 뗀다 — 마지막 `()` 까지)."""
+    k = key.replace(" ", "")
+    i = k.rfind("()")
+    return k[:i + 2] if i >= 0 else k
+
+
+def classify_unfilled(reason):
+    r = reason or ""
+    for prefix, code, by in UNFILLED_CODES:
+        if r.startswith(prefix):
+            return code, by
+    m = re.match(r"\S+ 값은 IQDebug 입력 형식이 없다", r)
+    if m:
+        return "no_input_format", "tool"
+    return "unknown", None
+
+
+def annotate_unfilled(case):
+    """케이스의 빈 칸마다 code·by 를 붙인다(마지막 단계 — 엔진 입력 거부로 더해진 칸까지)."""
+    for u in case.get("unfilled") or []:
+        u["code"], u["by"] = classify_unfilled(u.get("reason"))
+    return case
 
 
 def _drop_rejected(case, rejected):

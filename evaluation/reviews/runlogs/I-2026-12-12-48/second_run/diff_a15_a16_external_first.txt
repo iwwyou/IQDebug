@@ -1,0 +1,26 @@
+== AniaLottery.getUserTicketValue__1bee8097__C0.json full -> partial
+   + unfilled contract_receiver_return tokenStaking.hasStakeWithRewards()
+== CToken.seizeInternal__86a188c6__C0.json full -> partial
+   + unfilled contract_receiver_return comptroller.seizeAllowed()
+== CToken.seizeInternal__86a188c6__C3.json full -> partial
+   + unfilled contract_receiver_return comptroller.seizeAllowed()
+== CompoundLens.getCompBalanceMetadata__fdb675e0__C0.json full -> partial
+   + unfilled contract_receiver_return comp.balanceOf()
+   + unfilled contract_receiver_return comp.getCurrentVotes()
+== Comptroller.getAccountLiquidity__0fada8d7__C0.json full -> partial
+   + unfilled contract_receiver_return asset.getAccountSnapshot()
+   + unfilled contract_receiver_return oracle.getUnderlyingPrice()
+== GovernorAlpha.queue__f997813c__C0.json partial -> partial
+   + unfilled ireturn_varying_args timelock.queuedTransactions()
+   CG2 값 -> 기본 mock: timelock.queuedTransactions() (a15 값 True )
+== GovernorAlpha.queue__f997813c__C2a.json partial -> partial
+   + unfilled ireturn_varying_args timelock.queuedTransactions()
+   CG2 값 -> 기본 mock: timelock.queuedTransactions() (a15 값 True )
+== Keep3rV2OracleFactory.work__bc03d1d8__C0.json full -> partial
+   + unfilled contract_receiver_return feeds[_pairs[i]].update()
+   + unfilled contract_receiver_return feeds[_pairs[i]].updateable()
+== Pool.getUserAccountData__e115044f__C0.json partial -> partial
+   + unfilled ireturn_varying_args IPriceOracleGetter(params.oracle).getAssetPrice()
+   CG2 값 -> 기본 mock: IPriceOracleGetter(params.oracle).getAssetPrice() (a15 값 70 )
+   externals 값 변경 IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf() 80 -> 70
+   externals 값 변경 IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf() 90 -> 80

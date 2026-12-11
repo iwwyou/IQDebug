@@ -113,18 +113,30 @@ class Z3Plan:
         self.fresh = {}
         for i, k in enumerate(sorted(k for k, v in vars_.items() if v["kind"] == "addr")):
             self.fresh[k] = -(i + 1)
+        self._base = base
+        self.addr_literals = set()          # (2026-12-07) 조건에 나온 주소 리터럴(40 자리 hex) — 주소 칸이 가질 수 있는 값에 더한다
         self.addr_values = base + sorted(self.fresh.values())
         self.used = set()
+
+    def _add_addr_literal(self, n):
+        if n not in self.addr_literals and n not in self._base:
+            self.addr_literals.add(n)
+            # 정해진 순서: 0·기존 id 오름차순 · 리터럴 주소 오름차순 · 새 별칭
+            self.addr_values = self._base + sorted(self.addr_literals) + sorted(self.fresh.values())
 
     # ── 번역 ─────────────────────────────────────────────────────────
     def term(self, t):
         """→ (z3 식, 종류 'int'|'bool'|'addr', 곁조건 목록)."""
         k = t.get("t")
         if k == "lit":
+            # (2026-12-07) 40 자리 hex = 주소 리터럴(Solidity 주소 리터럴, 엔진 D2-38 과 같은 규칙) — 정수 파싱보다 먼저 본다.
+            #   예전엔 parse_literal 이 정수로 먼저 잡아 주소 칸과의 비교가 종류 불일치로 번역에서 빠졌다
+            if re.fullmatch(r"0x[0-9a-fA-F]{40}", str(t.get("v")).strip()):
+                n = int(str(t["v"]).strip(), 16)
+                self._add_addr_literal(n)
+                return z3.IntVal(n), "addr", []
             p = parse_literal(t.get("v"))
             if p is None:
-                if re.fullmatch(r"0x[0-9a-fA-F]{40}", str(t.get("v"))):
-                    return z3.IntVal(int(t["v"], 16)), "addr", []
                 raise _No
             return (z3.BoolVal(p[1]), "bool", []) if p[0] == "bool" else (z3.IntVal(p[1]), "int", [])
         if k == "ref":

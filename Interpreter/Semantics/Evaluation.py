@@ -907,8 +907,15 @@ class Evaluation :
                 raise ValueError(f"Yul assignment to undeclared variable '{expr.identifier}'")
             return yul.cleanup(yul.word_of(expr.expression, variables), target)
         if ctx == "YulUnsupportedStatement":
-            raise ValueError(f"inline assembly: Yul `{expr.identifier}` is not supported yet "
-                             f"(Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)")
+            # (2026-12-11, DECISIONS 27-21) 종류는 표식을 만든 visitor 가 정한다. 표식에 종류가 없으면 visitor 결손이므로
+            #   미지원으로 위장하지 않고 일반 오류로 둔다.
+            from Utils.Errors import YulUnsupported
+            kind = getattr(expr, "yul_unsupported_kind", None)
+            msg = (f"inline assembly: Yul `{expr.identifier}` is not supported yet "
+                   f"(Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)")
+            if kind is None:
+                raise ValueError(msg + " [미지원 종류 없음 — visitor 표식 결손]")
+            raise YulUnsupported(kind, expr.identifier, msg)
         raise ValueError(f"unknown Yul expression context '{ctx}'")
 
     def _is_non_typed_receiver(self, base_expr, base_val) -> bool:

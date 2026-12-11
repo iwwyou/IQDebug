@@ -1,0 +1,43 @@
+
+######## s0_vault_withdraw
+  statements: [(15, 'VariableDeclarationStatement', 1), (16, 'ExpressionStatement', 1), (17, 'ExpressionStatement', 1), (23, 'VariableDeclarationStatement', 1), (24, 'VariableDeclarationStatement', 1), (24, 'ForStatement', 4), (25, 'ExpressionStatement', 3), (24, 'ExpressionStatement', 3), (27, 'Return', 1), (18, 'ExpressionStatement', 1), (19, 'ExpressionStatement', 1)]
+  depth: {'distinct': 11, 'visits': 18, 'distinct_in_target_contract': 11, 'distinct_outside': 0, 'modifier_distinct': 0} exit: {'kind': 'normal'}
+  sloads: [('0x723077b8', '0x3e8', False, True), ('0x2', '0x1e', False, True), ('0x2', '0x1e', False, True), ('0x2', '0x1e', False, True), ('0x1', '0x3e8', False, True)]
+  [OK] H1–H4: got=True want=True
+  [OK] exit: got=normal want=normal
+  [OK] distinct statements in target contract: got=11 want=11
+  [OK] E1: got=True want=True
+  [OK] E2: got=True want=True
+  [OK] guard prefix: got=2 want=2
+  [OK] line 25 visits: got=3 want=3
+  [OK] SLOAD not in case (unwritten): got=[] want=[]
+
+######## s0_vault_withdraw_revert
+  statements: [(15, 'VariableDeclarationStatement', 1), (16, 'ExpressionStatement', 1)]
+  depth: {'distinct': 2, 'visits': 2, 'distinct_in_target_contract': 2, 'distinct_outside': 0, 'modifier_distinct': 0} exit: {'kind': 'revert', 'panic_code': None, 'error_string': 'insufficient', 'revert_location': {'id': 'Vault.sol:969:35', 'file': 'Vault.sol', 'line': 16, 'kind': 'ExpressionStatement'}, 'revert_at_top': {'id': 'Vault.sol:969:35', 'file': 'Vault.sol', 'line': 16, 'kind': 'ExpressionStatement'}, 'cause': 'target', 'env_call_in_revert_stmt': False}
+  sloads: [('0x723077b8', '0x3e8', False, True)]
+  [OK] H1–H4: got=True want=True
+  [OK] exit: got=revert want=revert
+  [OK] distinct statements in target contract: got=2 want=2
+  [OK] E1: got=True want=True
+  [OK] E2: got=False want=False
+  [OK] guard prefix: got=2 want=2
+  [OK] revert line: got=16 want=16
+  [OK] revert cause: got=target want=target
+  [OK] error string: got=insufficient want=insufficient
+  [OK] SLOAD not in case (unwritten): got=[] want=[]
+
+######## s0_vault_afterfee
+  statements: [(6, 'Return', 1), (23, 'VariableDeclarationStatement', 1), (24, 'VariableDeclarationStatement', 1), (24, 'ForStatement', 4), (25, 'ExpressionStatement', 3), (24, 'ExpressionStatement', 3), (27, 'Return', 1)]
+  depth: {'distinct': 7, 'visits': 14, 'distinct_in_target_contract': 6, 'distinct_outside': 1, 'modifier_distinct': 0} exit: {'kind': 'normal'}
+  sloads: [('0x2', '0x1e', False, True), ('0x2', '0x1e', False, True), ('0x2', '0x1e', False, True)]
+  [OK] H1–H4: got=True want=True
+  [OK] exit: got=normal want=normal
+  [OK] distinct statements in target contract: got=6 want=6
+  [OK] E1: got=True want=True
+  [OK] E2: got=True want=True
+  [OK] guard prefix: got=0 want=0
+  [OK] line 25 visits: got=3 want=3
+  [OK] SLOAD not in case (unwritten): got=[] want=[]
+
+PASS → C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\s0.jsonl

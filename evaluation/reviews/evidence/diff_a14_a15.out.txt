@@ -1,0 +1,35 @@
+cases a10 182 a11 182 | only a10 0 only a11 0
+completeness 전이:
+   full -> full : 116
+   partial -> partial : 39
+   unsupported -> unsupported : 27
+바뀐 함수 3, 바뀐 케이스 3
+
+## Keep3rV2OracleFactory.work
+  - Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#C0  completeness full -> full  engine_check ok -> ok
+      state -a10: {('feeds[a2]', 'val'): 'a5', ('feeds[a3]', 'val'): 'a5'} 
+      state +a11: {('feeds[a2]', 'val'): 'a6', ('feeds[a3]', 'val'): 'a7'} 
+
+## Pool.getUserAccountData
+  - Pool_ed7a711b::Pool.getUserAccountData(address)#C0  completeness partial -> partial  engine_check ok -> ok
+      state -a10: {('_reservesList[1]', 'val'): 'a5', ('_reservesList[2]', 'val'): 'a5', ('_reservesList[3]', 'val'): 'a5', ('_reservesList[4]', 'val'): 'a5', ('_reservesList[5]', 'val'): 'a5', ('_reservesList[6]', 'val'): 'a5', ('_reservesList[7]', 'val'): 'a5'} 
+      state +a11: {('_reservesList[1]', 'val'): 'a6', ('_reservesList[2]', 'val'): 'a7', ('_reservesList[3]', 'val'): 'a8', ('_reservesList[4]', 'val'): 'a9', ('_reservesList[5]', 'val'): 'a10', ('_reservesList[6]', 'val'): 'a11', ('_reservesList[7]', 'val'): 'a12', ('_reserves[a5].configuration.data', 'val'): 100} …
+      unfilled -: [('_reserves[_reservesList[0]].aTokenAddress', 'loop_key_not_case_slot'), ('_reserves[_reservesList[0]].configuration.data', 'loop_key_not_case_slot'), ('_reserves[_reservesList[0]].currentLiquidityRate', 'loop_key_not_case_slot'), ('_reserves[_reservesList[0]].currentVariableBorrowRate', 'loop_key_not_case_slot'), ('_reserves[_reservesList[0]].lastUpdateTimestamp', 'loop_key_not_case_slot'), ('_reserves[_reservesList[0]].liquidityIndex', 'loop_key_not_case_slot')]
+      iq keys +: ['_reserves[_reservesList[0]].aTokenAddress', '_reserves[_reservesList[0]].configuration.data', '_reserves[_reservesList[0]].currentLiquidityRate', '_reserves[_reservesList[0]].currentVariableBorrowRate', '_reserves[_reservesList[0]].lastUpdateTimestamp', '_reserves[_reservesList[0]].liquidityIndex', '_reserves[_reservesList[0]].stableDebtTokenAddress', '_reserves[_reservesList[0]].variableBorrowIndex'] …
+
+## Pool.setUserUseReserveAsCollateral
+  - Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#C0  completeness partial -> partial  engine_check ok -> ok
+      state -a10: {('_reservesList[1]', 'val'): 'a9', ('_reservesList[2]', 'val'): 'a9', ('_reservesList[3]', 'val'): 'a9', ('_reservesList[4]', 'val'): 'a9', ('_reservesList[5]', 'val'): 'a9', ('_reservesList[6]', 'val'): 'a9', ('_reservesList[7]', 'val'): 'a9', ('_reserves[a9].aTokenAddress', 'val'): 'a10'} …
+      state +a11: {('_reservesList[1]', 'val'): 'a10', ('_reservesList[2]', 'val'): 'a11', ('_reservesList[3]', 'val'): 'a12', ('_reservesList[4]', 'val'): 'a13', ('_reservesList[5]', 'val'): 'a14', ('_reservesList[6]', 'val'): 'a15', ('_reservesList[7]', 'val'): 'a16', ('_reserves[a10].configuration.data', 'val'): 280} …
+
+[JSON 전체 비교(generator 제외)] 바뀐 케이스 10
+  - BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#C0 : externals, iqdebug, same_cell
+  - BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#C2a : externals, iqdebug, same_cell
+  - BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#C2b : externals, iqdebug, same_cell
+  - BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#C3 : externals, iqdebug, same_cell
+  - EnumerableMap_0fe8f604::EnumerableMap._get(struct EnumerableMap.Map,bytes32,string)#C0 : iqdebug, params, same_cell
+  - Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#C0 : addresses, iqdebug, state
+  - Payment_5f352aea::Payment.approve(address,address,uint256)#C0 : externals, iqdebug, same_cell
+  - Payment_5f352aea::Payment.approve(address,address,uint256)#C2a : externals, iqdebug, same_cell
+  - Pool_ed7a711b::Pool.getUserAccountData(address)#C0 : addresses, baseline, entry_keyed, externals, iqdebug, range, same_cell, state, unfilled
+  - Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#C0 : addresses, externals, iqdebug, range, same_cell, state
