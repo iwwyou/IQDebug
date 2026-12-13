@@ -1,0 +1,61 @@
+{
+ "summary": {
+  "generator": "d2-b.10",
+  "mode": "boundary",
+  "engine_commit": "9a4e537af742846549dc0a532fa0211534e54864",
+  "generated": "2026-12-13T23:49:06",
+  "scope": "defs_dbg.txt",
+  "irel": false,
+  "functions": 2,
+  "stage": {
+   "ok": 2
+  },
+  "func_timeout_s": 1200,
+  "target_timeout_s": 1800,
+  "cases": 2,
+  "invalid_cases": 0,
+  "kinds": {
+   "B0": 2
+  },
+  "cases_per_function": {
+   "1": 2
+  },
+  "with_direct_comparison": 0,
+  "ast_not_found": 0,
+  "slot_check_ast_only": 0,
+  "const_diff_functions": 1,
+  "completeness": {
+   "partial": 2
+  },
+  "unsupported_reason": {},
+  "unsupported_yul_detail": {},
+  "engine_check": {
+   "ok": 2
+  },
+  "unfilled_by": {
+   "tool": 4,
+   "generator": 18,
+   "unknown": 0
+  },
+  "evaluate_time_s": {
+   "n": 2,
+   "max": 0.343,
+   "p50": 0.122,
+   "p90": 0.343,
+   "mean": 0.233,
+   "over_60s": 0,
+   "at_or_over_limit": 0
+  },
+  "generation_cap_cases": {},
+  "completeness_engine_checked": {
+   "partial": 2
+  },
+  "completeness_generation_cap": {},
+  "functions_without_case": []
+ },
+ "cases": {
+  "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0": "GovernorBravoDelegate_a9457620/GovernorBravoDelegate.propose__37074b47__B0.json",
+  "VotingEscrow_02ba21bc::VotingEscrow.withdraw()#B0": "VotingEscrow_02ba21bc/VotingEscrow.withdraw__042e5e8d__B0.json"
+ },
+ "invalid": {}
+}

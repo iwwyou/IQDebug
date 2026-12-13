@@ -1,0 +1,110 @@
+{
+ "new": "b10_ga100",
+ "old": "b9_ga100",
+ "dist": {
+  "b10_ga100": {
+   "H:H1_build:abstract_unimplemented": 1,
+   "normal": 81,
+   "panic 0x11": 4,
+   "revert": 14
+  },
+  "b9_ga100": {
+   "H:H1_build:abstract_unimplemented": 1,
+   "normal": 77,
+   "panic 0x11": 6,
+   "revert": 16
+  }
+ },
+ "only_in_one": [],
+ "flip": [
+  {
+   "case_id": "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)#B0",
+   "old": "revert",
+   "new": "normal"
+  },
+  {
+   "case_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()#B0",
+   "old": "revert",
+   "new": "normal"
+  },
+  {
+   "case_id": "SpaceMonkey_84e54382::SpaceMonkey._getRValues(uint256,uint256,uint256,uint256)#B0",
+   "old": "panic 0x11",
+   "new": "normal"
+  },
+  {
+   "case_id": "Tribe_8282a333::Tribe.transferFrom(address,address,uint256)#B0",
+   "old": "revert",
+   "new": "normal"
+  }
+ ],
+ "inputs_same": {
+  "n": 93,
+  "exit_same": 93,
+  "path_sig_same": 93,
+  "mismatch": []
+ },
+ "inputs_differ": {
+  "n": 7,
+  "cases": [
+   {
+    "case_id": "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)#B0",
+    "inputs_changed": [
+     "state._totalSupply"
+    ],
+    "n_changed": 1
+   },
+   {
+    "case_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()#B0",
+    "inputs_changed": [
+     "state.lastClaimedTime[sender]"
+    ],
+    "n_changed": 1
+   },
+   {
+    "case_id": "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0",
+    "inputs_changed": [
+     "unfilled.getCashPrior()"
+    ],
+    "n_changed": 1
+   },
+   {
+    "case_id": "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0",
+    "inputs_changed": [
+     "state.proposals[1].canceled",
+     "state.proposals[1].executed"
+    ],
+    "n_changed": 2
+   },
+   {
+    "case_id": "SpaceMonkey_84e54382::SpaceMonkey._getRValues(uint256,uint256,uint256,uint256)#B0",
+    "inputs_changed": [
+     "param.tFee",
+     "param.tLiquidity"
+    ],
+    "n_changed": 2
+   },
+   {
+    "case_id": "Staking_ee890a71::Staking.unstake(address)#B0",
+    "inputs_changed": [
+     "state._stakedAmount"
+    ],
+    "n_changed": 1
+   },
+   {
+    "case_id": "Tribe_8282a333::Tribe.transferFrom(address,address,uint256)#B0",
+    "inputs_changed": [
+     "param.rawAmount"
+    ],
+    "n_changed": 1
+   }
+  ]
+ },
+ "non_input_keys_changed": {
+  "base_point": 100,
+  "range": 4,
+  "iqdebug": 6
+ },
+ "new_stops_from_normal": [],
+ "criterion_g_pass": true
+}

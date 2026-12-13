@@ -30,7 +30,10 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.10"  # d2-b.10 (2026-12-13 사용자 결정 "z3 단계 넣자 제안한 대로 진행해줘", LOG_impl I-106, DECISIONS 27-55): 기준점 뒤 AST 기반 z3 단계
+VERSION = "d2-b.11"  # d2-b.11 (2026-12-14 사용자 결정 "응 그렇게 고치고 자료흐름은 한계로 두자", LOG_impl I-110, DECISIONS 27-57): z3 단계 결함 수정 넷 —
+#   (가) `{ if (k) revert; … return x; }` 몸도 탈출 갈래(ast_conds._if_branch) (나) 정수 mapping 키로만 쓰이는 칸은 묶지 않는다
+#   (다) z3 번역은 검사 시점의 별칭 상태(z3_ast._at), storage 포인터 필드 쓰기는 값 별칭이 아니라 뿌리 쓰기 (라) 이름 있는 반환 변수 직선 대입 = 반환식.
+# d2-b.10 (2026-12-13 사용자 결정 "z3 단계 넣자 제안한 대로 진행해줘", LOG_impl I-106, DECISIONS 27-55): 기준점 뒤 AST 기반 z3 단계
 #   (z3_ast) — 검사 통과 쪽·checked 산술 암묵 검사를 부드러운 제약으로 순회 순서 사전식으로 함께 풀고, 바뀐 칸은 선호값(d2-b.9)에 가장 가깝게.
 #   폭 0 고정 칸·index·enum 칸·문맥 전역·msg.sender 는 묶는다. 기록 base_point.z3. IQDEBUG_BP_Z3=0 으로 끈다.
 # d2-b.9 (2026-12-13 사용자 결정 "고친다"·"그렇게하자", LOG_impl I-104):
@@ -610,8 +613,12 @@ def build_case(f, slots, kw, walk):
             presets[k] = (0, {"t": "interval", "lo": "0", "hi": "0"})
             zeroed.add(k)
     # (I-106, 27-55) z3 단계가 묶을 칸 — 지금 값에 키 펼치기·배열 길이·원소 index 가 기대는 칸
-    pinned = set(getattr(walk, "fixed_keys", None) or {}) | set(getattr(walk, "array_index_keys", None) or ()) \
-        | set(p0["loop_keys"]) | set(idx_direct) | set(enum_casts)
+    # (I-110 (나)) 정수 mapping 키로만 쓰이는 칸(fixed_keys 사유가 mapping_key 뿐)은 묶지 않는다 — 그 값으로 만드는 구체 경로는 emit 이 다시
+    #   풀므로 값이 바뀌어도 맞다(GovernorBravoDelegate.propose `latestProposalIds[msg.sender]` 를 1 로 묶어 unsat 이던 결함). 반복 상한·배열 index·
+    #   길이처럼 키 펼치기·원소 수가 그 값에 기대는 칸만 묶는다.
+    _fk = getattr(walk, "fixed_keys", None) or {}
+    pinned = {k for k, ks in _fk.items() if set(ks if isinstance(ks, list) else [ks]) - {"mapping_key"}} \
+        | set(getattr(walk, "array_index_keys", None) or ()) | set(p0["loop_keys"]) | set(idx_direct) | set(enum_casts)
     z3_ms = 0                                 # 기록용 벽시계(결과에 쓰지 않는다)
     for _round in range(8):
         pre = dict(presets)

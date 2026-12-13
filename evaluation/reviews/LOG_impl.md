@@ -2523,3 +2523,144 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
    - 원인 후보 함수(StakingRewardsDualV2)는 74 MB 라 원인이 아니다. 한 프로세스 누적 또는 다른 작업과의 겹침으로 본다. 묶음으로 나눈 뒤 프로세스당 223 MB 이하였다.
    - 그때 Dataset/cases_b10 에 남은 낡은 판(벽시계 판)은 재생성 전에 지웠다.
 7. **동결**: 검증·커밋 뒤 baseline 이 cases_b10 을 anvil 로 돌리고 합격 기준을 잴 때까지 생성기·엔진 파일을 바꾸지 않는다.
+
+
+## I-2026-12-13-107 — VERIFY_I-2026-12-13-106 회신 받음(통과), sweep_v2 보고 항목 둘 예약, 커밋 9a4e537af742, 동결 유지
+
+1. **회신**: 검증 세션 VERIFY_I-2026-12-13-106 = 통과.
+   - 해시 10 개가 맞다.
+   - test_gen_cases 를 검증 세션이 다시 돌려 PASSED·ok 183.
+   - cases_b10 과 cases_b9 의 함수 집합·분포가 같고, noz3 판은 b9 와 100/100 같다.
+   - 바뀐 칸 8 은 모두 b9 의 ①a·①b 멈춤을 겨냥한다.
+   - 정적 집계는 정순·역순이 같고 unknown 은 1 이다. DECISIONS 27-55·27-56 확인.
+2. **sweep_v2 에서 따로 집계해 보고할 것**(한계 서술 자료, 검증 세션 요청)
+   - (가) z3 가 기준점(경계 옆 값)을 옮긴 칸 수: 케이스 `range.criterion_b.z3_changed`. Tribe rawAmount·claimDivs lastClaimedTime 같은 설계상 맞바꿈이다. 함수 수와 칸 수를 함께 센다.
+   - (나) 산술 암묵 검사 중 번역 못 한 비율: 케이스 `base_point.z3.arith{total, unresolved, signed}` 합. 정적 근사는 unresolved 5,657 / total 10,588, 부호 있는 식 784.
+   - 둘 다 sweep_v2 케이스에서 바로 셀 수 있다(생성기 변경 불요).
+3. **커밋**: 검증 세션이 9a4e537af742 "261213 2333 push" 로 커밋했다. runlogs 의 묶음 부분 결과(parts/)는 .gitignore 에 들어갔다.
+4. **동결 유지**: baseline 이 cases_b10 을 anvil 로 돌리는 중이다. 그 결과와 사용자 판단이 나올 때까지 생성기·엔진 파일을 바꾸지 않는다.
+
+
+## I-2026-12-13-108 — 분석만(생성기 불변): b10 남은 멈춤 7 함수의 원인과 판정, 번역 못 한 산술 원자 5,655 의 (A)–(D) 분류
+
+0. **받은 것**: 검증 세션 요청(사용자 승인 "응 구현 세션에 그렇게 요청해줘").
+   - 배경: b10 정상 81, (ㄱ) 통과, ①a+①b 12 → 7.
+   - 사용자는 "빠진 산술 검사 53%"(정적 5,657/10,588)를 보고 AST 자료흐름 확장 여부를 정한다.
+   - 생성기는 바꾸지 않았다. 분석 스크립트와, 디버그 출력만 켠 생성 2 함수(runlog `cases_dbg`, `z3dbg.jsonl` 6d74968b0386)만 돌렸다.
+   - 멈춘 자리는 baseline `results/exec/b10_ga100.jsonl` 의 revert_location 으로 읽었다(파일럿, 봉인 대상 아님).
+1. **남은 7 함수**(`analyze_stops.py` 4e85d12d79bf → `stops_analysis.json` 8e21b627cc92)
+   - 판정 기준: (A) 직선 코드 자료흐름, (B) 갈래·반복·경로 조건, (C) 원리상 불가, (D) z3 단계 쪽 결함·한계.
+   - (1) **Consideration.fulfillAdvancedOrder — (D)**
+     - 멈춤: `ConsiderationInternalView.sol:90` revert InvalidTime.
+     - 조건 87 행 `startTime > block.timestamp || endTime <= block.timestamp` 은 번역된다(advancedOrder.parameters.startTime·endTime, 둘 다 케이스 칸).
+     - 그런데 그 if 의 몸이 `{ if (revertOnInvalid) { revert InvalidTime(); } return false; }` 로 문장이 둘이라, 갈래 분류(`ast_conds._if_branch`)가 plain(검사 아님)으로 본다.
+     - 안쪽 `if (revertOnInvalid)` 는 revert 갈래지만, 조건이 호출 지점(ConsiderationInternal.sol:112)의 리터럴 true 라 변수가 없어 빠진다.
+     - 회귀 verifyT 는 몸이 `revert(..)` 한 문장이라 revert 갈래가 된다. 이것이 차이다. 기준점 (나)(27-54)도 같은 까닭으로 놓쳤다.
+     - 고칠 길: 안쪽 if 의 상수 조건을 접어 revert 갈래로 본다. 자료흐름이 아니다.
+   - (2) **PrimitiveEngine.allocate — (A)**
+     - 멈춤: `PrimitiveEngine.sol:298` revert PoolExpiredError, 297 `if (timestamp > calibrations[poolId].maturity)`, 296 `uint32 timestamp = _blockTimestamp();`.
+     - `_blockTimestamp()`(132 행)은 return 문 없이 이름 있는 반환 변수에 대입한다(`blockTimestamp = uint32(block.timestamp);`). 그래서 Walk 가 callee 반환식을 남기지 않아 opaque(call)이 된다.
+     - 회귀 tsCast 는 `return uint32(block.timestamp);` 라 풀린다. 이것이 차이다.
+     - 고칠 길: 이름 있는 반환 변수 대입을 반환식으로(직선).
+   - (3) **GovernorBravoDelegate.propose — (D)**
+     - 멈춤: `:199` state() 머리 `require(proposalCount >= proposalId && proposalId > initialProposalId)`. 번역은 된다(proposalId = latestProposalIds[msg.sender]).
+     - z3 partial(unsat)의 까닭: z3 단계가 정수 mapping 키 `latestProposalIds[msg.sender]`(proposals[…] 의 키, fixed_keys)를 기준점 값 1 로 묶는다.
+     - 그러면 `1 > initialProposalId` 를 위해 initialProposalId = 0 이 필요한데, 앞선 `require(initialProposalId != 0)` 과 부딪친다.
+     - mapping 키 값은 emit 이 그 값으로 구체 경로를 다시 풀므로 묶지 않아도 된다. 반복 상한·배열 index·길이는 묶어야 한다.
+     - 고칠 길: 정수 mapping 키는 묶지 않는다.
+   - (4) **StakingRewardsDualV2.setRewardRates(10204:266:8) — (B)(+삼항)**
+     - 멈춤: `utils/math/SafeMath.sol:119` sub panic 0x11. 경로: `if (sync_too) sync()` → sync 의 else 갈래 → rewardPerToken → `lastTimeRewardApplicable().sub(lastUpdateTime)`.
+     - 빼는 쪽은 `Math.min(block.timestamp, periodFinish)` = 삼항이라 opaque 다.
+     - 빼지는 쪽 lastUpdateTime 은 sync 의 then 갈래(`_retroCatchUp`)가 쓴 것을 Walk 가 "앞서 쓰임(written_before)"으로 본다. 쓰기 집합이 경로를 가리지 않기 때문이다.
+     - 고칠 길: 쓰기의 지배 관계를 보고(B), 삼항을 z3 If 로 옮긴다.
+     - 정정: 이 파일럿 함수의 z3 상태는 kept 다. unknown(rlimit)은 같은 계약의 다른 함수 24866:891:8 이다.
+   - (5) **VotingEscrow.withdraw — (D)**
+     - 멈춤: `:355` `_totalSupply -= value;` panic 0x11, 354 `uint256 value = _locked.amount;`, 349 `Balance storage _locked = _lockedBalances[msg.sender];`.
+     - z3 번역이 `_locked.amount` 를 리터럴 "0" 으로 푼다. 357 행의 나중 쓰기 `_locked.amount = 0;` 이 필드 별칭으로 기록되기 때문이다.
+     - 결함 둘: storage 포인터 필드 쓰기도 값 별칭이 된다. z3 번역(걸음 뒤)이 걸음 끝의 별칭 상태를 쓴다.
+     - 바르게 풀면 `_totalSupply >= _lockedBalances[msg.sender].amount`(둘 다 케이스 칸, 10·20)라 z3 가 _totalSupply 를 20 으로 올린다.
+   - (6) **History.find — (C)**
+     - 멈춤: `History.sol:225` `uint256 maxIndex = length - 1;`.
+     - length 는 호출 쪽 `(…, uint256 length) = _loadBounds(data)` 의 값이다. `_loadBounds`(355)가 assembly `sload(data.slot)` 로 읽어 비트로 푼 값이라 입력 칸이 없다.
+   - (7) **LockingVault.withdraw — (C)**
+     - 멈춤: `vaults/LockingVault.sol:153` `userData.amount -= uint96(amount);`.
+     - userData 는 `_deposits()[msg.sender]` 이고, `_deposits()` 는 `Storage.mappingAddressToPackedAddressUint("deposits")`(Yul `.slot`)를 돌려준다. 진입 칸 키가 없다(covered_by_runtime_unsupported 꼴).
+   - **7 함수 판정**: (A) 1·(B) 1·(C) 2·(D) 3. 직선 자료흐름 확장만으로 풀리는 것은 PrimitiveEngine 하나다. (D) 셋은 자료흐름이 아니라 z3 단계의 좁은 고침(갈래 분류 상수 접기·mapping 키 묶음 풀기·필드 별칭 시점)이다.
+2. **번역 못 한 산술 원자 분류**(`scan_arith_why.py` d96b2d64367a·`run_arith_why.py` 11ae0363462c → `arith_why.json` 0021320e57f0, 후처리 `split_a.py` → `arith_why_split.json` 790f44f161fc)
+   - 근사: I-106 정적 집계와 같다(진입 이름 전부를 변수로, 같은 자리·연산 하나). 번역 못 한 원자는 5,655 로 I-106 의 5,657 과 2 차이다. 같은 원자 묶기가 분석용 monkeypatch 로 조금 달라졌기 때문이다.
+   - 잎마다 가장 안쪽 사유 하나를 남긴다. 원자 범주 = 잎 범주 중 가장 무거운 것(C > B > D > A).
+   - **원자 5,655**
+     - (A) 2,939(52%). 이 중:
+       - A 확인 412: 대상 함수 몸 안 쓰기가 갈래·반복 밖임을 확인.
+       - A 미확인 2,292: 쓰기가 modifier·callee 안, 튜플 callee 반환, memory 필드 대입 순서, 이름 있는 반환 callee — 갈래 맥락을 보지 않아 일부는 B 일 수 있다.
+       - 삼항만 235.
+     - (B) 2,091(37%)
+     - (C) 189(3%)
+     - (D) 301(5%), (D)+(A) 135(2%)
+   - **함수**(번역 못 한 원자가 있는 1,118 함수, 범주가 겹친다): B 662·A 미확인 538·A 확인 181·D 144·삼항만 118·C 75·D+A 71. 번역 못 한 원자가 모두 A 인 함수는 311 이다.
+   - **잎 사유 상위**
+     - A: memory 지역 초기화 없음 뒤 필드 대입 964, 함수 몸 밖 쓰기(modifier·callee, 갈래 미확인) 647, 튜플 선언 = callee 반환 610, 삼항 457, 직선 index 지역 246, 직선 재대입 238.
+     - B: 반복 안에서 바뀜 929, 갈래 안 재대입 523, 갈래 있는 callee 반환 482.
+     - D: storage 포인터 경로 306(초기화식이 호출 아님 — 재대입·index 지역 등), 깊이 상한 78, 비트 연산 68.
+     - C: 미구현 함수 반환 131, Yul 포인터 20, bytes·string 32.
+   - 기준의 약점: A 미확인이 크다. 쓰기 맥락을 modifier·callee 까지 따라가면 B 로 옮겨 갈 몫이 있어, A 52% 는 위쪽 값이다.
+3. **덧붙여 찾은 z3 단계 결함**(필드 별칭 시점, 위 (5))
+   - 정적: 124 함수에서 산술 원자 302·검사 165 가 그 자리보다 뒤에 생긴 필드 별칭으로 풀린다.
+   - 파일럿: 6 함수(ComptrollerG7·Pool·PrimitiveEngine 3774:504:0·VotingEscrow.withdraw·VotingPower·ve). z3 가 값을 바꾼 6 함수와는 겹치지 않는다 — cases_b10 의 값이 이 결함으로 틀어진 곳은 없다.
+   - 나중 별칭이 진입 칸이면 잘못된 변수로 제약이 들어갈 수 있어, 자료흐름 확장 여부와 별개로 고칠 대상이다. 고치는 것은 사용자 결정 뒤이고, 그 전까지 동결이다.
+4. **동결 유지**: 생성기·엔진 파일은 바꾸지 않았다.
+
+
+## I-2026-12-13-109 — I-108 분석 회신 받음, 사용자 결정 대기, 동결 유지
+
+1. **회신**: 검증 세션이 I-108(LOG_impl af932c3a1b8c)을 받았다. 소스로 두 곳을 확인했다.
+   - PrimitiveEngine `_blockTimestamp()` 는 이름 있는 반환 변수 대입이고 return 이 없다.
+   - VotingEscrow.withdraw 는 `_totalSupply -= value` 뒤에 `_locked.amount = 0` 이 온다.
+2. **다음**: 검증 세션이 판정 (A)1·(B)1·(C)2·(D)3, 정적 분포(A 52% 위쪽 값·B 37%·C 3%·D 5%), 필드 별칭 시점 결함(정적 124 함수)을 사용자께 올려 고칠 범위를 정한다. 결정이 오면 전달받는다.
+3. **동결 유지**: 그때까지 생성기·엔진 파일을 바꾸지 않는다.
+
+
+## I-2026-12-14-110 — 생성기 d2-b.11(사용자 결정 "응 그렇게 고치고 자료흐름은 한계로 두자"): z3 단계 결함 수정 넷, DECISIONS 27-57·27-58, 파일럿 100(Dataset/cases_b11)
+
+0. **받은 것**: 검증 세션 전달.
+   - I-108 분석을 근거로 (가)–(라)를 고친다. 일반 자료흐름 확장은 하지 않고 한계로 적는다. 동결은 이 수정에 한해 풀었다.
+   - 합격 기준(baseline): b10h 정상 82 중 새 멈춤 0. cases_b10 은 남긴다.
+1. **바꾼 파일**(before/ = `runlogs/I-2026-12-14-110/before/`)
+   - `evaluation/Dataset/ast_conds.py` 59eda8b55a27 → 02ebb09758db
+     - (가) `_exit_kind`·`_if_branch`: 몸이 else 없는 탈출 if(revert·return 갈래)들 뒤에 탈출문 하나로 끝나면 마지막 탈출문의 꼴로 본다.
+     - (라) `_has_own_return`·`_named_return_assign`: 자기 return 문이 없는 callee 는 걷는 중 남은 안쪽 callee return 식을 쓰지 않는다. 이름 있는 반환 변수 하나에 직선으로 `=` 대입이 한 번이면 그 식을 반환식(+직선)으로 본다.
+     - (다) 스냅숏(`_snap`)에 field_alias·ptr_alias 를 넣는다. 지역 storage 포인터 필드 쓰기는 값 별칭을 만들지 않고, 끊긴 별칭도 남기지 않는다. `_write_root` 가 storage 포인터를 거친 쓰기의 뿌리(가리키는 진입 이름)를 쓰인 이름으로 남긴다.
+   - `evaluation/Dataset/z3_ast.py` f72669fc0711 → 6bb4119d03c8: (다) `_at` — 검사·산술 자리 번역 동안 Walk 의 필드·포인터 별칭과 지역 쓰기 집합을 그 자리 스냅숏으로 바꿔 둔다.
+   - `evaluation/Dataset/base_point.py` af7f41be8197 → b31ab89c72c9: VERSION d2-b.11. (나) 묶는 칸에서 fixed_keys 사유가 mapping_key 뿐인 칸을 뺀다.
+   - `temp/test_gen_cases.py` 7ef44dee00dd → 1bb7f1752c12(아래 2)
+   - `evaluation/DECISIONS.md` 357f528a99f9 → db8fa28089c7: 27-57(수정 넷)·27-58(한계).
+   - `evaluation/Dataset/CASE_SCHEMA.md` eb6e73abc3e6 → fde0c5e60abe: 판 d2-b.11 머리(형식 같음).
+2. **회귀**(`regress/summary.txt` 89fe432642b6: 생성기 관련 5 개 rc=0·FAIL 0; test_gen_cases ok 192 PASSED)
+   - (가) nestedRev: `_vt(s, true)` 의 바깥 if 가 return 갈래로 분류되고, s 가 같은 조건의 plainRet(if-return)과 같은 값(≤ TS)이다.
+   - (가) 음성 nestedPlain: 몸이 탈출로 끝나지 않으면 plain 이다. 기준점은 plain if 의 참 쪽(TS + 1, 27-31)이다.
+   - (나) govLike: `latestG[msg.sender]`(canceledG 의 정수 키)를 묶지 않아 z3 가 count ≥ latest > init 로 맞춘다(changed).
+   - (나) 음성 idxPin: 배열 index 칸 posA 는 계속 묶여 `p + 1 > 7` 이 unsat(partial), posA = 0.
+   - (다) withdrawLike: 나중 쓰기 `l.amount = 0` 이 앞 읽기에 끼지 않아 supplyG ≥ lockedG[msg.sender].amount.
+   - (다) 음성 afterWrite: 쓴 뒤 읽기는 written_before 로 번역하지 않고 값을 바꾸지 않는다.
+   - (다) memTiming: memory 필드 별칭도 검사 시점으로 풀려 a 로 풀린다(나중 `m.amount = b` 아님). kept.
+   - (라) namedRet: `t = uint32(block.timestamp)` → maturityG = TS + 1.
+   - (라) 음성 namedBranchy: 갈래 있는 이름 있는 반환은 풀지 않는다.
+   - 만들다 고친 것: 처음 (다)는 storage 포인터 필드 쓰기를 `_invalidate_local` 로 보내 끊긴 별칭(None)을 남겼다. 그러면 쓴 뒤 읽기가 path_unresolved 가 된다(보수적이지만 사유가 흐림). 그래서 끊긴 별칭을 남기지 않고 뿌리 쓰기로 written_before 가 되게 했다.
+3. **파일럿 100**(`Dataset/cases_b11` manifest **47b0049b4da9**, cases_b10 은 그대로; 요약 `summary_z3.json` e16aef04035b)
+   - 함수 집합: b10 과 같다.
+   - full 49·partial 25·unsupported 26, ok 87·yul 13 — b10 과 같다. 기준 B 위반 0.
+   - z3: kept 90·changed 10(칸 12)·partial 0·unknown 0, 부드러운 제약 236/236.
+   - b10 대비 값이 바뀐 함수는 **4** 이고 정확히 네 꼴이다.
+     - GovernorBravoDelegate.propose(2088:2462:0): `latestProposalIds[msg.sender]` 1→2, z3 partial→changed(5/5) — (나).
+     - PrimitiveEngine.allocate(8076:1587:0): `calibrations[poolId].maturity` 10→1700000000 — (라)(`timestamp > maturity` 회피).
+     - VotingEscrow.withdraw(8366:713:1): `_totalSupply` 10→20 — (다).
+     - Consideration.fulfillAdvancedOrder(6494:395:0): `advancedOrder.parameters.endTime` 200→1700000001 — (가).
+   - b10 의 z3 변경 6 함수는 값이 그대로다.
+4. **정적 영향**(I-106 과 같은 근사; `scan_z3_scope.py` 22e093078b61 = I-106 판 복사 + (나) 묶음 규칙, `run_scan.py` 묶음 11 × 정순·역순; `z3_scope.json` b5e17f917cb4, 순서 일치 `z3_scope_order_check.json` 264bfffb6ed3 = 차이 0; 비교 `compare_static.py` a124c86e845d → `static_diff.json` 7dbea0ec4bb9)
+   - 새 status: kept 1,593·changed 1,029·partial 30·unknown 1(그대로 StakingRewardsDualV2 24866:891:8).
+   - 부드러운 제약 7,632→7,802, 산술 자리 10,588→10,649, 번역 못 한 산술 5,657→5,642.
+   - 옛(d2-b.10)·새 차이 115 함수: 값이 달라진 69, status 가 달라진 28(partial→changed 21·kept→changed 4·changed→kept 2·changed→partial 1), 제약 수 늘어남 70·줄어듦 11.
+   - **필드 별칭 시점 결함 124 함수**(I-108): 70 이 달라졌다(값 31·status 13, 제약 늘어남 53·줄어듦 8). 54 는 그대로다(나중 별칭이 상수·opaque 로 풀려 원래 제약에 들지 않던 것 등).
+   - changed→partial 1 함수: 제대로 풀린 제약이 앞의 것과 함께 만족 불가가 된 경우다(결함 함수 쪽).
+   - 묶음별 최대 메모리 91–221 MB.
+5. **동결**: 검증·커밋 뒤 baseline 이 cases_b11 을 돌려 b10h 정상 82 중 새 멈춤 0 을 볼 때까지 생성기·엔진 파일을 바꾸지 않는다.

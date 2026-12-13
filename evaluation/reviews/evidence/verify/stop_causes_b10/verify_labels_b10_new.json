@@ -1,0 +1,10 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-13-168/b10_evidence/evidence.json sha256 a5ec57ba73c1",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-3)",
+ "scope": "n_to_judge 2",
+ "labels": [
+  {"i": 6, "fn": "GovernorAlpha.queue", "class": "③", "why": "require(state(proposalId) == Succeeded) — z3 가 canceled·executed 를 false 로 바꿨지만 state() 는 갈래 많은 상태 기계(블록 번호 대 start/endBlock, 득표, 정족수, eta)라 여전히 Succeeded 가 아님 — 상태 계산 함수 결과"},
+  {"i": 13, "fn": "Staking.unstake", "class": "②", "why": "payable(delegator).transfer(amount) — ETH 보내기(대상 잔고 부족). z3 로 _stakedAmount -= amount 의 0x11 이 풀려 더 깊은 송금 문장에서 멈춤"}
+ ]
+}

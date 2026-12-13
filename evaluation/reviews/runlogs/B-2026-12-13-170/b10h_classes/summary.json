@@ -1,0 +1,201 @@
+{
+ "tool": "stop-causes-3",
+ "run": {
+  "name": "b10h_ga100",
+  "jsonl_sha": "5a95b968eaf9",
+  "meta": {
+   "started": "2026-12-13T23:41:42",
+   "argv": [
+    "--first",
+    "100",
+    "--cases",
+    "../../Dataset/cases_b10",
+    "--ctor-deps",
+    "../../reviews/evidence/ctor_deps_pilot.json",
+    "--no-perturb",
+    "--out",
+    "b10h_ga100"
+   ],
+   "harness_version": {
+    "case_v2.py": "bded6a525043",
+    "exec_record.py": "bdc656238324",
+    "run_exec_v2.py": "c0999846a88a",
+    "common.py": "50096fa4d71f"
+   },
+   "cases_dir": "cases_b10",
+   "generator": "d2-b.10",
+   "manifest_sha256": "da71b6271655102ec96391b43f7849316e85f7aa8fedb7e426e1b20cc75f29f1",
+   "forge": "forge Version: 1.9.0",
+   "anvil": "anvil Version: 1.9.0",
+   "ctor_deps": {
+    "file": "../reviews/evidence/ctor_deps_pilot.json",
+    "sha256": "d95c69ef4120b3a0f0e8b6cebe127e1b978295d0a451b32fcadc1e8f33d2bfdf",
+    "version": "ctor-deps-2"
+   },
+   "perturb": false
+  }
+ },
+ "labels_sha": "81b348a87537",
+ "functions": 100,
+ "state": {
+  "normal": 82,
+  "stopped": 18
+ },
+ "class": {
+  "①a": 3,
+  "①b": 4,
+  "②": 6,
+  "③": 3,
+  "④": 2
+ },
+ "class_by": {
+  "label": 15,
+  "auto": 3
+ },
+ "vs": {
+  "b10_ga100": {
+   "jsonl_sha": "f466cba9480d",
+   "generator": "d2-b.10",
+   "harness_version": {
+    "case_v2.py": "cffe5d98df55",
+    "exec_record.py": "bdc656238324",
+    "run_exec_v2.py": "c0999846a88a",
+    "common.py": "50096fa4d71f"
+   },
+   "state": {
+    "normal": 81,
+    "stopped": 19
+   },
+   "counts": {
+    "normal_to_stopped": 0,
+    "stopped_to_normal": 1,
+    "stop_shape_changed": 1,
+    "only_in_one": 0
+   },
+   "normal_to_stopped": [],
+   "stopped_to_normal": [
+    {
+     "function_id": "ArthPoolRouter_cc6088ae::ArthPoolRouter.mintFractionalARTHAndStakeWithETH(contract IARTHPool,uint256,uint256,uint256,contract IStakingRewards,bool,uint256)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": null,
+      "loc": "Router/ArthPoolRouter.sol:7316:173"
+     }
+    }
+   ],
+   "stop_shape_changed": [
+    {
+     "function_id": "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)",
+     "old": "H1_build:abstract_unimplemented",
+     "new": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": null,
+      "loc": "CToken.sol:16997:50"
+     },
+     "class": "②"
+    }
+   ],
+   "only_in_one": []
+  },
+  "b9_ga100": {
+   "jsonl_sha": "f451d4b5b1e3",
+   "generator": "d2-b.9",
+   "harness_version": {
+    "case_v2.py": "cffe5d98df55",
+    "exec_record.py": "bdc656238324",
+    "run_exec_v2.py": "c0999846a88a",
+    "common.py": "50096fa4d71f"
+   },
+   "state": {
+    "normal": 77,
+    "stopped": 23
+   },
+   "counts": {
+    "normal_to_stopped": 0,
+    "stopped_to_normal": 5,
+    "stop_shape_changed": 2,
+    "only_in_one": 0
+   },
+   "normal_to_stopped": [],
+   "stopped_to_normal": [
+    {
+     "function_id": "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "ERC20: Total supply exceeded",
+      "loc": "AgriUTToken.sol:2194:81"
+     }
+    },
+    {
+     "function_id": "ArthPoolRouter_cc6088ae::ArthPoolRouter.mintFractionalARTHAndStakeWithETH(contract IARTHPool,uint256,uint256,uint256,contract IStakingRewards,bool,uint256)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": null,
+      "loc": "Router/ArthPoolRouter.sol:7316:173"
+     }
+    },
+    {
+     "function_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "Not yet",
+      "loc": "BSB_StakingSmartStakers.sol:19556:80"
+     }
+    },
+    {
+     "function_id": "SpaceMonkey_84e54382::SpaceMonkey._getRValues(uint256,uint256,uint256,uint256)",
+     "old": {
+      "kind": "panic",
+      "panic_code": "0x11",
+      "error_string": null,
+      "loc": "SPMK/SpaceMonkey.sol:12560:53"
+     }
+    },
+    {
+     "function_id": "Tribe_8282a333::Tribe.transferFrom(address,address,uint256)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "Tribe: transfer amount exceeds spender allowance",
+      "loc": "Tribe.sol:10567:29"
+     }
+    }
+   ],
+   "stop_shape_changed": [
+    {
+     "function_id": "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)",
+     "old": "H1_build:abstract_unimplemented",
+     "new": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": null,
+      "loc": "CToken.sol:16997:50"
+     },
+     "class": "②"
+    },
+    {
+     "function_id": "Staking_ee890a71::Staking.unstake(address)",
+     "old": {
+      "kind": "panic",
+      "panic_code": "0x11",
+      "error_string": null,
+      "loc": "Staking.sol:2852:23"
+     },
+     "new": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": null,
+      "loc": "Staking.sol:3034:35"
+     },
+     "class": "②"
+    }
+   ],
+   "only_in_one": []
+  }
+ }
+}

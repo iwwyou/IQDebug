@@ -17,6 +17,7 @@
   unsat[{kind, where}], arith{total, unresolved, signed}, …}. 걸린 시간(ms)은 케이스 파일 바이트 재현(27-50) 때문에 케이스에 두지 않고
   gen_cases 가 manifest 함수 행 time_s.z3 에 싣는다.
 """
+import contextlib
 import json
 import os
 import re
@@ -213,6 +214,20 @@ def _arith_tree(a, tr):
     return {"t": "bin", "op": "!=", "l": r, "r": _lit(0)}, None          # / %
 
 
+@contextlib.contextmanager
+def _at(walk, snap):
+    """(2026-12-14, LOG_impl I-110 (다)) 번역 동안 Walk 의 필드·포인터 별칭과 지역 쓰기 집합을 그 검사·산술 자리 시점의 것으로 바꿔 둔다 —
+    걸음 끝 상태를 쓰면 나중 쓰기(`l.f = x`)가 그보다 앞 읽기에 끼어 잘못된 식이 된다(VotingEscrow.withdraw, 정적 124 함수)."""
+    keep = (walk._field_alias, walk._ptr_alias, walk._local_written)
+    walk._field_alias = snap.get("field_alias", walk._field_alias)
+    walk._ptr_alias = snap.get("ptr_alias", walk._ptr_alias)
+    walk._local_written = set(snap["local_written"])
+    try:
+        yield
+    finally:
+        walk._field_alias, walk._ptr_alias, walk._local_written = keep
+
+
 def soft_list(walk, tr):
     """→ (부드러운 제약 [(seq, kind, 트리, want, where, whys)], 산술 집계). 순회 순서, 같은 자리·같은 뜻은 하나."""
     out, seen = [], set()
@@ -222,14 +237,16 @@ def soft_list(walk, tr):
         if want is None:
             continue                                                  # plain if·반복 조건은 검사가 아니다
         whys = []
-        t = tr.tree(ch["cond"], ch["subst"], ch["snap"], ch["written"], whys)
+        with _at(walk, ch["snap"]):
+            t = tr.tree(ch["cond"], ch["subst"], ch["snap"], ch["written"], whys)
         key = ("c", ch["where"]["src"], want, json.dumps(t, sort_keys=True))   # 같은 자리라도 호출 지점(치환)이 다르면 다른 제약
         if key in seen:
             continue
         seen.add(key)
         out.append((ch["seq"], ch["kind"], t, want, ch["where"], whys))
     for a in walk.arith:
-        t, why = _arith_tree(a, tr)
+        with _at(walk, a["snap"]):
+            t, why = _arith_tree(a, tr)
         key = ("a", a["where"]["src"], a["op"], json.dumps(t, sort_keys=True) if t is not None else why)
         if key in seen:
             continue

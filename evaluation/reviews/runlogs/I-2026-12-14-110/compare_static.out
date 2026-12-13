@@ -1,0 +1,29 @@
+{
+ "functions": 2653,
+ "status_transitions": {
+  "changed→changed": 1004,
+  "changed→kept": 2,
+  "changed→partial": 1,
+  "kept→changed": 4,
+  "kept→kept": 1591,
+  "partial→changed": 21,
+  "partial→partial": 29,
+  "unknown→unknown": 1
+ },
+ "differ": {
+  "functions": 115,
+  "status_changed": 28,
+  "values_changed": 69,
+  "soft_total_up": 70,
+  "soft_total_down": 11
+ },
+ "late_alias_functions": 124,
+ "late_alias_differ": {
+  "functions": 70,
+  "status_changed": 13,
+  "values_changed": 31,
+  "soft_total_up": 53,
+  "soft_total_down": 8
+ },
+ "late_alias_unchanged": 54
+}

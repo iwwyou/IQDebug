@@ -1,0 +1,9 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "b10h_evidence/evidence.json sha256 5184fc62dcf3",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-3)",
+ "scope": "n_to_judge 1",
+ "labels": [
+  {"fn": "CToken.seizeInternal", "class": "②", "why": "uint allowed = comptroller.seizeAllowed(..); if (allowed != 0) revert LiquidateSeizeComptrollerRejection — 수신자가 컨트랙트 타입이라 반환 칸이 없고(unfilled contract_receiver_return, by tool) mock 기본값 1 로 정해진 검사. 빌드 실패(H1)가 가리던 앞쪽 멈춤"}
+ ]
+}

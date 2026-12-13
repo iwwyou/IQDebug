@@ -36,6 +36,47 @@ def _straight_getter(cd):
     return True
 
 
+def _has_own_return(cd):
+    """(I-110) 함수 몸에 자기 return 문이 있는가(몸 AST 에는 다른 함수 정의가 없다)."""
+    stack = [cd.get("body")]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, list):
+            stack.extend(x)
+        elif isinstance(x, dict):
+            if x.get("nodeType") == "Return":
+                return True
+            stack.extend(v for v in x.values() if isinstance(v, (dict, list)))
+    return False
+
+
+def _named_return_assign(cd):
+    """(I-110 (라)) 반환 변수 하나가 이름이 있고, modifier 없이 몸이 직선(지역 선언·require/assert·대입 문장만)이며, 그 변수에 `=` 대입이
+    꼭 한 번(맨 바깥 문장)이면 그 오른쪽 식. 아니면 None(갈래·반복이 있거나 여러 번 대입)."""
+    rps = (cd.get("returnParameters") or {}).get("parameters") or []
+    if cd.get("modifiers") or len(rps) != 1 or not rps[0].get("name"):
+        return None
+    rid = rps[0]["id"]
+    found = None
+    for x in ((cd.get("body") or {}).get("statements")) or []:
+        t = x.get("nodeType")
+        if t == "VariableDeclarationStatement":
+            continue
+        if t != "ExpressionStatement":
+            return None
+        e = x.get("expression") or {}
+        if e.get("nodeType") == "FunctionCall" and (e.get("expression") or {}).get("name") in ("require", "assert"):
+            continue
+        if e.get("nodeType") != "Assignment":
+            return None
+        lhs = e.get("leftHandSide") or {}
+        if lhs.get("nodeType") == "Identifier" and lhs.get("referencedDeclaration") == rid:
+            if e.get("operator") != "=" or found is not None:
+                return None
+            found = e.get("rightHandSide")
+    return found
+
+
 YUL_WORLD = {"extcodesize", "extcodehash", "balance", "returndatasize", "blockhash", "gas"}   # (27-40 (다)) 입력 밖 세계 읽기
 MAX_DEPTH = 3
 # (2026-12-12, LOG_impl I-48) 외부 호출 기록(27-34·27-35)만 엔진 슬롯 도출과 같은 깊이까지 내려간다(engine_api: depth > 6 이면 멈춤).
@@ -376,7 +417,9 @@ class Walk:
     def _snap(self):
         """(I-106) 이 시점의 지역 쓰기·둘러싼 반복에서 쓰이는 이름 — z3 번역이 지역 값 별칭을 이 시점 기준으로 푼다."""
         return {"local_written": frozenset(self._local_written),
-                "loops": frozenset(set().union(*self._loops) if self._loops else ())}
+                "loops": frozenset(set().union(*self._loops) if self._loops else ()),
+                # (I-110 (다)) 이 시점의 필드·포인터 별칭 — z3 번역은 걸음 끝 상태가 아니라 이것을 쓴다(나중 쓰기 `l.f = x` 가 앞 읽기에 끼던 결함)
+                "field_alias": dict(self._field_alias), "ptr_alias": dict(self._ptr_alias)}
 
     def _note_arith(self, n, subst):
         """(I-106) checked 산술 자리 기록 — `a op b`(+ − × ÷ %)·복합 대입(`x -= y` 등)·`++`/`--`. 정수 타입 식만, unchecked 블록 밖만."""
@@ -493,6 +536,14 @@ class Walk:
 
     def _write_root(self, lhs, subst):
         r = self.render(lhs, subst) if isinstance(lhs, dict) else None
+        if r is None and isinstance(lhs, dict):
+            # (I-110 (다)) 지역 storage 포인터를 거친 쓰기(`Balance storage l = m[a]; l.amount = 0;`)는 가리키는 진입 이름의 쓰기다
+            b = lhs
+            while isinstance(b, dict) and b.get("nodeType") in ("MemberAccess", "IndexAccess"):
+                b = b.get("expression") if b.get("nodeType") == "MemberAccess" else b.get("baseExpression")
+            d = self._local_decl(b) if isinstance(b, dict) and b.get("nodeType") == "Identifier" else None
+            if d is not None and d.get("storageLocation") == "storage" and d["id"] in self._ptr_alias:
+                r = self._render_alias(lhs, subst)
         if r:
             self._written.add(re.split(r"[\[.]", r, 1)[0])
 
@@ -526,9 +577,11 @@ class Walk:
         if t == "Assignment" and n.get("operator") == "=":
             lhs, rhs = n.get("leftHandSide") or {}, n.get("rightHandSide") or {}
             d = self._local_decl(lhs.get("expression")) if lhs.get("nodeType") == "MemberAccess" else None
-            if d is not None and d["id"] not in subst:
+            if d is not None and d["id"] not in subst and d.get("storageLocation") != "storage":
+                # (I-110 (다)) storage 포인터 필드 쓰기는 storage 쓰기다 — 값 별칭으로 두지 않는다(뿌리는 _write_root 가 쓰인 이름으로)
                 self._field_alias[(d["id"], lhs.get("memberName"))] = (rhs, subst)
-            elif lhs.get("nodeType") in ("MemberAccess", "IndexAccess"):
+            elif lhs.get("nodeType") in ("MemberAccess", "IndexAccess") and not (d is not None and d.get("storageLocation") == "storage"):
+                # (I-110 (다)) 지역 storage 포인터의 바로 아래 필드 쓰기는 끊긴 별칭을 남기지 않는다 — 뿌리 쓰기(_write_root)로 뒤 읽기는 written_before
                 self._invalidate_local(lhs, subst)           # (I-101) `l.a.b = x`·`l.arr[i] = x` — l.a·l.arr 의 별칭을 끊는다
             elif lhs.get("nodeType") == "Identifier":
                 d = self._local_decl(lhs)
@@ -682,7 +735,16 @@ class Walk:
             self._walk_function(cd, cs, depth + 1, via + [cd.get("name")])
             self._last_ret = (id(n), self._ret_decl)
             self._last_ret_expr = (id(n), self._ret_expr)
-            if self._ret_expr is not None:
+            if not _has_own_return(cd):
+                # (I-110 (라)) return 문이 없는 callee — 걷는 중 안쪽 callee 의 return 식이 남아 있을 수 있으므로 쓰지 않고,
+                #   이름 있는 반환 변수 하나에 직선으로 한 번 대입하고 끝나면 그 대입식을 반환식으로 본다(PrimitiveEngine `_blockTimestamp`)
+                nr = _named_return_assign(cd)
+                self._ret_expr = (nr, cs) if nr is not None else None
+                self._last_ret_expr = (id(n), self._ret_expr)
+                if nr is not None:
+                    self._call_ret[id(n)] = self._ret_expr
+                    self._call_straight.add(id(n))
+            elif self._ret_expr is not None:
                 self._call_ret[id(n)] = self._ret_expr
                 if _straight_getter(cd):
                     self._call_straight.add(id(n))
@@ -987,14 +1049,8 @@ class Walk:
         return None
 
 
-def _if_branch(n):
-    """IfStatement 참 갈래의 꼴: revert(문장 하나가 revert·revert(...)·throw) | return(문장 하나가 return) | plain."""
-    tb = n.get("trueBody") or {}
-    stmts = tb.get("statements") if tb.get("nodeType") == "Block" else [tb]
-    stmts = [x for x in (stmts or []) if isinstance(x, dict)]
-    if len(stmts) != 1:
-        return "plain"
-    x = stmts[0]
+def _exit_kind(x):
+    """문장 하나가 탈출이면 revert | return, 아니면 None."""
     t = x.get("nodeType")
     if t in ("RevertStatement", "Throw"):
         return "revert"
@@ -1004,7 +1060,26 @@ def _if_branch(n):
             return "revert"
     if t == "Return":
         return "return"
-    return "plain"
+    return None
+
+
+def _if_branch(n):
+    """IfStatement 참 갈래의 꼴: revert(문장 하나가 revert·revert(...)·throw) | return(문장 하나가 return) | plain.
+    (2026-12-13 사용자 결정 "응 그렇게 고치고 자료흐름은 한계로 두자", LOG_impl I-110 (가)) 몸이 `{ if (k) revert; … return x; }` 처럼
+    else 없는 탈출 if(revert·return 갈래) 들 뒤에 탈출문 하나로 끝나면, 그 갈래로 들어가면 반드시 탈출한다 — 마지막 탈출문의 꼴로 본다
+    (Seaport `_verifyTime` 의 `{ if (revertOnInvalid) { revert InvalidTime(); } return false; }` → return). 예전엔 문장이 둘이라 plain 이었다."""
+    tb = n.get("trueBody") or {}
+    stmts = tb.get("statements") if tb.get("nodeType") == "Block" else [tb]
+    stmts = [x for x in (stmts or []) if isinstance(x, dict)]
+    if not stmts:
+        return "plain"
+    last = _exit_kind(stmts[-1])
+    if last is None:
+        return "plain"
+    for x in stmts[:-1]:
+        if not (x.get("nodeType") == "IfStatement" and x.get("falseBody") is None and _if_branch(x) in ("revert", "return")):
+            return "plain"
+    return last
 
 
 def _struct_field(ast, call, member):

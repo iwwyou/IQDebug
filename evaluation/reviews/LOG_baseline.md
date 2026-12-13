@@ -3554,3 +3554,176 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - B-155 6 의 계획(실행·compare_runs·stop_causes 이어 쓰기·depth_shift).
    - b10 보고 뒤: B-161·162 의 하네스 두 수정을 harness/ 로 옮기고, 같은 케이스에 하네스만 바꿔 다시 실행한다.
 5. 상태: 기록 항목.
+
+## B-2026-12-13-167 — 파일럿 100 기준 실행 b10_ga100 시작(d2-b.10, z3 단계)
+
+1. 검증 세션 시작 알림: 구현 세션 I-106(d2-b.10, z3 단계) 검증 통과, 커밋 9a4e537af742 "261213 2333 push". 구현 세션은 동결했고, 다른 엔진 실행은 없다.
+2. 시작 전 확인:
+   - HEAD 9a4e537.
+   - cases_b10 manifest sha256 da71b6271655…(알림과 같음), generator d2-b.10, 100 케이스, case_id 집합이 cases_b9 와 같다. cases_b9 manifest f5eb53e413b9… 는 그대로다.
+   - 하네스: case_v2 cffe5d98df55, exec_record bdc656238324, run_exec_v2 c0999846a88a, common 50096fa4d71f. b9 와 같고 staged 수정은 넣지 않았다.
+   - b10 이름의 이전 결과는 없고, anvil·forge 프로세스는 0 이다.
+3. 명령(harness 폴더, 백그라운드, 직렬): `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b10 --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out b10_ga100`. 출력 로그는 results/exec/b10_ga100.log 다.
+4. 보고 순서:
+   - compare_runs(b10 대 b9, (ㄱ)).
+   - stop_causes 판정 교환(--carry labels_b9_final --carry-run b9_ga100).
+   - depth_shift.
+   - (ㄴ) ①a+①b 전후.
+   - z3 가 값을 바꾼 6 함수(SpaceMonkey._getRValues, BSB_StakingSmartStakers.claimDivs, Staking.unstake, AgriUTToken._transfer, GovernorAlpha.queue, Tribe.transferFrom)의 결과는 따로 적는다.
+   - 나머지 94 함수는 exit·path_sig 가 b9 와 같은지 본다.
+5. 상태: 기록 항목(실행 중).
+
+## B-2026-12-13-168 — b10_ga100 결과, (ㄱ) 판정, z3 6 함수, 손 판정 대상 2 건(판정 해시만)
+
+1. 실행: exit 0, done 312.8 s.
+   - 출력: results/exec/b10_ga100.jsonl f466cba9480d(100 행), .meta.json 705a65c62e9b, .log 9a3dae955bc7.
+   - 끝난 뒤 남은 anvil·forge 는 0 이다.
+2. 분포:
+   - b10: normal 81, revert 14, panic 0x11 4, H1_build 1(CToken.seizeInternal).
+   - b9: normal 77, revert 16, 0x11 6, H1 1.
+3. 비교: `compare_runs.py b10_ga100 b9_ga100`. 출력은 runlogs/B-2026-12-13-168/compare_b10_b9.json(9a229c6b15e8)이다.
+   - (ㄱ) b9 정상 77 가운데 b10 에서 새로 멈춘 함수는 0 이다. 통과(criterion_g_pass true).
+   - 정상↔멈춤 변화 4 건은 모두 멈춤 → 정상이다: AgriUTToken._transfer(revert), BSB_StakingSmartStakers.claimDivs(revert), SpaceMonkey._getRValues(panic 0x11), Tribe.transferFrom(revert).
+   - 케이스 입력이 같은 함수 93 개는 모두 exit 꼴과 path_sig 가 b9 와 같다.
+   - 입력이 바뀐 함수는 7 개다. z3 6 과 CToken.seizeInternal 이다. CToken 은 unfilled 에 getCashPrior() 가 새로 들어갔다. B-157 에서 넘긴 "미구현 callee ⊤ 가 빈칸에 없다" 질문이 반영된 것으로 보인다. 결과는 여전히 H1 이다.
+   - 검증 세션 예고는 "94 함수 같음" 이었으나 입력이 같은 함수는 93 이다. 차이 1 이 CToken 이다.
+4. z3 가 값을 바꾼 6 함수(b9 → b10):
+   - AgriUTToken._transfer: _totalSupply 를 바꿨다. revert(82 줄 Total supply exceeded) → normal.
+   - BSB_StakingSmartStakers.claimDivs: lastClaimedTime[sender] 를 바꿨다. revert(761 줄 Not yet) → normal.
+   - SpaceMonkey._getRValues: tFee·tLiquidity 를 바꿨다. panic 0x11 → normal.
+   - Tribe.transferFrom: rawAmount 를 바꿨다. revert(374 줄 sub96) → normal.
+   - Staking.unstake: _stakedAmount 를 바꿨다. panic 0x11 은 사라지고, 더 깊은 115 줄 `payable(delegator).transfer(amount)` revert 에서 멈춘다(새 꼴, 손 판정 대상).
+   - GovernorAlpha.queue: proposals[1].canceled·executed 를 바꿨다. 186 줄 같은 자리에서 멈춘다(꼴 같음, 입력 바뀜이라 다시 판정 대상).
+5. stop_causes(f87a50415173):
+   - 멈춤 19 = 자동 4 + 증거 15.
+   - 자동 4:
+     - ⑦ 1: CToken.
+     - ①b 3(panic 0x11): History.find, LockingVault.withdraw, VotingEscrow.withdraw.
+   - 증거: runlogs/B-2026-12-13-168/b10_evidence/evidence.json(a5ec57ba73c1), --carry labels_b9_final.json --carry-run b9_ga100.
+     - n 15, carried 14(입력 바뀜 1 = GovernorAlpha.queue), n_to_judge 2(새 꼴 Staking.unstake + GovernorAlpha.queue).
+     - 그대로 이어 쓰는 13 건: ArthPoolRouter, BorrowLogic, ConsiderationInternal._transfer, ConsiderationPure._verifyProof, Consideration.fulfillAdvancedOrder, TokenVault, GovernorBravoDelegate.propose, Pool.setUserUseReserveAsCollateral, PrimitiveEngine.allocate, RewardsManager, SpaceMonkey.transferToAddressETH, StakingRewardsDualV2.setRewardRates, SushiToken.delegateBySig.
+6. baseline 판정 파일(2 건): runlogs/B-2026-12-13-168/baseline_labels_b10_new.json, sha256 479427848ef4e28d16ffabe9fb914223daea214fe0d6b28744d60da4cf8d2f65. 분류 수와 (ㄴ) 은 공개·대조 뒤에 적는다.
+7. 상태: 검증 요청(1–5). 판정 해시를 교환한다.
+
+## B-2026-12-13-169 — b10 손 판정 독립 대조 2/2 일치, b10 최종 원인 분포, (ㄴ), depth_shift
+
+1. 판정 대조:
+   - 검증 세션 판정 파일 reviews/evidence/verify/stop_causes_b10/verify_labels_b10_new.json 의 sha256 은 987ab06d6b01846e510897abf0ae9e58e02909897d840b3fd6bfe16e1147fe61 로, 알림과 같다.
+   - 두 건 모두 같은 분류다: GovernorAlpha.queue ③, Staking.unstake ②.
+2. 최종 판정 파일: runlogs/B-2026-12-13-168/labels_b10_final.json(b84bcd4c7952), 15 건.
+   - 이어 쓴 13 건 + 새 판정 2 건이다.
+   - 처음에는 인라인으로 만들었다. 같은 내용을 make_labels_b10_final.py(a329c0796552)로 옮겨 다시 돌렸고, 같은 바이트가 나왔다.
+3. 최종 집계: `stop_causes.py --run b10_ga100 --base b9_ga100 b5_ga100c --labels labels_b10_final.json`. 출력은 runlogs/B-2026-12-13-168/b10_classes/ 다(summary.json e1de84f4c4b8, classes.jsonl 604d5ef132ef).
+   - 정상 81, 멈춤 19(자동 4 + 판정 15).
+   - 분류: ①a 3, ①b 4, ② 6, ③ 3, ④ 2, ⑤ 0, ⑥ 0, ⑦ 1. 검증 세션 집계와 같다.
+   - ①a 3: Consideration.fulfillAdvancedOrder, PrimitiveEngine.allocate, GovernorBravoDelegate.propose.
+   - ①b 4: 0x11 자동 3(History.find, LockingVault.withdraw, VotingEscrow.withdraw) + StakingRewardsDualV2.setRewardRates.
+   - b9 대비: 멈춤 → 정상 4, 정상 → 멈춤 0, 꼴 바뀜 1(Staking.unstake).
+   - b5_ga100c 대비: 멈춤 → 정상 7, 정상 → 멈춤 0, 꼴 바뀜 2.
+4. 합격 기준:
+   - (ㄱ) b9 정상 77 가운데 새 멈춤 0 이다. 통과(B-168 3).
+   - (ㄴ) ①a+①b 는 b9 12 → b10 7 이다(①a 5 → 3, ①b 7 → 4).
+   - ① 에서 빠진 5 건의 행선: 정상 4(AgriUT ①a, BSB claimDivs ①a, SpaceMonkey._getRValues ①b, Tribe ①b), ② 1(Staking.unstake ①b → ② ETH 송금).
+5. depth_shift: `depth_shift.py b10_ga100 b10_classes/classes.jsonl b9_ga100 ../B-2026-12-13-153/b9_classes/classes.jsonl depth_b10_vs_b9.json`. 출력은 runlogs/B-2026-12-13-168/depth_b10_vs_b9.json(e13075f183c4)이다.
+   - from_①_to_normal 4:
+     - AgriUT: n_steps 642 → 802, 문장 6 → 9.
+     - BSB claimDivs: 331 → 2246, 문장 6 → 36.
+     - SpaceMonkey._getRValues: 623 → 830, 문장 4 → 5.
+     - Tribe: 576 → 3031, 문장 8 → 40.
+   - from_①_to_other 1: Staking.unstake ①b → ②, n_steps 657 → 811, 문장 18 → 22. 115 줄 transfer 까지 갔다(B-168 4). 첫 검사를 통과해 더 깊이 간 것이 숫자로 보인다.
+   - still_① 7 은 깊이가 모두 그대로다(입력 변화 없음): Consideration.fulfillAdvancedOrder 6810, GovernorBravo 2758, History 716, LockingVault 430, PrimitiveEngine 586, StakingRewardsDualV2 2141, VotingEscrow 237.
+   - ① 밖에서 깊이가 바뀐 것은 GovernorAlpha.queue ③ → ③ 하나다. n_steps 305 → 1179, 문장 5 → 15. z3 가 canceled·executed 를 풀어 state() 안으로 더 들어간 뒤 eta 갈래에서 멈춘다.
+6. 상태: 검증 요청(3·5). (2 의 대조 결과는 기록 항목이다.)
+
+## B-2026-12-13-170 — 하네스 두 수정을 harness/ 로 옮김(b10 뒤), cases_b10 재실행 시작
+
+1. 근거: 검증 세션 회신(B-168)에서 b10 이 끝났으니 staged 두 수정을 정식 harness/ 로 옮겨도 된다고 했다. 옮긴 뒤 cases_b10 으로 다시 돌려 하네스만의 효과를 따로 보고하고, before 사본과 harness_version 변경을 기록한다.
+2. 사본: runlogs/B-2026-12-13-170/before/case_v2.py(cffe5d98df55).
+3. harness/case_v2.py cffe5d98df55 → bded6a525043. harness_staged/case_v2.py 를 그대로 복사했다(CRLF 1509/1509).
+   - exec_record bdc656238324, common 50096fa4d71f, run_exec_v2 c0999846a88a 는 staged 와 바이트가 같고 바뀌지 않았다.
+   - 하네스 판(harness_version)은 case_v2 만 바뀐다. 내용은 B-161 3 그대로다.
+   - 확인 묶음 전 하네스 고정 판은 이 판이다(검증 세션 B-157 회신).
+4. 재실행(harness 폴더, 백그라운드): `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b10 --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out b10h_ga100`. 시작 전 anvil·forge 는 0 이었다.
+5. 기대: b10_ga100 대비 바뀌는 것은 하네스 효과 두 함수뿐이다.
+   - ArthPoolRouter: revert → normal.
+   - CToken.seizeInternal: H1 → 834 줄 revert(seizeAllowed ⊤ 기본값 1).
+   - 나머지는 exit·path_sig 가 같아야 한다.
+6. 상태: 기록 항목(실행 중). 결과는 다음 항목에 적는다.
+
+## B-2026-12-13-171 — cases_b10 하네스 수정판 재실행(b10h_ga100): 하네스만의 효과, 새 꼴 1 건(판정 해시만)
+
+1. 실행: exit 0, done 339.4 s.
+   - 출력: results/exec/b10h_ga100.jsonl 5a95b968eaf9, .meta.json 6a1ee3b09c2a(harness_version case_v2 bded6a525043, exec_record bdc656238324, run_exec_v2 c0999846a88a, common 50096fa4d71f, perturb false, d2-b.10), .log 68cccef1614c.
+   - 끝난 뒤 anvil·forge 는 0 이다.
+2. 분포:
+   - b10h: normal 82, revert 14, panic 0x11 4, H 실패 0.
+   - b10: normal 81, revert 14, 0x11 4, H1 1.
+3. b10_ga100 대비(같은 cases_b10, 하네스만 다름): `compare_runs.py b10h_ga100 b10_ga100`. 출력은 runlogs/B-2026-12-13-170/compare_b10h_b10.json(0a12ff10b83a)이다.
+   - 케이스 입력 100/100 이 같다. 바뀐 함수는 두 개뿐이고, 나머지 98 은 exit 꼴·path_sig 가 같다.
+     - ArthPoolRouter.mintFractionalARTHAndStakeWithETH: revert(278 줄) → normal, 문장 15. 정상↔멈춤 변화는 이것 하나다.
+     - CToken.seizeInternal: H1 abstract_unimplemented → revert 834 줄(H3 ok, unimplemented_reached [], 문장 4).
+   - 정상 → 멈춤은 0 이다.
+   - staged_b9(B-162)에서 본 두 변화와 꼴이 같다. 케이스가 b9 → b10 으로 바뀌어도 하네스 효과는 같은 두 함수에만 나온다.
+   - cases_b10 의 CToken 케이스는 unfilled 에 getCashPrior():unimplemented_call 을 갖는다(구현 세션 반영). 실행은 그 앞 834 줄에서 멈춰 stub 에 닿지 않는다.
+4. stop_causes 증거: runlogs/B-2026-12-13-170/b10h_evidence/evidence.json(5184fc62dcf3), --carry labels_b10_final.json --carry-run b10_ga100.
+   - n 15, carried 14(입력 바뀜 0), n_to_judge 1(CToken.seizeInternal 새 꼴).
+   - 자동 판정은 0x11 → ①b 3 이고, ⑦ 은 0 이다.
+5. baseline 판정 파일(1 건): runlogs/B-2026-12-13-170/baseline_labels_b10h_new.json, sha256 e95f94d8e09aa25c61ab719a457c5e300af69ec7f631e3c4effc4f44f2163303. 분류는 공개·대조 뒤에 적는다.
+6. 상태: 검증 요청. 판정 해시를 교환한다.
+
+## B-2026-12-13-172 — b10h 판정 대조 1/1 일치, b10h 최종 분포(파일럿 기준선): ② 는 6(검증 세션 집계 7 과 다름)
+
+1. 판정 대조:
+   - 검증 세션 판정 파일 reviews/evidence/verify/stop_causes_b10h/verify_labels_b10h_new.json 의 sha256 은 54304d22b72a1a57… 로, 받은 값과 같다.
+   - CToken.seizeInternal 을 양쪽 모두 ② 로 판정해 일치한다.
+2. 최종 판정 파일: runlogs/B-2026-12-13-170/labels_b10h_final.json(81b348a87537), 15 건. 이어 쓴 14 건 + 새 판정 1 건이다. 처음부터 스크립트 make_labels_b10h_final.py(87d8baf6f1ed)로 만들었다.
+3. 최종 집계: `stop_causes.py --run b10h_ga100 --base b10_ga100 b9_ga100 --labels labels_b10h_final.json`. 출력은 runlogs/B-2026-12-13-170/b10h_classes/ 다(summary.json 1844c65d56f9, classes.jsonl 6e4417004b31).
+   - 정상 82, 멈춤 18(자동 3 + 판정 15).
+   - 분류: ①a 3, ①b 4, ② 6, ③ 3, ④ 2, ⑤ 0, ⑥ 0, ⑦ 0.
+4. 검증 세션 집계와 다른 점:
+   - 검증 세션은 ② 7 이라고 적었다. 그러나 그 분포(3+4+7+3+2+0 = 19)는 멈춤 18(= 100 − 정상 82)과 합이 맞지 않는다.
+   - ② 6 은 다음과 같다: CToken.seizeInternal, ConsiderationInternal._transfer, TokenVault._sendETHOrWETH, RewardsManager.rescueTokens, SpaceMonkey.transferToAddressETH, Staking.unstake.
+   - b10 의 ② 6 에서 ArthPoolRouter 가 정상으로 빠지고 CToken 이 ⑦ 에서 들어와 6 그대로다.
+   - ② 의 하위 원인: ETH 송금 4(ConsiderationInternal, TokenVault, SpaceMonkey, Staking.unstake), 케이스 ⊤ 칸에 하네스 기본값 2(RewardsManager balanceOf, CToken seizeAllowed).
+5. 비교:
+   - b10 대비: 멈춤 → 정상 1(ArthPoolRouter), 꼴 바뀜 1(CToken).
+   - b9 대비: 멈춤 → 정상 5, 정상 → 멈춤 0, 꼴 바뀜 2.
+6. 이것이 생성기 d2-b.10·하네스 고정 판(case_v2 bded6a525043)의 파일럿 기준선이다: 정상 82, ①a 3, ①b 4, ② 6, ③ 3, ④ 2.
+7. 다음: 구현 세션의 남은 ①a·①b 7 함수 분석과 사용자 판단이 나올 때까지 anvil 실행을 보류한다. 문서 작업은 한다.
+8. 상태: 검증 요청(4 의 차이 확인).
+
+## B-2026-12-13-173 — 검증 회신 기록: B-172 통과(② 6 확정)
+
+1. 검증 세션이 B-172 의 지적이 맞다고 확인했다.
+   - 검증 세션 집계는 ArthPoolRouter(② → 정상)를 빼지 않고 CToken(⑦ → ②)만 더해 7 이 되었다.
+   - 그 합은 멈춤 18 과 맞지 않았다.
+2. 파일럿 기준선(생성기 d2-b.10, 하네스 case_v2 bded6a525043)은 다음과 같다.
+   - 정상 82.
+   - ①a 3, ①b 4, ② 6, ③ 3, ④ 2, ⑦ 0.
+   - ② 6 의 하위 원인은 ETH 송금 4, 케이스 ⊤ 기본값 2 다.
+   - 기록 파일은 labels_b10h_final 81b348a87537, summary 1844c65d56f9 다.
+3. 검증 세션이 사용자께 바로잡아 보고한다.
+4. 다음: 구현 세션의 ①a·①b 7 함수 분석과 사용자 판단을 기다린다. 그때까지 anvil 은 보류한다.
+5. 상태: 기록 항목.
+
+## B-2026-12-14-01 — 사용자 결정 기록(z3 단계 결함만 고치고 자료흐름은 한계), b11 준비
+
+1. 검증 세션 전달. 사용자 결정 원문은 "응 그렇게 고치고 자료흐름은 한계로 두자" 다.
+   - 고치는 것: z3 단계 결함 3 종, 별칭 시점 결함, 이름 있는 반환 변수.
+   - 한계로 두는 것: 일반 자료흐름 확장.
+2. 구현 세션이 생성기 d2-b.11 과 파일럿 Dataset/cases_b11 을 만든다. 검증 세션이 검증·커밋한 뒤 b11 을 돌린다.
+   - 하네스는 고정 판(case_v2 bded6a525043)이다.
+   - 비교 기준은 b10h_ga100 이다.
+   - 판정 이어 쓰기: --carry runlogs/B-2026-12-13-170/labels_b10h_final.json --carry-run b10h_ga100.
+3. 합격 기준: b10h 정상 82 가운데 새 멈춤 0.
+   - ①a·①b(지금 7)의 전후 수와 깊이 변화도 b10 과 같은 형식으로 보고한다(compare_runs, stop_causes 판정 교환, depth_shift).
+4. 시작 알림까지 anvil 은 보류한다. 문서 작업은 괜찮다.
+5. 한계 서술(산술 암묵 검사의 자료흐름 52 % 위쪽·경로 37 %·불가 3 %)은 구현 세션이 DECISIONS 에 기록한 뒤 EXPERIMENT_PLAN 으로 옮긴다.
+   - 지금 DECISIONS 에는 27-55(d2-b.10 z3 단계)·27-56(unimplemented_call)까지 있고, 이 한계 항목은 아직 없다.
+   - 기록되면 옮긴다.
+6. 계획 명령:
+   - 실행(harness 폴더): `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b11 --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out b11_ga100`
+   - 비교: `compare_runs.py b11_ga100 b10h_ga100`
+   - 증거: `stop_causes.py --run b11_ga100 --evidence --carry …/labels_b10h_final.json --carry-run b10h_ga100`
+   - 깊이: `depth_shift.py b11_ga100 <b11 classes> b10h_ga100 …/b10h_classes/classes.jsonl`
+7. 상태: 기록 항목.

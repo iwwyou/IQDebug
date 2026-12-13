@@ -263,8 +263,10 @@ def harness_for(idx, cdef, fd, solc, file_rel, payable):
         raise Stage("H1_build", "interface")
     if not (internal or abstract or kind == "library"):
         return None, {}
-    if kind == "contract" and not cdef.get("fullyImplemented", True):
-        raise Stage("H1_build", "abstract_unimplemented")
+    # (B-2026-12-13-161) 미구현 함수가 있는 계약은 예전엔 빌드 전에 멈췄다(abstract_unimplemented). 이제 하네스가 그 함수마다
+    # 표지 revert stub override 를 만들어 빌드한다 — 미구현 함수에 닿지 않는 경로는 그대로 실행되고, 닿으면 run_case 가
+    # H3 unimplemented_reached 로 둔다(반환은 소스가 정하지 않는다 = 엔진 미구현 요약 ⊤ 와 같은 한계).
+    stubs = _unimplemented_stubs(idx, cdef, solc) if kind == "contract" and not cdef.get("fullyImplemented", True) else ""
     params = fd["parameters"]["parameters"]
     rets = fd["returnParameters"]["parameters"]
     srefs = {i: f"__s{i}" for i, p in enumerate(params) if _is_storage_ref(p)}
@@ -296,7 +298,92 @@ def harness_for(idx, cdef, fd, solc, file_rel, payable):
         pay = " payable" if payable else ""
         body = f"    function __exposed({pdecl}) external{pay}{rdecl} {{ {stmt} }}\n"
     return (f"// SPDX-License-Identifier: UNLICENSED\n// 생성물 (harness/case_v2.py)\n"
-            f"pragma solidity {solc};\nimport \"../{file_rel}\";\n\n{head} {{\n{svars}{ctor}{body}}}\n"), srefs
+            f"pragma solidity {solc};\nimport \"../{file_rel}\";\n\n{head} {{\n{svars}{ctor}{body}{stubs}}}\n"), srefs
+
+
+UNIMPL_MARK = "__harness_unimplemented:"     # stub revert 문자열 머리 — run_case 가 하네스 소스에서 이 표지로 stub 문장을 찾는다
+
+
+def _solc_ge(solc, major, minor):
+    m = re.match(r"\D*(\d+)\.(\d+)", solc or "")
+    return bool(m) and (int(m.group(1)), int(m.group(2))) >= (major, minor)
+
+
+def _stub_type(vd):
+    """stub 서명에 쓸 타입 — 선언 그대로의 데이터 위치(storage·memory·calldata)를 지킨다(override 는 위치까지 같아야 한다)."""
+    ts = vd["typeDescriptions"]["typeString"]
+    if " function " in f" {ts} " or ts.startswith("function"):
+        raise Stage("H1_build", "stub_function_type", ts)
+    base = re.sub(r"\s+(storage|memory|calldata)(\s+(ref|pointer))?$", "", ts)
+    base = re.sub(r"\b(struct|enum|contract|interface) ", "", base)
+    loc = vd.get("storageLocation", "default")
+    return base + (f" {loc}" if loc in ("storage", "memory", "calldata") else "")
+
+
+def _fn_key(fd):
+    """같은 함수인지 가르는 열쇠 — 외부에서 보이면 selector, 아니면 (이름, 파라미터 타입 문자열)."""
+    if fd.get("functionSelector"):
+        return ("sel", fd["functionSelector"])
+    return ("int", fd.get("name"), tuple(p["typeDescriptions"]["typeString"] for p in fd["parameters"]["parameters"]))
+
+
+def _unimplemented_stubs(idx, cdef, solc):
+    """선형화 순서(가장 파생된 계약부터)로 함수를 보고, 가장 파생된 선언이 미구현(implemented = false)인 것마다
+    `revert("__harness_unimplemented:<이름>")` stub override 를 만든다. public 상태변수 getter 가 구현한 selector 는 구현으로 본다.
+    같은 함수를 여러 기반이 미구현으로 선언하면 override(A, B) 로 모두 적는다(0.6 미만은 override 를 쓰지 않는다).
+    정할 수 없으면(구현·미구현 선언이 기반들 사이에 섞임) Stage — 조용히 건너뛰지 않는다."""
+    lin = cdef.get("linearizedBaseContracts", [cdef["id"]])
+    first, decls = {}, {}
+    for cid in lin:
+        c = idx.by_id.get(cid) or {}
+        for n in c.get("nodes", []):
+            if n.get("nodeType") == "VariableDeclaration" and n.get("functionSelector"):
+                first.setdefault(("sel", n["functionSelector"]), ("var", n, c))
+            if n.get("nodeType") != "FunctionDefinition" or n.get("kind") not in ("function", None):
+                continue
+            k = _fn_key(n)
+            first.setdefault(k, ("fn", n, c))
+            decls.setdefault(k, []).append((n, c))
+    out = []
+    for k, (what, n, c) in first.items():
+        if what != "fn" or n.get("implemented", True):
+            continue
+        ds = decls[k]
+        if any(d.get("implemented", True) for d, _ in ds):
+            raise Stage("H1_build", "stub_override_ambiguous", n.get("name"))
+        vis = n.get("visibility", "internal")
+        mut = n.get("stateMutability", "nonpayable")
+        ps = ", ".join(f"{_stub_type(p)} p{i}" for i, p in enumerate(n["parameters"]["parameters"]))
+        rs = [_stub_type(r) for r in n["returnParameters"]["parameters"]]
+        rdecl = f" returns ({', '.join(rs)})" if rs else ""
+        ov = ""
+        if _solc_ge(solc, 0, 6):
+            owners = sorted({cc["name"] for _, cc in ds})
+            ov = " override" if len(owners) == 1 else f" override({', '.join(owners)})"
+        mut_s = "" if mut == "nonpayable" else f" {mut}"
+        out.append(f"    function {n['name']}({ps}) {vis}{mut_s}{ov}{rdecl} {{ revert(\"{UNIMPL_MARK}{n['name']}\"); }}\n")
+    if not out:
+        raise Stage("H1_build", "stub_none_found")      # fullyImplemented = false 인데 미구현 함수를 못 찾았다
+    return "".join(out)
+
+
+def unimplemented_reached(b, statements):
+    """기록된 문장 중 하네스 stub 의 revert 문장 → 닿은 미구현 함수 이름 목록(정렬). catch 로 삼켜져도 닿은 것으로 센다."""
+    src = (b.get("srcs") or {}).get(f"src/{C.HARNESS_DIR}/H.sol")
+    if not src:
+        return []
+    marks = [(m.start(), m.group(1).decode()) for m in re.finditer(rb'revert\("' + UNIMPL_MARK.encode() + rb'(\w+)"\)', src)]
+    hit = set()
+    for s in statements or []:
+        sid = s.get("id") or ""
+        if not sid.startswith(f"{C.HARNESS_DIR}/"):
+            continue
+        _f, off, ln = sid.rsplit(":", 2)
+        off, ln = int(off), int(ln)
+        for p, name in marks:
+            if off <= p < off + ln:
+                hit.add(name)
+    return sorted(hit)
 
 
 # ------------------------------------------------------------------ 값 인코딩
@@ -769,6 +856,60 @@ def return_word_index(idx, selectors, returns):
     return pos
 
 
+def _dyn_kind(idx, tn):
+    """반환 타입 → ("static", word 수) | ("dyn",) (bytes·string·동적 배열: 길이 0 꼬리로 디코딩된다) | ("unenc", 이유)."""
+    nt = tn.get("nodeType")
+    if nt == "ElementaryTypeName" and (tn.get("name") or "") in ("bytes", "string"):
+        return ("dyn",)
+    if nt == "ArrayTypeName" and tn.get("length") is None:
+        return ("dyn",)
+    w, s = _type_words(idx, tn)
+    if w is None:
+        return ("unenc", "unknown_type")
+    if not s:
+        return ("unenc", "dynamic_tuple_or_fixed_array_of_dynamic")
+    return ("static", w)
+
+
+def dyn_default_returns(idx):
+    """(B-2026-12-13-161) 환경 mock 기본 응답을 선언 반환형에 맞춘다. 예전 기본 응답(word 1 × 8)은 동적 반환(uint[]·bytes·string)의
+    offset 자리에 1 을 두어 ABI 디코딩이 실패했다(b9 ArthPoolRouter, swapExactTokensForTokens → uint[]).
+    대상 빌드 AST 에서 반환에 동적 타입이 하나라도 있는 selector 마다 word 목록을 만든다: 정적 자리는 None(= mock 기본 1, 예전과 같음),
+    동적 자리는 꼬리를 가리키는 offset, 꼬리는 길이 0 word 하나. 반환 값은 케이스 입력이 아니다(env 기본값, 예전에도 지어낸 1).
+    같은 selector 의 반환 타입이 선언마다 다르거나 길이 0 으로 디코딩할 수 없는 꼴(동적 struct 등)은 넣지 않고 skipped 에 남긴다.
+    반환: ({selector: [word…]}, [{selector, why}])."""
+    by_sel = {}
+    for n in idx.by_id.values():
+        if n.get("nodeType") == "FunctionDefinition" and n.get("functionSelector"):
+            by_sel.setdefault("0x" + n["functionSelector"].lower(), []).append(n)
+    out, skipped = {}, []
+    for sel in sorted(by_sel):
+        fds = by_sel[sel]
+        sigs = {tuple((p.get("typeDescriptions") or {}).get("typeString") for p in (fd.get("returnParameters") or {}).get("parameters", []))
+                for fd in fds}
+        rets = [p["typeName"] for p in (fds[0].get("returnParameters") or {}).get("parameters", [])]
+        kinds = [_dyn_kind(idx, t) for t in rets]
+        if not any(k[0] == "dyn" for k in kinds) and not any(k[0] == "unenc" for k in kinds):
+            continue                                   # 정적 반환뿐 — 예전 기본 응답으로 디코딩된다
+        if len(sigs) > 1:
+            skipped.append({"selector": sel, "why": "return_types_differ"})
+            continue
+        bad = [k[1] for k in kinds if k[0] == "unenc"]
+        if bad:
+            skipped.append({"selector": sel, "why": bad[0]})
+            continue
+        head_n = sum(k[1] if k[0] == "static" else 1 for k in kinds)
+        heads, tails = [], []
+        for k in kinds:
+            if k[0] == "static":
+                heads.extend([None] * k[1])
+            else:
+                heads.append(32 * (head_n + len(tails)))
+                tails.append(0)
+        out[sel] = heads + tails
+    return out, skipped
+
+
 def call_targets(anvil, tx, overrides=None):
     """같은 호출의 하위 호출 [(받는 주소 소문자, selector 소문자)] — callTracer 로 받는다(structLog 는 메모리를 끈다)."""
     opt = {"tracer": "callTracer"}
@@ -1222,8 +1363,10 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
         maddr = "0x" + format(_addr_int(ra, case, addr), "040x")
         for sel in sels:
             _put(maddr, sel, pos, v, e.get("slot"))
+    dyn, dyn_skipped = dyn_default_returns(idx)       # (B-2026-12-13-161) 선언 반환형에 맞춘 기본 응답(케이스 값이 우선)
+    out["mock_dyn_default"] = {"selectors": len(dyn), "skipped": dyn_skipped}
     for maddr, sv in mocks.items():
-        install_mock(anvil, maddr, sv)
+        install_mock(anvil, maddr, {**dyn, **sv})
     params, pinfo = param_args(case, fabi["inputs"], addr, idx, srefs)
     data = calldata(sig, params)
     ov, unsup = X.block_overrides(case.get("context"))
@@ -1303,7 +1446,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
                     _put(to, sel, pos, v, slot)
                 runtime_resolved.append({"slot": slot, "receiver": to})
             for to in sorted({p[4] for p in placed}):
-                install_mock(anvil, to, mocks[to])
+                install_mock(anvil, to, {**dyn, **mocks[to]})
                 if to not in env_mocks:
                     env_mocks.append(to)
         if not new and not placed:
@@ -1314,7 +1457,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
         for a in new:
             if a in mocks:
                 continue                         # 같은 라운드에 실행 중 수신자로 이미 놓았다
-            install_mock(anvil, a)
+            install_mock(anvil, a, dyn)
             env_mocks.append(a)
     push32 = r.pop("_target_push32_pcs", [])
     out.update(r)
@@ -1332,6 +1475,10 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
     read = [u["name"] for u in out["immutable_unprovided"] if u["read"]]
     if read and out["H"]["H3_execute"]["ok"]:
         out["H"]["H3_execute"] = {"ok": False, "reason": "immutable_unprovided_read", "detail": read}
+    # (B-2026-12-13-161) 하네스 stub(미구현 함수)에 닿았으면 명시 실패 — 그 반환은 소스가 정하지 않는다
+    out["unimplemented_reached"] = unimplemented_reached(b, r["statements"])
+    if out["unimplemented_reached"] and out["H"]["H3_execute"]["ok"]:
+        out["H"]["H3_execute"] = {"ok": False, "reason": "unimplemented_reached", "detail": out["unimplemented_reached"]}
     # 워크플로 주입 계획(⑷, B-2026-12-12-41): 이 tx 를 실행하기 직전 상태 = prestateTracer(비 diff)가 내는 계정별
     # code·balance·nonce·읽거나 쓴 storage. 섭동 전에 뜬다(섭동은 끝나면 되돌리지만 순서로 분명히 한다).
     # run_exec_v2 가 파일로 빼고 기록에는 경로·해시만 남긴다.

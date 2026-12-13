@@ -1,0 +1,5 @@
+test_gen_cases
+test_gen_cap
+test_key_rewrite
+test_slot_audit
+test_dataset_regressions

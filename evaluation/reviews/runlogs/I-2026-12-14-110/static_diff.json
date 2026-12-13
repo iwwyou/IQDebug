@@ -1,0 +1,2729 @@
+{
+ "functions": 2653,
+ "status_transitions": {
+  "changed→changed": 1004,
+  "changed→kept": 2,
+  "changed→partial": 1,
+  "kept→changed": 4,
+  "kept→kept": 1591,
+  "partial→changed": 21,
+  "partial→partial": 29,
+  "unknown→unknown": 1
+ },
+ "differ": {
+  "functions": 115,
+  "status_changed": 28,
+  "values_changed": 69,
+  "soft_total_up": 70,
+  "soft_total_down": 11
+ },
+ "late_alias_functions": 124,
+ "late_alias_differ": {
+  "functions": 70,
+  "status_changed": 13,
+  "values_changed": 31,
+  "soft_total_up": 53,
+  "soft_total_down": 8
+ },
+ "late_alias_unchanged": 54,
+ "rows": [
+  {
+   "definition_id": "BlockSec-blocksec_coordinape_v1.1_signed/coordinape-protocol-7a8e6173305696c72195fa4242126d284611270c|BlockSec-blocksec_coordinape_v1.1_signed/coordinape-protocol-7a8e6173305696c72195fa4242126d284611270c/contracts/ApeProtocol/ApeAllowanceModule.sol|ApeAllowanceModule|1232:596:0",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    6,
+    8
+   ],
+   "soft_sat": [
+    6,
+    8
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|13265:4070:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    3,
+    3
+   ],
+   "soft_sat": [
+    1,
+    3
+   ],
+   "out_old": {},
+   "out_new": {
+    "new_locked.end": "1700000000",
+    "old_locked.end": "1700000000"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|17347:1013:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    4,
+    4
+   ],
+   "soft_sat": [
+    3,
+    4
+   ],
+   "out_old": {},
+   "out_new": {
+    "unlock_time": "1700000000"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|19028:707:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    14,
+    14
+   ],
+   "soft_sat": [
+    13,
+    14
+   ],
+   "out_old": {
+    "attachments[_from]": "0",
+    "idToOwner[_from]": "1390849295786071768276380950238675083608645509734",
+    "voted[_from]": "False"
+   },
+   "out_new": {
+    "0": "1700000000",
+    "attachments[_from]": "0",
+    "idToOwner[_from]": "1390849295786071768276380950238675083608645509734",
+    "voted[_from]": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|19952:398:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    8,
+    8
+   ],
+   "soft_sat": [
+    7,
+    8
+   ],
+   "out_old": {
+    "_entered_state": "1",
+    "locked[_tokenId].end": "1700000001"
+   },
+   "out_new": {
+    "0": "1700000000",
+    "_entered_state": "1",
+    "locked[_tokenId].end": "1700000001"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|21325:465:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    9,
+    9
+   ],
+   "soft_sat": [
+    8,
+    9
+   ],
+   "out_old": {
+    "_entered_state": "1",
+    "locked[_tokenId].end": "1700000001"
+   },
+   "out_new": {
+    "0": "1700000000",
+    "_entered_state": "1",
+    "locked[_tokenId].end": "1700000001"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|22481:786:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    14,
+    14
+   ],
+   "soft_sat": [
+    13,
+    14
+   ],
+   "out_old": {
+    "_entered_state": "1",
+    "attachments[_tokenId]": "0",
+    "idToOwner[_tokenId]": "1390849295786071768276380950238675083608645509734",
+    "voted[_tokenId]": "False"
+   },
+   "out_new": {
+    "0": "1700000000",
+    "_entered_state": "1",
+    "attachments[_tokenId]": "0",
+    "idToOwner[_tokenId]": "1390849295786071768276380950238675083608645509734",
+    "voted[_tokenId]": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|26698:768:0",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    0,
+    1
+   ],
+   "soft_sat": [
+    0,
+    1
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|11410:809:2",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    3,
+    7
+   ],
+   "soft_sat": [
+    3,
+    7
+   ],
+   "out_old": {
+    "CToken(cTokenCollateral).comptroller()": "65537",
+    "seizeGuardianPaused": "False"
+   },
+   "out_new": {
+    "CToken(cTokenCollateral).comptroller()": "65537",
+    "seizeGuardianPaused": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|12618:525:2",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    3,
+    7
+   ],
+   "soft_sat": [
+    3,
+    7
+   ],
+   "out_old": {
+    "transferGuardianPaused": "False"
+   },
+   "out_new": {
+    "transferGuardianPaused": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|24926:1403:2",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    3,
+    11
+   ],
+   "soft_sat": [
+    3,
+    11
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|26339:1030:2",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    0,
+    4
+   ],
+   "soft_sat": [
+    0,
+    4
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|27379:1086:2",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    2,
+    6
+   ],
+   "soft_sat": [
+    2,
+    6
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|2804:551:2",
+   "status": [
+    "kept",
+    "changed"
+   ],
+   "soft_total": [
+    1,
+    2
+   ],
+   "soft_sat": [
+    1,
+    2
+   ],
+   "out_old": {},
+   "out_new": {
+    "markets[address(cToken)].accountMembership[borrower]": "False"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|33079:190:2",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    2,
+    6
+   ],
+   "soft_sat": [
+    2,
+    6
+   ],
+   "out_old": {
+    "comptrollerImplementation": "1390849295786071768276380950238675083608645509734"
+   },
+   "out_new": {
+    "comptrollerImplementation": "1390849295786071768276380950238675083608645509734"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|4862:442:2",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    2,
+    6
+   ],
+   "soft_sat": [
+    2,
+    6
+   ],
+   "out_old": {
+    "mintGuardianPaused[cToken]": "False"
+   },
+   "out_new": {
+    "mintGuardianPaused[cToken]": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|5594:408:2",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    2,
+    6
+   ],
+   "soft_sat": [
+    2,
+    6
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|6963:1609:2",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    11,
+    15
+   ],
+   "soft_sat": [
+    11,
+    15
+   ],
+   "out_old": {
+    "borrowCaps[cToken]": "71",
+    "borrowGuardianPaused[cToken]": "False",
+    "cToken": "1390849295786071768276380950238675083608645509734"
+   },
+   "out_new": {
+    "borrowCaps[cToken]": "71",
+    "borrowGuardianPaused[cToken]": "False",
+    "cToken": "1390849295786071768276380950238675083608645509734",
+    "markets[address(CToken(msg.sender))].accountMembership[borrower]": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|8823:560:2",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    4,
+    8
+   ],
+   "soft_sat": [
+    4,
+    8
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|11198:809:2",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    3,
+    7
+   ],
+   "soft_sat": [
+    3,
+    7
+   ],
+   "out_old": {
+    "CToken(cTokenCollateral).comptroller()": "65537",
+    "seizeGuardianPaused": "False"
+   },
+   "out_new": {
+    "CToken(cTokenCollateral).comptroller()": "65537",
+    "seizeGuardianPaused": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|12406:525:2",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    3,
+    7
+   ],
+   "soft_sat": [
+    3,
+    7
+   ],
+   "out_old": {
+    "transferGuardianPaused": "False"
+   },
+   "out_new": {
+    "transferGuardianPaused": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|24702:1403:2",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    3,
+    11
+   ],
+   "soft_sat": [
+    3,
+    11
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|26115:1030:2",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    0,
+    4
+   ],
+   "soft_sat": [
+    0,
+    4
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|27155:1086:2",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    2,
+    6
+   ],
+   "soft_sat": [
+    2,
+    6
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|2813:551:2",
+   "status": [
+    "kept",
+    "changed"
+   ],
+   "soft_total": [
+    1,
+    2
+   ],
+   "soft_sat": [
+    1,
+    2
+   ],
+   "out_old": {},
+   "out_new": {
+    "markets[address(cToken)].accountMembership[borrower]": "False"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|32903:190:2",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    2,
+    6
+   ],
+   "soft_sat": [
+    2,
+    6
+   ],
+   "out_old": {
+    "comptrollerImplementation": "1390849295786071768276380950238675083608645509734"
+   },
+   "out_new": {
+    "comptrollerImplementation": "1390849295786071768276380950238675083608645509734"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|4871:442:2",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    2,
+    6
+   ],
+   "soft_sat": [
+    2,
+    6
+   ],
+   "out_old": {
+    "mintGuardianPaused[cToken]": "False"
+   },
+   "out_new": {
+    "mintGuardianPaused[cToken]": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|5603:408:2",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    2,
+    6
+   ],
+   "soft_sat": [
+    2,
+    6
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|6972:1609:2",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    11,
+    15
+   ],
+   "soft_sat": [
+    11,
+    15
+   ],
+   "out_old": {
+    "borrowCaps[cToken]": "71",
+    "borrowGuardianPaused[cToken]": "False",
+    "cToken": "1390849295786071768276380950238675083608645509734"
+   },
+   "out_new": {
+    "borrowCaps[cToken]": "71",
+    "borrowGuardianPaused[cToken]": "False",
+    "cToken": "1390849295786071768276380950238675083608645509734",
+    "markets[address(CToken(msg.sender))].accountMembership[borrower]": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|8832:560:2",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    4,
+    8
+   ],
+   "soft_sat": [
+    4,
+    8
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/Comp.sol|Comp|3212:792:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    5
+   ],
+   "soft_sat": [
+    4,
+    5
+   ],
+   "out_old": {},
+   "out_new": {
+    "expiry": "1700000000"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|4661:568:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    13,
+    13
+   ],
+   "soft_sat": [
+    13,
+    13
+   ],
+   "out_old": {
+    "proposalCount": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.queuedTransactions()": "False"
+   },
+   "out_new": {
+    "proposalId": "10",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.queuedTransactions()": "False"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|5614:566:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    10
+   ],
+   "soft_sat": [
+    10,
+    10
+   ],
+   "out_old": {
+    "proposalCount": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999951"
+   },
+   "out_new": {
+    "proposalId": "10",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999951"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|6186:736:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    11,
+    11
+   ],
+   "soft_sat": [
+    11,
+    11
+   ],
+   "out_old": {
+    "proposalCount": "30",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999941"
+   },
+   "out_new": {
+    "proposalId": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999941"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|7374:1025:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    10
+   ],
+   "soft_sat": [
+    10,
+    10
+   ],
+   "out_old": {
+    "proposalCount": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999951"
+   },
+   "out_new": {
+    "proposalId": "10",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999951"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|8405:122:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    9,
+    13
+   ],
+   "soft_sat": [
+    9,
+    13
+   ],
+   "out_old": {
+    "proposalCount": "30",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "true": "False"
+   },
+   "out_new": {
+    "proposalId": "20",
+    "proposals[proposalId].againstVotes": "399999999999999999999990",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "proposals[proposalId].receipts[msg.sender].hasVoted": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|8533:618:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    9,
+    12
+   ],
+   "soft_sat": [
+    9,
+    12
+   ],
+   "out_old": {
+    "proposalCount": "30",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "true": "False"
+   },
+   "out_new": {
+    "proposalId": "20",
+    "proposals[proposalId].againstVotes": "399999999999999999999990",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|9157:820:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    9,
+    13
+   ],
+   "soft_sat": [
+    9,
+    13
+   ],
+   "out_old": {
+    "proposalCount": "30",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "true": "False"
+   },
+   "out_new": {
+    "proposalId": "20",
+    "proposals[proposalId].againstVotes": "399999999999999999999990",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "proposals[proposalId].receipts[voter].hasVoted": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|4560:577:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    13,
+    13
+   ],
+   "soft_sat": [
+    13,
+    13
+   ],
+   "out_old": {
+    "proposalCount": "30",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.queuedTransactions()": "False"
+   },
+   "out_new": {
+    "proposalId": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.queuedTransactions()": "False"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|5550:568:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    10
+   ],
+   "soft_sat": [
+    10,
+    10
+   ],
+   "out_old": {
+    "proposalCount": "30",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999941"
+   },
+   "out_new": {
+    "proposalId": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999941"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|6128:708:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    11,
+    11
+   ],
+   "soft_sat": [
+    11,
+    11
+   ],
+   "out_old": {
+    "proposalCount": "40",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999921"
+   },
+   "out_new": {
+    "proposalId": "30",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999921"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|7311:1039:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    10
+   ],
+   "soft_sat": [
+    10,
+    10
+   ],
+   "out_old": {
+    "proposalCount": "30",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999941"
+   },
+   "out_new": {
+    "proposalId": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999941"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|8361:177:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    14
+   ],
+   "soft_sat": [
+    10,
+    14
+   ],
+   "out_old": {
+    "proposalCount": "40",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "support": "2",
+    "true": "False"
+   },
+   "out_new": {
+    "proposalId": "30",
+    "proposals[proposalId].abstainVotes": "1699999991",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "proposals[proposalId].receipts[msg.sender].hasVoted": "False",
+    "support": "2"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|8550:215:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    14
+   ],
+   "soft_sat": [
+    10,
+    14
+   ],
+   "out_old": {
+    "proposalCount": "40",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "support": "2",
+    "true": "False"
+   },
+   "out_new": {
+    "proposalId": "30",
+    "proposals[proposalId].abstainVotes": "1699999991",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "proposals[proposalId].receipts[msg.sender].hasVoted": "False",
+    "support": "2"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|8775:680:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    13
+   ],
+   "soft_sat": [
+    10,
+    13
+   ],
+   "out_old": {
+    "proposalCount": "40",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "support": "2",
+    "true": "False"
+   },
+   "out_new": {
+    "proposalId": "30",
+    "proposals[proposalId].abstainVotes": "1699999991",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "support": "2"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|9468:1040:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    14
+   ],
+   "soft_sat": [
+    10,
+    14
+   ],
+   "out_old": {
+    "proposalCount": "40",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "support": "2",
+    "true": "False"
+   },
+   "out_new": {
+    "proposalId": "30",
+    "proposals[proposalId].abstainVotes": "1699999991",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "400000000000000000000000",
+    "proposals[proposalId].receipts[voter].hasVoted": "False",
+    "support": "2"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|10610:3846:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    22,
+    21
+   ],
+   "soft_sat": [
+    22,
+    21
+   ],
+   "out_old": {
+    "unlocked": "1"
+   },
+   "out_new": {
+    "unlocked": "1"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|3606:160:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    1,
+    2
+   ],
+   "soft_sat": [
+    1,
+    2
+   ],
+   "out_old": {
+    "unlocked": "1"
+   },
+   "out_new": {
+    "unlocked": "1"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|3774:504:0",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    0,
+    1
+   ],
+   "soft_sat": [
+    0,
+    1
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|8076:1587:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    7,
+    9
+   ],
+   "soft_sat": [
+    7,
+    9
+   ],
+   "out_old": {
+    "unlocked": "1"
+   },
+   "out_new": {
+    "calibrations[poolId].maturity": "1700000000",
+    "unlocked": "1"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|9670:722:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    8,
+    9
+   ],
+   "soft_sat": [
+    8,
+    9
+   ],
+   "out_old": {
+    "unlocked": "1"
+   },
+   "out_new": {
+    "unlocked": "1"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31|Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Pair.sol|UniswapV2Pair|1995:165:1",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    11
+   ],
+   "soft_sat": [
+    5,
+    11
+   ],
+   "out_old": {
+    "unlocked": "1"
+   },
+   "out_new": {
+    "unlocked": "1"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31|Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Pair.sol|UniswapV2Pair|2167:787:1",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    4,
+    10
+   ],
+   "soft_sat": [
+    4,
+    10
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|626:253:4",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    2,
+    2
+   ],
+   "soft_sat": [
+    2,
+    2
+   ],
+   "out_old": {
+    "_balances[owner]": "21"
+   },
+   "out_new": {
+    "index": "9"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|1662:339:12",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    4,
+    4
+   ],
+   "soft_sat": [
+    3,
+    4
+   ],
+   "out_old": {
+    "categoriesNftCounter[_buyer][_category]": "9"
+   },
+   "out_new": {
+    "MarketContract": "1390849295786071768276380950238675083608645509734",
+    "categoriesNftCounter[_buyer][_category]": "9"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|4641:672:12",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    7,
+    7
+   ],
+   "soft_sat": [
+    6,
+    7
+   ],
+   "out_old": {
+    "sig.length": "65",
+    "usedNonces[nonce]": "False"
+   },
+   "out_new": {
+    "_owners[tokenId]": "1390849295786071768276380950238675083608645509734",
+    "sig.length": "65",
+    "usedNonces[nonce]": "False"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol|Comp|3592:1178:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    5
+   ],
+   "soft_sat": [
+    4,
+    5
+   ],
+   "out_old": {},
+   "out_new": {
+    "expiry": "1700000000"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/SushiToken.sol|SushiToken|1534:1188:2",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    5
+   ],
+   "soft_sat": [
+    4,
+    5
+   ],
+   "out_old": {},
+   "out_new": {
+    "expiry": "1700000000"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/LiquidationLogic.sol|LiquidationLogic|9376:2337:21",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    1,
+    2
+   ],
+   "soft_sat": [
+    1,
+    2
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/StableDebtToken.sol|StableDebtToken|3266:1646:17",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    5
+   ],
+   "soft_sat": [
+    5,
+    5
+   ],
+   "out_old": {
+    "_pool": "1390849295786071768276380950238675083608645509734",
+    "amount": "20"
+   },
+   "out_new": {
+    "_pool": "1390849295786071768276380950238675083608645509734",
+    "amount": "30"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "PeckShield-KaoyaSwap/contracts-8273073f1d6914f372790399378f177573c52e37|PeckShield-KaoyaSwap/contracts-8273073f1d6914f372790399378f177573c52e37/betting.sol|betting|1582:753:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    9,
+    18
+   ],
+   "soft_sat": [
+    9,
+    18
+   ],
+   "out_old": {
+    "true": "False"
+   },
+   "out_new": {
+    "userInfo[msg.sender].done": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "PeckShield-KaoyaSwap/contracts-8273073f1d6914f372790399378f177573c52e37|PeckShield-KaoyaSwap/contracts-8273073f1d6914f372790399378f177573c52e37/betting.sol|betting|2340:670:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    12,
+    12
+   ],
+   "soft_sat": [
+    12,
+    12
+   ],
+   "out_old": {
+    "true": "False"
+   },
+   "out_new": {
+    "userInfo[msg.sender].done": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4|PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/libraries/PublishingLogic.sol|PublishingLogic|3870:1884:8",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    3,
+    3
+   ],
+   "soft_sat": [
+    3,
+    3
+   ],
+   "out_old": {
+    "_profileById[vars.profileIdPointed].pubCount": "20"
+   },
+   "out_new": {
+    "vars.pubIdPointed": "10"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol|Controller|8908:563:1",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    13,
+    13
+   ],
+   "soft_sat": [
+    13,
+    13
+   ],
+   "out_old": {
+    "owner": "1390849295786071768276380950238675083608645509734",
+    "true": "False"
+   },
+   "out_new": {
+    "borrowers[borrower].whitelisted": "False",
+    "owner": "1390849295786071768276380950238675083608645509734"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPT.sol|AMPT|3913:824:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    5
+   ],
+   "soft_sat": [
+    4,
+    5
+   ],
+   "out_old": {},
+   "out_new": {
+    "expiry": "1700000000"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPTChild.sol|AMPTChild|5616:824:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    5
+   ],
+   "soft_sat": [
+    4,
+    5
+   ],
+   "out_old": {},
+   "out_new": {
+    "expiry": "1700000000"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|10815:838:1",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    3,
+    5
+   ],
+   "soft_sat": [
+    3,
+    5
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|2914:107:1",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    0,
+    1
+   ],
+   "soft_sat": [
+    0,
+    1
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|3032:879:1",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    1,
+    2
+   ],
+   "soft_sat": [
+    1,
+    2
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|3922:780:1",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    0,
+    1
+   ],
+   "soft_sat": [
+    0,
+    1
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|5327:542:1",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    1,
+    2
+   ],
+   "soft_sat": [
+    1,
+    2
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|6664:618:1",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    9,
+    11
+   ],
+   "soft_sat": [
+    8,
+    11
+   ],
+   "out_old": {
+    "_lockedBalances[msg.sender].amount": "0"
+   },
+   "out_new": {
+    "_lockedBalances[msg.sender].amount": "0",
+    "unlockTime": "1700000001"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|7292:457:1",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    8,
+    10
+   ],
+   "soft_sat": [
+    8,
+    10
+   ],
+   "out_old": {
+    "_lockedBalances[msg.sender].end": "1700000001"
+   },
+   "out_new": {
+    "_lockedBalances[msg.sender].end": "1700000001"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|7759:597:1",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    9,
+    11
+   ],
+   "soft_sat": [
+    8,
+    11
+   ],
+   "out_old": {},
+   "out_new": {
+    "_lockedBalances[msg.sender].end": "1700000001",
+    "newLockTime": "1700000002"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|9091:438:1",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    7,
+    9
+   ],
+   "soft_sat": [
+    7,
+    9
+   ],
+   "out_old": {
+    "_lockedBalances[depositer].end": "1700000001"
+   },
+   "out_new": {
+    "_lockedBalances[depositer].end": "1700000001"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|9909:893:1",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    4,
+    3
+   ],
+   "soft_sat": [
+    3,
+    3
+   ],
+   "out_old": {},
+   "out_new": {
+    "expiry": "1700000000"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|5935:1395:0",
+   "status": [
+    "changed",
+    "partial"
+   ],
+   "soft_total": [
+    22,
+    24
+   ],
+   "soft_sat": [
+    22,
+    23
+   ],
+   "out_old": {
+    "creditLines[loanId].borrower": "65537",
+    "creditLines[loanId].isClosed": "False"
+   },
+   "out_new": {
+    "creditLines[loanId].borrower": "65537",
+    "creditLines[loanId].isClosed": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|7531:1958:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    23,
+    22
+   ],
+   "soft_sat": [
+    22,
+    22
+   ],
+   "out_old": {
+    "creditLines[loanId].borrower": "65537",
+    "creditLines[loanId].isClosed": "False"
+   },
+   "out_new": {
+    "creditLines[loanId].borrower": "65537",
+    "creditLines[loanId].isClosed": "False"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol|Pool|4763:141:10",
+   "status": [
+    "partial",
+    "partial"
+   ],
+   "soft_total": [
+    23,
+    24
+   ],
+   "soft_sat": [
+    22,
+    22
+   ],
+   "out_old": {
+    "controller.borrowAllowed()": "0",
+    "creditLines[loanId].borrower": "1390849295786071768276380950238675083608645509734",
+    "creditLines[loanId].isClosed": "False"
+   },
+   "out_new": {
+    "controller.borrowAllowed()": "0",
+    "creditLines[loanId].borrower": "1390849295786071768276380950238675083608645509734",
+    "creditLines[loanId].isClosed": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol|Pool|4910:151:10",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    19,
+    18
+   ],
+   "soft_sat": [
+    18,
+    18
+   ],
+   "out_old": {
+    "controller.repayAllowed()": "0",
+    "creditLines[loanId].borrower": "1390849295786071768276380950238675083608645509734",
+    "creditLines[loanId].isClosed": "False"
+   },
+   "out_new": {
+    "controller.repayAllowed()": "0",
+    "creditLines[loanId].borrower": "1390849295786071768276380950238675083608645509734",
+    "creditLines[loanId].isClosed": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol|Pool|5067:173:10",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    19,
+    18
+   ],
+   "soft_sat": [
+    18,
+    18
+   ],
+   "out_old": {
+    "controller.repayAllowed()": "0",
+    "creditLines[loanId].borrower": "65537",
+    "creditLines[loanId].isClosed": "False"
+   },
+   "out_new": {
+    "controller.repayAllowed()": "0",
+    "creditLines[loanId].borrower": "65537",
+    "creditLines[loanId].isClosed": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Vesting/Vesting.sol|Vesting|1655:112:1",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    11,
+    12
+   ],
+   "soft_sat": [
+    11,
+    12
+   ],
+   "out_old": {
+    "entries[entryId].claimed": "10",
+    "entries[entryId].end": "1700000000",
+    "entries[entryId].isFired": "False",
+    "owner": "1390849295786071768276380950238675083608645509734"
+   },
+   "out_new": {
+    "entries[entryId].claimed": "10",
+    "entries[entryId].end": "1700000000",
+    "entries[entryId].isFired": "False",
+    "owner": "1390849295786071768276380950238675083608645509734"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Vesting/Vesting.sol|Vesting|7182:371:1",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    11
+   ],
+   "soft_sat": [
+    10,
+    11
+   ],
+   "out_old": {
+    "entries[_entryId].claimed": "10",
+    "entries[_entryId].end": "1700000000",
+    "entries[_entryId].isFired": "False"
+   },
+   "out_new": {
+    "entries[_entryId].claimed": "10",
+    "entries[_entryId].end": "1700000000",
+    "entries[_entryId].isFired": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "QuillAudits-Amplify_Child_Token_Smart_Contract/contracts-31526ea5e5c5a1c308d0065aab1f57ec8d765fc6|QuillAudits-Amplify_Child_Token_Smart_Contract/contracts-31526ea5e5c5a1c308d0065aab1f57ec8d765fc6/AMPTChild.sol|AMPTChild|5135:824:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    5
+   ],
+   "soft_sat": [
+    4,
+    5
+   ],
+   "out_old": {},
+   "out_new": {
+    "expiry": "1700000000"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol|Payments|13100:1381:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    4
+   ],
+   "soft_sat": [
+    5,
+    4
+   ],
+   "out_old": {
+    "tokenPayments[paymentId].receiver": "1390849295786071768276380950238675083608645509734",
+    "tokenPayments[paymentId].startTime": "0"
+   },
+   "out_new": {
+    "tokenPayments[paymentId].receiver": "1390849295786071768276380950238675083608645509734",
+    "tokenPayments[paymentId].stopTime": "0"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol|Payments|15543:371:0",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    0,
+    1
+   ],
+   "soft_sat": [
+    0,
+    1
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|13599:1650:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    8,
+    9
+   ],
+   "soft_sat": [
+    8,
+    9
+   ],
+   "out_old": {
+    "user.rewardTokenDebt": "0",
+    "user.sushiRewardDebt": "0"
+   },
+   "out_new": {
+    "user.rewardTokenDebt": "0",
+    "user.sushiRewardDebt": "0"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|15262:1525:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    6,
+    7
+   ],
+   "soft_sat": [
+    6,
+    7
+   ],
+   "out_old": {
+    "user.sushiRewardDebt": "0"
+   },
+   "out_new": {
+    "user.sushiRewardDebt": "0"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|8093:656:0",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    0,
+    1
+   ],
+   "soft_sat": [
+    0,
+    1
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|8760:224:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    11,
+    6
+   ],
+   "soft_sat": [
+    11,
+    6
+   ],
+   "out_old": {
+    "userInfo[pid][msg.sender].rewardTokenDebt": "0",
+    "userInfo[pid][msg.sender].sushiRewardDebt": "0"
+   },
+   "out_new": {
+    "userInfo[pid][msg.sender].sushiRewardDebt": "0"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|9000:418:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    11,
+    6
+   ],
+   "soft_sat": [
+    11,
+    6
+   ],
+   "out_old": {
+    "userInfo[pid][msg.sender].rewardTokenDebt": "0",
+    "userInfo[pid][msg.sender].sushiRewardDebt": "0"
+   },
+   "out_new": {
+    "userInfo[pid][msg.sender].sushiRewardDebt": "0"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|9429:291:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    14,
+    9
+   ],
+   "soft_sat": [
+    14,
+    9
+   ],
+   "out_old": {
+    "userInfo[pid][msg.sender].rewardTokenDebt": "0",
+    "userInfo[pid][msg.sender].sushiRewardDebt": "0"
+   },
+   "out_new": {
+    "userInfo[pid][msg.sender].sushiRewardDebt": "0"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|9730:841:0",
+   "status": [
+    "kept",
+    "changed"
+   ],
+   "soft_total": [
+    1,
+    2
+   ],
+   "soft_sat": [
+    1,
+    2
+   ],
+   "out_old": {},
+   "out_new": {
+    "userInfo[pid][msg.sender].amount": "20"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol|ERC721Enumerable|638:253:9",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    2,
+    2
+   ],
+   "soft_sat": [
+    2,
+    2
+   ],
+   "out_old": {
+    "_balances[owner]": "21"
+   },
+   "out_new": {
+    "index": "9"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/PrismProxy.sol|PrismProxy|1433:704:0",
+   "status": [
+    "changed",
+    "kept"
+   ],
+   "soft_total": [
+    1,
+    0
+   ],
+   "soft_sat": [
+    1,
+    0
+   ],
+   "out_old": {
+    "address(0)": "1390849295786071768276380950238675083608645509734"
+   },
+   "out_new": {},
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/PrismProxy.sol|PrismProxy|2571:530:0",
+   "status": [
+    "changed",
+    "kept"
+   ],
+   "soft_total": [
+    1,
+    0
+   ],
+   "soft_sat": [
+    1,
+    0
+   ],
+   "out_old": {
+    "address(0)": "1390849295786071768276380950238675083608645509734"
+   },
+   "out_new": {},
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Solidified-Aztec Element Bridge/aztec-connect-bridges-ac2e7194b5887ea11a607b4cf8de0547b3d7fdd0|Solidified-Aztec Element Bridge/aztec-connect-bridges-ac2e7194b5887ea11a607b4cf8de0547b3d7fdd0/src/bridges/element/MinHeap.sol|MinHeap|586:191:0",
+   "status": [
+    "kept",
+    "kept"
+   ],
+   "soft_total": [
+    0,
+    1
+   ],
+   "soft_sat": [
+    0,
+    1
+   ],
+   "out_old": {},
+   "out_new": {},
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/FXB/NFT/FraxBond_NFT.sol|FraxBond_NFT|6221:1213:14",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    11,
+    12
+   ],
+   "soft_sat": [
+    11,
+    12
+   ],
+   "out_old": {
+    "min_early_redeem_secs": "39",
+    "purchase_price": "30",
+    "redeemPaused": "False"
+   },
+   "out_new": {
+    "bondData[serial_number].redeemed_timestamp": "0",
+    "min_early_redeem_secs": "49",
+    "purchase_price": "40",
+    "redeemPaused": "False"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/Consideration.sol|Consideration|1031:5065:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    8,
+    9
+   ],
+   "soft_sat": [
+    8,
+    9
+   ],
+   "out_old": {
+    "_reentrancyGuard": "1",
+    "parameters.offerAmount": "1",
+    "parameters.totalOriginalAdditionalRecipients": "21"
+   },
+   "out_new": {
+    "_reentrancyGuard": "1",
+    "parameters.endTime": "1700000001",
+    "parameters.offerAmount": "1",
+    "parameters.totalOriginalAdditionalRecipients": "21"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/Consideration.sol|Consideration|6494:395:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    2,
+    3
+   ],
+   "soft_sat": [
+    2,
+    3
+   ],
+   "out_old": {
+    "_reentrancyGuard": "1"
+   },
+   "out_new": {
+    "_reentrancyGuard": "1",
+    "advancedOrder.parameters.endTime": "1700000001"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|1231:11218:8",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    4,
+    5
+   ],
+   "soft_sat": [
+    4,
+    5
+   ],
+   "out_old": {
+    "_reentrancyGuard": "1",
+    "parameters.totalOriginalAdditionalRecipients": "21"
+   },
+   "out_new": {
+    "_reentrancyGuard": "1",
+    "parameters.endTime": "1700000001",
+    "parameters.totalOriginalAdditionalRecipients": "21"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|12463:657:8",
+   "status": [
+    "kept",
+    "changed"
+   ],
+   "soft_total": [
+    1,
+    3
+   ],
+   "soft_sat": [
+    1,
+    3
+   ],
+   "out_old": {},
+   "out_new": {
+    "_orderStatus[orderHash].isCancelled": "False",
+    "_orderStatus[orderHash].numerator": "9"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|13147:3380:8",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    6
+   ],
+   "soft_sat": [
+    5,
+    6
+   ],
+   "out_old": {
+    "advancedOrder.parameters.totalOriginalConsiderationItems": "10",
+    "revertOnInvalid": "False"
+   },
+   "out_new": {
+    "advancedOrder.parameters.endTime": "1700000001",
+    "advancedOrder.parameters.totalOriginalConsiderationItems": "10",
+    "revertOnInvalid": "False"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|16558:1324:8",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    3,
+    4
+   ],
+   "soft_sat": [
+    3,
+    4
+   ],
+   "out_old": {
+    "_reentrancyGuard": "1",
+    "advancedOrder.parameters.totalOriginalConsiderationItems": "20"
+   },
+   "out_new": {
+    "_reentrancyGuard": "1",
+    "advancedOrder.parameters.endTime": "1700000001",
+    "advancedOrder.parameters.totalOriginalConsiderationItems": "20"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol|ConsiderationInternalView|1117:375:7",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    1,
+    2
+   ],
+   "soft_sat": [
+    1,
+    2
+   ],
+   "out_old": {
+    "revertOnInvalid": "False"
+   },
+   "out_new": {
+    "endTime": "1700000001",
+    "revertOnInvalid": "False"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationPure.sol|ConsiderationPure|23272:792:6",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    3,
+    5
+   ],
+   "soft_sat": [
+    3,
+    5
+   ],
+   "out_old": {
+    "onlyAllowUnused": "False",
+    "revertOnInvalid": "False"
+   },
+   "out_new": {
+    "onlyAllowUnused": "False",
+    "orderStatus.isCancelled": "False",
+    "orderStatus.numerator": "9",
+    "revertOnInvalid": "False"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|4308:561:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    13,
+    13
+   ],
+   "soft_sat": [
+    13,
+    13
+   ],
+   "out_old": {
+    "proposalCount": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "timelock.queuedTransactions()": "False"
+   },
+   "out_new": {
+    "proposalId": "10",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "timelock.queuedTransactions()": "False"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|5238:558:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    10
+   ],
+   "soft_sat": [
+    10,
+    10
+   ],
+   "out_old": {
+    "proposalCount": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999951"
+   },
+   "out_new": {
+    "proposalId": "10",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999951"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|5802:764:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    11,
+    11
+   ],
+   "soft_sat": [
+    11,
+    11
+   ],
+   "out_old": {
+    "proposalCount": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999951"
+   },
+   "out_new": {
+    "proposalId": "10",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999951"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|7018:1018:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    10,
+    10
+   ],
+   "soft_sat": [
+    10,
+    10
+   ],
+   "out_old": {
+    "proposalCount": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999951"
+   },
+   "out_new": {
+    "proposalId": "10",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "timelock.GRACE_PERIOD()": "1699999951"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|8042:122:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    9,
+    13
+   ],
+   "soft_sat": [
+    9,
+    13
+   ],
+   "out_old": {
+    "proposalCount": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "true": "False"
+   },
+   "out_new": {
+    "proposalId": "10",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "proposals[proposalId].receipts[msg.sender].hasVoted": "False",
+    "tribe.getPriorVotes()": "24999999999999999999999970"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|8170:603:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    9,
+    12
+   ],
+   "soft_sat": [
+    9,
+    12
+   ],
+   "out_old": {
+    "proposalCount": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "true": "False"
+   },
+   "out_new": {
+    "proposalId": "10",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "tribe.getPriorVotes()": "24999999999999999999999970"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|8779:799:0",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    9,
+    13
+   ],
+   "soft_sat": [
+    9,
+    13
+   ],
+   "out_old": {
+    "proposalCount": "20",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "true": "False"
+   },
+   "out_new": {
+    "proposalId": "10",
+    "proposals[proposalId].canceled": "False",
+    "proposals[proposalId].executed": "False",
+    "proposals[proposalId].forVotes": "25000000000000000000000000",
+    "proposals[proposalId].receipts[voter].hasVoted": "False",
+    "tribe.getPriorVotes()": "24999999999999999999999970"
+   },
+   "late_alias_fn": true
+  },
+  {
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/Tribe.sol|Tribe|5452:750:0",
+   "status": [
+    "partial",
+    "changed"
+   ],
+   "soft_total": [
+    5,
+    5
+   ],
+   "soft_sat": [
+    4,
+    5
+   ],
+   "out_old": {},
+   "out_new": {
+    "expiry": "1700000000"
+   },
+   "late_alias_fn": false
+  },
+  {
+   "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol|ERC721Enumerable|638:253:1",
+   "status": [
+    "changed",
+    "changed"
+   ],
+   "soft_total": [
+    2,
+    2
+   ],
+   "soft_sat": [
+    2,
+    2
+   ],
+   "out_old": {
+    "_balances[owner]": "21"
+   },
+   "out_new": {
+    "index": "9"
+   },
+   "late_alias_fn": false
+  }
+ ]
+}

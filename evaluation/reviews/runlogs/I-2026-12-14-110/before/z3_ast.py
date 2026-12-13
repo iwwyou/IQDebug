@@ -1,0 +1,436 @@
+# -*- coding: utf-8 -*-
+"""(2026-12-13 사용자 결정 "z3 단계 넣자 제안한 대로 진행해줘", DECISIONS 27-55 — LOG_impl I-106) 경계 중심 기준점(B0) 뒤의 z3 단계.
+
+조건은 엔진이 아니라 solc AST(ast_conds.Walk)에서 뽑는다 — 27-15·27-16(값은 AST·EVM 만). 엔진 조건 트리(collect_conditions)는 쓰지 않는다.
+  · 부드러운 제약(순회 순서 = Walk.seq): 검사 통과 쪽(require·assert 참, if-revert·if-return 회피 — 입력끼리 비교·산술식 포함)과
+    0.8 checked 산술의 암묵 검사(뺄셈 ≥ 0, 덧셈·곱셈 ≤ 타입 최대, 나눗셈·나머지 분모 ≠ 0 — unchecked 밖, 피연산자가 모두 진입 칸으로 풀리는 식만).
+  · 식 번역: Walk 의 render·지역 값 별칭(검사 시점 스냅숏)·callee 파라미터 치환·직선 callee 반환식(펼친 getter·SafeMath 류)을
+    z3_plan(27-10)의 식 트리로 옮기고, z3_plan.Z3Plan 의 충분 조건 번역(곁조건 포함)을 그대로 쓴다.
+  · 번역 못 하는 잎은 사유를 단 opaque — 그 검사 전체가 번역되지 않으면 untranslated[{why, where}] 로 남긴다(조용히 버리지 않는다).
+  · 변수: 기준점이 정할 수 있는 진입 칸(정수 = 타입 범위, bool, 주소 = 별칭 유한 정의역). 폭 0 고정 칸(반복 상한·배열 index·정수 mapping 키,
+    d2-b.9 의 index·enum 칸)·문맥 전역·msg.sender 는 지금 값으로 묶는다(키 펼치기·배열 길이가 그 값에 기대므로).
+  · 선호값 = d2-b.9 규칙이 고른 값. 목표는 사전식: (1) 부드러운 제약을 순회 순서로 하나씩 — 앞의 것과 함께 만족할 수 있으면 받는다
+    (2) 쓰인 칸을 키 순서로 선호값에 묶을 수 있으면 묶는다 (3) 바뀐 칸은 선호값에 가장 가까운 값(같으면 작은 값).
+  · 결정성: z3-solver 5.5.0, random_seed 0, 호출마다 rlimit 고정(RLIMIT), 함수당 호출 수 상한(CALLS_MAX) — 닿으면 선호값 그대로
+    status unknown(unknown_reason rlimit | calls). 벽시계는 결과에 쓰지 않는다(기계 부하에 묶이지 않게 — VERIFY 정정 (사)).
+기록: base_point.z3 = {status kept|changed|partial|unknown, soft_total, soft_sat, changed[{slot, from, to}], untranslated[{why, kind, where}],
+  unsat[{kind, where}], arith{total, unresolved, signed}, …}. 걸린 시간(ms)은 케이스 파일 바이트 재현(27-50) 때문에 케이스에 두지 않고
+  gen_cases 가 manifest 함수 행 time_s.z3 에 싣는다.
+"""
+import json
+import os
+import re
+
+import z3
+
+import make_cases as MC
+import z3_plan as ZP
+from ast_conds import _int_bits, _type_string
+
+RLIMIT = 20_000_000          # 호출(check·optimize) 하나의 z3 자원 한도 — 결정적. 2,653 함수 정적 집계에서 27-10 의 5e6 은 2 함수가 닿았고
+                             #   2e7 이면 1 함수(StakingRewardsDualV2 24866:891:8 — 1e9 에서도 못 풂)만 남는다(LOG_impl I-106)
+CALLS_MAX = 4000             # 함수당 solver 호출 수 상한 — 결정적. 닿거나 rlimit 에 닿으면 선호값 그대로 status unknown
+MEMORY_MAX_MB = 2048         # z3 전역 메모리 상한(set_param memory_max_size) — z3 자체 할당 기준이라 같은 입력·같은 판이면 같다(결정적).
+                             #   넘치면 unknown(memory). I-106 정적 집계가 시스템 메모리 부족으로 중단된 뒤 둔다(검증 세션 권고)
+z3.set_param("memory_max_size", MEMORY_MAX_MB)
+SOFT_MAX = 400               # 함수당 부드러운 제약 상한(순회 순서 앞에서) — 넘으면 soft_capped 로 남긴다
+CTX = {"block.timestamp", "block.number", "now"}
+_SKIP_BUILTIN = {"keccak256": "hash", "sha256": "hash", "ripemd160": "hash", "ecrecover": "ecrecover", "blockhash": "blockhash",
+                 "gasleft": "gasleft"}
+
+
+def _root(key):
+    return re.split(r"[\[.(]", key, 1)[0]
+
+
+def _lit(n):
+    if n < 0:
+        return {"t": "neg", "a": {"t": "lit", "v": str(-n)}}
+    return {"t": "lit", "v": str(n)}
+
+
+class Tr:
+    """식 → z3_plan 식 트리. is_var(key) = 변수(또는 묶인 칸)로 쓸 칸 키인가. fixed = 고정 라벨 집합(문맥 전역·msg.sender·this·배열 길이)."""
+
+    def __init__(self, walk, is_var, fixed):
+        self.w, self.is_var, self.fixed = walk, is_var, fixed
+        self.types = {}                  # 칸 키 → AST 타입 문자열(정적 집계가 칸 집합 없이 변수 종류를 정할 때 쓴다)
+
+    def tree(self, n, sub, snap, written, whys, depth=0):
+        w = self.w
+
+        def op(why):
+            whys.append(why)
+            return {"t": "opaque", "why": why}
+
+        if not isinstance(n, dict) or depth > 24:
+            return op("depth")
+        t = n.get("nodeType")
+        if t == "TupleExpression" and len(n.get("components") or []) == 1:
+            return self.tree(n["components"][0], sub, snap, written, whys, depth + 1)
+        c = w.const(n, sub)
+        if c is not None:
+            if c[0] == "bool":
+                return {"t": "lit", "v": "true" if c[1] else "false"}
+            if c[0] == "addr":
+                return {"t": "lit", "v": "0x%040x" % c[1]}
+            return _lit(c[1])
+        if t in ("Identifier", "MemberAccess", "IndexAccess"):
+            k = w.render(n, sub)
+            if k is not None:
+                self.types.setdefault(k, _type_string(n))
+                return self._ref(k, snap, written, whys)
+            if t == "Identifier":
+                d = w.ast.nodes.get(n.get("referencedDeclaration"))
+                if d is not None and d["id"] in sub:            # callee 파라미터 — render 가 못 푼 인자(지역 등)를 호출 쪽에서
+                    a, s2 = sub[d["id"]]
+                    return self.tree(a, s2, snap, written, whys, depth + 1)
+                d = w._local_decl(n)
+                if d is None:
+                    return op("not_slot:%s" % n.get("name"))
+                if d.get("storageLocation") == "storage":
+                    return op("storage_pointer")
+                if d["id"] in snap["local_written"]:
+                    return op("local_written")
+                if d.get("name") in snap["loops"]:
+                    return op("loop_varying")
+                if d["id"] in w._val_branchy:
+                    return op("branchy_call")
+                if d["id"] not in w._val_alias:
+                    return op("local_no_init")
+                init, s2 = w._val_alias[d["id"]]
+                return self.tree(init, s2, snap, written, whys, depth + 1)
+            k = w._local_value(n, sub, set(snap["loops"]), 0)     # 멤버·index 식 — 지역 별칭(struct 생성식·storage 포인터)·base/index 따로
+            if k is not None:
+                self.types.setdefault(k, _type_string(n))
+                return self._ref(k, snap, written, whys)
+            return op("path_unresolved")
+        if t == "FunctionCall":
+            kind = n.get("kind")
+            args = n.get("arguments") or []
+            if kind == "typeConversion" and len(args) == 1:
+                ts = _type_string(n)
+                a = self.tree(args[0], sub, snap, written, whys, depth + 1)
+                if _int_bits(ts):
+                    return {"t": "cast", "type": ts, "a": a}
+                if ts.startswith("address") or ts.startswith("contract ") or ts.startswith("type(contract "):
+                    return {"t": "cast", "type": "address", "a": a}
+                return op("cast:%s" % ts.split(" ")[0])
+            if kind not in (None, "functionCall"):
+                return op("call_kind:%s" % kind)
+            e = n.get("expression") or {}
+            if e.get("nodeType") == "Identifier" and e.get("name") in _SKIP_BUILTIN:
+                return op(_SKIP_BUILTIN[e["name"]])
+            ret = w._call_ret.get(id(n))
+            if ret is not None:
+                if id(n) not in w._call_straight:
+                    return op("branchy_call")
+                return self.tree(ret[0], ret[1], snap, written, whys, depth + 1)
+            k = w.render(n, sub)
+            if k is not None:                                     # 외부 view 반환 칸(IReturn)
+                self.types.setdefault(k, _type_string(n))
+                return self._ref(k, snap, written, whys)
+            return op("call")
+        if t == "UnaryOperation":
+            o = n.get("operator")
+            if o == "-":
+                return {"t": "neg", "a": self.tree(n.get("subExpression"), sub, snap, written, whys, depth + 1)}
+            if o == "!":
+                return {"t": "not", "a": self.tree(n.get("subExpression"), sub, snap, written, whys, depth + 1)}
+            return op("side_effect:%s" % o)
+        if t == "BinaryOperation":
+            o = n.get("operator")
+            if o in ("+", "-", "*", "/", "%", "**", "==", "!=", "<", "<=", ">", ">=", "&&", "||"):
+                return {"t": "bin", "op": o, "l": self.tree(n.get("leftExpression"), sub, snap, written, whys, depth + 1),
+                        "r": self.tree(n.get("rightExpression"), sub, snap, written, whys, depth + 1)}
+            return op("bitop:%s" % o)
+        if t == "Conditional":
+            return op("ternary")
+        if t == "Assignment":
+            return op("assign_in_expr")
+        if t == "Literal":
+            return op("literal:%s" % n.get("kind"))
+        return op("node:%s" % t)
+
+    def _ref(self, k, snap, written, whys):
+        if k in CTX or k in self.fixed:
+            return {"t": "ref", "label": k}
+        if not self.is_var(k):
+            whys.append("not_slot")
+            return {"t": "opaque", "why": "not_slot"}
+        r = _root(k)
+        if r in written:
+            whys.append("written_before")                          # 함수가 이 자리 전에 쓴 이름 — 진입 값이 아니다
+            return {"t": "opaque", "why": "written_before"}
+        if r in snap["loops"]:
+            whys.append("loop_varying")
+            return {"t": "opaque", "why": "loop_varying"}
+        return {"t": "ref", "label": k}
+
+
+class StrictPlan(ZP.Z3Plan):
+    """z3_plan 의 번역(충분 조건)을 그대로 쓰되 `&&`·`||` 는 **양쪽이 모두 번역될 때만** 옮긴다. z3_plan(27-10)은 반드시 지킬 조건이라
+    `A || opaque` 를 A 로 줄여도 안전했지만(충분 조건), 선호값을 바꾸는 부드러운 제약에서는 이미 만족하는 값을 바꾸게 만든다 —
+    SafeMath.mul `assert(a == 0 || c / a == b)` 가 `a == 0` 이 되어 기준점이 1 로 정한 칸을 0 으로 바꿨다(cases_b10 첫 생성, BSB 두 함수)."""
+
+    def formula(self, t, want):
+        k = t.get("t")
+        if k == "not":
+            return self.formula(t["a"], not want)
+        if k == "bin" and t["op"] in ("&&", "||"):
+            l, r = self.formula(t["l"], want), self.formula(t["r"], want)
+            if l is None or r is None:
+                return None
+            return z3.And(l, r) if (t["op"] == "&&") == want else z3.Or(l, r)
+        return super().formula(t, want)
+
+
+def _has_opaque(t):
+    if isinstance(t, dict):
+        return t.get("t") == "opaque" or any(_has_opaque(v) for v in t.values() if isinstance(v, (dict, list)))
+    if isinstance(t, list):
+        return any(_has_opaque(v) for v in t)
+    return False
+
+
+def _arith_tree(a, tr):
+    """산술 자리 → (조건 트리 | None, 사유). 피연산자가 모두 번역되는 식만."""
+    whys = []
+    bits = _int_bits(a["ts"])
+    signed, nb = bits
+    if signed:
+        return None, "signed"
+    mx = (1 << nb) - 1
+    l = tr.tree(a["l"], a["subst"], a["snap"], a["written"], whys)
+    r = tr.tree(a["r"], a["subst"], a["snap"], a["written"], whys) if a["r"] is not None else _lit(1)
+    if _has_opaque(l) or _has_opaque(r):
+        return None, "unresolved"
+    o = a["op"]
+    if o in ("-", "--"):
+        return {"t": "bin", "op": ">=", "l": l, "r": r}, None
+    if o in ("+", "++", "*"):
+        return {"t": "bin", "op": "<=", "l": {"t": "bin", "op": "*" if o == "*" else "+", "l": l, "r": r}, "r": _lit(mx)}, None
+    return {"t": "bin", "op": "!=", "l": r, "r": _lit(0)}, None          # / %
+
+
+def soft_list(walk, tr):
+    """→ (부드러운 제약 [(seq, kind, 트리, want, where, whys)], 산술 집계). 순회 순서, 같은 자리·같은 뜻은 하나."""
+    out, seen = [], set()
+    ar = {"total": 0, "unresolved": 0, "signed": 0}
+    for ch in walk.checks:
+        want = {"check": True, "revert": False, "return": False}.get(ch["branch"])
+        if want is None:
+            continue                                                  # plain if·반복 조건은 검사가 아니다
+        whys = []
+        t = tr.tree(ch["cond"], ch["subst"], ch["snap"], ch["written"], whys)
+        key = ("c", ch["where"]["src"], want, json.dumps(t, sort_keys=True))   # 같은 자리라도 호출 지점(치환)이 다르면 다른 제약
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append((ch["seq"], ch["kind"], t, want, ch["where"], whys))
+    for a in walk.arith:
+        t, why = _arith_tree(a, tr)
+        key = ("a", a["where"]["src"], a["op"], json.dumps(t, sort_keys=True) if t is not None else why)
+        if key in seen:
+            continue
+        seen.add(key)
+        ar["total"] += 1
+        if t is None:
+            ar[why] += 1
+            continue
+        out.append((a["seq"], "arith" + a["op"], t, True, a["where"], []))
+    out.sort(key=lambda x: x[0])
+    return out, ar
+
+
+def solve(zp, forms, vars_, pinned):
+    """부드러운 제약 풀기 — 결정적(seed 0, 호출마다 rlimit RLIMIT, 함수당 호출 CALLS_MAX). 벽시계는 쓰지 않는다(27-10 결정성, VERIFY 정정 (사)).
+    → (바뀐 값 {키: 값}, 정보 {status kept|changed|partial|unknown, soft_sat, unsat[], calls, unknown_reason})."""
+    info = {"soft_sat": 0, "unsat": [], "calls": 0}
+    pin = sorted(k for k in vars_ if k in pinned)
+    keys = sorted(k for k in zp.used if k not in pinned)
+    s = z3.Solver()
+    s.set("random_seed", 0)
+    s.set("rlimit", RLIMIT)
+    s.add(*zp._domain())
+    s.add(*[zp._pref_eq(k) for k in pin])
+
+    def chk(solver=None):
+        info["calls"] += 1
+        if info["calls"] > CALLS_MAX:
+            raise _Budget("calls")
+        try:
+            r = (solver or s).check()
+        except z3.Z3Exception as e:                               # 메모리 상한 등 z3 가 예외로 멈춘 경우
+            raise _Budget("memory" if "memory" in str(e).lower() else "z3_exception")
+        if r == z3.unknown:
+            why = (solver or s).reason_unknown()
+            raise _Budget("rlimit" if ("resource" in why or why == "canceled") else ("memory" if "memory" in why else why))
+        return r
+
+    try:
+        if not forms:
+            return {}, {**info, "status": "kept"}
+        s.push()
+        s.add(*[f for f, _k, _w in forms], *[zp._pref_eq(k) for k in keys])
+        r = chk()
+        s.pop()
+        if r == z3.sat:
+            return {}, {**info, "status": "kept", "soft_sat": len(forms)}
+        for f, kind, where in forms:                              # (1) 순회 순서로 — 앞의 것과 함께 만족하면 받는다
+            s.push()
+            s.add(f)
+            r = chk()
+            s.pop()
+            if r == z3.sat:
+                s.add(f)
+                info["soft_sat"] += 1
+            else:
+                info["unsat"].append({"kind": kind, "where": where})
+        changed = []
+        for k in keys:                                            # (2) 선호값 유지(키 순서)
+            s.push()
+            s.add(zp._pref_eq(k))
+            r = chk()
+            s.pop()
+            if r == z3.sat:
+                s.add(zp._pref_eq(k))
+            else:
+                changed.append(k)
+        out = {}
+        for k in changed:                                         # (3) 가장 가까운 값(같으면 작은 값)
+            v, x = vars_[k], zp.z[k]
+            if v["kind"] == "bool":
+                val = not bool(v["pref"])
+            elif v["kind"] == "addr":
+                val = None
+                for a in zp.addr_values:                          # 정해진 순서(0·기존 id 오름차순·리터럴·새 별칭)
+                    if a == v["pref"]:
+                        continue
+                    s.push()
+                    s.add(x == a)
+                    r = chk()
+                    s.pop()
+                    if r == z3.sat:
+                        val = a
+                        break
+                if val is None:
+                    raise _Budget("no_addr_value")
+            else:
+                o = z3.Optimize()
+                o.set("random_seed", 0)
+                o.set("rlimit", RLIMIT)
+                o.add(*s.assertions())
+                p = int(v["pref"])
+                d = z3.Int("d|" + k)
+                o.add(d >= x - p, d >= p - x)
+                o.minimize(d)
+                o.minimize(x)
+                if chk(o) != z3.sat:
+                    raise _Budget("optimize_unsat")
+                val = o.model().eval(x, model_completion=True).as_long()
+            s.add(x == (z3.BoolVal(val) if v["kind"] == "bool" else val))
+            out[k] = val
+    except _Budget as e:
+        return {}, {"status": "unknown", "unknown_reason": str(e), "soft_sat": 0, "unsat": [], "calls": info["calls"]}
+    st = "partial" if info["unsat"] else ("changed" if out else "kept")
+    return out, {**info, "status": st}
+
+
+class _Budget(Exception):
+    """결정적 상한(호출마다 rlimit·함수당 호출 수)에 닿음 — 선호값 그대로 unknown."""
+
+
+def run(b, walk, pinned, int_range):
+    """Builder b(기준점까지 넣은 값) → (바꿀 값 {키: (값, iq)}, 기록). pinned = 지금 값으로 묶을 칸."""
+    rec = {"status": "kept", "soft_total": 0, "soft_sat": 0, "changed": [], "untranslated": []}
+    if walk is None:
+        rec["status"] = "no_walk"
+        return {}, rec
+    slots = {k: s for s, k, _v in b.placed}
+    payable = walk.fn.get("stateMutability") == "payable"
+    fixed = {k: v for k, v in MC.CONTEXT.items() if isinstance(v, int)}
+    if payable:
+        fixed.pop("msg.value", None)                              # payable 이면 msg.value 는 입력 칸(기준점이 정하는 값)
+    snd = b.env.get("msg.sender", "sender")
+    fixed["msg.sender"] = b.addresses.get(snd, b.addresses["sender"])["id"] if isinstance(snd, str) else MC.SENDER_ID
+    fixed["tx.origin"] = MC.SENDER_ID
+    fixed["this"] = MC.SELF_ID
+    for _s, cont, n in b.array_lengths:
+        fixed[str(cont).replace(" ", "") + ".length"] = max(fixed.get(str(cont).replace(" ", "") + ".length", 0), int(n))
+    vars_ = {}
+    for k, s in slots.items():
+        if k in fixed or s.kind == "GlobalVar" and not (k == "msg.value" and payable):
+            continue
+        v = b.env.get(k)
+        if s.valueKind == "interval" and isinstance(v, int) and not isinstance(v, bool):
+            lo, hi = int_range(s)
+            vars_[k] = {"kind": "int", "signed": lo < 0, "bits": (hi - lo + 1).bit_length() - 1, "pref": v}
+        elif s.valueKind == "bool" and isinstance(v, bool):
+            vars_[k] = {"kind": "bool", "pref": v}
+        elif s.valueKind == "address" and isinstance(v, str) and v in b.addresses:
+            vars_[k] = {"kind": "addr", "pref": b.addresses[v]["id"]}
+    tr = Tr(walk, lambda k: k in vars_, set(fixed))
+    zp, forms = build(walk, tr, vars_, fixed, sorted({a["id"] for a in b.addresses.values()}), rec)
+    if os.environ.get("IQDEBUG_Z3_DEBUG"):                       # 진단용 — 부드러운 제약 목록을 파일에 덧붙인다(기본 꺼짐)
+        with open(os.environ["IQDEBUG_Z3_DEBUG"], "a", encoding="utf-8") as fdbg:
+            fdbg.write(json.dumps({"fn": walk.fn.get("name"), "vars": {k: v["pref"] for k, v in vars_.items()},
+                                   "pinned": sorted(k for k in vars_ if k in pinned),
+                                   "soft": [{"kind": k_, "where": w_["src"], "f": str(f_)} for f_, k_, w_ in forms]},
+                                  ensure_ascii=False, default=str) + "\n")
+    out, info = solve(zp, forms, vars_, pinned)
+    rec.update(info)
+    res = {}
+    for k in sorted(out):
+        val, v = out[k], vars_[k]
+        if v["kind"] == "int":
+            res[k] = (val, {"t": "interval", "lo": str(val), "hi": str(val)})
+            frm = v["pref"]
+        elif v["kind"] == "bool":
+            res[k] = (val, {"t": "bool", "v": "true" if val else "false"})
+            frm = v["pref"]
+        else:
+            if val < 0:
+                alias = b._new_alias()                            # 새 별칭 표지(키 순서로 만든다 — 결정적)
+            elif val == 0:
+                alias = "zero"
+            else:
+                alias = b.id_alias.get(val) or b._literal_alias(val)
+            res[k] = (alias, {"t": "address", "id": b.addresses[alias]["id"]})
+            frm, val = b.env.get(k), alias
+        rec["changed"].append({"slot": k, "from": frm, "to": val})
+    return res, rec
+
+
+def build(walk, tr, vars_, fixed, addr_domain, rec):
+    """부드러운 제약 목록 → (StrictPlan, [(z3 식, kind, where)]). rec 에 arith·untranslated·soft_total·soft_capped 를 적는다."""
+    softs, ar = soft_list(walk, tr)
+    rec["arith"] = ar
+    if len(softs) > SOFT_MAX:
+        rec["soft_capped"] = len(softs)
+        softs = softs[:SOFT_MAX]
+    # 함수마다 새 z3 문맥 — 같은 프로세스에서 앞서 푼 함수의 문맥 상태가 결과(rlimit 소진·탐색)에 끼지 않게(결정성: 결과는 이 함수만의 것).
+    #   정적 집계에서 한 함수가 프로세스 안 순서에 따라 unknown(canceled)·changed 로 갈렸다(I-106).
+    z3.z3._main_ctx = None
+    zp = StrictPlan(vars_, fixed, {}, addr_domain=addr_domain)
+    forms = []
+    for seq, kind, t, want, where, whys in softs:
+        f = zp.formula(t, want)
+        if f is None:
+            rec["untranslated"].append({"why": sorted(set(whys)) or ["z3_kind"], "kind": kind, "where": where})
+            continue
+        if not _uses(t, vars_):
+            continue                                                 # 변수가 없는 식(상수·고정값만) — 값으로 바꿀 것이 없다
+        forms.append((f, kind, where))
+    rec["soft_total"] = len(forms)
+    return zp, forms
+
+
+def _uses(t, vars_):
+    if isinstance(t, dict):
+        if t.get("t") == "ref" and t.get("label") in vars_:
+            return True
+        return any(_uses(v, vars_) for v in t.values() if isinstance(v, (dict, list)))
+    if isinstance(t, list):
+        return any(_uses(v, vars_) for v in t)
+    return False

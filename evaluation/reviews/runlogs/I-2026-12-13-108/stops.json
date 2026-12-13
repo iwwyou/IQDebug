@@ -1,0 +1,7 @@
+[{"contract": "Consideration", "function": "fulfillAdvancedOrder", "file": "lib/ConsiderationInternalView.sol", "line": 87, "near": 3},
+ {"contract": "PrimitiveEngine", "function": "allocate", "file": "PrimitiveEngine.sol", "line": 297, "near": 1},
+ {"contract": "GovernorBravoDelegate", "function": "propose", "file": "GovernorBravoDelegate.sol", "line": 199, "near": 0},
+ {"contract": "StakingRewardsDualV2", "function": "setRewardRates", "file": "utils/math/SafeMath.sol", "line": 119, "near": 3},
+ {"contract": "VotingEscrow", "function": "withdraw", "file": "Governance/VotingEscrow.sol", "line": 355, "near": 0},
+ {"contract": "History", "function": "find", "file": "History.sol", "line": 225, "near": 0},
+ {"contract": "LockingVault", "function": "withdraw", "file": "vaults/LockingVault.sol", "line": 153, "near": 0}]

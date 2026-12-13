@@ -1,0 +1,29 @@
+{
+ "tool": "stop-causes-3",
+ "run": "b10_ga100",
+ "evidence_sha256_12": "a5ec57ba73c1",
+ "by": "baseline",
+ "scope": "n_to_judge 2 (새 꼴 1 + carried 입력 바뀜 1)",
+ "labels": {
+  "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0": {
+   "class": "③",
+   "why": "require(state(proposalId) == Succeeded) — z3 로 canceled·executed 는 false 가 됐지만 proposals[1].eta = 1 이라 state() 가 eta == 0(Succeeded) 갈래를 지나 Expired(block.timestamp 1700000000 >= eta 1 + GRACE_PERIOD mock 60)를 돌려준다",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha: proposal can only be queued if it is succeeded",
+    "loc": "GovernorAlpha.sol:4357:118"
+   }
+  },
+  "Staking_ee890a71::Staking.unstake(address)#B0": {
+   "class": "②",
+   "why": "앞 검사(index require·_stakedAmount 뺄셈)를 모두 지나 _unstake 끝 115 줄 payable(delegator).transfer(20) 에서 멈춤 — 대상 잔고 0(ETH 송금, 케이스 unsupported eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Staking.sol:3034:35"
+   }
+  }
+ }
+}

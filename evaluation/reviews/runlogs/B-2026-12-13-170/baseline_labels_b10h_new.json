@@ -1,0 +1,19 @@
+{
+ "tool": "stop-causes-3",
+ "run": "b10h_ga100",
+ "evidence_sha256_12": "5184fc62dcf3",
+ "by": "baseline",
+ "scope": "n_to_judge 1 (새 꼴)",
+ "labels": {
+  "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0": {
+   "class": "②",
+   "why": "832 줄 comptroller.seizeAllowed() 반환이 케이스 ⊤ 칸(unfilled contract_receiver_return)이라 환경 mock 기본값 1 → 833 줄 allowed != 0 → 834 줄 revert LiquidateSeizeComptrollerRejection — mock 이 정한 외부 반환값(RewardsManager 와 같은 꼴). 하네스 stub 수정으로 빌드가 되어 드러남(B-162)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:16997:50"
+   }
+  }
+ }
+}

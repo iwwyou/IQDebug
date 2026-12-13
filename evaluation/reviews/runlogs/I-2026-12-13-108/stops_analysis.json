@@ -1,0 +1,462 @@
+[
+ {
+  "function": "Consideration.fulfillAdvancedOrder",
+  "stop": "lib/ConsiderationInternalView.sol:87",
+  "stop_src": "if (startTime > block.timestamp || endTime <= block.timestamp) {",
+  "items": [
+   {
+    "mode": "slots",
+    "what": "check",
+    "kind": "IfStatement",
+    "branch": "plain",
+    "line": 87,
+    "tree": "((advancedOrder.parameters.startTime > block.timestamp) || (advancedOrder.parameters.endTime <= block.timestamp))",
+    "opaque": []
+   },
+   {
+    "mode": "slots",
+    "what": "check",
+    "kind": "IfStatement",
+    "branch": "revert",
+    "line": 89,
+    "tree": "true",
+    "opaque": []
+   },
+   {
+    "mode": "any_entry",
+    "what": "check",
+    "kind": "IfStatement",
+    "branch": "plain",
+    "line": 87,
+    "tree": "((advancedOrder.parameters.startTime > block.timestamp) || (advancedOrder.parameters.endTime <= block.timestamp))",
+    "opaque": []
+   },
+   {
+    "mode": "any_entry",
+    "what": "check",
+    "kind": "IfStatement",
+    "branch": "revert",
+    "line": 89,
+    "tree": "true",
+    "opaque": []
+   }
+  ],
+  "case_z3": {
+   "status": "kept",
+   "soft_sat": 2,
+   "soft_total": 2,
+   "unsat": [],
+   "changed": []
+  }
+ },
+ {
+  "function": "PrimitiveEngine.allocate",
+  "stop": "PrimitiveEngine.sol:297",
+  "stop_src": "if (timestamp > calibrations[poolId].maturity) {",
+  "items": [
+   {
+    "mode": "slots",
+    "what": "check",
+    "kind": "IfStatement",
+    "branch": "revert",
+    "line": 297,
+    "tree": "(<?call> > calibrations[poolId].maturity)",
+    "opaque": [
+     [
+      "call",
+      "_blockTimestamp()",
+      "FunctionCall"
+     ],
+     [
+      "call",
+      "timestamp",
+      "Identifier"
+     ]
+    ]
+   },
+   {
+    "mode": "any_entry",
+    "what": "check",
+    "kind": "IfStatement",
+    "branch": "revert",
+    "line": 297,
+    "tree": "(<?call> > calibrations[poolId].maturity)",
+    "opaque": [
+     [
+      "call",
+      "_blockTimestamp()",
+      "FunctionCall"
+     ],
+     [
+      "call",
+      "timestamp",
+      "Identifier"
+     ]
+    ]
+   }
+  ],
+  "case_z3": {
+   "status": "kept",
+   "soft_sat": 7,
+   "soft_total": 7,
+   "unsat": [],
+   "changed": []
+  }
+ },
+ {
+  "function": "GovernorBravoDelegate.propose",
+  "stop": "GovernorBravoDelegate.sol:199",
+  "stop_src": "require(proposalCount >= proposalId && proposalId > initialProposalId, \"GovernorBravo::state: invalid proposal id\");",
+  "items": [
+   {
+    "mode": "slots",
+    "what": "check",
+    "kind": "require",
+    "branch": "check",
+    "line": 199,
+    "tree": "((proposalCount >= latestProposalIds[msg.sender]) && (latestProposalIds[msg.sender] > initialProposalId))",
+    "opaque": []
+   },
+   {
+    "mode": "any_entry",
+    "what": "check",
+    "kind": "require",
+    "branch": "check",
+    "line": 199,
+    "tree": "((proposalCount >= latestProposalIds[msg.sender]) && (latestProposalIds[msg.sender] > initialProposalId))",
+    "opaque": []
+   }
+  ],
+  "case_z3": {
+   "status": "partial",
+   "soft_sat": 4,
+   "soft_total": 5,
+   "unsat": [
+    {
+     "kind": "require",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 199,
+      "src": "GovernorBravoDelegate.sol:7389:115"
+     }
+    }
+   ],
+   "changed": []
+  }
+ },
+ {
+  "function": "StakingRewardsDualV2.setRewardRates",
+  "stop": "utils/math/SafeMath.sol:119",
+  "stop_src": "return a - b;",
+  "items": [
+   {
+    "mode": "slots",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint256",
+    "line": 119,
+    "result": "translated",
+    "tree": "(block.timestamp >= periodFinish)",
+    "opaque": []
+   },
+   {
+    "mode": "slots",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint256",
+    "line": 119,
+    "result": "unresolved",
+    "tree": null,
+    "opaque": [
+     [
+      "ternary",
+      "?",
+      "Conditional"
+     ],
+     [
+      "ternary",
+      "Math.min(block.timestamp,periodFinish)",
+      "FunctionCall"
+     ],
+     [
+      "ternary",
+      "a",
+      "Identifier"
+     ],
+     [
+      "ternary",
+      "lastTimeRewardApplicable()",
+      "FunctionCall"
+     ],
+     [
+      "written_before",
+      "b",
+      "Identifier"
+     ]
+    ]
+   },
+   {
+    "mode": "slots",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint256",
+    "line": 119,
+    "result": "unresolved",
+    "tree": null,
+    "opaque": [
+     [
+      "ternary",
+      "?",
+      "Conditional"
+     ],
+     [
+      "ternary",
+      "Math.min(block.timestamp,periodFinish)",
+      "FunctionCall"
+     ],
+     [
+      "ternary",
+      "a",
+      "Identifier"
+     ],
+     [
+      "ternary",
+      "lastTimeRewardApplicable()",
+      "FunctionCall"
+     ],
+     [
+      "written_before",
+      "b",
+      "Identifier"
+     ]
+    ]
+   },
+   {
+    "mode": "any_entry",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint256",
+    "line": 119,
+    "result": "translated",
+    "tree": "(block.timestamp >= periodFinish)",
+    "opaque": []
+   },
+   {
+    "mode": "any_entry",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint256",
+    "line": 119,
+    "result": "unresolved",
+    "tree": null,
+    "opaque": [
+     [
+      "ternary",
+      "?",
+      "Conditional"
+     ],
+     [
+      "ternary",
+      "Math.min(block.timestamp,periodFinish)",
+      "FunctionCall"
+     ],
+     [
+      "ternary",
+      "a",
+      "Identifier"
+     ],
+     [
+      "ternary",
+      "lastTimeRewardApplicable()",
+      "FunctionCall"
+     ],
+     [
+      "written_before",
+      "b",
+      "Identifier"
+     ]
+    ]
+   },
+   {
+    "mode": "any_entry",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint256",
+    "line": 119,
+    "result": "unresolved",
+    "tree": null,
+    "opaque": [
+     [
+      "ternary",
+      "?",
+      "Conditional"
+     ],
+     [
+      "ternary",
+      "Math.min(block.timestamp,periodFinish)",
+      "FunctionCall"
+     ],
+     [
+      "ternary",
+      "a",
+      "Identifier"
+     ],
+     [
+      "ternary",
+      "lastTimeRewardApplicable()",
+      "FunctionCall"
+     ],
+     [
+      "written_before",
+      "b",
+      "Identifier"
+     ]
+    ]
+   }
+  ],
+  "case_z3": {
+   "status": "kept",
+   "soft_sat": 10,
+   "soft_total": 10,
+   "unsat": [],
+   "changed": []
+  }
+ },
+ {
+  "function": "VotingEscrow.withdraw",
+  "stop": "Governance/VotingEscrow.sol:355",
+  "stop_src": "_totalSupply -= value;",
+  "items": [
+   {
+    "mode": "slots",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint256",
+    "line": 355,
+    "result": "unresolved",
+    "tree": null,
+    "opaque": [
+     [
+      "not_slot",
+      "_locked.amount",
+      "MemberAccess"
+     ],
+     [
+      "not_slot",
+      "value",
+      "Identifier"
+     ]
+    ]
+   },
+   {
+    "mode": "any_entry",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint256",
+    "line": 355,
+    "result": "translated",
+    "tree": "(_totalSupply >= 0)",
+    "opaque": []
+   }
+  ],
+  "case_z3": {
+   "status": "kept",
+   "soft_sat": 2,
+   "soft_total": 2,
+   "unsat": [],
+   "changed": []
+  }
+ },
+ {
+  "function": "History.find",
+  "stop": "History.sol:225",
+  "stop_src": "uint256 maxIndex = length - 1;",
+  "items": [
+   {
+    "mode": "slots",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint256",
+    "line": 225,
+    "result": "unresolved",
+    "tree": null,
+    "opaque": [
+     [
+      "local_no_init",
+      "length",
+      "Identifier"
+     ]
+    ]
+   },
+   {
+    "mode": "any_entry",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint256",
+    "line": 225,
+    "result": "unresolved",
+    "tree": null,
+    "opaque": [
+     [
+      "local_no_init",
+      "length",
+      "Identifier"
+     ]
+    ]
+   }
+  ],
+  "case_z3": {
+   "status": "kept",
+   "soft_sat": 0,
+   "soft_total": 0,
+   "unsat": [],
+   "changed": []
+  }
+ },
+ {
+  "function": "LockingVault.withdraw",
+  "stop": "vaults/LockingVault.sol:153",
+  "stop_src": "userData.amount -= uint96(amount);",
+  "items": [
+   {
+    "mode": "slots",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint96",
+    "line": 153,
+    "result": "unresolved",
+    "tree": null,
+    "opaque": [
+     [
+      "path_unresolved",
+      "userData.amount",
+      "MemberAccess"
+     ]
+    ]
+   },
+   {
+    "mode": "any_entry",
+    "what": "arith",
+    "op": "-",
+    "ts": "uint96",
+    "line": 153,
+    "result": "unresolved",
+    "tree": null,
+    "opaque": [
+     [
+      "path_unresolved",
+      "userData.amount",
+      "MemberAccess"
+     ]
+    ]
+   }
+  ],
+  "case_z3": {
+   "status": "kept",
+   "soft_sat": 0,
+   "soft_total": 0,
+   "unsat": [],
+   "changed": []
+  }
+ }
+]

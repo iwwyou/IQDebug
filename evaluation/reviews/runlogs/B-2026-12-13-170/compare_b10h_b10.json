@@ -1,0 +1,61 @@
+{
+ "new": "b10h_ga100",
+ "old": "b10_ga100",
+ "dist": {
+  "b10h_ga100": {
+   "normal": 82,
+   "panic 0x11": 4,
+   "revert": 14
+  },
+  "b10_ga100": {
+   "H:H1_build:abstract_unimplemented": 1,
+   "normal": 81,
+   "panic 0x11": 4,
+   "revert": 14
+  }
+ },
+ "only_in_one": [],
+ "flip": [
+  {
+   "case_id": "ArthPoolRouter_cc6088ae::ArthPoolRouter.mintFractionalARTHAndStakeWithETH(contract IARTHPool,uint256,uint256,uint256,contract IStakingRewards,bool,uint256)#B0",
+   "old": "revert",
+   "new": "normal"
+  }
+ ],
+ "inputs_same": {
+  "n": 100,
+  "exit_same": 98,
+  "path_sig_same": 98,
+  "mismatch": [
+   {
+    "case_id": "ArthPoolRouter_cc6088ae::ArthPoolRouter.mintFractionalARTHAndStakeWithETH(contract IARTHPool,uint256,uint256,uint256,contract IStakingRewards,bool,uint256)#B0",
+    "exit_same": false,
+    "path_sig_same": false,
+    "old": "revert",
+    "new": "normal",
+    "path_sig": [
+     "030537a5b1abf0ad",
+     "7eb0b2e53d669ff2"
+    ]
+   },
+   {
+    "case_id": "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0",
+    "exit_same": false,
+    "path_sig_same": false,
+    "old": "H:H1_build:abstract_unimplemented",
+    "new": "revert",
+    "path_sig": [
+     null,
+     "8f5912907925237c"
+    ]
+   }
+  ]
+ },
+ "inputs_differ": {
+  "n": 0,
+  "cases": []
+ },
+ "non_input_keys_changed": {},
+ "new_stops_from_normal": [],
+ "criterion_g_pass": true
+}

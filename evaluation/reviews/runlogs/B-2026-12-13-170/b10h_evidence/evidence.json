@@ -1,0 +1,5125 @@
+{
+ "tool": "stop-causes-3",
+ "run": "b10h_ga100",
+ "jsonl_sha": "5a95b968eaf9",
+ "generator": "d2-b.10",
+ "manifest_sha256": "da71b6271655102ec96391b43f7849316e85f7aa8fedb7e426e1b20cc75f29f1",
+ "carry": {
+  "file": "../../reviews/runlogs/B-2026-12-13-168/labels_b10_final.json",
+  "sha256": "b84bcd4c7952377b056bd8075005469610e2e9759f93ffb620df5712dc38c783",
+  "run": "b10_ga100"
+ },
+ "n": 15,
+ "n_carried": 14,
+ "n_carried_inputs_changed": 0,
+ "n_to_judge": 1,
+ "cases": [
+  {
+   "function_id": "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)",
+   "case_id": "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "revert_location": {
+     "id": "protocol/libraries/logic/ValidationLogic.sol:9419:46",
+     "file": "protocol/libraries/logic/ValidationLogic.sol",
+     "line": 311,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "__harness__/H.sol:457:59",
+     "file": "__harness__/H.sol",
+     "line": 11,
+     "kind": "Return"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "library_storage_param"
+   ],
+   "revert_stmt": "require(isActive, Errors.VL_NO_ACTIVE_RESERVE)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "validateRepay",
+    "file": "protocol/libraries/logic/ValidationLogic.sol",
+    "first_line": 302,
+    "text": "function validateRepay(\n    DataTypes.ReserveCache memory reserveCache,\n    uint256 amountSent,\n    DataTypes.InterestRateMode rateMode,\n    address onBehalfOf,\n    uint256 stableDebt,\n    uint256 variableDebt\n  ) internal view {\n    (bool isActive, , , , bool isPaused) = reserveCache.reserveConfiguration.getFlags();\n    require(isActive, Errors.VL_NO_ACTIVE_RESERVE);\n    require(!isPaused, Errors.VL_RESERVE_PAUSED);\n\n    require(amountSent > 0, Errors.VL_INVALID_AMOUNT);\n\n    uint256 variableDebtPreviousIndex = IScaledBalanceToken(reserveCache.variableDebtTokenAddress)\n      .getPreviousIndex(onBehalfOf);\n\n    uint40 stableRatePreviousTimestamp = IStableDebtToken(reserveCache.stableDebtTokenAddress)\n      .getUserLastUpdated(onBehalfOf);\n\n    require(\n      (stableRatePreviousTimestamp < uint40(block.timestamp) &&\n        DataTypes.InterestRateMode(rateMode) == DataTypes.InterestRateMode.STABLE) ||\n        (variableDebtPreviousIndex < reserveCache.nextVariableBorrowIndex &&\n          DataTypes.InterestRateMode(rateMode) == DataTypes.InterestRateMode.VARIABLE),\n      Errors.VL_SAME_BLOCK_BORROW_REPAY\n    );\n\n    require(\n      (stableDebt > 0 &&\n        DataTypes.InterestRateMode(rateMode) == DataTypes.InterestRateMode.STABLE) ||\n        (variableDebt > 0 &&\n          DataTypes.InterestRateMode(rateMode) == DataTypes.InterestRateMode.VARIABLE),\n      Errors.VL_NO_DEBT_OF_SELECTED_TYPE\n    );\n\n    require(\n      amountSent != type(uint256).max || msg.sender == onBehalfOf,\n      Errors.VL_NO_EXPLICIT_AMOUNT_TO_REPAY_ON_BEHALF\n    );\n  }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "BorrowLogic",
+      "file": "protocol/libraries/logic/BorrowLogic.sol",
+      "first_line": 148,
+      "text": "function executeRepay(\n    mapping(address => DataTypes.ReserveData) storage reserves,\n    mapping(uint256 => address) storage reservesList,\n    DataTypes.ReserveData storage reserve,\n    DataTypes.UserConfigurationMap storage userConfig,\n    DataTypes.ExecuteRepayParams memory params\n  ) external returns (uint256) {\n    DataTypes.ReserveCache memory reserveCache = reserve.cache();\n    (uint256 stableDebt, uint256 variableDebt) = Helpers.getUserCurrentDebt(\n      params.onBehalfOf,\n      reserve\n    );\n    DataTypes.InterestRateMode interestRateMode = DataTypes.InterestRateMode(params.rateMode);\n\n    reserve.updateState(reserveCache);\n\n    ValidationLogic.validateRepay(\n      reserveCache,\n      params.amount,\n      interestRateMode,\n      params.onBehalfOf,\n      stableDebt,\n      variableDebt\n    );\n\n    uint256 paybackAmount = interestRateMode == DataTypes.InterestRateMode.STABLE\n      ? stableDebt\n      : variableDebt;\n\n    if (params.amount < paybackAmount) {\n      paybackAmount = params.amount;\n    }\n\n    if (interestRateMode == DataTypes.InterestRateMode.STABLE) {\n      (reserveCache.nextTotalStableDebt, reserveCache.nextAvgStableBorrowRate) = IStableDebtToken(\n        reserveCache.stableDebtTokenAddress\n      ).burn(params.onBehalfOf, paybackAmount);\n    } else {\n      reserveCache.nextScaledVariableDebt = IVariableDebtToken(\n        reserveCache.variableDebtTokenAddress\n      ).burn(params.onBehalfOf, paybackAmount, reserveCache.nextVariableBorrowIndex);\n    }\n\n    reserve.updateInterestRates(reserveCache, params.asset, paybackAmount, 0);\n\n    if (stableDebt + variableDebt - paybackAmount == 0) {\n      userConfig.setBorrowing(reserve.id, false);\n    }\n\n    (bool isolationModeActive, address isolationModeCollateralAddress, ) = userConfig\n      .getIsolationModeState(reserves, reservesList);\n\n    if (isolationModeActive) {\n      uint128 isolationModeTotalDebt = reserves[isolationModeCollateralAddress]\n        .isolationModeTotalDebt;\n\n      uint128 isolatedDebtRepaid = Helpers.castUint128(\n        paybackAmount /\n          10 **\n            (reserveCache.reserveConfiguration.getDecimals() -\n              ReserveConfiguration.DEBT_CEILING_DECIMALS)\n      );\n\n\n      if (isolationModeTotalDebt <= isolatedDebtRepaid) {\n        reserves[isolationModeCollateralAddress].isolationModeTotalDebt = 0;\n      } else {\n        reserves[isolationModeCollateralAddress].isolationModeTotalDebt =\n          isolationModeTotalDebt -\n          isolatedDebtRepaid;\n      }\n    }\n\n    if (params.useATokens) {\n      IAToken(reserveCache.aTokenAddress).burn(\n        msg.sender,\n        reserveCache.aTokenAddress,\n        paybackAmount,\n        reserveCache.nextLiquidityIndex\n      );\n    } else {\n      IERC20(params.asset).safeTransferFrom(msg.sender, reserveCache.aTokenAddress, paybackAmount);\n      IAToken(reserveCache.aTokenAddress).handleRepayment(msg.sender, paybackAmount);\n    }\n\n    emit Repay(params.asset, params.onBehalfOf, msg.sender, paybackAmount);\n\n    return paybackAmount;\n  }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000
+    },
+    "params": [
+     {
+      "name": "reserves",
+      "type": "mapping(address => struct DataTypes.ReserveData)"
+     },
+     {
+      "name": "reservesList",
+      "type": "mapping(uint256 => address)"
+     },
+     {
+      "name": "reserve",
+      "type": "struct DataTypes.ReserveData",
+      "fields": [
+       {
+        "path": "reserve.configuration.data",
+        "slot": "reserve.configuration.data",
+        "value": 10
+       },
+       {
+        "path": "reserve.liquidityIndex",
+        "slot": "reserve.liquidityIndex",
+        "value": 20
+       },
+       {
+        "path": "reserve.currentLiquidityRate",
+        "slot": "reserve.currentLiquidityRate",
+        "value": 1
+       },
+       {
+        "path": "reserve.variableBorrowIndex",
+        "slot": "reserve.variableBorrowIndex",
+        "value": 30
+       },
+       {
+        "path": "reserve.currentVariableBorrowRate",
+        "slot": "reserve.currentVariableBorrowRate",
+        "value": 40
+       },
+       {
+        "path": "reserve.currentStableBorrowRate",
+        "slot": "reserve.currentStableBorrowRate",
+        "value": 50
+       },
+       {
+        "path": "reserve.lastUpdateTimestamp",
+        "slot": "reserve.lastUpdateTimestamp",
+        "value": 60
+       },
+       {
+        "path": "reserve.aTokenAddress",
+        "slot": "reserve.aTokenAddress",
+        "value": "a1"
+       },
+       {
+        "path": "reserve.stableDebtTokenAddress",
+        "slot": "reserve.stableDebtTokenAddress",
+        "value": "a2"
+       },
+       {
+        "path": "reserve.variableDebtTokenAddress",
+        "slot": "reserve.variableDebtTokenAddress",
+        "value": "a3"
+       },
+       {
+        "path": "reserve.interestRateStrategyAddress",
+        "slot": "reserve.interestRateStrategyAddress",
+        "value": "a4"
+       },
+       {
+        "path": "reserve.id",
+        "slot": "reserve.id",
+        "value": 70
+       },
+       {
+        "path": "reserve.accruedToTreasury",
+        "slot": "reserve.accruedToTreasury",
+        "value": 80
+       },
+       {
+        "path": "reserve.unbacked",
+        "slot": "reserve.unbacked",
+        "value": 90
+       },
+       {
+        "path": "reserve.isolationModeTotalDebt",
+        "slot": "reserve.isolationModeTotalDebt",
+        "value": 100
+       }
+      ]
+     },
+     {
+      "name": "userConfig",
+      "type": "struct DataTypes.UserConfigurationMap",
+      "fields": [
+       {
+        "path": "userConfig.data",
+        "slot": "userConfig.data",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "name": "params",
+      "type": "struct DataTypes.ExecuteRepayParams",
+      "fields": [
+       {
+        "path": "params.asset",
+        "slot": "params.asset",
+        "value": "a5"
+       },
+       {
+        "path": "params.amount",
+        "slot": "params.amount",
+        "value": 1
+       },
+       {
+        "path": "params.rateMode",
+        "slot": "params.rateMode",
+        "value": 0
+       },
+       {
+        "path": "params.onBehalfOf",
+        "slot": "params.onBehalfOf",
+        "value": "a6"
+       },
+       {
+        "path": "params.useATokens",
+        "slot": "params.useATokens",
+        "value": true
+       }
+      ]
+     }
+    ],
+    "state": [],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IERC20(reserve.stableDebtTokenAddress).balanceOf()",
+      "value": 110,
+      "call": {
+       "receiver": "IERC20(reserve.stableDebtTokenAddress)",
+       "receiver_address": "a2",
+       "function": "balanceOf",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "balanceOf(address)",
+         "0x70a08231"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IERC20(reserve.variableDebtTokenAddress).balanceOf()",
+      "value": 120,
+      "call": {
+       "receiver": "IERC20(reserve.variableDebtTokenAddress)",
+       "receiver_address": "a3",
+       "function": "balanceOf",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "balanceOf(address)",
+         "0x70a08231"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[0]",
+      "value": 130,
+      "call": {
+       "receiver": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress)",
+       "receiver_address": "a4",
+       "function": "calculateInterestRates",
+       "returns": "[0]",
+       "args": "any",
+       "selectors": [
+        [
+         "calculateInterestRates((uint256,uint256,uint256,uint256,uint256,uint256,uint256,address,address))",
+         "0xa5898709"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[1]",
+      "value": 140,
+      "call": {
+       "receiver": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress)",
+       "receiver_address": "a4",
+       "function": "calculateInterestRates",
+       "returns": "[1]",
+       "args": "any",
+       "selectors": [
+        [
+         "calculateInterestRates((uint256,uint256,uint256,uint256,uint256,uint256,uint256,address,address))",
+         "0xa5898709"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[2]",
+      "value": 150,
+      "call": {
+       "receiver": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress)",
+       "receiver_address": "a4",
+       "function": "calculateInterestRates",
+       "returns": "[2]",
+       "args": "any",
+       "selectors": [
+        [
+         "calculateInterestRates((uint256,uint256,uint256,uint256,uint256,uint256,uint256,address,address))",
+         "0xa5898709"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IScaledBalanceToken(reserveCache.variableDebtTokenAddress).getPreviousIndex()",
+      "value": 160,
+      "call": {
+       "receiver": "IScaledBalanceToken(reserveCache.variableDebtTokenAddress)",
+       "receiver_address": "a3",
+       "function": "getPreviousIndex",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "getPreviousIndex(address)",
+         "0xe0753986"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]",
+      "value": 170,
+      "call": {
+       "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+       "receiver_address": "a2",
+       "function": "getSupplyData",
+       "returns": "[0]",
+       "args": "any",
+       "selectors": [
+        [
+         "getSupplyData()",
+         "0x79774338"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]",
+      "value": 180,
+      "call": {
+       "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+       "receiver_address": "a2",
+       "function": "getSupplyData",
+       "returns": "[1]",
+       "args": "any",
+       "selectors": [
+        [
+         "getSupplyData()",
+         "0x79774338"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]",
+      "value": 190,
+      "call": {
+       "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+       "receiver_address": "a2",
+       "function": "getSupplyData",
+       "returns": "[2]",
+       "args": "any",
+       "selectors": [
+        [
+         "getSupplyData()",
+         "0x79774338"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]",
+      "value": 200,
+      "call": {
+       "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+       "receiver_address": "a2",
+       "function": "getSupplyData",
+       "returns": "[3]",
+       "args": "any",
+       "selectors": [
+        [
+         "getSupplyData()",
+         "0x79774338"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getUserLastUpdated()",
+      "value": 210,
+      "call": {
+       "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+       "receiver_address": "a2",
+       "function": "getUserLastUpdated",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "getUserLastUpdated(address)",
+         "0x79ce6b8c"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()",
+      "value": 220,
+      "call": {
+       "receiver": "IVariableDebtToken(reserveCache.variableDebtTokenAddress)",
+       "receiver_address": "a3",
+       "function": "scaledTotalSupply",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "scaledTotalSupply()",
+         "0xb1bf962d"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": [
+     {
+      "slot": "reserves",
+      "reason": "storage 참조 파라미터의 후보 위치가 없다",
+      "code": "storage_ref_no_location",
+      "by": "tool"
+     },
+     {
+      "slot": "reservesList",
+      "reason": "storage 참조 파라미터의 후보 위치가 없다",
+      "code": "storage_ref_no_location",
+      "by": "tool"
+     },
+     {
+      "slot": "reserve",
+      "reason": "storage 참조 파라미터의 후보 위치가 없다",
+      "code": "storage_ref_no_location",
+      "by": "tool"
+     },
+     {
+      "slot": "userConfig",
+      "reason": "storage 참조 파라미터의 후보 위치가 없다",
+      "code": "storage_ref_no_location",
+      "by": "tool"
+     },
+     {
+      "slot": "reserves[isolationModeCollateralAddress].isolationModeTotalDebt",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).burn()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     },
+     {
+      "slot": "IVariableDebtToken(reserveCache.variableDebtTokenAddress).burn()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     },
+     {
+      "slot": "extcodehash() in isContract",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "address(token).call",
+      "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+      "code": "lowlevel_result",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "reserve.currentLiquidityRate": {
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "protocol/libraries/logic/ReserveLogic.sol",
+      "line": 290,
+      "src": "protocol/libraries/logic/ReserveLogic.sol:7152:935"
+     },
+     "via_local": true,
+     "op": ">",
+     "c": 0,
+     "truth": true
+    },
+    "params.amount": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "protocol/libraries/logic/ValidationLogic.sol",
+      "line": 314,
+      "src": "protocol/libraries/logic/ValidationLogic.sol:9522:49"
+     },
+     "op": ">",
+     "c": 0,
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 330,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x2",
+     "value": "0xa",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 332,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x3",
+     "value": "0x100000000000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 333,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x4",
+     "value": "0x280000000000000000000000000000001e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 334,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x3",
+     "value": "0x100000000000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 335,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x4",
+     "value": "0x280000000000000000000000000000001e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 337,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x6",
+     "value": "0x10001",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 338,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x7",
+     "value": "0x10002",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 339,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x8",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 341,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x5",
+     "value": "0x3c00000000000000000000000000000032",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x14e5782561650fd1f158926366f94af39d93c36146ed65db03ff44f418500266",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x14e5782561650fd1f158926366f94af39d93c36146ed65db03ff44f418500267",
+     "value": "0xdc",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x9ea9f65335c87714d1b750bc0e7c468e6b1406889cc62d7d72011188f227bfa8",
+     "value": "0x4",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x9ea9f65335c87714d1b750bc0e7c468e6b1406889cc62d7d72011188f227bfa9",
+     "value": "0xaa",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x9ea9f65335c87714d1b750bc0e7c468e6b1406889cc62d7d72011188f227bfaa",
+     "value": "0xb4",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x9ea9f65335c87714d1b750bc0e7c468e6b1406889cc62d7d72011188f227bfab",
+     "value": "0xbe",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x9ea9f65335c87714d1b750bc0e7c468e6b1406889cc62d7d72011188f227bfac",
+     "value": "0xc8",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 25,
+     "file": "protocol/libraries/helpers/Helpers.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x7",
+     "value": "0x10002",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4d",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4e",
+     "value": "0x6e",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 25,
+     "file": "protocol/libraries/helpers/Helpers.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x8",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4d",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4e",
+     "value": "0x78",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 298,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x3",
+     "value": "0x100000000000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 310,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x4",
+     "value": "0x280000000000000000000000000000001e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 315,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+     "slot": "0x5",
+     "value": "0x3c00000000000000000000000000000032",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 343,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "to": "0x0000000000000000000000000000000000010003",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 347,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 25,
+     "file": "protocol/libraries/helpers/Helpers.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 25,
+     "file": "protocol/libraries/helpers/Helpers.sol",
+     "to": "0x0000000000000000000000000000000000010003",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": true,
+   "carried_label": {
+    "class": "③",
+    "why": "validateRepay 의 getFlags() 비트 풀기 결과 isActive = false(configuration.data = 10) — 저장값을 조합해 상태를 계산하는 함수"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)",
+   "case_id": "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "CToken.sol:16997:50",
+     "file": "CToken.sol",
+     "line": 834,
+     "kind": "RevertStatement"
+    },
+    "revert_at_top": {
+     "id": "CToken.sol:16997:50",
+     "file": "CToken.sol",
+     "line": 834,
+     "kind": "RevertStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 3,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "revert LiquidateSeizeComptrollerRejection(allowed)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "seizeInternal",
+    "file": "CToken.sol",
+    "first_line": 830,
+    "text": "function seizeInternal(address seizerToken, address liquidator, address borrower, uint seizeTokens) internal {\n\n        uint allowed = comptroller.seizeAllowed(address(this), seizerToken, liquidator, borrower, seizeTokens);\n        if (allowed != 0) {\n            revert LiquidateSeizeComptrollerRejection(allowed);\n        }\n\n\n        if (borrower == liquidator) {\n            revert LiquidateSeizeLiquidatorIsBorrower();\n        }\n\n\n\n\n\n\n        uint protocolSeizeTokens = mul_(seizeTokens, Exp({mantissa: protocolSeizeShareMantissa}));\n        uint liquidatorSeizeTokens = seizeTokens - protocolSeizeTokens;\n        Exp memory exchangeRate = Exp({mantissa: exchangeRateStoredInternal()});\n        uint protocolSeizeAmount = mul_ScalarTruncate(exchangeRate, protocolSeizeTokens);\n        uint totalReservesNew = totalReserves + protocolSeizeAmount;\n\n\n\n\n\n\n\n        totalReserves = totalReservesNew;\n        totalSupply = totalSupply - protocolSeizeTokens;\n        accountTokens[borrower] = accountTokens[borrower] - seizeTokens;\n        accountTokens[liquidator] = accountTokens[liquidator] + liquidatorSeizeTokens;\n\n\n        emit Transfer(borrower, liquidator, liquidatorSeizeTokens);\n        emit Transfer(borrower, address(this), protocolSeizeTokens);\n        emit ReservesAdded(address(this), protocolSeizeAmount, totalReservesNew);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "CToken",
+      "file": "CToken.sol",
+      "first_line": 830,
+      "text": "function seizeInternal(address seizerToken, address liquidator, address borrower, uint seizeTokens) internal {\n\n        uint allowed = comptroller.seizeAllowed(address(this), seizerToken, liquidator, borrower, seizeTokens);\n        if (allowed != 0) {\n            revert LiquidateSeizeComptrollerRejection(allowed);\n        }\n\n\n        if (borrower == liquidator) {\n            revert LiquidateSeizeLiquidatorIsBorrower();\n        }\n\n\n\n\n\n\n        uint protocolSeizeTokens = mul_(seizeTokens, Exp({mantissa: protocolSeizeShareMantissa}));\n        uint liquidatorSeizeTokens = seizeTokens - protocolSeizeTokens;\n        Exp memory exchangeRate = Exp({mantissa: exchangeRateStoredInternal()});\n        uint protocolSeizeAmount = mul_ScalarTruncate(exchangeRate, protocolSeizeTokens);\n        uint totalReservesNew = totalReserves + protocolSeizeAmount;\n\n\n\n\n\n\n\n        totalReserves = totalReservesNew;\n        totalSupply = totalSupply - protocolSeizeTokens;\n        accountTokens[borrower] = accountTokens[borrower] - seizeTokens;\n        accountTokens[liquidator] = accountTokens[liquidator] + liquidatorSeizeTokens;\n\n\n        emit Transfer(borrower, liquidator, liquidatorSeizeTokens);\n        emit Transfer(borrower, address(this), protocolSeizeTokens);\n        emit ReservesAdded(address(this), protocolSeizeAmount, totalReservesNew);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "seizerToken",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "liquidator",
+      "type": "address",
+      "value": "a2"
+     },
+     {
+      "name": "borrower",
+      "type": "address",
+      "value": "a3"
+     },
+     {
+      "name": "seizeTokens",
+      "type": "uint256",
+      "value": 10
+     }
+    ],
+    "state": [
+     {
+      "path": "comptroller",
+      "value": "a4"
+     },
+     {
+      "path": "initialExchangeRateMantissa",
+      "value": 20
+     },
+     {
+      "path": "totalBorrows",
+      "value": 30
+     },
+     {
+      "path": "totalReserves",
+      "value": 40
+     },
+     {
+      "path": "totalSupply",
+      "value": 1
+     },
+     {
+      "path": "accountTokens[a3]",
+      "value": 50
+     },
+     {
+      "path": "accountTokens[a2]",
+      "value": 60
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "comptroller.seizeAllowed()",
+      "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, ComptrollerInterface.seizeAllowed nonpayable)",
+      "code": "contract_receiver_return",
+      "by": "tool"
+     },
+     {
+      "slot": "getCashPrior()",
+      "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+      "code": "unimplemented_call",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "totalSupply": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "CToken.sol",
+      "line": 295,
+      "src": "CToken.sol:5921:396"
+     },
+     "via_local": true,
+     "op": "==",
+     "c": 0,
+     "truth": false
+    }
+   },
+   "sloads": [
+    {
+     "line": 832,
+     "file": "CToken.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x5",
+     "value": "0x10004",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010004",
+     "slot": "0xd8ee1c1633a79700ae53a997ec44999af87d4738c0674fcc7eb7c700d12a6e55",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 832,
+     "file": "CToken.sol",
+     "to": "0x0000000000000000000000000000000000010004",
+     "op": "CALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)",
+   "case_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "lib/ConsiderationInternal.sol:35090:46",
+     "file": "lib/ConsiderationInternal.sol",
+     "line": 1852,
+     "kind": "RevertStatement"
+    },
+    "revert_at_top": {
+     "id": "lib/ConsiderationInternal.sol:35090:46",
+     "file": "lib/ConsiderationInternal.sol",
+     "line": 1852,
+     "kind": "RevertStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "yul",
+    "eth_transfer"
+   ],
+   "revert_stmt": "revert EtherTransferGenericFailure(to, amount)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_transferEth",
+    "file": "lib/ConsiderationInternal.sol",
+    "first_line": 1834,
+    "text": "function _transferEth(address payable to, uint256 amount) internal {\n\n        _assertNonZeroAmount(amount);\n\n\n        bool success;\n\n        assembly {\n\n            success := call(gas(), to, amount, 0, 0, 0, 0)\n        }\n\n\n        if (!success) {\n\n            _revertWithReasonIfOneIsReturned();\n\n\n            revert EtherTransferGenericFailure(to, amount);\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "ConsiderationInternal",
+      "file": "lib/ConsiderationInternal.sol",
+      "first_line": 1786,
+      "text": "function _transfer(\n        ReceivedItem memory item,\n        address offerer,\n        address conduit\n    ) internal {\n\n        if (item.itemType == ItemType.NATIVE) {\n\n            _transferEth(item.recipient, item.amount);\n        } else if (item.itemType == ItemType.ERC20) {\n\n            _transferERC20(\n                item.token,\n                offerer,\n                item.recipient,\n                item.amount,\n                conduit\n            );\n        } else if (item.itemType == ItemType.ERC721) {\n\n            _transferERC721(\n                item.token,\n                offerer,\n                item.recipient,\n                item.identifier,\n                item.amount,\n                conduit\n            );\n        } else {\n\n            _transferERC1155(\n                item.token,\n                offerer,\n                item.recipient,\n                item.identifier,\n                item.amount,\n                conduit\n            );\n        }\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "item",
+      "type": "struct ReceivedItem",
+      "fields": [
+       {
+        "path": "item.itemType",
+        "slot": "item.itemType",
+        "value": "NATIVE"
+       },
+       {
+        "path": "item.token",
+        "slot": "item.token",
+        "value": "a1"
+       },
+       {
+        "path": "item.identifier",
+        "slot": "item.identifier",
+        "value": 10
+       },
+       {
+        "path": "item.amount",
+        "slot": "item.amount",
+        "value": 1
+       },
+       {
+        "path": "item.recipient",
+        "slot": "item.recipient",
+        "value": "a2"
+       }
+      ]
+     },
+     {
+      "name": "offerer",
+      "type": "address",
+      "value": "a3"
+     },
+     {
+      "name": "conduit",
+      "type": "address",
+      "value": "a4"
+     }
+    ],
+    "state": [
+     {
+      "path": "_LEGACY_PROXY_REGISTRY",
+      "value": "a5"
+     },
+     {
+      "path": "_LEGACY_TOKEN_TRANSFER_PROXY",
+      "value": "a6"
+     },
+     {
+      "path": "_REQUIRED_PROXY_IMPLEMENTATION",
+      "value": "a7"
+     }
+    ],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "ProxyInterface(proxy).implementation()",
+      "value": "a8",
+      "call": {
+       "receiver": "ProxyInterface(proxy)",
+       "receiver_address": null,
+       "function": "implementation",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "implementation()",
+         "0x5c60da1b"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "_LEGACY_PROXY_REGISTRY.proxies()",
+      "value": "a9",
+      "call": {
+       "receiver": "_LEGACY_PROXY_REGISTRY",
+       "receiver_address": "a5",
+       "function": "proxies",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "proxies(address)",
+         "0xc4552791"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": [
+     {
+      "slot": "gas() in _transferEth",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "returndatasize() in _revertWithReasonIfOneIsReturned",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "returndatasize() in _performDirectERC20Transfer",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "extcodesize() in _performDirectERC20Transfer",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "gas() in _performDirectERC20Transfer",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "_LEGACY_TOKEN_TRANSFER_PROXY.transferFrom()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     },
+     {
+      "slot": "returndatasize() in _transferERC721",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "gas() in _transferERC721",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "extcodesize() in _transferERC721",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "proxy.call",
+      "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+      "code": "lowlevel_result",
+      "by": "tool"
+     },
+     {
+      "slot": "returndatasize() in _assertContractIsDeployed",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "returndatasize() in _transferERC1155",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "gas() in _transferERC1155",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "extcodesize() in _transferERC1155",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "item.amount": {
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "lib/ConsiderationPure.sol",
+      "line": 1354,
+      "src": "lib/ConsiderationPure.sol:28337:68"
+     },
+     "op": "==",
+     "c": 0,
+     "truth": false
+    }
+   },
+   "sloads": [],
+   "env_calls": [
+    {
+     "line": 1841,
+     "file": "lib/ConsiderationInternal.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "CALL"
+    }
+   ],
+   "carried": true,
+   "carried_label": {
+    "class": "②",
+    "why": "_transferEth 의 ETH 보내기(call value) 실패 → EtherTransferGenericFailure"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "ConsiderationPure_ff30358e::ConsiderationPure._verifyProof(uint256,uint256,bytes32[])",
+   "case_id": "ConsiderationPure_ff30358e::ConsiderationPure._verifyProof(uint256,uint256,bytes32[])#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "lib/ConsiderationPure.sol:27595:21",
+     "file": "lib/ConsiderationPure.sol",
+     "line": 1303,
+     "kind": "RevertStatement"
+    },
+    "revert_at_top": {
+     "id": "lib/ConsiderationPure.sol:27595:21",
+     "file": "lib/ConsiderationPure.sol",
+     "line": 1303,
+     "kind": "RevertStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "yul"
+   ],
+   "revert_stmt": "revert InvalidProof()",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_verifyProof",
+    "file": "lib/ConsiderationPure.sol",
+    "first_line": 1276,
+    "text": "function _verifyProof(\n        uint256 leaf,\n        uint256 root,\n        bytes32[] memory proof\n    ) internal pure {\n\n        bytes32 computedHash = bytes32(leaf);\n\n\n        unchecked {\n\n            for (uint256 i = 0; i < proof.length; ++i) {\n\n                bytes32 proofElement = proof[i];\n\n                if (computedHash <= proofElement) {\n\n                    computedHash = _efficientHash(computedHash, proofElement);\n                } else {\n\n                    computedHash = _efficientHash(proofElement, computedHash);\n                }\n            }\n        }\n\n\n        if (computedHash != bytes32(root)) {\n            revert InvalidProof();\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "ConsiderationPure",
+      "file": "lib/ConsiderationPure.sol",
+      "first_line": 1276,
+      "text": "function _verifyProof(\n        uint256 leaf,\n        uint256 root,\n        bytes32[] memory proof\n    ) internal pure {\n\n        bytes32 computedHash = bytes32(leaf);\n\n\n        unchecked {\n\n            for (uint256 i = 0; i < proof.length; ++i) {\n\n                bytes32 proofElement = proof[i];\n\n                if (computedHash <= proofElement) {\n\n                    computedHash = _efficientHash(computedHash, proofElement);\n                } else {\n\n                    computedHash = _efficientHash(proofElement, computedHash);\n                }\n            }\n        }\n\n\n        if (computedHash != bytes32(root)) {\n            revert InvalidProof();\n        }\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "leaf",
+      "type": "uint256",
+      "value": 10
+     },
+     {
+      "name": "root",
+      "type": "uint256",
+      "value": 20
+     },
+     {
+      "name": "proof",
+      "type": "bytes32[]",
+      "fields": [
+       {
+        "path": "proof",
+        "length": 3
+       },
+       {
+        "path": "proof[0]",
+        "slot": "proof[0]",
+        "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "proof[1]",
+        "slot": "proof[1]",
+        "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "proof[2]",
+        "slot": "proof[2]",
+        "value": "0x1300000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    ],
+    "state": [],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {},
+   "sloads": [],
+   "env_calls": [],
+   "carried": true,
+   "carried_label": {
+    "class": "④",
+    "why": "머클 증명 계산 해시 != root → InvalidProof"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)",
+   "case_id": "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "lib/ConsiderationInternalView.sol:1389:20",
+     "file": "lib/ConsiderationInternalView.sol",
+     "line": 90,
+     "kind": "RevertStatement"
+    },
+    "revert_at_top": {
+     "id": "lib/ConsiderationInternalView.sol:1389:20",
+     "file": "lib/ConsiderationInternalView.sol",
+     "line": 90,
+     "kind": "RevertStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "yul",
+    "eth_transfer"
+   ],
+   "revert_stmt": "revert InvalidTime()",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_verifyTime",
+    "file": "lib/ConsiderationInternalView.sol",
+    "first_line": 81,
+    "text": "function _verifyTime(\n        uint256 startTime,\n        uint256 endTime,\n        bool revertOnInvalid\n    ) internal view returns (bool valid) {\n\n        if (startTime > block.timestamp || endTime <= block.timestamp) {\n\n            if (revertOnInvalid) {\n                revert InvalidTime();\n            }\n\n\n            return false;\n        }\n\n\n        valid = true;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "Consideration",
+      "file": "Consideration.sol",
+      "first_line": 387,
+      "text": "function fulfillAdvancedOrder(\n        AdvancedOrder calldata advancedOrder,\n        CriteriaResolver[] calldata criteriaResolvers,\n        address fulfillerConduit\n    ) external payable override returns (bool) {\n\n        return\n            _validateAndFulfillAdvancedOrder(\n                advancedOrder,\n                criteriaResolvers,\n                fulfillerConduit\n            );\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000,
+     "block.chainid": 1,
+     "msg.value": 0
+    },
+    "params": [
+     {
+      "name": "advancedOrder",
+      "type": "struct AdvancedOrder",
+      "fields": [
+       {
+        "path": "advancedOrder.parameters.offer",
+        "length": 3
+       },
+       {
+        "path": "advancedOrder.parameters.consideration",
+        "length": 3
+       },
+       {
+        "path": "advancedOrder.parameters.offerer",
+        "slot": "advancedOrder.parameters.offerer",
+        "value": "a1"
+       },
+       {
+        "path": "advancedOrder.parameters.zone",
+        "slot": "advancedOrder.parameters.zone",
+        "value": "a2"
+       },
+       {
+        "path": "advancedOrder.parameters.offer[0].itemType",
+        "slot": "advancedOrder.parameters.offer[0].itemType",
+        "value": "NATIVE"
+       },
+       {
+        "path": "advancedOrder.parameters.offer[0].token",
+        "slot": "advancedOrder.parameters.offer[0].token",
+        "value": "a3"
+       },
+       {
+        "path": "advancedOrder.parameters.offer[0].identifierOrCriteria",
+        "slot": "advancedOrder.parameters.offer[0].identifierOrCriteria",
+        "value": 10
+       },
+       {
+        "path": "advancedOrder.parameters.offer[0].startAmount",
+        "slot": "advancedOrder.parameters.offer[0].startAmount",
+        "value": 20
+       },
+       {
+        "path": "advancedOrder.parameters.offer[0].endAmount",
+        "slot": "advancedOrder.parameters.offer[0].endAmount",
+        "value": 30
+       },
+       {
+        "path": "advancedOrder.parameters.offer[1].itemType",
+        "slot": "advancedOrder.parameters.offer[1].itemType",
+        "value": "NATIVE"
+       },
+       {
+        "path": "advancedOrder.parameters.offer[1].token",
+        "slot": "advancedOrder.parameters.offer[1].token",
+        "value": "a4"
+       },
+       {
+        "path": "advancedOrder.parameters.offer[1].identifierOrCriteria",
+        "slot": "advancedOrder.parameters.offer[1].identifierOrCriteria",
+        "value": 40
+       },
+       {
+        "path": "advancedOrder.parameters.offer[1].startAmount",
+        "slot": "advancedOrder.parameters.offer[1].startAmount",
+        "value": 50
+       },
+       {
+        "path": "advancedOrder.parameters.offer[1].endAmount",
+        "slot": "advancedOrder.parameters.offer[1].endAmount",
+        "value": 60
+       },
+       {
+        "path": "advancedOrder.parameters.offer[2].itemType",
+        "slot": "advancedOrder.parameters.offer[2].itemType",
+        "value": "NATIVE"
+       },
+       {
+        "path": "advancedOrder.parameters.offer[2].token",
+        "slot": "advancedOrder.parameters.offer[2].token",
+        "value": "a5"
+       },
+       {
+        "path": "advancedOrder.parameters.offer[2].identifierOrCriteria",
+        "slot": "advancedOrder.parameters.offer[2].identifierOrCriteria",
+        "value": 70
+       },
+       {
+        "path": "advancedOrder.parameters.offer[2].startAmount",
+        "slot": "advancedOrder.parameters.offer[2].startAmount",
+        "value": 80
+       },
+       {
+        "path": "advancedOrder.parameters.offer[2].endAmount",
+        "slot": "advancedOrder.parameters.offer[2].endAmount",
+        "value": 90
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[0].itemType",
+        "slot": "advancedOrder.parameters.consideration[0].itemType",
+        "value": "NATIVE"
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[0].token",
+        "slot": "advancedOrder.parameters.consideration[0].token",
+        "value": "a6"
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[0].identifierOrCriteria",
+        "slot": "advancedOrder.parameters.consideration[0].identifierOrCriteria",
+        "value": 100
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[0].startAmount",
+        "slot": "advancedOrder.parameters.consideration[0].startAmount",
+        "value": 110
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[0].endAmount",
+        "slot": "advancedOrder.parameters.consideration[0].endAmount",
+        "value": 120
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[0].recipient",
+        "slot": "advancedOrder.parameters.consideration[0].recipient",
+        "value": "a7"
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[1].itemType",
+        "slot": "advancedOrder.parameters.consideration[1].itemType",
+        "value": "NATIVE"
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[1].token",
+        "slot": "advancedOrder.parameters.consideration[1].token",
+        "value": "a8"
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[1].identifierOrCriteria",
+        "slot": "advancedOrder.parameters.consideration[1].identifierOrCriteria",
+        "value": 130
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[1].startAmount",
+        "slot": "advancedOrder.parameters.consideration[1].startAmount",
+        "value": 140
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[1].endAmount",
+        "slot": "advancedOrder.parameters.consideration[1].endAmount",
+        "value": 150
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[1].recipient",
+        "slot": "advancedOrder.parameters.consideration[1].recipient",
+        "value": "a9"
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[2].itemType",
+        "slot": "advancedOrder.parameters.consideration[2].itemType",
+        "value": "NATIVE"
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[2].token",
+        "slot": "advancedOrder.parameters.consideration[2].token",
+        "value": "a10"
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[2].identifierOrCriteria",
+        "slot": "advancedOrder.parameters.consideration[2].identifierOrCriteria",
+        "value": 160
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[2].startAmount",
+        "slot": "advancedOrder.parameters.consideration[2].startAmount",
+        "value": 170
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[2].endAmount",
+        "slot": "advancedOrder.parameters.consideration[2].endAmount",
+        "value": 180
+       },
+       {
+        "path": "advancedOrder.parameters.consideration[2].recipient",
+        "slot": "advancedOrder.parameters.consideration[2].recipient",
+        "value": "a11"
+       },
+       {
+        "path": "advancedOrder.parameters.orderType",
+        "slot": "advancedOrder.parameters.orderType",
+        "value": "FULL_OPEN"
+       },
+       {
+        "path": "advancedOrder.parameters.startTime",
+        "slot": "advancedOrder.parameters.startTime",
+        "value": 190
+       },
+       {
+        "path": "advancedOrder.parameters.endTime",
+        "slot": "advancedOrder.parameters.endTime",
+        "value": 200
+       },
+       {
+        "path": "advancedOrder.parameters.zoneHash",
+        "slot": "advancedOrder.parameters.zoneHash",
+        "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "advancedOrder.parameters.salt",
+        "slot": "advancedOrder.parameters.salt",
+        "value": 210
+       },
+       {
+        "path": "advancedOrder.parameters.conduit",
+        "slot": "advancedOrder.parameters.conduit",
+        "value": "a12"
+       },
+       {
+        "path": "advancedOrder.parameters.totalOriginalConsiderationItems",
+        "slot": "advancedOrder.parameters.totalOriginalConsiderationItems",
+        "value": 220
+       },
+       {
+        "path": "advancedOrder.numerator",
+        "slot": "advancedOrder.numerator",
+        "value": 230
+       },
+       {
+        "path": "advancedOrder.denominator",
+        "slot": "advancedOrder.denominator",
+        "value": 240
+       }
+      ]
+     },
+     {
+      "name": "criteriaResolvers",
+      "type": "struct CriteriaResolver[]",
+      "fields": [
+       {
+        "path": "criteriaResolvers",
+        "length": 3
+       },
+       {
+        "path": "criteriaResolvers[0].criteriaProof",
+        "length": 3
+       },
+       {
+        "path": "criteriaResolvers[1].criteriaProof",
+        "length": 3
+       },
+       {
+        "path": "criteriaResolvers[2].criteriaProof",
+        "length": 3
+       },
+       {
+        "path": "criteriaResolvers[0].orderIndex",
+        "slot": "criteriaResolvers[0].orderIndex",
+        "value": 250
+       },
+       {
+        "path": "criteriaResolvers[0].side",
+        "slot": "criteriaResolvers[0].side",
+        "value": "OFFER"
+       },
+       {
+        "path": "criteriaResolvers[0].index",
+        "slot": "criteriaResolvers[0].index",
+        "value": 260
+       },
+       {
+        "path": "criteriaResolvers[0].identifier",
+        "slot": "criteriaResolvers[0].identifier",
+        "value": 270
+       },
+       {
+        "path": "criteriaResolvers[0].criteriaProof[0]",
+        "slot": "criteriaResolvers[0].criteriaProof[0]",
+        "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "criteriaResolvers[0].criteriaProof[1]",
+        "slot": "criteriaResolvers[0].criteriaProof[1]",
+        "value": "0x1300000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "criteriaResolvers[0].criteriaProof[2]",
+        "slot": "criteriaResolvers[0].criteriaProof[2]",
+        "value": "0x1400000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "criteriaResolvers[1].orderIndex",
+        "slot": "criteriaResolvers[1].orderIndex",
+        "value": 280
+       },
+       {
+        "path": "criteriaResolvers[1].side",
+        "slot": "criteriaResolvers[1].side",
+        "value": "OFFER"
+       },
+       {
+        "path": "criteriaResolvers[1].index",
+        "slot": "criteriaResolvers[1].index",
+        "value": 290
+       },
+       {
+        "path": "criteriaResolvers[1].identifier",
+        "slot": "criteriaResolvers[1].identifier",
+        "value": 300
+       },
+       {
+        "path": "criteriaResolvers[1].criteriaProof[0]",
+        "slot": "criteriaResolvers[1].criteriaProof[0]",
+        "value": "0x1500000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "criteriaResolvers[1].criteriaProof[1]",
+        "slot": "criteriaResolvers[1].criteriaProof[1]",
+        "value": "0x1600000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "criteriaResolvers[1].criteriaProof[2]",
+        "slot": "criteriaResolvers[1].criteriaProof[2]",
+        "value": "0x1700000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "criteriaResolvers[2].orderIndex",
+        "slot": "criteriaResolvers[2].orderIndex",
+        "value": 310
+       },
+       {
+        "path": "criteriaResolvers[2].side",
+        "slot": "criteriaResolvers[2].side",
+        "value": "OFFER"
+       },
+       {
+        "path": "criteriaResolvers[2].index",
+        "slot": "criteriaResolvers[2].index",
+        "value": 320
+       },
+       {
+        "path": "criteriaResolvers[2].identifier",
+        "slot": "criteriaResolvers[2].identifier",
+        "value": 330
+       },
+       {
+        "path": "criteriaResolvers[2].criteriaProof[0]",
+        "slot": "criteriaResolvers[2].criteriaProof[0]",
+        "value": "0x1800000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "criteriaResolvers[2].criteriaProof[1]",
+        "slot": "criteriaResolvers[2].criteriaProof[1]",
+        "value": "0x1900000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "criteriaResolvers[2].criteriaProof[2]",
+        "slot": "criteriaResolvers[2].criteriaProof[2]",
+        "value": "0x1a00000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     },
+     {
+      "name": "fulfillerConduit",
+      "type": "address",
+      "value": "a13"
+     }
+    ],
+    "state": [
+     {
+      "path": "_NAME_HASH",
+      "value": "0x1b00000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_VERSION_HASH",
+      "value": "0x1c00000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_EIP_712_DOMAIN_TYPEHASH",
+      "value": "0x1d00000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_OFFER_ITEM_TYPEHASH",
+      "value": "0x1e00000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_CONSIDERATION_ITEM_TYPEHASH",
+      "value": "0x1f00000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_ORDER_TYPEHASH",
+      "value": "0x2000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_CHAIN_ID",
+      "value": 340
+     },
+     {
+      "path": "_DOMAIN_SEPARATOR",
+      "value": "0x2100000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_reentrancyGuard",
+      "value": 1
+     },
+     {
+      "path": "_nonces[a1]",
+      "value": 350
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "advancedOrder.signature",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "advancedOrder.extraData",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "_orderStatus",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     },
+     {
+      "slot": "target.staticcall",
+      "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+      "code": "lowlevel_result",
+      "by": "tool"
+     },
+     {
+      "slot": "returndatasize() in _revertWithReasonIfOneIsReturned",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "returndatasize() in _assertIsValidOrderStaticcallSuccess",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "returndatasize() in _verifySignatureViaERC1271",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "gas() in _transferEth",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "_reentrancyGuard": {
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "lib/ConsiderationInternalView.sol",
+      "line": 65,
+      "src": "lib/ConsiderationInternalView.sol:1006:88"
+     },
+     "op": "!=",
+     "c": 1,
+     "truth": false
+    }
+   },
+   "sloads": [
+    {
+     "line": 65,
+     "file": "lib/ConsiderationInternalView.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x0",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": true,
+   "carried_label": {
+    "class": "①a",
+    "why": "_verifyTime: endTime(200) <= block.timestamp(1700000000) — 입력과 시각 비교"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)",
+   "case_id": "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "ERC721TokenVault.sol:7100:36",
+     "file": "ERC721TokenVault.sol",
+     "line": 323,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "ERC721TokenVault.sol:7100:36",
+     "file": "ERC721TokenVault.sol",
+     "line": 323,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": true
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "eth_transfer"
+   ],
+   "revert_stmt": "IWETH(weth).deposit{value: amount}()",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_sendETHOrWETH",
+    "file": "ERC721TokenVault.sol",
+    "first_line": 318,
+    "text": "function _sendETHOrWETH(address who, uint256 amount) internal {\n\n        (bool success, ) = who.call{ value: amount }(\"\");\n\n        if (!success) {\n            IWETH(weth).deposit{value: amount}();\n            IWETH(weth).transfer(who, IWETH(weth).balanceOf(address(this)));\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "TokenVault",
+      "file": "ERC721TokenVault.sol",
+      "first_line": 318,
+      "text": "function _sendETHOrWETH(address who, uint256 amount) internal {\n\n        (bool success, ) = who.call{ value: amount }(\"\");\n\n        if (!success) {\n            IWETH(weth).deposit{value: amount}();\n            IWETH(weth).transfer(who, IWETH(weth).balanceOf(address(this)));\n        }\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "who",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "amount",
+      "type": "uint256",
+      "value": 10
+     }
+    ],
+    "state": [],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IWETH(weth).balanceOf()",
+      "value": 20,
+      "call": {
+       "receiver": "IWETH(weth)",
+       "receiver_address": "lit1",
+       "function": "balanceOf",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "balanceOf(address)",
+         "0x70a08231"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": [
+     {
+      "slot": "who.call",
+      "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+      "code": "lowlevel_result",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {},
+   "sloads": [],
+   "env_calls": [
+    {
+     "line": 320,
+     "file": "ERC721TokenVault.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "CALL"
+    },
+    {
+     "line": 323,
+     "file": "ERC721TokenVault.sol",
+     "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "op": "CALL"
+    }
+   ],
+   "carried": true,
+   "carried_label": {
+    "class": "②",
+    "why": "who.call 실패 뒤 weth.deposit{value: amount} — ETH 잔고·외부 호출"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)",
+   "case_id": "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha: proposal can only be queued if it is succeeded",
+    "revert_location": {
+     "id": "GovernorAlpha.sol:4357:118",
+     "file": "GovernorAlpha.sol",
+     "line": 186,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "GovernorAlpha.sol:4357:118",
+     "file": "GovernorAlpha.sol",
+     "line": 186,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 1,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(state(proposalId) == ProposalState.Succeeded, \"GovernorAlpha: proposal can only be queued if it is succeeded\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "queue",
+    "file": "GovernorAlpha.sol",
+    "first_line": 185,
+    "text": "function queue(uint proposalId) public {\n        require(state(proposalId) == ProposalState.Succeeded, \"GovernorAlpha: proposal can only be queued if it is succeeded\");\n        Proposal storage proposal = proposals[proposalId];\n        uint eta = add256(block.timestamp, timelock.delay());\n        for (uint i = 0; i < proposal.targets.length; i++) {\n            _queueOrRevert(proposal.targets[i], proposal.values[i], proposal.signatures[i], proposal.calldatas[i], eta);\n        }\n        proposal.eta = eta;\n        emit ProposalQueued(proposalId, eta);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "GovernorAlpha",
+      "file": "GovernorAlpha.sol",
+      "first_line": 185,
+      "text": "function queue(uint proposalId) public {\n        require(state(proposalId) == ProposalState.Succeeded, \"GovernorAlpha: proposal can only be queued if it is succeeded\");\n        Proposal storage proposal = proposals[proposalId];\n        uint eta = add256(block.timestamp, timelock.delay());\n        for (uint i = 0; i < proposal.targets.length; i++) {\n            _queueOrRevert(proposal.targets[i], proposal.values[i], proposal.signatures[i], proposal.calldatas[i], eta);\n        }\n        proposal.eta = eta;\n        emit ProposalQueued(proposalId, eta);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000,
+     "block.number": 18000000
+    },
+    "params": [
+     {
+      "name": "proposalId",
+      "type": "uint256",
+      "value": 1
+     }
+    ],
+    "state": [
+     {
+      "path": "proposals[1].targets",
+      "value": null
+     },
+     {
+      "path": "proposals[1].values",
+      "value": null
+     },
+     {
+      "path": "proposals[1].signatures",
+      "value": null
+     },
+     {
+      "path": "proposals[1].calldatas",
+      "value": null
+     },
+     {
+      "path": "timelock",
+      "value": "a1"
+     },
+     {
+      "path": "proposalCount",
+      "value": 10
+     },
+     {
+      "path": "proposals[1].targets[0]",
+      "value": "a2"
+     },
+     {
+      "path": "proposals[1].targets[1]",
+      "value": "a3"
+     },
+     {
+      "path": "proposals[1].targets[2]",
+      "value": "a4"
+     },
+     {
+      "path": "proposals[1].values[0]",
+      "value": 20
+     },
+     {
+      "path": "proposals[1].values[1]",
+      "value": 30
+     },
+     {
+      "path": "proposals[1].values[2]",
+      "value": 40
+     },
+     {
+      "path": "proposals[1].eta",
+      "value": 1
+     },
+     {
+      "path": "proposals[1].canceled",
+      "value": false
+     },
+     {
+      "path": "proposals[1].startBlock",
+      "value": 17999999
+     },
+     {
+      "path": "proposals[1].endBlock",
+      "value": 17999999
+     },
+     {
+      "path": "proposals[1].forVotes",
+      "value": 25000000000000000000000000
+     },
+     {
+      "path": "proposals[1].againstVotes",
+      "value": 50
+     },
+     {
+      "path": "proposals[1].executed",
+      "value": false
+     }
+    ],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "timelock.GRACE_PERIOD()",
+      "value": 60,
+      "call": {
+       "receiver": "timelock",
+       "receiver_address": "a1",
+       "function": "GRACE_PERIOD",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "GRACE_PERIOD()",
+         "0xc1a287e2"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "timelock.delay()",
+      "value": 70,
+      "call": {
+       "receiver": "timelock",
+       "receiver_address": "a1",
+       "function": "delay",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "delay()",
+         "0x6a42b8f8"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": [
+     {
+      "slot": "proposals[proposalId].signatures[0]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[proposalId].signatures[1]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[proposalId].signatures[2]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[proposalId].calldatas[0]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[proposalId].calldatas[1]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[proposalId].calldatas[2]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "timelock.queuedTransactions()",
+      "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+      "code": "ireturn_varying_args",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "proposalId": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 236,
+      "src": "GovernorAlpha.sol:7096:92"
+     },
+     "op": ">",
+     "c": 0,
+     "truth": true
+    },
+    "proposals[proposalId].startBlock": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 240,
+      "src": "GovernorAlpha.sol:7340:690"
+     },
+     "via_local": true,
+     "context_const": "block.number",
+     "op": ">=",
+     "c": 18000000,
+     "truth": false
+    },
+    "proposals[proposalId].endBlock": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 242,
+      "src": "GovernorAlpha.sol:7440:590"
+     },
+     "via_local": true,
+     "context_const": "block.number",
+     "op": ">=",
+     "c": 18000000,
+     "truth": false
+    },
+    "proposals[proposalId].forVotes": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 244,
+      "src": "GovernorAlpha.sol:7537:493"
+     },
+     "getter": true,
+     "via_local": true,
+     "op": "<",
+     "c": 25000000000000000000000000,
+     "truth": false
+    },
+    "proposals[proposalId].eta": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 246,
+      "src": "GovernorAlpha.sol:7682:348"
+     },
+     "via_local": true,
+     "op": "==",
+     "c": 0,
+     "truth": false
+    }
+   },
+   "sloads": [
+    {
+     "line": 236,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x3",
+     "value": "0xa",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 238,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe10",
+     "value": "0x0",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 240,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0c",
+     "value": "0x112a87f",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 242,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0d",
+     "value": "0x112a87f",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 244,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0f",
+     "value": "0x32",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 244,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0e",
+     "value": "0x14adf4b7320334b9000000",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 244,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0e",
+     "value": "0x14adf4b7320334b9000000",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 246,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe07",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 248,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe10",
+     "value": "0x0",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 250,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe07",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 250,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x0",
+     "value": "0x10001",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0x8250278264e818eda097ba4bf4a33f5d2bdb4a912e262c93d81e81ab48a12168",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0x8250278264e818eda097ba4bf4a33f5d2bdb4a912e262c93d81e81ab48a12169",
+     "value": "0x3c",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 250,
+     "file": "GovernorAlpha.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": true,
+   "carried_label": {
+    "class": "③",
+    "why": "require(state(proposalId) == Succeeded) — z3 로 canceled·executed 는 false 가 됐지만 proposals[1].eta = 1 이라 state() 가 eta == 0(Succeeded) 갈래를 지나 Expired(block.timestamp 1700000000 >= eta 1 + GRACE_PERIOD mock 60)를 돌려준다"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)",
+   "case_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorBravo::state: invalid proposal id",
+    "revert_location": {
+     "id": "GovernorBravoDelegate.sol:7389:115",
+     "file": "GovernorBravoDelegate.sol",
+     "line": 199,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "GovernorBravoDelegate.sol:7389:115",
+     "file": "GovernorBravoDelegate.sol",
+     "line": 199,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 5,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(proposalCount >= proposalId && proposalId > initialProposalId, \"GovernorBravo::state: invalid proposal id\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "state",
+    "file": "GovernorBravoDelegate.sol",
+    "first_line": 198,
+    "text": "function state(uint proposalId) public view returns (ProposalState) {\n        require(proposalCount >= proposalId && proposalId > initialProposalId, \"GovernorBravo::state: invalid proposal id\");\n        Proposal storage proposal = proposals[proposalId];\n        if (proposal.canceled) {\n            return ProposalState.Canceled;\n        } else if (block.number <= proposal.startBlock) {\n            return ProposalState.Pending;\n        } else if (block.number <= proposal.endBlock) {\n            return ProposalState.Active;\n        } else if (proposal.forVotes <= proposal.againstVotes || proposal.forVotes < quorumVotes) {\n            return ProposalState.Defeated;\n        } else if (proposal.eta == 0) {\n            return ProposalState.Succeeded;\n        } else if (proposal.executed) {\n            return ProposalState.Executed;\n        } else if (block.timestamp >= add256(proposal.eta, timelock.GRACE_PERIOD())) {\n            return ProposalState.Expired;\n        } else {\n            return ProposalState.Queued;\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "GovernorBravoDelegate",
+      "file": "GovernorBravoDelegate.sol",
+      "first_line": 74,
+      "text": "function propose(address[] memory targets, uint[] memory values, string[] memory signatures, bytes[] memory calldatas, string memory description) public returns (uint) {\n\n        require(initialProposalId != 0, \"GovernorBravo::propose: Governor Bravo not active\");\n        require(comp.getPriorVotes(msg.sender, sub256(block.number, 1)) > proposalThreshold, \"GovernorBravo::propose: proposer votes below proposal threshold\");\n        require(targets.length == values.length && targets.length == signatures.length && targets.length == calldatas.length, \"GovernorBravo::propose: proposal function information arity mismatch\");\n        require(targets.length != 0, \"GovernorBravo::propose: must provide actions\");\n        require(targets.length <= proposalMaxOperations, \"GovernorBravo::propose: too many actions\");\n\n        uint latestProposalId = latestProposalIds[msg.sender];\n        if (latestProposalId != 0) {\n          ProposalState proposersLatestProposalState = state(latestProposalId);\n          require(proposersLatestProposalState != ProposalState.Active, \"GovernorBravo::propose: one live proposal per proposer, found an already active proposal\");\n          require(proposersLatestProposalState != ProposalState.Pending, \"GovernorBravo::propose: one live proposal per proposer, found an already pending proposal\");\n        }\n\n        uint startBlock = add256(block.number, votingDelay);\n        uint endBlock = add256(startBlock, votingPeriod);\n\n        proposalCount++;\n        uint newProposalID = proposalCount;\n        Proposal storage newProposal = proposals[newProposalID];\n\n        require(newProposal.id == 0, \"GovernorBravo::propose: ProposalID collsion\");\n        newProposal.id = newProposalID;\n        newProposal.proposer = msg.sender;\n        newProposal.eta = 0;\n        newProposal.targets = targets;\n        newProposal.values = values;\n        newProposal.signatures = signatures;\n        newProposal.calldatas = calldatas;\n        newProposal.startBlock = startBlock;\n        newProposal.endBlock = endBlock;\n        newProposal.forVotes = 0;\n        newProposal.againstVotes = 0;\n        newProposal.abstainVotes = 0;\n        newProposal.canceled = false;\n        newProposal.executed = false;\n\n        latestProposalIds[newProposal.proposer] = newProposal.id;\n\n        emit ProposalCreated(newProposal.id, msg.sender, targets, values, signatures, calldatas, startBlock, endBlock, description);\n        return newProposal.id;\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000,
+     "block.number": 18000000
+    },
+    "params": [
+     {
+      "name": "targets",
+      "type": "address[]",
+      "fields": [
+       {
+        "path": "targets",
+        "length": 1
+       },
+       {
+        "path": "targets[0]",
+        "slot": "targets[0]",
+        "value": "a1"
+       }
+      ]
+     },
+     {
+      "name": "values",
+      "type": "uint256[]",
+      "fields": [
+       {
+        "path": "values",
+        "length": 1
+       },
+       {
+        "path": "values[0]",
+        "slot": "values[0]",
+        "value": 10
+       }
+      ]
+     },
+     {
+      "name": "signatures",
+      "type": "string[]",
+      "fields": [
+       {
+        "path": "signatures",
+        "length": 1
+       }
+      ]
+     },
+     {
+      "name": "calldatas",
+      "type": "bytes[]",
+      "fields": [
+       {
+        "path": "calldatas",
+        "length": 1
+       }
+      ]
+     },
+     {
+      "name": "description",
+      "type": "string"
+     }
+    ],
+    "state": [
+     {
+      "path": "votingDelay",
+      "value": 20
+     },
+     {
+      "path": "votingPeriod",
+      "value": 30
+     },
+     {
+      "path": "proposalThreshold",
+      "value": 40
+     },
+     {
+      "path": "initialProposalId",
+      "value": 1
+     },
+     {
+      "path": "proposalCount",
+      "value": 50
+     },
+     {
+      "path": "timelock",
+      "value": "a2"
+     },
+     {
+      "path": "comp",
+      "value": "a3"
+     },
+     {
+      "path": "latestProposalIds[sender]",
+      "value": 1
+     },
+     {
+      "path": "proposals[1].canceled",
+      "value": true
+     },
+     {
+      "path": "proposals[1].startBlock",
+      "value": 60
+     },
+     {
+      "path": "proposals[1].endBlock",
+      "value": 70
+     },
+     {
+      "path": "proposals[1].forVotes",
+      "value": 80
+     },
+     {
+      "path": "proposals[1].againstVotes",
+      "value": 90
+     },
+     {
+      "path": "proposals[1].eta",
+      "value": 100
+     },
+     {
+      "path": "proposals[1].executed",
+      "value": true
+     }
+    ],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "comp.getPriorVotes()",
+      "value": 110,
+      "call": {
+       "receiver": "comp",
+       "receiver_address": "a3",
+       "function": "getPriorVotes",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "getPriorVotes(address,uint256)",
+         "0x782d6fe1"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "timelock.GRACE_PERIOD()",
+      "value": 120,
+      "call": {
+       "receiver": "timelock",
+       "receiver_address": "a2",
+       "function": "GRACE_PERIOD",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "GRACE_PERIOD()",
+         "0xc1a287e2"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": [
+     {
+      "slot": "signatures[0]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "calldatas[0]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "description",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[newProposalID].id",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].proposer",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].eta",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].targets",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].values",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].signatures",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].calldatas",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].startBlock",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].endBlock",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].forVotes",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].againstVotes",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].abstainVotes",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].canceled",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[newProposalID].executed",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "latestProposalIds[proposals[newProposalID].proposer]",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "initialProposalId": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 76,
+      "src": "GovernorBravoDelegate.sol:2267:84"
+     },
+     "op": "!=",
+     "c": 0,
+     "truth": true
+    },
+    "calldatas.length": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 79,
+      "src": "GovernorBravoDelegate.sol:2721:76"
+     },
+     "op": "!=",
+     "c": 0,
+     "truth": true,
+     "via_group": "targets"
+    },
+    "signatures.length": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 79,
+      "src": "GovernorBravoDelegate.sol:2721:76"
+     },
+     "op": "!=",
+     "c": 0,
+     "truth": true,
+     "via_group": "targets"
+    },
+    "targets.length": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 79,
+      "src": "GovernorBravoDelegate.sol:2721:76"
+     },
+     "op": "!=",
+     "c": 0,
+     "truth": true
+    },
+    "values.length": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 79,
+      "src": "GovernorBravoDelegate.sol:2721:76"
+     },
+     "op": "!=",
+     "c": 0,
+     "truth": true,
+     "via_group": "targets"
+    },
+    "latestProposalIds[msg.sender]": {
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 83,
+      "src": "GovernorBravoDelegate.sol:2973:450"
+     },
+     "via_local": true,
+     "op": "!=",
+     "c": 0,
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 76,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x6",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 77,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x5",
+     "value": "0x28",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 77,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x9",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x1dea86cc60319de93935304e2a874b2e38938af6bd3eac6b39c5ab83606b8643",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x1dea86cc60319de93935304e2a874b2e38938af6bd3eac6b39c5ab83606b8644",
+     "value": "0x6e",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 82,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x9be9675a147d72867ea1293acad7715c16306f931497c1e3e18706f6ab355d20",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 199,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7",
+     "value": "0x32",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 199,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x6",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 77,
+     "file": "GovernorBravoDelegate.sol",
+     "to": "0x0000000000000000000000000000000000010003",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": true,
+   "carried_label": {
+    "class": "①a",
+    "why": "state() 머리 require: proposalCount(50) >= 1 은 통과, proposalId(latestProposalIds 1) > initialProposalId(1) 실패 — 두 저장값 관계"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)",
+   "case_id": "Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "revert_location": {
+     "id": "protocol/libraries/logic/ValidationLogic.sol:13476:46",
+     "file": "protocol/libraries/logic/ValidationLogic.sol",
+     "line": 448,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "protocol/pool/Pool.sol:7396:281",
+     "file": "protocol/pool/Pool.sol",
+     "line": 306,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(isActive, Errors.VL_NO_ACTIVE_RESERVE)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "validateSetUseReserveAsCollateral",
+    "file": "protocol/libraries/logic/ValidationLogic.sol",
+    "first_line": 442,
+    "text": "function validateSetUseReserveAsCollateral(\n    DataTypes.ReserveCache memory reserveCache,\n    uint256 userBalance\n  ) internal pure {\n    (bool isActive, , , , bool isPaused) = reserveCache.reserveConfiguration.getFlags();\n\n    require(isActive, Errors.VL_NO_ACTIVE_RESERVE);\n    require(!isPaused, Errors.VL_RESERVE_PAUSED);\n    require(userBalance > 0, Errors.VL_UNDERLYING_BALANCE_NOT_GREATER_THAN_0);\n  }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "Pool",
+      "file": "protocol/pool/Pool.sol",
+      "first_line": 305,
+      "text": "function setUserUseReserveAsCollateral(address asset, bool useAsCollateral) external override {\n    SupplyLogic.executeUseReserveAsCollateral(\n      _reserves,\n      _reservesList,\n      _eModeCategories,\n      _usersConfig[msg.sender],\n      asset,\n      useAsCollateral,\n      _reservesCount,\n      _addressesProvider.getPriceOracle(),\n      _usersEModeCategory[msg.sender]\n    );\n  }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000
+    },
+    "params": [
+     {
+      "name": "asset",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "useAsCollateral",
+      "type": "bool",
+      "value": true
+     }
+    ],
+    "state": [
+     {
+      "path": "_addressesProvider",
+      "value": "a2"
+     },
+     {
+      "path": "_reservesCount",
+      "value": 3
+     },
+     {
+      "path": "_usersEModeCategory[sender]",
+      "value": 3
+     },
+     {
+      "path": "_reserves[a1].id",
+      "value": 10
+     },
+     {
+      "path": "_reserves[a1].configuration.data",
+      "value": 20
+     },
+     {
+      "path": "_reserves[a1].liquidityIndex",
+      "value": 30
+     },
+     {
+      "path": "_reserves[a1].variableBorrowIndex",
+      "value": 40
+     },
+     {
+      "path": "_reserves[a1].currentLiquidityRate",
+      "value": 50
+     },
+     {
+      "path": "_reserves[a1].currentVariableBorrowRate",
+      "value": 60
+     },
+     {
+      "path": "_reserves[a1].aTokenAddress",
+      "value": "a3"
+     },
+     {
+      "path": "_reserves[a1].stableDebtTokenAddress",
+      "value": "a4"
+     },
+     {
+      "path": "_reserves[a1].variableDebtTokenAddress",
+      "value": "a5"
+     },
+     {
+      "path": "_reserves[a1].lastUpdateTimestamp",
+      "value": 70
+     },
+     {
+      "path": "_usersConfig[sender].data",
+      "value": 3
+     },
+     {
+      "path": "_reserves[a1].currentStableBorrowRate",
+      "value": 80
+     },
+     {
+      "path": "_reserves[a1].interestRateStrategyAddress",
+      "value": "a6"
+     },
+     {
+      "path": "_reserves[a1].accruedToTreasury",
+      "value": 90
+     },
+     {
+      "path": "_reserves[a1].unbacked",
+      "value": 100
+     },
+     {
+      "path": "_reserves[a1].isolationModeTotalDebt",
+      "value": 110
+     },
+     {
+      "path": "_eModeCategories[3].priceSource",
+      "value": "a7"
+     },
+     {
+      "path": "_eModeCategories[3].ltv",
+      "value": 120
+     },
+     {
+      "path": "_eModeCategories[3].liquidationThreshold",
+      "value": 130
+     },
+     {
+      "path": "_reservesList[0]",
+      "value": "a9"
+     },
+     {
+      "path": "_reservesList[1]",
+      "value": "a10"
+     },
+     {
+      "path": "_reservesList[2]",
+      "value": "a11"
+     },
+     {
+      "path": "_reserves[a9].configuration.data",
+      "value": 200
+     },
+     {
+      "path": "_reserves[a10].configuration.data",
+      "value": 210
+     },
+     {
+      "path": "_reserves[a11].configuration.data",
+      "value": 220
+     },
+     {
+      "path": "_reserves[a9].aTokenAddress",
+      "value": "a12"
+     },
+     {
+      "path": "_reserves[a10].aTokenAddress",
+      "value": "a13"
+     },
+     {
+      "path": "_reserves[a11].aTokenAddress",
+      "value": "a14"
+     },
+     {
+      "path": "_reserves[a9].stableDebtTokenAddress",
+      "value": "a15"
+     },
+     {
+      "path": "_reserves[a10].stableDebtTokenAddress",
+      "value": "a16"
+     },
+     {
+      "path": "_reserves[a11].stableDebtTokenAddress",
+      "value": "a17"
+     },
+     {
+      "path": "_reserves[a9].variableDebtTokenAddress",
+      "value": "a18"
+     },
+     {
+      "path": "_reserves[a10].variableDebtTokenAddress",
+      "value": "a19"
+     },
+     {
+      "path": "_reserves[a11].variableDebtTokenAddress",
+      "value": "a20"
+     },
+     {
+      "path": "_reserves[a9].lastUpdateTimestamp",
+      "value": 230
+     },
+     {
+      "path": "_reserves[a10].lastUpdateTimestamp",
+      "value": 240
+     },
+     {
+      "path": "_reserves[a11].lastUpdateTimestamp",
+      "value": 250
+     },
+     {
+      "path": "_reserves[a9].liquidityIndex",
+      "value": 260
+     },
+     {
+      "path": "_reserves[a10].liquidityIndex",
+      "value": 270
+     },
+     {
+      "path": "_reserves[a11].liquidityIndex",
+      "value": 280
+     },
+     {
+      "path": "_reserves[a9].currentLiquidityRate",
+      "value": 290
+     },
+     {
+      "path": "_reserves[a10].currentLiquidityRate",
+      "value": 300
+     },
+     {
+      "path": "_reserves[a11].currentLiquidityRate",
+      "value": 310
+     },
+     {
+      "path": "_reserves[a9].variableBorrowIndex",
+      "value": 320
+     },
+     {
+      "path": "_reserves[a10].variableBorrowIndex",
+      "value": 330
+     },
+     {
+      "path": "_reserves[a11].variableBorrowIndex",
+      "value": 340
+     },
+     {
+      "path": "_reserves[a9].currentVariableBorrowRate",
+      "value": 350
+     },
+     {
+      "path": "_reserves[a10].currentVariableBorrowRate",
+      "value": 360
+     },
+     {
+      "path": "_reserves[a11].currentVariableBorrowRate",
+      "value": 370
+     }
+    ],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IERC20(reserveCache.aTokenAddress).balanceOf()",
+      "value": 140,
+      "call": {
+       "receiver": "IERC20(reserveCache.aTokenAddress)",
+       "receiver_address": "a3",
+       "function": "balanceOf",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "balanceOf(address)",
+         "0x70a08231"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]",
+      "value": 150,
+      "call": {
+       "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+       "receiver_address": "a4",
+       "function": "getSupplyData",
+       "returns": "[0]",
+       "args": "any",
+       "selectors": [
+        [
+         "getSupplyData()",
+         "0x79774338"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]",
+      "value": 160,
+      "call": {
+       "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+       "receiver_address": "a4",
+       "function": "getSupplyData",
+       "returns": "[1]",
+       "args": "any",
+       "selectors": [
+        [
+         "getSupplyData()",
+         "0x79774338"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]",
+      "value": 170,
+      "call": {
+       "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+       "receiver_address": "a4",
+       "function": "getSupplyData",
+       "returns": "[2]",
+       "args": "any",
+       "selectors": [
+        [
+         "getSupplyData()",
+         "0x79774338"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]",
+      "value": 180,
+      "call": {
+       "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+       "receiver_address": "a4",
+       "function": "getSupplyData",
+       "returns": "[3]",
+       "args": "any",
+       "selectors": [
+        [
+         "getSupplyData()",
+         "0x79774338"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()",
+      "value": 190,
+      "call": {
+       "receiver": "IVariableDebtToken(reserveCache.variableDebtTokenAddress)",
+       "receiver_address": "a5",
+       "function": "scaledTotalSupply",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "scaledTotalSupply()",
+         "0xb1bf962d"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "_addressesProvider.getPriceOracle()",
+      "value": "a8",
+      "call": {
+       "receiver": "_addressesProvider",
+       "receiver_address": "a2",
+       "function": "getPriceOracle",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "getPriceOracle()",
+         "0xfca513a8"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": [
+     {
+      "slot": "_reserves",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     },
+     {
+      "slot": "_reservesList",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     },
+     {
+      "slot": "IERC20(currentReserve.stableDebtTokenAddress).balanceOf()",
+      "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+      "code": "ireturn_varying_args",
+      "by": "tool"
+     },
+     {
+      "slot": "IPriceOracleGetter(params.oracle).getAssetPrice()",
+      "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+      "code": "ireturn_varying_args",
+      "by": "tool"
+     },
+     {
+      "slot": "IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()",
+      "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+      "code": "ireturn_varying_args",
+      "by": "tool"
+     },
+     {
+      "slot": "IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()",
+      "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+      "code": "ireturn_varying_args",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": 306,
+     "file": "protocol/pool/Pool.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x38",
+     "value": "0x3",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 306,
+     "file": "protocol/pool/Pool.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x34",
+     "value": "0x10002",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0xb40c8008f914be74716d94dea897ec37a04b58b92e7af0e30c6e073723a57ae7",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0xb40c8008f914be74716d94dea897ec37a04b58b92e7af0e30c6e073723a57ae8",
+     "value": "0x10008",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 306,
+     "file": "protocol/pool/Pool.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0xcbd83fa2991999a874195b9e65dc04b7349b0ff177faa3ee04b2201210c92017",
+     "value": "0x3",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 330,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x95dea3dea2a34e6905e0a87edfae0e49f7344eab38da1320deac7a25c335f87e",
+     "value": "0x14",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 332,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x95dea3dea2a34e6905e0a87edfae0e49f7344eab38da1320deac7a25c335f87f",
+     "value": "0x320000000000000000000000000000001e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 333,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x95dea3dea2a34e6905e0a87edfae0e49f7344eab38da1320deac7a25c335f880",
+     "value": "0x3c00000000000000000000000000000028",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 334,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x95dea3dea2a34e6905e0a87edfae0e49f7344eab38da1320deac7a25c335f87f",
+     "value": "0x320000000000000000000000000000001e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 335,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x95dea3dea2a34e6905e0a87edfae0e49f7344eab38da1320deac7a25c335f880",
+     "value": "0x3c00000000000000000000000000000028",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 337,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x95dea3dea2a34e6905e0a87edfae0e49f7344eab38da1320deac7a25c335f882",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 338,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x95dea3dea2a34e6905e0a87edfae0e49f7344eab38da1320deac7a25c335f883",
+     "value": "0x10004",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 339,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x95dea3dea2a34e6905e0a87edfae0e49f7344eab38da1320deac7a25c335f884",
+     "value": "0x10005",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 341,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "address": "0x0c8e79f3534b00d9a3d4a856b665bf4ebc22f2ba",
+     "slot": "0x95dea3dea2a34e6905e0a87edfae0e49f7344eab38da1320deac7a25c335f881",
+     "value": "0x4600000000000000000000000000000050",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010005",
+     "slot": "0x14e5782561650fd1f158926366f94af39d93c36146ed65db03ff44f418500266",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010005",
+     "slot": "0x14e5782561650fd1f158926366f94af39d93c36146ed65db03ff44f418500267",
+     "value": "0xbe",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010004",
+     "slot": "0x9ea9f65335c87714d1b750bc0e7c468e6b1406889cc62d7d72011188f227bfa8",
+     "value": "0x4",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010004",
+     "slot": "0x9ea9f65335c87714d1b750bc0e7c468e6b1406889cc62d7d72011188f227bfa9",
+     "value": "0x96",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010004",
+     "slot": "0x9ea9f65335c87714d1b750bc0e7c468e6b1406889cc62d7d72011188f227bfaa",
+     "value": "0xa0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010004",
+     "slot": "0x9ea9f65335c87714d1b750bc0e7c468e6b1406889cc62d7d72011188f227bfab",
+     "value": "0xaa",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010004",
+     "slot": "0x9ea9f65335c87714d1b750bc0e7c468e6b1406889cc62d7d72011188f227bfac",
+     "value": "0xb4",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4d",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4e",
+     "value": "0x8c",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 306,
+     "file": "protocol/pool/Pool.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 343,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "to": "0x0000000000000000000000000000000000010005",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 347,
+     "file": "protocol/libraries/logic/ReserveLogic.sol",
+     "to": "0x0000000000000000000000000000000000010004",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 201,
+     "file": "protocol/libraries/logic/SupplyLogic.sol",
+     "to": "0x0000000000000000000000000000000000010003",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": true,
+   "carried_label": {
+    "class": "③",
+    "why": "configuration.getFlags() 비트 풀기 결과 isActive = false(configuration.data = 20) — 저장값을 조합해 상태를 계산하는 함수"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)",
+   "case_id": "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "PrimitiveEngine.sol:8675:25",
+     "file": "PrimitiveEngine.sol",
+     "line": 298,
+     "kind": "RevertStatement"
+    },
+    "revert_at_top": {
+     "id": "PrimitiveEngine.sol:8675:25",
+     "file": "PrimitiveEngine.sol",
+     "line": 298,
+     "kind": "RevertStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 5,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "revert PoolExpiredError()",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "allocate",
+    "file": "PrimitiveEngine.sol",
+    "first_line": 281,
+    "text": "function allocate(\n        bytes32 poolId,\n        address recipient,\n        uint256 delRisky,\n        uint256 delStable,\n        bool fromMargin,\n        bytes calldata data\n    ) external override lock returns (uint256 delLiquidity) {\n        if (delRisky == 0 || delStable == 0) {\n            revert ZeroDeltasError();\n        }\n        Reserve.Data storage reserve = reserves[poolId];\n        if (reserve.blockTimestamp == 0) {\n            revert UninitializedError();\n        }\n        uint32 timestamp = _blockTimestamp();\n        if (timestamp > calibrations[poolId].maturity) {\n            revert PoolExpiredError();\n        }\n\n        uint256 liquidity0 = (delRisky * reserve.liquidity) / uint256(reserve.reserveRisky);\n        uint256 liquidity1 = (delStable * reserve.liquidity) / uint256(reserve.reserveStable);\n        delLiquidity = liquidity0 < liquidity1 ? liquidity0 : liquidity1;\n        if (delLiquidity == 0) {\n            revert ZeroLiquidityError();\n        }\n\n        liquidity[recipient][poolId] += delLiquidity;\n        reserve.allocate(delRisky, delStable, delLiquidity, timestamp);\n\n        if (fromMargin) {\n            margins.withdraw(delRisky, delStable);\n        } else {\n            (uint256 balRisky, uint256 balStable) = (balanceRisky(), balanceStable());\n            IPrimitiveLiquidityCallback(msg.sender).allocateCallback(delRisky, delStable, data);\n            checkRiskyBalance(balRisky + delRisky);\n            checkStableBalance(balStable + delStable);\n        }\n\n        emit Allocate(msg.sender, recipient, poolId, delRisky, delStable);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "PrimitiveEngine",
+      "file": "PrimitiveEngine.sol",
+      "first_line": 281,
+      "text": "function allocate(\n        bytes32 poolId,\n        address recipient,\n        uint256 delRisky,\n        uint256 delStable,\n        bool fromMargin,\n        bytes calldata data\n    ) external override lock returns (uint256 delLiquidity) {\n        if (delRisky == 0 || delStable == 0) {\n            revert ZeroDeltasError();\n        }\n        Reserve.Data storage reserve = reserves[poolId];\n        if (reserve.blockTimestamp == 0) {\n            revert UninitializedError();\n        }\n        uint32 timestamp = _blockTimestamp();\n        if (timestamp > calibrations[poolId].maturity) {\n            revert PoolExpiredError();\n        }\n\n        uint256 liquidity0 = (delRisky * reserve.liquidity) / uint256(reserve.reserveRisky);\n        uint256 liquidity1 = (delStable * reserve.liquidity) / uint256(reserve.reserveStable);\n        delLiquidity = liquidity0 < liquidity1 ? liquidity0 : liquidity1;\n        if (delLiquidity == 0) {\n            revert ZeroLiquidityError();\n        }\n\n        liquidity[recipient][poolId] += delLiquidity;\n        reserve.allocate(delRisky, delStable, delLiquidity, timestamp);\n\n        if (fromMargin) {\n            margins.withdraw(delRisky, delStable);\n        } else {\n            (uint256 balRisky, uint256 balStable) = (balanceRisky(), balanceStable());\n            IPrimitiveLiquidityCallback(msg.sender).allocateCallback(delRisky, delStable, data);\n            checkRiskyBalance(balRisky + delRisky);\n            checkStableBalance(balStable + delStable);\n        }\n\n        emit Allocate(msg.sender, recipient, poolId, delRisky, delStable);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000
+    },
+    "params": [
+     {
+      "name": "poolId",
+      "type": "bytes32",
+      "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "recipient",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "delRisky",
+      "type": "uint256",
+      "value": 1
+     },
+     {
+      "name": "delStable",
+      "type": "uint256",
+      "value": 1
+     },
+     {
+      "name": "fromMargin",
+      "type": "bool",
+      "value": true
+     },
+     {
+      "name": "data",
+      "type": "bytes"
+     }
+    ],
+    "state": [
+     {
+      "path": "risky",
+      "value": "a2"
+     },
+     {
+      "path": "stable",
+      "value": "a3"
+     },
+     {
+      "path": "unlocked",
+      "value": 1
+     },
+     {
+      "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].blockTimestamp",
+      "value": 1
+     },
+     {
+      "path": "calibrations[0x1100000000000000000000000000000000000000000000000000000000000000].maturity",
+      "value": 10
+     },
+     {
+      "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].liquidity",
+      "value": 20
+     },
+     {
+      "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].reserveRisky",
+      "value": 30
+     },
+     {
+      "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].reserveStable",
+      "value": 40
+     },
+     {
+      "path": "liquidity[a1][0x1100000000000000000000000000000000000000000000000000000000000000]",
+      "value": 50
+     },
+     {
+      "path": "margins[sender].balanceRisky",
+      "value": 60
+     },
+     {
+      "path": "margins[sender].balanceStable",
+      "value": 70
+     },
+     {
+      "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].cumulativeRisky",
+      "value": 80
+     },
+     {
+      "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].cumulativeStable",
+      "value": 90
+     },
+     {
+      "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].cumulativeLiquidity",
+      "value": 100
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "data",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "risky.staticcall",
+      "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+      "code": "lowlevel_result",
+      "by": "tool"
+     },
+     {
+      "slot": "stable.staticcall",
+      "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+      "code": "lowlevel_result",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "unlocked": {
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "PrimitiveEngine.sol",
+      "line": 78,
+      "src": "PrimitiveEngine.sol:1962:64"
+     },
+     "op": "!=",
+     "c": 1,
+     "truth": false
+    },
+    "delRisky": {
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "PrimitiveEngine.sol",
+      "line": 289,
+      "src": "PrimitiveEngine.sol:8322:86"
+     },
+     "op": "==",
+     "c": 0,
+     "truth": false
+    },
+    "delStable": {
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "PrimitiveEngine.sol",
+      "line": 289,
+      "src": "PrimitiveEngine.sol:8322:86"
+     },
+     "op": "==",
+     "c": 0,
+     "truth": false
+    },
+    "reserves[poolId].blockTimestamp": {
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "PrimitiveEngine.sol",
+      "line": 293,
+      "src": "PrimitiveEngine.sol:8474:85"
+     },
+     "via_local": true,
+     "op": "==",
+     "c": 0,
+     "truth": false
+    }
+   },
+   "sloads": [
+    {
+     "line": 78,
+     "file": "PrimitiveEngine.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x4",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 82,
+     "file": "PrimitiveEngine.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x4",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 293,
+     "file": "PrimitiveEngine.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xed2e7cbc08ee419e84ef3b1dbb28cbc8809f3060edd4abcc48d12fd7a3bafc4d",
+     "value": "0x100000000000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 297,
+     "file": "PrimitiveEngine.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014900",
+     "value": "0xa000000000000000000000000000000000000000000000000",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": true,
+   "carried_label": {
+    "class": "①a",
+    "why": "uint32 block.timestamp(1700000000) > calibrations[poolId].maturity(10) → PoolExpiredError — 입력과 시각 비교"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)",
+   "case_id": "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "RM::rescueTokens: contract balance too low",
+    "revert_location": {
+     "id": "RewardsManager.sol:11964:81",
+     "file": "RewardsManager.sol",
+     "line": 474,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "RewardsManager.sol:11964:81",
+     "file": "RewardsManager.sol",
+     "line": 474,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 1,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "yul"
+   ],
+   "revert_stmt": "require(tokenBalance >= amounts[i], \"RM::rescueTokens: contract balance too low\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "rescueTokens",
+    "file": "RewardsManager.sol",
+    "first_line": 456,
+    "text": "function rescueTokens(\n        address[] calldata tokens,\n        uint256[] calldata amounts,\n        address receiver\n    ) external onlyOwner {\n        require(tokens.length == amounts.length, \"RM::rescueTokens: not same length\");\n        for (uint i = 0; i < tokens.length; i++) {\n            IERC20Extended token = IERC20Extended(tokens[i]);\n            uint256 withdrawalAmount;\n            uint256 tokenBalance = token.balanceOf(address(this));\n            uint256 tokenAllowance = token.allowance(address(this), receiver);\n            if (amounts[i] == 0) {\n                if (tokenBalance > tokenAllowance) {\n                    withdrawalAmount = tokenAllowance;\n                } else {\n                    withdrawalAmount = tokenBalance;\n                }\n            } else {\n                require(tokenBalance >= amounts[i], \"RM::rescueTokens: contract balance too low\");\n                require(tokenAllowance >= amounts[i], \"RM::rescueTokens: increase token allowance\");\n                withdrawalAmount = amounts[i];\n            }\n            token.safeTransferFrom(address(this), receiver, withdrawalAmount);\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "RewardsManager",
+      "file": "RewardsManager.sol",
+      "first_line": 456,
+      "text": "function rescueTokens(\n        address[] calldata tokens,\n        uint256[] calldata amounts,\n        address receiver\n    ) external onlyOwner {\n        require(tokens.length == amounts.length, \"RM::rescueTokens: not same length\");\n        for (uint i = 0; i < tokens.length; i++) {\n            IERC20Extended token = IERC20Extended(tokens[i]);\n            uint256 withdrawalAmount;\n            uint256 tokenBalance = token.balanceOf(address(this));\n            uint256 tokenAllowance = token.allowance(address(this), receiver);\n            if (amounts[i] == 0) {\n                if (tokenBalance > tokenAllowance) {\n                    withdrawalAmount = tokenAllowance;\n                } else {\n                    withdrawalAmount = tokenBalance;\n                }\n            } else {\n                require(tokenBalance >= amounts[i], \"RM::rescueTokens: contract balance too low\");\n                require(tokenAllowance >= amounts[i], \"RM::rescueTokens: increase token allowance\");\n                withdrawalAmount = amounts[i];\n            }\n            token.safeTransferFrom(address(this), receiver, withdrawalAmount);\n        }\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "address(this).balance": 40
+    },
+    "params": [
+     {
+      "name": "tokens",
+      "type": "address[]",
+      "fields": [
+       {
+        "path": "tokens",
+        "length": 3
+       },
+       {
+        "path": "tokens[0]",
+        "slot": "tokens[0]",
+        "value": "a1"
+       },
+       {
+        "path": "tokens[1]",
+        "slot": "tokens[1]",
+        "value": "a2"
+       },
+       {
+        "path": "tokens[2]",
+        "slot": "tokens[2]",
+        "value": "a3"
+       }
+      ]
+     },
+     {
+      "name": "amounts",
+      "type": "uint256[]",
+      "fields": [
+       {
+        "path": "amounts",
+        "length": 3
+       },
+       {
+        "path": "amounts[0]",
+        "slot": "amounts[0]",
+        "value": 10
+       },
+       {
+        "path": "amounts[1]",
+        "slot": "amounts[1]",
+        "value": 20
+       },
+       {
+        "path": "amounts[2]",
+        "slot": "amounts[2]",
+        "value": 30
+       }
+      ]
+     },
+     {
+      "name": "receiver",
+      "type": "address",
+      "value": "a4"
+     }
+    ],
+    "state": [
+     {
+      "path": "owner",
+      "value": "sender"
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "token.allowance()",
+      "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+      "code": "ireturn_varying_args",
+      "by": "tool"
+     },
+     {
+      "slot": "token.balanceOf()",
+      "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+      "code": "ireturn_varying_args",
+      "by": "tool"
+     },
+     {
+      "slot": "extcodesize() in isContract",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "target.call",
+      "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+      "code": "lowlevel_result",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "owner": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "RewardsManager.sol",
+      "line": 88,
+      "src": "RewardsManager.sol:1321:41"
+     },
+     "op": "==",
+     "truth": true,
+     "same_as": "msg.sender"
+    }
+   },
+   "sloads": [
+    {
+     "line": 88,
+     "file": "RewardsManager.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x1",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4d",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xdb82e9b1fdf8fb6b6d7b7548e3e3bd52f6af40c977536261bccf022b97d99eb0",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 465,
+     "file": "RewardsManager.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 466,
+     "file": "RewardsManager.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": true,
+   "carried_label": {
+    "class": "②",
+    "why": "tokenBalance = token.balanceOf(this) 반환 칸을 비웠다(ireturn_varying_args) → mock 0 < amounts[i]"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)",
+   "case_id": "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "SPMK/SpaceMonkey.sol:17540:26",
+     "file": "SPMK/SpaceMonkey.sol",
+     "line": 668,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "SPMK/SpaceMonkey.sol:17540:26",
+     "file": "SPMK/SpaceMonkey.sol",
+     "line": 668,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": true
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "eth_transfer"
+   ],
+   "revert_stmt": "recipient.transfer(amount)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "transferToAddressETH",
+    "file": "SPMK/SpaceMonkey.sol",
+    "first_line": 665,
+    "text": "function transferToAddressETH(address payable recipient, uint256 amount)\n   internal\n  {\n    recipient.transfer(amount);\n  }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "SpaceMonkey",
+      "file": "SPMK/SpaceMonkey.sol",
+      "first_line": 665,
+      "text": "function transferToAddressETH(address payable recipient, uint256 amount)\n   internal\n  {\n    recipient.transfer(amount);\n  }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "recipient",
+      "type": "address payable",
+      "value": "a1"
+     },
+     {
+      "name": "amount",
+      "type": "uint256",
+      "value": 10
+     }
+    ],
+    "state": [],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {},
+   "sloads": [],
+   "env_calls": [
+    {
+     "line": 668,
+     "file": "SPMK/SpaceMonkey.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "CALL"
+    }
+   ],
+   "carried": true,
+   "carried_label": {
+    "class": "②",
+    "why": "recipient.transfer(amount) ETH 보내기 실패"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)",
+   "case_id": "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)#B0",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "revert_location": {
+     "id": "utils/math/SafeMath.sol:1557:12",
+     "file": "utils/math/SafeMath.sol",
+     "line": 119,
+     "kind": "Return"
+    },
+    "revert_at_top": {
+     "id": "utils/math/SafeMath.sol:1557:12",
+     "file": "utils/math/SafeMath.sol",
+     "line": 119,
+     "kind": "Return"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "full",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "return a - b",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "sub",
+    "file": "utils/math/SafeMath.sol",
+    "first_line": 118,
+    "text": "function sub(uint256 a, uint256 b) internal pure returns (uint256) {\n        return a - b;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "StakingRewardsDualV2",
+      "file": "Staking/StakingRewardsDualV2.sol",
+      "first_line": 372,
+      "text": "function setRewardRates(\n        uint256 _newRate,\n        uint256 _newRate1,\n        bool sync_too\n    ) external onlyByOwnerOrGovernance {\n        rewardRate0 = _newRate;\n        rewardRate1 = _newRate1;\n\n        if (sync_too) {\n            sync();\n        }\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000
+    },
+    "params": [
+     {
+      "name": "_newRate",
+      "type": "uint256",
+      "value": 10
+     },
+     {
+      "name": "_newRate1",
+      "type": "uint256",
+      "value": 20
+     },
+     {
+      "name": "sync_too",
+      "type": "bool",
+      "value": true
+     }
+    ],
+    "state": [
+     {
+      "path": "stakingToken",
+      "value": "a1"
+     },
+     {
+      "path": "rewardsToken0",
+      "value": "a2"
+     },
+     {
+      "path": "rewardsToken1",
+      "value": "a3"
+     },
+     {
+      "path": "_arthController",
+      "value": "a4"
+     },
+     {
+      "path": "periodFinish",
+      "value": 1699999999
+     },
+     {
+      "path": "rewardRate0",
+      "value": 30
+     },
+     {
+      "path": "rewardRate1",
+      "value": 40
+     },
+     {
+      "path": "rewardsDuration",
+      "value": 50
+     },
+     {
+      "path": "lastUpdateTime",
+      "value": 60
+     },
+     {
+      "path": "rewardPerTokenStored0",
+      "value": 70
+     },
+     {
+      "path": "rewardPerTokenStored1",
+      "value": 80
+     },
+     {
+      "path": "crBoostMaxMultiplier",
+      "value": 90
+     },
+     {
+      "path": "token1RewardsOn",
+      "value": true
+     },
+     {
+      "path": "ownerAddress",
+      "value": "sender"
+     },
+     {
+      "path": "timelockAddress",
+      "value": "a6"
+     },
+     {
+      "path": "_stakingTokenSupply",
+      "value": 1
+     },
+     {
+      "path": "_stakingTokenBoostedSupply",
+      "value": 100
+     }
+    ],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "_arthController.getGlobalCollateralRatio()",
+      "value": 110,
+      "call": {
+       "receiver": "_arthController",
+       "receiver_address": "a4",
+       "function": "getGlobalCollateralRatio",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "getGlobalCollateralRatio()",
+         "0xb1e570b3"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "rewardsToken0.balanceOf()",
+      "value": 120,
+      "call": {
+       "receiver": "rewardsToken0",
+       "receiver_address": "a2",
+       "function": "balanceOf",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "balanceOf(address)",
+         "0x70a08231"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "rewardsToken1.balanceOf()",
+      "value": 130,
+      "call": {
+       "receiver": "rewardsToken1",
+       "receiver_address": "a3",
+       "function": "balanceOf",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "balanceOf(address)",
+         "0x70a08231"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": []
+   },
+   "base_point_centers": {
+    "ownerAddress": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Staking/StakingRewardsDualV2.sol",
+      "line": 153,
+      "src": "Staking/StakingRewardsDualV2.sol:4078:154"
+     },
+     "op": "==",
+     "truth": true,
+     "same_as": "msg.sender"
+    },
+    "periodFinish": {
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "Staking/StakingRewardsDualV2.sol",
+      "line": 666,
+      "src": "Staking/StakingRewardsDualV2.sol:17959:307"
+     },
+     "context_const": "block.timestamp",
+     "op": "<",
+     "c": 1700000000,
+     "truth": true
+    },
+    "_stakingTokenSupply": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "Staking/StakingRewardsDualV2.sol",
+      "line": 572,
+      "src": "Staking/StakingRewardsDualV2.sol:15382:836"
+     },
+     "op": "==",
+     "c": 0,
+     "truth": false
+    }
+   },
+   "sloads": [
+    {
+     "line": 153,
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x15",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb922660000010000",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 666,
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x8",
+     "value": "0x6553f0ff",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 947,
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x8",
+     "value": "0x6553f0ff",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 953,
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xb",
+     "value": "0x32",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 953,
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x8",
+     "value": "0x6553f0ff",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 955,
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x4",
+     "value": "0x10002",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4d",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4e",
+     "value": "0x78",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 956,
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x5",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4d",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4e",
+     "value": "0x82",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 503,
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x13",
+     "value": "0x5a",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 955,
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 956,
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "to": "0x0000000000000000000000000000000000010003",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": true,
+   "carried_label": {
+    "class": "①b",
+    "why": "SafeMath.sub 넘침: 마지막 SLOAD 가 503 줄 crBoostMaxMultiplier = 90(0x5a), crBoostMultiplier 의 crBoostMaxMultiplier.sub(_MULTIPLIER_BASE 1e6) — 저장값과 상수 사이 암묵 산술"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "Staking_ee890a71::Staking.unstake(address)",
+   "case_id": "Staking_ee890a71::Staking.unstake(address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "Staking.sol:3034:35",
+     "file": "Staking.sol",
+     "line": 115,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "Staking.sol:3034:35",
+     "file": "Staking.sol",
+     "line": 115,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": true
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "eth_transfer"
+   ],
+   "revert_stmt": "payable(delegator).transfer(amount)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_unstake",
+    "file": "Staking.sol",
+    "first_line": 98,
+    "text": "function _unstake(address _validatorNode) private {\n        require(\n            _validators.length > MINIMUM_REQUIRED_NUM_VALIDATORS,\n            \"Number of validators can't be less than MINIMUM_REQUIRED_NUM_VALIDATORS\"\n        );\n\n        uint256 amount = _addressToStakedAmount[_validatorNode];\n        address delegator = _delegatedStaker[_validatorNode];\n        if (_addressToIsValidator[_validatorNode]) {\n            _deleteFromValidators(_validatorNode);\n        }\n\n        _stakedAmount -= amount;\n        _addressToStakedAmount[_validatorNode] = 0;\n        delete _delegatedStaker[_validatorNode];\n\n        emit Unstaked(_validatorNode, amount);\n        payable(delegator).transfer(amount);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "Staking",
+      "file": "Staking.sol",
+      "first_line": 72,
+      "text": "function unstake(address _validatorNode)\n        external\n        onlyStaker(_validatorNode)\n    {\n        _unstake(_validatorNode);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "_validatorNode",
+      "type": "address",
+      "value": "a1"
+     }
+    ],
+    "state": [
+     {
+      "path": "_validators",
+      "value": null
+     },
+     {
+      "path": "_stakedAmount",
+      "value": 20
+     },
+     {
+      "path": "_validators[0]",
+      "value": "a2"
+     },
+     {
+      "path": "_validators[1]",
+      "value": "a3"
+     },
+     {
+      "path": "_validators[2]",
+      "value": "a4"
+     },
+     {
+      "path": "_validators[3]",
+      "value": "a5"
+     },
+     {
+      "path": "_validators[4]",
+      "value": "a6"
+     },
+     {
+      "path": "_addressToStakedAmount[a1]",
+      "value": 20
+     },
+     {
+      "path": "_delegatedStaker[a1]",
+      "value": "sender"
+     },
+     {
+      "path": "_addressToIsValidator[a1]",
+      "value": true
+     },
+     {
+      "path": "_addressToValidatorIndex[a1]",
+      "value": 0
+     }
+    ],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {
+    "_delegatedStaker[_validatorNode]": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Staking.sol",
+      "line": 33,
+      "src": "Staking.sol:663:122"
+     },
+     "op": "==",
+     "truth": true,
+     "same_as": "msg.sender"
+    },
+    "_validators.length": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Staking.sol",
+      "line": 99,
+      "src": "Staking.sol:2429:170"
+     },
+     "op": ">",
+     "c": 4,
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 33,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x814057b0c72793e8e66637117938fe79a85f830e0f14979ee31acc34b0576c0",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 99,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x0",
+     "value": "0x5",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 104,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xbbf8b90d99e7c5d9e58b371467da43114f57564687a98b46cbc2a76bf21e3e90",
+     "value": "0x14",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 105,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x814057b0c72793e8e66637117938fe79a85f830e0f14979ee31acc34b0576c0",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 106,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xafe19be124faae6f721a112099d25efe1d69ae114c63b753019bebfad9b530af",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 119,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x0",
+     "value": "0x5",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 119,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+     "value": "0x0",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 125,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+     "value": "0x0",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 126,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x0",
+     "value": "0x5",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 130,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x0",
+     "value": "0x5",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 130,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e567",
+     "value": "0x10006",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 131,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x0",
+     "value": "0x5",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 131,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563",
+     "value": "0x10002",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 135,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xafe19be124faae6f721a112099d25efe1d69ae114c63b753019bebfad9b530af",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 137,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x0",
+     "value": "0x5",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 137,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e567",
+     "value": "0x10006",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 110,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x4",
+     "value": "0x14",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 112,
+     "file": "Staking.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x814057b0c72793e8e66637117938fe79a85f830e0f14979ee31acc34b0576c0",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 115,
+     "file": "Staking.sol",
+     "to": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "op": "CALL"
+    }
+   ],
+   "carried": true,
+   "carried_label": {
+    "class": "②",
+    "why": "앞 검사(index require·_stakedAmount 뺄셈)를 모두 지나 _unstake 끝 115 줄 payable(delegator).transfer(20) 에서 멈춤 — 대상 잔고 0(ETH 송금, 케이스 unsupported eth_transfer)"
+   },
+   "inputs_changed": []
+  },
+  {
+   "function_id": "SushiToken_7d9b9f28::SushiToken.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+   "case_id": "SushiToken_7d9b9f28::SushiToken.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "SUSHI::delegateBySig: invalid signature",
+    "revert_location": {
+     "id": "ERC20/Variants/SushiToken.sol:2317:109",
+     "file": "ERC20/Variants/SushiToken.sol",
+     "line": 121,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "ERC20/Variants/SushiToken.sol:2317:109",
+     "file": "ERC20/Variants/SushiToken.sol",
+     "line": 121,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 7,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(\n            signatory != address(0),\n            'SUSHI::delegateBySig: invalid signature'\n        )",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "delegateBySig",
+    "file": "ERC20/Variants/SushiToken.sol",
+    "first_line": 92,
+    "text": "function delegateBySig(\n        address delegatee,\n        uint256 nonce,\n        uint256 expiry,\n        uint8 v,\n        bytes32 r,\n        bytes32 s\n    ) external {\n        bytes32 domainSeparator =\n            keccak256(\n                abi.encode(\n                    DOMAIN_TYPEHASH,\n                    keccak256(bytes(name())),\n                    getChainId(),\n                    address(this)\n                )\n            );\n\n        bytes32 structHash =\n            keccak256(\n                abi.encode(DELEGATION_TYPEHASH, delegatee, nonce, expiry)\n            );\n\n        bytes32 digest =\n            keccak256(\n                abi.encodePacked('\\x19\\x01', domainSeparator, structHash)\n            );\n\n        address signatory = ecrecover(digest, v, r, s);\n        require(\n            signatory != address(0),\n            'SUSHI::delegateBySig: invalid signature'\n        );\n        require(\n            nonce == nonces[signatory]++,\n            'SUSHI::delegateBySig: invalid nonce'\n        );\n        require(\n            block.timestamp <= expiry,\n            'SUSHI::delegateBySig: signature expired'\n        );\n        return _delegate(signatory, delegatee);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "SushiToken",
+      "file": "ERC20/Variants/SushiToken.sol",
+      "first_line": 92,
+      "text": "function delegateBySig(\n        address delegatee,\n        uint256 nonce,\n        uint256 expiry,\n        uint8 v,\n        bytes32 r,\n        bytes32 s\n    ) external {\n        bytes32 domainSeparator =\n            keccak256(\n                abi.encode(\n                    DOMAIN_TYPEHASH,\n                    keccak256(bytes(name())),\n                    getChainId(),\n                    address(this)\n                )\n            );\n\n        bytes32 structHash =\n            keccak256(\n                abi.encode(DELEGATION_TYPEHASH, delegatee, nonce, expiry)\n            );\n\n        bytes32 digest =\n            keccak256(\n                abi.encodePacked('\\x19\\x01', domainSeparator, structHash)\n            );\n\n        address signatory = ecrecover(digest, v, r, s);\n        require(\n            signatory != address(0),\n            'SUSHI::delegateBySig: invalid signature'\n        );\n        require(\n            nonce == nonces[signatory]++,\n            'SUSHI::delegateBySig: invalid nonce'\n        );\n        require(\n            block.timestamp <= expiry,\n            'SUSHI::delegateBySig: signature expired'\n        );\n        return _delegate(signatory, delegatee);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000,
+     "block.number": 18000000,
+     "block.chainid": 1
+    },
+    "params": [
+     {
+      "name": "delegatee",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "nonce",
+      "type": "uint256",
+      "value": 10
+     },
+     {
+      "name": "expiry",
+      "type": "uint256",
+      "value": 1700000000
+     },
+     {
+      "name": "v",
+      "type": "uint8",
+      "value": 20
+     },
+     {
+      "name": "r",
+      "type": "bytes32",
+      "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "s",
+      "type": "bytes32",
+      "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+     }
+    ],
+    "state": [
+     {
+      "path": "numCheckpoints[a1]",
+      "value": 1
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "checkpoints",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     },
+     {
+      "slot": "numCheckpoints",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     },
+     {
+      "slot": "_name",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "nonces[signatory]",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "_delegates[signatory]",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "_balances[signatory]",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "expiry": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "ERC20/Variants/SushiToken.sol",
+      "line": 129,
+      "src": "ERC20/Variants/SushiToken.sol:2556:111"
+     },
+     "context_const": "block.timestamp",
+     "op": ">=",
+     "c": 1700000000,
+     "truth": true
+    },
+    "numCheckpoints[delegatee]": {
+     "kind": "Conditional",
+     "branch": "plain",
+     "where": {
+      "file": "ERC20/Variants/SushiToken.sol",
+      "line": 226,
+      "src": "ERC20/Variants/SushiToken.sol:5234:108"
+     },
+     "via_local": true,
+     "op": ">",
+     "c": 0,
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 67,
+     "file": "ERC20/ERC20.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x3",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 67,
+     "file": "ERC20/ERC20.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x3",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": true,
+   "carried_label": {
+    "class": "④",
+    "why": "ecrecover 결과 address(0) — 서명 검사"
+   },
+   "inputs_changed": []
+  }
+ ]
+}

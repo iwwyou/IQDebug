@@ -920,6 +920,92 @@ contract BP {
         require(keccak256(abi.encode(x)) == hG, "h");
         resG = 17;
     }
+    function _vt(uint256 s, bool rev) internal view returns (bool) {
+        if (s > block.timestamp) {
+            if (rev) {
+                revert("t");
+            }
+            return false;
+        }
+        return true;
+    }
+    function nestedRev(uint256 s) external {
+        _vt(s, true);
+        resG = 18;
+    }
+    function plainRet(uint256 s) external {
+        if (s > block.timestamp) {
+            return;
+        }
+        resG = 19;
+    }
+    function nestedPlain(uint256 s, bool rev) external {
+        if (s > block.timestamp) {
+            if (rev) {
+                revert("t");
+            }
+            resG = 20;
+        }
+    }
+    mapping(address => uint256) latestG;
+    uint256 initG;
+    uint256 countG;
+    mapping(uint256 => bool) canceledG;
+    function govLike() external {
+        require(initG > 50, "na");
+        uint256 lp = latestG[msg.sender];
+        require(countG >= lp && lp > initG, "bad");
+        require(!canceledG[lp], "c");
+        resG = 21;
+    }
+    function idxPin() external {
+        uint256 p = posA;
+        require(addrA[p] != address(0), "z");
+        require(p + 1 > 7, "p");
+        resG = 23;
+    }
+    struct BalS {
+        uint256 amount;
+        uint256 end;
+    }
+    mapping(address => BalS) lockedG;
+    uint256 supplyG;
+    function withdrawLike() external {
+        BalS storage l = lockedG[msg.sender];
+        uint256 v = l.amount;
+        supplyG -= v;
+        l.amount = 0;
+    }
+    function afterWrite(uint256 x) external {
+        BalS storage l = lockedG[msg.sender];
+        l.amount = 0;
+        require(l.amount + x > 5, "aw");
+        resG = 24;
+    }
+    function memTiming(uint256 a, uint256 b) external {
+        BalS memory m = BalS(a, 0);
+        require(m.amount > 100, "m");
+        m.amount = b;
+        resG = uint112(m.amount);
+    }
+    function _ts2() internal view returns (uint32 t) {
+        t = uint32(block.timestamp);
+    }
+    function namedRet() external {
+        require(_ts2() < maturityG, "m");
+        resG = 22;
+    }
+    function _ts3(bool f) internal view returns (uint32 t) {
+        if (f) {
+            t = 1;
+        } else {
+            t = uint32(block.timestamp);
+        }
+    }
+    function namedBranchy(bool f) external {
+        require(_ts3(f) < maturityG, "m");
+        resG = 25;
+    }
     bool pausedG;
     mapping(uint256 => address) ownersG;
     function isPausedG() public view returns (bool) {
@@ -1285,6 +1371,47 @@ def boundary_part():
     z = zr(b)
     check("hashReq: keccak256 비교는 번역하지 않고 untranslated(why hash)로 남긴다",
           any("hash" in u["why"] for u in z.get("untranslated") or []) and not z.get("changed"), z)
+    # (2026-12-14 사용자 결정 "응 그렇게 고치고 자료흐름은 한계로 두자", LOG_impl I-110, DECISIONS 27-57) z3 단계 결함 수정 넷 — 양성·음성
+    U = lambda n: {"name": n, "type": "uint256"}
+    w_ = walk_of(BP_SRC, "BP", "nestedRev")
+    outer = [c for c in w_.checks if c["kind"] == "IfStatement" and AC._raw(c["cond"].get("leftExpression") or {}) == "s"]
+    b, inv, errs = run("nestedRev", [U("s")])
+    bp_, _i, _e = run("plainRet", [U("s")])
+    check("(가) `{ if (rev) revert; return false; }` 몸 = 탈출 갈래(return) — 바깥 조건을 피하는 값이 if-return 과 같다(s ≤ TS)",
+          [c["branch"] for c in outer] == ["return"] and ival(b, "s") == ival(bp_, "s") and ival(b, "s") is not None and ival(b, "s") <= TS
+          and not errs, ([c["branch"] for c in outer], ival(b, "s"), ival(bp_, "s"), errs))
+    w_ = walk_of(BP_SRC, "BP", "nestedPlain")
+    outer = [c for c in w_.checks if c["kind"] == "IfStatement" and AC._raw(c["cond"].get("leftExpression") or {}) == "s"]
+    b, inv, errs = run("nestedPlain", [U("s"), {"name": "rev", "type": "bool"}])
+    check("(가) 음성: 몸이 탈출로 끝나지 않으면(`{ if (rev) revert; resG = 20; }`) plain — 피하는 쪽이 아니라 plain if 의 참 쪽(s = TS + 1, 27-31)",
+          [c["branch"] for c in outer] == ["plain"] and b["base_point"]["centers"].get("s", {}).get("branch") == "plain" and ival(b, "s") == TS + 1,
+          ([c["branch"] for c in outer], ival(b, "s"), b["base_point"]["centers"].get("s")))
+    b, inv, errs = run("govLike", [])
+    L, I_, C_ = ival(b, "latestG[msg.sender]"), ival(b, "initG"), ival(b, "countG")
+    check("(나) 정수 mapping 키로만 쓰이는 칸(latestG[msg.sender] — canceledG[lp] 의 키)은 묶지 않는다 — z3 가 C ≥ L > I 로 맞춘다",
+          None not in (L, I_, C_) and C_ >= L > I_ and zr(b).get("status") == "changed" and not errs, (L, I_, C_, zr(b), errs))
+    b, inv, errs = run("idxPin", [])
+    check("(나) 음성: 배열 index 칸(posA)은 계속 묶는다 — `p + 1 > 7` 은 unsat(partial), posA = 0 그대로",
+          ival(b, "posA") == 0 and zr(b).get("status") == "partial", (ival(b, "posA"), zr(b)))
+    b, inv, errs = run("withdrawLike", [])
+    S_, A_ = ival(b, "supplyG"), ival(b, "lockedG[msg.sender].amount")
+    check("(다) storage 포인터의 나중 쓰기(`l.amount = 0`)가 앞 읽기(`v = l.amount`)에 끼지 않는다 — supplyG ≥ lockedG[msg.sender].amount",
+          None not in (S_, A_) and S_ >= A_ and zr(b).get("soft_sat") == zr(b).get("soft_total") and zr(b).get("soft_total", 0) >= 1,
+          (S_, A_, zr(b)))
+    b, inv, errs = run("afterWrite", [U("x")])
+    z = zr(b)
+    check("(다) 음성: storage 포인터로 쓴 뒤 읽기(`l.amount = 0; require(l.amount + x > 5)`)는 진입 값이 아니다 — written_before 로 번역하지 않는다",
+          any("written_before" in u["why"] for u in z.get("untranslated") or []) and not z.get("changed"), z)
+    b, inv, errs = run("memTiming", [U("a"), U("b")])
+    z = zr(b)
+    check("(다) memory 필드 별칭도 검사 시점으로 — `require(m.amount > 100)` 은 a 로 푼다(나중 `m.amount = b` 가 아니라), 값을 바꾸지 않는다",
+          ival(b, "a") == 101 and z.get("status") == "kept" and not z.get("changed"), (ival(b, "a"), ival(b, "b"), z))
+    b, inv, errs = run("namedRet", [])
+    check("(라) 이름 있는 반환 변수 직선 대입(`t = uint32(block.timestamp)`)을 반환식으로 — maturityG = TS + 1",
+          ival(b, "maturityG") == TS + 1 and zr(b).get("status") == "changed" and not errs, (ival(b, "maturityG"), zr(b), errs))
+    b, inv, errs = run("namedBranchy", [{"name": "f", "type": "bool"}])
+    check("(라) 음성: 갈래 있는 이름 있는 반환(`if (f) t = 1; else t = …`)은 풀지 않는다 — maturityG 를 바꾸지 않는다",
+          ival(b, "maturityG") != TS + 1 and not zr(b).get("changed"), (ival(b, "maturityG"), zr(b)))
     b1, _i, _e = run("claimLike", [])
     b2, _i, _e = run("claimLike", [])
     strip = lambda z: {k: v for k, v in z.items() if k != "ms"}
