@@ -1,0 +1,1026 @@
+{
+ "case_id": "BSB_StakingSoftStakers_f553f17d::BSB_StakingSoftStakers.withdraw2(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol|BSB_StakingSoftStakers|15741:1251:0",
+ "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol",
+ "file": "norm_sources/BSB_StakingSoftStakers_f553f17d/BSB_StakingSoftStakers.sol",
+ "contract": "BSB_StakingSoftStakers",
+ "function": "withdraw2",
+ "sig": "withdraw2(uint256)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "amountToWithdraw",
+   "type": "uint256",
+   "value": 0
+  }
+ ],
+ "state": [
+  {
+   "path": "holders._inner._values",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "bytes32[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "rewardRate",
+   "slot": "rewardRate",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "availablePoolSize",
+   "slot": "availablePoolSize",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalClaimedRewards",
+   "slot": "totalClaimedRewards",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalDeposited",
+   "slot": "totalDeposited",
+   "value": 40,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "ended",
+   "slot": "ended",
+   "value": true,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "number_intervals",
+   "slot": "number_intervals",
+   "value": 50,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000012",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "duration_interval",
+   "slot": "duration_interval",
+   "value": 60,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000013",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "extraAPY",
+   "slot": "extraAPY",
+   "value": 70,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000014",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "percent_claim",
+   "slot": "percent_claim",
+   "value": 80,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000015",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "owner",
+   "slot": "owner",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "alreadyProgUnstaked[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "alreadyProgUnstaked[msg.sender]",
+   "value": 0,
+   "storage": {
+    "slot": "0x0dd9ffe6e7da5dbd455a04a675bc8481508f69983fcd64d38126d1b362a3db0a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "depositedTokens[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "depositedTokens[msg.sender]",
+   "value": 1,
+   "storage": {
+    "slot": "0x55b0fb7ee6854a4c90517d06cee035cb67a225460ad0f72a5ba96fbf9c7f69fa",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "firstTime[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "firstTime[msg.sender]",
+   "value": 90,
+   "storage": {
+    "slot": "0x9be9675a147d72867ea1293acad7715c16306f931497c1e3e18706f6ab355d20",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakingTime[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "stakingTime[msg.sender]",
+   "value": 100,
+   "storage": {
+    "slot": "0x3eaabfacbcd0b91fc8b2264267784effa152bcd0ae18c28a9924d0385d593b0c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "progressiveTime[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "progressiveTime[msg.sender]",
+   "value": 110,
+   "storage": {
+    "slot": "0x4ecaca9867aaacb0394d27212e85fd1d561529741c84e18f712669f464d7e964",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "amountPerInterval[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "amountPerInterval[msg.sender]",
+   "value": 120,
+   "storage": {
+    "slot": "0x0b892519cd8fed6c2702a212e2aa90b314e89630679a5c83ec3f74a5c3194ed8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "maxDepositedTokens[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "maxDepositedTokens[msg.sender]",
+   "value": 0,
+   "storage": {
+    "slot": "0xcb8911fb82c2d10f6cf1d31d1e521ad3f4e3f42615f6ba67c454a9a2fdb9b6a7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardEnded[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "rewardEnded[msg.sender]",
+   "value": 130,
+   "storage": {
+    "slot": "0x3b80f4aa158c4a10b4c56d6966f7b231f20e33c62e261cb508db2433a0da6136",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalEarnedTokens[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "totalEarnedTokens[msg.sender]",
+   "value": 140,
+   "storage": {
+    "slot": "0x97de1e47b72f3681cfabddddef3e13a8b59ce5dd6ae1a2ee4cb8c1c9f590855c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "unclaimed[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "unclaimed[msg.sender]",
+   "value": 150,
+   "storage": {
+    "slot": "0x61ea7d6974bb633346dee00a0ce2635234ea302a1537997349a44800886520f9",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lastClaimedTime[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lastClaimedTime[msg.sender]",
+   "value": 160,
+   "storage": {
+    "slot": "0x6bb5d2bb374dbecbce8c790309e49d7026e9a4004feb9e95e6c3c50ef9143860",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "holders._inner._indexes[0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "holders._inner._indexes[bytes32(uint(uint160(msg.sender)))]",
+   "value": 1,
+   "storage": {
+    "slot": "0x42c9ecb41bbf615df9e85456012d62643406d811e5d8213a8a93f8f518fb8e47",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "holders._inner._values[0]",
+   "slot": "holders._inner._values[0]",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d3f",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "holders._inner._values[1]",
+   "slot": "holders._inner._values[1]",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d40",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "holders._inner._values[2]",
+   "slot": "holders._inner._values[2]",
+   "value": "0x1300000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d41",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "Token(tokenDepositAddress).transfer()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "availablePoolSize",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "totalClaimedRewards",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "totalDeposited",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "number_intervals",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "duration_interval",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "stakingTime[msg.sender]",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "progressiveTime[msg.sender]",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "amountPerInterval[msg.sender]",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "totalEarnedTokens[msg.sender]",
+    "center": 140,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "amountToWithdraw",
+    "kind": "control"
+   },
+   {
+    "slot": "rewardRate",
+    "kind": "control"
+   },
+   {
+    "slot": "extraAPY",
+    "kind": "control"
+   },
+   {
+    "slot": "percent_claim",
+    "kind": "control"
+   },
+   {
+    "slot": "alreadyProgUnstaked[msg.sender]",
+    "kind": "control"
+   },
+   {
+    "slot": "depositedTokens[msg.sender]",
+    "kind": "control"
+   },
+   {
+    "slot": "firstTime[msg.sender]",
+    "kind": "control"
+   },
+   {
+    "slot": "maxDepositedTokens[msg.sender]",
+    "kind": "control"
+   },
+   {
+    "slot": "rewardEnded[msg.sender]",
+    "kind": "control"
+   },
+   {
+    "slot": "unclaimed[msg.sender]",
+    "kind": "control"
+   },
+   {
+    "slot": "lastClaimedTime[msg.sender]",
+    "kind": "control"
+   },
+   {
+    "slot": "holders._inner._indexes[bytes32(uint(uint160(msg.sender)))]",
+    "kind": "data"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "amountToWithdraw": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "rewardRate": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "availablePoolSize": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "totalClaimedRewards": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "totalDeposited": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "ended": {
+   "t": "bool",
+   "v": "true"
+  },
+  "number_intervals": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "duration_interval": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "extraAPY": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "percent_claim": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "owner": {
+   "t": "address",
+   "id": 65537
+  },
+  "alreadyProgUnstaked[msg.sender]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "depositedTokens[msg.sender]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "firstTime[msg.sender]": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "stakingTime[msg.sender]": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "progressiveTime[msg.sender]": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "amountPerInterval[msg.sender]": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "maxDepositedTokens[msg.sender]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "rewardEnded[msg.sender]": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "totalEarnedTokens[msg.sender]": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "unclaimed[msg.sender]": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "lastClaimedTime[msg.sender]": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "holders._inner._indexes[bytes32(uint(uint160(msg.sender)))]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "holders._inner._values[0]": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "holders._inner._values[1]": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "holders._inner._values[2]": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.5",
+  "centers": {
+   "holders._inner._indexes[bytes32(uint(uint160(msg.sender)))]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 666,
+     "src": "BSB_StakingSoftStakers.sol:15814:53"
+    },
+    "getter": true,
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   },
+   "alreadyProgUnstaked[msg.sender]": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 619,
+     "src": "BSB_StakingSoftStakers.sol:14453:1251"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   },
+   "amountToWithdraw": {
+    "kind": "assert",
+    "branch": "check",
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 12,
+     "src": "BSB_StakingSoftStakers.sol:149:28"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   },
+   "depositedTokens[msg.sender]": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 516,
+     "src": "BSB_StakingSoftStakers.sol:11171:105"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "maxDepositedTokens[msg.sender]": {
+    "kind": "assert",
+    "branch": "check",
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 12,
+     "src": "BSB_StakingSoftStakers.sol:149:28"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "alreadyProgUnstaked[msg.sender]",
+    "kept": 0,
+    "wanted": 1,
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 668,
+     "src": "BSB_StakingSoftStakers.sol:15971:75"
+    }
+   },
+   {
+    "slot": "depositedTokens[msg.sender]",
+    "kept": 1,
+    "wanted": 0,
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 12,
+     "src": "BSB_StakingSoftStakers.sol:149:28"
+    }
+   },
+   {
+    "slot": "depositedTokens[msg.sender]",
+    "kept": 1,
+    "wanted": 0,
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 12,
+     "src": "BSB_StakingSoftStakers.sol:149:28"
+    }
+   },
+   {
+    "slot": "depositedTokens[msg.sender]",
+    "kept": 1,
+    "wanted": 0,
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 441,
+     "src": "BSB_StakingSoftStakers.sol:7720:359"
+    }
+   }
+  ],
+  "unmatched": 68,
+  "unmatched_why": {
+   "not_direct": 50,
+   "slot_vs_slot": 9,
+   "written_before": 9
+  },
+  "early_return": 7,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "alreadyProgUnstaked": "control",
+   "amountToWithdraw": "control",
+   "block.timestamp": "control",
+   "depositedTokens": "control",
+   "ended": "control",
+   "extraAPY": "control",
+   "firstTime": "control",
+   "holders._inner": "data",
+   "holders._inner._indexes": "data",
+   "holders._inner._values": "data",
+   "lastClaimedTime": "control",
+   "maxDepositedTokens": "control",
+   "msg.sender": "direct",
+   "percent_claim": "control",
+   "rewardEnded": "control",
+   "rewardRate": "control",
+   "unclaimed": "control"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.5",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8",
+  "slot_fingerprint": "b4f62b65e5f09a6d",
+  "source_sha256": {
+   "BSB_StakingSoftStakers.sol": "cdad7046177915394f63628a38ea26535311ca241dba9c035368eb448be5361e"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 26,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

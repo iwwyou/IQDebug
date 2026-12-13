@@ -6,6 +6,8 @@
   C. Solidity 코드의 40 자리 hex 리터럴 = address                                                    D2-38
   D. 루프 밖 문장 노드도 문장 처리의 반환값이 노드 OUT(조건부 부수효과가 사라지지 않는다)              D2-39
   E. 대입의 오른쪽에서 같은 자리를 읽는 것은 그 쓰기보다 먼저(부수효과 겹침 검사 제외)                 D2-40
+  F. 괄호로 싼 외부 호출 뒤 using-for 호출 — 가짜 IReturn 칸 없음(2026-12-13, LOG_impl I-102)
+  G. storage 참조를 거친 배열 밖 index delete = revert(⊥), 예외 아님(2026-12-13, LOG_impl I-102)
 기대값은 Solidity 의미(값은 손으로 계산 — 전부 한 경로 구체 실행).
 사용: PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe temp/test_expr_fixes.py
 """
@@ -146,12 +148,93 @@ def test_side_effect_order():
         check("같은 자리 두 번 쓰기는 계속 거부", True)
 
 
+PAREN_SRC = """library SafeMath {
+    function mul(uint256 a, uint256 b) internal pure returns (uint256) {
+        return a * b;
+    }
+    function div(uint256 a, uint256 b) internal pure returns (uint256) {
+        return a / b;
+    }
+}
+interface I {
+    function f(address a) external view returns (uint256);
+    function g() external view returns (uint256);
+}
+contract C {
+    using SafeMath for uint256;
+    I x;
+    I y;
+    uint256 public r;
+    function f() public {
+        r = (x.f(address(this)))
+            .mul(3)
+            .div(y.g());
+    }
+}"""
+
+
+def test_paren_ireturn():
+    """F. (2026-12-13, LOG_impl I-102) 괄호로 싼 외부 호출 뒤 using-for 호출 — IReturn 칸은 안쪽 호출 지점 하나(`x.f()`),
+    `x.f().mul()` 같은 가짜 칸이 없다. 예전엔 그 칸에 값을 넣으면 수신자가 빠져 "call to 'mul': expected 2 arguments, got 1"."""
+    print("[F] 괄호로 싼 외부 호출의 IReturn 칸")
+    with contextlib.redirect_stdout(io.StringIO()):
+        s = engine_api.EngineSession()
+        st = s.analyze(slice_solidity(PAREN_SRC), contract="C", func="f")
+    keys = sorted(d.key for d in st.debug_slots if d.kind == "IReturn")
+    check("IReturn 칸 = ['x.f()', 'y.g()']", keys == ["x.f()", "y.g()"], keys)
+    inp = {d.key: ({"t": "address", "id": 65537 + i} if d.valueKind == "address" else I(0)) for i, d in enumerate(st.debug_slots)}
+    inp.update({"x.f()": I(10), "y.g()": I(5), "r": I(0)})
+    try:
+        st2 = exit_state(PAREN_SRC, inp)
+        check("(10 * 3) / 5 = 6", st2.get("r") == "[6,6]", st2.get("r"))
+    except Exception as e:                      # noqa: BLE001
+        check("(10 * 3) / 5 = 6", False, "%s: %s" % (type(e).__name__, e))
+
+
+OOB_SRC = """library L {
+    struct Data {
+        mapping(address => uint256) idx;
+        address[] addresses;
+    }
+    function remove(Data storage self, address a) public returns (bool) {
+        delete self.addresses[self.idx[a]];
+        return true;
+    }
+}
+contract C {
+    using L for L.Data;
+    L.Data d;
+    uint256 public done;
+    function f(address a) public {
+        require(d.remove(a));
+        done = 1;
+    }
+}"""
+
+
+def test_delete_oob_ref():
+    """G. (2026-12-13, LOG_impl I-102) storage 참조를 거친 배열 밖 index delete = Panic revert(EXIT ⊥). 예전엔 위치를 푸는 중에
+    환경이 ⊥ 가 된 뒤 쓰기 단계가 ⊥ 참조 `self` 를 "묶기 전에 썼다" 로 읽어 예외(sweep_v1 Controller.removeStableCoin)."""
+    print("[G] storage 참조를 거친 배열 밖 delete")
+    base = {"a": {"t": "address", "id": 65537}, "done": I(0),
+            "d.addresses[0]": {"t": "address", "id": 65540}, "d.addresses[1]": {"t": "address", "id": 65541},
+            "d.addresses[2]": {"t": "address", "id": 65542}}
+    for ix, want in ((1, "[1,1]"), (10, "⊥")):
+        try:
+            st = exit_state(OOB_SRC, {**base, "d.idx[a]": I(ix)})
+            check("idx = %d → done = %s" % (ix, want), st.get("done") == want, st.get("done"))
+        except Exception as e:                  # noqa: BLE001
+            check("idx = %d → done = %s" % (ix, want), False, "%s: %s" % (type(e).__name__, e))
+
+
 def main():
     test_registry_engine()
     test_this_abstract()
     test_address_literal()
     test_conditional_effects()
     test_side_effect_order()
+    test_paren_ireturn()
+    test_delete_oob_ref()
     print()
     if fails:
         print("FAILED - %d" % fails)

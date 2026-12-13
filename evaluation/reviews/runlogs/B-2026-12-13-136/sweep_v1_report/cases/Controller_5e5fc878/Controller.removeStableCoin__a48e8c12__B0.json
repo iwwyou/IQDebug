@@ -1,0 +1,304 @@
+{
+ "case_id": "Controller_5e5fc878::Controller.removeStableCoin(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol|Controller|12027:122:1",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol",
+ "file": "norm_sources/Controller_5e5fc878/Controller/Controller.sol",
+ "contract": "Controller",
+ "function": "removeStableCoin",
+ "sig": "removeStableCoin(address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "stableCoin",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_stableCoins.addresses",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000016",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "owner",
+   "slot": "owner",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000012",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_stableCoins.flags[a1]",
+   "index_sources": [
+    "stableCoin"
+   ],
+   "slot": "_stableCoins.flags[stableCoin]",
+   "value": true,
+   "storage": {
+    "slot": "0xf27acb459dd60258ade3940cab6ab3da8d8324364bb673dcdc0902fcdba4e7b7",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_stableCoins.addresses[0]",
+   "slot": "_stableCoins.addresses[0]",
+   "value": "a3",
+   "storage": {
+    "slot": "0xd833147d7dc355ba459fc788f669e58cfaf9dc25ddcd0702e87d69c7b5124289",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_stableCoins.addresses[1]",
+   "slot": "_stableCoins.addresses[1]",
+   "value": "a4",
+   "storage": {
+    "slot": "0xd833147d7dc355ba459fc788f669e58cfaf9dc25ddcd0702e87d69c7b512428a",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_stableCoins.addresses[2]",
+   "slot": "_stableCoins.addresses[2]",
+   "value": "a5",
+   "storage": {
+    "slot": "0xd833147d7dc355ba459fc788f669e58cfaf9dc25ddcd0702e87d69c7b512428b",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_stableCoins.addressIndex[a1]",
+   "index_sources": [
+    "stableCoin"
+   ],
+   "slot": "_stableCoins.addressIndex[stableCoin]",
+   "value": 10,
+   "storage": {
+    "slot": "0x93639c7f3e8f23dcf43c0e8f452ab052b57df0fab5232f397f433e5098debc3c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "_stableCoins.addressIndex[stableCoin]",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "stableCoin": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "owner": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_stableCoins.flags[stableCoin]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_stableCoins.addresses[0]": {
+   "t": "address",
+   "id": 65539
+  },
+  "_stableCoins.addresses[1]": {
+   "t": "address",
+   "id": 65540
+  },
+  "_stableCoins.addresses[2]": {
+   "t": "address",
+   "id": 65541
+  },
+  "_stableCoins.addressIndex[stableCoin]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.5",
+  "centers": {
+   "owner": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "security/Ownable.sol",
+     "line": 12,
+     "src": "security/Ownable.sol:208:65"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [
+   "msg.sender",
+   "owner"
+  ],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "stableCoin": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.5",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8",
+  "slot_fingerprint": "9b5d514b562b398c",
+  "source_sha256": {
+   "Asset/AssetInterface.sol": "2c8bf6604c90e91ac5176b305478c9cf5ab04728f6d0e6a8e6fd3948f8d11326",
+   "Controller/Controller.sol": "c77907c2001fee740bec0742f38ba02e0f0dadde4a823a20162d6eb6ddf96fc3",
+   "Controller/ControllerInterface.sol": "59ca24f2e22441b864c38c1357e4c7df4e9a50a4c6d5ca84f087f11b2de0fc4d",
+   "Controller/ControllerStorage.sol": "fe4435e83be8fdaadcf8a5b361545fc981032b4c1739189fb3a8104435273086",
+   "Controller/Rewards.sol": "f5a4555b5243d4abf8f0d8d74a50a565914e5e9360b33db7a89def2460273d13",
+   "Controller/StableCoin.sol": "f776d39535933a3eda7646417e550017974494b6222c373a36d49e7c8b6e3647",
+   "ERC20/ERC20.sol": "ce34c3b2505c31cd91902e7de6dc53863aaee93e2339a49481a4b73fc28b4138",
+   "ERC20/ERC20Burnable.sol": "cde40c1b71e368ddeeeec40375791568ed1f316520ae5952e2eb0ca04a134724",
+   "ERC20/ERC20Mintable.sol": "8b76ffd0e1a1365fafffa53107d958de9c5135a72af4f23754740c678624aa11",
+   "ERC20/IERC20.sol": "0b2fc92f6425371d7840bdf0ff2a66a35e5f33d356524dd0c713b55879c6803c",
+   "ERC721/IERC721.sol": "38490d54c04704012d35d9b2cd4c6fa78f1748d662a6bca0d3d94f631e301ca1",
+   "InterestRate/InterestRateModel.sol": "b6519ab59cee7b58c95be181252d108bf31c53fa2bd43eec2ec0465a28fd0cd8",
+   "Liquidity/Borrower.sol": "429e06678e034e54214279b91a8b8df4a0a57bda08881ad4b760679f447181b0",
+   "Liquidity/Lender.sol": "80423b35a17f594af31b1053655135c5e0a037305b035eb993e9678fe94b99d5",
+   "Liquidity/Pool.sol": "4ed8b55d403ff0fec7103c51cb199306a1e700b8f3b6a23cb54cadddfbc29fd2",
+   "Liquidity/PoolToken.sol": "da5babfe9ee38129a78ffa17ea756f3f0d573260d7fe845470e718e969147032",
+   "LossProvisionPool/LossProvisionInterface.sol": "7e3fa4bca56f38f195478a27e3db276092fe65310cdfcedefa81a981c052285e",
+   "proxy/Clones.sol": "ebed5b5c9040fafcf779af1dd74496c8085832f7c71e1d3ae36b6e33da4c0870",
+   "security/Ownable.sol": "efecb27a3cd1ff9cf6de292ca376e9cce73c72f99c832d3ac8650345f36cf776",
+   "security/ReentrancyGuard.sol": "73a86c05f132ddc12855a36a3be4127ff407dc7cf4f09b51d68a20348a3b36da",
+   "utils/CarefulMath.sol": "9b6574c745aa0b37af3f8603d1143a5f46cead51784071d21c094ce0d3188dae",
+   "utils/Counters.sol": "bd02db071361dd3c836646302ad8b42d1d79a871a8fc85af4f87dd49bd4ad000",
+   "utils/ErrorReporter.sol": "eb6faf55792d64ca1f88022e5ca716c257a7cfa01513767af6109a0723b6e719",
+   "utils/Exponential.sol": "952441f5c20748068944cac64aec676f5f1d151a0c3834f899bf9edbb8f49f18",
+   "utils/ExponentialDouble.sol": "d5ca50b271388bcc8605c684cb280bcc232018436ee1ad2ff2adb5d8f02cb730",
+   "utils/NonZeroAddressGuard.sol": "7f93893c2664e1eca2ece289d21d15561589e159188ffa99e1416f90e7dcd7b1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 7,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "engine_error",
+  "first": "ValueError: storage 참조 'self' 를 묶기 전에 썼다"
+ },
+ "unsupported_reasons": [
+  "engine_error"
+ ],
+ "unsupported_reason": "engine_error"
+}

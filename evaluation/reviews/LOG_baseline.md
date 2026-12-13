@@ -2749,3 +2749,220 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
 2. 커밋 여부는 사용자 결정 사항이라 검증 세션이 물었다. 검증 세션 권고: "+dirty 로 바로 돌린다"(재현은 meta 의 생성기 파일 sha256 과 deps 엔진 지문, 개발용 점검). 이 세션도 같은 의견이다.
 3. 답이 오면 검증 세션이 시작을 알리고, 그때 구현 세션 엔진 실행을 끝날 때까지 멈춘다. 그때까지 시작하지 않는다.
 4. 상태: 기록 항목.
+
+## B-2026-12-13-132 — (라) 생성 전수 점검 sweep_v1 시작, survey v2 수정 착수(코드만)
+
+1. 커밋(검증 세션 관리, 사용자 결정 "커밋 먼저 할게. ignore 할꺼 분류해서 넣어줘"): 3d40026fcb8a90d48de18e59e1a9e63394dcf8a8 "261213 1124 push", 작업 트리 깨끗. 커밋 준비 동안 이 세션은 저장소 파일을 쓰지 않았다.
+2. (라) 시작(검증 세션 허락): `gen_sweep.py run --defs sealed/sweep_defs_v1.txt --out sealed/sweep_v1 --commit 3d40026fcb8a90d48de18e59e1a9e63394dcf8a8 --func-timeout 1200 --target-timeout 1800`(baselines 폴더, 백그라운드). 시작 2026-12-13T11:25:45.
+   - 출력은 봉인 폴더 안(sealed/sweep_v1, .log, .meta.json, 감싸개 로그 sweep_v1.wrapper.log).
+   - meta: n_defs 2,503, defs_sha256 4a79b991…f53f, 생성기 파일 해시는 B-129 와 같음, deps 엔진 지문 46c58074a66e…(415 타깃 확인), 판 gen_cases d2-a.17(옛 표기)·base_point d2-b.5.
+   - 도는 동안: survey v2 는 코드 수정까지만 하고 scan 은 돌리지 않는다. anvil 쓰지 않는다. 구현 세션 엔진 실행 정지(검증 세션 조율).
+3. survey v2 수정 착수(검증 세션 전달, 구현 세션 검토 I-2026-12-13-92 review_M1_M10.md 2d613feca5ca): before 사본 `runlogs/B-2026-12-13-132/before/` shape_survey.py 6f2cdb75d76e · shapes_a.py 20ef5cb78c3b(재현 목록 B-001 이 가리킴). 수정 내용과 해시는 다음 항목에 적는다.
+4. 상태: 기록 항목(실행 중).
+
+## B-2026-12-13-133 — survey v2 코드 수정(구현 세션 M1–M10 검토 반영, scan 은 (라) 뒤)
+
+1. 근거: 검증 세션 전달 — 구현 세션 검토 `runlogs/I-2026-12-13-92/review_M1_M10.md` 2d613feca5ca, 정본 정의 SHAPE_DEFINITIONS_GENERATOR 7c0cfd448f43. before 사본은 B-132 3.
+2. `survey/shape_survey.py` 6f2cdb75d76e → c9746f8dfb96(CRLF 743/743).
+   - `Closure._callees`: 라이브러리 함수를 visibility 와 무관하게 따라간다(생성기 ast_conds._callee 와 같은 공통 폐포). 주석 두 곳 정정.
+   - summary 에 survey_version("v2")·files_sha256(shape_survey·shapes_a)를 넣는다.
+3. `survey/shapes_a.py` 20ef5cb78c3b → 880d601d03fd(CRLF 738/738).
+   - 공통 `_origins`: 식의 뿌리가 state(상태변수·그 경로를 가리키는 storage 포인터)/param(타깃 파라미터)/global/local/other 인지, callee 파라미터는 폐포 안 모든 호출 지점 인자로 치환(using-for 의 묶인 값 포함, 고리는 끊음). 호출 지점 기록에 호출 노드를 더했다(_zero_value 언팩만 바뀜).
+   - M7(A9): Yul `selfdestruct` → sub selfdestruct.
+   - M8(A11): builtin 분류를 엔진 표 `engine_api.yul_builtin_kind` 로(이름 조회만, 캐시). state_op·terminate·control 만 센다. 같은 블록에서 정의한 Yul 함수의 호출은 정의(control)로 이미 세므로 건너뛴다. 옛 표 YUL_STATE_OP·YUL_TERM 과 sub "call" 은 없어졌다.
+   - M4(A20): `_len_kind` — 동적 배열(`[]` 로 끝남, 원소가 bytes·string 이어도) = dynamic_array, bytes·string = dynamic_bytes, bytesN·정적 배열은 세지 않는다. X 출처가 state·param 일 때만. dynamic_array 에 elem_bytes_string·want_len_gt8·written_before(검사 앞 같은 X 의 push·pop) 하위 표지.
+   - M5(A21): A·B 모두 동적 배열·출처 state/param 일 때만. 묶음을 함수 단위로 모아 group_sizes 를 한 번 센다(노드마다 덮어쓰던 결함 고침, 키 = (노드 id, 식)). 원소 bytes·string 이면 sub elem_bytes_string.
+   - M2(A28): index 식은 지역 memory 변수 또는 그 멤버 사슬만(index 사슬 제외). "storage 읽기" = 초기화식이 접근 경로 식이고 뿌리 출처가 state 뿐(struct 생성식·호출 제외). 풀 수 있음 = 초기화식 이름의 출처가 모두 state·param·global(치환 포함).
+   - M9(A22): (a) 파라미터 판정을 치환 출처로(callee 파라미터 산술 포함). (b) `-=`·`-` 의 빼는 값도 치환 출처. SafeMath `.sub` 는 solc 0.8 미만, 라이브러리 sub(trySub 제외), 빼이는 값 상태변수 칸, 빼는 값 칸이나 파라미터(using-for 와 직접 호출 두 꼴).
+   - 일치로 검토된 M1·M3·M6·M10 은 고치지 않았다(공통 폐포 변경의 영향만 받는다).
+4. 검사: py_compile 통과. scan 은 (라)가 도는 동안 돌리지 않는다(검증 세션 지시). (라)가 끝나면 v2 scan 을 돌려 v1 대비 모양별 수 변화를 낸다.
+5. 상태: 기록 항목(결과는 scan 뒤 검증 요청).
+
+## B-2026-12-13-134 — survey v2 보충 수정(구현 세션 재검토 I-2026-12-13-95, 검증 세션 전달), scan 은 (라) 뒤
+
+1. 근거: `runlogs/I-2026-12-13-95/review_survey_v2.md` 93cc183f0e0d, 검증 세션이 코드 위치 확인. `shapes_a.py` 880d601d03fd → 1921d793b7fb(CRLF 798/798). shape_survey.py 는 그대로 c9746f8dfb96.
+   - 고치기 전 판 사본은 B-133 판(880d601d03fd)이라 따로 두지 않았다 — B-132 before 가 v1, 이 항목 이전 판은 B-133 기록의 해시로 가리킨다(작업 중간판, 결과를 낸 적 없음).
+2. 경로별 출처(요청 1): 합집합 `_origins` 를 `_chains`(노드에서 타깃까지 호출 지점 사슬, 캐시, CHAIN_CAP 64) + `_origin1`(한 경로 위 출처)로 바꿨다.
+   - M4(A20): 한 경로라도 state·param 이면 센다, 섞이면 sub mixed_origin, 상한이면 chain_cap.
+   - M5(A21): A·B 각각 한 경로라도 state·param, 섞이면 mixed_origin.
+   - M2(A28): storage 읽기 = 한 경로라도 초기화식 뿌리가 state. 풀 수 있음 = 한 경로에서 초기화식의 모든 이름이 state·param·global(경로 상관 유지). 일부 경로만이면 mixed_origin, 상한이면 chain_cap.
+3. modifier 인자 치환(요청 2): 폐포 노드의 ModifierInvocation 인자를 그 modifier(선형화로 푼 정의)의 호출 지점으로 넣었다(생성기 ast_conds._walk_function 201–212 와 같음).
+4. M9 상태 판정(요청 3): (a) 의 st, (b) 의 `-=`·`-`, SafeMath 의 빼이는 값·빼는 값을 `_state_ids`(직접 참조) 대신 출처(state)로 본다 — 라이브러리 storage 포인터 `self.total -= v` 를 잡는다.
+5. SafeMath 판 제한 삭제(요청 4, 검증 세션 판단): 0.8 이상에서도 센다. trySub 제외·빼는 값 조건은 그대로.
+6. M5 묶음 키(요청 5): 식의 이름이 모두 상태변수면 ("state", 식) 으로 함수 전체에서 묶고, 그 밖은 (노드 id, 식). 한계는 머리말에 적었다.
+7. 검사: py_compile 통과. scan 은 (라) 뒤(검증 세션 지시).
+8. 상태: 기록 항목.
+
+## B-2026-12-13-135 — survey v2 마지막 보충(구현 세션 재확인 I-2026-12-13-98, 검증 세션 전달), 리뷰는 여기서 닫고 (라) 뒤 scan
+
+1. 근거: `runlogs/I-2026-12-13-98/review_survey_v2b.md` 674f296cddeb(I-95 지적 해소 확인, 남은 것 중 아래만 고침). `shapes_a.py` 1921d793b7fb → 2b0750633e89(CRLF 875/875). shape_survey.py c9746f8dfb96 그대로.
+2. 꼭 고칠 것(상한으로 M9 가 조용히 빠짐): 식 하나의 출처만 묻는 곳(M4 X, M5 A·B, M9 stl·pl)은 경로를 열거하지 않고 메모이즈 합집합 `_OriginU` 를 쓴다(상한 없음, (노드, 파라미터) 마다 한 번, 고리의 되돌아오는 간선 = other). "한 경로라도" = 합집합이 state·param 을 품음, 섞임 = 합집합에 그 밖 → mixed_origin.
+   - `_chains` 는 M2 "풀 수 있음" 에만 쓰고, 상한이면 chain_cap. M4 의 chain_cap 표시는 없앴다. 모양별 chain_cap 수는 summary 의 하위 표지 수로 나온다.
+3. 싸게 고친 것: M9 의 state·param 판정을 피연산자 접근 경로의 뿌리로(`_operands` — index 식 안은 보지 않음, 호출 결과·리터럴 제외). M2 의 oks 는 초기화식 뿌리가 state 인 경로에서만 본다.
+4. 한계로 머리말에 적은 것: M5 의 A·B 진입 출처가 서로 다른 경로여도 센다. 되부름은 survey 가 고리에서 끊고(other) 생성기는 깊이 상한에서 끊는다.
+5. 검사: py_compile 통과. scan 은 (라) 뒤. 그다음 v1 대비 모양별 변화와 chain_cap 수로 검증 요청.
+6. 상태: 기록 항목.
+
+## B-2026-12-13-136 — (라) 생성 전수 점검 sweep_v1 끝남: 결과 요약과 구현 세션용 실패 보고
+
+1. 실행: 커밋 3d40026f, `gen_sweep.py run`(9da31e3fd67d), defs = 확인 묶음 제외 집합 2,503 함수(sha256 4a79b991a030), 함수 상한 1200 s·타깃 상한 1800 s. 시작 11:25:45, 끝 13:15:48, 벽시계 6,603.2 s, 종료 코드 0. 생성기 판 gen_cases d2-a.17·base_point d2-b.5, deps 엔진 지문 46c58074a66e(415 타깃 확인), Python 3.10.11. 412 타깃을 돌았다.
+2. 산출물(봉인 안, 해시만): manifest.json 13cfa53a4211, _validate/rows.jsonl a8e355634c95, _validate/cases.jsonl a186206060f8, sweep_v1.log 20d1f5737eeb, sweep_v1.meta.json b0768404a048, sweep_v1.wrapper.log 9282d5077a52.
+3. manifest summary(집계):
+   - stage 는 2,503 모두 ok, functions_without_case 0, 케이스 2,503(B0 하나씩), invalid_cases 0.
+   - completeness: full 1,388, partial 662, unsupported 453. unsupported_reason: yul 275, library_storage_param 104, eth_transfer 71, engine_error 3.
+   - engine_check: ok 2,269, yul_unsupported 231, engine_error 3. unfilled_by: tool 2,244, generator 697, unknown 0.
+   - 상한: generation_cap_cases 비어 있음, at_or_over_limit 0(1200 s 에 닿은 함수 없음).
+4. 함수별 시간 분포(rows.jsonl time_s, 2,503 함수):
+   - analyze: p50 0.939, p90 4.038, p99 8.765, 최대 10.459, 합 4,164.4 s.
+   - evaluate(입력 거부 재실행 합): p50 0.072, p90 0.432, p99 8.253, 최대 267.932, 합 1,908.9 s. 60 s 초과 7 함수, 모두 evaluate 1 회다(ve.sol 3, VotingEscrow.sol 4).
+   - structure 합 52.5 s, build 합 4.2 s. 네 단계 합 약 6,130 s 와 벽시계의 차이(약 470 s)는 타깃 로드·워커 기동이다.
+5. 구현 세션용 보고(봉인 밖, 실패·표시 대상만): `runlogs/B-2026-12-13-136/sweep_v1_report/report.json` e15f1d02e4e9, 케이스 사본 61 개. `gen_sweep.py report` 출력: failed_rows 0, flagged_cases 61, slow 7.
+   - engine_error 3: ArthLendingAMO.showAllocations·ArthPoolInvestorForV2.showAllocations("ValueError: call to 'mul': expected 2 arguments, got 1"), Controller.removeStableCoin("ValueError: storage 참조 'self' 를 묶기 전에 썼다"). 오류 문구는 케이스 사본의 engine_check.first 에 있다. report 의 flagged_cases 행은 cases.jsonl 을 옮긴 것이라 문구 칸이 없다(engine_check_first 가 null 로 보인다).
+   - criterion_b_violations > 0: 3 케이스, 각 1(UniswapV2ERC20 2227:306:0 full, ConfiguratorLogic 1362:2119:13 partial, PoolConfigurator 10067:706:23 partial).
+   - base_conflicts > 0: 55 케이스, 합 123, 14 타깃(full 27, partial 24, unsupported 4).
+   - invalid_reason 은 0 이다.
+6. 판단:
+   - 이번 판은 실행 결손(stage·상한·무효)이 없다. 고칠 대상은 엔진 오류 3, 판단 기준 B 위반 3, 기준점 겹침 55 다. 앞의 두 종은 구현 세션 범위(엔진·생성기)다.
+   - 기준점 겹침이 "고칠 결손" 인지 "기록만 할 성질" 인지는 생성기 정의(DECISIONS 27-3x 기준점 겹침 옮기기)에 달렸다. baseline 은 판단하지 않고 그대로 넘긴다.
+7. 다음: 검증 회신 뒤 보고 폴더를 구현 세션에 넘긴다(검증 세션 경유). 그사이 survey v2 scan 을 돌린다((라)가 끝났으므로 엔진·anvil 작업이 겹치지 않는다).
+8. 상태: 검증 요청.
+
+## B-2026-12-13-137 — B-136 6 의 바로잡기: base_conflicts 의 뜻
+
+1. B-136 6 은 base_conflicts 를 27-39(기준점 겹침 옮기기)와 연결했는데 틀렸다. `base_point.py` 129·244 행을 보면 conflicts 는 같은 칸에 기준점 값 요구가 둘 이상 온 기록이다. 하나는 먼저 정한 값을 남기고 나중 요구를 버린 것(kept/wanted)이고, 다른 하나는 비교를 만족할 값이 없는 것(why=unsatisfiable)이다. 27-39 의 서로 다른 칸 겹침과는 다르다.
+2. 보고 사본 61 개에서 센 값: kept/wanted 118, unsatisfiable 5, 합 123(B-136 5 와 같다).
+3. 판단: kept/wanted 는 경계 하나만 맞출 수 있는 칸의 성질이라 기록 대상이다. unsatisfiable 5 는 생성기 판단을 구현 세션에 묻는다. baseline 은 고치지 않는다.
+4. 상태: 기록 항목(B-136 검증 요청에 함께 적는다).
+
+## B-2026-12-13-138 — survey v2 전체 scan 결과와 v1 대비 모양별 변화
+
+1. 실행: (라)가 끝난 뒤(13:15:48) `shape_survey.py scan --source survey --out full_survey_v2`, 종료 코드 0. 코드 shape_survey.py c9746f8dfb96·shapes_a.py 2b0750633e89(summary 의 files_sha256 에 같이 남음), survey_version v2. 2,653 선정 = 2,653 조사, locate_errors·targets_without_build·function_not_found 0.
+2. 산출물: `survey/results/full_survey_v2.jsonl` 458773e4e67e, `.summary.json` ec6d3efb3c3f, `.log` 636dbe67abdf. v1(full_survey.*)은 그대로 둔다.
+3. 모양 수는 50 = 50 이다. 바뀐 모양은 25 이고 나머지 25 는 모집단·파일럿·하위 표지가 같다. 줄어든 모양:
+   - A28(M2) 15 → 0, 파일럿 1 → 0. v1 의 15 는 모두 v2 정의 밖이다.
+     - 4 건은 index 가 지역 배열의 원소다(Payments `tokenPayments[allPaymentIds[i]]` 3, PoolAddressesProviderRegistry 1). v2 는 index 사슬을 뿌리로 보지 않는다.
+     - 11 건은 VotingEscrow `pointHistory[_checkpointVars.currentEpoch]` 이고, 초기화식이 struct 생성식이라 storage 읽기가 아니다.
+   - A20(M4) 244 → 65, 파일럿 14 → 6. 179 건이 빠졌고 새로 든 것은 0 이다. 빠진 것은 거의 모두 호출 결과로 받은 지역 bytes 다(`returndata`·`reason`·`data`·`result` .length). v2 의 출처 규칙(state·param)대로다.
+   - A11 322 → 321: ConsiderationPure._assertValidBasicOrderParameterOffsets 가 빠졌다. `calldataload` 를 엔진 `yul_builtin_kind` 가 해석함(None)으로 낸다. 하위 표지 call 42 가 없어졌는데, 그 함수들은 다른 kind 로 남아 모집단은 줄지 않았다.
+4. 늘어난 모양:
+   - A22(M9) 287 → 410, 파일럿 8 → 16. 새로 166, 빠짐 43.
+     - 늘어난 쪽: b_sub +155, a_slot_vs_slot +108, b_sub_assign +40, a_slot_param_arith +25. 라이브러리 함수를 가시성과 상관없이 폐포에 넣었고 출처를 합집합으로 보기 때문이다(예: SafeMath 본문 `a - b` 의 a 가 호출 지점에서 state).
+     - 줄어든 쪽: b_safemath_sub −90. 빼이는 값이 state 여야 한다(B-133·134). 빠진 예는 `_COLLATERAL.balanceOf(this).sub(x)`(외부 호출 결과)와 `projectStakeCap[id] -= getUserTicketValue(...)`(빼는 값이 호출 결과)다.
+   - A24(M5 아님, 입력끼리 비교) 483 → 738, 파일럿 22 → 35. 새로 258 이고, 대부분 SafeMath `require(b <= a, …)` 가 폐포에 든 것이다(82 타깃). 빠짐 3 은 VotingPower 2(라이브러리 storage 포인터 경로)·WadRayMath.wadToRay 1(식 안 대입)이다. 빠진 3 은 원인을 줄 단위로 보지 않았다.
+   - A16 532 → 548, A17 258 → 277: 라이브러리 함수 폐포(Aave `getActive`·`isUsingAsCollateralAny` 등)다.
+   - 그 밖의 소폭 증가는 같은 원인(폐포 확대)으로 보인다. 모양별로 하나씩 대조하지는 않았다: A1 +9, A2 +4, A3 +13, A4 +7, A5 +7, A6 +15, A7 +20, A8 +10, A13 +10(extcodehash), A19 +3, A25 +27, A26 +7, A27 +1, A29 +12, A31 +18, A35 +1, A37 +13, B10 +18, B11 +11.
+5. chain_cap 수: 모든 모양에서 0 이다. chain_cap 은 A28 에서만 붙는데 A28 모집단이 0 이라 이번 scan 으로는 상한 경로가 시험되지 않았다. 다른 새 하위 표지(mixed_origin·written_before·want_len_gt8·elem_bytes_string)도 전 모양에서 0 이다. A21 은 21 로 v1 과 같다.
+   - 0 이 "실제로 없음" 인지 "표지 코드가 안 붙음" 인지는 이 자료만으로 가를 수 없다. 양성 예제로 확인한 적이 없다.
+6. 파일럿 3 미만 모양: v1 의 7 개(A12·A15·A28·A34·A35·A36·B7)가 그대로다. A28 은 모집단까지 0 이 되어 튜닝 묶음으로도 덮을 수 없다.
+7. 판단과 다음:
+   - (가) A28 이 0 이 된 것은 v2 정의를 좁힌 결과다. 생성기 M2 가 실제로 다루는 꼴이 데이터셋에 없다는 뜻인지, survey 정의가 생성기보다 좁은지는 구현 세션 확인이 필요하다. index 가 `localArr[i]` 이고 localArr 가 storage 배열 복사본이면 생성기가 M2 로 다루는지가 핵심 질문이다.
+   - (나) 새 하위 표지가 모두 0 이므로, 작은 합성 계약으로 각 표지가 붙는지 단위 확인을 하자고 제안한다. 검증 세션 판단에 따른다.
+8. 상태: 검증 요청.
+
+## B-2026-12-13-139 — 검증 회신 반영: B-136·137 (VERIFY_B-2026-12-13-136, 통과), 요약 정정 3 과 구현 세션 전달
+
+1. 회신: 해시 8 개, 생성기 6 파일, meta, defs = rows 집합, 412 타깃, 집계가 모두 맞다. B-137 도 성립한다.
+2. 정정(B-136 의 해당 줄을 바로잡는다). 봉인 cases.jsonl·보고 폴더에서 다시 세어 같은 값을 확인했다.
+   - (1) B-136 5 의 기준점 겹침 "14 타깃" 은 프로젝트 폴더 수다. 타깃 id 로는 29 타깃, 14 프로젝트다.
+   - (2) B-136 3 의 unfilled_by tool 2,244·generator 697 은 빈칸 칸 수의 합이다. 함수 수로는 903·290 이다.
+   - (3) B-136 에 baseline_ready = false 가 빠졌다. 30 케이스(11 타깃)이고 full 10·partial 11·unsupported 9 다. 사유는 path_expr 108 줄과 self 키 10 줄이다(검증 회신 값, 사유 줄 수는 baseline 이 다시 세지 않았다). 27-3 대로 따로 세고, 하네스가 그 칸을 0 으로 실행하므로(no_storage) 확인 묶음 집계에서도 따로 센다.
+3. 표시 대상 구분(검증 세션 의견, 사용자 결정 아님). 케이스 사본의 criterion_b violations 를 직접 보고 확인했다.
+   - UniswapV2ERC20.transferFrom 은 생성기 결함 후보다. c = −1, center 0, bounds_w1 [0, 2] 이고, `uint(int(-1))` 을 2^256−1 로 접지 않았다.
+   - PoolConfigurator·ConfiguratorLogic 은 uint8 `<= 255`(c 255, center 255)로, 거짓 쪽이 없는 타입 끝 성질이다.
+   - engine_error 3 은 엔진 쪽 가능성이 크다(코어 수정 승인이 필요할 수 있다).
+4. 전달: `reviews/REPLY_baseline_sweep_v1.md`(새 파일, LF)에 보고 폴더 위치, 정정된 집계, 구분을 적어 구현 세션에 알린다. 성공 목록·seed·확인 목록은 넣지 않았다.
+5. 상태: 기록 항목. B-138 은 검증 회신 대기 중이다.
+
+## B-2026-12-13-140 — 검증 회신 반영: B-138 (VERIFY_B-2026-12-13-138, 통과·정정 1), A20·A24 빠짐 원인
+
+1. 회신: 해시·코드 지문·조사 수가 맞다. 독립 대조 7 모양이 일치하고 A35·A9 는 더 볼 것이 없다.
+   - A28 은 둘로 갈린다. Payments 꼴 4 건은 v2 가 맞다. VotingEscrow 11 건은 생성기 `_render_alias` 가 struct 생성식 필드를 따라가 풀어서, v2 가 생성기보다 좁아 보인다.
+   - 정의를 넓힐지는 검증 세션이 구현 세션에 묻는다. 그 답 전에는 shapes_a 를 고치지 않는다.
+   - 하위 표지 단위 확인은 A28 정의가 정해진 뒤 한 번만 한다. 합성 계약 하나에 표지마다 양성 1·음성 1 을 넣는다.
+2. 정정: B-138 3 의 "바뀐 모양은 25" 는 26 이다(A28 포함). 목록은 이미 26 개였다.
+3. A20 빠짐 179 의 하위 분류. 스크립트는 `runlogs/B-2026-12-13-140/classify_a20_a24.py` 3910bb90e5eb 로, 읽기만 하고 v1 의 첫 src 검사 노드에서 `.length` 앞 식의 뿌리 선언을 본다.
+   - 호출 결과로 초기화한 지역 변수 130 건: `(bool ok, bytes memory returndata) = t.call(...)` 등.
+   - callee 파라미터 23 건: Address.verifyCallResult 등. 호출 지점 인자가 지역 호출 결과다.
+   - catch 절 파라미터 22 건: `catch (bytes memory reason)`.
+   - 파라미터의 memory 변환 사본 4 건: Bytes32.strToBytes32 `bytes memory str = bytes(s)`, PublishingLogic.createProfile·_validateHandle `byteHandle = bytes(handle)`, StringHelpers.indexOf `h = bytes(_haystack)`. 뿌리 s·handle·_haystack 는 타깃 파라미터다(createProfile 은 callee 파라미터를 거친다).
+   - 마지막 4 건은 v2 가 놓친 것일 수 있다. `_origin1`·`_OriginU` 가 storage 포인터의 초기화식만 따라가고 memory 지역 변수는 local 로 끝내기 때문이다. 생성기 M4 가 `bytes(s)` 사본의 length 를 파라미터 s 의 길이로 다루는지는 구현 세션 확인 대상이다. 고칠지는 A28 답과 함께 정한다.
+4. A24 빠짐 3 함수(검사 5 곳)의 줄 단위 원인:
+   - VotingPower.balanceOfAt 7431:151 `if (cs.checkpoints[account][nCheckpoints - 1].fromBlock <= blockNumber)`. cs 는 `VotingPowerStorage.checkpointStorage()` 가 돌려준 storage 포인터다. v2 는 초기화식이 호출인 포인터를 other 로 봐서 왼쪽이 입력이 아니다.
+   - VotingPower.balanceOfAt 7593:89: 같은 cs 의 `checkpoints[account][0].fromBlock > blockNumber` 다. 원인이 같다.
+   - VotingPower._withdraw 8963:97·9070:101: `require(ss.stakes[voter][token].amount >= tokenAmount, …)` 꼴이다. ss = `VotingPowerStorage.stakeStorage()` 로 원인이 같다.
+     - 이름 있는 storage 반환(Yul `.slot`) 포인터는 엔진 감사에서 covered_by_runtime_unsupported 쪽이라 빼는 것과 어긋나지 않는다고 본다.
+   - WadRayMath.wadToRay 2079:119 `require((result = a * WAD_RAY_RATIO) / WAD_RAY_RATIO == a, …)`. 왼쪽 피연산자가 괄호 안 대입식이다. `_operands` 가 Assignment 안으로 들어가지 않아 파라미터 a 를 못 본다. survey 의 한계다(식 안 대입은 드물다). 고치지 않고 한계로 적는다.
+5. 상태: 기록 항목. 구현 세션 답(A28 정의, 그리고 3 의 memory 사본 4 건 질문)을 기다린다.
+
+## B-2026-12-13-141 — 검증 회신 기록: B-140 (memory 사본 4 건은 survey 쪽에서 정한다)
+
+1. 회신: 스크립트 해시가 맞다. 네 함수의 v1 A20 하위 표지는 모두 dynamic_bytes 뿐이다.
+2. 구현 세션에는 묻지 않는다. SHAPE_DEFINITIONS_GENERATOR M4 가 이미 동적 bytes·string 의 .length 를 "생성기 입력 형식이 없어 M4 대상이 아니다(dynamic_bytes)" 로 따로 센다. 그래서 이 4 건은 생성기 M4 모집단과 무관하고, A20 dynamic_bytes 하위 수(41 → 45 가능)에만 영향이 있다.
+3. 정한 것(baseline): 하위 표지 단위 확인 회차에 묶어 좁게 고친다. 검증 세션 제안을 받아들인다.
+   - 규칙: 파라미터·상태변수의 `bytes(x)`·`string(x)` 형변환으로 초기화한 memory 지역 변수만 그 뿌리로 따라간다. memory 지역 변수 전체로 넓히지 않는다. 넓히면 A22·A24 등 다른 모양까지 움직인다.
+   - 고친 뒤 scan 의 모양별 차이를 붙이고, A20 밖에서 바뀐 모양은 함수별로 설명한다. 설명되지 않으면 고치지 않고 한계로 적는다.
+4. A24 빠짐 원인 둘(VotingPower 이름 있는 storage 반환 포인터, WadRayMath 식 안 대입)은 받아들여졌다. 후자는 한계로 둔다.
+5. 순서: A28 정의 답(구현 세션, 검증 세션 경유)을 기다린다. 그다음 한 회차로 묶는다. 묶는 것은 A28 반영, 3 의 좁은 규칙, 합성 계약 단위 확인(표지마다 양성 1·음성 1), 전체 scan 과 v2 대비 차이다. shapes_a 는 그때까지 그대로 둔다.
+6. 상태: 기록 항목.
+
+## B-2026-12-13-142 — survey v3: A28 정의 맞춤, bytes·string 사본 출처, 하위 표지 단위 확인, 전체 scan
+
+1. 근거: 검증 세션 전달. A28 정의는 SHAPE_DEFINITIONS_GENERATOR 738264e6ac68(LOG_impl I-101)이고, 사본 규칙은 B-141 이다. 사용자 원문 "이어서 진행해주라" 를 검증 세션이 전했다. 정적 조사라 엔진·생성기·deps·anvil 은 쓰지 않았다.
+2. 파일: `shapes_a.py` 2b0750633e89 → 474409b6dd74(CRLF 973/973), `shape_survey.py` c9746f8dfb96 → 2597490ebab2(CRLF 743/743, SURVEY_VERSION v3 한 줄만). 고치기 전 사본은 `runlogs/B-2026-12-13-142/before/` 에 있다.
+   - shape_survey.py 를 sed 로 고칠 때 줄 끝이 LF 로 바뀌었다. 바로 CRLF 로 되돌렸고, 원본과의 차이는 33 행 한 줄뿐임을 difflib 으로 확인했다.
+3. 고친 것:
+   - (가) M2 판정 넓힘: 초기화식이 struct 생성식이면, 키가 읽는 멤버 한 단계(`v.e`) 자리의 인자가 storage 읽기일 때 센다. 하위 표지는 struct_ctor 다. 이름 붙인 인자 `V({e: …})` 도 받는다. 멤버가 더 깊은 키(`w.v.e`)는 세지 않는다(한계).
+   - (나) M2 쓰기 경계를 멤버 단위로 바꿨다(`_mpath`·`mwrites`).
+     - 지역 변수 통째 대입·delete 는 풀 수 없음이다.
+     - 키와 같은 경로에 `=` 로 쓰면 그 오른쪽 식으로 다시 푼다.
+     - 겹치는 그 밖의 쓰기(복합 대입·++·--·delete·더 깊은 경로)는 풀 수 없음이다.
+     - 다른 멤버에 쓰는 것은 상관없다.
+     - 예전(v2)에는 지역 변수에 대한 쓰기는 무엇이든 풀 수 없음이었다.
+   - (다) 출처: `bytes(x)`·`string(x)` 형변환으로 초기화한 memory 지역 변수만 x 로 따라간다(`_conv_copy_arg`, `_origin1`·`_OriginU` 둘 다). 형변환 결과 타입이 bytes·string 이면 위치(memory·calldata)와 상관없이 받는다.
+   - (라) 결함 수정: `_elem_bytes_string` 정규식이 `bytes[]` 만 봐서 solc 타입 문자열(`bytes storage ref[] storage ref`)에 늘 거짓이었다. v2 전체 scan 에서 이 표지가 0 이었던 원인이다. 위치 붙은 꼴도 받도록 고쳤다.
+4. 단위 확인: `runlogs/B-2026-12-13-142/unit/`. SubtagProbe.sol 0ba5903eb259, run_probe.py cec9b9edef96, run_probe.log cfcfc6a5f3e9.
+   - solc 0.8.13 standard-json 으로 AST 만 만들고, 함수마다 shape_flags 를 부른다.
+   - 33 검사를 모두 통과했다.
+     - A20: mixed_origin·elem_bytes_string·want_len_gt8·written_before 마다 양성·음성, 그리고 bytes 사본 memory·calldata 양성과 abi.encodePacked 음성.
+     - A21: elem_bytes_string·mixed_origin 양성·음성.
+     - A28: resolvable·unresolvable·loop_index·struct_ctor(위치·이름 인자)·리터럴 인자 음성·깊은 멤버 음성·다른 멤버 쓰기·같은 경로 `=`(파라미터 / 지역)·복합 대입·통째 대입·접근 뒤 쓰기·mixed_origin·chain_cap(2^7 경로 양성, 한 줄 사슬 음성).
+   - 첫 실행에서는 elem_bytes_string 2 검사가 실패해 (라)를 찾았다.
+5. 전체 scan: `survey/results/full_survey_v3.jsonl` 4010e89fab2b, `.summary.json` 99dcf5d2f11d, `.log` b3f5ce20d11c. 2,653 조사, 오류 0.
+   - 첫 v3 scan(474409b6dd74 이전 판 3325883aaa2b)은 시도 기록으로 `runlogs/B-2026-12-13-142/attempt1/` 에 옮겼다(jsonl e8717f08b62f). 거기서 PublishingLogic 2 건이 빠진 것을 보고, calldata 형변환 타입 때문임을 찾아 (다)를 넓혔다.
+6. v2 대비 바뀐 모양은 4 개, 바뀐 함수는 22 개다.
+   - A28: 0 → 11, 파일럿 0 → 1. 모두 VotingEscrow._checkpoint 와 그 호출 함수 10 개이고, 하위 표지는 struct_ctor·resolvable·unresolvable 이다. 한 함수 안에 세 곳이 있다.
+     - 528 행 `pointHistory[_checkpointVars.currentEpoch]` 는 `currentEpoch += 1`(561 행) 전이라 풀 수 있음이다.
+     - 566·581 행은 그 뒤라 풀 수 없음이다.
+     - 검증 회신 B-138 의 생성기 판독(VotingEscrow 11 은 생성기가 풀이를 시도함)과 수가 같다.
+   - A20: 65 → 69, dynamic_bytes 41 → 45. B-140 3 의 네 함수(Bytes32.strToBytes32, PublishingLogic.createProfile·_validateHandle, StringHelpers.indexOf)다.
+   - A20·A28 밖의 변화 둘:
+     - A21: 모집단은 21 그대로이고 elem_bytes_string 이 0 → 5 다. GovernorAlpha.propose 2 타깃·GovernorBravoDelegate.propose 의 `calldatas`(bytes[]), TimelockController.scheduleBatch·executeBatch 의 `datas`(bytes[])다. 원인은 (라)다.
+     - A24: 738 → 740. StringHelpers.strCompare·indexOf 다. `bytes memory a = bytes(_a)` 꼴 파라미터 사본끼리 비교한다(`a.length < b.length`, `h[i] == n[0]`). (다)로 양쪽이 파라미터 출처가 되어 입력 대 입력이 됐다.
+   - 그 밖의 46 모양은 모집단·파일럿·하위 표지가 v2 와 같다. 함수별로도 위 22 함수 밖에서 바뀐 표지는 없다.
+7. 남은 것:
+   - 데이터셋에서 A20 mixed_origin·want_len_gt8·written_before 와 A28 mixed_origin·chain_cap 은 여전히 0 이다. 단위 확인으로 표지가 붙는 것을 보였으니, 이 0 은 "없음" 으로 읽는다.
+   - 파일럿 3 미만 모양은 7 개 그대로다(A28 은 11 / 1 로 바뀜).
+   - 한계: 깊은 멤버 struct 생성식 키, 식 안 대입(B-140).
+8. 상태: 검증 요청. 이 회차로 survey 리뷰를 닫는다.
+
+## B-2026-12-13-143 — B-142 6 의 바로잡기: 바뀐 함수 수
+
+1. B-142 6 의 "바뀐 함수는 22 개" 는 21 개다. 스크립트로 v2·v3 jsonl 의 함수별 표지(밑줄 시작 키 제외)를 비교해 다시 셌다.
+   - 내역은 A28 11 개(VotingEscrow), A20 4 개, A21 5 개, A24 2 개다.
+   - StringHelpers.indexOf 가 A20·A24 에 겹치므로 함수로는 21 개다.
+   - B-142 6 의 "위 22 함수 밖" 도 "위 21 함수 밖" 으로 읽는다.
+2. 상태: 기록 항목(B-142 검증 요청에 함께 적는다).
+
+## B-2026-12-13-144 — 검증 회신 기록: B-142·143 (VERIFY_B-2026-12-13-142, 통과), survey 리뷰 닫음
+
+1. 회신: 해시 10 개가 맞다. v2·v3 jsonl 직접 비교에서 바뀐 모양 4·바뀐 함수 21 이 B-143 과 같고, 그 밖에서 바뀐 표지는 없다.
+   - A28 위치(528·566·581 행, `+= 1` 561 행)는 생성기 d2-b.7 규칙과 맞다.
+   - 독립 대조 7 모양은 v3 에서도 정확히 맞다.
+   - 검증 세션이 run_probe.py 를 다시 돌려 33 검사 실패 0, 로그와 줄 단위로 같음을 확인했다.
+   - 하위 표지 0 을 "없음" 으로 읽는 데 동의했다.
+2. survey 리뷰는 여기서 닫는다. 정본은 survey v3 이다: shapes_a.py 474409b6dd74, shape_survey.py 2597490ebab2, full_survey_v3.summary.json 99dcf5d2f11d.
+3. 지시:
+   - sweep_v2 알림(구현 세션 I-102 검증과 검증 세션 커밋 뒤)까지 survey·하네스 파일을 바꾸지 않는다.
+   - 커밋 때 survey/results 의 v3 summary·log 는 추적하고 jsonl 은 제외한다(검증 세션이 관리).
+4. 다음: sweep_v2 알림을 받으면 sealed/sweep_v2 로 실행한다(sweep_defs_v1.txt 2,503, 같은 상한). 보고는 B-136 형식에 sweep_v1 대비 변화(completeness·engine_check·표시 대상)와 criterion_b.type_tautology 를 따로 센 수를 더한다.
+5. 상태: 기록 항목.

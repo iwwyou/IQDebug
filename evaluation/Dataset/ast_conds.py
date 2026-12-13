@@ -359,17 +359,25 @@ class Walk:
             self._fix_reads(n.get("condition"), subst, "loop_bound")
         elif t == "Return" and n.get("expression") is not None:
             self._ret_expr = (n.get("expression"), subst)
+        # (2026-12-13, LOG_impl I-101, VERIFY_B-2026-12-13-138 §2-4) 지역 memory 변수의 필드를 `=` 아닌 방법(`+=`·`++`·delete·더 깊은 경로)으로
+        #   바꾸면 그 필드의 별칭(초기화식·struct 생성식 인자·`l.f = x`)을 끊는다 — 예전엔 `=` 만 보아 `l.e += 1` 뒤의 `m[l.e]` 도 옛 값으로 풀었다.
+        if t == "Assignment" and n.get("operator") != "=":
+            self._invalidate_local(n.get("leftHandSide"), subst)
+        elif t == "UnaryOperation" and n.get("operator") in ("++", "--", "delete"):
+            self._invalidate_local(n.get("subExpression"), subst, whole=n.get("operator") == "delete")
         if t == "Assignment" and n.get("operator") == "=":
             lhs, rhs = n.get("leftHandSide") or {}, n.get("rightHandSide") or {}
-            if lhs.get("nodeType") == "MemberAccess":
-                d = self._local_decl(lhs.get("expression"))
-                if d is not None and d["id"] not in subst:
-                    self._field_alias[(d["id"], lhs.get("memberName"))] = (rhs, subst)
+            d = self._local_decl(lhs.get("expression")) if lhs.get("nodeType") == "MemberAccess" else None
+            if d is not None and d["id"] not in subst:
+                self._field_alias[(d["id"], lhs.get("memberName"))] = (rhs, subst)
+            elif lhs.get("nodeType") in ("MemberAccess", "IndexAccess"):
+                self._invalidate_local(lhs, subst)           # (I-101) `l.a.b = x`·`l.arr[i] = x` — l.a·l.arr 의 별칭을 끊는다
             elif lhs.get("nodeType") == "Identifier":
                 d = self._local_decl(lhs)
                 if d is not None:
                     self._ptr_alias.pop(d["id"], None)       # 다시 묶인 storage 포인터는 초기화식으로 풀지 않는다
                     self._val_alias.pop(d["id"], None)
+                    self._drop_fields(d["id"])               # (I-101) 통째로 다시 묶이면 옛 필드 별칭도 버린다
                     if rhs.get("nodeType") == "FunctionCall":
                         self._copy_ret(rhs, d["id"])
         elif t == "VariableDeclarationStatement":
@@ -389,6 +397,30 @@ class Walk:
             d = self._local_decl(n.get("expression"))
             if d is not None:
                 self._ret_decl = d["id"]
+
+    def _drop_fields(self, decl_id):
+        for k in [k for k in self._field_alias if k[0] == decl_id]:
+            del self._field_alias[k]
+
+    def _invalidate_local(self, lhs, subst, whole=False):
+        """(I-101) 쓰기 대상 lhs 의 뿌리가 지역 memory 변수 l 이면 별칭을 끊는다 — l 바로 아래 멤버 m 을 지나면 (l, m) 을 "모름"(None)으로,
+        l 자체에 delete 면(whole) l 의 값·필드 별칭을 모두 버린다. l 자체의 `+=`·`++`(값 지역)는 값 별칭을 남긴다 — render 의 Identifier 갈래는
+        값 별칭을 쓰지 않고, _entry_reads 는 그 의존(초기화식이 읽는 진입 이름)을 계속 써야 한다. 한계: 같은 memory 객체를 가리키는 다른 지역
+        (`L memory l2 = l;`)을 통한 쓰기는 l 의 별칭을 끊지 않는다."""
+        e, first = lhs, None
+        while isinstance(e, dict) and e.get("nodeType") in ("MemberAccess", "IndexAccess"):
+            first = e.get("memberName") if e["nodeType"] == "MemberAccess" else None
+            e = (e.get("expression") if e["nodeType"] == "MemberAccess" else e.get("baseExpression")) or {}
+        d = self._local_decl(e)
+        if d is None or d["id"] in subst:
+            return
+        if e is lhs:
+            if whole:
+                self._val_alias.pop(d["id"], None)
+                self._ptr_alias.pop(d["id"], None)
+                self._drop_fields(d["id"])
+        elif first is not None:
+            self._field_alias[(d["id"], first)] = (None, subst)
 
     def _copy_ret(self, call, decl_id):
         """호출이 돌려준 callee 지역 변수의 필드 별칭을 받는 지역 변수로 옮긴다."""
@@ -756,6 +788,11 @@ class Walk:
             c = self.const(n["arguments"][0], subst)
             if c is not None and _type_string(n).startswith("address") and c[0] == "int":
                 return "addr", c[1]
+            # (2026-12-13, LOG_impl I-100) 정수 형변환은 폭으로 자른다(27-16 의 형변환 폭 규칙, const_value·_cast_to 와 같은 셈) —
+            #   예전엔 안쪽 값을 그대로 돌려 `uint(int(-1))`·`uint112(-1)`·`uint(-1)` 이 c = −1 이 되었다(sweep_v1 기준 B 위반 1·unsatisfiable 5).
+            ib = _int_bits(_type_string(n))
+            if c is not None and ib and c[0] in ("int", "addr"):
+                return "int", _wrap(c[1], *ib)
             return c
         return None
 

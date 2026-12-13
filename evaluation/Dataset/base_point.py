@@ -27,7 +27,10 @@ import re
 
 import make_cases as MC
 
-VERSION = "d2-b.5"   # d2-b.5 (2026-12-13, LOG_impl I-75): 기준 실행이 생성자를 건너뛴다 — 값이 소스로 정해지는 immutable(상수식·address(this))을
+VERSION = "d2-b.7"   # d2-b.7 (2026-12-13, LOG_impl I-101): 지역 memory 필드를 `+=`·`++`·delete·깊은 경로로 바꾼 뒤엔 그 필드 별칭으로 키·수신자를 풀지 않는다(ast_conds._invalidate_local).
+# d2-b.6 (2026-12-13, LOG_impl I-100): 비교 상수의 정수 형변환을 폭으로 자른다(ast_conds.Walk.const) — `uint(-1)` 이 c = −1 이던 결함.
+#   판단 기준 B: 칸 타입 범위 전체에서 갈리지 않는 비교(uint8 `<= 255`)는 위반 대신 `type_tautology` 로 센다.
+# d2-b.5 (2026-12-13, LOG_impl I-75): 기준 실행이 생성자를 건너뛴다 — 값이 소스로 정해지는 immutable(상수식·address(this))을
                      #   `immutable_fixed` 로 싣고, `immutable x = address(this)` 입력 칸 값은 self.
 # d2-b.4 (2026-12-12, LOG_impl I-68): 칸 도출·규칙 A 의 using-for 범위 = 실행 중인 함수의 소속(footprint 가 라이브러리 안 using 을 따라간다),
                      #   AST Yul `.slot` 읽기도 pointer(대조용). (생성 상한 27-47–27-49·엔진 D2-44·45 는 d2-b.3 생성 판, I-67 에 이미 들어 있었다)
@@ -372,7 +375,14 @@ def finish(builder, walk, p):
                              "where": src["where"], "crosses_w1": len(vals) == 2}
             crit["checked"] += 1
             if len(vals) != 2:
-                crit["violations"].append({"slot": v["slot"], "center": c0, "bounds_w1": [a, b], "op": src["op"], "c": src["c"]})
+                row = {"slot": v["slot"], "center": c0, "bounds_w1": [a, b], "op": src["op"], "c": src["c"]}
+                # (2026-12-13, LOG_impl I-100) 칸 타입 범위 전체에서 참·거짓이 갈리지 않는 비교(예: uint8 칸 `<= 255`)는 경계가 없다 —
+                #   생성기가 고칠 것이 없으므로 위반이 아니라 `type_tautology` 로 따로 센다(moved_for_distinct 와 같은 취지).
+                probe = {x for x in (lo, hi, src["c"] - 1, src["c"], src["c"] + 1) if lo <= x <= hi}
+                if len({_cmp(x, src["op"], src["c"]) for x in probe}) == 1:
+                    crit.setdefault("type_tautology", []).append({**row, "type_range": [lo, hi]})
+                else:
+                    crit["violations"].append(row)
     rng["vars"] = keep
     rng["widths"] = list(WIDTHS)
     # (VERIFY_I-54 후속) reinstantiate 는 emit 이 폭 0 고정을 옮기기 전에 붙인다 — 남은 범위 변수로 다시 정한다(index 출처가 모두 폭 0 이면 거짓)

@@ -49,6 +49,8 @@ evaluation/baselines/harness/results/**/*.plans/
 
 # 정적 전수 조사의 함수별 행(shape_survey scan, 재실행으로 재현). summary.json·log·비교 .json 은 추적한다 (2026-12-13)
 evaluation/baselines/survey/results/*.jsonl
+#   runlogs 에 옮겨 둔 시도 판 scan 행(예: B-2026-12-13-142/attempt1)도 같은 이유로 뺀다. 그 summary.json 은 추적한다 (2026-12-13)
+evaluation/reviews/runlogs/**/full_survey*.jsonl
 
 # 진단용 원시 덤프 — 결과 전체 덤프·방문 기록·프로파일(예: I-2026-12-12-66 ve.merge 진단). 요약·로그·비교 출력은 추적한다 (2026-12-13)
 evaluation/reviews/runlogs/**/result_*.json

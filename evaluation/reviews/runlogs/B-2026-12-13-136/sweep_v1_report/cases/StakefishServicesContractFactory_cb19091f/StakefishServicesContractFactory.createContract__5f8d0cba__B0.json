@@ -1,0 +1,261 @@
+{
+ "case_id": "StakefishServicesContractFactory_cb19091f::StakefishServicesContractFactory.createContract(bytes32,bytes32)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26|Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishServicesContractFactory.sol|StakefishServicesContractFactory|2082:774:1",
+ "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishServicesContractFactory.sol",
+ "file": "norm_sources/StakefishServicesContractFactory_cb19091f/StakefishServicesContractFactory.sol",
+ "contract": "StakefishServicesContractFactory",
+ "function": "createContract",
+ "sig": "createContract(bytes32,bytes32)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "payable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 32000000000000000000,
+ "context": {
+  "msg.value": 32000000000000000000
+ },
+ "params": [
+  {
+   "name": "saltValue",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "operatorDataCommitment",
+   "type": "bytes32",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "state": [
+  {
+   "path": "_servicesContractImpl",
+   "slot": "_servicesContractImpl",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "address payable",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_operatorAddress",
+   "slot": "_operatorAddress",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_commissionRate",
+   "slot": "_commissionRate",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 20,
+    "type": "uint24",
+    "bytes": 3,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "proxy.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "_createProxyDeterministic: Yul `mstore`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "saltValue": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "operatorDataCommitment": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "msg.value": {
+   "t": "interval",
+   "lo": "32000000000000000000",
+   "hi": "32000000000000000000"
+  },
+  "_servicesContractImpl": {
+   "t": "address",
+   "id": 65537
+  },
+  "_operatorAddress": {
+   "t": "address",
+   "id": 65538
+  },
+  "_commissionRate": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.5",
+  "centers": {
+   "msg.value": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "StakefishServicesContractFactory.sol",
+     "line": 96,
+     "src": "StakefishServicesContractFactory.sol:2269:31"
+    },
+    "op": "<=",
+    "c": 32000000000000000000,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "msg.value",
+    "kept": 32000000000000000000,
+    "wanted": 1,
+    "where": {
+     "file": "StakefishServicesContractFactory.sol",
+     "line": 109,
+     "src": "StakefishServicesContractFactory.sol:2693:134"
+    }
+   }
+  ],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 3
+  },
+  "early_return": 0,
+  "payable": true,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": [
+   "_createProxyDeterministic: Yul `mstore`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.5",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8",
+  "slot_fingerprint": "260880b9de448dc6",
+  "source_sha256": {
+   "StakefishServicesContract.sol": "8bf4fe7a1474b409900c7c2eefc2d94d200182d1ee59d51ef19186d7544f6886",
+   "StakefishServicesContractFactory.sol": "bb4dfcd48c3d6f1224a0caccbe2d9959aa787440cb45cba52cbe43a66045cc88",
+   "interfaces/IStakefishServicesContract.sol": "9000349aec847d6982e0999f0c7ea34481bfc558307b8fba914147cc1b5c0c4c",
+   "interfaces/IStakefishServicesContractFactory.sol": "dc93f1a9738aad4f80cd0dc8b156bf10fe9342d57976c382a33c4b95d101fd44",
+   "interfaces/deposit_contract.sol": "4d687719e520a4ec33fca5b149831bfb30971f063d9359bab41610cd3f708591",
+   "libraries/Address.sol": "ed2ab04799cae805c8d11bde0767ec68089e403d95dbddbf81985130f46db9af",
+   "libraries/ProxyFactory.sol": "a3934a404e33c56364a21284ec2135f1c8c729ce6e270c00d31107b5caa7f0e7"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "state_op",
+   "create2",
+   "_createProxyDeterministic"
+  ],
+  [
+   "state_op",
+   "mload",
+   "_createProxyDeterministic"
+  ],
+  [
+   "state_op",
+   "mstore",
+   "_createProxyDeterministic"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul",
+  "eth_transfer"
+ ],
+ "eth_transfer": [
+  [
+   "opt_value",
+   "IStakefishServicesContract(address(proxy)).depositOnBehalfOf{value: msg.value}"
+  ]
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

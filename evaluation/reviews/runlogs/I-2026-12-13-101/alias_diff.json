@@ -1,0 +1,511 @@
+{
+ "functions": 2653,
+ "diffs": [
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/FlashLoanLogic.sol|FlashLoanLogic|2042:3936:22",
+   "old": {
+    "key_resolved": {
+     "eModeCategories[params.userEModeCategory]": [
+      "eModeCategories[params.userEModeCategory]"
+     ],
+     "params.amounts[vars.i]": [
+      "params.amounts[0]"
+     ],
+     "params.assets[vars.i]": [
+      "params.assets[0]"
+     ],
+     "params.modes[vars.i]": [
+      "params.modes[0]"
+     ],
+     "reservesData[params.asset]": [
+      "reserves[params.assets[0]]"
+     ],
+     "reserves[params.asset]": [
+      "reserves[params.assets[0]]"
+     ],
+     "reserves[params.assets[vars.i]]": [
+      "reserves[params.assets[0]]"
+     ],
+     "reserves[vars.currentAsset]": [
+      "reserves[params.assets[0]]"
+     ]
+    },
+    "fixed_keys": {
+     "0": [
+      "array_index",
+      "loop_bound",
+      "mapping_key"
+     ],
+     "COLLATERAL_MASK": [
+      "loop_bound"
+     ],
+     "DataTypes": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.CalculateUserAccountDataParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.ExecuteBorrowParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.ValidateBorrowParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracle()": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracleSentinel()": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "msg": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "msg.sender": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.amounts[0]": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.assets": [
+      "loop_bound"
+     ],
+     "params.assets.length": [
+      "loop_bound"
+     ],
+     "params.assets[0]": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.maxStableRateBorrowSizePercent": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.modes": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.modes[0]": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.onBehalfOf": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.referralCode": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.reservesCount": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.userEModeCategory": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "userConfig": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "userConfig.data": [
+      "loop_bound"
+     ]
+    },
+    "recv_resolved": {
+     "IAToken(reserveCache.aTokenAddress).transferUnderlyingTo()": "{'IAToken(reserves[params.assets[0]].aTokenAddress)'}",
+     "IERC20(params.asset).balanceOf()": "{'IERC20(params.assets[0])'}",
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracle()": "{'IPoolAddressesProvider(params.addressesProvider)'}",
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracleSentinel()": "{'IPoolAddressesProvider(params.addressesProvider)'}",
+     "IPriceOracleGetter(params.oracle).getAssetPrice()": "{'IPriceOracleGetter(IPoolAddressesProvider(params.addressesProvider).getPriceOracle())'}",
+     "IPriceOracleSentinel(params.priceOracleSentinel).isBorrowAllowed()": "{'IPriceOracleSentinel(IPoolAddressesProvider(params.addressesProvider).getPriceOracleSentinel())'}",
+     "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()": "{'IReserveInterestRateStrategy(reserves[params.assets[0]].interestRateStrategyAddress)'}",
+     "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()": "{'IStableDebtToken(reserves[params.assets[0]].stableDebtTokenAddress)'}",
+     "IStableDebtToken(reserveCache.stableDebtTokenAddress).mint()": "{'IStableDebtToken(reserves[params.assets[0]].stableDebtTokenAddress)'}",
+     "IVariableDebtToken(reserveCache.variableDebtTokenAddress).mint()": "{'IVariableDebtToken(reserves[params.assets[0]].variableDebtTokenAddress)'}",
+     "IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()": "{'IVariableDebtToken(reserves[params.assets[0]].variableDebtTokenAddress)'}",
+     "vars.receiver.executeOperation()": "{'IFlashLoanReceiver(params.receiverAddress)'}"
+    }
+   },
+   "new": {
+    "key_resolved": {
+     "eModeCategories[params.userEModeCategory]": [
+      "eModeCategories[params.userEModeCategory]"
+     ]
+    },
+    "fixed_keys": {
+     "COLLATERAL_MASK": [
+      "loop_bound"
+     ],
+     "DataTypes": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.CalculateUserAccountDataParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.ExecuteBorrowParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.ValidateBorrowParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracle()": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracleSentinel()": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "msg": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "msg.sender": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.assets": [
+      "loop_bound"
+     ],
+     "params.assets.length": [
+      "loop_bound"
+     ],
+     "params.maxStableRateBorrowSizePercent": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.modes": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.onBehalfOf": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.referralCode": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.reservesCount": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params.userEModeCategory": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "userConfig": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "userConfig.data": [
+      "loop_bound"
+     ]
+    },
+    "recv_resolved": {
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracle()": "{'IPoolAddressesProvider(params.addressesProvider)'}",
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracleSentinel()": "{'IPoolAddressesProvider(params.addressesProvider)'}",
+     "IPriceOracleGetter(params.oracle).getAssetPrice()": "{'IPriceOracleGetter(IPoolAddressesProvider(params.addressesProvider).getPriceOracle())'}",
+     "IPriceOracleSentinel(params.priceOracleSentinel).isBorrowAllowed()": "{'IPriceOracleSentinel(IPoolAddressesProvider(params.addressesProvider).getPriceOracleSentinel())'}",
+     "vars.receiver.executeOperation()": "{'IFlashLoanReceiver(params.receiverAddress)'}"
+    }
+   }
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/Pool.sol|Pool|8309:885:37",
+   "old": {
+    "key_resolved": {
+     "eModeCategories[params.userEModeCategory]": [
+      "_eModeCategories[_usersEModeCategory[onBehalfOf]]"
+     ],
+     "params.amounts[vars.i]": [
+      "amounts[0]"
+     ],
+     "params.assets[vars.i]": [
+      "assets[0]"
+     ],
+     "params.modes[vars.i]": [
+      "modes[0]"
+     ],
+     "reservesData[params.asset]": [
+      "_reserves[assets[0]]"
+     ],
+     "reserves[params.asset]": [
+      "_reserves[assets[0]]"
+     ],
+     "reserves[params.assets[vars.i]]": [
+      "_reserves[assets[0]]"
+     ],
+     "reserves[vars.currentAsset]": [
+      "_reserves[assets[0]]"
+     ]
+    },
+    "fixed_keys": {
+     "0": [
+      "array_index",
+      "loop_bound",
+      "mapping_key"
+     ],
+     "COLLATERAL_MASK": [
+      "loop_bound"
+     ],
+     "DataTypes": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.CalculateUserAccountDataParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.ExecuteBorrowParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.FlashloanParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.ValidateBorrowParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_addressesProvider": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_flashLoanPremiumToProtocol": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_flashLoanPremiumTotal": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_maxStableRateBorrowSizePercent": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_reservesCount": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_usersConfig[onBehalfOf]": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_usersConfig[onBehalfOf].data": [
+      "loop_bound"
+     ],
+     "_usersEModeCategory": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_usersEModeCategory[onBehalfOf]": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "amounts": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "amounts[0]": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "assets": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "assets.length": [
+      "loop_bound"
+     ],
+     "assets[0]": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "modes": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "modes[0]": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "msg": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "msg.sender": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "onBehalfOf": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "receiverAddress": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "referralCode": [
+      "loop_bound",
+      "mapping_key"
+     ]
+    },
+    "recv_resolved": {
+     "IACLManager(_addressesProvider.getACLManager()).isFlashBorrower()": "{'IACLManager(_addressesProvider.getACLManager())'}",
+     "IAToken(reserveCache.aTokenAddress).transferUnderlyingTo()": "{'IAToken(_reserves[assets[0]].aTokenAddress)'}",
+     "IERC20(params.asset).balanceOf()": "{'IERC20(assets[0])'}",
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracle()": "{'IPoolAddressesProvider(address(_addressesProvider))'}",
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracleSentinel()": "{'IPoolAddressesProvider(address(_addressesProvider))'}",
+     "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()": "{'IReserveInterestRateStrategy(_reserves[assets[0]].interestRateStrategyAddress)'}",
+     "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()": "{'IStableDebtToken(_reserves[assets[0]].stableDebtTokenAddress)'}",
+     "IStableDebtToken(reserveCache.stableDebtTokenAddress).mint()": "{'IStableDebtToken(_reserves[assets[0]].stableDebtTokenAddress)'}",
+     "IVariableDebtToken(reserveCache.variableDebtTokenAddress).mint()": "{'IVariableDebtToken(_reserves[assets[0]].variableDebtTokenAddress)'}",
+     "IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()": "{'IVariableDebtToken(_reserves[assets[0]].variableDebtTokenAddress)'}",
+     "_addressesProvider.getACLManager()": "{'_addressesProvider'}",
+     "vars.receiver.executeOperation()": "{'IFlashLoanReceiver(receiverAddress)'}"
+    }
+   },
+   "new": {
+    "key_resolved": {
+     "eModeCategories[params.userEModeCategory]": [
+      "_eModeCategories[_usersEModeCategory[onBehalfOf]]"
+     ]
+    },
+    "fixed_keys": {
+     "COLLATERAL_MASK": [
+      "loop_bound"
+     ],
+     "DataTypes": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.CalculateUserAccountDataParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.ExecuteBorrowParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.FlashloanParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "DataTypes.ValidateBorrowParams": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_addressesProvider": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_flashLoanPremiumToProtocol": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_flashLoanPremiumTotal": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_maxStableRateBorrowSizePercent": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_reservesCount": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_usersConfig[onBehalfOf]": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_usersConfig[onBehalfOf].data": [
+      "loop_bound"
+     ],
+     "_usersEModeCategory": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "_usersEModeCategory[onBehalfOf]": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "amounts": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "assets": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "assets.length": [
+      "loop_bound"
+     ],
+     "modes": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "msg": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "msg.sender": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "onBehalfOf": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "params": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "receiverAddress": [
+      "loop_bound",
+      "mapping_key"
+     ],
+     "referralCode": [
+      "loop_bound",
+      "mapping_key"
+     ]
+    },
+    "recv_resolved": {
+     "IACLManager(_addressesProvider.getACLManager()).isFlashBorrower()": "{'IACLManager(_addressesProvider.getACLManager())'}",
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracle()": "{'IPoolAddressesProvider(address(_addressesProvider))'}",
+     "IPoolAddressesProvider(params.addressesProvider).getPriceOracleSentinel()": "{'IPoolAddressesProvider(address(_addressesProvider))'}",
+     "_addressesProvider.getACLManager()": "{'_addressesProvider'}",
+     "vars.receiver.executeOperation()": "{'IFlashLoanReceiver(receiverAddress)'}"
+    }
+   }
+  }
+ ]
+}

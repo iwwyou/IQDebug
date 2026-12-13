@@ -650,6 +650,21 @@ interface IWT {
     function deposit() external payable;
 }
 contract BP {
+    mapping(address => uint256) allowG;
+    uint112 resG;
+    function castMax(address a, uint256 v) external {
+        if (allowG[a] != uint256(int256(-1))) {
+            allowG[a] = allowG[a] - v;
+        }
+    }
+    function castNarrow(uint256 b) external {
+        require(b <= uint112(int112(-1)), "ovf");
+        resG = uint112(b);
+    }
+    function tauto(uint8 k) external {
+        require(k <= 255);
+        resG = k;
+    }
     bool pausedG;
     mapping(uint256 => address) ownersG;
     function isPausedG() public view returns (bool) {
@@ -887,6 +902,21 @@ def boundary_part():
     check("f: bal[owner]·bal[msg.sender] 는 같은 칸 — 사유 guard_equal, 케이스는 유효",
           inv is None and sc and all(r.get("reason") == "guard_equal" for r in sc), (inv, sc))
     check("f: 엔진이 입력을 받는다", not errs, errs)
+    # (2026-12-13, LOG_impl I-100) 정수 형변환 상수는 폭으로 자른다 — sweep_v1 의 c = −1(기준 B 위반 1·unsatisfiable 5)
+    b, inv, errs = run("castMax", [{"name": "a", "type": "address"}, {"name": "v", "type": "uint256"}])
+    c = b["base_point"]["centers"].get("allowG[a]") or {}
+    check("castMax: `!= uint256(int256(-1))` 의 c = 2^256−1, 기준점 2^256−2, 기준 B 위반 0",
+          c.get("c") == (1 << 256) - 1 and b["iqdebug"]["allowG[a]"]["lo"] == str((1 << 256) - 2)
+          and not b["range"]["criterion_b"]["violations"], (c, b["iqdebug"].get("allowG[a]"), b["range"]["criterion_b"]))
+    b, inv, errs = run("castNarrow", [{"name": "b", "type": "uint256"}])
+    c = b["base_point"]["centers"].get("b") or {}
+    check("castNarrow: `<= uint112(int112(-1))` 의 c = 2^112−1(만족 불가 아님), 기준점 = c",
+          c.get("c") == (1 << 112) - 1 and b["iqdebug"]["b"]["lo"] == str((1 << 112) - 1)
+          and not [x for x in b["base_point"]["conflicts"] if x.get("why") == "unsatisfiable"], (c, b["base_point"]["conflicts"]))
+    b, inv, errs = run("tauto", [{"name": "k", "type": "uint8"}])
+    cb = b["range"]["criterion_b"]
+    check("tauto: uint8 칸 `<= 255` 는 타입 안에서 갈리지 않는다 — 위반이 아니라 type_tautology",
+          not cb["violations"] and [x["slot"] for x in cb.get("type_tautology") or []] == ["k"], cb)
     b, inv, errs = run("g", [{"name": "n", "type": "uint256"}])
     fx = {x["slot"]: x["kind"] for x in b["range"].get("index_fixed") or []}
     check("g: 반복 상한 n 은 폭 0 고정(loop_bound)", fx.get("n") == "loop_bound" and "n" not in {v["slot"] for v in b["range"]["vars"]}, b["range"])
@@ -996,6 +1026,53 @@ def boundary_part():
     check("B0: case 하나·variant 없음 형식(build_case 반환이 몸통 하나)", isinstance(b, dict) and "variant" not in b, sorted(b)[:5])
 
 
+KR_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract KR {
+    struct V {
+        uint256 a;
+        uint256 e;
+    }
+    mapping(uint256 => uint256) pts;
+    mapping(uint256 => V) vs;
+    uint256 epoch;
+    uint256 out;
+    function plain() external {
+        V memory v = V(0, epoch);
+        out = pts[v.e];
+    }
+    function afterInc() external {
+        V memory v = V(0, epoch);
+        v.e += 1;
+        out = pts[v.e];
+    }
+    function afterPP() external {
+        V memory v = V(0, epoch);
+        v.e++;
+        out = pts[v.e];
+    }
+    function copyInc(uint256 id) external {
+        V memory v = vs[id];
+        out = pts[v.a];
+        v.a += 1;
+        out = pts[v.e] + pts[v.a];
+    }
+}"""
+
+
+def alias_write_part():
+    """(2026-12-13, LOG_impl I-101, VERIFY_B-2026-12-13-138 §2-4) memory 필드를 `+=`·`++` 로 바꾼 뒤의 키는 옛 별칭으로 풀지 않는다(27-40 (마))."""
+    print("[memory 필드 별칭 — 쓰기 뒤 끊기]")
+    kr = {fn: walk_of(KR_SRC, "KR", fn) for fn in ("plain", "afterInc", "afterPP", "copyInc")}
+    check("plain: struct 생성식 V(0, epoch) 의 필드 — pts[v.e] → pts[epoch]",
+          kr["plain"].key_resolved.get("pts[v.e]") == {"pts[epoch]"}, kr["plain"].key_resolved)
+    check("afterInc: v.e += 1 뒤의 pts[v.e] 는 풀지 않는다", "pts[v.e]" not in kr["afterInc"].key_resolved, kr["afterInc"].key_resolved)
+    check("afterPP: v.e++ 뒤의 pts[v.e] 는 풀지 않는다", "pts[v.e]" not in kr["afterPP"].key_resolved, kr["afterPP"].key_resolved)
+    check("copyInc: 쓰기 전 pts[v.a] 는 vs[id].a, 다른 필드 pts[v.e] 는 그대로 vs[id].e",
+          kr["copyInc"].key_resolved.get("pts[v.a]") == {"pts[vs[id].a]"} and kr["copyInc"].key_resolved.get("pts[v.e]") == {"pts[vs[id].e]"},
+          kr["copyInc"].key_resolved)
+
+
 def by_part():
     """(2026-12-10, d2-a.6) 빈 칸 사유 → code·by 분류표 — 생성기·엔진이 내는 사유 문구가 모두 표에 있다."""
     print("[빈 칸 code·by 분류]")
@@ -1031,6 +1108,7 @@ if __name__ == "__main__":
     distinct_key_part()
     ext_call_part()
     boundary_part()
+    alias_write_part()
     by_part()
     seed_part()
     immutable_part()

@@ -1,0 +1,384 @@
+{
+ "case_id": "Arth_d738943e::ARTHStablecoin.rebase(int256)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Arth.sol|ARTHStablecoin|4735:636:0",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Arth.sol",
+ "file": "norm_sources/Arth_d738943e/Arth/Arth.sol",
+ "contract": "ARTHStablecoin",
+ "function": "rebase",
+ "sig": "rebase(int256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "supplyDelta",
+   "type": "int256",
+   "value": 0
+  }
+ ],
+ "state": [
+  {
+   "path": "governance",
+   "slot": "governance",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_fractionsPerAmount",
+   "slot": "_fractionsPerAmount",
+   "value": 10,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_TOTAL_FRACTIONS",
+   "slot": "_TOTAL_FRACTIONS",
+   "value": 20,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000d",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_totalSupply",
+   "slot": "_totalSupply",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_owner",
+   "slot": "_owner",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "supplyDelta",
+    "center": 0,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      -1,
+      1
+     ],
+     "2": [
+      -2,
+      2
+     ],
+     "3": [
+      -3,
+      3
+     ],
+     "4": [
+      -4,
+      4
+     ],
+     "5": [
+      -5,
+      5
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "Arth/Arth.sol",
+      "line": 170,
+      "src": "Arth/Arth.sol:4860:107"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_fractionsPerAmount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_TOTAL_FRACTIONS",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_totalSupply",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "supplyDelta": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "governance": {
+   "t": "address",
+   "id": 65537
+  },
+  "_fractionsPerAmount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_TOTAL_FRACTIONS": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_totalSupply": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_owner": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  }
+ },
+ "base_point": {
+  "version": "d2-b.5",
+  "centers": {
+   "_owner": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Arth/Arth.sol",
+     "line": 65,
+     "src": "Arth/Arth.sol:1865:125"
+    },
+    "getter": true,
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   },
+   "supplyDelta": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Arth/Arth.sol",
+     "line": 170,
+     "src": "Arth/Arth.sol:4860:107"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "supplyDelta",
+    "kept": 0,
+    "wanted": -1,
+    "where": {
+     "file": "Arth/Arth.sol",
+     "line": 175,
+     "src": "Arth/Arth.sol:4977:188"
+    }
+   }
+  ],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "_owner",
+   "msg.sender"
+  ],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.5",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8",
+  "slot_fingerprint": "ea619d1baf119f4a",
+  "source_sha256": {
+   "Arth/Arth.sol": "0872a36f8ab6a5235411546911f8517f739331432fddfcf0f9faf606b6045263",
+   "Arth/IARTH.sol": "a88d8316ad92e0704a8c71c0fa0093663d38cec9c5ea3fb649f36483a21985b2",
+   "Arth/IIncentive.sol": "dd7ffdc3232c6768383caf3bda8651772811a57fbdb9698b5c0c976ad78fed49",
+   "ERC20/AnyswapV4Token.sol": "58e103c3a593c5e5895d77454764079e461dadf279da415b08c746139a4d1b23",
+   "ERC20/ERC20Custom.sol": "4aa45a26d18727f7f1eed3b8e8c82cb3ab36f8a50e581bcd6a4773db3fac53fa",
+   "ERC20/IAnyswapV4Token.sol": "e47703a60451b942c21219fd3bf02fc6f7af500e9285e927510b5751da00ddca",
+   "ERC20/IERC20.sol": "ed72b53b0322172b52ed5d52412dc01028db9dd352c29b0542754cc2e7a4c0a1",
+   "Staking/Pausable.sol": "419d2c14bc7d7b67c579fccf92606071454163385233fe7d212675f0a6b8aeab",
+   "access/AccessControl.sol": "361cef95fe56c2ee37f603567c873f91c50038ebd0692e667324db88607ebd54",
+   "access/Ownable.sol": "9bd7d4cf00dc4bcdbe329b2ec30f137969c95c3fb1ec87f78c3c99bfb676ecc5",
+   "utils/Address.sol": "a8b4c4696a1f126f9be51bfe1da142598e7fb4d7d702bc54ab82af6c87994ada",
+   "utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca",
+   "utils/introspection/ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "utils/introspection/IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "utils/math/SafeMath.sol": "a68db76466b845e2a46510100992f95a9092eaab55c49b8daa7018ba78f744e1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 5,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

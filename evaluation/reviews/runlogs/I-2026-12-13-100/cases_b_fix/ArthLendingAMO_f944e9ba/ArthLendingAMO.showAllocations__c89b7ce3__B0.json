@@ -1,0 +1,587 @@
+{
+ "case_id": "ArthLendingAMO_f944e9ba::ArthLendingAMO.showAllocations()#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol|ArthLendingAMO|3793:1243:16",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol",
+ "file": "norm_sources/ArthLendingAMO_f944e9ba/amos/ArthLendingAMO.sol",
+ "contract": "ArthLendingAMO",
+ "function": "showAllocations",
+ "sig": "showAllocations()",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [
+  {
+   "path": "ARTH",
+   "slot": "ARTH",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "contract IARTH",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "crARTH",
+   "slot": "crARTH",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "contract ICREAM_crARTH",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "fnxFPT_ARTH",
+   "slot": "fnxFPT_ARTH",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "contract IFNX_FPT_ARTH",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "fnxMinePool",
+   "slot": "fnxMinePool",
+   "value": "a4",
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+    "offset": 0,
+    "type": "contract IFNX_MinePool",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "fnxTokenConverter",
+   "slot": "fnxTokenConverter",
+   "value": "a5",
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+    "offset": 0,
+    "type": "contract IFNX_TokenConverter",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "fnxManagerProxy",
+   "slot": "fnxManagerProxy",
+   "value": "a6",
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "contract IFNX_ManagerProxy",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "FNX",
+   "slot": "FNX",
+   "value": "a7",
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000f",
+    "offset": 0,
+    "type": "contract IERC20",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "ARTH.balanceOf()",
+   "value": 10,
+   "call": {
+    "receiver": "ARTH",
+    "receiver_address": "a1",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "FNX.balanceOf()",
+   "value": 20,
+   "call": {
+    "receiver": "FNX",
+    "receiver_address": "a7",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "crARTH.balanceOf()",
+   "value": 30,
+   "call": {
+    "receiver": "crARTH",
+    "receiver_address": "a2",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "crARTH.exchangeRateStored()",
+   "value": 40,
+   "call": {
+    "receiver": "crARTH",
+    "receiver_address": "a2",
+    "function": "exchangeRateStored",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "exchangeRateStored()",
+      "0x182df0f5"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "fnxFPT_ARTH.balanceOf()",
+   "value": 50,
+   "call": {
+    "receiver": "fnxFPT_ARTH",
+    "receiver_address": "a3",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "fnxFPT_ARTH.balanceOf().mul()",
+   "value": 60,
+   "call": {
+    "receiver": "fnxFPT_ARTH",
+    "receiver_address": "a3",
+    "function": "balanceOf",
+    "returns": ".mul()",
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "fnxFPT_ARTH.balanceOf().mul().div()",
+   "value": 70,
+   "call": {
+    "receiver": "fnxFPT_ARTH",
+    "receiver_address": "a3",
+    "function": "balanceOf",
+    "returns": ".mul().div()",
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 2,
+   "slot": "fnxManagerProxy.getTokenNetworth()",
+   "value": 80,
+   "call": {
+    "receiver": "fnxManagerProxy",
+    "receiver_address": "a6",
+    "function": "getTokenNetworth",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getTokenNetworth()",
+      "0xc5e5a3ed"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "fnxMinePool.getUserFPTABalance()",
+   "value": 90,
+   "call": {
+    "receiver": "fnxMinePool",
+    "receiver_address": "a4",
+    "function": "getUserFPTABalance",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getUserFPTABalance(address)",
+      "0x942a488f"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "fnxMinePool.getUserFPTABalance().mul()",
+   "value": 100,
+   "call": {
+    "receiver": "fnxMinePool",
+    "receiver_address": "a4",
+    "function": "getUserFPTABalance",
+    "returns": ".mul()",
+    "args": "any",
+    "selectors": [
+     [
+      "getUserFPTABalance(address)",
+      "0x942a488f"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "fnxMinePool.getUserFPTABalance().mul().div()",
+   "value": 110,
+   "call": {
+    "receiver": "fnxMinePool",
+    "receiver_address": "a4",
+    "function": "getUserFPTABalance",
+    "returns": ".mul().div()",
+    "args": "any",
+    "selectors": [
+     [
+      "getUserFPTABalance(address)",
+      "0x942a488f"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "fnxTokenConverter.getClaimAbleBalance()",
+   "value": 120,
+   "call": {
+    "receiver": "fnxTokenConverter",
+    "receiver_address": "a5",
+    "function": "getClaimAbleBalance",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getClaimAbleBalance(address)",
+      "0x5f805e74"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "fnxTokenConverter.lockedBalanceOf()",
+   "value": 130,
+   "call": {
+    "receiver": "fnxTokenConverter",
+    "receiver_address": "a5",
+    "function": "lockedBalanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "lockedBalanceOf(address)",
+      "0x59355736"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "ARTH": {
+   "t": "address",
+   "id": 65537
+  },
+  "crARTH": {
+   "t": "address",
+   "id": 65538
+  },
+  "fnxFPT_ARTH": {
+   "t": "address",
+   "id": 65539
+  },
+  "fnxMinePool": {
+   "t": "address",
+   "id": 65540
+  },
+  "fnxTokenConverter": {
+   "t": "address",
+   "id": 65541
+  },
+  "fnxManagerProxy": {
+   "t": "address",
+   "id": 65542
+  },
+  "FNX": {
+   "t": "address",
+   "id": 65543
+  },
+  "ARTH.balanceOf()": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "FNX.balanceOf()": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "crARTH.balanceOf()": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "crARTH.exchangeRateStored()": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "fnxFPT_ARTH.balanceOf()": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "fnxFPT_ARTH.balanceOf().mul()": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "fnxFPT_ARTH.balanceOf().mul().div()": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "fnxManagerProxy.getTokenNetworth()": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "fnxMinePool.getUserFPTABalance()": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "fnxMinePool.getUserFPTABalance().mul()": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "fnxMinePool.getUserFPTABalance().mul().div()": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "fnxTokenConverter.getClaimAbleBalance()": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "fnxTokenConverter.lockedBalanceOf()": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.6",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.6",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8",
+  "slot_fingerprint": "b9676402c3710317",
+  "source_sha256": {
+   "ARTHX/IARTHX.sol": "462d046b1b4f7b5c6abaa1b556caa49cae404aee7a585a9c4e6000102f84c238",
+   "ARTHX/IARTHXTaxController.sol": "9d36880fd4cc55c39a6f7c2e57fbdcdc3faf1e027347669419e6388e9eb752a6",
+   "Arth/IARTH.sol": "a88d8316ad92e0704a8c71c0fa0093663d38cec9c5ea3fb649f36483a21985b2",
+   "Arth/IARTHController.sol": "0de0b876b42b5147f10ab6f8f1598c2ef65aa57326fdaa41e9f01f07dace6339",
+   "Arth/IIncentive.sol": "dd7ffdc3232c6768383caf3bda8651772811a57fbdb9698b5c0c976ad78fed49",
+   "Arth/Pools/IARTHPool.sol": "b11553c3d6124fbefdb0e5e3515a2764f14cb1342178e9b10cb646c5d3f8e19f",
+   "ERC20/IAnyswapV4Token.sol": "e47703a60451b942c21219fd3bf02fc6f7af500e9285e927510b5751da00ddca",
+   "ERC20/IERC20.sol": "ed72b53b0322172b52ed5d52412dc01028db9dd352c29b0542754cc2e7a4c0a1",
+   "ERC20/Variants/Comp.sol": "710f0af4516dfb60a7b6b106c332fb89968c665ddb3e5405c2714e0a3a2ddbfd",
+   "Oracle/IUniswapPairOracle.sol": "7af32cf01a864ffd5fd445ec9384f3b7fa67f550851f100abddb4ba5db2d48e3",
+   "Oracle/UniswapPairOracle.sol": "26891a51d1926f248da6c81ebd4e6613c36b230771f3df8b564cb51071c30155",
+   "Uniswap/Interfaces/IUniswapV2Factory.sol": "9e15b26bb82ff02f6e66ba244d93477167437ccf914f2b52941b9617d1a022d6",
+   "Uniswap/Interfaces/IUniswapV2Pair.sol": "aaaf62dfb8d040e15708475f388726bda11eeaa199bd7754d5f3d624b48bd2e0",
+   "Uniswap/UniswapV2Library.sol": "71cc9429929984411a449c91b50fb5038316ff56e2a36d04fcc5f4eea525ec8b",
+   "Uniswap/UniswapV2OracleLibrary.sol": "1b747d4efebf91d664b111fad246b0d9afa745fc6514ea087d0a9c63d2491f8b",
+   "access/AccessControl.sol": "361cef95fe56c2ee37f603567c873f91c50038ebd0692e667324db88607ebd54",
+   "amos/ArthLendingAMO.sol": "5d32cd032e48fcabf70c69be9b9aac79d663bf348958f08af62bcc2d85304240",
+   "amos/cream/ICREAM_crARTH.sol": "bf3a8570bd134b969c2a8db1326467ace1329c2973f0611cbecea52fd28e902a",
+   "amos/finnexus/IFNX_CFNX.sol": "2ccd9a5ae17413a1decce50bb4b9aa5a9f82dff3f3c58eec09a8b7ded078a0ce",
+   "amos/finnexus/IFNX_FPT_ARTH.sol": "2c76bdd2867c123117f48c662add8b6c44d6326e495ee8593a19820ebcca19df",
+   "amos/finnexus/IFNX_FPT_B.sol": "93f42dc55d82ea592932b83cb060a4410febcf8509d95332e81ce0cb676a0aec",
+   "amos/finnexus/IFNX_IntegratedStake.sol": "7c6dc0e87bceb02e0288b9a6a1c8d6960c1c838dd87419fa2337d0be400ed0c4",
+   "amos/finnexus/IFNX_ManagerProxy.sol": "da825e29b72c1df8bec3bc9f4ee028ca85d20023ca19ea7236525996963d0552",
+   "amos/finnexus/IFNX_MinePool.sol": "b13d873e436abd1feb964c67c773b63dedfeaac822fe2834c8a5973821838541",
+   "amos/finnexus/IFNX_Oracle.sol": "6dbca3e6082bcf2c01c722bcd22d8d7d83b87379a5935b7959870f9c5e266df8",
+   "amos/finnexus/IFNX_TokenConverter.sol": "80048ad566355316833151b5104c47230017f2c1e2125e6757bf11e9200a026e",
+   "utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca",
+   "utils/introspection/ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "utils/introspection/IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "utils/math/Babylonian.sol": "9c4dcdeaf55a381f9011bd9276a8ea9abc43da8ce1b12013d90341d75928b36f",
+   "utils/math/FixedPoint.sol": "7e1bdb7043d0819b1d7fe66737d2cfce7eb8f1627d3c2492bbf58bf5dcc7ebc0",
+   "utils/math/SafeMath.sol": "a68db76466b845e2a46510100992f95a9092eaab55c49b8daa7018ba78f744e1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 7,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "engine_error",
+  "first": "ValueError: call to 'mul': expected 2 arguments, got 1"
+ },
+ "unsupported_reasons": [
+  "engine_error"
+ ],
+ "unsupported_reason": "engine_error"
+}

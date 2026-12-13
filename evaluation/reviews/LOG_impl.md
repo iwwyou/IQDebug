@@ -2059,3 +2059,246 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
    - SHAPE_DEFINITIONS 6582dc6cd025 → 7c0cfd448f43 의 diff 는 세 곳이다(공통 폐포 1 줄 추가, M1 경계 2 줄 교체, M8 근사 1 줄 교체). 정의를 바꾸지 않고 문구를 코드에 맞춘 것이 맞다.
 2. 엔진 필요 모양: 지금 엔진을 돌리지 않는 데 검증 세션도 동의했다. 대체 방법(A11 → yul_builtin_kind 표, library 바인딩 → requires_storage_binding)은 검증 세션이 baseline 에 전한다.
 3. 실행 정지: 다음 엔진 실행은 baseline 의 생성 전수 점검 (라)다. 시작 시점은 사용자 답(커밋 여부)을 받은 뒤 검증 세션이 알린다. 그때까지 이 세션은 엔진을 돌리지 않는다.
+
+## I-2026-12-13-94 — 커밋 준비 중 쓰기 정지와 해제(커밋 3d40026), baseline 생성 전수 점검 (라) 동안 엔진 실행 정지
+
+1. 쓰기 정지(검증 세션 요청): 사용자가 커밋하기로 했다(원문 "커밋 먼저 할게. ignore 할꺼 분류해서 넣어줘").
+   - 검증 세션이 .gitignore 를 정리하고 커밋을 준비하는 동안, 이 세션은 저장소 안 파일을 쓰지 않았다(I-93 뒤).
+2. 해제: 커밋 3d40026fcb8a90d48de18e59e1a9e63394dcf8a8 ("261213 1124 push")이 origin main 에 push 됐다.
+   - 앞으로 커밋·push 는 사용자 위임으로 검증 세션이 관리한다. 커밋 전에는 검증 세션이 이번처럼 멈춤을 요청한다.
+3. 엔진 실행 정지: baseline 생성 전수 점검 (라)가 지금 시작한다.
+   - 대상은 확인 묶음을 뺀 2,503 함수이고, 2.5–5 시간으로 본다.
+   - 끝났다는 알림이 올 때까지 엔진·생성기·build_deps·회귀를 돌리지 않는다. 함수별 생성 시간 분포를 지키기 위해서다.
+   - 정적 읽기·문서 작업은 해도 된다.
+4. (라) 결과는 실패·변화 목록과 집계만 넘어온다(27-45 (아)). 이 세션은 그 목록으로 결함 함수의 국소 재현을 맡는다.
+
+## I-2026-12-13-95 — survey v2(B-2026-12-13-133) 검토: I-92 지적 대부분 해소, 치환 합집합의 "모든 경로" 조건·modifier 인자 미치환 남음
+
+1. 요청(검증 세션): baseline 이 I-92 지적에 따라 고친 survey v2(`shape_survey.py` c9746f8dfb96, `shapes_a.py` 880d601d03fd)를 검토한다.
+   - 읽기만 했다. 엔진·scan 은 돌리지 않았다((라) 실행 중).
+2. 결과 파일: `runlogs/I-2026-12-13-95/review_survey_v2.md`(93cc183f0e0d).
+3. 해소된 것
+   - 라이브러리 visibility 폐포
+   - M7 Yul selfdestruct
+   - M4 `_len_kind` 오분류·push/pop·elem_bytes_string
+   - M5 동적 배열·group_sizes 함수 단위
+   - M2 storage 읽기 범위·index 사슬 제외
+   - M9 SafeMath 조건
+   - M8 엔진 표 분류
+4. 남은 것(과소)
+   - (가) `_origins` 는 모든 호출 지점의 합집합이다. "한 경로라도" 를 묻는 M9 `pl` 에는 맞다.
+     - 다만 "모든 경로가" 조건으로 쓴 곳은 생성기의 경로별 치환과 다르다. M4·M5 의 `o_ <= {state,param}`, M2 의 `== {"state"}`·식별자별 ok 가 그렇다.
+     - 권고: 교집합 조건으로 바꾸고, 섞이면 sub `mixed_origin`/`mixed` 를 남긴다.
+   - (나) modifier 인자를 치환하지 않는다. call_sites 가 FunctionCall 만 모은다. 생성기는 `_walk_function` 201–212 에서 ModifierInvocation 인자로 치환한다.
+   - (다) M9 의 상태 판정이 여전히 `_state_ids` 직접 참조라서, 라이브러리 storage 포인터 `self.x -= v` 를 놓친다.
+   - (라) 0.8 이상 SafeMath.sub 는 어디에도 안 잡힌다. 판 제한은 정의 문구 그대로이고 정의 취지와 맞지 않는다는 것이 이 세션 의견이다. 정의를 고칠지는 검증 세션이 판단한다.
+   - (마) M5 묶음 키 (노드 id, 식)라서, 대상과 modifier 사이의 같은 상태 배열이 다른 묶음으로 간다(드묾).
+5. 새 과대: 찾지 못했다.
+
+## I-2026-12-13-96 — I-95 검증 성립, SHAPE_DEFINITIONS M9 SafeMath 문구 정정(판 제한 아님), 생성기 판 가름 없음 확인
+
+1. 검증 세션 회신: I-95 성립.
+   - 코드 위치를 확인했다(shapes_a 506·518·394 행 부분집합 조건, 361·408·412 행 `_state_ids`, 생성기 `_walk_function` 201–212).
+   - 다음 제안을 baseline 수정 목록으로 넘겼다.
+     - 교집합 조건과 mixed_origin
+     - M2 경로 상관(어려우면 mixed 와 한계)
+     - modifier 인자 치환
+     - M9 상태 판정을 `_origins` 로
+     - M5 묶음 키(어려우면 한계)
+2. 정의 판단(검증 세션): M9 SafeMath 의 "(0.8 미만)" 은 판 제한이 아니다. 문구 정정을 맡았다.
+   - `evaluation/Dataset/SHAPE_DEFINITIONS_GENERATOR.md` 를 고쳤다. 수정 전 사본은 `runlogs/I-2026-12-13-96/before/`(7c0cfd448f43), 수정 후는 6fd378bfb8f2 다. CRLF 203 줄, 바뀐 줄은 M9 (b) 한 줄이다.
+   - 새 문구: "SafeMath `.sub`(`trySub` 제외)는 판과 무관하게 같은 모양이다. 0.8 이상에서는 checked `-` 와 같은 검사다." 정정 사유와 출처(검증 세션 판단, I-95·I-96)를 붙였다.
+3. 생성기 판 가름 확인: 생성기는 M9 를 다루지 않는다(정의 "생성기 대응: 없음").
+   - `ast_conds`·`base_point`·`gen_cases`·`make_cases` 에서 SafeMath·trySub·판(0.8) 가름 코드를 찾았는데 없었다.
+   - 유일하게 잡힌 `make_cases.py` 779 행 주석("0.8 에서는 revert")은 동등 키 `칸 ± 상수` 계산의 음수 처리이고 M9 와 무관하다.
+   - 그래서 정의와 생성기가 어긋나지 않는다.
+4. 엔진 실행 정지 계속((라)).
+
+## I-2026-12-13-97 — I-96 검증 성립(회신 메시지가 기록), 엔진 실행 정지 계속
+
+1. 검증 세션 회신: I-96 성립.
+   - SHAPE_DEFINITIONS 7c0cfd448f43 → 6fd378bfb8f2, CRLF 203/203 이고 바뀐 줄은 176 행 하나다. 문구와 정정 사유가 전달 내용과 같다.
+   - 검증 세션이 생성기 네 파일에서 SafeMath·trySub 를 다시 찾았고 0 건이다. "생성기는 M9 를 다루지 않음" 과 맞는다.
+2. 엔진 실행 정지는 (라)가 끝날 때까지 계속된다. 대기 중인 작업은 없다.
+
+## I-2026-12-13-98 — survey v2 보충(B-2026-12-13-134) 재확인: I-95 지적 해소, 경로 사슬은 생성기와 같음, 상한 64 는 M9 에서 조용히 빠질 수 있음
+
+1. 요청(검증 세션): `shapes_a.py` 1921d793b7fb 가 I-95 과소 지적을 해소했는지, 경로 사슬이 생성기 경로별 치환과 같은지, 상한 64, 새 과대를 본다.
+   - 읽기만 했다. scan 은 돌리지 않았다((라) 시간 분포에 부하를 주지 않으려고).
+2. 결과 파일: `runlogs/I-2026-12-13-98/review_survey_v2b.md`(674f296cddeb).
+3. 해소된 것
+   - 교집합 조건·mixed_origin
+   - M2 경로 상관(`oks` any)
+   - modifier 인자 치환(241–247, 생성기 `_walk_function` 201–212 와 같은 대응)
+   - M9 출처 판정(`self.x` 포함)과 SafeMath 판 제한 삭제
+   - M5 키
+4. 경로 사슬: 생성기 subst 사슬을 반대 방향으로 따라가는 것과 같은 결과다(using-for 수신자, storage 포인터 init 포함). 차이는 둘이고 작다.
+   - 되부름 처리: survey 는 고리에서 끊고, 생성기는 깊이 상한에서 끊는다.
+   - 깊이 무제한.
+5. 상한 64: 많이 불리는 라이브러리·helper 본문에서 걸린다. 0.8 SafeMath.sub 본문의 `a - b` 같은 곳이다.
+   - M9 는 cap 을 남기지 않아 조용히 빠질 수 있다.
+   - 권고: 식별자 하나의 출처만 묻는 곳(M4 X, M5 A/B, M9 stl/pl)은 v2 합집합 `_origins`(메모이즈)를 쓴다. 상한이 없고 정확하다.
+   - `_chains` 는 M2 resolvable 에만 쓴다. 아니면 최소한 M9 에도 chain_cap 을 남기고 scan 에서 모양별 cap 수를 낸다.
+6. 새 과대(작음)
+   - M2 `oks` 가 storage 읽기가 아닌 경로도 본다.
+   - M5 는 A·B 의 진입 출처가 서로 다른 경로여도 센다.
+   - 이전부터 있던 것: M9 stl·pl 이 뿌리가 아닌 아무 식별자(index 의 상태변수)로 state 를 판정한다. 뿌리 출처로 보는 것이 정의에 맞다.
+
+## I-2026-12-13-99 — I-98 검증 성립(회신 메시지가 기록), survey 코드 리뷰 라운드 닫힘, 엔진 실행 정지 계속
+
+1. 검증 세션 회신: I-98 성립. survey 코드 리뷰 라운드는 여기서 닫는다.
+2. baseline 에 넘긴 것(검증 세션)
+   - 꼭 고칠 것: M4 X·M5 A/B·M9 stl/pl 은 합집합 `_origins`(메모이즈)로 바꾼다. `_chains` 는 M2 resolvable 에만 쓰고 chain_cap 을 남긴다. scan 에 모양별 chain_cap 수를 낸다.
+   - 싸면 고칠 것: M9 를 뿌리 출처로 보기, M2 oks 를 state 경로로 한정하기.
+   - 한계로 적을 것: M5 의 A·B 경로 불일치, 되부름을 끊는 방식 차이.
+3. 다음 단계: (라) 뒤에 baseline 이 v2 scan 을 돌리고, 검증 세션이 독립 AST 로 대조한다.
+   - 그 뒤 남는 차이는 한계로 적고 리뷰를 더 돌리지 않는다.
+   - 이유: survey 는 튜닝 묶음의 모양 덮음과 H 실패 분포를 보고하는 용도라, 남은 작은 과대·과소가 결론을 바꾸지 않는다.
+4. 엔진 실행 정지는 (라)가 끝날 때까지 계속된다. 대기 중인 작업은 없다.
+
+## I-2026-12-13-100 — (라) sweep_v1 표시 대상 처리: 형변환 상수 폭 결함 수정(생성기 d2-b.6), 타입 끝 비교 분리, engine_error 3 원인 진단(수정 전)
+
+받은 것: 검증 세션의 엔진 정지 해제와 의견 메시지, baseline 의 보고 `REPLY_baseline_sweep_v1.md`·`runlogs/B-2026-12-13-136/sweep_v1_report/`(report.json e15f1d02e4e9, 케이스 사본 61). 봉인 폴더는 보지 않았다. 보고 밖에서 본 것은 원천 소스와, 이 세션이 다시 만든 9 함수 케이스뿐이다.
+
+1. **(가)+(라) 생성기 결함: 비교 상수의 정수 형변환을 폭으로 자르지 않았다.**
+   - 위치: `ast_conds.Walk.const` 의 typeConversion 갈래. 안쪽 값을 그대로 돌렸다(주소만 따로 처리).
+   - 결과: `uint(int(-1))`·`uint112(int112(-1))`·`uint256(int256(-1))` 가 c = −1 이 되었다. 같은 파일의 `const_value`·`_cast_to` 는 폭을 자르고 있었다(27-16).
+   - sweep_v1 에서 드러난 것
+     - 기준 B 위반 1: UniswapV2ERC20.transferFrom.
+     - unsatisfiable 5: 모두 c = −1 이다. Comp.approve `rawAmount == uint256(int256(-1))` 1건, UniswapV2Pair._update `balance0/1 <= uint112(int112(-1))` 2건, UniswapV2Pair.sync 의 IReturn 칸 2건.
+     - 보고의 report.json 과 케이스 사본으로 확인했다.
+   - 수정: 정수 타입으로의 형변환이면 `_wrap(c, signed, bits)` 를 적용한다. 주소 갈래는 예전대로 둔다. `base_point.VERSION` 을 d2-b.5 → d2-b.6 으로 올렸다.
+   - 해시
+     - ast_conds.py 8159196aceb9 → 83202f1e9724.
+     - base_point.py 793f7f435cf1 → f99223682bab(아래 2 포함).
+     - 수정 전 사본: `runlogs/I-2026-12-13-100/before/`.
+   - 재현: 9 함수를 `gen_cases.py --boundary --defs repro/defs.txt` 로 다시 만들었다(27 s, 출력 `cases_b_fix/`). 9 함수는 보고의 6 함수와 Comp.approve·UniswapV2Pair.sync·_update 이다.
+     - transferFrom: c = 2^256−1, 기준점 2^256−2, crosses_w1 참, 위반 0.
+     - _update: balance0·1 의 c = 2^112−1, 기준점 = c, 걸침.
+     - sync: IReturn 두 칸이 기준점을 얻는다. unsatisfiable 0.
+     - Comp.approve: 기준점 rawAmount = 2^256−1(if 참 쪽)이 되고, safe96(418 행)의 `< 2^96` 과 kept/wanted 충돌 하나가 남는다. 첫 비교가 정한다는 기존 규칙(27-33)대로라 기록 대상이다.
+   - 영향 범위(정적): `scan_cast_consts.py` → `cast_const_hits.json` a247a8adf5a6. 415 단위에서 옛·새 Walk.const 값이 다른 typeConversion 노드는 20 개이고, 7 타깃에 있다.
+     - 감싸는 함수: UniswapV2ERC20.transferFrom(ERC20·Factory·Pair 단위), UniswapV2Pair._update(Pair·Factory 단위), Comp.approve·Comp.transferFrom(Comp·ArthLendingAMO·ArthPoolInvestorForV2 단위), ArthPoolRouterWithPermit 의 *WithPermit 4 개.
+     - *WithPermit 4 개는 비교가 아니라 외부 permit 호출 인자다. 케이스에 닿지 않을 것으로 본다.
+     - 함수를 거쳐 닿는 호출자(예: Pair.sync·mint·burn·swap → _update)도 바뀔 수 있다. 그래서 sweep_v1 에서 이 7 타깃의 케이스는 낡았다.
+     - 새로 드러난 것: Comp.transferFrom 의 `spenderAllowance != uint96(int96(-1))` 은 예전에 c = −1 로 기준점이 0 이었고, 표시 없이 지나갔다(지역 별칭이라 기준 B 대상이 아니었던 것으로 보인다).
+2. **(나) 타입 끝 비교: 기준 B 에서 따로 센다(구현 세션 판단, 사용자 확인 전 — DECISIONS F-24).**
+   - uint8 칸 `<= 255` 는 타입 [0, 255] 안에 거짓 쪽이 없다. 폭 1 이 경계를 걸칠 수 없고 생성기가 고칠 것도 없다.
+   - `base_point.finish`: 걸치지 않는 비교 중, 칸 타입 범위의 끝과 c−1·c·c+1 에서 참·거짓이 갈리지 않는 것은 `criterion_b.type_tautology` 로 옮긴다. 비교 연산이 <,<=,>,>=,==,!= 뿐이라 이 다섯 점으로 충분하다. 위반은 그대로 위반이다.
+   - 재생성 결과: initReserve·setAssetEModeCategory 는 위반 0, type_tautology 1.
+   - DECISIONS: 확정 결정이 아니므로 F-24 로만 적었다. 해시 c3f3d35d903f → 292b573b21d7, 사본 before/.
+3. **회귀** `temp/test_gen_cases.py`(0aee054ecb1a, 사본 before/): BP_SRC 에 castMax·castNarrow·tauto 를 더했다. 결과는 PASSED.
+   - castMax: c = 2^256−1, 기준점 2^256−2, 위반 0.
+   - castNarrow: c = 2^112−1, unsatisfiable 아님.
+   - tauto: violations 0, type_tautology [k].
+4. **(다) engine_error 3 원인 진단 — 수정하지 않았다.**
+   - 재현 스크립트: `repro/repro_target.py`(타깃 + 케이스 iqdebug), `repro/repro_mul2.py`, `repro/repro_oob.py`.
+   - (다-1) showAllocations 2건(ArthLendingAMO·ArthPoolInvestorForV2) "call to 'mul': expected 2 arguments, got 1" — **원인은 칸 도출(`engine_api._derive_debug_slots` 의 `ireturn_sites`)이다.**
+     - `(fnxMinePool.getUserFPTABalance(address(this))).mul(1e8)` 처럼 외부 호출을 괄호 하나로 싸면, `ireturn_sites` 가 수신자를 괄호에서 풀지 않는다(`_ap_unparen` 없음). 그러면 호출 지점을 찾지 못하고, `cls == "IReturn"` 대체 갈래가 사슬 전체 원문을 키로 등록한다.
+     - 그래서 가짜 IReturn 칸 `fnxMinePool.getUserFPTABalance().mul()`·`….mul().div()`·`fnxFPT_ARTH.balanceOf().mul()`… 이 생긴다.
+     - 생성기가 그 칸에 값을 넣으면 registry 에 (수신자, 함수, 반환 접근 `.mul`) 항목이 생긴다. `_assemble_ireturn_value` 가 uint 반환에 멤버 접근을 조립하지 못해 None 을 돌린다.
+     - 그 다음 `evaluate_library_function_call_context` 가 None 인 수신자를 첫 인자에서 말없이 뺀다. 그래서 인자 수가 어긋난다.
+     - 최소 재현: `r = (x.f(address(this))).mul(1e8);` → 칸 ['x.f()', 'x.f().mul()'] 이고, 괄호가 없으면 ['x.f()'] 이다.
+     - 케이스에서 가짜 키(.mul()·.div() 로 끝남)만 빼면 같은 케이스가 evaluate 를 통과한다.
+     - 정적 빈도(`scan_engine_patterns.py` → `engine_pattern_hits.json` 537f54dc8ffe): 외부 호출을 괄호로 싸고 멤버 호출을 붙인 꼴은 5 곳·3 타깃이다(ArthLendingAMO 3, ArthPoolInvestorForV2 1, ArthPool 1 `.sub`).
+     - 고칠 곳 제안: `ireturn_sites` 에서 수신자·top 을 `_ap_unparen` 으로 푼다(I35 때 접근 사슬에 넣은 것과 같은 규칙). `engine_api.py` 는 CLAUDE.md 의 코어 목록 밖이지만 칸 도출(입력 형식)을 바꾼다. 위 3 타깃의 칸 집합이 바뀌므로 검증 세션 조율 뒤에 고친다.
+     - 덧붙여(코어, 선택): Evaluation 4011 행에서 수신자 값이 None 이면 빼지 말고 그 자리에서 오류를 내는 편이 원인을 바로 보여 준다.
+   - (다-2) Controller.removeStableCoin "storage 참조 'self' 를 묶기 전에 썼다" — **원인은 Interpreter(코어)이고, 사용자 승인이 필요하다.**
+     - 케이스 입력은 `addressIndex[stableCoin]` = 10, `addresses` 원소 3 개다. 그래서 라이브러리 `StableCoin.remove` 의 `delete self.addresses[self.addressIndex[stableCoin]]` 가 배열 밖 index 이고, 실제로는 Panic(0x32) revert 다.
+     - `Engine._interpret_unary` 의 delete 갈래는 `resolve_lhs_expr` 를 먼저 부른다. 그 안에서 배열 밖 접근이 환경을 ⊥ 로 만들고, storage 참조 `self` 도 ⊥ 참조가 된다(탐침: is_bottom True, target None).
+     - 이어서 `update_left_var` → `Storage.expand_refs` 가 ⊥ 참조를 "묶이지 않은 참조" 로 보고 예외를 낸다. Evaluation 2029 행은 ⊥ 참조를 따로 처리하지만 expand_refs 는 그렇지 않다.
+     - 최소 재현(`repro_oob.py`): 참조 없이 `delete addresses[idx[a]]`(idx = 10)는 EXIT ⊥ 로 맞게 revert 한다. 라이브러리 `self` 를 거치면 ValueError 다. idx = 1 이면 둘 다 통과하고, 케이스를 index 1 로 바꿔도 통과한다.
+     - 정적 빈도: storage 참조(파라미터·지역)를 뿌리로 index 를 지나는 delete 는 39 곳·29 타깃이다. 오류는 배열 밖 index 를 주는 입력에서만 난다. 폭을 넓힌 실행(w > 0)에서는 더 나올 수 있다.
+     - 고칠 곳 제안(코어): delete 갈래에서 `resolve_lhs_expr` 뒤에 `_is_bottom_env(variables)` 면 그대로 돌린다. 문장 실행의 ⊥ strictness 와 같은 규칙이다(test_bottom_strict). 다른 방법으로 expand_refs 가 ⊥ 참조를 e 그대로 두게 할 수도 있다. 앞의 것이 범위가 좁다.
+5. **sweep_v1 에 미치는 것**
+   - 1·2 로 생성기 판이 d2-b.5 에서 d2-b.6 으로 바뀌었다.
+   - 낡은 케이스는 1 의 7 타깃(형변환 상수)과 2 의 2 함수(기준 B 집계만, 케이스 값은 같다)뿐이다.
+   - 다시 돌릴 범위·순서는 검증 세션 조율에 맡긴다. 7 타깃 재생성은 수 분 규모로 본다.
+   - 엔진 오류 2 갈래를 고치면 칸 도출과 해석이 바뀐다. 그때는 deps 재빌드(StaleBuild)와 회귀 전체를 다시 돌려야 한다.
+6. **baseline 메시지:** 보고는 baseline 세션이 이 세션에 직접 보냈다(B-136 넘김). 회신은 규칙대로 검증 세션을 거친다.
+
+## I-2026-12-13-101 — A28(M2) 질문 답: 정의 넓힘(struct 생성식 필드), Payments 꼴 제외 동의, memory 필드 별칭을 끊지 않던 결함 수정(생성기 d2-b.7)
+
+받은 것: 검증 세션의 확인 요청(VERIFY_B-2026-12-13-138 §2).
+
+1. **질문 1 — VotingEscrow 꼴: M2 정의를 생성기 동작에 맞춰 넓혔다.**
+   - 검증 세션의 코드 읽기가 맞다. 생성기는 VariableDeclarationStatement 에서 `_val_alias` 를 남긴다. 그리고 `_render_alias` 의 MemberAccess 갈래에서 struct 생성식을 만나면 `_struct_field` 로 그 멤버 자리 인자를 푼다.
+   - `SHAPE_DEFINITIONS_GENERATOR.md` M2 판정 둘째 줄을 바꿨다: "초기화식이 storage 읽기, 또는 초기화식이 struct 생성식이고 접근하는 멤버 자리의 인자가 storage 읽기". 생성기 대응 줄 번호도 고쳤다(_note_index 282·_render_alias 434·_invalidate_local 405).
+   - baseline 은 shapes_a 를 이 정의에 맞춘다.
+   - 해시 6fd378bfb8f2 → 738264e6ac68, 사본 before/.
+2. **질문 2 — Payments 꼴: 빼는 것에 동의한다.**
+   - Identifier 갈래가 값 별칭을 따라가지 않고, 반복 index `i` 를 거친다.
+   - M2 경계 사례에 "지역 memory 배열의 원소를 키로 쓰는 꼴은 정의 밖" 을 적었다.
+3. **질문 3 — 결함이다. 고쳤다(생성기 d2-b.7).**
+   - 원인: `_post` 는 `=` 대입만 보고 `_field_alias` 를 갱신했다.
+     - `l.e += 1`·`l.e++`·delete·더 깊은 경로 쓰기(`l.a.b = x`, `l.arr[i] = x`)는 별칭을 그대로 두었다.
+     - 그래서 그 뒤의 `m[l.e]` 도 초기화식(또는 struct 생성식 인자) 값으로 풀었다.
+     - `l = …` 로 통째로 다시 대입할 때 값 별칭은 버렸지만 필드 별칭은 남겼다.
+   - 수정: `ast_conds._invalidate_local`(새 함수)과 `_drop_fields` 를 더했다.
+     - `=` 아닌 대입·`++`·`--` 의 대상, 또는 깊은 경로 `=` 대입의 대상이 지역 memory 변수 l 의 멤버 m 을 지나면 `(l, m)` 을 "모름"(None)으로 둔다. `_render_alias` 는 None 을 만나면 풀지 않는다.
+     - l 자체에 delete 하거나 통째로 다시 대입하면 l 의 값·포인터·필드 별칭을 모두 버린다.
+     - 값 지역 자체의 `+=`·`++` 는 값 별칭을 남긴다. render 의 Identifier 갈래는 값 별칭을 쓰지 않고, `_entry_reads` 는 그 의존(초기화식이 읽는 진입 이름)이 계속 필요하기 때문이다.
+   - 버전: `base_point.VERSION` d2-b.6 → d2-b.7.
+   - 해시: ast_conds.py 83202f1e9724 → 6323413b92a5, base_point.py f99223682bab → 4f4f3e0907e2. 사본은 before/.
+   - 정의 문서 M2 경계 사례에 이 규칙과 한계 둘을 적었다.
+     - 한계 ①: key_resolved 가 원문 키 하나에 묶여, 같은 원문이 쓰기 전·후에 모두 있으면 쓰기 전 풀이만 남는다.
+     - 한계 ②: 같은 memory 객체의 다른 지역을 통한 쓰기는 끊지 않는다.
+4. **회귀** `temp/test_gen_cases.py` → PASSED(해시 0aee054ecb1a → e3d9361cecde).
+   - 새 묶음 `alias_write_part`(KR_SRC) 결과
+     - plain: `pts[v.e]` → {pts[epoch]}.
+     - afterInc(`v.e += 1`)·afterPP(`v.e++`): `pts[v.e]` 를 풀지 않는다.
+     - copyInc: 다른 필드는 그대로.
+   - 옛 ast_conds 로 같은 스니펫을 돌리면 afterInc·afterPP 가 {pts[epoch]} 으로 풀린다. 새 검사가 옛 코드에서 실패함을 확인했다.
+5. **영향 범위(정적, 엔진 실행 없음)**: `scan_alias_diff.py` → `alias_diff.json` 84cc4388cdcc. 선정 2,653 함수마다 옛·새 Walk 의 key_resolved·fixed_keys·recv_resolved 를 비교했다.
+   - 다른 함수는 **2 개**다: Aave FlashLoanLogic(2042:3936:22)과 Pool(8309:885:37, flash loan)이다.
+   - 원인: 반복 변수가 memory struct 필드다(`for (vars.i = 0; …; vars.i++)`). 옛 판은 `vars.i = 0` 별칭으로 `params.assets[vars.i]`·`reserves[vars.currentAsset]` 등을 index 0 으로 풀었다. 수신자 7 개도 `[0]` 칸으로 풀었고, `'0'`·`params.amounts[0]` 등을 폭 0 고정에 넣었다.
+   - 새 판은 이들을 풀지 않는다. 반복 index 는 풀 수 없다는 M2 경계 사례와 맞는다. 옛 판이 과하게 풀었던 것이다.
+   - VotingEscrow 11 함수는 바뀌지 않았다. `+=` 뒤 접근이 쓰기라서 key_resolved 가 같다.
+   - sweep_v1 에서 이 2 함수가 (확인 묶음 제외) 집합에 있으면 그 케이스는 낡았다. 다시 돌릴 범위는 I-100 의 7 타깃과 함께 검증 세션 조율에 맡긴다.
+
+## I-2026-12-13-102 — 엔진 수정 2 건(사용자 승인): 괄호로 싼 외부 호출의 IReturn 칸·delete 중 ⊥, deps 재빌드·회귀 56 통과·9 함수 재생성, DECISIONS 27-52(F-24 닫음), Comp.transferFrom 기준 B 판단
+
+받은 것
+- 사용자 승인: 이 세션에서 "응 둘 다 고쳐줘". 검증 세션 질문 창 답도 같다 — ireturn_sites "고친다", delete ⊥ "승인", F-24 "따로 센다", 갱신 "전체 다시 돌리기"(VERIFY_I-2026-12-13-100 회신 메시지).
+- 중간에 사용자 요청으로 멈췄다. deps 재빌드를 시작 직후 중지했고, 남은 프로세스는 없었다.
+- 재개는 검증 세션이 전한 사용자 말 "이어서 진행해주라" 에 따랐다.
+
+1. **엔진 수정 (가) — 칸 도출(`engine_api._derive_debug_slots` 의 `ireturn_sites`).**
+   - 메서드 호출 단계에서 다음 수신자로 내려갈 때 `cur = top = _ap_unparen(recv)` 로 바꿨다. 예전엔 `cur, top = recv, recv` 였다.
+   - `(x.f(a)).mul(b)` 의 안쪽 호출 지점 `x.f()` 를 이제 찾는다. 그래서 대체 갈래가 사슬 전체를 IReturn 칸(`x.f().mul()`)으로 등록하지 않는다.
+   - 수신자 자체의 인터페이스 판정(`iface_of(recv)`)은 바꾸지 않았다. 괄호로 싼 수신자에 대한 바깥 호출(`(IERC20(t)).balanceOf()`)의 동작은 예전과 같다. 범위를 좁게 잡은 것이다.
+   - 해시 ff524fd89041 → 478134933731, 사본 before/.
+2. **엔진 수정 (나) — 코어 `Interpreter/Engine._interpret_unary` 의 delete 갈래.**
+   - `resolve_lhs_expr` 뒤에 `_is_bottom_env(variables)` 이면 그대로 돌린다. 입구의 ⊥ 규칙을 위치를 푼 뒤에 한 번 더 적용한 것이다.
+   - 배열 밖 index 를 storage 참조로 delete 하는 경우가 이제 Panic revert(EXIT ⊥)가 된다. 예외가 아니다.
+   - 해시 f8bfe8440189 → 5660b566e910, 사본 before/.
+3. **회귀**
+   - `temp/test_expr_fixes.py` 에 F·G 를 더했다(db59ab57d259 → 555cf3a480b4).
+     - F: 칸이 ['x.f()', 'y.g()'] 이고 (10·3)/5 = 6 이다.
+     - G: idx 1 → done [1,1], idx 10 → done ⊥.
+   - 옛 엔진에서 같은 꼴이 실패함은 I-100 재현(`repro_mul2.py` 의 가짜 칸, `repro_oob.py` 의 lib 10 ValueError)으로 확인했다. 수정 뒤 같은 재현은 모두 ok 이다.
+   - deps 재빌드: `build_deps --jobs 1`, 415 타깃, 폐포 실패 0, 490 s(`build_deps.log`).
+   - temp/ 회귀 전체(`run_regress.sh`, 목록은 I-66 과 같다, `regress/summary.txt` bc189bf88ce1)
+     - 56 개가 모두 rc=0, FAIL 0 이다. test_transaction 은 33 passed.
+     - 요약 첫 줄 `build_deps rc=2` 는 테스트가 아니다. I-66 요약의 머리줄 이름이 목록에 섞여 없는 `temp/build_deps.py` 를 부른 것이다.
+     - 빠진 것은 `test_slot_roundtrip`(옛 48 케이스, CLAUDE.md 대로)과 서버가 필요한 test_http·test_vault 다.
+4. **9 함수 재생성**(`gen_cases --boundary --defs …/I-100/repro/defs.txt`, `cases_b_fix/` manifest 406fd0dc67bb, 생성기 d2-b.7, engine_commit 3d40026f+dirty)
+   - stage ok 9, engine_check ok 9 이다. engine_error 는 3 에서 0 이 되었다.
+   - completeness 는 full 6·partial 3, 기준 B 위반 0, type_tautology 2(initReserve·setAssetEModeCategory), unsatisfiable 0 이다.
+   - showAllocations 두 함수의 IReturn 칸에는 `….mul()`·`….div()` 가 없다(ArthLendingAMO 9 칸, ArthPoolInvestorForV2 6 칸).
+   - 관찰(생성기, 이번엔 바꾸지 않음): removeStableCoin 의 기준 케이스는 `addressIndex[stableCoin]` = 10(배열 index, 폭 0 고정)이고 원소는 3 개다. 그래서 기준 실행이 배열 밖 delete 로 revert 한다. 엔진은 이제 맞게 ⊥ 를 낸다. 하지만 기준점이 "검사를 통과하는 쪽" 이라는 취지에는 맞지 않는다. 배열 index 칸 값을 넣은 원소 수 안으로 고를지는 sweep_v2 뒤 판단 거리로 남긴다.
+5. **DECISIONS**(292b573b21d7 → a7f2005be095, 사본 before/)
+   - 27-52 를 새로 넣었다: 판단 기준 B 에서 타입 범위 전체에서 갈리지 않는 비교는 `type_tautology` 로 따로 센다. 출처는 사용자 결정 "따로 센다" 와 VERIFY_I-2026-12-13-100 §3.
+   - F-24 는 "해결: 27-52" 로 지웠다.
+6. **Comp.transferFrom 과 기준 B — 판단: 정의상 한계로 적는다. 다만 규모가 커서 결정 거리로 올린다.**
+   - I-100 의 내 서술을 정정한다. "예전에 c = −1 로 기준점이 0" 은 틀렸다.
+     - `spenderAllowance != uint96(int96(-1))` 의 왼쪽은 지역 값 변수다. 기준점 계산(`base_point`, 비교 쪽 `walk.render`)은 진입 이름으로 render 되지 않는 쪽을 쓰지 않는다. 그래서 형변환 수정 전에도 이 비교로 기준점이 정해진 적이 없다.
+     - `spenderAllowance` 의 초기화식 `allowances[src][spender]` 도 지역 `spender`(= msg.sender)를 거쳐 별칭으로 풀리지 않는다. 형변환 수정은 이 케이스에 닿지 않는다(cast_const_hits 의 노드 단위 집계는 "값이 바뀌는 노드" 이지 "바뀌는 케이스" 가 아니다).
+   - 정의: 27-31 (가)는 "첫 직접 비교 상수", 27-32 (나)는 "진입 값 그대로인 칸" 이다. 지역 값 별칭을 거친 비교는 정의 밖이므로 기준 B 의 결함이 아니라 한계다.
+   - 규모(정적, `scan_local_alias_cmp.py` → `local_alias_cmp.json` f8d0594df7f7, 엔진 실행 없음)
+     - 대상: 검사 조건의 비교 원자 중 한쪽이 상수이고, 다른 쪽이 render 되지 않는 지역 값 변수인데 초기화식(상수 제외)이 진입 이름으로 풀리는 것.
+     - 결과: 2,653 함수 중 **386 함수·684 원자**다. 초기화식이 외부 반환 칸인 것이 119, 상태변수·파라미터인 것이 565 다. 근사라서, 별칭이 비교 전에 다시 쓰였는지는 보지 않았다.
+     - 예: Compound CToken 의 `uint allowed = comptroller.mintAllowed(…); if (allowed != 0) return fail…` 는 조기 return 회피(27-31 (가))가 적용되지 않는 꼴이다. Comp 의 `uint32 n = numCheckpoints[a]; if (n > 0)` 도 그렇다.
+   - 선택지 둘 다 사용자 결정 거리다. 지금은 생성기를 바꾸지 않았다.
+     - (A) 한계로 적는다.
+     - (B) 기준점을 지역 값 별칭까지 넓힌다. 비교 쪽을 `_render_alias`·값 별칭으로 풀고, 그 뿌리가 비교 전에 쓰였으면 풀지 않는다. 넓힌다면 sweep_v2 전에 넣어야 판이 섞이지 않는다.

@@ -43,18 +43,22 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 
 **판정**: storage mapping·배열 접근의 index 식이 다음 꼴이다.
 - 지역 memory 변수의 멤버(또는 그 변수)다.
-- 그 지역 변수의 초기화식이 storage 읽기(`L memory l = lk2[id]`)다.
+- 그 지역 변수의 초기화식이 storage 읽기(`L memory l = lk2[id]`)다. 또는 초기화식이 struct 생성식이고, 접근하는 멤버 자리의 인자가 storage 읽기다(`V memory v = V(0, epoch)` 뒤 `pts[v.e]` = `pts[epoch]`, VotingEscrow `CheckPointVars(…, epoch, …)` 꼴). (2026-12-13 넓힘 — 생성기 `_render_alias` 의 structConstructorCall 갈래와 맞춤, VERIFY_B-2026-12-13-138 §2-3, LOG_impl I-101)
 
 예: `sc[l.e]`. 초기화식이 타깃 진입 이름(파라미터·상태변수·msg.*)으로만 이루어지면 "풀 수 있음", 아니면 "풀 수 없음" 이다.
 
 **생성기 대응**
-- `ast_conds._note_index`(282)가 `_render_alias` 로 `key_resolved` 를 기록한다.
+- `ast_conds._note_index`(282)가 `_render_alias`(434)로 `key_resolved` 를 기록한다. 필드 별칭을 끊는 곳은 `_invalidate_local`(405)이다.
 - `make_cases.Builder._resolved_key`(596)와 mapping·requiresIndex 갈래가 쓴다.
 
 **경계 사례**
 - 그 지역 변수의 뿌리(또는 초기화식이 읽는 뿌리)를 접근 **전에** 이 함수에서 쓰면, 진입 값 키가 아니라서 풀지 않는다.
 - struct 통째 복사 뒤 필드 접근(`Payment memory p = tokenPayments[id]; … receivers[p.receiver]`)도 같은 꼴이다.
 - 반복 index 를 거치면(`l = arr[i]`) 풀 수 없다.
+- 지역 memory **배열의 원소**를 키로 쓰는 꼴(`uint256[] memory a = paymentIds[r]; … tokenPayments[a[i]]`, Payments)은 정의 밖이다. 생성기 `_render_alias` 의 Identifier 갈래는 값 별칭을 따라가지 않는다.
+- 그 멤버를 `=` 가 아닌 방법(`+=`·`-=`·`++`·`--`·delete, 또는 `l.m.x = …`·`l.m[i] = …` 같은 더 깊은 경로 쓰기)으로 바꾼 **뒤**의 접근은 풀지 않는다(2026-12-13, LOG_impl I-101). `l.m = x` 는 그 뒤의 `l.m` 을 x 로 푼다(예전 그대로). l 을 통째로 다시 대입하거나 delete 하면 옛 필드 별칭을 버린다.
+  - 한계 ①: `key_resolved` 는 원문 키 하나에 묶인다. 같은 원문(`pts[v.a]`)이 쓰기 전·후에 모두 있으면 쓰기 전 풀이만 남는다.
+  - 한계 ②: 같은 memory 객체를 가리키는 다른 지역(`L memory l2 = l;`)을 통한 쓰기는 l 의 별칭을 끊지 않는다.
 
 ## M3. msg.sender 대 상수 / immutable 주소 (27-43 (가))
 
@@ -173,7 +177,7 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 - (a) 검사 원자가 비교이고 양쪽이 모두 상수가 아니며, 한쪽 이상이 상태변수 칸과 파라미터의 산술식이다. 예: `_balances[to] + value <= _totalSupply`.
   - 칸 대 칸 단독 비교(`a[x] <= b`)도 따로 센다.
 - (b) checked 산술(0.8 이상, `unchecked` 블록 밖)의 `-=`·`-` 에서 두 피연산자가 모두 상태변수 칸, 또는 칸과 파라미터다. underflow 가능성으로, 예는 `_totalSupply -= value`, `balances[a] - amt` 다.
-  - SafeMath `.sub` 호출(0.8 미만)도 같은 꼴로 센다.
+  - SafeMath `.sub`(`trySub` 제외)는 판과 무관하게 같은 모양이다. 0.8 이상에서는 checked `-` 와 같은 검사다. (2026-12-13 정정: 예전 문구 "(0.8 미만)" 은 checked `-` 와의 대응 설명이었고 판 제한이 아니었다 — 검증 세션 판단, LOG_impl I-95·I-96. 생성기는 M9 를 다루지 않으며(아래 "생성기 대응: 없음") SafeMath·판으로 가르는 코드가 없다.)
 
 **생성기 대응**: 없음(기준점 규칙 밖, 한계로 기록).
 

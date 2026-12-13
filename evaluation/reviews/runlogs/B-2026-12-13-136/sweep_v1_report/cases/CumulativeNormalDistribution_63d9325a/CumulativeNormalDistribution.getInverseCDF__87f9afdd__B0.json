@@ -1,0 +1,197 @@
+{
+ "case_id": "CumulativeNormalDistribution_63d9325a::CumulativeNormalDistribution.getInverseCDF(int128)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/CumulativeNormalDistribution.sol|CumulativeNormalDistribution|1819:420:1",
+ "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/CumulativeNormalDistribution.sol",
+ "file": "norm_sources/CumulativeNormalDistribution_63d9325a/CumulativeNormalDistribution.sol",
+ "contract": "CumulativeNormalDistribution",
+ "function": "getInverseCDF",
+ "sig": "getInverseCDF(int128)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "p",
+   "type": "int128",
+   "value": 18446744073709551615
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "p",
+    "center": 18446744073709551615,
+    "signed": true,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      18446744073709551614,
+      18446744073709551616
+     ],
+     "2": [
+      18446744073709551613,
+      18446744073709551617
+     ],
+     "3": [
+      18446744073709551612,
+      18446744073709551618
+     ],
+     "4": [
+      18446744073709551611,
+      18446744073709551619
+     ],
+     "5": [
+      18446744073709551610,
+      18446744073709551620
+     ]
+    },
+    "boundary": {
+     "op": ">=",
+     "c": 18446744073709551616,
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "CumulativeNormalDistribution.sol",
+      "line": 65,
+      "src": "CumulativeNormalDistribution.sol:1893:81"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "p": {
+   "t": "interval",
+   "lo": "18446744073709551615",
+   "hi": "18446744073709551615"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.5",
+  "centers": {
+   "p": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "CumulativeNormalDistribution.sol",
+     "line": 65,
+     "src": "CumulativeNormalDistribution.sol:1893:81"
+    },
+    "op": ">=",
+    "c": 18446744073709551616,
+    "truth": false
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "p",
+    "kept": 18446744073709551615,
+    "wanted": 1,
+    "where": {
+     "file": "CumulativeNormalDistribution.sol",
+     "line": 65,
+     "src": "CumulativeNormalDistribution.sol:1893:81"
+    }
+   },
+   {
+    "slot": "p",
+    "kept": 18446744073709551615,
+    "wanted": 17985575471866812826,
+    "where": {
+     "file": "CumulativeNormalDistribution.sol",
+     "line": 69,
+     "src": "CumulativeNormalDistribution.sol:1984:249"
+    }
+   },
+   {
+    "slot": "p",
+    "kept": 18446744073709551615,
+    "wanted": 461168601842738790,
+    "where": {
+     "file": "CumulativeNormalDistribution.sol",
+     "line": 71,
+     "src": "CumulativeNormalDistribution.sol:2069:164"
+    }
+   }
+  ],
+  "unmatched": 115,
+  "unmatched_why": {
+   "not_direct": 115
+  },
+  "early_return": 4,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.5",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8",
+  "slot_fingerprint": "6d1666f01699a807",
+  "source_sha256": {
+   "ABDKMath64x64.sol": "7bc5b5bb09f172ba05351d051c8061eb4a3ce817eae6682038e4a9df3eb2e1a4",
+   "CumulativeNormalDistribution.sol": "2ba861cc663aeff5b6991fba2f1801cd82ccc4a423d42bab942a6ca7ccaaccef"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

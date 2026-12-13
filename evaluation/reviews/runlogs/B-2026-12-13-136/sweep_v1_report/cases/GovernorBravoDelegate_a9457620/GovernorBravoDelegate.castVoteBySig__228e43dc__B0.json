@@ -1,0 +1,730 @@
+{
+ "case_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.castVoteBySig(uint256,uint8,uint8,bytes32,bytes32)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|8775:680:0",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol",
+ "file": "norm_sources/GovernorBravoDelegate_a9457620/GovernorBravoDelegate.sol",
+ "contract": "GovernorBravoDelegate",
+ "function": "castVoteBySig",
+ "sig": "castVoteBySig(uint256,uint8,uint8,bytes32,bytes32)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "block.number": 18000000,
+  "block.chainid": 1
+ },
+ "params": [
+  {
+   "name": "proposalId",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "support",
+   "type": "uint8",
+   "value": 2
+  },
+  {
+   "name": "v",
+   "type": "uint8",
+   "value": 20
+  },
+  {
+   "name": "r",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "s",
+   "type": "bytes32",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "state": [
+  {
+   "path": "initialProposalId",
+   "slot": "initialProposalId",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposalCount",
+   "slot": "proposalCount",
+   "value": 40,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "timelock",
+   "slot": "timelock",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "contract TimelockInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "comp",
+   "slot": "comp",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 0,
+    "type": "contract CompInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[10].startBlock",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].startBlock",
+   "value": 50,
+   "storage": {
+    "slot": "0x3e57c57b03145299956be61386751c5b285d460d484d5c2403a6be086d9d6bb1",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[10].againstVotes",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].againstVotes",
+   "value": 60,
+   "storage": {
+    "slot": "0x3e57c57b03145299956be61386751c5b285d460d484d5c2403a6be086d9d6bb4",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[10].forVotes",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].forVotes",
+   "value": 70,
+   "storage": {
+    "slot": "0x3e57c57b03145299956be61386751c5b285d460d484d5c2403a6be086d9d6bb3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[10].abstainVotes",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].abstainVotes",
+   "value": 80,
+   "storage": {
+    "slot": "0x3e57c57b03145299956be61386751c5b285d460d484d5c2403a6be086d9d6bb5",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[10].canceled",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].canceled",
+   "value": true,
+   "storage": {
+    "slot": "0x3e57c57b03145299956be61386751c5b285d460d484d5c2403a6be086d9d6bb6",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[10].endBlock",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].endBlock",
+   "value": 90,
+   "storage": {
+    "slot": "0x3e57c57b03145299956be61386751c5b285d460d484d5c2403a6be086d9d6bb2",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[10].eta",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].eta",
+   "value": 100,
+   "storage": {
+    "slot": "0x3e57c57b03145299956be61386751c5b285d460d484d5c2403a6be086d9d6bac",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[10].executed",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].executed",
+   "value": true,
+   "storage": {
+    "slot": "0x3e57c57b03145299956be61386751c5b285d460d484d5c2403a6be086d9d6bb6",
+    "offset": 1,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "comp.getPriorVotes()",
+   "value": 110,
+   "call": {
+    "receiver": "comp",
+    "receiver_address": "a2",
+    "function": "getPriorVotes",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getPriorVotes(address,uint256)",
+      "0x782d6fe1"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "timelock.GRACE_PERIOD()",
+   "value": 120,
+   "call": {
+    "receiver": "timelock",
+    "receiver_address": "a1",
+    "function": "GRACE_PERIOD",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "GRACE_PERIOD()",
+      "0xc1a287e2"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "initialProposalId",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "proposalCount",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalId].startBlock",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalId].againstVotes",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalId].forVotes",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalId].abstainVotes",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalId].endBlock",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalId].eta",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "proposalId",
+    "kind": "direct"
+   },
+   {
+    "slot": "support",
+    "kind": "data"
+   },
+   {
+    "slot": "v",
+    "kind": "data"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "proposalId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "support": {
+   "t": "interval",
+   "lo": "2",
+   "hi": "2"
+  },
+  "v": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "r": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "s": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "block.chainid": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "initialProposalId": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "proposalCount": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "timelock": {
+   "t": "address",
+   "id": 65537
+  },
+  "comp": {
+   "t": "address",
+   "id": 65538
+  },
+  "proposals[proposalId].startBlock": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "proposals[proposalId].againstVotes": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "proposals[proposalId].forVotes": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "proposals[proposalId].abstainVotes": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "proposals[proposalId].canceled": {
+   "t": "bool",
+   "v": "true"
+  },
+  "proposals[proposalId].endBlock": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "proposals[proposalId].eta": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "proposals[proposalId].executed": {
+   "t": "bool",
+   "v": "true"
+  },
+  "comp.getPriorVotes()": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "timelock.GRACE_PERIOD()": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.5",
+  "centers": {
+   "support": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 261,
+     "src": "GovernorBravoDelegate.sol:9690:75"
+    },
+    "op": "<=",
+    "c": 2,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "support",
+    "kept": 2,
+    "wanted": 0,
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 267,
+     "src": "GovernorBravoDelegate.sol:10066:313"
+    }
+   },
+   {
+    "slot": "support",
+    "kept": 2,
+    "wanted": 1,
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 269,
+     "src": "GovernorBravoDelegate.sol:10175:204"
+    }
+   }
+  ],
+  "unmatched": 17,
+  "unmatched_why": {
+   "not_direct": 15,
+   "slot_vs_slot": 2
+  },
+  "early_return": 7,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "proposalId": "direct",
+   "r": "data",
+   "s": "data",
+   "support": "data",
+   "v": "data"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.5",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8",
+  "slot_fingerprint": "6511d774c09e0ae7",
+  "source_sha256": {
+   "GovernorBravoDelegate.sol": "600ebb93136819461c10a5471ed2816e9de8c600c5616c1824b030914e89e755",
+   "GovernorBravoInterfaces.sol": "019270ac97f5e6b7ba53e3eae63e00fa9049eaf9ff31e81ddca8a2320dcac604"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 12,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

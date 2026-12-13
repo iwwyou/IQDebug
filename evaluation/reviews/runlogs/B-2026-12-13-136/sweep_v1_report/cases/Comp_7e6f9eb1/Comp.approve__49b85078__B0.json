@@ -1,0 +1,246 @@
+{
+ "case_id": "Comp_7e6f9eb1::Comp.approve(address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol|Comp|1821:448:0",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol",
+ "file": "norm_sources/Comp_7e6f9eb1/Comp.sol",
+ "contract": "Comp",
+ "function": "approve",
+ "sig": "approve(address,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "spender",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "rawAmount",
+   "type": "uint256",
+   "value": 79228162514264337593543950335
+  }
+ ],
+ "state": [
+  {
+   "path": "allowances[sender][a1]",
+   "index_sources": [
+    "msg.sender",
+    "spender"
+   ],
+   "slot": "allowances[msg.sender][spender]",
+   "value": 10,
+   "storage": {
+    "slot": "0x3417090f7c19489071935a637534d4c4406292a9c31f5f61d7990d61fcf251ac",
+    "offset": 0,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "rawAmount",
+    "center": 79228162514264337593543950335,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79228162514264337593543950334,
+      79228162514264337593543950336
+     ],
+     "2": [
+      79228162514264337593543950333,
+      79228162514264337593543950337
+     ],
+     "3": [
+      79228162514264337593543950332,
+      79228162514264337593543950338
+     ],
+     "4": [
+      79228162514264337593543950331,
+      79228162514264337593543950339
+     ],
+     "5": [
+      79228162514264337593543950330,
+      79228162514264337593543950340
+     ]
+    },
+    "boundary": {
+     "op": "<",
+     "c": 79228162514264337593543950336,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Comp.sol",
+      "line": 418,
+      "src": "Comp.sol:9802:32"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "allowances[msg.sender][spender]",
+    "center": 10,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "spender": {
+   "t": "address",
+   "id": 65537
+  },
+  "rawAmount": {
+   "t": "interval",
+   "lo": "79228162514264337593543950335",
+   "hi": "79228162514264337593543950335"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "allowances[msg.sender][spender]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.5",
+  "centers": {
+   "rawAmount": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Comp.sol",
+     "line": 418,
+     "src": "Comp.sol:9802:32"
+    },
+    "op": "<",
+    "c": 79228162514264337593543950336,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "rawAmount",
+    "why": "unsatisfiable",
+    "op": "==",
+    "c": -1,
+    "truth": true,
+    "where": {
+     "file": "Comp.sol",
+     "line": 115,
+     "src": "Comp.sol:1951:187"
+    }
+   }
+  ],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "spender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.5",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8",
+  "slot_fingerprint": "8be9b9feefbb1b81",
+  "source_sha256": {
+   "Comp.sol": "710f0af4516dfb60a7b6b106c332fb89968c665ddb3e5405c2714e0a3a2ddbfd"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

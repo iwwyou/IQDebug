@@ -30,6 +30,7 @@ DATASET = os.path.join(EVAL, "Dataset")
 NORM = os.path.join(DATASET, "norm_sources")
 RESULTS = os.path.join(HERE, "results")
 EIP170 = 24576
+SURVEY_VERSION = "v3"   # v3 (B-2026-12-13-142): M2 struct 생성식·멤버 단위 쓰기 경계, bytes·string 사본 출처, elem_bytes_string 정규식. v2 (B-2026-12-13-133): 라이브러리 visibility 무관 폐포, M2·M4·M5·M7·M8·M9 수정(shapes_a 머리말)
 
 ENV_MEMBERS = {("block", "timestamp"), ("block", "number"), ("block", "chainid"), ("block", "coinbase"),
                ("block", "gaslimit"), ("block", "basefee"), ("block", "prevrandao"), ("block", "difficulty"),
@@ -195,7 +196,7 @@ def _strip_conv(e):
 
 class Closure:
     """대상 함수(또는 배포 코드)에서 실행될 수 있는 코드 노드의 폐포: 본문 + modifier + 내부 호출(가상 함수는 대상
-    컨트랙트 선형화로 푼다) + 내부 라이브러리 함수. 외부 호출 너머는 따라가지 않는다."""
+    컨트랙트 선형화로 푼다) + 라이브러리 함수(visibility 무관, v2). 외부 호출 너머는 따라가지 않는다."""
 
     def __init__(self, idx, most_derived):
         self.idx = idx
@@ -288,13 +289,15 @@ class Closure:
             base = e.get("expression") or {}
             if base.get("name") == "super":
                 yield ref, True
-            elif ck == "library" and ref.get("visibility") in ("internal", "private"):
+            elif ck == "library":
+                # 라이브러리 함수는 visibility 와 무관하게 따라간다(survey v2, B-2026-12-13-133 — 생성기 ast_conds._callee 와 같은 정의,
+                # SHAPE_DEFINITIONS_GENERATOR 공통 폐포). public·external 라이브러리 본문은 DELEGATECALL 로 대상 storage 문맥에서 실행된다.
                 yield ref, False
             elif _type(base).startswith("type(contract ") or base.get("nodeType") == "Identifier" and \
                     self.idx.by_id.get(base.get("referencedDeclaration"), {}).get("nodeType") == "ContractDefinition" \
                     and ck != "library":
                 yield ref, False         # 기반 이름 호출 B.f()
-        # 그 밖(외부 호출, public 라이브러리)은 따라가지 않는다
+        # 그 밖(외부 호출·this·인터페이스)은 따라가지 않는다
 
 
 def deploy_roots(idx, cdef):
@@ -529,7 +532,10 @@ def scan(source, out):
                 for k in r["flags"]:
                     if not k.startswith("_"):
                         cover[k] += 1
-    summary = {"source": source, "selected": len(sel), "scanned": n_rows, "locate_errors": len(loc_err),
+    summary = {"survey_version": SURVEY_VERSION,
+               "files_sha256": {f: hashlib.sha256(open(os.path.join(HERE, f), "rb").read()).hexdigest()
+                                for f in ("shape_survey.py", "shapes_a.py")},
+               "source": source, "selected": len(sel), "scanned": n_rows, "locate_errors": len(loc_err),
                "targets_without_build": len(missing_build), "function_not_found": len(not_found),
                "shapes": {k: {"definition": SHAPES.get(k, A_DEFS.get(k, "(B7c) 컨트랙트 바이트코드에 링크 자리(linkReferences)가 있음")),
                               "population": pop[k], "pilot_covered": cover[k], "sub": dict(sub[k]),

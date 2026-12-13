@@ -1,0 +1,193 @@
+{
+ "case_id": "Harvester_eccaaf3f::VaultHarvester.getHarvestTransaction(uint256,bytes)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402|Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/Harvester.sol|VaultHarvester|150:1504:0",
+ "target": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/Harvester.sol",
+ "file": "norm_sources/Harvester_eccaaf3f/Harvester.sol",
+ "contract": "VaultHarvester",
+ "function": "getHarvestTransaction",
+ "sig": "getHarvestTransaction(uint256,bytes)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_farmProtocolNum",
+   "type": "uint256",
+   "value": 0
+  },
+  {
+   "name": "_data",
+   "type": "bytes"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "_data",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_farmProtocolNum",
+    "center": 0,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "Harvester.sol",
+      "line": 19,
+      "src": "Harvester.sol:337:1313"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_farmProtocolNum": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  }
+ },
+ "base_point": {
+  "version": "d2-b.5",
+  "centers": {
+   "_farmProtocolNum": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Harvester.sol",
+     "line": 19,
+     "src": "Harvester.sol:337:1313"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "_farmProtocolNum",
+    "kept": 0,
+    "wanted": 1,
+    "where": {
+     "file": "Harvester.sol",
+     "line": 26,
+     "src": "Harvester.sol:635:1015"
+    }
+   }
+  ],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 3
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.5",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8",
+  "slot_fingerprint": "60b03c2cace02b5b",
+  "source_sha256": {
+   "Harvester.sol": "f0e82a417afa3a02abf0e244e6ca423f3ee95e48f32d0dbec4906c2246328472",
+   "interfaces/IFujiAdmin.sol": "a4e6a5d7fa8b9198ad952e97471598d0d4261ffb3df519e7c93a9546b60ca5cd",
+   "interfaces/IHarvester.sol": "26ee6e0209be38a02b7e725d1c7336cdbab4a62a80c611c73d55916d7842e1b9"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

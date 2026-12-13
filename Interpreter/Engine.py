@@ -428,6 +428,11 @@ class Engine:
                 self._bind_memory(variables, operand.identifier, cur.typeInfo, None, stmt)
                 return variables
             target = self.up.resolve_lhs_expr(operand, variables)
+            # (2026-12-13 사용자 승인, LOG_impl I-102) 위치를 푸는 중에 환경이 ⊥ 가 될 수 있다(배열 밖 index = Panic revert) — 그 뒤 쓰기는
+            #   하지 않는다(입구의 ⊥ 규칙과 같다). 예전엔 이어진 update_left_var 의 expand_refs 가 ⊥ storage 참조(`self`)를
+            #   "묶기 전에 썼다" 로 읽어 예외를 냈다(sweep_v1 Controller.removeStableCoin).
+            if self._is_bottom_env(variables):
+                return variables
             if isinstance(target, (ArrayVariable, StructVariable, MappingVariable)):
                 # ★ (Phase 3a) 예전엔 구성 시점(`ContractAnalyzer.handle_delete._wipe`)에만 타입별 0 초기화가 있었고,
                 #   해석기는 피연산자에 정수 0 을 대입했다(복합 타입이면 틀린 결과). 의미를 해석기로 옮긴다.

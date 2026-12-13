@@ -1,0 +1,70 @@
+{
+ "summary": {
+  "generator": "d2-b.7",
+  "mode": "boundary",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8+dirty",
+  "generated": "2026-12-13T16:37:02",
+  "scope": "defs.txt",
+  "irel": false,
+  "functions": 9,
+  "stage": {
+   "ok": 9
+  },
+  "func_timeout_s": 1200,
+  "target_timeout_s": 1800,
+  "cases": 9,
+  "invalid_cases": 0,
+  "kinds": {
+   "B0": 9
+  },
+  "cases_per_function": {
+   "1": 9
+  },
+  "with_direct_comparison": 0,
+  "ast_not_found": 0,
+  "slot_check_ast_only": 0,
+  "const_diff_functions": 4,
+  "completeness": {
+   "full": 6,
+   "partial": 3
+  },
+  "unsupported_reason": {},
+  "unsupported_yul_detail": {},
+  "engine_check": {
+   "ok": 9
+  },
+  "unfilled_by": {
+   "tool": 10,
+   "generator": 1,
+   "unknown": 0
+  },
+  "evaluate_time_s": {
+   "n": 9,
+   "max": 0.445,
+   "p50": 0.119,
+   "p90": 0.445,
+   "mean": 0.169,
+   "over_60s": 0,
+   "at_or_over_limit": 0
+  },
+  "generation_cap_cases": {},
+  "completeness_engine_checked": {
+   "full": 6,
+   "partial": 3
+  },
+  "completeness_generation_cap": {},
+  "functions_without_case": []
+ },
+ "cases": {
+  "UniswapV2ERC20_26c7123c::UniswapV2ERC20.transferFrom(address,address,uint256)#B0": "UniswapV2ERC20_26c7123c/UniswapV2ERC20.transferFrom__f0cb3589__B0.json",
+  "UniswapV2Pair_3506098a::UniswapV2Pair.sync()#B0": "UniswapV2Pair_3506098a/UniswapV2Pair.sync__d3ec600f__B0.json",
+  "UniswapV2Pair_3506098a::UniswapV2Pair._update(uint256,uint256,uint112,uint112)#B0": "UniswapV2Pair_3506098a/UniswapV2Pair._update__a93ba849__B0.json",
+  "Comp_7e6f9eb1::Comp.approve(address,uint256)#B0": "Comp_7e6f9eb1/Comp.approve__49b85078__B0.json",
+  "ArthLendingAMO_f944e9ba::ArthLendingAMO.showAllocations()#B0": "ArthLendingAMO_f944e9ba/ArthLendingAMO.showAllocations__c89b7ce3__B0.json",
+  "ArthPoolInvestorForV2_6f02898f::ArthPoolInvestorForV2.showAllocations()#B0": "ArthPoolInvestorForV2_6f02898f/ArthPoolInvestorForV2.showAllocations__c89b7ce3__B0.json",
+  "ConfiguratorLogic_5ecb317f::ConfiguratorLogic.initReserve(contract IPool,struct ConfiguratorInputTypes.InitReserveInput)#B0": "ConfiguratorLogic_5ecb317f/ConfiguratorLogic.initReserve__a5fba54c__B0.json",
+  "PoolConfigurator_4832e4e1::PoolConfigurator.setAssetEModeCategory(address,uint8)#B0": "PoolConfigurator_4832e4e1/PoolConfigurator.setAssetEModeCategory__ea13a482__B0.json",
+  "Controller_5e5fc878::Controller.removeStableCoin(address)#B0": "Controller_5e5fc878/Controller.removeStableCoin__a48e8c12__B0.json"
+ },
+ "invalid": {}
+}

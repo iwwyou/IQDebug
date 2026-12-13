@@ -1,0 +1,226 @@
+{
+ "paren_call_member": [
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPool.sol",
+   "src": "9664:84:5",
+   "member": "sub"
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol",
+   "src": "4165:69:16",
+   "member": "mul"
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol",
+   "src": "4314:47:16",
+   "member": "mul"
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol",
+   "src": "6085:65:16",
+   "member": "mul"
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthPoolInvestorForV2.sol",
+   "src": "3601:78:16",
+   "member": "mul"
+  }
+ ],
+ "delete_via_storage_ref": [
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol",
+   "src": "4200:49:2",
+   "var": "marketToExit"
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol",
+   "src": "4209:49:2",
+   "var": "marketToExit"
+  },
+  {
+   "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/ERC721TokenVault.sol",
+   "src": "1206:24:17",
+   "var": "map"
+  },
+  {
+   "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/ERC721TokenVault.sol",
+   "src": "981:26:18",
+   "var": "set"
+  },
+  {
+   "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/ERC721VaultFactory.sol",
+   "src": "1206:24:18",
+   "var": "map"
+  },
+  {
+   "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/ERC721VaultFactory.sol",
+   "src": "981:26:19",
+   "var": "set"
+  },
+  {
+   "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/IndexERC721.sol",
+   "src": "1206:24:13",
+   "var": "map"
+  },
+  {
+   "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/IndexERC721.sol",
+   "src": "981:26:14",
+   "var": "set"
+  },
+  {
+   "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol",
+   "src": "1492:26:0",
+   "var": "set"
+  },
+  {
+   "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol",
+   "src": "1492:26:0",
+   "var": "set"
+  },
+  {
+   "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol",
+   "src": "1492:26:0",
+   "var": "set"
+  },
+  {
+   "target": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/tenderizer/WithdrawalLocks.sol",
+   "src": "1028:43:1",
+   "var": "_lock"
+  },
+  {
+   "target": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/tenderizer/WithdrawalPools.sol",
+   "src": "1513:39:1",
+   "var": "_pool"
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/EnumerableSet.sol",
+   "src": "980:26:0",
+   "var": "set"
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/structs/EnumerableMap.sol",
+   "src": "542:23:0",
+   "var": "map"
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/structs/EnumerableMap.sol",
+   "src": "981:26:1",
+   "var": "set"
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/structs/EnumerableSet.sol",
+   "src": "981:26:0",
+   "var": "set"
+  },
+  {
+   "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Asset/Asset.sol",
+   "src": "765:26:3",
+   "var": "self"
+  },
+  {
+   "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol",
+   "src": "747:52:5",
+   "var": "self"
+  },
+  {
+   "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol",
+   "src": "809:36:5",
+   "var": "self"
+  },
+  {
+   "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/StableCoin.sol",
+   "src": "747:52:0",
+   "var": "self"
+  },
+  {
+   "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/StableCoin.sol",
+   "src": "809:36:0",
+   "var": "self"
+  },
+  {
+   "target": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/IterableMapping.sol",
+   "src": "1223:24:0",
+   "var": "map"
+  },
+  {
+   "target": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/IterableMapping.sol",
+   "src": "1257:22:0",
+   "var": "map"
+  },
+  {
+   "target": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/IterableMapping.sol",
+   "src": "1461:23:0",
+   "var": "map"
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/DistributorGovernance.sol",
+   "src": "1041:26:10",
+   "var": "set"
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/LockManager.sol",
+   "src": "1041:26:12",
+   "var": "set"
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/MerkleDistributor.sol",
+   "src": "1041:26:19",
+   "var": "set"
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/AccessControlEnumerable.sol",
+   "src": "1041:26:7",
+   "var": "set"
+  },
+  {
+   "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/EnumerableSet.sol",
+   "src": "1041:26:0",
+   "var": "set"
+  },
+  {
+   "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol",
+   "src": "1206:24:9",
+   "var": "map"
+  },
+  {
+   "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol",
+   "src": "981:26:10",
+   "var": "set"
+  },
+  {
+   "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Governance/AccessControl.sol",
+   "src": "981:26:3",
+   "var": "set"
+  },
+  {
+   "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Utils/EnumerableMap.sol",
+   "src": "1206:24:0",
+   "var": "map"
+  },
+  {
+   "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/FXB/NFT/FraxBond_NFT.sol",
+   "src": "1206:24:11",
+   "var": "map"
+  },
+  {
+   "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/FXB/NFT/FraxBond_NFT.sol",
+   "src": "981:26:12",
+   "var": "set"
+  },
+  {
+   "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/ERC721TestToken.sol",
+   "src": "981:26:15",
+   "var": "set"
+  },
+  {
+   "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155PresetMinterPauser.sol",
+   "src": "981:26:12",
+   "var": "set"
+  },
+  {
+   "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/util/AccessControlEnumerable.sol",
+   "src": "981:26:3",
+   "var": "set"
+  }
+ ]
+}

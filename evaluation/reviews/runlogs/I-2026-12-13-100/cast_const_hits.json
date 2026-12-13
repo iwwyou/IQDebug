@@ -1,0 +1,265 @@
+{
+ "units": 415,
+ "hits": [
+  {
+   "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2ERC20.sol",
+   "src": "2365:13:0",
+   "type": "uint256",
+   "old": "('int', -1)",
+   "new": "('int', 115792089237316195423570985008687907853269984665640564039457584007913129639935)",
+   "in": [
+    [
+     "transferFrom",
+     "2227:306:0"
+    ]
+   ]
+  },
+  {
+   "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Factory.sol",
+   "src": "2365:13:0",
+   "type": "uint256",
+   "old": "('int', -1)",
+   "new": "('int', 115792089237316195423570985008687907853269984665640564039457584007913129639935)",
+   "in": [
+    [
+     "transferFrom",
+     "2227:306:0"
+    ]
+   ]
+  },
+  {
+   "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Factory.sol",
+   "src": "2290:19:2",
+   "type": "uint112",
+   "old": "('int', -1)",
+   "new": "('int', 5192296858534827628530496329220095)",
+   "in": [
+    [
+     "_update",
+     "2167:787:2"
+    ]
+   ]
+  },
+  {
+   "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Factory.sol",
+   "src": "2325:19:2",
+   "type": "uint112",
+   "old": "('int', -1)",
+   "new": "('int', 5192296858534827628530496329220095)",
+   "in": [
+    [
+     "_update",
+     "2167:787:2"
+    ]
+   ]
+  },
+  {
+   "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Pair.sol",
+   "src": "2365:13:0",
+   "type": "uint256",
+   "old": "('int', -1)",
+   "new": "('int', 115792089237316195423570985008687907853269984665640564039457584007913129639935)",
+   "in": [
+    [
+     "transferFrom",
+     "2227:306:0"
+    ]
+   ]
+  },
+  {
+   "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Pair.sol",
+   "src": "2290:19:1",
+   "type": "uint112",
+   "old": "('int', -1)",
+   "new": "('int', 5192296858534827628530496329220095)",
+   "in": [
+    [
+     "_update",
+     "2167:787:1"
+    ]
+   ]
+  },
+  {
+   "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Pair.sol",
+   "src": "2325:19:1",
+   "type": "uint112",
+   "old": "('int', -1)",
+   "new": "('int', 5192296858534827628530496329220095)",
+   "in": [
+    [
+     "_update",
+     "2167:787:1"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol",
+   "src": "1968:19:0",
+   "type": "uint256",
+   "old": "('int', -1)",
+   "new": "('int', 115792089237316195423570985008687907853269984665640564039457584007913129639935)",
+   "in": [
+    [
+     "approve",
+     "1821:448:0"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol",
+   "src": "2012:17:0",
+   "type": "uint96",
+   "old": "('int', -1)",
+   "new": "('int', 79228162514264337593543950335)",
+   "in": [
+    [
+     "approve",
+     "1821:448:0"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol",
+   "src": "3031:17:0",
+   "type": "uint96",
+   "old": "('int', -1)",
+   "new": "('int', 79228162514264337593543950335)",
+   "in": [
+    [
+     "transferFrom",
+     "2663:804:0"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Router/ArthPoolRouterWithPermit.sol",
+   "src": "1758:19:8",
+   "type": "uint256",
+   "old": "('int', -1)",
+   "new": "('int', 115792089237316195423570985008687907853269984665640564039457584007913129639935)",
+   "in": [
+    [
+     "mint1t1ARTHAndStakeWithPermit",
+     "1468:658:8"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Router/ArthPoolRouterWithPermit.sol",
+   "src": "2975:19:8",
+   "type": "uint256",
+   "old": "('int', -1)",
+   "new": "('int', 115792089237316195423570985008687907853269984665640564039457584007913129639935)",
+   "in": [
+    [
+     "mintAlgorithmicARTHAndStakeWithPermit",
+     "2679:670:8"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Router/ArthPoolRouterWithPermit.sol",
+   "src": "4360:19:8",
+   "type": "uint256",
+   "old": "('int', -1)",
+   "new": "('int', 115792089237316195423570985008687907853269984665640564039457584007913129639935)",
+   "in": [
+    [
+     "mintFractionalARTHAndStakeWithPermit",
+     "4034:726:8"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Router/ArthPoolRouterWithPermit.sol",
+   "src": "5647:19:8",
+   "type": "uint256",
+   "old": "('int', -1)",
+   "new": "('int', 115792089237316195423570985008687907853269984665640564039457584007913129639935)",
+   "in": [
+    [
+     "recollateralizeARTHAndStakeWithPermit",
+     "5346:695:8"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol",
+   "src": "1968:19:8",
+   "type": "uint256",
+   "old": "('int', -1)",
+   "new": "('int', 115792089237316195423570985008687907853269984665640564039457584007913129639935)",
+   "in": [
+    [
+     "approve",
+     "1821:448:8"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol",
+   "src": "2012:17:8",
+   "type": "uint96",
+   "old": "('int', -1)",
+   "new": "('int', 79228162514264337593543950335)",
+   "in": [
+    [
+     "approve",
+     "1821:448:8"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol",
+   "src": "3031:17:8",
+   "type": "uint96",
+   "old": "('int', -1)",
+   "new": "('int', 79228162514264337593543950335)",
+   "in": [
+    [
+     "transferFrom",
+     "2663:804:8"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthPoolInvestorForV2.sol",
+   "src": "1968:19:8",
+   "type": "uint256",
+   "old": "('int', -1)",
+   "new": "('int', 115792089237316195423570985008687907853269984665640564039457584007913129639935)",
+   "in": [
+    [
+     "approve",
+     "1821:448:8"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthPoolInvestorForV2.sol",
+   "src": "2012:17:8",
+   "type": "uint96",
+   "old": "('int', -1)",
+   "new": "('int', 79228162514264337593543950335)",
+   "in": [
+    [
+     "approve",
+     "1821:448:8"
+    ]
+   ]
+  },
+  {
+   "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthPoolInvestorForV2.sol",
+   "src": "3031:17:8",
+   "type": "uint96",
+   "old": "('int', -1)",
+   "new": "('int', 79228162514264337593543950335)",
+   "in": [
+    [
+     "transferFrom",
+     "2663:804:8"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,579 @@
+{
+ "case_id": "UniswapV2Pair_3506098a::UniswapV2Pair.sync()#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31|Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Pair.sol|UniswapV2Pair|1995:165:1",
+ "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Pair.sol",
+ "file": "norm_sources/UniswapV2Pair_3506098a/UniswapV2Pair.sol",
+ "contract": "UniswapV2Pair",
+ "function": "sync",
+ "sig": "sync()",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [],
+ "state": [
+  {
+   "path": "token0",
+   "slot": "token0",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "token1",
+   "slot": "token1",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserve0",
+   "slot": "reserve0",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 0,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserve1",
+   "slot": "reserve1",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 14,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "blockTimestampLast",
+   "slot": "blockTimestampLast",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 28,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "price0CumulativeLast",
+   "slot": "price0CumulativeLast",
+   "value": 20,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "price1CumulativeLast",
+   "slot": "price1CumulativeLast",
+   "value": 30,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "unlocked",
+   "slot": "unlocked",
+   "value": 1,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IERC20(token0).balanceOf()",
+   "value": 5192296858534827628530496329220095,
+   "call": {
+    "receiver": "IERC20(token0)",
+    "receiver_address": "a1",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IERC20(token1).balanceOf()",
+   "value": 5192296858534827628530496329220095,
+   "call": {
+    "receiver": "IERC20(token1)",
+    "receiver_address": "a2",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "balanceOf",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "reserve0",
+    "center": 1,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "UniswapV2Pair.sol",
+      "line": 98,
+      "src": "UniswapV2Pair.sol:2515:273"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "reserve1",
+    "center": 1,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "UniswapV2Pair.sol",
+      "line": 98,
+      "src": "UniswapV2Pair.sol:2515:273"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "blockTimestampLast",
+    "center": 10,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "price0CumulativeLast",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "price1CumulativeLast",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "unlocked",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 1,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "UniswapV2Pair.sol",
+      "line": 38,
+      "src": "UniswapV2Pair.sol:902:49"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 3,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "token0": {
+   "t": "address",
+   "id": 65537
+  },
+  "token1": {
+   "t": "address",
+   "id": 65538
+  },
+  "reserve0": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "reserve1": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "blockTimestampLast": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "price0CumulativeLast": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "price1CumulativeLast": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "unlocked": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "IERC20(token0).balanceOf()": {
+   "t": "interval",
+   "lo": "5192296858534827628530496329220095",
+   "hi": "5192296858534827628530496329220095"
+  },
+  "IERC20(token1).balanceOf()": {
+   "t": "interval",
+   "lo": "5192296858534827628530496329220095",
+   "hi": "5192296858534827628530496329220095"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.6",
+  "centers": {
+   "unlocked": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "UniswapV2Pair.sol",
+     "line": 38,
+     "src": "UniswapV2Pair.sol:902:49"
+    },
+    "op": "==",
+    "c": 1,
+    "truth": true
+   },
+   "IERC20(token0).balanceOf()": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "UniswapV2Pair.sol",
+     "line": 95,
+     "src": "UniswapV2Pair.sol:2270:104"
+    },
+    "op": "<=",
+    "c": 5192296858534827628530496329220095,
+    "truth": true
+   },
+   "IERC20(token1).balanceOf()": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "UniswapV2Pair.sol",
+     "line": 95,
+     "src": "UniswapV2Pair.sol:2270:104"
+    },
+    "op": "<=",
+    "c": 5192296858534827628530496329220095,
+    "truth": true
+   },
+   "reserve0": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "UniswapV2Pair.sol",
+     "line": 98,
+     "src": "UniswapV2Pair.sol:2515:273"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   },
+   "reserve1": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "UniswapV2Pair.sol",
+     "line": 98,
+     "src": "UniswapV2Pair.sol:2515:273"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.6",
+  "engine_commit": "3d40026fcb8a90d48de18e59e1a9e63394dcf8a8",
+  "slot_fingerprint": "ba74cb49f23d68a8",
+  "source_sha256": {
+   "UniswapV2ERC20.sol": "94ce0a75c5ac83c6e4bc4295400c8ccd1dc47ae5cb49586c8d1ea5897dca9f3e",
+   "UniswapV2Pair.sol": "713ad70d41d671d3d7714e18a98e57ce849e70ad5848d0efdb16c5e6d1d901d1",
+   "interfaces/IERC20.sol": "32fdcc0642a54db58f4a46558bdf5293aeebf612fb07accf99fcce015e681b0b",
+   "interfaces/IUniswapV2ERC20.sol": "7409d06dc073da84f3849043463f0e3ac832409d7f81e00170f1207d555eb448",
+   "interfaces/IUniswapV2Factory.sol": "f9cdac48f469281d7aa285b7f8b0a2d68cc8eaa8e071e5d184f9f9f0ef86b353",
+   "interfaces/IUniswapV2Pair.sol": "8da9b10f45ac0ee3a0cb4a90bb05ed674a9e628b01ba2546cc8134685e9da612",
+   "libraries/Math.sol": "7d519e74e6c032efa72294140bec7645421ce9589220a30a01ee0fe7d392f84b",
+   "libraries/UQ112x112.sol": "11aa6ccb7b99e10fd4e404a306f43830ca5d509131fdb02382da3d5e1a3100da"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 8,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

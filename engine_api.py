@@ -2689,7 +2689,10 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                         IReturnKey.label(top)[len(IReturnKey.label(cur)):]
                     out.append((key, iface, fname))
                     site_ids.setdefault(IReturnKey.call_key(cur, iface, type_names), set()).add(id(cur))
-                cur, top = recv, recv
+                # (2026-12-13 사용자 승인, LOG_impl I-102) 수신자가 괄호 하나로 싼 식이면 풀고 내려간다 — `(x.f(a)).mul(b)` 의 안쪽 호출 지점
+                #   `x.f()` 를 찾지 못해 아래 대체 갈래가 사슬 전체(`x.f().mul()`)를 IReturn 칸으로 등록하던 결함(sweep_v1 showAllocations).
+                #   다른 접근 사슬과 같은 규칙(_ap_unparen, KNOWN_ISSUES I35).
+                cur = top = _ap_unparen(recv)
             else:
                 break
         return out
