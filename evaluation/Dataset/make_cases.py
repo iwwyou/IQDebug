@@ -548,7 +548,8 @@ class Builder:
         _why = {"nonview_return": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
                 "lowlevel_result": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
                 "gasleft": "gasleft() — 실행 환경 값이라 입력 칸이 없다(⊤)",
-                "yul_world_read": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"}
+                "yul_world_read": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+                "unimplemented_call": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다"}
         for r in self.env_reads:
             k = (r["code"], r["text"])
             if k in seen:
@@ -1155,6 +1156,7 @@ UNFILLED_CODES = (
     ("저수준 호출 결과", "lowlevel_result", "tool"),
     ("gasleft()", "gasleft", "tool"),
     ("Yul 입력 밖 세계 읽기", "yul_world_read", "tool"),
+    ("구현 없는 internal 함수 호출", "unimplemented_call", "tool"),                  # (2026-12-13, LOG_impl I-106, D2-37)
     ("잔고 칸 없이 value 를 보낸다", "value_transfer_balance", "tool"),
     ("index 가 memory 복사본 등 지역 값이라", "local_copy_index", "generator"),
 )

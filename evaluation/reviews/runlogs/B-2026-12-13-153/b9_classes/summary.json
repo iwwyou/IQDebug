@@ -1,0 +1,297 @@
+{
+ "tool": "stop-causes-3",
+ "run": {
+  "name": "b9_ga100",
+  "jsonl_sha": "f451d4b5b1e3",
+  "meta": {
+   "started": "2026-12-13T21:15:36",
+   "argv": [
+    "--first",
+    "100",
+    "--cases",
+    "../../Dataset/cases_b9",
+    "--ctor-deps",
+    "../../reviews/evidence/ctor_deps_pilot.json",
+    "--no-perturb",
+    "--out",
+    "b9_ga100"
+   ],
+   "harness_version": {
+    "case_v2.py": "cffe5d98df55",
+    "exec_record.py": "bdc656238324",
+    "run_exec_v2.py": "c0999846a88a",
+    "common.py": "50096fa4d71f"
+   },
+   "cases_dir": "cases_b9",
+   "generator": "d2-b.9",
+   "manifest_sha256": "f5eb53e413b9623852d560e6308849d3ccfbbc0baef8a33c250efbcbcffb01b2",
+   "forge": "forge Version: 1.9.0",
+   "anvil": "anvil Version: 1.9.0",
+   "ctor_deps": {
+    "file": "../reviews/evidence/ctor_deps_pilot.json",
+    "sha256": "d95c69ef4120b3a0f0e8b6cebe127e1b978295d0a451b32fcadc1e8f33d2bfdf",
+    "version": "ctor-deps-2"
+   },
+   "perturb": false
+  }
+ },
+ "labels_sha": "05b58326f5bc",
+ "functions": 100,
+ "state": {
+  "normal": 77,
+  "stopped": 23
+ },
+ "class": {
+  "①a": 5,
+  "①b": 7,
+  "②": 5,
+  "③": 3,
+  "④": 2,
+  "⑦": 1
+ },
+ "class_by": {
+  "auto": 6,
+  "label": 17
+ },
+ "vs": {
+  "b5_ga100c": {
+   "jsonl_sha": "a2319dd39b41",
+   "generator": "d2-b.5",
+   "harness_version": {
+    "case_v2.py": "4e3db9b3f3f6",
+    "exec_record.py": "bdc656238324",
+    "run_exec_v2.py": "f28de96a2a3c",
+    "common.py": "50096fa4d71f"
+   },
+   "state": {
+    "normal": 74,
+    "stopped": 26
+   },
+   "counts": {
+    "normal_to_stopped": 1,
+    "stopped_to_normal": 4,
+    "stop_shape_changed": 2,
+    "only_in_one": 0
+   },
+   "normal_to_stopped": [
+    {
+     "function_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()",
+     "class": "①a"
+    }
+   ],
+   "stopped_to_normal": [
+    {
+     "function_id": "EnumerableMap_0fe8f604::EnumerableMap._get(struct EnumerableMap.Map,bytes32,string)",
+     "old": {
+      "kind": "panic",
+      "panic_code": "0x32",
+      "error_string": null,
+      "loc": "EnumerableMap.sol:2604:40"
+     }
+    },
+    {
+     "function_id": "GovernorAlpha_d86ca7f9::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "GovernorAlpha::state: invalid proposal id",
+      "loc": "GovernorAlpha.sol:7452:99"
+     }
+    },
+    {
+     "function_id": "GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "GovernorAlpha: invalid proposal id",
+      "loc": "GovernorAlpha.sol:7096:92"
+     }
+    },
+    {
+     "function_id": "Tranche_873582d5::Tranche.prefundedDeposit(address)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "expired",
+      "loc": "Tranche.sol:2070:53"
+     }
+    }
+   ],
+   "stop_shape_changed": [
+    {
+     "function_id": "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)",
+     "old": {
+      "kind": "panic",
+      "panic_code": "0x21",
+      "error_string": null,
+      "loc": "protocol/libraries/logic/BorrowLogic.sol:5133:89"
+     },
+     "new": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "2",
+      "loc": "protocol/libraries/logic/ValidationLogic.sol:9419:46"
+     },
+     "class": "③"
+    },
+    {
+     "function_id": "Staking_ee890a71::Staking.unstake(address)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "index out of range",
+      "loc": "Staking.sol:3147:118"
+     },
+     "new": {
+      "kind": "panic",
+      "panic_code": "0x11",
+      "error_string": null,
+      "loc": "Staking.sol:2852:23"
+     },
+     "class": "①b"
+    }
+   ],
+   "only_in_one": []
+  },
+  "b4_ga100": {
+   "jsonl_sha": "0517ee9b8d16",
+   "generator": "d2-b.4",
+   "harness_version": {
+    "case_v2.py": "c6cece8696fb",
+    "exec_record.py": "5506c702172c",
+    "run_exec_v2.py": "37cd36ef25df",
+    "common.py": "50096fa4d71f"
+   },
+   "state": {
+    "normal": 68,
+    "stopped": 32
+   },
+   "counts": {
+    "normal_to_stopped": 1,
+    "stopped_to_normal": 10,
+    "stop_shape_changed": 4,
+    "only_in_one": 0
+   },
+   "normal_to_stopped": [
+    {
+     "function_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()",
+     "class": "①a"
+    }
+   ],
+   "stopped_to_normal": [
+    {
+     "function_id": "ArthLendingAMO_f944e9ba::ArthLendingAMO.fnxInputCFNXForUnwinding()",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "ArthPool_bebc77b4::ArthPool.toggleCollateralPrice(uint256)",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "EnumerableMap_0fe8f604::EnumerableMap._get(struct EnumerableMap.Map,bytes32,string)",
+     "old": {
+      "kind": "panic",
+      "panic_code": "0x32",
+      "error_string": null,
+      "loc": "EnumerableMap.sol:2604:40"
+     }
+    },
+    {
+     "function_id": "GovernorAlpha_d86ca7f9::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "GovernorAlpha::state: invalid proposal id",
+      "loc": "GovernorAlpha.sol:7452:99"
+     }
+    },
+    {
+     "function_id": "GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "GovernorAlpha: invalid proposal id",
+      "loc": "GovernorAlpha.sol:7096:92"
+     }
+    },
+    {
+     "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine._updateLastTimestamp(bytes32)",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.balanceRisky()",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.withdraw(address,uint256,uint256)",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "Tranche_873582d5::Tranche.prefundedDeposit(address)",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "UniswapPairOracle_438dc37b::UniswapPairOracle.consult(address,uint256)",
+     "old": "H2_materialize:ctor_revert"
+    }
+   ],
+   "stop_shape_changed": [
+    {
+     "function_id": "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)",
+     "old": {
+      "kind": "panic",
+      "panic_code": "0x21",
+      "error_string": null,
+      "loc": "protocol/libraries/logic/BorrowLogic.sol:5133:89"
+     },
+     "new": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "2",
+      "loc": "protocol/libraries/logic/ValidationLogic.sol:9419:46"
+     },
+     "class": "③"
+    },
+    {
+     "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)",
+     "old": "H2_materialize:ctor_revert",
+     "new": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": null,
+      "loc": "PrimitiveEngine.sol:8675:25"
+     },
+     "class": "①a"
+    },
+    {
+     "function_id": "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)",
+     "old": "H2_materialize:ctor_revert",
+     "new": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "RM::rescueTokens: contract balance too low",
+      "loc": "RewardsManager.sol:11964:81"
+     },
+     "class": "②"
+    },
+    {
+     "function_id": "Staking_ee890a71::Staking.unstake(address)",
+     "old": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "index out of range",
+      "loc": "Staking.sol:3147:118"
+     },
+     "new": {
+      "kind": "panic",
+      "panic_code": "0x11",
+      "error_string": null,
+      "loc": "Staking.sol:2852:23"
+     },
+     "class": "①b"
+    }
+   ],
+   "only_in_one": []
+  }
+ }
+}

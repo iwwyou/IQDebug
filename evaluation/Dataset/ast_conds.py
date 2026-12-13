@@ -154,6 +154,10 @@ class Walk:
         # (2026-12-13 사용자 결정 "그렇게하자", LOG_impl I-104 (다)) 정수 진입 칸이 enum 으로 형변환되는 자리: 칸 → [{enum, members, where}].
         #   기준점이 정하지 않은 그 칸의 값은 0(첫 멤버) — 예전엔 10·20·… 이 들어가 형변환 Panic(0x21)으로 기준 실행이 멈췄다
         self.enum_casts = {}
+        # (2026-12-13 사용자 결정 "z3 단계 넣자 제안한 대로 진행해줘", LOG_impl I-106) z3 단계(z3_ast)의 재료:
+        #   arith = checked 산술 자리(0.8 암묵 검사 — 뺄셈 ≥ 0·덧셈·곱셈 ≤ 타입 최대·나눗셈·나머지 분모 ≠ 0), unchecked 블록 밖만.
+        #   검사(checks)·산술 자리는 같은 순서 번호(seq)로 순회 순서를 남긴다. 기록 시점의 지역 쓰기·반복 이름 스냅숏(snap)을 함께 둔다.
+        self.arith, self._seq, self._unchecked, self._arith_off = [], 0, 0, False
         self._walk_function(target_fn, {}, 0, [target_fn.get("name") or "?"])
 
     # ── 호출 대상 ──
@@ -235,13 +239,17 @@ class Walk:
             loop = t in ("WhileStatement", "ForStatement", "DoWhileStatement")
             if loop:
                 self._loops.append(_loop_written(n))
+            self._unchecked += t == "UncheckedBlock"
             for ch in _sorted_children(n):
                 self._walk(ch, subst, depth, via, ctx_fn)
+            self._unchecked -= t == "UncheckedBlock"
             if loop:
                 self._loops.pop()
             if t == "FunctionCall" and depth < EXT_DEPTH:
                 self._descend(n, subst, depth, via, ctx_fn)
+            self._arith_off = True                          # (I-106) 비교·읽기를 모으지 않는 깊이 — 산술 자리도 모으지 않는다
             self._post(n, subst)
+            self._arith_off = False
             return
         if t == "Identifier":
             self._note_read(n, subst)
@@ -270,8 +278,10 @@ class Walk:
         loop = t in ("WhileStatement", "ForStatement", "DoWhileStatement")
         if loop:
             self._loops.append(_loop_written(n))
+        self._unchecked += t == "UncheckedBlock"
         for ch in _sorted_children(n):
             self._walk(ch, subst, depth, via, ctx_fn)
+        self._unchecked -= t == "UncheckedBlock"
         if loop:
             self._loops.pop()
         if t == "FunctionCall" and depth < EXT_DEPTH:
@@ -357,7 +367,34 @@ class Walk:
         (I-103) local_alias: 조건 안의 지역 값 별칭 식(노드 id → 진입 이름 식) — 이 검사 시점의 별칭 상태로 푼다."""
         self.checks.append({"cond": cond, "subst": subst, "kind": kind, "branch": branch,
                             "written": frozenset(self._written), "where": self.ast.where(node),
-                            "local_alias": self._local_aliases(cond, subst)})
+                            "local_alias": self._local_aliases(cond, subst), "seq": self._next_seq(), "snap": self._snap()})
+
+    def _next_seq(self):
+        self._seq += 1
+        return self._seq
+
+    def _snap(self):
+        """(I-106) 이 시점의 지역 쓰기·둘러싼 반복에서 쓰이는 이름 — z3 번역이 지역 값 별칭을 이 시점 기준으로 푼다."""
+        return {"local_written": frozenset(self._local_written),
+                "loops": frozenset(set().union(*self._loops) if self._loops else ())}
+
+    def _note_arith(self, n, subst):
+        """(I-106) checked 산술 자리 기록 — `a op b`(+ − × ÷ %)·복합 대입(`x -= y` 등)·`++`/`--`. 정수 타입 식만, unchecked 블록 밖만."""
+        if self._arith_off or self._unchecked:
+            return
+        t = n.get("nodeType")
+        if t == "BinaryOperation" and n.get("operator") in ("+", "-", "*", "/", "%"):
+            op, l, r, ts = n["operator"], n.get("leftExpression"), n.get("rightExpression"), _type_string(n)
+        elif t == "Assignment" and n.get("operator") in ("+=", "-=", "*=", "/=", "%="):
+            op, l, r, ts = n["operator"][0], n.get("leftHandSide"), n.get("rightHandSide"), _type_string(n.get("leftHandSide") or {})
+        elif t == "UnaryOperation" and n.get("operator") in ("++", "--"):
+            op, l, r, ts = n["operator"], n.get("subExpression"), None, _type_string(n.get("subExpression") or {})
+        else:
+            return
+        if _int_bits(ts) is None:
+            return                                          # int_const(상수식)·고정소수점 등
+        self.arith.append({"op": op, "l": l, "r": r, "ts": ts, "subst": subst, "written": frozenset(self._written),
+                           "where": self.ast.where(n), "seq": self._next_seq(), "snap": self._snap()})
 
     def _local_aliases(self, cond, subst):
         """(2026-12-13 사용자 결정 "넓히자", LOG_impl I-103) 검사 조건에서 render 되지 않는 이름·멤버 식 중 지역 값 별칭으로 진입 이름 식이
@@ -463,6 +500,7 @@ class Walk:
         """(27-37 (2)) 자식 순회 뒤: memory struct 필드 대입·반환 변수·호출 결과로 받은 지역 변수의 필드 별칭을 기억한다.
         (27-31) 진입 이름 쓰기(대입 왼쪽·증감·delete 의 뿌리)와 배열 index 로 쓰인 칸도 여기서 기록한다."""
         t = n.get("nodeType")
+        self._note_arith(n, subst)                          # (I-106) 쓰기 기록보다 먼저 — `x -= y` 의 x 는 이 자리에서 아직 진입 값
         if t == "Assignment" or (t == "UnaryOperation" and n.get("operator") in ("++", "--", "delete")):
             self._note_local_write(n.get("leftHandSide") if t == "Assignment" else n.get("subExpression"), subst)
         if t == "Assignment":
@@ -625,6 +663,14 @@ class Walk:
     def _descend(self, n, subst, depth, via, ctx_fn):
         """내부·라이브러리 호출이면 callee 본문으로 들어간다(파라미터 → 호출 쪽 인자 치환)."""
         r = self._callee(n, ctx_fn)
+        if r is not None and r[0] is None:
+            # (2026-12-13, LOG_impl I-106 — 판정 결함 수정, VERIFY 질문 CToken.seizeInternal) 타깃 선형화 안에 구현이 없는 internal 호출
+            #   (abstract 계약의 미구현 virtual) — 엔진은 미구현 요약(D2-37: 반환 ⊤, view/pure 가 아니면 상태 ⊤)이라 입력 칸이 없다.
+            #   빈칸 사유로 드러낸다(예전엔 빈칸 없이 ⊤ 라 full 로 잘못 판정될 수 있었다).
+            e = n.get("expression") or {}
+            d = self.ast.nodes.get(e.get("referencedDeclaration")) or {}
+            self.env_reads.append({"code": "unimplemented_call", "text": "%s()" % (d.get("name") or _raw(e)),
+                                   "mutability": d.get("stateMutability"), "where": self.ast.where(n)})
         if r is not None and r[0] is not None:
             cd, recv = r
             ps = (cd.get("parameters") or {}).get("parameters", [])
@@ -759,6 +805,10 @@ class Walk:
             return
         base = e.get("expression") or {}
         if base.get("nodeType") == "Identifier" and base.get("name") in ("this", "super"):
+            if base.get("name") == "this" and d.get("nodeType") == "FunctionDefinition" and self._most_derived(d) is None:
+                # (I-106) `this.f()` 로 부른 미구현 함수 — 엔진은 같은 미구현 요약(D2-37, evaluate_this_function_call_context)
+                self.env_reads.append({"code": "unimplemented_call", "text": "this.%s()" % d.get("name"),
+                                       "mutability": d.get("stateMutability"), "where": self.ast.where(call)})
             return
         bd = self.ast.nodes.get(base.get("referencedDeclaration"))
         if bd is not None and bd.get("nodeType") == "ContractDefinition":

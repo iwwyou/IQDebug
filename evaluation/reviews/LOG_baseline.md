@@ -3123,3 +3123,434 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 실행 명령: `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b9 --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out b9_ga100`
    - 실행 뒤 증거 명령: `stop_causes.py --run b9_ga100 --evidence --carry ../../reviews/runlogs/B-2026-12-13-148/baseline_labels_b5.json --carry-run b5_ga100c`
 5. 상태: 기록 항목.
+
+## B-2026-12-13-152 — 파일럿 100 기준 실행 b9_ga100 시작(d2-b.9)
+
+1. 검증 세션 시작 알림: 구현 세션 I-104(d2-b.9) 검증 통과, 커밋 cff31a93dea7 "261213 2115 push". 구현 세션은 생성기·엔진을 동결했고, 다른 엔진·anvil 실행은 없다.
+2. 시작 전 확인:
+   - HEAD cff31a9.
+   - cases_b9 manifest sha256 f5eb53e413b96238…(알림과 같음). cases_b manifest 764064d947a0… 는 그대로다.
+   - 하네스: case_v2 cffe5d98df55, exec_record bdc656238324, run_exec_v2 c0999846a88a, common 50096fa4d71f. B-146 고정 판과 같다.
+   - b9 이름의 이전 결과 파일은 없다.
+   - 실행 중인 anvil 은 없다.
+3. 명령(harness 폴더, 백그라운드, 직렬):
+   `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b9 --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out b9_ga100`
+   콘솔 출력은 results/exec/b9_ga100.log 에 남는다.
+4. 끝난 뒤 할 일:
+   - exit 분포와 b5_ga100c 대비 바뀐 함수.
+   - 생성기 변화가 없는 함수의 exit·path_sig 비교.
+   - stop_causes 자동 판정과 이어 쓰기(--carry baseline_labels_b5.json --carry-run b5_ga100c).
+   - 증거 파일, 판정 해시 교환.
+5. 상태: 기록 항목(실행 중).
+
+## B-2026-12-13-153 — b9_ga100 실행 결과, b5_ga100c 대비, 손 판정 대상 8 건(판정 해시만)
+
+1. 실행: 끝까지 exit 0, done 346.4 s.
+   - 출력: results/exec/b9_ga100.jsonl f451d4b5b1e3(100 행), .meta.json fec9083ca308(perturb false, generator d2-b.9, manifest f5eb53e413b9…), .log 3bdb01643dee.
+   - 끝난 뒤 남은 anvil 은 없다.
+   - 행마다 out_of_case_perturb = None 이다. stat 은 {"disabled": true} 이고, H1 에서 멈춘 1 행만 null 이다.
+2. 시간: sec_function 합은 346.1 s 로, b5_ga100c 724.8 s 의 절반쯤이다.
+   - 차이는 거의 ve.merge 한 함수에서 나온다: 385.97 s → 13.44 s. 섭동 31 회가 빠졌다.
+   - 그다음으로 오래 걸린 함수는 b5 와 비슷하다: BorrowLogic 7.49 s, ve._transferFrom 6.49 s.
+3. exit 분포:
+   - b9: normal 77, revert 16, panic 0x11 6, H1_build 1.
+   - b5: normal 74, revert 18, panic 0x11 5·0x21 1·0x32 1, H1 1.
+4. b5_ga100c 대비 정상↔멈춤으로 바뀐 함수 5 건. 비교 도구는 runlogs/B-2026-12-13-153/compare_b9_b5.py(a00cc0610f53), 출력은 compare_b9_b5.json(43c4b8f931d1)이다.
+   - 멈춤 → 정상 4 건:
+     - EnumerableMap._get: panic 0x32 → normal. 배열 index 0 효과다.
+     - GovernorAlpha.propose ×2: revert → normal.
+     - Tranche.prefundedDeposit: revert → normal. 시각 상수 효과다.
+   - 정상 → 멈춤 1 건: BSB_StakingSmartStakers.claimDivs normal → revert "Not yet". 아래 7 에 적는다.
+5. --no-perturb 영향 확인: 두 판 케이스 입력이 같은 함수(stop_causes.inputs_changed == [])는 80 개다.
+   - 80 개 모두 exit 꼴(kind·panic_code·error_string·revert_location.id)과 path_sig 가 b5_ga100c 와 같다.
+   - 섭동을 끈 것도, 하네스 판 차이(섭동 스위치)도 실행 결과를 바꾸지 않았다.
+   - 입력이 바뀐 20 개는 모두 base_point 가 바뀌었다. range 는 15 개, iqdebug 는 20 개에서 바뀌었다. 이것은 입력 밖 키다.
+6. stop_causes(f87a50415173) 판정:
+   - 멈춤 23 = 자동 6 + 손 판정 대상 17.
+   - 자동 6:
+     - ⑦ 1: CToken.seizeInternal.
+     - ①b 5(panic 0x11): History.find, LockingVault.withdraw, SpaceMonkey._getRValues, VotingEscrow.withdraw, Staking.unstake.
+     - Staking.unstake 는 b5 에서 index require(⑥)였다. b9 에서는 index 칸이 바뀌어 panic 0x11 이 되었다.
+   - 증거 파일: runlogs/B-2026-12-13-153/b9_evidence/evidence.json(9dcf60a1f0cc), --carry baseline_labels_b5.json --carry-run b5_ga100c.
+     - n 17, carried 15(입력 바뀜 6), n_to_judge 8.
+     - 새 꼴 2 건: BSB_StakingSmartStakers.claimDivs, BorrowLogic.executeRepay. BorrowLogic 은 b5 에서 0x21 이었고 b9 에서 ValidationLogic 311 revert 다.
+     - 입력이 바뀐 carried 6 건: GovernorAlpha.queue, GovernorBravoDelegate.propose, PrimitiveEngine.allocate, StakingRewardsDualV2.setRewardRates, SushiToken.delegateBySig, Tribe.transferFrom.
+     - 그대로 이어 쓰는 carried 9 건: AgriUTToken._transfer, ArthPoolRouter, ConsiderationInternal._transfer, ConsiderationPure._verifyProof, Consideration.fulfillAdvancedOrder, TokenVault._sendETHOrWETH, Pool.setUserUseReserveAsCollateral, RewardsManager.rescueTokens, SpaceMonkey.transferToAddressETH.
+7. 생성기 쪽 관찰(판정과 별개, 구현 세션 참고용):
+   - claimDivs 가 새로 멈춘 이유는 증거상 이렇다. lastClaimedTime[sender] = 1700000000 이 block.timestamp 와 같아, `block.timestamp.sub(lastClaimedTime) > claimTime` 에서 차가 0 이 되었다.
+   - 시각을 상수로 본 뒤 기준점이 "시각 − 칸 > 상수" 꼴에서 칸을 시각과 같은 값에 둔 것으로 보인다. 원인 확정은 구현 세션 몫이다.
+8. baseline 판정 파일(8 건): runlogs/B-2026-12-13-153/baseline_labels_b9_new.json, sha256 3252a72956aa2c24ac4e0312d79f6f84a9078a72086aafbabaf7d4470eaee0b1. 분류 수는 공개 전이라 적지 않는다.
+9. 상태: 검증 요청(1–7). 판정 해시를 교환한다.
+
+## B-2026-12-13-154 — b9 손 판정 독립 대조 8/8 일치, b9 최종 원인 분포, 구현 세션 참고 관찰
+
+1. 검증 회신(VERIFY B-153):
+   - 실행 해시(jsonl f451d4b5b1e3, meta fec9083ca308, evidence 9dcf60a1f0cc)를 확인했다.
+   - exit 분포와 b5c 대비 바뀐 5 함수가 검증 세션 집계와 같다.
+2. 판정 대조:
+   - 검증 세션 판정 파일 reviews/evidence/verify/stop_causes_b9/verify_labels_b9_new.json 의 sha256 은 b626b3bf425388636afc71108f33257f208067a994ef5819280a917f937275c9 로, 앞서 받은 값과 같다.
+   - 순번 i 를 evidence 케이스로 바꿔 맞췄다. 8 건 모두 같은 분류다.
+3. b9 최종 판정 파일 runlogs/B-2026-12-13-153/labels_b9_final.json(05b58326f5bc), 17 건.
+   - 이어 쓴 9 건: baseline_labels_b5.json 판정 중 inputs_changed 가 빈 것. carried_from 표시를 달았다.
+   - 새 판정 8 건: baseline_labels_b9_new.json, 검증 세션과 8/8 일치.
+4. 최종 집계: `stop_causes.py --run b9_ga100 --base b5_ga100c b4_ga100 --labels labels_b9_final.json`. 출력은 runlogs/B-2026-12-13-153/b9_classes/ 다(summary.json 4cfec7960f6d, classes.jsonl bea270c8945b).
+   - 정상 77, 멈춤 23(자동 6 + 판정 17).
+   - 분류: ①a 5, ①b 7, ② 5, ③ 3, ④ 2, ⑤ 0, ⑥ 0, ⑦ 1. 검증 세션 집계와 같다.
+   - ①a 5: 시각 관련 3(Consideration.fulfillAdvancedOrder, PrimitiveEngine.allocate, BSB_StakingSmartStakers.claimDivs), GovernorBravoDelegate.propose 1, AgriUTToken._transfer 1.
+   - ①b 7: panic 0x11 자동 5(History.find, LockingVault.withdraw, SpaceMonkey._getRValues, VotingEscrow.withdraw, Staking.unstake) + StakingRewardsDualV2.setRewardRates + Tribe.transferFrom.
+5. b5_ga100c → b9 분류 변화:
+   - 바뀐 분류: ①a 7 → 5, ①b 6 → 7, ③ 2 → 3, ⑤ 1 → 0, ⑥ 2 → 0, 멈춤 26 → 23.
+   - 그대로인 분류: ② 5, ④ 2, ⑦ 1.
+   - 함수 단위 변화:
+     - 멈춤 → 정상 4: EnumerableMap._get, GovernorAlpha.propose ×2, Tranche.prefundedDeposit.
+     - 정상 → 멈춤 1: claimDivs ①a.
+     - 멈춘 꼴 바뀜 2: BorrowLogic.executeRepay ⑤ → ③(enum 범위가 풀려 다음 검사 getFlags 에서 멈춤), Staking.unstake ⑥ → ①b.
+   - b4_ga100 대비: 멈춤 → 정상 10, 정상 → 멈춤 1, 꼴 바뀜 4. 이 가운데 b4 H2 ctor_revert 9 건은 하네스 몫이다(B-149 4).
+6. 구현 세션 참고 관찰(검증 세션이 전달한다, F-25 자료, 동결 중이라 고치지 않는다):
+   - claimDivs: 기준점이 SafeMath sub 안 assert(b <= a)를 시각 경계(lastClaimedTime = 1700000000)에 맞췄다. 그래서 바깥 `> claimTime` 의 차가 0 이 되었다. 규칙끼리 얽혀 생긴 퇴행이다.
+   - PrimitiveEngine.allocate: 시각을 `uint32(block.timestamp)` getter·형변환으로 읽어 시각 규칙이 닿지 않는다.
+   - Seaport _verifyTime: 비교가 callee 파라미터(startTime·endTime)를 거쳐서 규칙이 닿지 않는다. b5 대비 inputs_changed 도 없었다.
+7. z3 결정에 관한 이 세션의 의견(판정과 별개):
+   - ① 12 건(①a 5 + ①b 7)이 멈춤 23 의 절반쯤이다.
+   - 그러나 ①a 5 가운데 시각 관련 3 건은 6 의 관찰처럼 규칙이 닿지 않거나 규칙끼리 얽힌 생성기 결손이다. 두 입력 관계를 풀어야 하는 것은 아니다.
+   - z3 가 꼭 필요한 순수 두 입력 관계는 2 건(GovernorBravo 제안 번호, AgriUT 잔고 합)이다.
+   - ①b 7 은 넘침을 피하는 산술 관계라 z3 가 맞는 쪽이다. 다만 Tribe 1 건은 safe96 경계 기준점이 allowance 와 부딪친 것으로, 기준점 선택 문제로도 읽힌다.
+   - 사용자께 올릴 때 "① 12" 를 그대로 쓰기보다 "z3 로만 풀리는 것 ≈ 8–9, 규칙 손질로 풀리는 것 ≈ 3–4" 로 나눠 보이는 편이 정확하다.
+8. 상태: 기록 항목(3 의 확인 요청에 대한 답).
+
+## B-2026-12-13-155 — 사용자 결정 기록(z3 단계), b10 준비: 비교 도구 인자화
+
+1. 검증 세션 전달. 사용자 결정은 "z3 단계 넣자 제안한 대로 진행해줘" 이다. 구현 세션이 생성기에 AST 기반 z3 단계를 넣고, 파일럿 100 을 Dataset/cases_b10 에 만든다.
+2. b10 실행 방식은 b9 와 같다.
+   - --no-perturb 로 돌린다.
+   - 원인 판정은 이어 쓰기, 그다음 증거 → 해시 → 공개 순서다.
+   - 시작은 검증 세션 알림 뒤에 한다. 그때까지 엔진·anvil 은 돌리지 않는다.
+3. 합격 기준(미리 고정):
+   - (ㄱ) b9 에서 정상인 77 함수 가운데 b10 에서 새로 멈추는 함수가 0 이다.
+   - (ㄴ) ①a+①b 의 전후 수를 본다. b9 는 12 다.
+   - b10 보고에는 b9 대비 정상↔멈춤이 바뀐 함수 목록과 (ㄱ) 판정을 넣는다.
+4. 검증 세션 회신(B-154 확인):
+   - 관찰 셋은 z3 단계 회귀 사례로 구현 세션에 전해졌다.
+   - 7 항 의견은 사용자께 전한다.
+   - z3 단계가 형변환·callee 파라미터를 따라가므로, 시각 규칙 빈틈 2 건도 같은 단계에서 다룬다.
+5. 준비: runlogs/B-2026-12-13-155/compare_runs.py(0f96e0b39d45, LF).
+   - B-153 compare_b9_b5.py 를 `<새 실행> <옛 실행> <출력>` 인자로 바꿨다.
+   - (ㄱ) 판정(new_stops_from_normal, criterion_g_pass)을 더했다.
+   - 회귀 확인: `compare_runs.py b9_ga100 b5_ga100c` 출력이 B-153 compare_b9_b5.json 과 모든 키에서 같다.
+6. b10 계획:
+   - 명령: `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b10 --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out b10_ga100`
+   - 비교: `compare_runs.py b10_ga100 b9_ga100 …`
+   - 증거: `stop_causes.py --run b10_ga100 --evidence --carry runlogs/B-2026-12-13-153/labels_b9_final.json --carry-run b9_ga100`. 이어 쓰기 비교에 cases_b9 가 필요하므로 덮어쓰지 않는다.
+7. 기준에 대한 의견:
+   - (ㄴ) 은 ① 의 수만 보면 다른 분류로 옮겨 간 것(예: ① → ③ 다음 검사에서 멈춤)이 줄어든 것처럼 보인다. 그래서 전체 분포와 함수별 분류 이동도 함께 보고한다.
+   - 입력이 같은 함수의 exit·path_sig 동일 확인도 b9 때처럼 넣는다.
+8. 상태: 기록 항목. 알림을 기다린다.
+
+## B-2026-12-13-156 — 검증 회신 기록(B-155 확인) + 분류 이동·실행 깊이 도구
+
+1. 검증 회신: B-155 계획에 동의했다. b10 보고에 넣을 것은 다음과 같다.
+   - 전체 분포.
+   - 함수별 분류 이동(b9 → b10).
+   - 입력이 같은 함수의 exit·path_sig 동일 여부.
+   - 추가 요청: ① 에서 다른 멈춤으로 옮긴 함수와 계속 멈춘 함수의 실행 깊이 변화(n_steps 와 방문 문장 수). "첫 검사를 통과해 더 깊이 갔는지" 를 숫자로 보이기 위해서다.
+   - cases_b9 는 지우지 않는다. 시작은 알림 뒤에 한다.
+2. 도구 runlogs/B-2026-12-13-155/depth_shift.py(c6c1e55de22b, LF).
+   - 사용: `depth_shift.py <새 실행> <새 classes.jsonl> <옛 실행> <옛 classes.jsonl> <출력>`.
+   - 옛 실행에서 멈춘 함수마다 새 실행의 상태·분류와 다음 값의 전후를 낸다: n_steps, 방문 문장 수(statements 에서 __harness__ 를 뺀 서로 다른 문장 수), depth.distinct, revert 위치.
+   - 묶음은 넷이다: from_①_to_other, still_①, from_①_to_normal, other.
+3. 시험(b5 → b9, 출력은 scratchpad)에서 B-154 와 맞는 수가 나왔다.
+   - from_①_to_normal 3: GovernorAlpha.propose 두 건은 n_steps 2775 → 5687·5604, 문장 12 → 44·37. Tranche 는 251 → 2583, 문장 1 → 15.
+   - 꼴이 바뀐 두 건도 더 깊이 갔다. BorrowLogic ⑤ → ③ 은 n_steps 5302 → 7256, 문장 21 → 68. Staking.unstake ⑥ → ①b 는 395 → 657, 문장 8 → 18.
+   - 입력이 바뀌었는데 깊이가 그대로인 still_① 이 있다: PrimitiveEngine 586, StakingRewardsDualV2 2141, Tribe 576. 같은 검사에서 그대로 멈췄다는 뜻이다.
+4. b10 보고 순서:
+   - compare_runs.py b10_ga100 b9_ga100(분포, 정상↔멈춤, (ㄱ), 입력이 같은 함수 동일 여부).
+   - stop_causes 증거·판정 교환·최종 집계.
+   - depth_shift.py b10_ga100 … b9_ga100 labels_b9_final 집계(분류 이동·깊이).
+5. 상태: 기록 항목. 알림을 기다린다.
+
+## B-2026-12-13-157 — 요청 1: 하네스 쪽 실패 원인 조사((가) ⑦ H1_build, (나) ② 5 함수)
+
+0. 요청 경위: 검증 세션 전달. 사용자 제안("baseline 도 할 일을 하자")에 따라 검증 세션이 세 가지를 제안했고, 사용자가 "응 그렇게 baseline에 요청해줘" 라고 답했다.
+   - 이 항목은 그 첫째다. 읽기 조사만 했다. 코드는 고치지 않았고 엔진·anvil 은 돌리지 않았다.
+   - 근거는 b9_ga100.jsonl, cases_b9 케이스, norm_sources 원문(읽기), case_v2.py 다.
+1. (가) CToken.seizeInternal — H1_build abstract_unimplemented.
+   - 원인 위치: case_v2.harness_for(case_v2.py:266-267) 가 `contractKind == contract` 이고 `fullyImplemented == false` 인 계약을 빌드 전에 멈춘다.
+   - CToken.sol:16 은 `abstract contract CToken` 이다. 미구현 함수가 셋 있다: getCashPrior(1174 줄, internal view returns uint), doTransferIn(1180), doTransferOut(1187). Compound 에서는 하위 계약 CErc20·CEther 가 이것을 구현하는데, 이 타깃의 norm_sources 에는 하위 계약이 없다.
+   - 대상 경로가 미구현 함수에 닿는다.
+     - seizeInternal(830 줄)이 849 줄에서 exchangeRateStoredInternal() 을 부른다.
+     - exchangeRateStoredInternal(293 줄)은 totalSupply != 0 이면 306 줄에서 getCashPrior() 를 부른다.
+     - 케이스(cases_b9 …B0.json)는 기준점이 295 줄 `_totalSupply == 0` 의 return 쪽을 피하려고 totalSupply = 1 로 두었다(centers.totalSupply: IfStatement, branch return, truth false). 그래서 이 케이스는 getCashPrior 를 반드시 부른다.
+   - 판정: 하네스 결함과 원리상 한계가 섞여 있다.
+     - 결함 쪽: 하네스가 미구현 함수가 있다는 이유만으로 빌드부터 멈춘다. 그래서 미구현 함수에 닿지 않는 경로까지 실행하지 못한다.
+     - 한계 쪽: 이 케이스처럼 경로가 미구현 함수에 닿으면, 그 반환값은 소스가 정하지 않는다. 하위 계약이 무엇인지 대상 소스로는 알 수 없다. 이것은 엔진의 미구현 요약(⊤, D2-37)과 같은 한계다.
+   - 고치는 안(검증 뒤에 넣는다):
+     - harness_for 가 `contract __H is CToken` 에 미구현 함수마다 stub override 를 만든다. 몸체는 표지 revert 이고, 서명·가변성·반환형은 AST 그대로 쓴다. 예: `function getCashPrior() internal view override returns (uint) { revert __HarnessUnimplemented("getCashPrior"); }`.
+     - exec_record 는 revert 기원이 stub 이면 H3 사유 unimplemented_reached(함수 이름)로 기록한다. 분류는 ⑦, 하위 사유는 "원리상 한계" 다.
+     - 미구현 함수에 닿지 않는 경로는 그대로 실행된다.
+     - 이 케이스는 수정 뒤에도 getCashPrior 에서 멈춘다. 다만 "빌드 못 함" 에서 "미구현 함수 도달" 로, 더 정확한 사유가 된다. 파일럿 분포의 ⑦ 수는 바뀌지 않는다.
+     - 주의: 같은 함수를 여러 기반이 선언하면 `override(A, B)` 가 필요하다. 이 경우 AST 의 baseFunctions 로 목록을 만든다.
+   - 구현 세션 참고(케이스 쪽, 판정과 별개):
+     - 엔진이 getCashPrior 를 미구현 ⊤ 요약으로 처리하는데, 케이스 unfilled 에는 comptroller.seizeAllowed() 하나뿐이다. getCashPrior 반환 ⊤ 가 빈칸 목록에 없다.
+     - completeness 는 partial 이라 결과 등급은 맞다. 그러나 빈칸 사유가 빠진다. "미구현 callee 반환 ⊤ 를 unfilled 로 적는가" 를 확인할 필요가 있다.
+2. (나) b9 ② 5 함수의 하위 원인.
+   - 확인한 하네스 사실: env mock(ENV_MOCK_SRC, case_v2.py:54-84)은 payable fallback 과 빈 receive 를 갖는다. 놓은 값이 없으면 word 1 을 8 개 돌려준다(MOCK_DEFAULT_WORD = 1).
+   - 다섯 행 모두 sender_balance_set·target_balance_set 이 null 이다. 예외는 RewardsManager 로, target 40 이다.
+   - ETH 송금 3 건: 대상 계약 잔고가 0 이라 값 있는 CALL 이 실패한다. 세 함수 모두 케이스가 이미 unsupported eth_transfer 다.
+     - ConsiderationInternal._transfer: _transferEth 가 assembly call 로 mock 0x…10002 에 amount 1 을 보낸다. 실패해서 EtherTransferGenericFailure(0x470c7c1d)가 난다.
+     - TokenVault._sendETHOrWETH: who.call{value:10} 이 실패한다. 이어서 weth.deposit{value:10} 도 잔고 0 으로 실패한다.
+     - SpaceMonkey.transferToAddressETH: recipient.transfer(10) 이 실패한다. 받는 쪽은 mock 의 빈 receive 라 2300 가스 안이고, 원인은 잔고다.
+     - 판정: 원리상 한계(엔진이 ETH 잔고를 모델링하지 않음 = eth_transfer 미지원)가 하네스에서 그대로 드러난 것이다. 하네스가 잔고를 임의로 주면 케이스에 없는 입력을 지어내는 셈이라 고치지 않는 것이 맞다.
+   - mock 기본 응답 때문 2 건. 둘은 성격이 다르다.
+     - ArthPoolRouter.mintFractionalARTHAndStakeWithETH: 하네스 결함이고 고칠 수 있다.
+       - 278 줄 router.swapExactTokensForTokens(…) 는 IUniswapV2Router01.sol:89 기준 `uint[] memory amounts` 를 돌려준다.
+       - mock 기본 응답(word 1 × 8)의 첫 word 1 이 동적 배열 offset 으로 읽혀 ABI 디코딩이 실패한다. 그래서 반환 데이터 없이 revert 한다(return_data 0x, cause target_on_env_value).
+       - 반환값은 버려지지만 디코딩은 일어난다. 이 반환은 케이스가 값을 줄 자리도 아니다(env_mocks_default, CG2 mock 아님).
+       - 고치는 안: env 기본 mock 이 호출된 selector 의 선언 반환형을 알 때(대상 AST 의 인터페이스 선언), 동적 타입 자리에 디코딩 가능한 빈 값(offset·길이 0)을 둔다. 정적 자리는 지금처럼 1 이다.
+       - 반환형을 모르면 지금 동작을 유지하고, 그 사실을 기록에 남긴다.
+       - 이 함수는 eth_transfer unsupported 이기도 하다. 그래서 고쳐도 뒤의 ETH 경로에서 다시 멈출 수 있다.
+     - RewardsManager.rescueTokens: 하네스 결함이 아니다. 케이스 ⊤ 에 하네스 기본값이 들어간 것이다.
+       - token.balanceOf() 는 생성기가 반복마다 인자가 달라 비운 칸이다(unfilled, ireturn_varying_args, by tool). mock 은 1 을 돌려주고 1 < amounts[0] = 10 이라 474 줄 require 가 실패한다.
+       - 케이스가 값을 주지 않은 자리에 하네스가 통과용 값을 고르면 입력을 지어내는 것이다.
+       - 뿌리는 생성기·엔진 쪽 "인자별 반환값" 미지원이다. unsupported 사유는 ['yul'] 뿐이고 completeness 는 unsupported 다.
+   - 요약(② 5): ETH 송금 3(이미 eth_transfer), 하네스 결함 1(ArthPoolRouter, 동적 반환 기본 응답), 케이스 ⊤ 1(RewardsManager).
+3. "새 실행 실패 종류 0" 기준에 대한 자료:
+   - 파일럿에서 하네스가 고칠 실패는 두 종류다. ⑦ H1 의 빌드 전 차단과, ② 안의 동적 반환 기본 응답이다.
+   - 나머지 ② 4 건은 케이스가 이미 표시한 한계(eth_transfer)이거나 케이스 ⊤ 다.
+   - 두 수정을 넣으면 파일럿 기준의 하네스 실패 종류는 "미구현 함수 도달" 하나가 남는다. 이것은 원리상 한계다.
+4. 상태: 검증 요청. 수정 코드는 검증 뒤에 넣는다. 다음은 요청 2(튜닝 묶음 준비)다.
+
+## B-2026-12-13-158 — 검증 회신 기록(B-157 통과) + 요청 2: 튜닝 묶음 1 뽑기(tuning_v1, 150 함수)
+
+1. 검증 회신(B-157):
+   - 조사 결과와 판정에 동의했다: ETH 3 은 원리상 한계, ArthPoolRouter 는 하네스 결함, RewardsManager 는 케이스 ⊤, CToken 은 결함과 한계가 섞임.
+   - 두 수정 방향(미구현 함수 표지 revert stub → H3 unimplemented_reached, 선언 반환형을 아는 mock 기본 응답)에도 동의했다.
+   - 적용은 b10 실행 뒤에 한다. 이유는 b10 이 z3 합격 기준을 보는 실행이라 하네스가 b9 와 같아야 하기 때문이다.
+   - 지금은 코드와 단위 확인까지만 준비하고 before 사본을 남긴다. 확인 묶음 전 하네스 고정 판은 이 두 수정을 넣은 판이다.
+   - getCashPrior ⊤ 가 unfilled 에 없는 문제는 completeness 판정 문제일 수 있어, 검증 세션이 구현 세션에 질문으로 넘긴다.
+2. 도구 baselines/tuning/draw_tuning.py(561f6530f60c, CRLF 118/118, 새 파일). 엔진·anvil 은 쓰지 않는다.
+   - 모집단: sealed/sweep_defs_v1.txt(2,503 = 선정 2,653 − 확인 묶음 150) − 파일럿 100 − 이전 튜닝 묶음(--exclude).
+   - confirm_v1.json 은 열지 않았다. sweep_defs_v1 이 이미 그 여집합이다.
+   - 모양 소속: survey v3 jsonl 의 flags[모양] 이 참이면 속한다. 일곱 모양 모두 이 방식으로 센 수가 summary 의 population·pilot_covered 와 같다(13/1, 76/2, 11/1, 34/0, 29/0, 7/0, 36/1).
+   - 뽑는 순서:
+     - (1) 부족 모양을 주어진 순서대로 본다. 덮음(파일럿 + 이미 묶음에 든 그 모양 함수)이 3 이 될 때까지, 그 모양 후보를 정렬하고 고정 시드로 섞은 순서대로 뽑는다.
+     - (2) 나머지 후보 전체를 정렬·섞은 순서대로 150 까지 채운다.
+     - (3) 같은 타깃(survey tid)은 묶음 안에서 최대 2 함수다. (1)·(2) 모두에 적용한다.
+   - 시드: int(sha256("IQDebug tuning_v1")[:8], 16) = 2509615620. 모양별 섞기는 random.Random(f"{seed}:{shape}"), 나머지는 random.Random(f"{seed}:rest") 다.
+   - 첫 판은 모양 소속을 한 곳은 참 여부로, 다른 곳은 None 여부로 셌다. 둘 다 참 여부로 맞춰 다시 뽑았고, 목록과 해시는 같았다.
+3. 결과: baselines/tuning/tuning_v1.json, sha256 d00bd21da23ce365567e0d2774fedaa7a4e5ac7be9e29cb1f7548ab70e610474.
+   - 150 함수: 모양 채움 14, 무작위 136.
+   - 같은 타깃 최대 2. 모두 sweep_defs_v1 안이고, 파일럿과 겹치지 않으며, 중복이 없다.
+   - 모양별(survey 모집단 / 파일럿 덮음 / 필요 / 모양 단계에서 뽑음 / 최종 묶음 안 / 최종 덮음):
+
+     | 모양 | 모집단 | 파일럿 | 필요 | 뽑음 | 묶음 안 | 최종 덮음 |
+     |---|---|---|---|---|---|---|
+     | A12_yul_env_global | 13 | 1 | 2 | 2 | 4 | 5 |
+     | A15_crypto_precision | 76 | 2 | 0 | 0 | 5 | 7 |
+     | A28_memory_copy_key | 11 | 1 | 2 | 2 | 2 | 3 |
+     | A34_try_catch | 34 | 0 | 3 | 3 | 5 | 5 |
+     | A35_new_contract | 29 | 0 | 3 | 3 | 4 | 4 |
+     | A36_this_call | 7 | 0 | 3 | 3 | 3 | 3 |
+     | B7_external_library | 36 | 1 | 1 | 1 | 4 | 5 |
+
+   - A15 는 앞 모양(A12)에서 뽑힌 함수가 이미 2 개 들어 있어 필요가 0 이다.
+   - 모자람은 0 이다.
+4. 봉인한 것: sealed/tuning_v1.sealed.json(72b128f54dfb). 확인 묶음을 뺀 뒤의 모양별 후보 수다.
+   - 이유: survey 모집단(2,653 기준)과 이 수의 차가 확인 묶음의 모양 구성을 드러낸다. 그래서 공개 보고에는 survey 모집단만 쓴다.
+   - 목록 자체는 확인 묶음 밖 함수뿐이라 구현 세션이 보아도 된다.
+5. 시드 공개 판단: 봉인하지 않아도 된다.
+   - 시드는 이름에서 정해지는 값이라 결과를 보고 고를 수 없다.
+   - 다시 뽑으려면 봉인된 sweep_defs_v1 이 필요하다. 시드와 스크립트만으로는 확인 묶음에 대해 알아낼 것이 없다.
+   - 목록은 어차피 구현 세션에 넘긴다.
+6. 제안·애매한 점:
+   - (a) 파일럿 100 을 모집단에서 뺐다. 이미 튜닝에 쓴 함수라서다. 27-45 에는 명시되지 않았다.
+   - (b) exclude_confirm 76(개발 중 함수 단위로 본 함수) 가운데 7 개가 묶음에 들었다. 27-45 의 제외 대상은 확인 묶음이라 튜닝에서는 빼지 않았다. 새 결함을 찾는 힘을 조금이라도 높이려면 빼고 다시 뽑을 수 있다. 결정을 바란다.
+   - (c) "덮음 3 미만 모양마다 3 개까지" 는 파일럿 덮음을 포함해 3 이 될 때까지로 읽었다. "묶음마다 모양당 3 개" 로 읽으면 필요 수가 늘어난다(A12·A28·B7 각 +1, A15 +3).
+7. 상태: 검증 요청. 다음은 요청 3(기록 정리)과, b10 뒤에 넣을 하네스 두 수정의 코드·단위 확인 준비다.
+
+## B-2026-12-13-159 — 요청 3: 기록 정리(EXPERIMENT_PLAN 0.8, REPRO_baseline 7 행, 재현 README 줄 끝 주의)
+
+1. 사본: runlogs/B-2026-12-13-159/before/ 에 EXPERIMENT_PLAN.md(7d30f68f0fc8), REPRO_baseline.csv(764c66ab2b3d), README.md(2549501d2415)를 두었다.
+2. baselines/EXPERIMENT_PLAN.md 7d30f68f0fc8 → 4e1f7c5a6655(LF). 0.7 뒤에 "## 0.8 2026-12-13 결정 반영" 을 넣었다. 54 줄을 더했고 지운 줄은 없다. 0.7 까지는 바이트가 그대로다.
+   - (1) 생성기 판과 규칙: 27-52 type_tautology, 27-53 지역 값 별칭, 27-54 세 규칙, F-25 → z3 단계(사용자 결정 원문). 세부 정본은 구현 세션 LOG·DECISIONS 라고 적었다.
+   - (2) 섭동 스위치 --no-perturb 와 그 기록 방식, b9 대 b5 에서 영향이 없었음(80/80), K = 31 은 섭동을 켠 실행에만 해당함.
+   - (3) 멈춘 원인 분류표 ①a–⑧, 자동·손 판정 경계, b5·b9 분포.
+   - (4) 독립 판정 절차: 증거 → 해시 → 공개 → 맞춤 → 최종 판정 파일, carried·inputs_changed 규칙, 결과 20/20·8/8.
+   - (5) b10 합격 기준 (ㄱ)(ㄴ)과 함께 보고할 것. 하네스 두 수정은 b10 뒤에 넣고, 확인 묶음 전 고정 판은 그 판임.
+   - (6) 튜닝 묶음 1: tuning_v1b, 모집단에서 exclude_confirm 을 빼는 이유, 시드 규칙, 봉인한 것(B-160 반영).
+3. evaluation/repro/REPRO_baseline.csv 764c66ab2b3d → 34b9ac4ec68d(BOM, CRLF 14/14, 모든 행 16 칸). 다음 7 행을 더했다.
+   - B-007: b9_ga100 실행.
+   - B-008: b9 대 b5 비교(compare_b9_b5.py).
+   - B-009: b5 원인 분포.
+   - B-010: b9 원인 분포.
+   - B-011: 분류 이동·깊이(depth_b9_vs_b5.json 4dbcd7ba6b21, 이번에 runlogs/B-2026-12-13-155 에 정식으로 만듦).
+   - B-012: survey v3.
+   - B-013: 튜닝 묶음 tuning_v1b.
+4. 재현성 확인(새로 한 것):
+   - B-010 의 labels_b9_final.json 은 B-154 에서 인라인 python 으로 만들었다. 이것을 runlogs/B-2026-12-13-153/make_labels_b9_final.py(e92015de2243)로 옮겼고, 다시 돌려 같은 바이트(05b58326f5bc)가 나왔다.
+   - 지금 stop_causes.py(f87a50415173)로 b5·b9 집계를 scratchpad 에 다시 만들었다.
+     - classes.jsonl 은 두 실행 모두 바이트가 같다.
+     - summary.json 은 b9 는 같다. b5 는 tool 칸(stop-causes-2 → 3)만 다르다. 이 사실을 B-009 note 에 적었다.
+   - compare_runs.py 출력은 compare_b9_b5.json 과 모든 키가 같고, (ㄱ) 키 둘만 더해진다.
+5. evaluation/repro/README.md 2549501d2415 → ebed4e77b50f(LF). 머리에 "줄 끝과 해시" 주의 네 꼭지를 넣었다.
+   - 근거: `git ls-files --eol` 로 확인한 예(하네스 .py·REPRO CSV i/lf w/crlf, LOG·PLAN·README i/lf w/lf). 해시는 작업 사본 바이트로 잰 값이다.
+   - 맞춰 보는 법: CRLF↔LF 두 방향으로 바꿔 다시 잰다.
+   - 근본 해결(.gitattributes)은 검증 세션이 정한다. README 는 검증 세션 형식 문서라, 요청받은 머리 주의만 넣고 다른 곳은 건드리지 않았다.
+6. 상태: 검증 요청.
+
+## B-2026-12-13-160 — 검증 회신 기록(B-158 통과, (b) 반영) + 튜닝 묶음 1 다시 뽑기(tuning_v1b)
+
+1. 검증 회신(B-158):
+   - 독립 확인 결과가 보고와 같다: 150 함수, sweep_defs_v1 안, 파일럿과 겹침 0, tid 최대 2, 시드, 일곱 모양 덮음.
+   - 봉인과 시드 공개 판단에 동의했다. (a) 파일럿 제외와 (c) "파일럿 포함 3 이 될 때까지" 해석에도 동의했다.
+   - (b) exclude_confirm 76 은 빼고 다시 뽑는다. 이유는 개발 중 이미 보고 고친 함수가 섞이면 멈출 기준("세 묶음 연속 새 결함 0")이 쉽게 채워지기 때문이다.
+   - 파일명은 판을 올리거나 옛 파일을 남긴다. 규칙에 "exclude_confirm 제외" 를 적는다. 이 판단은 검증 세션 판단으로 사용자께 보고된다.
+2. draw_tuning.py 561f6530f60c → c778c457c599(CRLF 127/127). 사본은 runlogs/B-2026-12-13-160/before/ 에 두었다.
+   - --exclude-defs <txt…>(definition_id 목록을 모집단에서 뺌)와 --tag(출력 이름 꼬리, 시드는 --n 으로만 정함)를 더했다.
+   - 머리말 모집단 정의에 exclude_defs 와 그 이유를 적었다. 출력 rules.population 과 inputs_sha256.exclude_defs 에도 남긴다.
+   - 첫 실행은 name 변수를 정의하기 전에 써서 오류로 멈췄고, 출력은 만들지 않았다. 고쳐서 다시 돌렸다.
+3. 옛 판 처리:
+   - tuning_v1.json(d00bd21da23c)은 runlogs/B-2026-12-13-160/superseded/ 로 옮겼다.
+   - 옛 봉인 파일은 sealed/superseded_tuning_v1.sealed.json 으로 이름을 바꿨다.
+4. 명령(baselines 폴더): `draw_tuning.py --n 1 --tag b --exclude-defs sealed/exclude_confirm.txt --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library`
+5. 결과: baselines/tuning/tuning_v1b.json, sha256 7372f1a6fa8cc5b6627cf62753063ccf37c37c99f9d55020f2acfe9805345e03. 봉인은 sealed/tuning_v1b.sealed.json(e78c8ddf3d04)이다.
+   - 150 함수: 모양 채움 15, 무작위 135. 시드 2509615620(v1 과 같음). tid 최대 2, 중복 0. 모두 sweep_defs_v1 안이다. 파일럿과 겹침 0, exclude_confirm 과 겹침 0.
+   - 모양별(survey 모집단 / 파일럿 / 필요 / 뽑음 / 최종 묶음 안 / 최종 덮음):
+     - A12: 13 / 1 / 2 / 2 / 2 / 3
+     - A15: 76 / 2 / 0 / 0 / 3 / 5(앞 모양에서 이미 2)
+     - A28: 11 / 1 / 2 / 2 / 2 / 3
+     - A34: 34 / 0 / 3 / 3 / 5 / 5
+     - A35: 29 / 0 / 3 / 3 / 4 / 4
+     - A36: 7 / 0 / 3 / 3 / 3 / 3
+     - B7: 36 / 1 / 2 / 2 / 3 / 4
+     - 모자람은 0 이다.
+   - v1 과 겹치는 함수는 18 이다. 후보 목록이 바뀌면 같은 시드로 섞어도 순서가 거의 다 바뀌기 때문이다(뺀 함수 7 개 자리만 바뀌는 방식이 아니다). 규칙에 맞는 동작이지만 적어 둔다.
+6. EXPERIMENT_PLAN 0.8-6 과 REPRO B-013 은 tuning_v1b 기준으로 적었다(B-159).
+7. 상태: 검증 요청.
+
+## B-2026-12-13-161 — 하네스 두 수정 준비(b10 뒤 적용): staged 사본, 오프라인 단위 확인
+
+1. 검증 회신 기록:
+   - B-159·160 통과. 세 문서와 tuning_v1b 에 확인 묶음 seed 가 없음을 확인받았다.
+   - .gitattributes 고정은 지금 하지 않는다(검증 세션 판단). 지금 바꾸면 이미 기록한 해시와 어긋나는 파일이 한꺼번에 생기기 때문이다. 최종 재현 목록 때 다시 본다.
+   - 사용자 전달: 시간은 신경 쓰지 않아도 된다. b10 뒤 적용 원칙만 지킨다.
+2. 적용 원칙: b10 이 b9 와 같은 하네스로 돌아야 하므로 harness/ 는 건드리지 않았다.
+   - 고친 파일은 baselines/harness_staged/ 에 둔다. 여기에 harness/ 의 case_v2·exec_record·common·run_exec_v2 를 그대로 복사했고, case_v2 만 고쳤다.
+   - common.py 의 경로 계산(BASE = 상위 폴더)이 그대로 맞는다. 빌드 폴더·결과는 harness_staged/work·results 에 따로 생긴다.
+   - 사본: runlogs/B-2026-12-13-161/before/case_v2.py(cffe5d98df55).
+3. staged case_v2.py cffe5d98df55 → bded6a525043(CRLF 1509/1509).
+   - 수정 1(미구현 함수 stub, B-157 (가)):
+     - harness_for 의 abstract_unimplemented 멈춤 대신 _unimplemented_stubs 가 stub override 를 만든다.
+     - 선형화 순서(가장 파생된 것부터)로 함수를 보고, 가장 파생된 선언이 implemented = false 인 것마다 stub 을 만든다. 함수 구분 열쇠는 selector 또는 (이름, 파라미터 타입)이다. public 상태변수 getter 가 구현한 selector 는 구현으로 본다.
+     - stub 모양: `function f(<선언 그대로의 데이터 위치>) <가시성> <가변성> override[(A, B)] returns (…) { revert("__harness_unimplemented:f"); }`. solc 0.6 미만이면 override 를 쓰지 않는다.
+     - 명시 실패: 같은 함수가 기반들 사이에서 구현·미구현으로 섞이면 H1 stub_override_ambiguous, 함수 타입 파라미터면 stub_function_type, 미구현인데 찾은 것이 없으면 stub_none_found 다.
+     - run_case 는 기록된 문장 가운데 하네스 stub 의 revert 문장(하네스 소스에서 표지로 위치를 찾음)이 있으면 unimplemented_reached = [이름…] 로 남기고 H3 를 unimplemented_reached 로 실패 처리한다. catch 로 삼켜져도 닿은 것으로 센다.
+   - 수정 2(선언 반환형을 아는 mock 기본 응답, B-157 (나)):
+     - dyn_default_returns(idx) 는 대상 빌드 AST 에서 반환에 동적 타입이 있는 selector 마다 word 목록을 만든다.
+       - 정적 자리는 None(= mock 기본 1, 예전과 같음)이다.
+       - 동적 자리(bytes·string·동적 배열)는 꼬리 offset 이고, 꼬리는 길이 0 이다.
+       - 선언마다 반환 타입이 다르거나 동적 struct·동적 원소 고정 배열이면 넣지 않고 skipped 에 남긴다.
+     - 환경 기본 mock 에는 install_mock(a, dyn) 로, CG2 mock 에는 {**dyn, **케이스 값} 으로 놓는다. 케이스 값이 우선이다.
+     - 기록: mock_dyn_default = {selectors, skipped}.
+     - 정적 반환만 있는 selector 는 손대지 않아 예전 응답 바이트가 같다.
+4. 오프라인 단위 확인: runlogs/B-2026-12-13-161/unit_offline.py(0284e0939ad4). 기존 harness/work 빌드 산출물의 AST·build-info 만 읽고 forge·anvil 은 쓰지 않는다.
+   - 15 검사, 실패 0. 로그는 unit_offline.log(d5ef936081c4)다.
+   - CToken 하네스 소스에 stub 셋이 정확한 서명으로 나온다: getCashPrior internal view override returns (uint256), doTransferIn(address, uint256) internal override returns (uint256), doTransferOut(address payable, uint256) internal override.
+   - unimplemented_reached 는 stub revert 문장만 센다. 다른 하네스 문장이나 하네스 밖 같은 offset 은 세지 않는다.
+   - ArthPoolRouter 빌드에서 swapExactTokensForTokens(0x38ed1739) = [32, 0] 이다. 동적 반환 selector 는 8, skipped 는 0 이다.
+   - _dyn_kind 합성 경우: bytes, uint, uint[], uint[3], string[2] 다섯 가지를 확인했다.
+5. 다음(anvil 사용, 검증 세션에 먼저 알림):
+   - staged 하네스로 파일럿 100(cases_b9, --no-perturb)을 돌려 b9_ga100 과 비교한다. 출력은 harness_staged/results/exec/staged_b9.
+     - 기대 1: CToken.seizeInternal 은 H1 → H3 unimplemented_reached(getCashPrior)로 바뀐다.
+     - 기대 2: ArthPoolRouter 는 278 줄의 디코딩 실패가 사라진다. 다음 멈춤은 무엇이든 그대로 보고한다.
+     - 기대 3: 동적 반환 selector 를 env mock 으로 받는 다른 함수가 있으면 그 변화를 모두 보고한다.
+     - 나머지는 exit·path_sig 가 같아야 한다.
+   - 이어서 CToken 케이스의 totalSupply 만 0 으로 바꾼 scratch 사본(scratchpad, cases_b9 는 건드리지 않음)으로, stub 에 닿지 않는 경로가 실행되는지 본다.
+6. git: harness_staged/work·results 는 지금 .gitignore 에 걸리지 않는다(check-ignore 결과 없음). 커밋 전에 ignore 분류가 필요하다(검증 세션 관리).
+7. 상태: 검증 요청(3·4). anvil 실행 알림을 함께 보낸다.
+
+## B-2026-12-13-162 — staged 하네스 anvil 확인: 파일럿 100(cases_b9) 대 b9_ga100, CToken scratch 두 경우
+
+1. 검증 회신(B-161): 준비를 통과했고, staged anvil 실행은 진행해도 된다고 했다. 검증 세션이 .gitignore 에 harness_staged 의 work/, results/**/*.jsonl·*.plans/, __pycache__/ 를 harness/ 와 같은 규칙으로 넣었다. harness/ 로 옮기는 것은 b10 뒤다.
+2. 파일럿 100 실행.
+   - 명령(harness_staged 폴더): `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b9 --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out staged_b9`
+   - exit 0, done 392.5 s. 남은 anvil 은 없다.
+   - 출력: staged_b9.jsonl 4df40e75e4db, .meta.json c1ebb2f8c4c6(harness_version case_v2 bded6a525043, 나머지는 harness/ 와 같음, perturb false, d2-b.9), .log d4cb2aec17ef.
+   - 분포: normal 78, revert 16, panic 0x11 6, H 실패 0. b9_ga100 은 normal 77, revert 16, 0x11 6, H1 1 이었다.
+3. b9_ga100 대비 변화(case_id 별 H 상태·exit 꼴·path_sig 비교): 바뀐 함수는 둘뿐이다. 나머지 98 은 셋 모두 같다.
+   - ArthPoolRouter.mintFractionalARTHAndStakeWithETH: revert(278 줄 router.swapExactTokensForTokens, 반환 데이터 없음) → normal.
+     - 문장 10 → 15. 278 줄 뒤 231·233·236·237·238 줄로 이어진다.
+     - mock 기본 응답이 0x38ed1739 에 [32, 0](빈 uint[])을 돌려줘 디코딩이 된다.
+     - msg.value = 0 이라 ETH 경로에서도 멈추지 않았다.
+   - CToken.seizeInternal: H1 abstract_unimplemented → revert 834 줄 `revert LiquidateSeizeComptrollerRejection(allowed)`(cause target_on_env_value).
+     - 빌드는 이제 된다(stub 셋). 그러나 832 줄 comptroller.seizeAllowed() 가 케이스 ⊤ 칸(unfilled contract_receiver_return)이라, mock 기본값 1 때문에 `allowed != 0` 에서 멈췄다. stub(getCashPrior)에는 닿지 않았다(unimplemented_reached []).
+     - 예전 H1 이 이 앞쪽 멈춤을 가리고 있었다. 분류로는 ⑦ 에서, RewardsManager 와 같은 "케이스 ⊤ 에 하네스 기본값"(②)으로 옮는다. b10 판정 때 새 꼴로 판정한다.
+   - 그 밖의 기록:
+     - 동적 반환 selector 기본 응답을 놓은 함수가 67 개다. 그 가운데 exit·path_sig 가 바뀐 것은 ArthPoolRouter 하나다.
+     - skipped 는 8 함수·3 selector 이고 모두 dynamic_tuple_or_fixed_array_of_dynamic 이다(동적 struct 반환 등): 0x7dd8f6d9 CompoundLens, 0xf0f3f2c8 AniaLottery ×2, 0x6c6f6ae1 Aave Pool 류 ×5.
+     - 이 함수들은 예전 기본 응답 그대로라 결과가 같다.
+4. stub 경로 런타임 확인(scratch 케이스, cases_b9 는 읽기만 함).
+   - cases_b9 의 CToken.seizeInternal 사본에서 다음만 바꿨다: comptroller.seizeAllowed() 를 unfilled 에서 빼고, externals CG2 값 0(수신자 a4, selector 0xd02f7351 = keccak("seizeAllowed(address,address,address,address,uint256)"))을 넣었다.
+   - totalSupply 만 두 값으로 두었다. 사본은 scratchpad/cases_ctoken_A·B 에 있고, 증거 목적이라 저장소에는 넣지 않았다.
+   - (A) totalSupply = 1:
+     - H3 unimplemented_reached ['getCashPrior'], exit revert "__harness_unimplemented:getCashPrior"(하네스 H.sol 8 줄).
+     - 문장 경로: 832·833·838·847·…·849 → exchangeRateStoredInternal 294·295·306 → stub.
+     - staged_ctoken_A.jsonl a40b47e2b5ba, .log dd34b58b78db.
+   - (B) totalSupply = 0:
+     - H3 ok, normal. stub 에 닿지 않는다(unimplemented_reached []).
+     - 300 줄 return initialExchangeRateMantissa 뒤 850·851·859·860 … 으로 끝까지 실행된다(문장 25).
+     - staged_ctoken_B.jsonl 4f2657014427, .log cf4dae01dbad.
+   - 결론:
+     - 수정 1 은 미구현 함수에 닿지 않는 경로는 실행하게 하고, 닿는 경로는 명시 실패로 남긴다.
+     - 수정 2 는 동적 반환 디코딩 실패를 없애고, 그 밖의 결과는 바꾸지 않았다(98/98 같음).
+5. b10 뒤 적용할 때 기대할 b9 기준 변화:
+   - 하네스만 바꾸면 파일럿에서 ⑦ 1 이 0 이 된다. CToken 은 ② 로 옮는다(케이스 ⊤ 에 기본값 1).
+   - ② 의 ArthPoolRouter 는 정상이 된다.
+   - b10 대비 하네스 적용 효과는 b10 이 끝난 뒤 같은 방식(같은 케이스에 하네스만 바꿔 다시 실행)으로 따로 보고한다.
+6. 상태: 검증 요청.
+
+## B-2026-12-13-163 — 검증 회신 기록: B-162 통과
+
+1. 검증 세션이 staged_b9.jsonl(4df40e75e4db)과 meta(c1ebb2f8c4c6)를 b9_ga100 과 함수별로 비교했다. 비교 항목은 H 상태·exit 꼴·panic·error·revert 위치·path_sig 다.
+   - 바뀐 함수는 CToken.seizeInternal(H1 → CToken.sol:16997 revert)과 ArthPoolRouter(278 줄 revert → normal) 둘뿐이다.
+   - 분포 normal 78·revert 16·panic 6 이 보고와 같다.
+2. CToken 해석에 동의했다.
+   - H1 이 가리던 앞쪽 멈춤(seizeAllowed 케이스 ⊤ → mock 기본 1)이 드러난 것이므로 ② 로 옮기는 것이 맞다.
+   - stub 경로 확인 두 가지((A) unimplemented_reached, (B) normal)로 수정 1 이 의도대로 작동함을 보였다.
+3. 두 수정은 b10 뒤에 harness/ 로 옮기고 harness_version 변경을 기록한다. 같은 케이스에 하네스만 바꿔 다시 돌려 효과를 따로 보고하는 계획에 동의했다.
+4. 파일럿 기준으로 남는 하네스 실패 종류는 "미구현 함수 도달"(원리상 한계) 하나다. 검증 세션이 이 결과를 확인 묶음 전 멈출 기준 판정에 쓴다.
+5. 다음: b10 시작 알림을 기다린다. 그때까지 엔진은 돌리지 않는다.
+6. 상태: 기록 항목.
+
+## B-2026-12-13-164 — 검증 세션 요청 기록: 메모리를 쓰는 실행 멈춤(구현 세션 z3 묶음 재개 대기)
+
+1. 요청: 구현 세션의 z3 실행 묶음이 시스템 메모리 부족(여유 약 4.6 GB / 15.7 GB)으로 중단됐다. 사용자 확인 뒤 다시 시작한다. 그 묶음이 끝날 때까지 anvil·forge 빌드처럼 메모리를 쓰는 실행은 하지 않는다. 문서·읽기 작업은 괜찮다. 재개와 끝은 검증 세션이 알린다.
+2. 지금 상태: 이 세션이 띄운 백그라운드 작업은 없다. tasklist 에 anvil·forge 프로세스가 0 이다.
+3. 겹침 가능성(사실만 적음): 이 세션의 마지막 메모리 사용 실행은 다음과 같다. 이것이 z3 묶음 중단 시점과 겹쳤는지는 이 세션에서 알 수 없다.
+   - staged_b9(B-162, anvil + forge 빌드, 392.5 s).
+   - scratch CToken A·B(각 약 6 s).
+   - 구현 세션 로그의 중단 시각과 맞춰 보는 것은 검증 세션 몫이다.
+4. 상태: 기록 항목. 알림까지 anvil·forge·엔진을 돌리지 않는다.
+
+## B-2026-12-13-165 — 검증 회신 기록: B-164 겹침 없음
+
+1. 검증 세션이 실행 시각을 맞춰 봤다.
+   - staged_b9 는 22:29:29 부터 약 22:36 까지 돌았다.
+   - 구현 세션의 중단된 z3 묶음은 22:53:38 에 시작했다.
+   - 두 실행은 겹치지 않았다.
+2. 검증 세션은 중단 원인을 구현 세션 묶음 자체(z3 rlimit 상향)로 보고, 그쪽에 권고를 보냈다.
+3. 재개와 끝을 알릴 때까지 무거운 실행(anvil·forge·엔진)은 계속 보류한다.
+4. 상태: 기록 항목.
+
+## B-2026-12-13-166 — 검증 세션 알림 기록: 구현 세션 z3 묶음 재개
+
+1. 구현 세션이 사용자 확인을 받아 z3 실행 묶음을 다시 시작했다.
+2. 순서는 다음과 같다.
+   - 정적 집계(하위 프로세스 22).
+   - 회귀.
+   - 파일럿 100(cases_b10).
+   - z3 를 끈 판.
+3. 그 묶음이 끝나고 검증 세션이 검증·커밋한 뒤 b10 시작을 알릴 때까지 anvil·forge·엔진 실행을 계속 보류한다.
+4. b10 을 시작하면 다음을 한다.
+   - B-155 6 의 계획(실행·compare_runs·stop_causes 이어 쓰기·depth_shift).
+   - b10 보고 뒤: B-161·162 의 하네스 두 수정을 harness/ 로 옮기고, 같은 케이스에 하네스만 바꿔 다시 실행한다.
+5. 상태: 기록 항목.

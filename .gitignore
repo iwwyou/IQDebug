@@ -48,6 +48,11 @@ evaluation/Dataset/cases_b*/
 #   evaluation/repro/REPRO_*.csv, 휘발 필드는 그 volatile 칸). 요약(.log·.meta.json·.summary.log·.a_proj.json·비교 .json)은 추적한다 (2026-12-13)
 evaluation/baselines/harness/results/**/*.jsonl
 evaluation/baselines/harness/results/**/*.plans/
+#   다음 판 하네스 시험 사본(harness_staged, B-2026-12-13-161)도 같은 규칙 — 작업 폴더 work/ 는 빌드 산출물이라 통째로 뺀다
+evaluation/baselines/harness_staged/work/
+evaluation/baselines/harness_staged/results/**/*.jsonl
+evaluation/baselines/harness_staged/results/**/*.plans/
+evaluation/baselines/harness_staged/__pycache__/
 
 # 정적 전수 조사의 함수별 행(shape_survey scan, 재실행으로 재현). summary.json·log·비교 .json 은 추적한다 (2026-12-13)
 evaluation/baselines/survey/results/*.jsonl
@@ -63,6 +68,8 @@ evaluation/reviews/runlogs/**/count_repeat_alloc.jsonl
 # runlogs 안에서 돌린 하네스 작업 폴더(빌드 산출물·build-info, 재실행으로 재현) — baselines/harness/work/ 와 같은 취급.
 #   실행 행(*.jsonl)·로그·스크립트는 증거로 추적한다 (2026-12-13, I-2026-12-13-104 exec/work 71 MB)
 evaluation/reviews/runlogs/**/work/
+#   하위 프로세스 묶음별 부분 결과(합친 파일 z3_scope*.json·순서 일치 검사가 따로 있음, I-2026-12-13-106) (2026-12-13)
+evaluation/reviews/runlogs/**/parts/
 
 # 확인 묶음 봉인 폴더 —확인 묶음 목록과 그 여집합을 드러내는 생성 전수 점검 출력(목록 파일·manifest·_validate)을 둔다.
 #   생성기·하네스 고정 전에는 구현 세션이 읽지 않는다(DECISIONS 27-45 (라)(사)). 내용은 LOG_baseline 의 sha256 으로 대조한다.

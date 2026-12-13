@@ -25,9 +25,15 @@ from __future__ import annotations
 import os
 import re
 
-import make_cases as MC
+import time
 
-VERSION = "d2-b.9"   # d2-b.9 (2026-12-13 사용자 결정 "고친다"·"그렇게하자", LOG_impl I-104):
+import make_cases as MC
+import z3_ast as Z3A
+
+VERSION = "d2-b.10"  # d2-b.10 (2026-12-13 사용자 결정 "z3 단계 넣자 제안한 대로 진행해줘", LOG_impl I-106, DECISIONS 27-55): 기준점 뒤 AST 기반 z3 단계
+#   (z3_ast) — 검사 통과 쪽·checked 산술 암묵 검사를 부드러운 제약으로 순회 순서 사전식으로 함께 풀고, 바뀐 칸은 선호값(d2-b.9)에 가장 가깝게.
+#   폭 0 고정 칸·index·enum 칸·문맥 전역·msg.sender 는 묶는다. 기록 base_point.z3. IQDEBUG_BP_Z3=0 으로 끈다.
+# d2-b.9 (2026-12-13 사용자 결정 "고친다"·"그렇게하자", LOG_impl I-104):
 #   (가) index 가 곧바로 진입 칸인 배열 접근의 그 칸(상태변수·mapping 값·struct 필드·파라미터 경로)은 기준점이 정하지 않으면 0 — 파라미터 index
 #        규칙과 같게. 결과 값이 넣은 원소 수 밖이면 conflicts(array_index_out_of_range).
 #   (나) 기준점 비교에서 문맥 전역 block.timestamp·block.number·now 는 케이스 고정값(make_cases.CONTEXT) 상수 — 입력 쪽을 상수 비교 규칙으로.
@@ -49,6 +55,8 @@ LOOP_BOUND_VALUE = 3                 # (27-40 (바)) 반복 상한 폭 0 고정 
 # (27-40 (차)) 기준점의 getter 펼치기 — baseline 의 B0 100 입구 실패 수를 본 뒤 사용자가 정한다. 그 전에는 끈다.
 #   2026-12-12 사용자 결정(VERIFY_B-38, 검증 세션 전달 "응 getter 펼치기 켜서 d2-b.3 생성하게 해줘") — 기본 켬, IQDEBUG_BP_GETTER=0 으로 끈다
 GETTER_EXPAND = os.environ.get("IQDEBUG_BP_GETTER", "1") != "0"
+Z3_ON = os.environ.get("IQDEBUG_BP_Z3", "1") != "0"      # (I-106, 27-55) z3 단계
+LAST_Z3_MS = 0                                           # 마지막 build_case 의 z3 단계 시간(ms, 회차 합)
 FLIP = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "==": "==", "!=": "!="}
 
 
@@ -411,6 +419,10 @@ def finish(builder, walk, p):
         c0 = v["center"]
         v["bounds"] = {str(w): list(bounds(c0, w, lo, hi)) for w in WIDTHS}
         src = p["centers"].get(v["slot"])
+        if src and v["slot"] in (p.get("z3_changed") or ()):
+            # (I-106, 27-55) z3 단계가 다른 검사와 함께 풀려고 옮긴 기준점 — 경계 바로 옆이 아니므로 기준 B 에서 따로 센다
+            crit.setdefault("z3_changed", []).append({"slot": v["slot"], "center": c0, "op": src.get("op"), "c": src.get("c")})
+            src = None
         if v["slot"] in (p.get("moved") or {}):
             crit.setdefault("moved_for_distinct", []).append({"slot": v["slot"], **p["moved"][v["slot"]]})
             src = None                                  # (27-39) 겹침 회피로 옮긴 칸 — 경계 바로 옆이 아니므로 기준 B 에서 따로 센다
@@ -597,6 +609,10 @@ def build_case(f, slots, kw, walk):
         if slot_kind.get(k) == "interval" and k not in presets:
             presets[k] = (0, {"t": "interval", "lo": "0", "hi": "0"})
             zeroed.add(k)
+    # (I-106, 27-55) z3 단계가 묶을 칸 — 지금 값에 키 펼치기·배열 길이·원소 index 가 기대는 칸
+    pinned = set(getattr(walk, "fixed_keys", None) or {}) | set(getattr(walk, "array_index_keys", None) or ()) \
+        | set(p0["loop_keys"]) | set(idx_direct) | set(enum_casts)
+    z3_ms = 0                                 # 기록용 벽시계(결과에 쓰지 않는다)
     for _round in range(8):
         pre = dict(presets)
         for k, m in moved.items():
@@ -611,7 +627,21 @@ def build_case(f, slots, kw, walk):
                 val = moved[key]["to"]
                 iq = {"t": "interval", "lo": str(val), "hi": str(val)}
             b.override(key, val, iq)
+        zrec = None
+        if Z3_ON:
+            # 소스가 값을 정하는 immutable(`x = address(this)`, I-75)도 묶는다 — 실제 값이 하나다
+            _tz = time.perf_counter()
+            zchg, zrec = Z3A.run(b, walk, pinned | set(moved) | set(b.self_immutables), _int_range)
+            z3_ms += int((time.perf_counter() - _tz) * 1000)
+            for key, (val, iq) in zchg.items():
+                b.override(key, val, iq)
+            p["z3_changed"] = set(zchg)
+            # 시간은 케이스 파일 밖(27-50 바이트 재현) — gen_cases 가 함수 행 time_s.z3 에 싣는다(LAST_Z3_MS)
         body, invalid = finish(b, walk, p)
+        if zrec is not None:
+            body["base_point"]["z3"] = zrec
+        global LAST_Z3_MS
+        LAST_Z3_MS = z3_ms                      # 케이스 몸통 밖(바이트 재현) — gen_cases 가 build_case 직후 읽는다
         body["base_point"]["loop_bound_value"] = {k: LOOP_BOUND_VALUE for k in p["loop_preset"]}
         _array_index_check(b, body, idx_direct, zeroed, {x for x, _v, _i in p["overrides"]}, moved, b0.env)
         _enum_cast_check(b, body, enum_casts, zeroed, {x for x, _v, _i in p["overrides"]}, moved, b0.env)

@@ -1,5 +1,16 @@
 # 재현 목록(REPRO) — 집계 수치마다 "어떤 파일이 무엇을 재현하는가"
 
+> **주의: 줄 끝과 해시(B-2026-12-13-159, 검증 세션 요청)**
+> 1. 이 저장소의 작업 사본은 Windows `core.autocrlf=true` 다. git index 에는 텍스트가 LF 로 들어가지만, 작업 사본의 줄 끝은 파일마다 다르다.
+>    - 2026-12-13 `git ls-files --eol` 로 확인한 예: 하네스·survey 의 .py(`baselines/harness/case_v2.py` 등)와 REPRO CSV 는 i/lf w/crlf 이다.
+>    - LOG·EXPERIMENT_PLAN·이 README 는 i/lf w/lf 다.
+> 2. 표의 해시(`script_sha12`·`inputs`·`output_sha12`)는 기록한 세션의 **작업 사본 바이트**로 잰 값이다.
+>    - 다른 설정(autocrlf=false·input, Linux·macOS)으로 체크아웃하면 git 이 추적하는 텍스트 파일의 줄 끝이 달라져 해시가 맞지 않을 수 있다.
+>    - autocrlf=true 로 새로 체크아웃해도 작업 사본에서 LF 로 쓴 파일은 CRLF 로 나온다.
+>    - git 이 추적하지 않는 출력(.gitignore 된 jsonl 등)은 체크아웃의 영향을 받지 않는다.
+> 3. 맞춰 보는 법: 해시가 다르면 그 파일의 CRLF 를 LF 로 바꾼 바이트와, LF 를 CRLF 로 바꾼 바이트로 각각 다시 잰다. 둘 중 하나가 맞으면 같은 내용이다. 내용이 달라진 것과 구별된다.
+> 4. 근본 해결(파일 종류별 줄 끝을 `.gitattributes` 로 고정)은 저장소 전체 설정이라 검증 세션이 정한다.
+
 시작: 2026-12-13 사용자 제안.
 사용자 원문:
 - "집계한 것들 모두 재현이 가능하도록 재현파일들을 남겨놓고 따로 엑셀파일이나 csv로 어떤 파일이 뭘 재현하는앤지 구현 세션과 baseline 세션 각각에서 각자 다루는 파일들을 통합적으로 관리"

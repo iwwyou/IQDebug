@@ -1,0 +1,10 @@
+scan rc=0
+test_gen_cases rc=0 fail_lines=0
+test_gen_cap rc=0 fail_lines=0
+test_key_rewrite rc=0 fail_lines=0
+test_slot_audit rc=0 fail_lines=0
+test_dataset_regressions rc=0 fail_lines=0
+gen100 rc=0
+gen100_noz3 rc=0
+summary rc=0
+done

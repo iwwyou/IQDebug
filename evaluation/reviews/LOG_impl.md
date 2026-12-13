@@ -2427,3 +2427,99 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
    - F-25 새 항목: 27-43 (라)·I44 재검토 중, 파일럿 측정 뒤 AST 기반 z3 단계 도입 결정. 배경 = 12-12 검증 세션 참고 항목으로 27-43 과 함께 승인, 근거 27-15 (ㄷ)는 27-31 로 대체된 C0 기준이라 B0 로 판단된 적 없음, b4_ga100 멈춘 22 중 8.
 8. **이제 다시 동결**: 검증·커밋 뒤 baseline 이 cases_b9 를 anvil 로 돌리는 동안, 그리고 sweep_v2 가 끝날 때까지 생성기·엔진 파일을 바꾸지 않는다.
 9. **정정(이 항목 4 파일럿 규칙 효과)**: (가) 1 함수는 Staking.stake 가 아니라 **Staking.unstake**(1614:138:0)다.
+
+
+## I-2026-12-13-105 — VERIFY_I-2026-12-13-104 회신 받음(통과), enum 규칙 한계 한 줄, anvil 실행 조율, 커밋 cff31a93dea7, 동결 유지
+
+1. **회신**: 검증 세션 VERIFY_I-2026-12-13-104 = 통과.
+   - 해시 7 개, base_point diff, DECISIONS 27-53 정정·27-54 가 보고와 같다.
+   - test_gen_cases 를 검증 세션이 다시 돌려 PASSED·ok 168.
+   - cases_b9 와 cases_b 의 케이스 집합·completeness·engine_check 가 같다.
+2. **(다) enum 형변환 규칙의 한계**(검증 세션 대조, 11 대 8 의 차이 3)
+   - FlashLoanLogic·Pool flash loan 의 `params.modes[vars.i]` 와 ValidationLogic 의 `rateMode` 는 형변환 인자가 진입 칸으로 풀리지 않아 규칙 밖이다.
+   - 반복 원소 칸은 여전히 10·20·30 이라, 기준 실행이 enum 형변환 Panic(0x21)으로 멈출 수 있다.
+3. **anvil 실행 조율**: I-104 의 35 함수 기준 실행(runlog 작업 폴더)은 다른 실행과 겹치지 않았다. 그래도 anvil 실행도 순서 조율 대상이므로, 다음부터는 시작 전에 검증 세션에 알린다.
+4. **커밋**: 검증 세션이 cff31a93dea7 "261213 2115 push" 로 커밋했다. runlogs 안의 하네스 `work/` 폴더(71 MB)는 .gitignore 에 들어갔다.
+5. **동결 유지**: baseline 이 cases_b9 파일럿을 anvil 로 돌리는 중이다. 그 결과와 사용자 결정(F-25 z3)이 나올 때까지 생성기·엔진 파일을 바꾸지 않는다.
+
+
+## I-2026-12-13-106 — 생성기 d2-b.10: AST 기반 z3 단계(사용자 결정 "z3 단계 넣자 제안한 대로 진행해줘"), 미구현 internal 호출 빈칸 사유(판정 결함 수정), DECISIONS 27-55·27-56(F-25 닫음), 파일럿 100(Dataset/cases_b10)
+
+0. **받은 것**(검증 세션 전달 다섯 번)
+   - F-25 사용자 결정: "z3 단계 넣자 제안한 대로 진행해줘". 범위 (가)–(사)·회귀 꼴·합격 기준 (ㄱ)–(ㄹ)은 검증 세션 제안 그대로다. 동결은 이 작업에 한해 풀었다.
+   - 상황 전달: "시간은 신경쓰지말라".
+   - 정정 (사): 함수당 상한은 벽시계가 아니라 결정적 자원 한도만.
+   - 메모리 중단 뒤 권고: z3 memory_max_size, 정적 집계를 하위 프로세스 묶음으로, 묶음별 최대 메모리 기록.
+   - CToken 질문: 미구현 internal 호출이 빈칸 사유에 없다 → 판정 결함 수정을 이번 판에 넣는다.
+   - 재시작은 사용자 확인("응 다시 시작해줘")을 받고 했다.
+1. **바꾼 파일**(before/ = `runlogs/I-2026-12-13-106/before/`)
+   - `evaluation/Dataset/ast_conds.py` fe5c24fc5d68 → 59eda8b55a27
+     - Walk.arith·`_note_arith`: checked 산술 자리(`a op b`(+ − × ÷ %)·복합 대입·`++`/`--`, 정수 타입, unchecked 블록 밖, 외부 호출 기록 전용 깊이(> MAX_DEPTH)는 모으지 않음).
+     - 검사·산술 자리에 같은 순서 번호 `seq` 와 기록 시점 스냅숏 `snap{local_written, loops}`.
+     - `_unchecked` 깊이를 추적한다.
+     - 미구현 internal 호출: `_descend` 에서 callee 를 고를 수 없는 internal 호출, `_note_external` 에서 `this.f()` 미구현을 env_reads `unimplemented_call` 로 기록.
+   - `evaluation/Dataset/z3_ast.py`(새 파일) f72669fc0711
+     - `Tr`: AST 식 → z3_plan 식 트리. render·지역 값 별칭(스냅숏 기준)·callee 파라미터 치환·직선 callee 반환식·IReturn 칸. 번역 못 하는 잎은 사유를 단 opaque.
+     - `soft_list`: 검사(check·revert·return 갈래)와 산술 암묵 검사. 순회 순서, 같은 자리·같은 식은 하나.
+     - `StrictPlan`: z3_plan.Z3Plan 을 쓰되 `&&`·`||` 는 양쪽이 번역될 때만 옮긴다.
+     - `build`·`solve`·`run`: 사전식 목표, 결정적 상한(호출마다 rlimit 2e7, 함수당 호출 4000, z3 memory_max_size 2048 MB), 함수마다 새 z3 문맥.
+     - 진단용 `IQDEBUG_Z3_DEBUG`(기본 꺼짐)도 넣었다.
+   - `evaluation/Dataset/base_point.py` d596906e7156 → af7f41be8197, VERSION d2-b.10
+     - build_case 가 override 뒤 z3 단계를 돌린다. 묶는 칸 = fixed_keys·array_index_keys·loop_keys·array_index_direct·enum_casts·moved·self_immutables.
+     - `body.base_point.z3` 를 싣는다. finish 에서 z3 가 옮긴 기준점은 `criterion_b.z3_changed` 로 따로 센다.
+     - 시간은 `LAST_Z3_MS`(케이스 밖). `IQDEBUG_BP_Z3=0` 으로 끈다.
+   - `evaluation/Dataset/gen_cases.py` da7b73bffa07 → 3eea8b1f781a: 함수 행 `time_s.z3`.
+   - `evaluation/Dataset/make_cases.py` ad518286f2ad → 18dd67c97a8c: 빈칸 사유 `unimplemented_call`(UNFILLED_CODES, by tool)과 문구.
+   - `temp/test_gen_cases.py` b85cb8851138 → 7ef44dee00dd(아래 3)
+   - `evaluation/DECISIONS.md` 2fdd09191e41 → 357f528a99f9: 27-55·27-56 새 항목, F-25 해결 표시.
+   - `evaluation/Dataset/CASE_SCHEMA.md` 64a48829a32c → eb6e73abc3e6: 판 d2-b.10 머리(d2-b.6–b.10 필드 정리 — I-104 때 빠뜨린 array_index·enum_cast·context_const 포함). d2-b.5 는 이전 판.
+2. **만들며 잡은 결함 다섯**
+   - (1) **충분 조건이 값을 괜히 바꿈**: z3_plan 은 `A || opaque` 를 A 로 줄인다. 첫 파일럿에서 SafeMath.mul `assert(a == 0 || c / a == b)` 가 `a == 0` 이 되어, BSB 두 함수의 `depositedTokens` 를 기준점 1 → 0 으로 바꿨다. → StrictPlan.
+     - 진단은 `IQDEBUG_Z3_DEBUG` 출력으로 했다. 고친 뒤 출력은 `z3dbg_bsb_after_strict.jsonl` 054fce52631a 이다. 고치기 전 출력은 다시 돌리며 지워졌고, 대화 기록에만 남아 있다.
+   - (2) **케이스 바이트**: z3 기록의 ms 가 케이스에 들어가 해시 시드 회귀(27-50)가 실패했다. → 시간을 케이스 밖(time_s.z3)으로 옮겼다.
+   - (3) **immutable 값이 바뀜**: 소스가 값을 정하는 immutable(`selfAddr = address(this)`)을 z3 가 바꿔 useSelf 회귀가 실패했다. → 묶는 칸에 넣었다.
+   - (4) **벽시계 상한**: 처음엔 함수당 20 s 벽시계를 썼다. 검증 세션 정정대로 결정적 상한만 둔다. 벽시계는 결과에 쓰지 않는다.
+   - (5) **같은 프로세스 문맥 공유**: z3 전역 문맥을 함수들이 함께 쓰면 앞서 푼 함수에 따라 결과가 달라진다. MigratableFarmBSC 한 함수가 집계 프로세스 안에서는 unknown(canceled), 따로 돌리면 changed 였다. → 함수마다 새 문맥(`z3.z3._main_ctx = None`)을 쓴다. 2,653 함수 정순·역순 결과가 함수별로 같음을 확인했다(아래 4).
+3. **회귀**(`regress/summary.txt` 84d8c5f71827: 정적 집계 rc=0, test_gen_cases·test_gen_cap·test_key_rewrite·test_slot_audit·test_dataset_regressions rc=0·FAIL 0; test_gen_cases ok 183 PASSED)
+   - claimLike: SafeMath assert 와 바깥 `sub(..) > claimTimeG` 가 얽힌 꼴. 함께 풀려 changed, soft 모두 만족.
+   - tsCast: `uint32(block.timestamp)` getter → maturityG = 1700000001.
+   - verifyT: callee 파라미터를 거친 시각 비교(memory struct 파라미터) → start ≤ TS < end.
+   - unstakeLike: `totalG -= amt`(지역 값 별칭) → totalG ≥ stakeG[a].
+   - twoIn: 두 입력 require → balL[a] ≥ amt.
+   - tribeLike: 기준점 v = 101 과 `v < 50 + wG` 가 부딪침 → v 유지, wG = 52, 기준 B 위반 0.
+   - 음성: z3Unsat(partial, soft 1/2, 값 유지)·uncheckedSub(산술 자리 0)·hashReq(untranslated hash).
+   - 결정성: 두 번 같다. 부하 아래(CPU 를 쓰는 다른 프로세스 둘)에서도 claimLike·tribeLike 가 같다.
+   - 미구현 호출(unimpl_part): `_cash()`·`_hook()`·`this.extCash()` → unimplemented_call(by tool). plain 은 없음.
+   - 엔진은 바꾸지 않았다.
+4. **정적 영향·상한**(엔진 없음, `run_scan.py` → `scan_z3_scope.py` 묶음; `z3_scope.json` b6fa718ff2ee, `z3_scope_rev.json` 297cfaa5c85c, `z3_scope_order_check.json` 264bfffb6ed3, `run_scan.log` d0e8a4ba8b35)
+   - 근사: 칸 집합·선호값이 없으므로 진입 이름 전부를 변수로 본다(AST 타입, 선호값 10·20·…).
+   - 2,653 함수: kept 1,595·changed 1,007·partial 50·unknown 1. 부드러운 제약이 있는 함수 1,935, 제약 7,632, 값이 바뀌는 함수 1,032·칸 1,646, unsat 71.
+   - 산술 자리 10,588 중 피연산자를 못 푼 것 5,657·부호 있는 것 784.
+   - 번역 못 한 사유 상위: path_unresolved 1,539·branchy_call 968·local_no_init 677·local_written 482·call 438·written_before 344.
+   - **상한**: 호출마다 rlimit 2e7, 함수당 호출 4000(관측 최대 58, p99 38), z3 메모리 2048 MB.
+     - unknown 1 = StakingRewardsDualV2 24866:891:8(rlimit). 이 함수는 `probe_rlimit.py` 로 1e9(560 s)까지 키워도 풀리지 않았다. 2e7 에서 7.4 s·최대 74 MB 다.
+     - 27-10 의 5e6 이면 상한에 닿는 함수가 2 개다(StakingRewards 4974:180:9 는 2e7 이면 풀림).
+   - **순서 무관**: 정순·역순(묶음 11 × 2, 하위 프로세스) 결과가 2,653 함수 모두 같다(차이 0).
+   - **메모리**: 묶음(타깃 40 개)별 최대 작업 집합은 정순 102–223 MB, 역순 90–208 MB 다.
+   - **미구현 internal 호출**이 있는 함수는 83 개다(27-56).
+5. **파일럿 100**(`Dataset/cases_b10` manifest **da71b6271655**, 생성기 d2-b.10; 요약 `summary_z3.json` f7c15a36aaa8)
+   - 함수 집합: cases_b9(d2-b.9, f5eb53e413b9)·b5_ga100c 와 같다.
+   - full 49·partial 25·unsupported 26, engine_check ok 87·yul_unsupported 13 — d2-b.9 와 같은 분포다. engine_error 0, 기준 B 위반 0·z3_changed 1.
+   - z3: kept 93·changed 6(칸 8)·partial 1·unknown 0, 부드러운 제약 226 중 225 만족, untranslated 235.
+   - 바뀐 칸(d2-b.9 대비 값 차이도 이 6 함수·8 칸뿐):
+     - SpaceMonkey 12219:444:2: tFee 20→10, tLiquidity 30→0(뺄셈 ≥ 0).
+     - BSB_StakingSmartStakers.claimDivs: `lastClaimedTime[msg.sender]` 1700000000→1699135999(`now.sub(last) > 864000` 와 SafeMath assert 를 함께 — 검증 세션이 짚은 claimDivs 꼴).
+     - Staking.unstake: `_stakedAmount` 10→20(`_stakedAmount -= amount`, I-104 의 panic 0x11 자리).
+     - AgriUTToken 1746:649:0: `_totalSupply` 20→50(뺄셈).
+     - GovernorAlpha 4308:561:0: `proposals[proposalId].canceled`·`executed` true→false(state() 안 if-return 회피).
+     - Tribe 4684:643:0: rawAmount 2^96−1→10(기준점과 잔고 뺄셈이 부딪친 꼴, 기준 B 에서 z3_changed).
+   - partial 1: GovernorBravoDelegate 2088:2462:0 의 line 199 require 가 앞 검사들과 함께 만족 불가.
+   - **z3 끈 같은 코드**(`cases_b10_noz3` 7b9d03ffc0f7): d2-b.9 와 iqdebug 값이 100/100 같다(Walk 추가가 다른 값에 영향 없음).
+   - **unimplemented_call**: 파일럿 1 함수(CToken.seizeInternal `getCashPrior()`). 이미 contract_receiver_return 으로 partial 이라 분포는 그대로다.
+   - **시간**(합격 기준 (ㄷ), 기록용): z3 단계 합 1.61 s(함수당 평균 16 ms, 최대 68 ms). 함수 행 전체 시간 합은 z3 켬 217 s·끔 136 s 인데, 다른 세션 작업과 겹친 실행이라 이 차이는 z3 몫(1.6 s)이 아니라 기계 부하다.
+   - (ㄱ) b9 정상 77 함수 중 새로 멈추는 수, (ㄴ) ①a+①b 전후는 baseline 의 cases_b10 anvil 실행으로 잰다.
+6. **메모리 부족 중단**
+   - 첫 재실행 묶음(한 프로세스에서 2,653 함수 정적 집계)이 시스템 메모리 부족으로 Claude Code 에 의해 중단됐다. 남은 프로세스는 0 이었다.
+   - 원인 후보 함수(StakingRewardsDualV2)는 74 MB 라 원인이 아니다. 한 프로세스 누적 또는 다른 작업과의 겹침으로 본다. 묶음으로 나눈 뒤 프로세스당 223 MB 이하였다.
+   - 그때 Dataset/cases_b10 에 남은 낡은 판(벽시계 판)은 재생성 전에 지웠다.
+7. **동결**: 검증·커밋 뒤 baseline 이 cases_b10 을 anvil 로 돌리고 합격 기준을 잴 때까지 생성기·엔진 파일을 바꾸지 않는다.

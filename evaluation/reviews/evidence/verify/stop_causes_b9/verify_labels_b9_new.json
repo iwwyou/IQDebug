@@ -1,0 +1,16 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-13-153/b9_evidence/evidence.json sha256 9dcf60a1f0cc",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-3)",
+ "scope": "n_to_judge 8 = 새 꼴 2 + 입력 바뀐 carried 6",
+ "labels": [
+  {"i": 2, "fn": "BSB_StakingSmartStakers.claimDivs", "class": "①a", "why": "require(block.timestamp.sub(lastClaimedTime[msg.sender]) > claimTime) — 시각과 입력의 식 대 입력 비교. 기준점이 SafeMath sub 안 assert(b <= a)를 시각 경계(lastClaimedTime = 1700000000)로 맞춰 바깥 비교의 차가 0 이 됨 — 여러 비교가 얽힌 관계"},
+  {"i": 3, "fn": "BorrowLogic.executeRepay", "class": "③", "why": "require(isActive) — reserve configuration 저장 word 의 getFlags 비트 계산 결과(b5 Pool.setUserUseReserveAsCollateral 과 같은 꼴). enum 0x21 이 풀려 더 들어간 자리"},
+  {"i": 8, "fn": "GovernorAlpha.queue", "class": "③", "why": "require(state(proposalId) == Succeeded) — 상태 기계 결과(입력은 바뀌었으나 꼴 같음)"},
+  {"i": 9, "fn": "GovernorBravoDelegate.propose", "class": "①a", "why": "state() 머리 require(proposalCount >= proposalId && proposalId > initialProposalId) — 두 저장값 관계"},
+  {"i": 11, "fn": "PrimitiveEngine.allocate", "class": "①a", "why": "uint32 timestamp = _blockTimestamp(); timestamp > calibrations[poolId].maturity(10) — 입력 대 시각. getter 반환의 uint32 형변환 때문에 시각 상수 규칙(렌더 이름 block.timestamp)이 닿지 않음"},
+  {"i": 14, "fn": "StakingRewardsDualV2.setRewardRates", "class": "①b", "why": "SafeMath.sub 의 a - b panic 0x11 — SafeMath 류 암묵 산술(b5 와 같은 자리)"},
+  {"i": 15, "fn": "SushiToken.delegateBySig", "class": "④", "why": "ecrecover 결과 address(0) — 서명. expiry 는 시각 규칙으로 통과 쪽이 됨"},
+  {"i": 16, "fn": "Tribe.transferFrom", "class": "①b", "why": "sub96 안 require(b <= a) — SafeMath 류 함수 안 검사(분류표 ①b)"}
+ ]
+}

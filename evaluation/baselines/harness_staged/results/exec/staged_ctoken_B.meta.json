@@ -1,0 +1,27 @@
+{
+ "started": "2026-12-13T22:36:49",
+ "argv": [
+  "--first",
+  "100",
+  "--only",
+  "C:/Users/isjeon/AppData/Local/Temp/claude/57b5c94f6628b7c7/c6717282-d0d8-425e-9840-bbd558bec488/scratchpad/only_ctoken.txt",
+  "--cases",
+  "C:/Users/isjeon/AppData/Local/Temp/claude/57b5c94f6628b7c7/c6717282-d0d8-425e-9840-bbd558bec488/scratchpad/cases_ctoken_B",
+  "--no-perturb",
+  "--out",
+  "staged_ctoken_B"
+ ],
+ "harness_version": {
+  "case_v2.py": "bded6a525043",
+  "exec_record.py": "bdc656238324",
+  "run_exec_v2.py": "c0999846a88a",
+  "common.py": "50096fa4d71f"
+ },
+ "cases_dir": "../../../../../AppData/Local/Temp/claude/57b5c94f6628b7c7/c6717282-d0d8-425e-9840-bbd558bec488/scratchpad/cases_ctoken_B",
+ "generator": "d2-b.9",
+ "manifest_sha256": "1152c1407a065206e18d1f4cb68ad02700d1955ae6fcc1c27d606a83aaa52ef0",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0",
+ "ctor_deps": null,
+ "perturb": false
+}

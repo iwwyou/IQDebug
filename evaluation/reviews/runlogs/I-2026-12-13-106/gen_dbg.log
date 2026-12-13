@@ -1,0 +1,56 @@
+  2/2 (13s)
+{
+ "generator": "d2-b.10",
+ "mode": "boundary",
+ "engine_commit": "cff31a93dea7fd482f7f7ffab71236413bb7f14b",
+ "generated": "2026-12-13T22:03:20",
+ "scope": "defs_bsb.txt",
+ "irel": false,
+ "functions": 2,
+ "stage": {
+  "ok": 2
+ },
+ "func_timeout_s": 1200,
+ "target_timeout_s": 1800,
+ "cases": 2,
+ "invalid_cases": 0,
+ "kinds": {
+  "B0": 2
+ },
+ "cases_per_function": {
+  "1": 2
+ },
+ "with_direct_comparison": 0,
+ "ast_not_found": 0,
+ "slot_check_ast_only": 0,
+ "const_diff_functions": 0,
+ "completeness": {
+  "partial": 2
+ },
+ "unsupported_reason": {},
+ "unsupported_yul_detail": {},
+ "engine_check": {
+  "ok": 2
+ },
+ "unfilled_by": {
+  "tool": 2,
+  "generator": 0,
+  "unknown": 0
+ },
+ "evaluate_time_s": {
+  "n": 2,
+  "max": 0.929,
+  "p50": 0.778,
+  "p90": 0.929,
+  "mean": 0.854,
+  "over_60s": 0,
+  "at_or_over_limit": 0
+ },
+ "generation_cap_cases": {},
+ "completeness_engine_checked": {
+  "partial": 2
+ },
+ "completeness_generation_cap": {},
+ "functions_without_case": []
+}
+출력: evaluation\reviews\runlogs\I-2026-12-13-106\cases_dbg (이전 폴더는 이번 결과로 통째로 바뀌었다 — `_export` 는 export_cases_csv.py 로 다시 만든다)

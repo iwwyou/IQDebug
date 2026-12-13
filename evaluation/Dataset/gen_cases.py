@@ -301,6 +301,7 @@ def worker(target, commit, irel):
             _t0 = _pc()
             if BOUNDARY:
                 bbody, binvalid = BP.build_case(f, st.debug_slots, kw, walk)
+                tm["z3"] = round(BP.LAST_Z3_MS / 1000, 3)          # (I-106, 27-55) z3 단계 시간 — 케이스 파일이 아니라 함수 행에
                 cases, stats = [("B0", bbody, None)], {"comparisons": len(walk.comparisons) if walk is not None else None,
                                                         "direct": None, "indirect": None}
             else:

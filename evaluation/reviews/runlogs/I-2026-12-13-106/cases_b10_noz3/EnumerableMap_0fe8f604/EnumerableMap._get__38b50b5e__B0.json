@@ -1,0 +1,238 @@
+{
+ "case_id": "EnumerableMap_0fe8f604::EnumerableMap._get(struct EnumerableMap.Map,bytes32,string)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Utils/EnumerableMap.sol|EnumerableMap|2399:252:0",
+ "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Utils/EnumerableMap.sol",
+ "file": "norm_sources/EnumerableMap_0fe8f604/EnumerableMap.sol",
+ "contract": "EnumerableMap",
+ "function": "_get",
+ "sig": "_get(struct EnumerableMap.Map,bytes32,string)",
+ "tier": "T2",
+ "visibility": "private",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "map",
+   "type": "struct EnumerableMap.Map",
+   "fields": [
+    {
+     "path": "map._entries",
+     "length": 3
+    },
+    {
+     "path": "map._entries[0]._key",
+     "slot": "map._entries[0]._key",
+     "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "map._entries[0]._value",
+     "slot": "map._entries[0]._value",
+     "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "map._entries[1]._key",
+     "slot": "map._entries[1]._key",
+     "value": "0x1300000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "map._entries[1]._value",
+     "slot": "map._entries[1]._value",
+     "value": "0x1400000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "map._entries[2]._key",
+     "slot": "map._entries[2]._key",
+     "value": "0x1500000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "map._entries[2]._value",
+     "slot": "map._entries[2]._value",
+     "value": "0x1600000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "map._indexes[0x1700000000000000000000000000000000000000000000000000000000000000]",
+     "index_sources": [
+      "key"
+     ],
+     "slot": "map._indexes[key]",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "name": "key",
+   "type": "bytes32",
+   "value": "0x1700000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "errorMessage",
+   "type": "string"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "map",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "map._indexes",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "errorMessage",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "map._indexes[key]",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "map._entries[0]._key": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "map._entries[0]._value": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "map._entries[1]._key": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  },
+  "map._entries[1]._value": {
+   "t": "bytes",
+   "hex": "0x1400000000000000000000000000000000000000000000000000000000000000"
+  },
+  "map._entries[2]._key": {
+   "t": "bytes",
+   "hex": "0x1500000000000000000000000000000000000000000000000000000000000000"
+  },
+  "map._entries[2]._value": {
+   "t": "bytes",
+   "hex": "0x1600000000000000000000000000000000000000000000000000000000000000"
+  },
+  "key": {
+   "t": "bytes",
+   "hex": "0x1700000000000000000000000000000000000000000000000000000000000000"
+  },
+  "map._indexes[key]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.10",
+  "centers": {
+   "map._indexes[key]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "EnumerableMap.sol",
+     "line": 179,
+     "src": "EnumerableMap.sol:2558:36"
+    },
+    "via_local": true,
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "key": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.10",
+  "engine_commit": "cff31a93dea7fd482f7f7ffab71236413bb7f14b",
+  "slot_fingerprint": "6ed4f489eab57f62",
+  "source_sha256": {
+   "EnumerableMap.sol": "0a7ec1ea199c7d6a5989d7cc463a26c3c9591a940bcdf91fd26a465f2035030c"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "library_storage_param"
+ ],
+ "unsupported_reason": "library_storage_param"
+}

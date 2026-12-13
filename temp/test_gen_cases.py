@@ -620,6 +620,62 @@ def seed_child():
     sys.stdout.write(json.dumps({"engine_vars": list(ia["vars"]), "body": body}, ensure_ascii=False, indent=1))
 
 
+UNIMPL_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+abstract contract AU {
+    uint256 resU;
+    function _cash() internal view virtual returns (uint256);
+    function _hook(uint256 a) internal virtual;
+    function useCash(uint256 a) external {
+        require(a <= _cash(), "cash");
+        resU = a;
+    }
+    function useHook(uint256 a) external {
+        _hook(a);
+        resU = a;
+    }
+    function useThis(uint256 a) external {
+        resU = this.extCash() + a;
+    }
+    function extCash() external view virtual returns (uint256);
+    function plain(uint256 a) external {
+        resU = a;
+    }
+}
+"""
+
+
+def unimpl_part():
+    """(2026-12-13, LOG_impl I-106 — 판정 결함 수정) 구현 없는 internal 호출(abstract 미구현 virtual)·this 로 부른 미구현 함수는 엔진 미구현 요약
+    (D2-37, 반환 ⊤·상태 ⊤)이라 입력 칸이 없다 — 빈칸 사유 unimplemented_call(by tool)로 남아 full 로 판정되지 않는다."""
+    import base_point as BPm
+    print("[미구현 internal 호출 = 빈칸 사유 — I-106]")
+
+    def run(fn, params):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(UNIMPL_SRC), contract="AU", func=fn)
+            s.set_target_param_types([p["type"] for p in params])
+            st = s.structure(contract="AU", func=fn)
+        wf = walk_of(UNIMPL_SRC, "AU", fn)
+        finfo = {"params": params, "contract": "AU", "name": fn, "sig": fn}
+        kw = {"elem_slot": s.match_slot, "constants": AC.contract_constants(wf.ast, wf.tc), "index_kind": s._index_kind_of,
+              "ireturn_varying": wf.varying_iface_keys(), "contract_calls": wf.contract_calls, "iface_args": wf.iface_args(),
+              "recv_resolved": wf.recv_resolved(), "env_reads": wf.env_reads, "value_transfers": wf.value_transfers,
+              "write_paths": (wf.pure_write_paths, wf.read_paths), "key_resolved": wf.key_resolved}
+        body, _inv = BPm.build_case(finfo, st.debug_slots, kw, wf)
+        MC.annotate_unfilled(body)
+        return body
+    for fn, name in (("useCash", "_cash()"), ("useHook", "_hook()"), ("useThis", "this.extCash()")):
+        body = run(fn, [{"name": "a", "type": "uint256"}])
+        rows = [u for u in body["unfilled"] if u.get("code") == "unimplemented_call"]
+        check("%s: 미구현 %s → 빈칸 사유 unimplemented_call(by tool), 쓰기 전용 아님" % (fn, name),
+              [u["slot"] for u in rows] == [name] and rows[0]["by"] == "tool" and not rows[0].get("write_only"), body["unfilled"])
+    body = run("plain", [{"name": "a", "type": "uint256"}])
+    check("plain: 미구현 호출이 없으면 그 사유가 없다", not [u for u in body["unfilled"] if u.get("code") == "unimplemented_call"],
+          body["unfilled"])
+
+
 def seed_part():
     """(I-71, VERIFY_I-2026-12-12-70) 케이스 바이트가 해시 시드와 무관 — 시드 넷(별도 프로세스)으로 같은 바이트, index_vars 는 이름순."""
     import subprocess
@@ -648,6 +704,12 @@ interface IM {
 }
 interface IWT {
     function deposit() external payable;
+}
+library SafeM {
+    function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+        assert(b <= a);
+        return a - b;
+    }
 }
 contract BP {
     mapping(address => uint256) allowG;
@@ -796,6 +858,67 @@ contract BP {
     }
     function enumExpr(uint256 m) external {
         modeG = ModeE(m / 7);
+    }
+    using SafeM for uint256;
+    uint256 claimTimeG;
+    uint256 startG;
+    mapping(address => uint256) lastG;
+    function claimLike() external {
+        require(lastG[msg.sender].sub(startG) > claimTimeG, "early");
+        resG = 12;
+    }
+    uint32 maturityG;
+    function _blockTs() internal view returns (uint32) {
+        return uint32(block.timestamp);
+    }
+    function tsCast() external {
+        require(_blockTs() < maturityG, "matured");
+        resG = 13;
+    }
+    struct OrdP {
+        uint256 startTime;
+        uint256 endTime;
+    }
+    function _verifyTime(uint256 startTime, uint256 endTime) internal view {
+        if (startTime > block.timestamp || endTime <= block.timestamp) {
+            revert("time");
+        }
+    }
+    function verifyT(OrdP memory p) external {
+        _verifyTime(p.startTime, p.endTime);
+        resG = 14;
+    }
+    uint256 totalG;
+    mapping(address => uint256) stakeG;
+    function unstakeLike(address a) external {
+        uint256 amt = stakeG[a];
+        totalG -= amt;
+        stakeG[a] = 0;
+    }
+    function twoIn(address a, uint256 amt) external {
+        require(balL[a] >= amt, "bal");
+        balL[a] = balL[a] - amt;
+    }
+    uint256 wG;
+    function tribeLike(uint256 v) external {
+        require(v > 100, "a");
+        require(v < 50 + wG, "b");
+        resG = 15;
+    }
+    function z3Unsat(uint256 v) external {
+        require(v > 100, "a");
+        require(v < 50, "b");
+        resG = 16;
+    }
+    function uncheckedSub(uint256 a, uint256 b) external {
+        unchecked {
+            resG = uint112(a - b);
+        }
+    }
+    bytes32 hG;
+    function hashReq(uint256 x) external {
+        require(keccak256(abi.encode(x)) == hG, "h");
+        resG = 17;
     }
     bool pausedG;
     mapping(uint256 => address) ownersG;
@@ -1116,6 +1239,72 @@ def boundary_part():
     b, inv, errs = run("enumExpr", [{"name": "m", "type": "uint256"}])
     check("enumExpr: ModeE(m / 7) — 식이면 0 을 넣지 않는다(enum_cast 행 없음)",
           "m" not in ec_rows(b) and b["iqdebug"]["m"]["lo"] != "0", (ec_rows(b), b["iqdebug"].get("m")))
+    # (2026-12-13 사용자 결정 "z3 단계 넣자 제안한 대로 진행해줘", LOG_impl I-106, DECISIONS 27-55) AST 기반 z3 단계 — b9 파일럿에서 드러난 꼴
+    def ival(b, k):
+        x = b["iqdebug"].get(k) or {}
+        return int(x["lo"]) if x.get("t") == "interval" else None
+    def zr(b):
+        return b["base_point"].get("z3") or {}
+    TS, BN = MC.CONTEXT["block.timestamp"], MC.CONTEXT["block.number"]
+    b, inv, errs = run("claimLike", [])
+    L, S, C = ival(b, "lastG[msg.sender]"), ival(b, "startG"), ival(b, "claimTimeG")
+    check("claimLike: SafeMath assert(b <= a) 와 바깥 `sub(..) > claimTimeG` 를 함께 푼다(startG ≤ lastG, lastG − startG > claimTimeG)",
+          None not in (L, S, C) and S <= L and L - S > C and zr(b).get("status") == "changed"
+          and zr(b).get("soft_sat") == zr(b).get("soft_total") and not errs, (L, S, C, zr(b), errs))
+    b, inv, errs = run("tsCast", [])
+    check("tsCast: `uint32(block.timestamp)` getter 와 비교 — maturityG = 1700000001(z3 changed, 기준점은 못 정한 꼴)",
+          ival(b, "maturityG") == TS + 1 and zr(b).get("status") == "changed", (b["iqdebug"].get("maturityG"), zr(b)))
+    b, inv, errs = run("verifyT", [{"name": "p", "type": "tuple", "components": [{"name": "startTime", "type": "uint256"},
+                                                                                 {"name": "endTime", "type": "uint256"}]}])
+    st, en = ival(b, "p.startTime"), ival(b, "p.endTime")
+    check("verifyT: callee 파라미터를 거친 시각 비교(if (start > now || end <= now) revert) — start ≤ TS < end",
+          st is not None and en is not None and st <= TS < en and not errs, (st, en, zr(b), errs))
+    b, inv, errs = run("unstakeLike", [{"name": "a", "type": "address"}])
+    T_, A_ = ival(b, "totalG"), ival(b, "stakeG[a]")
+    check("unstakeLike: `totalG -= amt`(amt = stakeG[a]) 암묵 검사 — totalG ≥ stakeG[a], 산술 자리 1 이상",
+          None not in (T_, A_) and T_ >= A_ and zr(b).get("arith", {}).get("total", 0) >= 1, (T_, A_, zr(b)))
+    b, inv, errs = run("twoIn", [{"name": "a", "type": "address"}, {"name": "amt", "type": "uint256"}])
+    B_, M_ = ival(b, "balL[a]"), ival(b, "amt")
+    check("twoIn: 두 입력 require(balL[a] >= amt) — 기준점은 정하지 않던 칸 대 칸을 z3 가 맞춘다",
+          None not in (B_, M_) and B_ >= M_ and zr(b).get("soft_sat") == zr(b).get("soft_total"), (B_, M_, zr(b)))
+    b, inv, errs = run("tribeLike", [{"name": "v", "type": "uint256"}])
+    cb = b["range"]["criterion_b"]
+    check("tribeLike: 기준점 v = 101 과 `v < 50 + wG` 가 부딪침 — v 를 지키고 wG 를 가장 가까운 52 로(z3 changed, 기준 B 위반 0)",
+          ival(b, "v") == 101 and ival(b, "wG") == 52 and zr(b).get("status") == "changed" and not cb["violations"],
+          (ival(b, "v"), ival(b, "wG"), zr(b), cb))
+    b, inv, errs = run("z3Unsat", [{"name": "v", "type": "uint256"}])
+    z = zr(b)
+    check("z3Unsat: v > 100 과 v < 50 — 앞 검사를 받고 뒤 검사는 unsat(partial, soft 1/2), 값은 선호값 101 그대로",
+          z.get("status") == "partial" and z.get("soft_total") == 2 and z.get("soft_sat") == 1 and not z.get("changed")
+          and ival(b, "v") == 101 and len(z.get("unsat") or []) == 1, z)
+    b, inv, errs = run("uncheckedSub", [{"name": "a", "type": "uint256"}, {"name": "b", "type": "uint256"}])
+    z = zr(b)
+    check("uncheckedSub: unchecked 블록의 a − b 는 암묵 검사가 아니다(산술 자리 0, 값 그대로)",
+          z.get("arith", {}).get("total") == 0 and not z.get("changed"), z)
+    b, inv, errs = run("hashReq", [{"name": "x", "type": "uint256"}])
+    z = zr(b)
+    check("hashReq: keccak256 비교는 번역하지 않고 untranslated(why hash)로 남긴다",
+          any("hash" in u["why"] for u in z.get("untranslated") or []) and not z.get("changed"), z)
+    b1, _i, _e = run("claimLike", [])
+    b2, _i, _e = run("claimLike", [])
+    strip = lambda z: {k: v for k, v in z.items() if k != "ms"}
+    check("결정성: 같은 함수를 두 번 — z3 기록(ms 제외)·입력 값이 같다",
+          strip(zr(b1)) == strip(zr(b2)) and b1["iqdebug"] == b2["iqdebug"], (zr(b1), zr(b2)))
+    # (VERIFY 정정 (사)) 상한은 결정적(rlimit·호출 수)뿐이라 기계 부하와 무관해야 한다 — CPU 를 쓰는 다른 프로세스 둘을 띄운 채 다시
+    import subprocess
+    burn = [subprocess.Popen([sys.executable, "-c", "import time\nt = time.time()\nwhile time.time() - t < 90:\n    pass"],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for _i2 in range(2)]
+    try:
+        b3, _i, _e = run("claimLike", [])
+        t3, _i, _e = run("tribeLike", [{"name": "v", "type": "uint256"}])
+    finally:
+        for x in burn:
+            x.kill()
+            x.wait()
+    t1, _i, _e = run("tribeLike", [{"name": "v", "type": "uint256"}])
+    check("결정성(부하 아래): 다른 프로세스 둘이 CPU 를 쓰는 동안에도 claimLike·tribeLike 의 z3 기록·입력 값이 같다",
+          zr(b3) == zr(b1) and b3["iqdebug"] == b1["iqdebug"] and zr(t3) == zr(t1) and t3["iqdebug"] == t1["iqdebug"],
+          (zr(b3), zr(t3)))
     # (2026-12-13 사용자 결정 "넓히자", LOG_impl I-103) 비교 쪽 지역 값 별칭 — 양성(상수·진입 이름끼리·msg.sender 키)·음성(비교 전 재대입·복합 대입)
     b, inv, errs = run("locConst", [{"name": "a", "type": "address"}])
     c = b["base_point"]["centers"].get("balL[a]") or {}
@@ -1336,6 +1525,7 @@ if __name__ == "__main__":
     by_part()
     seed_part()
     immutable_part()
+    unimpl_part()
     print()
     if fails:
         print("FAILED - %d" % fails)

@@ -1,0 +1,320 @@
+{
+ "case_id": "SpaceMonkey_84e54382::SpaceMonkey._getRValues(uint256,uint256,uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa|Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol|SpaceMonkey|12219:444:2",
+ "target": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol",
+ "file": "norm_sources/SpaceMonkey_84e54382/SPMK/SpaceMonkey.sol",
+ "contract": "SpaceMonkey",
+ "function": "_getRValues",
+ "sig": "_getRValues(uint256,uint256,uint256,uint256)",
+ "tier": "T2",
+ "visibility": "private",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "tAmount",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "tFee",
+   "type": "uint256",
+   "value": 20
+  },
+  {
+   "name": "tLiquidity",
+   "type": "uint256",
+   "value": 30
+  },
+  {
+   "name": "currentRate",
+   "type": "uint256",
+   "value": 40
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "tAmount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "tFee",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "tLiquidity",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "currentRate",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "tAmount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "tFee": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "tLiquidity": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "currentRate": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.10",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.10",
+  "engine_commit": "cff31a93dea7fd482f7f7ffab71236413bb7f14b",
+  "slot_fingerprint": "d262dcea4e13011b",
+  "source_sha256": {
+   "ERC/IERC20.sol": "6eb55aa79454921e54cc1debd1232f82ffae4ab99a5c33d1dbef28e6ee0cbf6a",
+   "ERC/IERC223Recipient.sol": "99c69faf10f9d46e7ba69091e4cc724fc0e5e36220d2b3fcaab563bec5f2725a",
+   "SPMK/SpaceMonkey.sol": "a1a2b7614819ce46a8ba1888c928622322400b39b974f7575cdac08b70ed3610",
+   "SPMK/SpaceMonkeyStorage.sol": "2ddeae084dd3bd728e1e06ffd0bf379b52b9f93a22bc74c8c6c8476b37a26929",
+   "library/Address.sol": "59847c0f6337a0668fbcf950bfea4920b03948cd3fc03ec6a9a280da0fca4fb3",
+   "library/Context.sol": "0a43cd4fca8239a14c535a3b7c2ca6f33367904350f52dee964f5566e6bb2e26",
+   "library/Ownable.sol": "de265ac192b073a7f74772dc2bae3bf788a682f0ba2ad6fafc380672f2c667d4",
+   "library/PCS.sol": "e33b8654a0ed509668ba9165d2d882bb94cd08c89ca1d5d74a5ac75963cd28aa"
+  }
+ },
+ "immutable_fixed": [
+  {
+   "name": "deadAddress",
+   "declared_in": "SpaceMonkeyStorage",
+   "type": "address",
+   "init": "const_expr",
+   "value": 57005,
+   "code_refs": [
+    {
+     "length": 32,
+     "start": 3666
+    },
+    {
+     "length": 32,
+     "start": 3938
+    },
+    {
+     "length": 32,
+     "start": 15494
+    },
+    {
+     "length": 32,
+     "start": 15758
+    },
+    {
+     "length": 32,
+     "start": 16172
+    },
+    {
+     "length": 32,
+     "start": 16446
+    },
+    {
+     "length": 32,
+     "start": 16797
+    },
+    {
+     "length": 32,
+     "start": 16901
+    },
+    {
+     "length": 32,
+     "start": 17158
+    },
+    {
+     "length": 32,
+     "start": 17273
+    },
+    {
+     "length": 32,
+     "start": 17522
+    },
+    {
+     "length": 32,
+     "start": 17626
+    }
+   ]
+  }
+ ],
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

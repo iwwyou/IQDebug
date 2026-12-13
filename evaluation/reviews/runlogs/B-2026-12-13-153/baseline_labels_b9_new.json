@@ -1,0 +1,89 @@
+{
+ "tool": "stop-causes-3",
+ "run": "b9_ga100",
+ "evidence_sha256_12": "9dcf60a1f0cc",
+ "by": "baseline",
+ "scope": "n_to_judge 8 (새 2 + carried 입력 바뀜 6)",
+ "labels": {
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()#B0": {
+   "class": "①a",
+   "why": "block.timestamp.sub(lastClaimedTime[sender]) > claimTime: lastClaimedTime = 1700000000 = block.timestamp 라 차가 0 — 입력과 시각(상수) 사이 관계(뺄셈을 거친 비교)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Not yet",
+    "loc": "BSB_StakingSmartStakers.sol:19556:80"
+   }
+  },
+  "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0": {
+   "class": "③",
+   "why": "validateRepay 의 getFlags() 비트 풀기 결과 isActive = false(configuration.data = 10) — 저장값을 조합해 상태를 계산하는 함수",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:9419:46"
+   }
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0": {
+   "class": "③",
+   "why": "require(state(proposalId) == Succeeded) — proposals[1].canceled = true 라 state() 가 Canceled",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha: proposal can only be queued if it is succeeded",
+    "loc": "GovernorAlpha.sol:4357:118"
+   }
+  },
+  "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0": {
+   "class": "①a",
+   "why": "state() 머리 require: proposalCount(50) >= 1 은 통과, proposalId(latestProposalIds 1) > initialProposalId(1) 실패 — 두 저장값 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorBravo::state: invalid proposal id",
+    "loc": "GovernorBravoDelegate.sol:7389:115"
+   }
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0": {
+   "class": "①a",
+   "why": "uint32 block.timestamp(1700000000) > calibrations[poolId].maturity(10) → PoolExpiredError — 입력과 시각 비교",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "PrimitiveEngine.sol:8675:25"
+   }
+  },
+  "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)#B0": {
+   "class": "①b",
+   "why": "SafeMath.sub 넘침: 마지막 SLOAD 가 503 줄 crBoostMaxMultiplier = 90(0x5a), crBoostMultiplier 의 crBoostMaxMultiplier.sub(_MULTIPLIER_BASE 1e6) — 저장값과 상수 사이 암묵 산술",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "utils/math/SafeMath.sol:1557:12"
+   }
+  },
+  "SushiToken_7d9b9f28::SushiToken.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "ecrecover 결과 address(0) — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "SUSHI::delegateBySig: invalid signature",
+    "loc": "ERC20/Variants/SushiToken.sol:2317:109"
+   }
+  },
+  "Tribe_8282a333::Tribe.transferFrom(address,address,uint256)#B0": {
+   "class": "①b",
+   "why": "sub96(spenderAllowance 10, amount 2^96−1) 안 require(b <= a) — SafeMath 류 함수 안 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Tribe: transfer amount exceeds spender allowance",
+    "loc": "Tribe.sol:10567:29"
+   }
+  }
+ }
+}

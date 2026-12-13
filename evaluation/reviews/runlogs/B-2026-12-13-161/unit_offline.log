@@ -1,0 +1,28 @@
+ok   CToken fullyImplemented false
+// SPDX-License-Identifier: UNLICENSED
+// 생성물 (harness/case_v2.py)
+pragma solidity 0.8.10;
+import "../CToken.sol";
+
+contract __H is CToken {
+    function __exposed(address p0, address p1, address p2, uint256 p3) external { seizeInternal(p0, p1, p2, p3); }
+    function getCashPrior() internal view override returns (uint256) { revert("__harness_unimplemented:getCashPrior"); }
+    function doTransferIn(address p0, uint256 p1) internal override returns (uint256) { revert("__harness_unimplemented:doTransferIn"); }
+    function doTransferOut(address payable p0, uint256 p1) internal override { revert("__harness_unimplemented:doTransferOut"); }
+}
+
+ok   stub getCashPrior
+ok   stub doTransferIn
+ok   stub doTransferOut
+ok   stub 수 3
+ok   reached 표지 찾음
+ok   다른 하네스 문장은 안 셈
+ok   하네스 밖 문장은 안 셈
+ok   swapExactTokensForTokens(0x38ed1739) = [32, 0]  [32, 0]
+  dyn selectors 8 skipped []
+ok   bytes dyn
+ok   uint static 1
+ok   uint[] dyn
+ok   uint[3] static 3
+ok   string[2] unenc
+FAILS 0 []
