@@ -1,0 +1,385 @@
+{
+ "case_id": "ERC721Enumerable_b7fa0b84::ERC721Enumerable._beforeTokenTransfer(address,address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|1259:572:4",
+ "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol",
+ "file": "norm_sources/ERC721Enumerable_b7fa0b84/ERC721Enumerable.sol",
+ "contract": "ERC721Enumerable",
+ "function": "_beforeTokenTransfer",
+ "sig": "_beforeTokenTransfer(address,address,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "from",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "to",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "tokenId",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_allTokens",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "uint256[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "_allTokensIndex[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_allTokensIndex[tokenId]",
+   "value": 0,
+   "storage": {
+    "slot": "0x502e20e4e219e0c509d693958f17384c185f07a810a5d31c46c2be981e979c25",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_allTokens[0]",
+   "slot": "_allTokens[0]",
+   "value": 20,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_allTokens[1]",
+   "slot": "_allTokens[1]",
+   "value": 30,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee4",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_allTokens[2]",
+   "slot": "_allTokens[2]",
+   "value": 40,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee5",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_ownedTokensIndex[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_ownedTokensIndex[tokenId]",
+   "value": 50,
+   "storage": {
+    "slot": "0x3ed157e83ab1bb1f6b7b3760b3368106283d4e15d1f1b08e20d06576445a9994",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[a1]",
+   "index_sources": [
+    "from"
+   ],
+   "slot": "_balances[from]",
+   "value": 60,
+   "storage": {
+    "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[a2]",
+   "index_sources": [
+    "to"
+   ],
+   "slot": "_balances[to]",
+   "value": 70,
+   "storage": {
+    "slot": "0x032e4ac8014c747273ec29b3bcbd22342c9bba88e0748cb8ef85a1da61c89904",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_ownedTokens[a1][59]",
+   "index_sources": [
+    "from",
+    "_balances[from]"
+   ],
+   "slot": "_ownedTokens[from][_balances[from] - 1]",
+   "value": 80,
+   "storage": {
+    "slot": "0x41c1afed393777e15917a1d888addf397dda5777645e81a87ceefa2fff49a3fe",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "tokenId",
+    "kind": "direct"
+   },
+   {
+    "slot": "_allTokensIndex[tokenId]",
+    "kind": "data"
+   },
+   {
+    "slot": "_allTokens[0]",
+    "kind": "data"
+   },
+   {
+    "slot": "_allTokens[1]",
+    "kind": "data"
+   },
+   {
+    "slot": "_allTokens[2]",
+    "kind": "data"
+   },
+   {
+    "slot": "_ownedTokensIndex[tokenId]",
+    "kind": "data"
+   },
+   {
+    "slot": "_ownedTokens[from][_balances[from] - 1]",
+    "kind": "data"
+   },
+   {
+    "slot": "_balances[from]",
+    "kind": "mapping_key",
+    "kinds": [
+     "mapping_key"
+    ]
+   },
+   {
+    "slot": "_balances[to]",
+    "kind": "mapping_key",
+    "kinds": [
+     "mapping_key"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "from": {
+   "t": "address",
+   "id": 65537
+  },
+  "to": {
+   "t": "address",
+   "id": 65538
+  },
+  "tokenId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_allTokensIndex[tokenId]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "_allTokens[0]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_allTokens[1]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_allTokens[2]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "_ownedTokensIndex[tokenId]": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "_balances[from]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "_balances[to]": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "_ownedTokens[from][_balances[from] - 1]": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {
+   "_allTokensIndex[tokenId]": 3
+  },
+  "array_index": [
+   {
+    "slot": "_allTokensIndex[tokenId]",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 20,
+    "arrays": [
+     {
+      "base": "_allTokens",
+      "length": 3,
+      "where": {
+       "file": "ERC721Enumerable.sol",
+       "line": 155,
+       "src": "ERC721Enumerable.sol:3060:22"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_allTokens": "data",
+   "_allTokens.length": "data",
+   "_allTokensIndex": "data",
+   "_ownedTokens": "data",
+   "_ownedTokensIndex": "data",
+   "from": "direct",
+   "to": "direct",
+   "tokenId": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "7fc924c3c3fb4ebb",
+  "source_sha256": {
+   "Address.sol": "7fbab45c2e3ae23a54c28665e49de2ad67844f9e30f3c22296f24170c8d8ddf5",
+   "Context.sol": "ddffbe5baf6ff0006945d63d41b1c3157b46aef8cd3285fba66c06e6df804d81",
+   "ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "ERC721.sol": "fe6b8e005b39817096852747dc15b9c0244e4130584c5668fef5513a69073a8c",
+   "ERC721Enumerable.sol": "5c70fbe57b7ab50a33af6d0bbeeed8579920d1e94981f55d336c094330eab25d",
+   "IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "IERC721.sol": "655afad132f01dc34255b95c5df3702efa36aa12f277a5161737f43d549cfa37",
+   "IERC721Enumerable.sol": "3dc1a76c7d8f6b6d339e6b8c8bd68498523381804862d4becfa5ce4e2818041a",
+   "IERC721Metadata.sol": "1d47559466d55f80e6f6a73c2f334ec79d7ee9275a408ae0b7f8cd89003e1015",
+   "IERC721Receiver.sol": "5edfd704aac0a7b776784257f29bc9b9a56ae998d0f85dfdd97dca34ed116a32",
+   "Strings.sol": "fbf0f45ed1b1006dd6e363a317b97355c8c450d4f64283508dd3c46278f93450"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 9,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,208 @@
+{
+ "tool": "stop-causes-2",
+ "run": "b5_ga100c",
+ "evidence_sha256_12": "2cdb9f8d25ab",
+ "by": "baseline",
+ "labels": {
+  "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)#B0": {
+   "class": "①a",
+   "why": "_balances[_to](40)+_value(10) <= _totalSupply(20) 실패 — 세 입력(저장값 둘·파라미터) 사이 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ERC20: Total supply exceeded",
+    "loc": "AgriUTToken.sol:2194:81"
+   }
+  },
+  "ArthPoolRouter_cc6088ae::ArthPoolRouter.mintFractionalARTHAndStakeWithETH(contract IARTHPool,uint256,uint256,uint256,contract IStakingRewards,bool,uint256)#B0": {
+   "class": "②",
+   "why": "mock router 의 swapExactTokensForTokens 외부 호출 문장에서 revert — 외부 환경(eth_transfer unsupported 함수)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Router/ArthPoolRouter.sol:7316:173"
+   }
+  },
+  "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0": {
+   "class": "⑤",
+   "why": "params.rateMode = 120 을 InterestRateMode 로 바꾸다 0x21 — 피연산자는 파라미터이고, cause 의 env 호출은 이 문장 값과 무관",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x21",
+    "error_string": null,
+    "loc": "protocol/libraries/logic/BorrowLogic.sol:5133:89"
+   }
+  },
+  "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)#B0": {
+   "class": "②",
+   "why": "_transferEth 의 ETH 보내기(call value) 실패 → EtherTransferGenericFailure",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternal.sol:35090:46"
+   }
+  },
+  "ConsiderationPure_ff30358e::ConsiderationPure._verifyProof(uint256,uint256,bytes32[])#B0": {
+   "class": "④",
+   "why": "머클 증명 계산 해시 != root → InvalidProof",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationPure.sol:27595:21"
+   }
+  },
+  "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0": {
+   "class": "①a",
+   "why": "_verifyTime: endTime(200) <= block.timestamp(1700000000) — 입력과 시각 비교",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternalView.sol:1389:20"
+   }
+  },
+  "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#B0": {
+   "class": "②",
+   "why": "who.call 실패 뒤 weth.deposit{value: amount} — ETH 잔고·외부 호출",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ERC721TokenVault.sol:7100:36"
+   }
+  },
+  "GovernorAlpha_d86ca7f9::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0": {
+   "class": "①a",
+   "why": "state() 머리 require: proposalCount(20) >= latestProposalIds[sender](30) 실패 — 두 저장값 관계. state() 결과에 달린 검사가 아니라 state() 진입 검사라 ③ 이 아님",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha::state: invalid proposal id",
+    "loc": "GovernorAlpha.sol:7452:99"
+   }
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0": {
+   "class": "①a",
+   "why": "state() 머리 require: proposalCount(20) >= latestProposalIds[sender](30) 실패 — 두 저장값 관계(같은 이유로 ③ 아님)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha: invalid proposal id",
+    "loc": "GovernorAlpha.sol:7096:92"
+   }
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0": {
+   "class": "③",
+   "why": "require(state(proposalId) == Succeeded) — proposals[1].canceled = true 라 state() 가 Canceled",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha: proposal can only be queued if it is succeeded",
+    "loc": "GovernorAlpha.sol:4357:118"
+   }
+  },
+  "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0": {
+   "class": "①a",
+   "why": "state() 머리 require: proposalCount(50) >= latestProposalIds[sender](60) 실패 — 두 저장값 관계(③ 아님)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorBravo::state: invalid proposal id",
+    "loc": "GovernorBravoDelegate.sol:7389:115"
+   }
+  },
+  "Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#B0": {
+   "class": "③",
+   "why": "configuration.getFlags() 비트 풀기 결과 isActive = false(configuration.data = 20) — 저장값을 조합해 상태를 계산하는 함수",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:13476:46"
+   }
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0": {
+   "class": "①a",
+   "why": "uint32 block.timestamp(1700000000) > calibrations[poolId].maturity(20) → PoolExpiredError — 입력과 시각 비교",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "PrimitiveEngine.sol:8675:25"
+   }
+  },
+  "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#B0": {
+   "class": "②",
+   "why": "tokenBalance = token.balanceOf(this) 반환 칸을 비웠다(ireturn_varying_args) → mock 0 < amounts[i]",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "RM::rescueTokens: contract balance too low",
+    "loc": "RewardsManager.sol:11964:81"
+   }
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)#B0": {
+   "class": "②",
+   "why": "recipient.transfer(amount) ETH 보내기 실패",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "SPMK/SpaceMonkey.sol:17540:26"
+   }
+  },
+  "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)#B0": {
+   "class": "①b",
+   "why": "SafeMath.sub 넘침: crBoostMultiplier(503 줄) 의 crBoostMaxMultiplier(100).sub(_MULTIPLIER_BASE 1e6) — 마지막 SLOAD 가 503 줄 100 이고 getGlobalCollateralRatio 호출 전. 저장값과 상수 사이 암묵 산술. 앞선 env 호출(balanceOf)은 피연산자가 아님",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "utils/math/SafeMath.sol:1557:12"
+   }
+  },
+  "Staking_ee890a71::Staking.unstake(address)#B0": {
+   "class": "⑥",
+   "why": "_addressToValidatorIndex[staker](30) < _validators.length(5) 실패 — index 범위 require",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "index out of range",
+    "loc": "Staking.sol:3147:118"
+   }
+  },
+  "SushiToken_7d9b9f28::SushiToken.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "ecrecover 결과 address(0) — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "SUSHI::delegateBySig: invalid signature",
+    "loc": "ERC20/Variants/SushiToken.sol:2317:109"
+   }
+  },
+  "Tranche_873582d5::Tranche.prefundedDeposit(address)#B0": {
+   "class": "①a",
+   "why": "block.timestamp(1700000000) < unlockTimestamp(30) 실패 — 입력과 시각 비교",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "expired",
+    "loc": "Tranche.sol:2070:53"
+   }
+  },
+  "Tribe_8282a333::Tribe.transferFrom(address,address,uint256)#B0": {
+   "class": "①b",
+   "why": "sub96(spenderAllowance 10, amount 2^96−1) 안 require(b <= a) — SafeMath 류 함수 안 검사. 기준점이 rawAmount 를 safe96 경계에 두어 allowance 와 충돌",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Tribe: transfer amount exceeds spender allowance",
+    "loc": "Tribe.sol:10567:29"
+   }
+  }
+ }
+}

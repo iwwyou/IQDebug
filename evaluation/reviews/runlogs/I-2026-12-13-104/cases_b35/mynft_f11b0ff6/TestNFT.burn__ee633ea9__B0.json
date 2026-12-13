@@ -1,0 +1,552 @@
+{
+ "case_id": "mynft_f11b0ff6::TestNFT.burn(uint256,uint256,bytes)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|4641:672:12",
+ "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol",
+ "file": "norm_sources/mynft_f11b0ff6/mynft.sol",
+ "contract": "TestNFT",
+ "function": "burn",
+ "sig": "burn(uint256,uint256,bytes)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "tokenId",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "nonce",
+   "type": "uint256",
+   "value": 20
+  },
+  {
+   "name": "sig",
+   "type": "bytes"
+  }
+ ],
+ "state": [
+  {
+   "path": "_allTokens",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "uint256[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "_verifier",
+   "slot": "_verifier",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000010",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "usedNonces[20]",
+   "index_sources": [
+    "nonce"
+   ],
+   "slot": "usedNonces[nonce]",
+   "value": false,
+   "storage": {
+    "slot": "0xe06932cbfde2f2475d8c82e797702b1bf34af837520e34a39e7e7b5e28f71d5f",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_categories[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_categories[tokenId]",
+   "value": 30,
+   "storage": {
+    "slot": "0x28819bbfa35988de500160af3ee4d060ea4da2d0fc4b680f9032b1bba4c6604b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_owners[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_owners[tokenId]",
+   "value": "sender",
+   "storage": {
+    "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "categoriesNftCounter[sender][30]",
+   "index_sources": [
+    "msg.sender",
+    "_categories[tokenId]"
+   ],
+   "slot": "categoriesNftCounter[msg.sender][_categories[tokenId]]",
+   "value": 40,
+   "storage": {
+    "slot": "0x678fb63f2e16d2c6347c36632fffd0577051aa5ef07f84ffb15adda46817f18b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tokenApprovals[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_tokenApprovals[tokenId]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_allTokensIndex[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_allTokensIndex[tokenId]",
+   "value": 0,
+   "storage": {
+    "slot": "0x502e20e4e219e0c509d693958f17384c185f07a810a5d31c46c2be981e979c25",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_allTokens[0]",
+   "slot": "_allTokens[0]",
+   "value": 50,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_allTokens[1]",
+   "slot": "_allTokens[1]",
+   "value": 60,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee4",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_allTokens[2]",
+   "slot": "_allTokens[2]",
+   "value": 70,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee5",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_ownedTokensIndex[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_ownedTokensIndex[tokenId]",
+   "value": 80,
+   "storage": {
+    "slot": "0x3ed157e83ab1bb1f6b7b3760b3368106283d4e15d1f1b08e20d06576445a9994",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[zero]",
+   "slot": "_balances[address(0)]",
+   "value": 90,
+   "storage": {
+    "slot": "0x3617319a054d772f909f7c479a2cebe5066e836a939412e32403c99029b92eff",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "sig",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "_ownedTokens",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "_balances",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "categoriesNftCounter[_msgSender()][category]",
+   "entry_key": "categoriesNftCounter[msg.sender][_categories[tokenId]]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "categoriesNftCounter[msg.sender][_categories[tokenId]]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "tokenId",
+    "kind": "direct"
+   },
+   {
+    "slot": "nonce",
+    "kind": "direct"
+   },
+   {
+    "slot": "_categories[tokenId]",
+    "kind": "data"
+   },
+   {
+    "slot": "_allTokensIndex[tokenId]",
+    "kind": "data"
+   },
+   {
+    "slot": "_allTokens[0]",
+    "kind": "data"
+   },
+   {
+    "slot": "_allTokens[1]",
+    "kind": "data"
+   },
+   {
+    "slot": "_allTokens[2]",
+    "kind": "data"
+   },
+   {
+    "slot": "_ownedTokensIndex[tokenId]",
+    "kind": "data"
+   },
+   {
+    "slot": "_balances[address(0)]",
+    "kind": "mapping_key",
+    "kinds": [
+     "mapping_key"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "tokenId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "nonce": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_verifier": {
+   "t": "address",
+   "id": 65537
+  },
+  "usedNonces[nonce]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "_categories[tokenId]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_owners[tokenId]": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "categoriesNftCounter[msg.sender][_categories[tokenId]]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "_tokenApprovals[tokenId]": {
+   "t": "address",
+   "id": 65539
+  },
+  "_allTokensIndex[tokenId]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "_allTokens[0]": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "_allTokens[1]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "_allTokens[2]": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "_ownedTokensIndex[tokenId]": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "_balances[address(0)]": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {
+   "usedNonces[nonce]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "mynft.sol",
+     "line": 156,
+     "src": "mynft.sol:4723:27"
+    },
+    "truth": false
+   },
+   "_owners[tokenId]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "mynft.sol",
+     "line": 161,
+     "src": "mynft.sol:5000:76"
+    },
+    "getter": true,
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   }
+  },
+  "conflicts": [],
+  "unmatched": 7,
+  "unmatched_why": {
+   "not_direct": 7
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "_owners[tokenId]",
+   "msg.sender"
+  ],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {
+   "_allTokensIndex[tokenId]": 3
+  },
+  "array_index": [
+   {
+    "slot": "_allTokensIndex[tokenId]",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 50,
+    "arrays": [
+     {
+      "base": "_allTokens",
+      "length": 3,
+      "where": {
+       "file": "ERC721Enumerable.sol",
+       "line": 155,
+       "src": "ERC721Enumerable.sol:3060:22"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_allTokens": "data",
+   "_allTokens.length": "data",
+   "_allTokensIndex": "data",
+   "_categories": "data",
+   "_ownedTokens": "data",
+   "_ownedTokensIndex": "data",
+   "msg.sender": "direct",
+   "nonce": "direct",
+   "tokenId": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "34b7b9c94b2913f3",
+  "source_sha256": {
+   "Address.sol": "7fbab45c2e3ae23a54c28665e49de2ad67844f9e30f3c22296f24170c8d8ddf5",
+   "Context.sol": "ddffbe5baf6ff0006945d63d41b1c3157b46aef8cd3285fba66c06e6df804d81",
+   "ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "ERC721.sol": "fe6b8e005b39817096852747dc15b9c0244e4130584c5668fef5513a69073a8c",
+   "ERC721Enumerable.sol": "5c70fbe57b7ab50a33af6d0bbeeed8579920d1e94981f55d336c094330eab25d",
+   "IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "IERC721.sol": "655afad132f01dc34255b95c5df3702efa36aa12f277a5161737f43d549cfa37",
+   "IERC721Enumerable.sol": "3dc1a76c7d8f6b6d339e6b8c8bd68498523381804862d4becfa5ce4e2818041a",
+   "IERC721Metadata.sol": "1d47559466d55f80e6f6a73c2f334ec79d7ee9275a408ae0b7f8cd89003e1015",
+   "IERC721Receiver.sol": "5edfd704aac0a7b776784257f29bc9b9a56ae998d0f85dfdd97dca34ed116a32",
+   "Ownable.sol": "f34fcf47ede6dbf20717c8ce848b1fea017c003a0e9410368bb1a56229651fc8",
+   "Strings.sol": "fbf0f45ed1b1006dd6e363a317b97355c8c450d4f64283508dd3c46278f93450",
+   "mynft.sol": "8e6deb8b7c82e5bfcca8b23383f7894e8c75053be60664fd16b98cdcfba1dfaa"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 13,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "state_op",
+   "mload",
+   "splitSignature"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

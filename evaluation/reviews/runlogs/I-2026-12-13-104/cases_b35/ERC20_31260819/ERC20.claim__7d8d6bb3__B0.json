@@ -1,0 +1,1250 @@
+{
+ "case_id": "ERC20_31260819::ERC20.claim(uint256,uint8,uint256,bytes)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/ERC20.sol|ERC20|14456:1413:2",
+ "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/ERC20.sol",
+ "file": "norm_sources/ERC20_31260819/ERC20.sol",
+ "contract": "ERC20",
+ "function": "claim",
+ "sig": "claim(uint256,uint8,uint256,bytes)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "_amount",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "_mode",
+   "type": "uint8",
+   "value": 1
+  },
+  {
+   "name": "nonce",
+   "type": "uint256",
+   "value": 20
+  },
+  {
+   "name": "sig",
+   "type": "bytes"
+  }
+ ],
+ "state": [
+  {
+   "path": "treasuryBalanceLock",
+   "length": 3,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000d",
+    "offset": 0,
+    "type": "struct ERC20.Vesting[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "liquidityBalanceLock",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000010",
+    "offset": 0,
+    "type": "struct ERC20.Vesting[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "_verifier",
+   "slot": "_verifier",
+   "value": "a1",
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_totalTreasuryBalance",
+   "slot": "_totalTreasuryBalance",
+   "value": 30,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "indexTreasuryLock",
+   "slot": "indexTreasuryLock",
+   "value": 0,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000e",
+    "offset": 0,
+    "type": "uint8",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_isInitTreasure",
+   "slot": "_isInitTreasure",
+   "value": true,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000e",
+    "offset": 1,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_totalLiquidityBalance",
+   "slot": "_totalLiquidityBalance",
+   "value": 40,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "indexLiquidityLock",
+   "slot": "indexLiquidityLock",
+   "value": 0,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000011",
+    "offset": 0,
+    "type": "uint8",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_treasuryBalance",
+   "slot": "_treasuryBalance",
+   "value": 50,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000016",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_liquidityBalance",
+   "slot": "_liquidityBalance",
+   "value": 60,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000017",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "usedNonces[20]",
+   "index_sources": [
+    "nonce"
+   ],
+   "slot": "usedNonces[nonce]",
+   "value": false,
+   "storage": {
+    "slot": "0x3dfec54401578e5ad10d5cfe74972cfc24c82740aaca9c2d34cbb4be4a761cc5",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[self]",
+   "slot": "_balances[address(this)]",
+   "value": 70,
+   "storage_unresolved": "배포 주소(`self`)가 키 — 실행 때 정해진다"
+  },
+  {
+   "path": "_balances[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_balances[msg.sender]",
+   "value": 80,
+   "storage": {
+    "slot": "0xc651ee22c6951bb8b5bd29e8210fb394645a94315fe10eff2cc73de1aa75c137",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "treasuryBalanceLock[0].amount",
+   "slot": "treasuryBalanceLock[0].amount",
+   "value": 90,
+   "storage": {
+    "slot": "0xd7b6990105719101dabeb77144f2a3385c8033acd3af97e9423a695e81ad1eb5",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "treasuryBalanceLock[0].deadline",
+   "slot": "treasuryBalanceLock[0].deadline",
+   "value": 100,
+   "storage": {
+    "slot": "0xd7b6990105719101dabeb77144f2a3385c8033acd3af97e9423a695e81ad1eb6",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "treasuryBalanceLock[1].amount",
+   "slot": "treasuryBalanceLock[1].amount",
+   "value": 110,
+   "storage": {
+    "slot": "0xd7b6990105719101dabeb77144f2a3385c8033acd3af97e9423a695e81ad1eb7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "treasuryBalanceLock[1].deadline",
+   "slot": "treasuryBalanceLock[1].deadline",
+   "value": 120,
+   "storage": {
+    "slot": "0xd7b6990105719101dabeb77144f2a3385c8033acd3af97e9423a695e81ad1eb8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "treasuryBalanceLock[2].amount",
+   "slot": "treasuryBalanceLock[2].amount",
+   "value": 130,
+   "storage": {
+    "slot": "0xd7b6990105719101dabeb77144f2a3385c8033acd3af97e9423a695e81ad1eb9",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "treasuryBalanceLock[2].deadline",
+   "slot": "treasuryBalanceLock[2].deadline",
+   "value": 140,
+   "storage": {
+    "slot": "0xd7b6990105719101dabeb77144f2a3385c8033acd3af97e9423a695e81ad1eba",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "liquidityBalanceLock[0].amount",
+   "slot": "liquidityBalanceLock[0].amount",
+   "value": 150,
+   "storage": {
+    "slot": "0x1b6847dc741a1b0cd08d278845f9d819d87b734759afb55fe2de5cb82a9ae672",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "liquidityBalanceLock[0].deadline",
+   "slot": "liquidityBalanceLock[0].deadline",
+   "value": 160,
+   "storage": {
+    "slot": "0x1b6847dc741a1b0cd08d278845f9d819d87b734759afb55fe2de5cb82a9ae673",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "liquidityBalanceLock[1].amount",
+   "slot": "liquidityBalanceLock[1].amount",
+   "value": 170,
+   "storage": {
+    "slot": "0x1b6847dc741a1b0cd08d278845f9d819d87b734759afb55fe2de5cb82a9ae674",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "liquidityBalanceLock[1].deadline",
+   "slot": "liquidityBalanceLock[1].deadline",
+   "value": 180,
+   "storage": {
+    "slot": "0x1b6847dc741a1b0cd08d278845f9d819d87b734759afb55fe2de5cb82a9ae675",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "liquidityBalanceLock[2].amount",
+   "slot": "liquidityBalanceLock[2].amount",
+   "value": 190,
+   "storage": {
+    "slot": "0x1b6847dc741a1b0cd08d278845f9d819d87b734759afb55fe2de5cb82a9ae676",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "liquidityBalanceLock[2].deadline",
+   "slot": "liquidityBalanceLock[2].deadline",
+   "value": 200,
+   "storage": {
+    "slot": "0x1b6847dc741a1b0cd08d278845f9d819d87b734759afb55fe2de5cb82a9ae677",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "sig",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "_balances[_msgSender()]",
+   "entry_key": "_balances[msg.sender]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "_amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_mode",
+    "center": 1,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 1,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "ERC20.sol",
+      "line": 278,
+      "src": "ERC20.sol:14553:107"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_totalTreasuryBalance",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "_totalLiquidityBalance",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "_treasuryBalance",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "_liquidityBalance",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "_balances[address(this)]",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "_balances[msg.sender]",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "treasuryBalanceLock[0].amount",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "treasuryBalanceLock[0].deadline",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "treasuryBalanceLock[1].amount",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "treasuryBalanceLock[1].deadline",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "treasuryBalanceLock[2].amount",
+    "center": 130,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "treasuryBalanceLock[2].deadline",
+    "center": 140,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   },
+   {
+    "slot": "liquidityBalanceLock[0].amount",
+    "center": 150,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      149,
+      151
+     ],
+     "2": [
+      148,
+      152
+     ],
+     "3": [
+      147,
+      153
+     ],
+     "4": [
+      146,
+      154
+     ],
+     "5": [
+      145,
+      155
+     ]
+    }
+   },
+   {
+    "slot": "liquidityBalanceLock[0].deadline",
+    "center": 160,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      159,
+      161
+     ],
+     "2": [
+      158,
+      162
+     ],
+     "3": [
+      157,
+      163
+     ],
+     "4": [
+      156,
+      164
+     ],
+     "5": [
+      155,
+      165
+     ]
+    }
+   },
+   {
+    "slot": "liquidityBalanceLock[1].amount",
+    "center": 170,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      169,
+      171
+     ],
+     "2": [
+      168,
+      172
+     ],
+     "3": [
+      167,
+      173
+     ],
+     "4": [
+      166,
+      174
+     ],
+     "5": [
+      165,
+      175
+     ]
+    }
+   },
+   {
+    "slot": "liquidityBalanceLock[1].deadline",
+    "center": 180,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      179,
+      181
+     ],
+     "2": [
+      178,
+      182
+     ],
+     "3": [
+      177,
+      183
+     ],
+     "4": [
+      176,
+      184
+     ],
+     "5": [
+      175,
+      185
+     ]
+    }
+   },
+   {
+    "slot": "liquidityBalanceLock[2].amount",
+    "center": 190,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      189,
+      191
+     ],
+     "2": [
+      188,
+      192
+     ],
+     "3": [
+      187,
+      193
+     ],
+     "4": [
+      186,
+      194
+     ],
+     "5": [
+      185,
+      195
+     ]
+    }
+   },
+   {
+    "slot": "liquidityBalanceLock[2].deadline",
+    "center": 200,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      199,
+      201
+     ],
+     "2": [
+      198,
+      202
+     ],
+     "3": [
+      197,
+      203
+     ],
+     "4": [
+      196,
+      204
+     ],
+     "5": [
+      195,
+      205
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "nonce",
+    "kind": "direct"
+   },
+   {
+    "slot": "indexTreasuryLock",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   },
+   {
+    "slot": "indexLiquidityLock",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_mode": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "nonce": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_verifier": {
+   "t": "address",
+   "id": 65537
+  },
+  "_totalTreasuryBalance": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "indexTreasuryLock": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "_isInitTreasure": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_totalLiquidityBalance": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "indexLiquidityLock": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "_treasuryBalance": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "_liquidityBalance": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "usedNonces[nonce]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "_balances[address(this)]": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "_balances[msg.sender]": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "treasuryBalanceLock[0].amount": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "treasuryBalanceLock[0].deadline": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "treasuryBalanceLock[1].amount": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "treasuryBalanceLock[1].deadline": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "treasuryBalanceLock[2].amount": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "treasuryBalanceLock[2].deadline": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "liquidityBalanceLock[0].amount": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "liquidityBalanceLock[0].deadline": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "liquidityBalanceLock[1].amount": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "liquidityBalanceLock[1].deadline": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "liquidityBalanceLock[2].amount": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  },
+  "liquidityBalanceLock[2].deadline": {
+   "t": "interval",
+   "lo": "200",
+   "hi": "200"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {
+   "_mode": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ERC20.sol",
+     "line": 278,
+     "src": "ERC20.sol:14553:107"
+    },
+    "op": "==",
+    "c": 1,
+    "truth": true
+   },
+   "usedNonces[nonce]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ERC20.sol",
+     "line": 279,
+     "src": "ERC20.sol:14670:27"
+    },
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 6,
+  "unmatched_why": {
+   "not_direct": 4,
+   "slot_vs_slot": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {
+   "indexLiquidityLock": 3,
+   "indexTreasuryLock": 3
+  },
+  "array_index": [
+   {
+    "slot": "indexLiquidityLock",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 70,
+    "arrays": [
+     {
+      "base": "liquidityBalanceLock",
+      "length": 3,
+      "where": {
+       "file": "ERC20.sol",
+       "line": 258,
+       "src": "ERC20.sol:13571:40"
+      }
+     }
+    ]
+   },
+   {
+    "slot": "indexTreasuryLock",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 50,
+    "arrays": [
+     {
+      "base": "treasuryBalanceLock",
+      "length": 3,
+      "where": {
+       "file": "ERC20.sol",
+       "line": 249,
+       "src": "ERC20.sol:13119:38"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "nonce": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "34a5732c1ea7d0d0",
+  "source_sha256": {
+   "Address.sol": "7fbab45c2e3ae23a54c28665e49de2ad67844f9e30f3c22296f24170c8d8ddf5",
+   "Context.sol": "ddffbe5baf6ff0006945d63d41b1c3157b46aef8cd3285fba66c06e6df804d81",
+   "ERC20.sol": "2d407a142389f34daf2b17394dc61f5c799062f77336e2fa8bddc10f3dbc2838",
+   "IERC20.sol": "a0a490d1da99c5636be7766004154f4b1b64c29a570b16c06d70553e0c4038fa",
+   "IMyNFT.sol": "0c2281ea7847f599e4d3e9962f7d0fcd33fc446199866d1f3988e24240012fc2",
+   "Ownable.sol": "f34fcf47ede6dbf20717c8ce848b1fea017c003a0e9410368bb1a56229651fc8"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 24,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 1,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": false
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "state_op",
+   "mload",
+   "splitSignature"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

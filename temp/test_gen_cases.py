@@ -661,9 +661,141 @@ contract BP {
         require(b <= uint112(int112(-1)), "ovf");
         resG = uint112(b);
     }
+    mapping(address => uint256) balL;
+    function locConst(address a) external {
+        uint256 x = balL[a];
+        if (x == 0) {
+            return;
+        }
+        resG = uint112(x);
+    }
+    function locMsg() external {
+        uint256 x = balL[msg.sender];
+        require(x > 100, "low");
+        resG = 1;
+    }
+    function locPair(address a, uint256 amt) external {
+        uint256 bal = balL[a];
+        require(bal >= amt, "bal");
+        balL[a] = bal - amt;
+    }
+    function locReassign(address a) external {
+        uint256 x = balL[a];
+        x = 5;
+        require(x > 3, "x");
+        resG = 2;
+    }
+    function locCompound(address a) external {
+        uint256 x = balL[a];
+        x += 1;
+        require(x > 7, "x");
+        resG = 3;
+    }
+    function locLoop(address a) external {
+        uint256 x = balL[a];
+        for (uint256 i = 0; i < 3; i++) {
+            require(x > 2, "x");
+            x--;
+        }
+        resG = 4;
+    }
+    function _getB(address a) internal view returns (uint256) {
+        return balL[a];
+    }
+    function _getBr(address a) internal view returns (uint256) {
+        if (a == address(0)) {
+            return 0;
+        }
+        return balL[a];
+    }
+    function locStraight(address a) external {
+        uint256 x = _getB(a);
+        require(x > 50, "x");
+        resG = 5;
+    }
+    function locBranchy(address a) external {
+        uint256 x = _getBr(a);
+        require(x > 50, "x");
+        resG = 6;
+    }
     function tauto(uint8 k) external {
         require(k <= 255);
         resG = k;
+    }
+    address[] addrA;
+    mapping(address => uint256) idxA;
+    uint256 posA;
+    struct UsrS {
+        uint256 at;
+    }
+    mapping(address => UsrS) usrS;
+    function idxMap(address a) external {
+        delete addrA[idxA[a]];
+    }
+    function idxState() external {
+        addrA[posA] = msg.sender;
+    }
+    function idxStruct(address a) external {
+        require(addrA[usrS[a].at] != address(0), "z");
+        resG = 7;
+    }
+    function _clm(uint256 m) internal view returns (address) {
+        return addrA[m];
+    }
+    function idxPtr() external {
+        UsrS storage u = usrS[msg.sender];
+        require(_clm(u.at) != address(0), "z");
+        resG = 8;
+    }
+    function idxCheck(address a) external {
+        require(idxA[a] == 2, "two");
+        delete addrA[idxA[a]];
+    }
+    function idxCheckOob(address a) external {
+        require(idxA[a] > 5, "big");
+        delete addrA[idxA[a]];
+    }
+    function idxExpr(address a) external {
+        delete addrA[idxA[a] - 1];
+    }
+    uint256 deadlineG;
+    function ctxReq(uint256 deadline) external {
+        require(deadline >= block.timestamp, "exp");
+        resG = 9;
+    }
+    function ctxState() external {
+        if (deadlineG > block.number) {
+            return;
+        }
+        resG = 10;
+    }
+    function ctxExpr(uint256 d) external {
+        require(deadlineG > block.timestamp + d, "x");
+        resG = 11;
+    }
+    enum ModeE {
+        A,
+        B,
+        C
+    }
+    ModeE modeG;
+    mapping(address => uint256) modeOf;
+    function enumMap(address a) external {
+        modeG = ModeE(modeOf[a]);
+    }
+    function enumParam(uint256 m) external {
+        modeG = ModeE(m);
+    }
+    function enumCheck(address a) external {
+        require(modeOf[a] == 2, "m");
+        modeG = ModeE(modeOf[a]);
+    }
+    function enumCheckOob(address a) external {
+        require(modeOf[a] > 4, "m");
+        modeG = ModeE(modeOf[a]);
+    }
+    function enumExpr(uint256 m) external {
+        modeG = ModeE(m / 7);
     }
     bool pausedG;
     mapping(uint256 => address) ownersG;
@@ -917,6 +1049,98 @@ def boundary_part():
     cb = b["range"]["criterion_b"]
     check("tauto: uint8 칸 `<= 255` 는 타입 안에서 갈리지 않는다 — 위반이 아니라 type_tautology",
           not cb["violations"] and [x["slot"] for x in cb.get("type_tautology") or []] == ["k"], cb)
+    # (2026-12-13 사용자 결정 "고친다", LOG_impl I-104) 배열 index 칸 = 0 — 양성(mapping 값·상태변수·struct 필드·포인터 필드를 callee 파라미터로)·
+    #   음성(검사가 정한 값 유지, 배열 밖이면 conflicts, index 가 식이면 넣지 않음)
+    def ai_rows(b):
+        return {x["slot"]: x for x in b["base_point"].get("array_index") or []}
+    def oob(b):
+        return [x for x in b["base_point"]["conflicts"] if x.get("why") == "array_index_out_of_range"]
+    for fn, params, key in (("idxMap", [{"name": "a", "type": "address"}], "idxA[a]"),
+                            ("idxState", [], "posA"),
+                            ("idxStruct", [{"name": "a", "type": "address"}], "usrS[a].at"),
+                            ("idxPtr", [], "usrS[msg.sender].at")):
+        b, inv, errs = run(fn, params)
+        r = ai_rows(b).get(key) or {}
+        check("%s: 배열 index 칸 %s = 0(source zero), 원소 수 3 안, conflicts 없음" % (fn, key),
+              b["iqdebug"].get(key, {}).get("lo") == "0" and r.get("source") == "zero"
+              and [a["length"] for a in r.get("arrays") or []] == [3] and not oob(b) and not errs,
+              (b["iqdebug"].get(key), r, oob(b), errs))
+    b, inv, errs = run("idxCheck", [{"name": "a", "type": "address"}])
+    r = ai_rows(b).get("idxA[a]") or {}
+    check("idxCheck: require(idxA[a] == 2) 가 정한 값 2 를 따른다(source check), 원소 수 3 안이라 conflicts 없음",
+          b["iqdebug"]["idxA[a]"]["lo"] == "2" and r.get("source") == "check" and not oob(b), (b["iqdebug"].get("idxA[a]"), r, oob(b)))
+    b, inv, errs = run("idxCheckOob", [{"name": "a", "type": "address"}])
+    o = oob(b)
+    check("idxCheckOob: require(idxA[a] > 5) 의 기준점 6 을 따르고 배열 밖(원소 3)을 conflicts 에 남긴다",
+          b["iqdebug"]["idxA[a]"]["lo"] == "6" and len(o) == 1 and o[0]["slot"] == "idxA[a]" and o[0]["length"] == 3
+          and o[0]["source"] == "check", (b["iqdebug"].get("idxA[a]"), o))
+    b, inv, errs = run("idxExpr", [{"name": "a", "type": "address"}])
+    check("idxExpr: index 가 식(idxA[a] - 1)이면 0 을 넣지 않는다(array_index 행 없음, 값은 예전 규칙)",
+          "idxA[a]" not in ai_rows(b) and b["iqdebug"]["idxA[a]"]["lo"] != "0", (ai_rows(b), b["iqdebug"].get("idxA[a]")))
+    # (2026-12-13 사용자 결정 "그렇게하자", LOG_impl I-104 (나)) 문맥 전역 block.timestamp·block.number 는 기준점 비교에서 상수(케이스 고정값)
+    b, inv, errs = run("ctxReq", [{"name": "deadline", "type": "uint256"}])
+    c = b["base_point"]["centers"].get("deadline") or {}
+    check("ctxReq: require(deadline >= block.timestamp) → deadline = 1700000000(경계 옆, context_const), 기준 B 위반 0",
+          b["iqdebug"]["deadline"]["lo"] == str(MC.CONTEXT["block.timestamp"]) and c.get("context_const") == "block.timestamp"
+          and c.get("c") == MC.CONTEXT["block.timestamp"] and not b["range"]["criterion_b"]["violations"] and not errs,
+          (b["iqdebug"].get("deadline"), c, b["range"]["criterion_b"], errs))
+    b, inv, errs = run("ctxState", [])
+    c = b["base_point"]["centers"].get("deadlineG") or {}
+    check("ctxState: if (deadlineG > block.number) return → deadlineG = 18000000(조기 return 회피, 오른쪽 상수)",
+          b["iqdebug"]["deadlineG"]["lo"] == str(MC.CONTEXT["block.number"]) and c.get("context_const") == "block.number",
+          (b["iqdebug"].get("deadlineG"), c))
+    b, inv, errs = run("ctxExpr", [{"name": "d", "type": "uint256"}])
+    uw = b["base_point"]["unmatched_why"]
+    check("ctxExpr: deadlineG > block.timestamp + d — 식인 쪽은 정하지 않고 사유 context_expr",
+          "deadlineG" not in b["base_point"]["centers"] and uw.get("context_expr") and not uw.get("not_direct"), (uw, b["base_point"]["centers"]))
+    # (2026-12-13 사용자 결정 "그렇게하자", LOG_impl I-104 (다)) 정수 칸 → enum 형변환은 0(첫 멤버), 검사가 정한 값은 따르고 멤버 밖이면 conflicts
+    def ec_rows(b):
+        return {x["slot"]: x for x in b["base_point"].get("enum_cast") or []}
+    def ec_oob(b):
+        return [x for x in b["base_point"]["conflicts"] if x.get("why") == "enum_cast_out_of_range"]
+    for fn, params, key in (("enumMap", [{"name": "a", "type": "address"}], "modeOf[a]"),
+                            ("enumParam", [{"name": "m", "type": "uint256"}], "m")):
+        b, inv, errs = run(fn, params)
+        r = ec_rows(b).get(key) or {}
+        check("%s: ModeE(%s) → %s = 0(source zero, 멤버 3), conflicts 없음, 엔진이 받는다" % (fn, key, key),
+              b["iqdebug"][key]["lo"] == "0" and r.get("source") == "zero" and [e["members"] for e in r.get("enums") or []] == [3]
+              and not ec_oob(b) and not errs, (b["iqdebug"].get(key), r, ec_oob(b), errs))
+    b, inv, errs = run("enumCheck", [{"name": "a", "type": "address"}])
+    r = ec_rows(b).get("modeOf[a]") or {}
+    check("enumCheck: require(modeOf[a] == 2) 가 정한 2 를 따른다(source check), 멤버 안이라 conflicts 없음",
+          b["iqdebug"]["modeOf[a]"]["lo"] == "2" and r.get("source") == "check" and not ec_oob(b), (b["iqdebug"].get("modeOf[a]"), r))
+    b, inv, errs = run("enumCheckOob", [{"name": "a", "type": "address"}])
+    o = ec_oob(b)
+    check("enumCheckOob: require(modeOf[a] > 4) 의 5 를 따르고 멤버 3 밖을 conflicts 에 남긴다",
+          b["iqdebug"]["modeOf[a]"]["lo"] == "5" and len(o) == 1 and o[0]["members"] == 3 and o[0]["source"] == "check", (b["iqdebug"].get("modeOf[a]"), o))
+    b, inv, errs = run("enumExpr", [{"name": "m", "type": "uint256"}])
+    check("enumExpr: ModeE(m / 7) — 식이면 0 을 넣지 않는다(enum_cast 행 없음)",
+          "m" not in ec_rows(b) and b["iqdebug"]["m"]["lo"] != "0", (ec_rows(b), b["iqdebug"].get("m")))
+    # (2026-12-13 사용자 결정 "넓히자", LOG_impl I-103) 비교 쪽 지역 값 별칭 — 양성(상수·진입 이름끼리·msg.sender 키)·음성(비교 전 재대입·복합 대입)
+    b, inv, errs = run("locConst", [{"name": "a", "type": "address"}])
+    c = b["base_point"]["centers"].get("balL[a]") or {}
+    check("locConst: uint x = balL[a]; if (x == 0) return → balL[a] = 1(조기 return 회피, via_local)",
+          c.get("via_local") and b["iqdebug"]["balL[a]"]["lo"] == "1" and not errs, (c, b["iqdebug"].get("balL[a]"), errs))
+    b, inv, errs = run("locMsg", [])
+    c = b["base_point"]["centers"].get("balL[msg.sender]") or {}
+    rv = {v["slot"]: v for v in b["range"]["vars"]}
+    check("locMsg: require(x > 100), x = balL[msg.sender] → 101, 기준 B 가 걸침을 본다",
+          c.get("via_local") and b["iqdebug"]["balL[msg.sender]"]["lo"] == "101"
+          and (rv.get("balL[msg.sender]") or {}).get("boundary", {}).get("crosses_w1") and not b["range"]["criterion_b"]["violations"],
+          (c, b["iqdebug"].get("balL[msg.sender]"), rv.get("balL[msg.sender]")))
+    b, inv, errs = run("locPair", [{"name": "a", "type": "address"}, {"name": "amt", "type": "uint256"}])
+    uw = b["base_point"]["unmatched_why"]
+    check("locPair: require(bal >= amt) — 진입 이름끼리 비교로 풀린다(slot_vs_slot, not_direct 아님)",
+          uw.get("slot_vs_slot") and not uw.get("not_direct"), uw)
+    b, inv, errs = run("locStraight", [{"name": "a", "type": "address"}])
+    c = b["base_point"]["centers"].get("balL[a]") or {}
+    check("locStraight: x = _getB(a)(갈래 없는 getter) → balL[a] = 51, via_local",
+          c.get("via_local") and b["iqdebug"]["balL[a]"]["lo"] == "51", (c, b["iqdebug"].get("balL[a]")))
+    for fn, why in (("locReassign", "x = 5 재대입"), ("locCompound", "x += 1 복합 대입"), ("locLoop", "같은 반복 안의 x--(검사보다 뒤)"),
+                    ("locBranchy", "갈래 있는 callee(_getBr)의 마지막 return 을 값 별칭으로 쓰는")):
+        b, inv, errs = run(fn, [{"name": "a", "type": "address"}])
+        check("%s: 비교 전 %s → 풀지 않는다(not_direct, balL[a] 기준점 없음)" % (fn, why),
+              "balL[a]" not in b["base_point"]["centers"] and b["base_point"]["unmatched_why"].get("not_direct"), b["base_point"])
     b, inv, errs = run("g", [{"name": "n", "type": "uint256"}])
     fx = {x["slot"]: x["kind"] for x in b["range"].get("index_fixed") or []}
     check("g: 반복 상한 n 은 폭 0 고정(loop_bound)", fx.get("n") == "loop_bound" and "n" not in {v["slot"] for v in b["range"]["vars"]}, b["range"])

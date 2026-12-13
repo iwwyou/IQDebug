@@ -2302,3 +2302,128 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
    - 선택지 둘 다 사용자 결정 거리다. 지금은 생성기를 바꾸지 않았다.
      - (A) 한계로 적는다.
      - (B) 기준점을 지역 값 별칭까지 넓힌다. 비교 쪽을 `_render_alias`·값 별칭으로 풀고, 그 뿌리가 비교 전에 쓰였으면 풀지 않는다. 넓힌다면 sweep_v2 전에 넣어야 판이 섞이지 않는다.
+
+## I-2026-12-13-103 — 사용자 결정 "넓히자": 기준점·판단 기준 B 가 비교 쪽을 지역 값 별칭으로 푼다(생성기 d2-b.8), DECISIONS 27-53, 배열 index 배열 밖 꼴 정적 빈도
+
+받은 것: 검증 세션 회신(VERIFY_I-2026-12-13-102 통과, 커밋 d7225792493b "261213 1703 push")과 사용자 결정 "넓히자" 전달. 회귀 목록의 build_deps 머리줄은 빼라는 지적도 받았다.
+- 그래서 `regress/tests_full.txt`(56 개)를 머리줄 없이 새로 두었다.
+
+1. **구현(생성기만, deps 재빌드 불필요)**
+   - `ast_conds.Walk._note_check` 가 검사마다 `local_alias` 를 남긴다: {조건 안 노드 id → 진입 이름 식}. 검사 시점의 별칭 상태로 푼다(`_local_aliases`·`_local_value`).
+     - 이름: 지역 값 변수를 초기화식으로 따라간다(여러 단계).
+     - 멤버: `_render_alias`(struct 생성식·필드 별칭·storage 포인터, I-101 의 끊기 포함)로 풀고, 안 되면 기반을 풀어 `.m` 을 붙인다.
+     - index: base·index 를 각각 푼다.
+   - 풀지 않는 것
+     - 선언 뒤 다시 쓰인 지역(`_local_written`): `=`·복합 대입·`++`·`--`·delete 의 뿌리, 튜플 대입 원소, 순회 순서 기준이다. 다시 선언하면(callee 를 또 걸음) 표시를 지운다.
+     - 둘러싼 반복 안에서 쓰이는 이름(`_loops`, 검사보다 뒤의 쓰기도 포함).
+     - storage 포인터 지역(이미 `_ptr_alias`·render 로 처리).
+     - 초기화식이 상수인 것.
+     - 초기화식이 **갈래 있는 내부 함수의 반환**인 것(`_val_branchy`). 값 별칭이 callee 의 마지막 return 식이라 늘 그 값이 아니다. 갈래 없는 getter(`_call_straight`)는 푼다.
+   - `base_point._side`: 비교 양쪽과 bool 원자를 `walk.render` 로 먼저 풀고, 안 되면 `ch["local_alias"]` 로 푼다. 이렇게 정한 기준점의 출처에는 `via_local: true` 를 단다.
+     - 그 뒤 규칙은 그대로다: 상수 비교 → 경계 옆, 칸 대 칸(주소 같음 / 정수는 slot_vs_slot 로 정하지 않음), `written_before`, 판단 기준 B.
+   - `base_point.VERSION` d2-b.7 → d2-b.8.
+   - 해시
+     - ast_conds.py 6323413b92a5 → a28eda95277d.
+     - base_point.py 4f4f3e0907e2 → 281a2f0a5f90.
+     - 사본 before/.
+2. **회귀**
+   - `temp/test_gen_cases.py`(e3d9361cecde → 5a8c09d76a7c): BP_SRC 에 loc* 8 함수를 더했다.
+     - 양성
+       - locConst: `uint x = balL[a]; if (x == 0) return` → balL[a] = 1, via_local.
+       - locMsg: `x = balL[msg.sender]; require(x > 100)` → 101, 기준 B 가 걸침을 본다.
+       - locPair: `require(bal >= amt)` → slot_vs_slot(not_direct 아님).
+       - locStraight: 갈래 없는 getter → 51.
+     - 음성(not_direct, 기준점 없음)
+       - locReassign: `x = 5`.
+       - locCompound: `x += 1`.
+       - locLoop: 같은 반복 안의 `x--` 가 검사보다 뒤.
+       - locBranchy: 갈래 있는 callee.
+   - 생성기 관련 회귀 5 개 rc=0(`regress/summary.txt` 38cee144c28c): test_gen_cases·test_gen_cap·test_key_rewrite·test_slot_audit·test_dataset_regressions.
+   - 엔진은 바꾸지 않았다. 그래서 회귀 전체는 I-102(56 개)로 갈음한다.
+3. **정적 영향**(`scan_local_side_diff.py` → `local_side_diff.json` f271f89ce100, I-101 alias_diff 방식, 엔진 없음)
+   - 2,653 함수 중 새로 풀리는 비교 쪽·bool 원자가 있는 함수는 **715**, 원자는 **1,984** 이다.
+     - 상대 쪽: 상수 834, 진입 이름 589, 그 밖 425(상대를 못 풀어 효과 없음), bool 원자 136.
+     - 갈래: check 497·return 446·revert 78·plain 963.
+     - 검사·조기 return 에 걸린 함수는 **480** 이다.
+   - 옛·새 Walk 의 key_resolved·fixed_keys·recv_resolved 차이는 **0 함수**다. 다른 출력은 바뀌지 않았다.
+   - 칸 집합(엔진)을 보지 않으므로, 기준점이 실제로 바뀌는 수는 이보다 작다. 풀린 키가 칸이 아니면 예전처럼 not_direct 가 된다.
+   - 검증 세션 재집계(507 함수·906 원자)보다 큰 까닭: 이 집계는 plain if·bool 원자·멤버·index 식까지 포함한다.
+4. **재생성 14 함수**(`defs14.txt` = I-100 의 9 + local_side_diff 표본 5, `cases_b/` manifest 0ecf71f1371d, d2-b.8)
+   - stage ok 14, engine_check ok 14 이다. 기준 B 위반 0, unsatisfiable 0, type_tautology 2.
+   - via_local 기준점
+     - GovernorAlpha.state: `proposals[proposalId].forVotes < 250000000000`·`eta == 0`, 기준 B checked 2·위반 0.
+     - WithdrawalPools.withdraw: `_pool.shares == 0`·주소 같음 1.
+     - Median.median: `array.length <= 9`.
+     - ERC721.approve: `_owners[tokenId]` 주소 같음.
+   - 9 함수 쪽 결과는 I-102 와 같다. removeStableCoin 의 index 10 은 아래 5 대로 고치지 않았다.
+5. **배열 index 기준값이 원소 수 밖인 꼴의 정적 빈도**(검증 세션 요청 4, 고치지 않음)
+   - 산출물: `scan_array_index_oob.py` → `array_index_oob.json` 627ea22f80a2.
+   - 생성기 규칙: 배열 index 로 쓰이는 파라미터는 0(`idx_params`), 그 밖의 정수 칸은 10·20·…, 동적 배열 원소는 3 개, 정적 배열은 min(길이, 8).
+   - 센 것: 배열(동적, 또는 길이 ≤ 10 정적) 접근 중 index 식이 파라미터·리터럴이 아닌 진입 칸(상태변수·mapping 값·struct 필드, 지역 값 별칭 포함)인 것.
+   - 결과: **35 함수·37 접근**이고 모두 동적 배열이다. 예: StableCoin.remove·Controller.removeStableCoin(`addresses[addressIndex[x]]`), ERC20 `treasuryBalanceLock[indexTreasuryLock]`, MinHeap `heap[heapSize]`, betting `matchInfo[userInfo[msg.sender].matchId]`.
+   - 위쪽 근사다. 기준점이 그 칸을 정했는지, 접근 전에 revert 하는지는 보지 않았다.
+6. **생성기·엔진 파일은 여기서 멈춘다**(sweep_v2 끝까지).
+
+
+## I-2026-12-13-104 — 생성기 d2-b.9(사용자 결정 "고친다"·"그렇게하자"): (가) 배열 index = 0 (나) block.timestamp·block.number 상수 (다) enum 형변환 = 0, DECISIONS 27-53 정정·27-54·F-25, 파일럿 100 생성(Dataset/cases_b9)
+
+0. **받은 것**(검증 세션 전달 세 번, 사용자 결정은 그대로 구현)
+   - VERIFY_I-2026-12-13-103 회신: 통과. DECISIONS 27-53 문구 정정 요청. 배열 index 배열 밖 꼴은 사용자 결정 "고친다"(생성기 동결을 이 수정에 한해 풂).
+   - 추가 결정 "그렇게하자": d2-b.9 에 (나) 문맥 전역 상수·(다) enum 형변환을 더한다. F 절 새 항목(27-43 (라)·I44 재검토, z3 결정 순서)을 연다. 생성은 파일럿 100.
+   - 추가 지시: 파일럿 100 은 `Dataset/cases_b` 를 덮지 말고 `Dataset/cases_b9` 에(cases_b = b5_ga100c 비교 기준 d2-b.5 manifest 764064d947a0).
+1. **바꾼 파일**(before/ = `runlogs/I-2026-12-13-104/before/`)
+   - `evaluation/Dataset/ast_conds.py` a28eda95277d → fe5c24fc5d68
+     - `Walk.array_index_direct`: 칸 → [{base, static_len, where}]. index 식이 곧바로 진입 칸인 배열 접근만(`_note_index`). 식(`idx[x] - 1`)·리터럴은 넣지 않는다.
+     - `Walk._index_entry`: render → 지역 값 별칭(`_local_value`, I-103) → callee 파라미터면 호출 쪽 인자로 따라간다(그 파라미터를 callee 안에서 다시 쓰면 멈춤). betting `claim(user.matchId)` 안 `matchInfo[matchId]` → `userInfo[msg.sender].matchId` 를 이 단계로 잡았다(첫 구현은 놓쳤다).
+     - `Walk.enum_casts`·`_note_enum_cast`: `E(x)` typeConversion 이고 x 가 정수 타입 진입 칸(같은 `_index_entry`)이면 칸 → [{enum, members, where}].
+   - `evaluation/Dataset/base_point.py` 281a2f0a5f90 → d596906e7156, VERSION d2-b.9
+     - `build_case`: (가)(다) 칸이 정수 칸이고 미리 정한 값(검사 기준점 overrides·반복 상한 3)이 없으면 preset 0. 검사가 정한 값은 뒤의 override 가 그대로 덮는다(= 그 값을 따른다).
+     - `_array_index_check`: 칸 값이 넣은 원소 수(동적 = 길이 행 `array_lengths`, 칸 키 틀로 먼저 찾고 없으면 중첩 base 의 index 칸을 이 케이스 값으로 바꿔 찾음; 정적 = min(길이, 8)) 밖이면 conflicts `array_index_out_of_range`. 행 `base_point.array_index[{slot, value, source(zero·check·loop_bound·moved), before_rule, arrays[{base, length, where}]}]`.
+     - `_enum_cast_check`: 멤버 수 밖이면 conflicts `enum_cast_out_of_range`. 행 `base_point.enum_cast`.
+     - `before_rule` = 기준점 넣기 전 Builder(b0) 값 = 이 규칙 전 생성기가 주던 값. 규칙이 실제로 바꾼 칸을 sweep 에서 세려고 싣는다.
+     - (나) `plan`: 비교 한쪽 render 가 `block.timestamp`·`now`·`block.number`(`CTX_CONST`)이고 상수가 아니면 `make_cases.CONTEXT` 값(1700000000·18000000)을 상수로 쓰고 centers 에 `context_const`. 그 전역이 식 안에 있는 쪽(`_has_ctx`)은 not_direct 대신 unmatched `context_expr`.
+   - `temp/test_gen_cases.py` 5a8c09d76a7c → b85cb8851138(아래 2)
+   - `evaluation/DECISIONS.md` eb2e47c2c8e8 → 2fdd09191e41(아래 7)
+   - make_cases(C0 의 `idx_params`)는 바꾸지 않았다. 규칙은 B0(--boundary, sweep 이 쓰는 경로)에만 들어간다. 파라미터도 B0 preset 0 을 받으므로, 배열 전체 칸(arrayElements)이라 `idx_params` 가 놓치던 파라미터 index 도 0 이 된다.
+2. **회귀**(`regress/summary.txt` b1d2182716ba: test_gen_cases·test_gen_cap·test_key_rewrite·test_slot_audit·test_dataset_regressions 모두 rc=0, FAIL 0; test_gen_cases ok 168 PASSED)
+   - (가) 양성: idxMap `addrA[idxA[a]]`·idxState `addrA[posA]`·idxStruct `addrA[usrS[a].at]`·idxPtr(storage 포인터 필드를 callee 파라미터로) → 그 칸 0, source zero, 원소 3 안, 엔진 입력 받음.
+   - (가) 음성: idxCheck `require(idxA[a] == 2)` → 2(source check, conflicts 없음). idxCheckOob `require(idxA[a] > 5)` → 6 을 따르고 conflicts array_index_out_of_range 1. idxExpr `addrA[idxA[a] - 1]` → 행 없음·0 아님.
+   - (나) 양성: ctxReq `require(deadline >= block.timestamp)` → 1700000000(c = CONTEXT, 기준 B 위반 0). ctxState `if (deadlineG > block.number) return` → 18000000.
+   - (나) 음성: ctxExpr `deadlineG > block.timestamp + d` → 정하지 않음, unmatched context_expr.
+   - (다) 양성: enumMap `ModeE(modeOf[a])`·enumParam `ModeE(m)` → 0(멤버 3). 음성: enumCheck `== 2` → 2 유지, enumCheckOob `> 4` → 5 와 conflicts enum_cast_out_of_range 1, enumExpr `ModeE(m / 7)` → 행 없음.
+   - 엔진은 바꾸지 않았다(회귀 전체는 I-102 의 56 개로 갈음).
+3. **정적 영향**(엔진 없음, 2,653 함수, 칸 집합을 보지 않아 위쪽 근사)
+   - (가) `scan_array_index_direct.py` → `array_index_direct.json` 31fefab174b2: 파라미터 아닌 index 칸이 있는 함수 **35**·접근 39(모두 동적). I-103 `array_index_oob.json` 의 35 함수와 **같은 집합**(빠진 것 0·새것 0). 접근이 37 → 39 인 것은 Seaport `itemIndex` 2 개(중첩 배열 base)를 이번엔 센 것.
+   - (가) 파라미터 index: `scan_param_index.py` → `param_index.json` 06b34ac7b455 — 43 함수. 이 중 예전 `idx_params` 가 이미 0 을 주던 것은 칸 집합 없이는 가를 수 없다. 실제로 바뀐 칸은 케이스 `array_index[].before_rule ≠ value` 로 센다.
+   - (나)(다) `scan_ctx_enum.py` → `ctx_enum.json` 4dbd70f07aab
+     - (나) 새로 값을 정하는 원자가 있는 함수 **290**(검사·조기 return 252, require 156), 원자 567(check 215·revert 46·return 115·plain 191). context_expr 21 함수·21 원자.
+     - 검증 세션 집계(require 144·if 포함 238)보다 큰 까닭: 이 집계는 지역 값 별칭(I-103)·getter 펼치기·plain if·return 갈래를 base_point.plan 과 같은 방식으로 포함한다.
+     - (다) **8 함수**(키 8, 파라미터만 6). 검증 세션 집계 11 과 다르다. 제 쪽은 인자가 진입 칸(지역 값 별칭·callee 파라미터 포함)인 형변환만 센다. 인자가 식이거나 진입 칸으로 못 푸는 지역이면 세지 않는다. 차이 3 의 정체는 검증 세션 목록과 맞춰 봐야 한다.
+4. **재생성**(d2-b.9 마지막 코드, `run_all.sh`, engine_commit d7225792+dirty)
+   - **파일럿 100** → `evaluation/Dataset/cases_b9/` manifest **f5eb53e413b9**
+     - 함수 집합: `pilot_sample.json` 앞 100(`defs_pilot100.txt`) = cases_b(d2-b.5, manifest 764064d947a0) 100 과 **같다**(차집합 0·0).
+     - engine_check ok 87·yul_unsupported 13, completeness full 49·partial 25·unsupported 26 — d2-b.5 와 같은 분포. engine_error 0. 기준 B checked 48·위반 0.
+     - 규칙 효과: (가) 1 함수(Staking.stake `_addressToValidatorIndex[_validatorNode]` 30 → 0). (나) 7 함수·기준점 9(BSB 둘 `lastClaimedTime`·`firstTime`, SushiToken `expiry`, StakingRewardsDualV2 `periodFinish`, VotingEscrow `_lockedBalances[msg.sender].end`, Tranche `unlockTimestamp`, GovernorAlpha `startBlock`·`endBlock`). context_expr 2 함수. (다) 1 함수(BorrowLogic `params.rateMode` 140 → 0).
+     - d2-b.5 대비 iqdebug 값이 다른 함수 20·키 129(`summary_cases_b9.json` 283f964ecfa7). d2-b.6–b.9 전부의 효과이고, 정해지지 않은 칸의 기본값 번호(10·20·…)가 밀린 것도 들어 있다.
+   - **35 함수**(array_index_oob 전부) → `cases_b35/` manifest 0c18b445123f(`summary_cases_b35.json` fcf2b2e9e2ee): 34 함수 38 행(zero 36·check 1·loop_bound 1), 길이 모름 0. conflicts array_index_out_of_range **1**(MinHeap, 아래 5). 행 없는 1 함수 = OrderedCallbacksArray.addCallback(아래 5).
+   - **14 함수**(I-103 defs14) → `cases_b14/` manifest 46bccf537f1b(`summary_cases_b14.json` 27e7f6d95af5): engine ok 14·기준 B 위반 0. d2-b.8 대비 값 차이 2 함수·5 키.
+     - Controller.removeStableCoin `addressIndex` 10 → 0.
+     - GovernorAlpha.state: `startBlock`·`endBlock` → 17999999(조기 return 회피, block.number 상수). 나머지 2 키(`againstVotes` 40 → 20, `GRACE_PERIOD()` 50 → 30)는 기본값 번호가 밀린 것이다.
+5. **기준 실행(baseline 하네스로 확인)**
+   - 방법: `exec/run_base_exec.py` 가 `case_v2.run_function`(baseline 코드, 읽기만)을 부른다. 작업 폴더 `common.WORK` 를 `exec/work` 로 바꿔 evaluation/baselines 에는 쓰지 않았다(baselines/harness/work 의 시각이 실행 전 것 그대로임을 확인).
+   - **removeStableCoin**: I-103 케이스(d2-b.8) panic **0x32** @Controller/StableCoin.sol:29 → d2-b.9 **normal**(`exec/old_I103.jsonl` 808f7d8d7e0b · `exec/new_I104.jsonl` 9cb0f29771ff). StableCoin.remove 도 normal.
+   - **35 함수 전부**(`exec/new35_I104.jsonl` f302a8d8cf3a, `exec/new35.log`): normal 21·revert 10·panic 0x11 4. **panic 0x32(배열 밖) 0.**
+   - panic 0x11 4 는 배열 index 와 무관한 감산 underflow 다. index 가 0 이 되어 예전엔 건너뛰던 갈래에 들어가, 그 안의 다른 기본값에서 멈췄다.
+     - ERC20.releaseTreasure·releaseLiquidity: `indexTreasuryLock < length` 갈래 안 `_totalTreasuryBalance -= amount`.
+     - Staking.unstake·_unstake: `_stakedAmount -= amount`(예전 index 30 이면 `_deleteFromValidators` 에서 먼저 멈췄을 자리).
+     - 두 칸 관계(감산 쪽 ≥ 빼는 쪽)라 27-43 (라)·I44 의 한계 꼴이다. 파일럿 원인별 집계(F-25)에 들어갈 꼴이다.
+   - **남은 배열 밖 꼴(정적 39 접근 중)**
+     - MinHeap.addToHeap `heap[heapSize]`: heapSize 는 반복 상한 값 3(27-40 (바))이 먼저 정한 칸이라 규칙대로 그 값을 따르고 conflicts 에 남겼다. 그 접근은 `if (heapSize == heap.length) push; else heap[heapSize] = v` 의 else 쪽이라 실제 실행은 push 쪽으로 가고 배열 밖이 아니다(기준 실행 normal). unsupported(library_storage_param) 함수다.
+     - OrderedCallbacksArray.addCallback: index 가 `callbacks.length`(칸 아님)이고 접근은 push 뒤라 범위 안이다(정적 집계의 거짓 양성, 기준 실행 normal).
+6. **35 함수에서 바뀐 기준 실행 결과 메모**: AniaLottery.signUpToWhitelist 는 처음 실행(규칙 (가)만)에서 revert "Project is close." 였다. (나)를 넣은 뒤 `projects[projectId].endDate` 가 block.timestamp 상수로 정해져 normal 이 되었다.
+7. **DECISIONS**(eb2e47c2c8e8 → 2fdd09191e41)
+   - 27-53 문구 정정(VERIFY_I-103 §3 요청 문구 그대로, 예시 `allowed != 0` 을 앞에, `bal >= amount` 는 slot_vs_slot 기록만이라고 명시).
+   - 27-54 새 항목: (가)(나)(다), 출처 사용자 결정 "고친다"·"그렇게하자".
+   - F-25 새 항목: 27-43 (라)·I44 재검토 중, 파일럿 측정 뒤 AST 기반 z3 단계 도입 결정. 배경 = 12-12 검증 세션 참고 항목으로 27-43 과 함께 승인, 근거 27-15 (ㄷ)는 27-31 로 대체된 C0 기준이라 B0 로 판단된 적 없음, b4_ga100 멈춘 22 중 8.
+8. **이제 다시 동결**: 검증·커밋 뒤 baseline 이 cases_b9 를 anvil 로 돌리는 동안, 그리고 sweep_v2 가 끝날 때까지 생성기·엔진 파일을 바꾸지 않는다.
+9. **정정(이 항목 4 파일럿 규칙 효과)**: (가) 1 함수는 Staking.stake 가 아니라 **Staking.unstake**(1614:138:0)다.

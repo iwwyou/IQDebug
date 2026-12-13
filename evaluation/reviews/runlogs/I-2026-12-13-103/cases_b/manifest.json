@@ -1,0 +1,79 @@
+{
+ "summary": {
+  "generator": "d2-b.8",
+  "mode": "boundary",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "generated": "2026-12-13T17:17:36",
+  "scope": "defs14.txt",
+  "irel": false,
+  "functions": 14,
+  "stage": {
+   "ok": 14
+  },
+  "func_timeout_s": 1200,
+  "target_timeout_s": 1800,
+  "cases": 14,
+  "invalid_cases": 0,
+  "kinds": {
+   "B0": 14
+  },
+  "cases_per_function": {
+   "1": 14
+  },
+  "with_direct_comparison": 0,
+  "ast_not_found": 0,
+  "slot_check_ast_only": 0,
+  "const_diff_functions": 5,
+  "completeness": {
+   "full": 8,
+   "partial": 5,
+   "unsupported": 1
+  },
+  "unsupported_reason": {
+   "library_storage_param": 1
+  },
+  "unsupported_yul_detail": {},
+  "engine_check": {
+   "ok": 14
+  },
+  "unfilled_by": {
+   "tool": 13,
+   "generator": 4,
+   "unknown": 0
+  },
+  "evaluate_time_s": {
+   "n": 14,
+   "max": 0.53,
+   "p50": 0.118,
+   "p90": 0.507,
+   "mean": 0.193,
+   "over_60s": 0,
+   "at_or_over_limit": 0
+  },
+  "generation_cap_cases": {},
+  "completeness_engine_checked": {
+   "full": 8,
+   "partial": 5,
+   "unsupported": 1
+  },
+  "completeness_generation_cap": {},
+  "functions_without_case": []
+ },
+ "cases": {
+  "UniswapV2ERC20_26c7123c::UniswapV2ERC20.transferFrom(address,address,uint256)#B0": "UniswapV2ERC20_26c7123c/UniswapV2ERC20.transferFrom__f0cb3589__B0.json",
+  "UniswapV2Pair_3506098a::UniswapV2Pair.sync()#B0": "UniswapV2Pair_3506098a/UniswapV2Pair.sync__d3ec600f__B0.json",
+  "UniswapV2Pair_3506098a::UniswapV2Pair._update(uint256,uint256,uint112,uint112)#B0": "UniswapV2Pair_3506098a/UniswapV2Pair._update__a93ba849__B0.json",
+  "WithdrawalPools_28f6d8f5::WithdrawalPools.withdraw(struct WithdrawalPools.Pool,uint256,address)#B0": "WithdrawalPools_28f6d8f5/WithdrawalPools.withdraw__f1045957__B0.json",
+  "ERC721_11a83c96::ERC721.approve(address,uint256)#B0": "ERC721_11a83c96/ERC721.approve__49b85078__B0.json",
+  "Comp_7e6f9eb1::Comp.approve(address,uint256)#B0": "Comp_7e6f9eb1/Comp.approve__49b85078__B0.json",
+  "ArthLendingAMO_f944e9ba::ArthLendingAMO.showAllocations()#B0": "ArthLendingAMO_f944e9ba/ArthLendingAMO.showAllocations__c89b7ce3__B0.json",
+  "ArthPoolInvestorForV2_6f02898f::ArthPoolInvestorForV2.showAllocations()#B0": "ArthPoolInvestorForV2_6f02898f/ArthPoolInvestorForV2.showAllocations__c89b7ce3__B0.json",
+  "ConfiguratorLogic_5ecb317f::ConfiguratorLogic.initReserve(contract IPool,struct ConfiguratorInputTypes.InitReserveInput)#B0": "ConfiguratorLogic_5ecb317f/ConfiguratorLogic.initReserve__a5fba54c__B0.json",
+  "PoolConfigurator_4832e4e1::PoolConfigurator.setAssetEModeCategory(address,uint8)#B0": "PoolConfigurator_4832e4e1/PoolConfigurator.setAssetEModeCategory__ea13a482__B0.json",
+  "Controller_5e5fc878::Controller.removeStableCoin(address)#B0": "Controller_5e5fc878/Controller.removeStableCoin__a48e8c12__B0.json",
+  "ERC721_60ccc710::ERC721.safeTransferFrom(address,address,uint256)#B0": "ERC721_60ccc710/ERC721.safeTransferFrom__6109abde__B0.json",
+  "Median_6e0fce24::Median.median(int256[])#B0": "Median_6e0fce24/Median.median__81540f9a__B0.json",
+  "GovernorAlpha_ee535697::GovernorAlpha.state(uint256)#B0": "GovernorAlpha_ee535697/GovernorAlpha.state__1d1e1f86__B0.json"
+ },
+ "invalid": {}
+}

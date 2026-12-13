@@ -1,0 +1,246 @@
+{
+ "case_id": "Comp_7e6f9eb1::Comp.approve(address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol|Comp|1821:448:0",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol",
+ "file": "norm_sources/Comp_7e6f9eb1/Comp.sol",
+ "contract": "Comp",
+ "function": "approve",
+ "sig": "approve(address,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "spender",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "rawAmount",
+   "type": "uint256",
+   "value": 115792089237316195423570985008687907853269984665640564039457584007913129639935
+  }
+ ],
+ "state": [
+  {
+   "path": "allowances[sender][a1]",
+   "index_sources": [
+    "msg.sender",
+    "spender"
+   ],
+   "slot": "allowances[msg.sender][spender]",
+   "value": 10,
+   "storage": {
+    "slot": "0x3417090f7c19489071935a637534d4c4406292a9c31f5f61d7990d61fcf251ac",
+    "offset": 0,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "rawAmount",
+    "center": 115792089237316195423570985008687907853269984665640564039457584007913129639935,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      115792089237316195423570985008687907853269984665640564039457584007913129639933,
+      115792089237316195423570985008687907853269984665640564039457584007913129639935
+     ],
+     "2": [
+      115792089237316195423570985008687907853269984665640564039457584007913129639931,
+      115792089237316195423570985008687907853269984665640564039457584007913129639935
+     ],
+     "3": [
+      115792089237316195423570985008687907853269984665640564039457584007913129639929,
+      115792089237316195423570985008687907853269984665640564039457584007913129639935
+     ],
+     "4": [
+      115792089237316195423570985008687907853269984665640564039457584007913129639927,
+      115792089237316195423570985008687907853269984665640564039457584007913129639935
+     ],
+     "5": [
+      115792089237316195423570985008687907853269984665640564039457584007913129639925,
+      115792089237316195423570985008687907853269984665640564039457584007913129639935
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 115792089237316195423570985008687907853269984665640564039457584007913129639935,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "Comp.sol",
+      "line": 115,
+      "src": "Comp.sol:1951:187"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "allowances[msg.sender][spender]",
+    "center": 10,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "spender": {
+   "t": "address",
+   "id": 65537
+  },
+  "rawAmount": {
+   "t": "interval",
+   "lo": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+   "hi": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "allowances[msg.sender][spender]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {
+   "rawAmount": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Comp.sol",
+     "line": 115,
+     "src": "Comp.sol:1951:187"
+    },
+    "op": "==",
+    "c": 115792089237316195423570985008687907853269984665640564039457584007913129639935,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "rawAmount",
+    "kept": 115792089237316195423570985008687907853269984665640564039457584007913129639935,
+    "wanted": 79228162514264337593543950335,
+    "where": {
+     "file": "Comp.sol",
+     "line": 418,
+     "src": "Comp.sol:9802:32"
+    }
+   }
+  ],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "spender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "8be9b9feefbb1b81",
+  "source_sha256": {
+   "Comp.sol": "710f0af4516dfb60a7b6b106c332fb89968c665ddb3e5405c2714e0a3a2ddbfd"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

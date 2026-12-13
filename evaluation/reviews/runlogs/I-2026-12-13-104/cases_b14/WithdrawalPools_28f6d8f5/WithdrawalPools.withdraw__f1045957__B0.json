@@ -1,0 +1,564 @@
+{
+ "case_id": "WithdrawalPools_28f6d8f5::WithdrawalPools.withdraw(struct WithdrawalPools.Pool,uint256,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62|Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/tenderizer/WithdrawalPools.sol|WithdrawalPools|986:573:1",
+ "target": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/tenderizer/WithdrawalPools.sol",
+ "file": "norm_sources/WithdrawalPools_28f6d8f5/tenderizer/WithdrawalPools.sol",
+ "contract": "WithdrawalPools",
+ "function": "withdraw",
+ "sig": "withdraw(struct WithdrawalPools.Pool,uint256,address)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_pool",
+   "type": "struct WithdrawalPools.Pool",
+   "fields": [
+    {
+     "path": "_pool.withdrawalID",
+     "slot": "_pool.withdrawalID",
+     "value": 10
+    },
+    {
+     "path": "_pool.shares",
+     "slot": "_pool.shares",
+     "value": 1
+    },
+    {
+     "path": "_pool.amount",
+     "slot": "_pool.amount",
+     "value": 20
+    },
+    {
+     "path": "_pool.pendingUnlock",
+     "slot": "_pool.pendingUnlock",
+     "value": 30
+    },
+    {
+     "path": "_pool.pendingWithdrawal",
+     "slot": "_pool.pendingWithdrawal",
+     "value": 40
+    },
+    {
+     "path": "_pool.epoch",
+     "slot": "_pool.epoch",
+     "value": 50
+    },
+    {
+     "path": "_pool.lastEpoch",
+     "slot": "_pool.lastEpoch",
+     "value": 60
+    },
+    {
+     "path": "_pool.withdrawals[70].shares",
+     "index_sources": [
+      "_withdrawalID"
+     ],
+     "slot": "_pool.withdrawals[_withdrawalID].shares",
+     "value": 80
+    },
+    {
+     "path": "_pool.withdrawals[70].receiver",
+     "index_sources": [
+      "_withdrawalID"
+     ],
+     "slot": "_pool.withdrawals[_withdrawalID].receiver",
+     "value": "a1"
+    },
+    {
+     "path": "_pool.withdrawals[70].epoch",
+     "index_sources": [
+      "_withdrawalID"
+     ],
+     "slot": "_pool.withdrawals[_withdrawalID].epoch",
+     "value": 90
+    }
+   ]
+  },
+  {
+   "name": "_withdrawalID",
+   "type": "uint256",
+   "value": 70
+  },
+  {
+   "name": "_account",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "_pool",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "_pool.withdrawals",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_pool.withdrawalID",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_pool.shares",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "tenderizer/WithdrawalPools.sol",
+      "line": 140,
+      "src": "tenderizer/WithdrawalPools.sol:3980:55"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_pool.amount",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_pool.pendingUnlock",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "_pool.pendingWithdrawal",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "_pool.epoch",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "_pool.lastEpoch",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "_pool.withdrawals[_withdrawalID].shares",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "_pool.withdrawals[_withdrawalID].epoch",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "_withdrawalID",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_pool.withdrawalID": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_pool.shares": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "_pool.amount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_pool.pendingUnlock": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_pool.pendingWithdrawal": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "_pool.epoch": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "_pool.lastEpoch": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "_withdrawalID": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "_account": {
+   "t": "address",
+   "id": 65537
+  },
+  "_pool.withdrawals[_withdrawalID].shares": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "_pool.withdrawals[_withdrawalID].receiver": {
+   "t": "address",
+   "id": 65537
+  },
+  "_pool.withdrawals[_withdrawalID].epoch": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {
+   "_pool.withdrawals[_withdrawalID].receiver": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "tenderizer/WithdrawalPools.sol",
+     "line": 60,
+     "src": "tenderizer/WithdrawalPools.sol:1292:61"
+    },
+    "via_local": true,
+    "op": "==",
+    "truth": true,
+    "same_as": "_account"
+   },
+   "_pool.shares": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "tenderizer/WithdrawalPools.sol",
+     "line": 140,
+     "src": "tenderizer/WithdrawalPools.sol:3980:55"
+    },
+    "via_local": true,
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "slot_vs_slot": 1
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [
+   "_account",
+   "_pool.withdrawals[_withdrawalID].receiver"
+  ],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_withdrawalID": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "156d9505a25bbac8",
+  "source_sha256": {
+   "libs/MathUtils.sol": "b115e0bdc84de62907e2a27a608815bbe5f49d27ec942d0c2a517f2a017adbc3",
+   "tenderizer/WithdrawalPools.sol": "dee62ca748e04bd8a4dcf70d2b8331da1a66c29ae65129ee87ac0704938df554"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "library_storage_param"
+ ],
+ "unsupported_reason": "library_storage_param"
+}

@@ -1,0 +1,386 @@
+{
+ "case_id": "ConfiguratorLogic_5ecb317f::ConfiguratorLogic.initReserve(contract IPool,struct ConfiguratorInputTypes.InitReserveInput)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ConfiguratorLogic.sol|ConfiguratorLogic|1362:2119:13",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ConfiguratorLogic.sol",
+ "file": "norm_sources/ConfiguratorLogic_5ecb317f/protocol/libraries/logic/ConfiguratorLogic.sol",
+ "contract": "ConfiguratorLogic",
+ "function": "initReserve",
+ "sig": "initReserve(contract IPool,struct ConfiguratorInputTypes.InitReserveInput)",
+ "tier": "T2",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  },
+  "a8": {
+   "hex": "0x0000000000000000000000000000000000010008",
+   "id": 65544
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "pool",
+   "type": "contract IPool",
+   "value": "a1"
+  },
+  {
+   "name": "input",
+   "type": "struct ConfiguratorInputTypes.InitReserveInput",
+   "fields": [
+    {
+     "path": "input.aTokenImpl",
+     "slot": "input.aTokenImpl",
+     "value": "a2"
+    },
+    {
+     "path": "input.stableDebtTokenImpl",
+     "slot": "input.stableDebtTokenImpl",
+     "value": "a3"
+    },
+    {
+     "path": "input.variableDebtTokenImpl",
+     "slot": "input.variableDebtTokenImpl",
+     "value": "a4"
+    },
+    {
+     "path": "input.underlyingAssetDecimals",
+     "slot": "input.underlyingAssetDecimals",
+     "value": 255
+    },
+    {
+     "path": "input.interestRateStrategyAddress",
+     "slot": "input.interestRateStrategyAddress",
+     "value": "a5"
+    },
+    {
+     "path": "input.underlyingAsset",
+     "slot": "input.underlyingAsset",
+     "value": "a6"
+    },
+    {
+     "path": "input.treasury",
+     "slot": "input.treasury",
+     "value": "a7"
+    },
+    {
+     "path": "input.incentivesController",
+     "slot": "input.incentivesController",
+     "value": "a8"
+    }
+   ]
+  }
+ ],
+ "state": [],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "pool.getConfiguration().data",
+   "value": 10,
+   "call": {
+    "receiver": "pool",
+    "receiver_address": "a1",
+    "function": "getConfiguration",
+    "returns": ".data",
+    "args": "any",
+    "selectors": [
+     [
+      "getConfiguration(address)",
+      "0xc44b11f7"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "input.underlyingAssetName",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "input.aTokenName",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "input.aTokenSymbol",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "input.variableDebtTokenName",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "input.variableDebtTokenSymbol",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "input.stableDebtTokenName",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "input.stableDebtTokenSymbol",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "input.params",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "proxy.initialize()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, InitializableUpgradeabilityProxy.initialize payable)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "input.underlyingAssetDecimals",
+    "center": 255,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      253,
+      255
+     ],
+     "2": [
+      251,
+      255
+     ],
+     "3": [
+      249,
+      255
+     ],
+     "4": [
+      247,
+      255
+     ],
+     "5": [
+      245,
+      255
+     ]
+    },
+    "boundary": {
+     "op": "<=",
+     "c": 255,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "protocol/libraries/configuration/ReserveConfiguration.sol",
+      "line": 148,
+      "src": "protocol/libraries/configuration/ReserveConfiguration.sol:5257:67"
+     },
+     "crosses_w1": false
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": [],
+   "type_tautology": [
+    {
+     "slot": "input.underlyingAssetDecimals",
+     "center": 255,
+     "bounds_w1": [
+      253,
+      255
+     ],
+     "op": "<=",
+     "c": 255,
+     "type_range": [
+      0,
+      255
+     ]
+    }
+   ]
+  }
+ },
+ "iqdebug": {
+  "pool": {
+   "t": "address",
+   "id": 65537
+  },
+  "input.aTokenImpl": {
+   "t": "address",
+   "id": 65538
+  },
+  "input.stableDebtTokenImpl": {
+   "t": "address",
+   "id": 65539
+  },
+  "input.variableDebtTokenImpl": {
+   "t": "address",
+   "id": 65540
+  },
+  "input.underlyingAssetDecimals": {
+   "t": "interval",
+   "lo": "255",
+   "hi": "255"
+  },
+  "input.interestRateStrategyAddress": {
+   "t": "address",
+   "id": 65541
+  },
+  "input.underlyingAsset": {
+   "t": "address",
+   "id": 65542
+  },
+  "input.treasury": {
+   "t": "address",
+   "id": 65543
+  },
+  "input.incentivesController": {
+   "t": "address",
+   "id": 65544
+  },
+  "pool.getConfiguration().data": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {
+   "input.underlyingAssetDecimals": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "protocol/libraries/configuration/ReserveConfiguration.sol",
+     "line": 148,
+     "src": "protocol/libraries/configuration/ReserveConfiguration.sol:5257:67"
+    },
+    "op": "<=",
+    "c": 255,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "a1c639e1c6e239c4",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/Address.sol": "886579f9ce72347f46bc579bf1bd75f2c3eb48d37fbffcfe496aec48594afaa8",
+   "dependencies/openzeppelin/upgradeability/BaseUpgradeabilityProxy.sol": "f28563682eb9db2efaef2befaa51301c28178c300fb0dcbf9fe643e7e6e77868",
+   "dependencies/openzeppelin/upgradeability/InitializableUpgradeabilityProxy.sol": "274b6f850e6e4c6c082e274dca113cfab0160c4f9647a39686fa2c04f1fe7069",
+   "dependencies/openzeppelin/upgradeability/Proxy.sol": "bf27c7a33cedf34bfb8f3b19e5a0d1f0618ca5ad6e08d82a59e5f18104757bfd",
+   "interfaces/IAaveIncentivesController.sol": "3b1a51277db39c9ea06f26c34ecf3ca10973cceefb5600e22ba4aa12553cf1a9",
+   "interfaces/IInitializableAToken.sol": "4f24c9778a8ab1832152ef2a49846465b2bf0a14281d7dd66b302703b36a99e7",
+   "interfaces/IInitializableDebtToken.sol": "3c1d68bd93eae7eeb4a344999ff5cefd786bc7d1cda7ee37593c64412921e39c",
+   "interfaces/IPool.sol": "cc2cdedb6eb492b35b107d4c5b14ddcc7c2fb82bffe76fd7360d5a0e404faa1a",
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol": "75f3682a0ef4ce84feee4b45fb6a3a06ae33be1bb9b4c6c384f39ad9c644fecc",
+   "protocol/libraries/aave-upgradeability/InitializableImmutableAdminUpgradeabilityProxy.sol": "d6326ba1d61c5c28cb5572c55f4b98e8e0f0b1d0bbab311a72a5d5089e424113",
+   "protocol/libraries/configuration/ReserveConfiguration.sol": "9307783604992a1542d1cc4641715007b60d41e36b571234f8d82dbc8edaa791",
+   "protocol/libraries/helpers/Errors.sol": "1b1ba088575def727262153781db09b51ec677437364e5d222f54f11b502cf61",
+   "protocol/libraries/logic/ConfiguratorLogic.sol": "f5fd257333a7cead6691b081904de0cff6e849d663e1723c9430f06ccb373f4d",
+   "protocol/libraries/types/ConfiguratorInputTypes.sol": "869d36e7e40c0badb7404119dc2e608ab18b816037dbcf278abaf3e50e981207",
+   "protocol/libraries/types/DataTypes.sol": "c5a8dea40e64cb08105c8c4fe039c43b3f68d444e34df415f491f191daae84f1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

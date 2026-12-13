@@ -1,0 +1,27 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-13-147/b5_ga100c_evidence/evidence.json sha256 2cdb9f8d25ab",
+ "rules": "baselines/harness/stop_causes.py 5f853cb81f0c 분류표",
+ "labels": [
+  {"i": 0, "fn": "AgriUTToken._transfer", "class": "①a", "why": "_balances[_to] + _value <= _totalSupply — 입력끼리(칸+파라미터 대 칸) 비교"},
+  {"i": 1, "fn": "ArthPoolRouter.mintFractionalARTHAndStakeWithETH", "class": "②", "why": "router.swapExactTokensForTokens 외부 호출 자체가 되돌림 — mock 이 정한 외부 동작(env_calls 0x…10005)"},
+  {"i": 2, "fn": "BorrowLogic.executeRepay", "class": "⑤", "why": "panic 0x21 — InterestRateMode(params.rateMode) enum 형변환 범위 밖"},
+  {"i": 3, "fn": "ConsiderationInternal._transfer", "class": "②", "why": "EtherTransferGenericFailure — ETH 보내기 실패"},
+  {"i": 4, "fn": "ConsiderationPure._verifyProof", "class": "④", "why": "InvalidProof — 머클 증명"},
+  {"i": 5, "fn": "Consideration.fulfillAdvancedOrder", "class": "①a", "why": "_verifyTime: startTime > block.timestamp || endTime <= block.timestamp — 입력 대 상수가 된 시각"},
+  {"i": 6, "fn": "TokenVault._sendETHOrWETH", "class": "②", "why": "IWETH(weth).deposit{value: amount}() — ETH 보내기"},
+  {"i": 7, "fn": "GovernorAlpha.propose (line 238)", "class": "①a", "why": "state() 안 require(proposalCount >= proposalId && proposalId > 0) — 두 저장값(proposalCount, latestProposalIds[msg.sender]) 관계. 통과에 필요한 것은 칸끼리 관계이지 상태 계산 결과가 아니다"},
+  {"i": 8, "fn": "GovernorAlpha.propose (line 236)", "class": "①a", "why": "7 과 같은 꼴(proposalCount >= proposalId)"},
+  {"i": 9, "fn": "GovernorAlpha.queue", "class": "③", "why": "require(state(proposalId) == Succeeded) — 상태 기계 결과"},
+  {"i": 10, "fn": "GovernorBravoDelegate.propose", "class": "①a", "why": "proposalCount >= proposalId && proposalId > initialProposalId — 칸끼리 관계"},
+  {"i": 11, "fn": "Pool.setUserUseReserveAsCollateral", "class": "③", "why": "require(isActive) — isActive 는 reserve configuration 저장 word 를 getFlags 비트 연산으로 계산한 값(저장값을 함수로 조합). ⑧ 과 경계 사례"},
+  {"i": 12, "fn": "PrimitiveEngine.allocate", "class": "①a", "why": "timestamp(=_blockTimestamp(), uint32(block.timestamp)) > calibrations[poolId].maturity — 입력 대 상수가 된 시각"},
+  {"i": 13, "fn": "RewardsManager.rescueTokens", "class": "②", "why": "tokenBalance = token.balanceOf(this) — 반복 안 수신자라 IReturn 칸이 없고(externals 비어 있음) mock 기본 반환으로 정해진 검사"},
+  {"i": 14, "fn": "SpaceMonkey.transferToAddressETH", "class": "②", "why": "recipient.transfer(amount) — ETH 보내기"},
+  {"i": 15, "fn": "StakingRewardsDualV2.setRewardRates", "class": "①b", "why": "SafeMath.sub 의 a - b panic 0x11 — SafeMath 류 암묵 산술(피연산자에 외부 반환 칸 값 포함)"},
+  {"i": 16, "fn": "Staking.unstake", "class": "⑥", "why": "require(_addressToValidatorIndex[staker] < _validators.length) — index 범위 require"},
+  {"i": 17, "fn": "SushiToken.delegateBySig", "class": "④", "why": "ecrecover 결과 signatory != 0 — 서명"},
+  {"i": 18, "fn": "Tranche.prefundedDeposit", "class": "①a", "why": "require(block.timestamp < unlockTimestamp) — 입력 대 상수가 된 시각"},
+  {"i": 19, "fn": "Tribe.transferFrom", "class": "①b", "why": "sub96 안 require(b <= a) — SafeMath 류 함수 안 검사 revert(분류표 ①b 정의)"}
+ ]
+}

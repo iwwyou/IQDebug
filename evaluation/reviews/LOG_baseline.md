@@ -2966,3 +2966,160 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 커밋 때 survey/results 의 v3 summary·log 는 추적하고 jsonl 은 제외한다(검증 세션이 관리).
 4. 다음: sweep_v2 알림을 받으면 sealed/sweep_v2 로 실행한다(sweep_defs_v1.txt 2,503, 같은 상한). 보고는 B-136 형식에 sweep_v1 대비 변화(completeness·engine_check·표시 대상)와 criterion_b.type_tautology 를 따로 센 수를 더한다.
 5. 상태: 기록 항목.
+
+## B-2026-12-13-145 — 검증 세션 알림 기록: sweep_v2 다시 미룸, 커밋 d7225792493b
+
+1. 검증 세션이 현재 상태를 d7225792493b 로 커밋·push 했다. survey v3 summary·log 와 B-136 보고 폴더가 들어갔고, attempt1 의 full_survey*.jsonl 은 .gitignore 로 뺐다.
+2. sweep_v2 가 다시 미뤄졌다. 사용자가 생성기 기준점을 지역 값 별칭 비교까지 넓히기로 정했고("넓히자"), 구현 세션이 sweep_v2 전에 고친다. 예: `uint bal = _balances[a]; require(bal >= amount)`.
+3. 그 수정이 검증되고 다시 커밋될 때까지 엔진·생성기·anvil 실행과 survey·하네스 파일 변경을 하지 않는다. 시작 알림을 기다린다.
+4. 상태: 기록 항목.
+
+## B-2026-12-13-146 — 파일럿 100 재실행(d2-b.9) 준비: 섭동 끄기 옵션, 멈춘 원인 분류 도구, 비교 기준 바로잡기
+
+1. 배경: 검증 세션 예고(사용자 결정 "그렇게하자"). sweep_v2 전에 생성기 d2-b.9 로 파일럿 100 기준 실행을 다시 돌려 멈춘 원인을 센다. 시작은 구현 세션 d2-b.9 검증과 검증 세션 커밋 뒤 알림을 기다린다. 이 항목에서 엔진·생성기·anvil 은 돌리지 않았다.
+2. 지시와 어긋난 점(먼저 밝힘): B-144 3 에 "sweep_v2 알림까지 survey·하네스 파일을 바꾸지 않는다" 가 있었다. 이번 예고가 "끌 수 있으면 꺼서" 를 요청해 하네스 두 파일을 고쳤다. 기본값은 예전 동작(섭동 켬)이라 옵션 없이 돌리면 결과는 같다. 되돌리라면 before/ 사본으로 바로 되돌린다.
+3. 섭동 끄기 옵션. 사본은 runlogs/B-2026-12-13-146/before/ 에 두었다(case_v2.py 4e3db9b3f3f6, run_exec_v2.py f28de96a2a3c). 두 파일 모두 CRLF 를 유지했다.
+   - case_v2.py 4e3db9b3f3f6 → cffe5d98df55: 모듈 변수 PERTURB_ENABLED = True 를 더했다. False 면 perturb_out_of_case 를 부르지 않고 out_of_case_perturb = None, out_of_case_perturb_stat = {"disabled": True} 로 남긴다. "점검 안 함" 과 "효과 없음"(빈 목록)을 가른다.
+   - run_exec_v2.py f28de96a2a3c → c0999846a88a: --no-perturb 인자를 더했고, meta.json 에 "perturb": true/false 를 남긴다.
+   - 섭동은 exec_record 의 실행·기록 뒤에 돌므로 exit·panic_code·cause·revert_location·E1·E2 계산에 끼지 않는다. 섭동 결과를 읽는 다른 .py 는 없다(grep: out_of_case_perturb 는 case_v2.py 의 생산 세 줄뿐).
+4. 비교 기준 바로잡기(검증 세션 예고 1 의 표기).
+   - b4_ga100 의 meta 는 generator d2-b.4 이다. d2-b.5 가 아니다. 하네스는 case_v2 c6cece8696fb, exec_record 5506c702172c, run_exec_v2 37cd36ef25df 이다.
+   - b4_ga100 수는 예고와 같다: 실행 90(normal 68, revert 15, panic 7 = 0x11 5·0x21 1·0x32 1), H 실패 10(H2_materialize 9, H1_build 1).
+   - d2-b.5 판 실행은 b5_ga100c 이다(cases_b manifest 764064d947a0…, --ctor-deps ctor_deps_pilot.json). 하네스는 case_v2 4e3db9b3f3f6, exec_record bdc656238324, run_exec_v2 f28de96a2a3c 로, 이번에 고치기 직전 판이다. 수는 실행 99(normal 74, revert 18, panic 7 = 0x11 5·0x21 1·0x32 1), H1_build 실패 1(CToken.seizeInternal abstract_unimplemented) 이다.
+   - 제안: 주 비교는 b5_ga100c 로 한다. b4_ga100 과만 비교하면 생성자 건너뛰기 하네스 변경(H2 실패 9 → 0)이 생성기 변화와 섞인다. b4_ga100 대비는 예고대로 함께 낸다.
+5. 실행 방식(알림 받으면). harness 폴더에서 직렬로:
+   `run_exec_v2.py --first 100 --cases <d2-b.9 케이스 폴더> --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out b9_ga100`
+   - b5_ga100c 와 인자가 같고 --no-perturb 만 다르다. exit 필드(kind·panic_code·error_string·revert_location·cause)는 같은 exec_record bdc656238324 가 만든다.
+   - 묻는 점: d2-b.9 케이스 폴더를 누가 어디에 만드는가. cases_b 를 덮어쓰면 b5_ga100c 의 manifest 가 사라지니 새 폴더를 권한다(예: Dataset/cases_b9). 구현 세션이 만드는지, 이 세션이 만드는지 정해 주기 바란다.
+6. 멈춘 원인 분류 도구 baselines/harness/stop_causes.py(새 파일, CRLF, 69fbd0d914fb). 실행 기록만 읽고 엔진·anvil 은 쓰지 않는다.
+   - 분류표(판정 전에 고정): ①a 입력끼리 비교 require(시각·블록 번호를 상수로 본 비교 포함), ①b 암묵 산술(panic 0x11·0x12, SafeMath 류 함수 안 검사), ② ETH·외부 환경(msg.value·잔고·ETH 보내기·mock 반환값), ③ 상태 계산 함수를 거친 검사(Governor state() 류, 비트 묶음 설정 풀기 포함), ④ 서명·머클 등 암호, ⑤ enum 범위(0x21), ⑥ 배열 범위(0x32·index require), ⑦ 하네스 실패(H 단계 not ok), ⑧ 그 밖. 케이스 없음은 no_case 로 따로 센다.
+   - 검증 세션 안에서 ① 을 둘로 나눴다. 이유: z3 로 풀지 정하는 데 필요한 것은 "입력끼리 관계"(①a)와 "넘침을 피하는 산술 관계"(①b)의 크기이고, 둘은 푸는 방식이 다르다. panic 0x12(0 나누기)는 ①b 에 넣었다.
+   - 자동 판정: H 실패 → ⑦. panic 이고 cause == "target" 이면 0x11·0x12 → ①b, 0x21 → ⑤, 0x32 → ⑥, 그 밖 → ⑧.
+   - 손 판정: revert 전부와 cause ≠ target 인 panic. 판정 파일에 함수별 class·why 를 적는다. 판정은 exit 꼴(kind·panic_code·error_string·revert_location.id)에 묶여, 꼴이 바뀌면 옛 판정을 쓰지 않고 stale_label 로 표시한다. 판정이 빠지면 draft.json(문장 원문은 build-info 입력 소스에서 offset 으로 자름)만 내고 집계는 멈춘다.
+   - 출력: classes.jsonl(함수별), summary.json(분류 수, 기준 실행마다 normal→stopped·stopped→normal·멈춘 꼴 바뀜 목록).
+   - 손 판정이 필요한 이유: cause = target_on_env_value 인 panic 은 mock 반환값 때문일 수 있다. StakingRewardsDualV2.setRewardRates 0x11 은 SafeMath `a - b` 이지만 env 호출 뒤라 ① 인지 ② 인지 문장만으로는 못 가른다.
+7. 시험(기존 결과만 읽음): `stop_causes.py --run b5_ga100c --base b4_ga100 --draft` → 손 판정이 필요한 함수 20 개, 문장 원문을 모두 뽑았다. 출력은 scratchpad 에만 두었다. 판정은 새 실행 결과로 한다.
+   - 분류표가 애매할 수 있는 예: Pool.setUserUseReserveAsCollateral `require(isActive)` 는 비트 묶음 설정 풀기라 ③ 으로 읽는다. Tranche·PrimitiveEngine·Consideration 의 시각 검사는 d2-b.9 에서 시각이 상수가 되므로, 그래도 멈추면 ①a 다.
+8. 보고 형식(실행 뒤):
+   - 함수마다 분류.
+   - 분류별 수.
+   - b5_ga100c·b4_ga100 대비 정상↔멈춤으로 바뀐 함수 목록과 멈춘 꼴이 바뀐 함수.
+   - meta(perturb false, 하네스 판).
+   - sec_function 합.
+9. 상태: 검증 요청. 실행은 알림 뒤에 한다.
+
+## B-2026-12-13-147 — 검증 회신 기록(VERIFY B-146 통과) + 손 판정 증거 파일 모드, b5_ga100c 증거 20 케이스
+
+1. 검증 회신: B-146 준비 통과, 하네스 수정 수용.
+   - 확인 묶음 전 하네스 고정 판은 case_v2 cffe5d98df55, run_exec_v2 c0999846a88a 로 본다.
+   - 섭동 켠 실행의 결과가 그대로인지는 첫 b9 실행 뒤 검증 세션이 확인한다. 방법은 b5_ga100c 와 비교해, 생성기 변화가 없는 함수의 exit·path_sig 가 같은지 보는 것이다.
+2. 비교 기준: 주 비교는 b5_ga100c(d2-b.5), b4_ga100(d2-b.4) 대비는 덧붙인다. 사용자께 d2-b.5 라고 한 부분은 검증 세션이 바로잡는다.
+3. 케이스 폴더는 구현 세션이 Dataset/cases_b9 로 만든다. .gitignore 에 `evaluation/Dataset/cases_b*/` 가 들어갔다. 실행 명령은 B-146 5 의 명령에 `--cases ../../Dataset/cases_b9` 를 넣은 것이다.
+4. 손 판정은 독립 대조로 한다.
+   - 실행 뒤 이 세션이 증거 파일(판정 칸 없음)을 먼저 보낸다.
+   - 검증 세션은 그 파일만으로 판정하고, baseline 판정 파일과 맞춰 본다.
+   - 판정이 다르면 양쪽이 근거를 적는다. 그래도 결론이 안 나면 사용자에게 올린다.
+5. stop_causes.py 69fbd0d914fb → 5f853cb81f0c(CRLF 355/355, TOOL_VERSION stop-causes-2). 사본은 runlogs/B-2026-12-13-147/before/ 에 두었다.
+   - --evidence 모드를 더했다. 손 판정이 필요한 케이스(B-146 6 의 needs_label 와 같은 기준)마다 evidence.json 에 다음을 싣는다.
+     - exit 꼴(kind·panic_code·error_string·revert_location·revert_at_top·cause·env_call_in_revert_stmt), E1·E2·guard_prefix_len, 케이스 completeness·unsupported 사유.
+     - revert 문장 원문.
+     - 감싼 가장 안쪽 함수 또는 modifier 원문(enclosing).
+     - 대상 함수 원문(target_function). revert 가 도우미 안(sub96·SafeMath sub·state())이면 enclosing 만으로는 부른 자리가 보이지 않아서 넣었다.
+     - 케이스 입력: sender·value·context·params, state 의 경로와 값, externals·unfilled.
+     - 생성기 기준점(base_point.centers).
+     - 실행이 읽은 칸(sloads: 문장 파일·줄·주소·slot·값·in_case·written_before·by_env_code).
+     - 환경 호출(env_calls: 문장 파일·줄·대상 주소·op).
+   - 판정 칸(class·why)은 없다. 출력에 "class"·"label" 문자열이 없음을 확인했다.
+   - 케이스 파일은 meta.cases_dir 의 manifest 로 찾는다. manifest sha256 이 meta 와 다르면 멈춘다. b5_ga100c 는 cases_b 764064d947a0… 로 맞았다.
+   - 한계: 도우미가 여러 겹이면 가운데 호출 자리(예: Pool → ValidationLogic)는 싣지 않는다. 실행 기록에 내부 호출 스택이 없기 때문이다. 필요하면 대상 함수 원문과 줄 번호로 따라가야 한다.
+6. b5_ga100c 증거: runlogs/B-2026-12-13-147/b5_ga100c_evidence/evidence.json(2cdb9f8d25ab), 20 케이스, 원문 못 찾음 0.
+   - target_function 은 20 개 모두 케이스 contract 안에서 찾았다(match = contract).
+   - 원문은 work/ 의 현재 빌드 폴더에서 읽었다. b9 실행이 같은 빌드 키 폴더를 다시 빌드하므로, b5 증거는 지금 떠 두었다.
+7. 상태: 검증 요청(5·6). 실행은 알림 뒤에 한다.
+
+## B-2026-12-13-148 — 검증 회신 기록(VERIFY B-147 통과) + b5_ga100c 손 판정 파일(해시만 먼저 공개)
+
+1. 검증 회신: B-147 통과. 서로 보지 않았음을 보장하려고 순서를 이렇게 정했다.
+   - baseline 이 b5 판정 파일을 먼저 만들고 sha256 만 보낸다.
+   - 검증 세션이 자기 판정을 보낸다.
+   - 그다음 두 판정을 맞춰 본다.
+   - 분류 기준은 stop_causes.py 머리말의 정의를 그대로 쓴다.
+2. 검증 세션은 이 파일을 만드는 동안 자기 판정 해시를 먼저 보냈다: reviews/evidence/verify/stop_causes_b5/verify_labels_b5.json, sha256 2147d6fa386c0ae6…. 이 세션은 그 파일을 열지 않았다.
+3. baseline 판정 파일: runlogs/B-2026-12-13-148/baseline_labels_b5.json, sha256 57768c79c219b91957600ceb96d1770afd2241fc5c320e23face1b44469d0aa4.
+   - 근거는 B-147 의 evidence.json(2cdb9f8d25ab) 20 케이스다.
+   - 한 케이스는 증거만으로 피연산자를 가를 수 없어 원문을 한 번 더 읽었다. StakingRewardsDualV2.setRewardRates 의 crBoostMultiplier 본문(503–513 줄, work/ 빌드 폴더 src)이다.
+   - 판정 파일은 케이스마다 class·why·exit 꼴(kind·panic_code·error_string·loc)을 갖는다.
+4. 적용 확인: `stop_causes.py --run b5_ga100c --base b4_ga100 --labels … --out runlogs/B-2026-12-13-148/b5_classes`.
+   - 판정 20 개가 모두 exit 꼴과 맞았다(stale_label 0, needs_label 0, 자동 판정 6).
+   - 분류 수는 맞춰 보기 전에는 이 로그에도 적지 않는다. 출력 폴더는 맞춰 본 뒤에 공개한다.
+5. 상태: 검증 세션에 해시를 보내고 공개 차례를 기다린다.
+
+## B-2026-12-13-149 — b5_ga100c 손 판정 독립 대조 결과: 20/20 일치, 최종 분포
+
+1. 공개 순서와 해시 확인.
+   - 두 해시를 주고받은 뒤 이 세션이 verify_labels_b5.json 을 열었다. sha256 은 2147d6fa386c0ae64575b204290de6dc2991f19d100adf039c1edef39895b674 로, 앞서 받은 값과 같다.
+   - 검증 세션도 baseline_labels_b5.json(57768c79…aa4)이 공개 전 해시와 같음을 확인했다.
+2. 대조 방법: 검증 세션 파일은 evidence.json 의 순번(i)으로 케이스를 가리킨다. 이 세션은 순번을 case_id 로 바꾸고, 멈춘 줄이 같은지도 함께 보아 맞췄다. GovernorAlpha.propose 두 건은 238·236 줄로 갈랐다. 20 건 모두 같은 분류다.
+3. 최종 집계: `stop_causes.py --run b5_ga100c --base b4_ga100 --labels baseline_labels_b5.json`. 출력은 runlogs/B-2026-12-13-148/b5_classes/ 이다(summary.json 7efbedaca752, classes.jsonl 274eacbbbeae).
+   - 정상 74, 멈춤 26.
+   - 분류: ①a 7, ①b 6, ② 5, ③ 2, ④ 2, ⑤ 1, ⑥ 2, ⑦ 1.
+   - 검증 세션 집계와 같다.
+   - ①a 7 의 안쪽: 시각 3(Consideration.fulfillAdvancedOrder, PrimitiveEngine.allocate, Tranche.prefundedDeposit), Governor 제안 번호 3(GovernorAlpha.propose ×2, GovernorBravoDelegate.propose), AgriUTToken._transfer 1.
+   - 자동 판정 6:
+     - panic 0x11 → ①b 4 건: History.find, LockingVault.withdraw, SpaceMonkey._getRValues, VotingEscrow.withdraw.
+     - panic 0x32 → ⑥ 1 건: EnumerableMap._get.
+     - H1 abstract_unimplemented → ⑦ 1 건: CToken.seizeInternal.
+   - 손 판정 20 의 분포: ①a 7, ①b 2, ② 5, ③ 2, ④ 2, ⑤ 1, ⑥ 1.
+4. b4_ga100 대비:
+   - 멈춤에서 정상으로 바뀐 것 6 건. 모두 b4 의 H2 ctor_revert 였다: ArthLendingAMO.fnxInputCFNXForUnwinding, ArthPool.toggleCollateralPrice, PrimitiveEngine._updateLastTimestamp·balanceRisky·withdraw, UniswapPairOracle.consult.
+   - 멈춘 꼴이 바뀐 것 3 건. b4 의 H2 ctor_revert 가 b5 에서 revert 로 바뀌었다: PrimitiveEngine.allocate ①a, RewardsManager.rescueTokens ②, Tranche.prefundedDeposit ①a.
+   - 정상에서 멈춤으로 바뀐 것 0 건.
+   - 9 건 모두 생성자 건너뛰기 하네스 변경의 효과다. 생성기 변화(d2-b.4 → d2-b.5) 때문에 멈춤 여부가 바뀐 함수는 이 비교에서 없다. b4 만 기준으로 삼으면 안 된다는 B-146 4 의 근거가 이것이다.
+5. b9 대조 규칙(검증 세션 회신 4):
+   - 이 두 판정 파일을 기준으로 삼는다.
+   - b9 에서 멈춘 자리·꼴이 같은 케이스는 stop_causes 의 stale 규칙대로 판정을 이어 쓴다.
+   - 새로 생긴 케이스만 증거 → 해시 → 공개 순서로 판정한다.
+   - 덧붙이는 제안: 같은 자리·꼴이어도 입력이 바뀌면 이유가 바뀔 수 있다. 예를 들어 RewardsManager 는 balanceOf 반환 칸을 채우면 ② 에서 ①a 가 된다. 그래서 이어 쓴 케이스도 증거 파일에 carried 표시를 달아 함께 싣자. 그러면 검증 세션이 훑어볼 수 있다.
+6. 상태: 기록 항목. 검증 세션 회신 3 의 확인 요청에 답한다.
+
+## B-2026-12-13-150 — 검증 회신 기록(VERIFY B-149, carried 동의) + stop_causes 이어 쓰기 표시(carried·inputs_changed)
+
+1. 검증 회신: B-149 기록을 확인했고 carried 표시에 동의했다. 요청은 두 가지다.
+   - 이어 쓴 케이스도 증거 파일에 싣고, carried: true 와 b5 판정을 적는다.
+   - b5 대비 입력이 바뀌었으면 inputs_changed 에 바뀐 칸 목록을 넣는다.
+   - inputs_changed 가 비어 있지 않으면 새 케이스처럼 양쪽이 다시 독립 판정한다. 비어 있으면 이어 쓰기를 그대로 둔다.
+2. stop_causes.py 5f853cb81f0c → f87a50415173(CRLF 418/418, stop-causes-3). 사본은 runlogs/B-2026-12-13-150/before/ 에 두었다.
+   - --evidence 에 --carry <판정 파일>·--carry-run <이전 실행> 을 더했다.
+   - 이전 판정의 exit 꼴(kind·panic_code·error_string·loc)이 새 실행과 같으면 그 케이스에 carried: true, carried_label(class·why), inputs_changed 를 싣는다. 꼴이 다르면 carried: false 다.
+   - inputs_changed 는 두 판 케이스 입력을 칸 → 값으로 펴서 값이 다르거나 한쪽에만 있는 칸 목록이다. 펴는 칸은 다음과 같다.
+     - sender·value
+     - context.*
+     - param.<이름> 또는 param.<경로>, 배열은 .length 까지
+     - state.<경로>
+     - external.<칸>
+     - unfilled.<칸>(사유 code)
+   - 머리에 n·n_carried·n_carried_inputs_changed·n_to_judge(= 새 케이스 + 입력 바뀐 carried)와 carry 파일 sha256 을 싣는다.
+   - --carry-run 의 케이스는 그 실행 meta 의 manifest sha256 으로 확인한다. 다르면 멈춘다.
+   - 최종 집계의 --labels 는 이어 쓴 판정(inputs_changed 빈 것)과 새 판정을 합친 파일로 따로 만든다. 머리말에 적었다.
+3. 시험:
+   - 자기 자신과 비교(--run b5_ga100c --carry baseline_labels_b5.json --carry-run b5_ga100c): n 20, carried 20, 입력 바뀜 0, n_to_judge 0. 출력은 scratchpad 에만 두었다.
+   - --carry-run b4_ga100: cases_b manifest 가 b4 meta 와 달라 멈췄다(의도대로).
+   - inputs_changed 단위 확인(RewardsManager 케이스 사본을 바꿈): balanceOf 칸을 채우고 amounts[0]·block.timestamp 를 바꾸면 ['context.block.timestamp', 'external.token.balanceOf()', 'param.amounts[0]', 'unfilled.token.balanceOf()'] 가 나온다. 바꾸지 않은 사본은 [] 이다.
+4. 주의:
+   - b9 의 --carry-run 은 b5_ga100c 이고, 그 케이스는 Dataset/cases_b(764064d947a0…)에 있다. cases_b9 가 새 폴더라 괜찮지만, cases_b 를 덮어쓰면 이어 쓰기 비교가 멈춘다.
+   - 생성기가 주소 기호(a1, a2 …)의 번호를 다시 매기면, 뜻이 같아도 inputs_changed 에 잡힌다. 이 경우 다시 판정하는 쪽(보수적)으로 기운다.
+5. 상태: 검증 요청(2·3). b9 시작 알림을 기다린다.
+
+## B-2026-12-13-151 — 검증 회신 기록: B-150 통과
+
+1. 검증 세션이 stop_causes.py f87a50415173 과 before 사본 5f853cb81f0c 의 해시를 확인했다.
+2. 검증 세션이 직접 다시 돌린 결과가 보고와 같다.
+   - b5 자기 대조: n 20, carried 20, 입력 바뀜 0, n_to_judge 0.
+   - carry-run b4_ga100: manifest 불일치로 멈춤.
+3. 주의 두 가지에 동의했다.
+   - cases_b 는 그대로 두고, d2-b.9 는 cases_b9 에 만든다. 구현 세션에 이미 전달되었다.
+   - 주소 기호 번호가 다시 매겨지면 다시 판정하는 쪽으로 간다.
+4. 다음: b9 시작 알림을 기다린다.
+   - 실행 명령: `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b9 --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out b9_ga100`
+   - 실행 뒤 증거 명령: `stop_causes.py --run b9_ga100 --evidence --carry ../../reviews/runlogs/B-2026-12-13-148/baseline_labels_b5.json --carry-run b5_ga100c`
+5. 상태: 기록 항목.

@@ -1,0 +1,1039 @@
+{
+ "folder": "evaluation/reviews/runlogs/I-2026-12-13-104/cases_b35",
+ "manifest_sha256_12": "0c18b445123f",
+ "generator": "d2-b.9",
+ "counts": {
+  "ai_changed": 38,
+  "ai_rows": 38,
+  "ai_src_check": 1,
+  "ai_src_loop_bound": 1,
+  "ai_src_zero": 36,
+  "cases": 35,
+  "completeness_full": 17,
+  "completeness_partial": 8,
+  "completeness_unsupported": 10,
+  "conflict_array_index_out_of_range": 1,
+  "critB_checked": 9,
+  "critB_violations": 0,
+  "ctx_centers": 1,
+  "engine_ok": 31,
+  "engine_yul_unsupported": 4,
+  "fn_ai": 34,
+  "fn_context_expr": 1,
+  "fn_ctx": 1,
+  "fn_ec": 0
+ },
+ "rows": [
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|10916:754:1",
+   "engine": "ok",
+   "completeness": "partial",
+   "array_index": [
+    {
+     "slot": "projectUserIndex[projectId][msg.sender]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 160,
+     "arrays": [
+      {
+       "base": "projectsWhitelist[projectId]",
+       "length": 1,
+       "where": {
+        "file": "AniaLottery.sol",
+        "line": 390,
+        "src": "AniaLottery.sol:14737:35"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [
+    "projects[projectId].endDate"
+   ],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|11676:116:1",
+   "engine": "ok",
+   "completeness": "partial",
+   "array_index": [
+    {
+     "slot": "projectUserIndex[projectId][msg.sender]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 90,
+     "arrays": [
+      {
+       "base": "projectsWhitelist[projectId]",
+       "length": 3,
+       "where": {
+        "file": "AniaLottery.sol",
+        "line": 414,
+        "src": "AniaLottery.sol:15613:35"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|11925:143:1",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "projectUserIndex[projectId][msg.sender]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 80,
+     "arrays": [
+      {
+       "base": "projectsWhitelist[projectId]",
+       "length": 1,
+       "where": {
+        "file": "AniaLottery.sol",
+        "line": 390,
+        "src": "AniaLottery.sol:14737:35"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|12074:808:1",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "projectWinnerIndex[projectId][msg.sender]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 40,
+     "arrays": [
+      {
+       "base": "lotteryWinners[projectId]",
+       "length": 3,
+       "where": {
+        "file": "AniaLottery.sol",
+        "line": 230,
+        "src": "AniaLottery.sol:8214:32"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|12888:1165:1",
+   "engine": "ok",
+   "completeness": "partial",
+   "array_index": [
+    {
+     "slot": "projectWinnerIndex[projectId][msg.sender]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 130,
+     "arrays": [
+      {
+       "base": "lotteryWinners[projectId]",
+       "length": 3,
+       "where": {
+        "file": "AniaLottery.sol",
+        "line": 230,
+        "src": "AniaLottery.sol:8214:32"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|14464:401:1",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "projectUserIndex[projectId][userAddress]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 80,
+     "arrays": [
+      {
+       "base": "projectsWhitelist[projectId]",
+       "length": 1,
+       "where": {
+        "file": "AniaLottery.sol",
+        "line": 390,
+        "src": "AniaLottery.sol:14737:35"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|14871:398:1",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "projectWinnerIndex[projectId][userAddress]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 80,
+     "arrays": [
+      {
+       "base": "lotteryWinners[projectId]",
+       "length": 1,
+       "where": {
+        "file": "AniaLottery.sol",
+        "line": 402,
+        "src": "AniaLottery.sol:15144:32"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|15452:513:1",
+   "engine": "ok",
+   "completeness": "partial",
+   "array_index": [
+    {
+     "slot": "projectUserIndex[projectId][userAddress]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 90,
+     "arrays": [
+      {
+       "base": "projectsWhitelist[projectId]",
+       "length": 3,
+       "where": {
+        "file": "AniaLottery.sol",
+        "line": 414,
+        "src": "AniaLottery.sol:15613:35"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaStake.sol|AniaStake|1937:783:1",
+   "engine": "ok",
+   "completeness": "partial",
+   "array_index": [
+    {
+     "slot": "stakes[msg.sender]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 40,
+     "arrays": [
+      {
+       "base": "stakers",
+       "length": 3,
+       "where": {
+        "file": "AniaStake.sol",
+        "line": 131,
+        "src": "AniaStake.sol:2062:14"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaStake.sol|AniaStake|2727:170:1",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "stakes[msg.sender]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 20,
+     "arrays": [
+      {
+       "base": "stakers",
+       "length": 3,
+       "where": {
+        "file": "AniaStake.sol",
+        "line": 159,
+        "src": "AniaStake.sol:2861:14"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaStake.sol|AniaStake|2904:407:1",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "stakes[_address]",
+     "value": 1,
+     "source": "check",
+     "before_rule": 20,
+     "arrays": [
+      {
+       "base": "stakers",
+       "length": 3,
+       "where": {
+        "file": "AniaStake.sol",
+        "line": 167,
+        "src": "AniaStake.sol:3038:14"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/ERC20.sol|ERC20|12982:462:2",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "indexTreasuryLock",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 20,
+     "arrays": [
+      {
+       "base": "treasuryBalanceLock",
+       "length": 3,
+       "where": {
+        "file": "ERC20.sol",
+        "line": 249,
+        "src": "ERC20.sol:13119:38"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/ERC20.sol|ERC20|13450:457:2",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "indexLiquidityLock",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 20,
+     "arrays": [
+      {
+       "base": "liquidityBalanceLock",
+       "length": 3,
+       "where": {
+        "file": "ERC20.sol",
+        "line": 258,
+        "src": "ERC20.sol:13571:40"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/ERC20.sol|ERC20|14456:1413:2",
+   "engine": "yul_unsupported",
+   "completeness": "unsupported",
+   "array_index": [
+    {
+     "slot": "indexLiquidityLock",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 70,
+     "arrays": [
+      {
+       "base": "liquidityBalanceLock",
+       "length": 3,
+       "where": {
+        "file": "ERC20.sol",
+        "line": 258,
+        "src": "ERC20.sol:13571:40"
+       }
+      }
+     ]
+    },
+    {
+     "slot": "indexTreasuryLock",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 50,
+     "arrays": [
+      {
+       "base": "treasuryBalanceLock",
+       "length": 3,
+       "where": {
+        "file": "ERC20.sol",
+        "line": 249,
+        "src": "ERC20.sol:13119:38"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|1259:572:4",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "_allTokensIndex[tokenId]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 20,
+     "arrays": [
+      {
+       "base": "_allTokens",
+       "length": 3,
+       "where": {
+        "file": "ERC721Enumerable.sol",
+        "line": 155,
+        "src": "ERC721Enumerable.sol:3060:22"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|2802:421:4",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "_allTokensIndex[tokenId]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 50,
+     "arrays": [
+      {
+       "base": "_allTokens",
+       "length": 3,
+       "where": {
+        "file": "ERC721Enumerable.sol",
+        "line": 155,
+        "src": "ERC721Enumerable.sol:3060:22"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|1662:339:12",
+   "engine": "ok",
+   "completeness": "partial",
+   "array_index": [
+    {
+     "slot": "_allTokensIndex[_tokenId]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 80,
+     "arrays": [
+      {
+       "base": "_allTokens",
+       "length": 3,
+       "where": {
+        "file": "ERC721Enumerable.sol",
+        "line": 155,
+        "src": "ERC721Enumerable.sol:3060:22"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|4641:672:12",
+   "engine": "yul_unsupported",
+   "completeness": "unsupported",
+   "array_index": [
+    {
+     "slot": "_allTokensIndex[tokenId]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 50,
+     "arrays": [
+      {
+       "base": "_allTokens",
+       "length": 3,
+       "where": {
+        "file": "ERC721Enumerable.sol",
+        "line": 155,
+        "src": "ERC721Enumerable.sol:3060:22"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|6685:669:12",
+   "engine": "yul_unsupported",
+   "completeness": "unsupported",
+   "array_index": [
+    {
+     "slot": "_allTokensIndex[_setId]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 80,
+     "arrays": [
+      {
+       "base": "_allTokens",
+       "length": 3,
+       "where": {
+        "file": "ERC721Enumerable.sol",
+        "line": 155,
+        "src": "ERC721Enumerable.sol:3060:22"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f|Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol|Staking|1614:138:0",
+   "engine": "ok",
+   "completeness": "unsupported",
+   "array_index": [
+    {
+     "slot": "_addressToValidatorIndex[_validatorNode]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 30,
+     "arrays": [
+      {
+       "base": "_validators",
+       "length": 5,
+       "where": {
+        "file": "Staking.sol",
+        "line": 131,
+        "src": "Staking.sol:3482:18"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f|Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol|Staking|2369:707:0",
+   "engine": "ok",
+   "completeness": "unsupported",
+   "array_index": [
+    {
+     "slot": "_addressToValidatorIndex[_validatorNode]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 30,
+     "arrays": [
+      {
+       "base": "_validators",
+       "length": 5,
+       "where": {
+        "file": "Staking.sol",
+        "line": 131,
+        "src": "Staking.sol:3482:18"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f|Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol|Staking|3082:623:0",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "_addressToValidatorIndex[staker]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 10,
+     "arrays": [
+      {
+       "base": "_validators",
+       "length": 3,
+       "where": {
+        "file": "Staking.sol",
+        "line": 131,
+        "src": "Staking.sol:3482:18"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "PeckShield-KaoyaSwap/contracts-8273073f1d6914f372790399378f177573c52e37|PeckShield-KaoyaSwap/contracts-8273073f1d6914f372790399378f177573c52e37/betting.sol|betting|1582:753:0",
+   "engine": "ok",
+   "completeness": "unsupported",
+   "array_index": [
+    {
+     "slot": "userInfo[msg.sender].matchId",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 220,
+     "arrays": [
+      {
+       "base": "matchInfo",
+       "length": 3,
+       "where": {
+        "file": "betting.sol",
+        "line": 81,
+        "src": "betting.sol:2396:18"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol|Controller|12027:122:1",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "_stableCoins.addressIndex[stableCoin]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 10,
+     "arrays": [
+      {
+       "base": "_stableCoins.addresses",
+       "length": 3,
+       "where": {
+        "file": "Controller/StableCoin.sol",
+        "line": 29,
+        "src": "Controller/StableCoin.sol:754:45"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol|Controller|3463:627:1",
+   "engine": "ok",
+   "completeness": "partial",
+   "array_index": [
+    {
+     "slot": "poolApplicationsByLender[pool][msg.sender].mapIndex",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 80,
+     "arrays": [
+      {
+       "base": "poolApplications[pool]",
+       "length": 3,
+       "where": {
+        "file": "Controller/Controller.sol",
+        "line": 104,
+        "src": "Controller/Controller.sol:3810:44"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol|Controller|9477:982:1",
+   "engine": "ok",
+   "completeness": "partial",
+   "array_index": [
+    {
+     "slot": "poolApplicationsByLender[_pool][_lender].mapIndex",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 70,
+     "arrays": [
+      {
+       "base": "poolApplications[_pool]",
+       "length": 3,
+       "where": {
+        "file": "Controller/Controller.sol",
+        "line": 259,
+        "src": "Controller/Controller.sol:10061:45"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/StableCoin.sol|StableCoin|545:328:0",
+   "engine": "ok",
+   "completeness": "unsupported",
+   "array_index": [
+    {
+     "slot": "self.addressIndex[stableCoin]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 20,
+     "arrays": [
+      {
+       "base": "self.addresses",
+       "length": 3,
+       "where": {
+        "file": "StableCoin.sol",
+        "line": 29,
+        "src": "StableCoin.sol:754:45"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a|QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/IterableMapping.sol|IterableMapping|1095:456:0",
+   "engine": "ok",
+   "completeness": "unsupported",
+   "array_index": [
+    {
+     "slot": "map.indexOf[key]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 20,
+     "arrays": [
+      {
+       "base": "map.keys",
+       "length": 3,
+       "where": {
+        "file": "IterableMapping.sol",
+        "line": 60,
+        "src": "IterableMapping.sol:1495:15"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2|QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/OrderedCallbacksArray.sol|OrderedCallbacksArray|633:130:0",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol|ERC721Enumerable|1271:572:9",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "_allTokensIndex[tokenId]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 20,
+     "arrays": [
+      {
+       "base": "_allTokens",
+       "length": 3,
+       "where": {
+        "file": "lib/ERC721Enumerable.sol",
+        "line": 155,
+        "src": "lib/ERC721Enumerable.sol:3072:22"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol|ERC721Enumerable|2814:421:9",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "_allTokensIndex[tokenId]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 50,
+     "arrays": [
+      {
+       "base": "_allTokens",
+       "length": 3,
+       "where": {
+        "file": "lib/ERC721Enumerable.sol",
+        "line": 155,
+        "src": "lib/ERC721Enumerable.sol:3072:22"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "Solidified-Aztec Element Bridge/aztec-connect-bridges-ac2e7194b5887ea11a607b4cf8de0547b3d7fdd0|Solidified-Aztec Element Bridge/aztec-connect-bridges-ac2e7194b5887ea11a607b4cf8de0547b3d7fdd0/src/bridges/element/MinHeap.sol|MinHeap|1570:305:0",
+   "engine": "ok",
+   "completeness": "unsupported",
+   "array_index": [
+    {
+     "slot": "self.heapSize",
+     "value": 3,
+     "source": "loop_bound",
+     "before_rule": 40,
+     "arrays": [
+      {
+       "base": "self.heap",
+       "length": 3,
+       "where": {
+        "file": "MinHeap.sol",
+        "line": 118,
+        "src": "MinHeap.sol:1756:24"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": [
+    {
+     "slot": "self.heapSize",
+     "why": "array_index_out_of_range",
+     "kept": 3,
+     "array": "self.heap",
+     "length": 3,
+     "source": "loop_bound",
+     "where": {
+      "file": "MinHeap.sol",
+      "line": 118,
+      "src": "MinHeap.sol:1756:24"
+     }
+    }
+   ]
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol|ConsiderationInternalView|10659:2100:7",
+   "engine": "yul_unsupported",
+   "completeness": "unsupported",
+   "array_index": [
+    {
+     "slot": "considerationComponents[0].itemIndex",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 800,
+     "arrays": [
+      {
+       "base": "advancedOrders[considerationComponents[0].orderIndex].parameters.consideration",
+       "length": 3,
+       "where": {
+        "file": "lib/ConsiderationInternalView.sol",
+        "line": 698,
+        "src": "lib/ConsiderationInternalView.sol:12004:128"
+       }
+      }
+     ]
+    },
+    {
+     "slot": "considerationComponents[0].orderIndex",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 790,
+     "arrays": [
+      {
+       "base": "advancedOrders",
+       "length": 3,
+       "where": {
+        "file": "lib/ConsiderationInternalView.sol",
+        "line": 698,
+        "src": "lib/ConsiderationInternalView.sol:12004:42"
+       }
+      }
+     ]
+    },
+    {
+     "slot": "offerComponents[0].itemIndex",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 740,
+     "arrays": [
+      {
+       "base": "advancedOrders[offerComponents[0].orderIndex].parameters.offer",
+       "length": 3,
+       "where": {
+        "file": "lib/ConsiderationInternalView.sol",
+        "line": 710,
+        "src": "lib/ConsiderationInternalView.sol:12390:120"
+       }
+      }
+     ]
+    },
+    {
+     "slot": "offerComponents[0].orderIndex",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 730,
+     "arrays": [
+      {
+       "base": "advancedOrders",
+       "length": 3,
+       "where": {
+        "file": "lib/ConsiderationInternalView.sol",
+        "line": 710,
+        "src": "lib/ConsiderationInternalView.sol:12390:42"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol|ERC721Enumerable|1271:542:1",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "_allTokensIndex[tokenId]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 20,
+     "arrays": [
+      {
+       "base": "_allTokens",
+       "length": 3,
+       "where": {
+        "file": "erc721/ERC721Enumerable.sol",
+        "line": 152,
+        "src": "erc721/ERC721Enumerable.sol:3042:22"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  },
+  {
+   "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol|ERC721Enumerable|2784:421:1",
+   "engine": "ok",
+   "completeness": "full",
+   "array_index": [
+    {
+     "slot": "_allTokensIndex[tokenId]",
+     "value": 0,
+     "source": "zero",
+     "before_rule": 50,
+     "arrays": [
+      {
+       "base": "_allTokens",
+       "length": 3,
+       "where": {
+        "file": "erc721/ERC721Enumerable.sol",
+        "line": 152,
+        "src": "erc721/ERC721Enumerable.sol:3042:22"
+       }
+      }
+     ]
+    }
+   ],
+   "enum_cast": [],
+   "context_const": [],
+   "conflicts": []
+  }
+ ]
+}

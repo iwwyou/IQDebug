@@ -98,7 +98,10 @@ def main():
     ap.add_argument("--cases", default=V.CASES_V2, help="케이스 폴더(manifest.json 이 있는 곳). 기본 = Dataset/cases_v2")
     ap.add_argument("--ctor-deps", default=None,
                     help="생성자 외부 의존 정적 집계 JSON(구현 세션 evaluation/Dataset/ctor_deps.py 출력) — prep.R_dep.ctor 에 싣는다")
+    ap.add_argument("--no-perturb", action="store_true",
+                    help="케이스 밖 칸 점검(섭동)을 끈다(B-2026-12-13-146). meta.perturb = false 로 남는다")
     a = ap.parse_args()
+    V.PERTURB_ENABLED = not a.no_perturb
     cases_dir = os.path.abspath(a.cases)
     only = None
     if a.only:
@@ -126,6 +129,7 @@ def main():
         "forge": tool_version(C.FORGE),
         "anvil": tool_version(C.ANVIL),
         "ctor_deps": ctor_meta,
+        "perturb": V.PERTURB_ENABLED,
     }
     print("meta: " + json.dumps(meta, ensure_ascii=False))
     out = os.path.join(C.RESULTS, "exec", a.out + ".jsonl")

@@ -1,0 +1,280 @@
+{
+ "case_id": "StableCoin_bb5e73ab::StableCoin.remove(struct StableCoin.Data,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/StableCoin.sol|StableCoin|545:328:0",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/StableCoin.sol",
+ "file": "norm_sources/StableCoin_bb5e73ab/StableCoin.sol",
+ "contract": "StableCoin",
+ "function": "remove",
+ "sig": "remove(struct StableCoin.Data,address)",
+ "tier": "T2",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "self",
+   "type": "struct StableCoin.Data",
+   "fields": [
+    {
+     "path": "self.addresses",
+     "length": 3
+    },
+    {
+     "path": "self.addresses[0]",
+     "slot": "self.addresses[0]",
+     "value": "a1"
+    },
+    {
+     "path": "self.addresses[1]",
+     "slot": "self.addresses[1]",
+     "value": "a2"
+    },
+    {
+     "path": "self.addresses[2]",
+     "slot": "self.addresses[2]",
+     "value": "a3"
+    },
+    {
+     "path": "self.id",
+     "slot": "self.id",
+     "value": 10
+    },
+    {
+     "path": "self.flags[a4]",
+     "index_sources": [
+      "stableCoin"
+     ],
+     "slot": "self.flags[stableCoin]",
+     "value": true
+    },
+    {
+     "path": "self.addressIndex[a4]",
+     "index_sources": [
+      "stableCoin"
+     ],
+     "slot": "self.addressIndex[stableCoin]",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "name": "stableCoin",
+   "type": "address",
+   "value": "a4"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "self",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "self.flags",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "self.addressIndex",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "self.id",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "self.addressIndex[stableCoin]",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "self.addresses[0]": {
+   "t": "address",
+   "id": 65537
+  },
+  "self.addresses[1]": {
+   "t": "address",
+   "id": 65538
+  },
+  "self.addresses[2]": {
+   "t": "address",
+   "id": 65539
+  },
+  "self.id": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "stableCoin": {
+   "t": "address",
+   "id": 65540
+  },
+  "self.flags[stableCoin]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "self.addressIndex[stableCoin]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {
+   "self.addressIndex[stableCoin]": 3
+  },
+  "array_index": [
+   {
+    "slot": "self.addressIndex[stableCoin]",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 20,
+    "arrays": [
+     {
+      "base": "self.addresses",
+      "length": 3,
+      "where": {
+       "file": "StableCoin.sol",
+       "line": 29,
+       "src": "StableCoin.sol:754:45"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "stableCoin": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "7cf68997b1e89b0d",
+  "source_sha256": {
+   "StableCoin.sol": "f776d39535933a3eda7646417e550017974494b6222c373a36d49e7c8b6e3647"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "library_storage_param"
+ ],
+ "unsupported_reason": "library_storage_param"
+}

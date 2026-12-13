@@ -1,0 +1,1792 @@
+{
+ "case_id": "ConsiderationInternalView_2843b878::ConsiderationInternalView._applyFulfillment(struct AdvancedOrder[],struct FulfillmentComponent[],struct FulfillmentComponent[])#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol|ConsiderationInternalView|10659:2100:7",
+ "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol",
+ "file": "norm_sources/ConsiderationInternalView_2843b878/lib/ConsiderationInternalView.sol",
+ "contract": "ConsiderationInternalView",
+ "function": "_applyFulfillment",
+ "sig": "_applyFulfillment(struct AdvancedOrder[],struct FulfillmentComponent[],struct FulfillmentComponent[])",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  },
+  "a8": {
+   "hex": "0x0000000000000000000000000000000000010008",
+   "id": 65544
+  },
+  "a9": {
+   "hex": "0x0000000000000000000000000000000000010009",
+   "id": 65545
+  },
+  "a10": {
+   "hex": "0x000000000000000000000000000000000001000a",
+   "id": 65546
+  },
+  "a11": {
+   "hex": "0x000000000000000000000000000000000001000b",
+   "id": 65547
+  },
+  "a12": {
+   "hex": "0x000000000000000000000000000000000001000c",
+   "id": 65548
+  },
+  "a13": {
+   "hex": "0x000000000000000000000000000000000001000d",
+   "id": 65549
+  },
+  "a14": {
+   "hex": "0x000000000000000000000000000000000001000e",
+   "id": 65550
+  },
+  "a15": {
+   "hex": "0x000000000000000000000000000000000001000f",
+   "id": 65551
+  },
+  "a16": {
+   "hex": "0x0000000000000000000000000000000000010010",
+   "id": 65552
+  },
+  "a17": {
+   "hex": "0x0000000000000000000000000000000000010011",
+   "id": 65553
+  },
+  "a18": {
+   "hex": "0x0000000000000000000000000000000000010012",
+   "id": 65554
+  },
+  "a19": {
+   "hex": "0x0000000000000000000000000000000000010013",
+   "id": 65555
+  },
+  "a20": {
+   "hex": "0x0000000000000000000000000000000000010014",
+   "id": 65556
+  },
+  "a21": {
+   "hex": "0x0000000000000000000000000000000000010015",
+   "id": 65557
+  },
+  "a22": {
+   "hex": "0x0000000000000000000000000000000000010016",
+   "id": 65558
+  },
+  "a23": {
+   "hex": "0x0000000000000000000000000000000000010017",
+   "id": 65559
+  },
+  "a24": {
+   "hex": "0x0000000000000000000000000000000000010018",
+   "id": 65560
+  },
+  "a25": {
+   "hex": "0x0000000000000000000000000000000000010019",
+   "id": 65561
+  },
+  "a26": {
+   "hex": "0x000000000000000000000000000000000001001a",
+   "id": 65562
+  },
+  "a27": {
+   "hex": "0x000000000000000000000000000000000001001b",
+   "id": 65563
+  },
+  "a28": {
+   "hex": "0x000000000000000000000000000000000001001c",
+   "id": 65564
+  },
+  "a29": {
+   "hex": "0x000000000000000000000000000000000001001d",
+   "id": 65565
+  },
+  "a30": {
+   "hex": "0x000000000000000000000000000000000001001e",
+   "id": 65566
+  },
+  "a31": {
+   "hex": "0x000000000000000000000000000000000001001f",
+   "id": 65567
+  },
+  "a32": {
+   "hex": "0x0000000000000000000000000000000000010020",
+   "id": 65568
+  },
+  "a33": {
+   "hex": "0x0000000000000000000000000000000000010021",
+   "id": 65569
+  },
+  "a34": {
+   "hex": "0x0000000000000000000000000000000000010022",
+   "id": 65570
+  },
+  "a35": {
+   "hex": "0x0000000000000000000000000000000000010023",
+   "id": 65571
+  },
+  "a36": {
+   "hex": "0x0000000000000000000000000000000000010024",
+   "id": 65572
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "advancedOrders",
+   "type": "struct AdvancedOrder[]",
+   "fields": [
+    {
+     "path": "advancedOrders",
+     "length": 3
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration",
+     "length": 3
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer",
+     "length": 3
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration",
+     "length": 3
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer",
+     "length": 3
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration",
+     "length": 3
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer",
+     "length": 3
+    },
+    {
+     "path": "advancedOrders[0].parameters.offerer",
+     "slot": "advancedOrders[0].parameters.offerer",
+     "value": "a1"
+    },
+    {
+     "path": "advancedOrders[0].parameters.zone",
+     "slot": "advancedOrders[0].parameters.zone",
+     "value": "a2"
+    },
+    {
+     "path": "advancedOrders[0].parameters.orderType",
+     "slot": "advancedOrders[0].parameters.orderType",
+     "value": "FULL_OPEN"
+    },
+    {
+     "path": "advancedOrders[0].parameters.startTime",
+     "slot": "advancedOrders[0].parameters.startTime",
+     "value": 10
+    },
+    {
+     "path": "advancedOrders[0].parameters.endTime",
+     "slot": "advancedOrders[0].parameters.endTime",
+     "value": 20
+    },
+    {
+     "path": "advancedOrders[0].parameters.zoneHash",
+     "slot": "advancedOrders[0].parameters.zoneHash",
+     "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "advancedOrders[0].parameters.salt",
+     "slot": "advancedOrders[0].parameters.salt",
+     "value": 30
+    },
+    {
+     "path": "advancedOrders[0].parameters.conduit",
+     "slot": "advancedOrders[0].parameters.conduit",
+     "value": "a3"
+    },
+    {
+     "path": "advancedOrders[0].parameters.totalOriginalConsiderationItems",
+     "slot": "advancedOrders[0].parameters.totalOriginalConsiderationItems",
+     "value": 40
+    },
+    {
+     "path": "advancedOrders[0].numerator",
+     "slot": "advancedOrders[0].numerator",
+     "value": 50
+    },
+    {
+     "path": "advancedOrders[0].denominator",
+     "slot": "advancedOrders[0].denominator",
+     "value": 60
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[0].itemType",
+     "slot": "advancedOrders[0].parameters.consideration[0].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[0].token",
+     "slot": "advancedOrders[0].parameters.consideration[0].token",
+     "value": "a4"
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[0].identifierOrCriteria",
+     "slot": "advancedOrders[0].parameters.consideration[0].identifierOrCriteria",
+     "value": 70
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[0].startAmount",
+     "slot": "advancedOrders[0].parameters.consideration[0].startAmount",
+     "value": 80
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[0].endAmount",
+     "slot": "advancedOrders[0].parameters.consideration[0].endAmount",
+     "value": 90
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[0].recipient",
+     "slot": "advancedOrders[0].parameters.consideration[0].recipient",
+     "value": "a5"
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[1].itemType",
+     "slot": "advancedOrders[0].parameters.consideration[1].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[1].token",
+     "slot": "advancedOrders[0].parameters.consideration[1].token",
+     "value": "a6"
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[1].identifierOrCriteria",
+     "slot": "advancedOrders[0].parameters.consideration[1].identifierOrCriteria",
+     "value": 100
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[1].startAmount",
+     "slot": "advancedOrders[0].parameters.consideration[1].startAmount",
+     "value": 110
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[1].endAmount",
+     "slot": "advancedOrders[0].parameters.consideration[1].endAmount",
+     "value": 120
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[1].recipient",
+     "slot": "advancedOrders[0].parameters.consideration[1].recipient",
+     "value": "a7"
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[2].itemType",
+     "slot": "advancedOrders[0].parameters.consideration[2].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[2].token",
+     "slot": "advancedOrders[0].parameters.consideration[2].token",
+     "value": "a8"
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[2].identifierOrCriteria",
+     "slot": "advancedOrders[0].parameters.consideration[2].identifierOrCriteria",
+     "value": 130
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[2].startAmount",
+     "slot": "advancedOrders[0].parameters.consideration[2].startAmount",
+     "value": 140
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[2].endAmount",
+     "slot": "advancedOrders[0].parameters.consideration[2].endAmount",
+     "value": 150
+    },
+    {
+     "path": "advancedOrders[0].parameters.consideration[2].recipient",
+     "slot": "advancedOrders[0].parameters.consideration[2].recipient",
+     "value": "a9"
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[0].itemType",
+     "slot": "advancedOrders[0].parameters.offer[0].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[0].token",
+     "slot": "advancedOrders[0].parameters.offer[0].token",
+     "value": "a10"
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[0].identifierOrCriteria",
+     "slot": "advancedOrders[0].parameters.offer[0].identifierOrCriteria",
+     "value": 160
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[0].startAmount",
+     "slot": "advancedOrders[0].parameters.offer[0].startAmount",
+     "value": 170
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[0].endAmount",
+     "slot": "advancedOrders[0].parameters.offer[0].endAmount",
+     "value": 180
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[1].itemType",
+     "slot": "advancedOrders[0].parameters.offer[1].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[1].token",
+     "slot": "advancedOrders[0].parameters.offer[1].token",
+     "value": "a11"
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[1].identifierOrCriteria",
+     "slot": "advancedOrders[0].parameters.offer[1].identifierOrCriteria",
+     "value": 190
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[1].startAmount",
+     "slot": "advancedOrders[0].parameters.offer[1].startAmount",
+     "value": 200
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[1].endAmount",
+     "slot": "advancedOrders[0].parameters.offer[1].endAmount",
+     "value": 210
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[2].itemType",
+     "slot": "advancedOrders[0].parameters.offer[2].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[2].token",
+     "slot": "advancedOrders[0].parameters.offer[2].token",
+     "value": "a12"
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[2].identifierOrCriteria",
+     "slot": "advancedOrders[0].parameters.offer[2].identifierOrCriteria",
+     "value": 220
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[2].startAmount",
+     "slot": "advancedOrders[0].parameters.offer[2].startAmount",
+     "value": 230
+    },
+    {
+     "path": "advancedOrders[0].parameters.offer[2].endAmount",
+     "slot": "advancedOrders[0].parameters.offer[2].endAmount",
+     "value": 240
+    },
+    {
+     "path": "advancedOrders[1].parameters.offerer",
+     "slot": "advancedOrders[1].parameters.offerer",
+     "value": "a13"
+    },
+    {
+     "path": "advancedOrders[1].parameters.zone",
+     "slot": "advancedOrders[1].parameters.zone",
+     "value": "a14"
+    },
+    {
+     "path": "advancedOrders[1].parameters.orderType",
+     "slot": "advancedOrders[1].parameters.orderType",
+     "value": "FULL_OPEN"
+    },
+    {
+     "path": "advancedOrders[1].parameters.startTime",
+     "slot": "advancedOrders[1].parameters.startTime",
+     "value": 250
+    },
+    {
+     "path": "advancedOrders[1].parameters.endTime",
+     "slot": "advancedOrders[1].parameters.endTime",
+     "value": 260
+    },
+    {
+     "path": "advancedOrders[1].parameters.zoneHash",
+     "slot": "advancedOrders[1].parameters.zoneHash",
+     "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "advancedOrders[1].parameters.salt",
+     "slot": "advancedOrders[1].parameters.salt",
+     "value": 270
+    },
+    {
+     "path": "advancedOrders[1].parameters.conduit",
+     "slot": "advancedOrders[1].parameters.conduit",
+     "value": "a15"
+    },
+    {
+     "path": "advancedOrders[1].parameters.totalOriginalConsiderationItems",
+     "slot": "advancedOrders[1].parameters.totalOriginalConsiderationItems",
+     "value": 280
+    },
+    {
+     "path": "advancedOrders[1].numerator",
+     "slot": "advancedOrders[1].numerator",
+     "value": 290
+    },
+    {
+     "path": "advancedOrders[1].denominator",
+     "slot": "advancedOrders[1].denominator",
+     "value": 300
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[0].itemType",
+     "slot": "advancedOrders[1].parameters.consideration[0].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[0].token",
+     "slot": "advancedOrders[1].parameters.consideration[0].token",
+     "value": "a16"
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[0].identifierOrCriteria",
+     "slot": "advancedOrders[1].parameters.consideration[0].identifierOrCriteria",
+     "value": 310
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[0].startAmount",
+     "slot": "advancedOrders[1].parameters.consideration[0].startAmount",
+     "value": 320
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[0].endAmount",
+     "slot": "advancedOrders[1].parameters.consideration[0].endAmount",
+     "value": 330
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[0].recipient",
+     "slot": "advancedOrders[1].parameters.consideration[0].recipient",
+     "value": "a17"
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[1].itemType",
+     "slot": "advancedOrders[1].parameters.consideration[1].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[1].token",
+     "slot": "advancedOrders[1].parameters.consideration[1].token",
+     "value": "a18"
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[1].identifierOrCriteria",
+     "slot": "advancedOrders[1].parameters.consideration[1].identifierOrCriteria",
+     "value": 340
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[1].startAmount",
+     "slot": "advancedOrders[1].parameters.consideration[1].startAmount",
+     "value": 350
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[1].endAmount",
+     "slot": "advancedOrders[1].parameters.consideration[1].endAmount",
+     "value": 360
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[1].recipient",
+     "slot": "advancedOrders[1].parameters.consideration[1].recipient",
+     "value": "a19"
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[2].itemType",
+     "slot": "advancedOrders[1].parameters.consideration[2].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[2].token",
+     "slot": "advancedOrders[1].parameters.consideration[2].token",
+     "value": "a20"
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[2].identifierOrCriteria",
+     "slot": "advancedOrders[1].parameters.consideration[2].identifierOrCriteria",
+     "value": 370
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[2].startAmount",
+     "slot": "advancedOrders[1].parameters.consideration[2].startAmount",
+     "value": 380
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[2].endAmount",
+     "slot": "advancedOrders[1].parameters.consideration[2].endAmount",
+     "value": 390
+    },
+    {
+     "path": "advancedOrders[1].parameters.consideration[2].recipient",
+     "slot": "advancedOrders[1].parameters.consideration[2].recipient",
+     "value": "a21"
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[0].itemType",
+     "slot": "advancedOrders[1].parameters.offer[0].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[0].token",
+     "slot": "advancedOrders[1].parameters.offer[0].token",
+     "value": "a22"
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[0].identifierOrCriteria",
+     "slot": "advancedOrders[1].parameters.offer[0].identifierOrCriteria",
+     "value": 400
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[0].startAmount",
+     "slot": "advancedOrders[1].parameters.offer[0].startAmount",
+     "value": 410
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[0].endAmount",
+     "slot": "advancedOrders[1].parameters.offer[0].endAmount",
+     "value": 420
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[1].itemType",
+     "slot": "advancedOrders[1].parameters.offer[1].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[1].token",
+     "slot": "advancedOrders[1].parameters.offer[1].token",
+     "value": "a23"
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[1].identifierOrCriteria",
+     "slot": "advancedOrders[1].parameters.offer[1].identifierOrCriteria",
+     "value": 430
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[1].startAmount",
+     "slot": "advancedOrders[1].parameters.offer[1].startAmount",
+     "value": 440
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[1].endAmount",
+     "slot": "advancedOrders[1].parameters.offer[1].endAmount",
+     "value": 450
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[2].itemType",
+     "slot": "advancedOrders[1].parameters.offer[2].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[2].token",
+     "slot": "advancedOrders[1].parameters.offer[2].token",
+     "value": "a24"
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[2].identifierOrCriteria",
+     "slot": "advancedOrders[1].parameters.offer[2].identifierOrCriteria",
+     "value": 460
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[2].startAmount",
+     "slot": "advancedOrders[1].parameters.offer[2].startAmount",
+     "value": 470
+    },
+    {
+     "path": "advancedOrders[1].parameters.offer[2].endAmount",
+     "slot": "advancedOrders[1].parameters.offer[2].endAmount",
+     "value": 480
+    },
+    {
+     "path": "advancedOrders[2].parameters.offerer",
+     "slot": "advancedOrders[2].parameters.offerer",
+     "value": "a25"
+    },
+    {
+     "path": "advancedOrders[2].parameters.zone",
+     "slot": "advancedOrders[2].parameters.zone",
+     "value": "a26"
+    },
+    {
+     "path": "advancedOrders[2].parameters.orderType",
+     "slot": "advancedOrders[2].parameters.orderType",
+     "value": "FULL_OPEN"
+    },
+    {
+     "path": "advancedOrders[2].parameters.startTime",
+     "slot": "advancedOrders[2].parameters.startTime",
+     "value": 490
+    },
+    {
+     "path": "advancedOrders[2].parameters.endTime",
+     "slot": "advancedOrders[2].parameters.endTime",
+     "value": 500
+    },
+    {
+     "path": "advancedOrders[2].parameters.zoneHash",
+     "slot": "advancedOrders[2].parameters.zoneHash",
+     "value": "0x1300000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "advancedOrders[2].parameters.salt",
+     "slot": "advancedOrders[2].parameters.salt",
+     "value": 510
+    },
+    {
+     "path": "advancedOrders[2].parameters.conduit",
+     "slot": "advancedOrders[2].parameters.conduit",
+     "value": "a27"
+    },
+    {
+     "path": "advancedOrders[2].parameters.totalOriginalConsiderationItems",
+     "slot": "advancedOrders[2].parameters.totalOriginalConsiderationItems",
+     "value": 520
+    },
+    {
+     "path": "advancedOrders[2].numerator",
+     "slot": "advancedOrders[2].numerator",
+     "value": 530
+    },
+    {
+     "path": "advancedOrders[2].denominator",
+     "slot": "advancedOrders[2].denominator",
+     "value": 540
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[0].itemType",
+     "slot": "advancedOrders[2].parameters.consideration[0].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[0].token",
+     "slot": "advancedOrders[2].parameters.consideration[0].token",
+     "value": "a28"
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[0].identifierOrCriteria",
+     "slot": "advancedOrders[2].parameters.consideration[0].identifierOrCriteria",
+     "value": 550
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[0].startAmount",
+     "slot": "advancedOrders[2].parameters.consideration[0].startAmount",
+     "value": 560
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[0].endAmount",
+     "slot": "advancedOrders[2].parameters.consideration[0].endAmount",
+     "value": 570
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[0].recipient",
+     "slot": "advancedOrders[2].parameters.consideration[0].recipient",
+     "value": "a29"
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[1].itemType",
+     "slot": "advancedOrders[2].parameters.consideration[1].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[1].token",
+     "slot": "advancedOrders[2].parameters.consideration[1].token",
+     "value": "a30"
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[1].identifierOrCriteria",
+     "slot": "advancedOrders[2].parameters.consideration[1].identifierOrCriteria",
+     "value": 580
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[1].startAmount",
+     "slot": "advancedOrders[2].parameters.consideration[1].startAmount",
+     "value": 590
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[1].endAmount",
+     "slot": "advancedOrders[2].parameters.consideration[1].endAmount",
+     "value": 600
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[1].recipient",
+     "slot": "advancedOrders[2].parameters.consideration[1].recipient",
+     "value": "a31"
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[2].itemType",
+     "slot": "advancedOrders[2].parameters.consideration[2].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[2].token",
+     "slot": "advancedOrders[2].parameters.consideration[2].token",
+     "value": "a32"
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[2].identifierOrCriteria",
+     "slot": "advancedOrders[2].parameters.consideration[2].identifierOrCriteria",
+     "value": 610
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[2].startAmount",
+     "slot": "advancedOrders[2].parameters.consideration[2].startAmount",
+     "value": 620
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[2].endAmount",
+     "slot": "advancedOrders[2].parameters.consideration[2].endAmount",
+     "value": 630
+    },
+    {
+     "path": "advancedOrders[2].parameters.consideration[2].recipient",
+     "slot": "advancedOrders[2].parameters.consideration[2].recipient",
+     "value": "a33"
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[0].itemType",
+     "slot": "advancedOrders[2].parameters.offer[0].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[0].token",
+     "slot": "advancedOrders[2].parameters.offer[0].token",
+     "value": "a34"
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[0].identifierOrCriteria",
+     "slot": "advancedOrders[2].parameters.offer[0].identifierOrCriteria",
+     "value": 640
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[0].startAmount",
+     "slot": "advancedOrders[2].parameters.offer[0].startAmount",
+     "value": 650
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[0].endAmount",
+     "slot": "advancedOrders[2].parameters.offer[0].endAmount",
+     "value": 660
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[1].itemType",
+     "slot": "advancedOrders[2].parameters.offer[1].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[1].token",
+     "slot": "advancedOrders[2].parameters.offer[1].token",
+     "value": "a35"
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[1].identifierOrCriteria",
+     "slot": "advancedOrders[2].parameters.offer[1].identifierOrCriteria",
+     "value": 670
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[1].startAmount",
+     "slot": "advancedOrders[2].parameters.offer[1].startAmount",
+     "value": 680
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[1].endAmount",
+     "slot": "advancedOrders[2].parameters.offer[1].endAmount",
+     "value": 690
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[2].itemType",
+     "slot": "advancedOrders[2].parameters.offer[2].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[2].token",
+     "slot": "advancedOrders[2].parameters.offer[2].token",
+     "value": "a36"
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[2].identifierOrCriteria",
+     "slot": "advancedOrders[2].parameters.offer[2].identifierOrCriteria",
+     "value": 700
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[2].startAmount",
+     "slot": "advancedOrders[2].parameters.offer[2].startAmount",
+     "value": 710
+    },
+    {
+     "path": "advancedOrders[2].parameters.offer[2].endAmount",
+     "slot": "advancedOrders[2].parameters.offer[2].endAmount",
+     "value": 720
+    }
+   ]
+  },
+  {
+   "name": "offerComponents",
+   "type": "struct FulfillmentComponent[]",
+   "fields": [
+    {
+     "path": "offerComponents",
+     "length": 1
+    },
+    {
+     "path": "offerComponents[0].orderIndex",
+     "slot": "offerComponents[0].orderIndex",
+     "value": 0
+    },
+    {
+     "path": "offerComponents[0].itemIndex",
+     "slot": "offerComponents[0].itemIndex",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "name": "considerationComponents",
+   "type": "struct FulfillmentComponent[]",
+   "fields": [
+    {
+     "path": "considerationComponents",
+     "length": 1
+    },
+    {
+     "path": "considerationComponents[0].orderIndex",
+     "slot": "considerationComponents[0].orderIndex",
+     "value": 0
+    },
+    {
+     "path": "considerationComponents[0].itemIndex",
+     "slot": "considerationComponents[0].itemIndex",
+     "value": 0
+    }
+   ]
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "advancedOrders[0].signature",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "advancedOrders[0].extraData",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "advancedOrders[1].signature",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "advancedOrders[1].extraData",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "advancedOrders[2].signature",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "advancedOrders[2].extraData",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "_aggregateValidFulfillmentConsiderationItems: 미지원 Yul `if` at `ConsiderationPure._aggregateValidFulfillmentConsiderationItems line 705`",
+   "_aggregateValidFulfillmentOfferItems: Yul `mstore`",
+   "_aggregateValidFulfillmentOfferItems: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternalView._aggregateValidFulfillmentOfferItems line 944`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "advancedOrders[0].parameters.offerer": {
+   "t": "address",
+   "id": 65537
+  },
+  "advancedOrders[0].parameters.zone": {
+   "t": "address",
+   "id": 65538
+  },
+  "advancedOrders[0].parameters.orderType": {
+   "t": "enum",
+   "v": "FULL_OPEN"
+  },
+  "advancedOrders[0].parameters.startTime": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "advancedOrders[0].parameters.endTime": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "advancedOrders[0].parameters.zoneHash": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "advancedOrders[0].parameters.salt": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "advancedOrders[0].parameters.conduit": {
+   "t": "address",
+   "id": 65539
+  },
+  "advancedOrders[0].parameters.totalOriginalConsiderationItems": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "advancedOrders[0].numerator": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "advancedOrders[0].denominator": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "advancedOrders[0].parameters.consideration[0].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[0].parameters.consideration[0].token": {
+   "t": "address",
+   "id": 65540
+  },
+  "advancedOrders[0].parameters.consideration[0].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "advancedOrders[0].parameters.consideration[0].startAmount": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "advancedOrders[0].parameters.consideration[0].endAmount": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "advancedOrders[0].parameters.consideration[0].recipient": {
+   "t": "address",
+   "id": 65541
+  },
+  "advancedOrders[0].parameters.consideration[1].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[0].parameters.consideration[1].token": {
+   "t": "address",
+   "id": 65542
+  },
+  "advancedOrders[0].parameters.consideration[1].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "advancedOrders[0].parameters.consideration[1].startAmount": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "advancedOrders[0].parameters.consideration[1].endAmount": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "advancedOrders[0].parameters.consideration[1].recipient": {
+   "t": "address",
+   "id": 65543
+  },
+  "advancedOrders[0].parameters.consideration[2].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[0].parameters.consideration[2].token": {
+   "t": "address",
+   "id": 65544
+  },
+  "advancedOrders[0].parameters.consideration[2].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "advancedOrders[0].parameters.consideration[2].startAmount": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "advancedOrders[0].parameters.consideration[2].endAmount": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "advancedOrders[0].parameters.consideration[2].recipient": {
+   "t": "address",
+   "id": 65545
+  },
+  "advancedOrders[0].parameters.offer[0].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[0].parameters.offer[0].token": {
+   "t": "address",
+   "id": 65546
+  },
+  "advancedOrders[0].parameters.offer[0].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "advancedOrders[0].parameters.offer[0].startAmount": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "advancedOrders[0].parameters.offer[0].endAmount": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "advancedOrders[0].parameters.offer[1].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[0].parameters.offer[1].token": {
+   "t": "address",
+   "id": 65547
+  },
+  "advancedOrders[0].parameters.offer[1].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  },
+  "advancedOrders[0].parameters.offer[1].startAmount": {
+   "t": "interval",
+   "lo": "200",
+   "hi": "200"
+  },
+  "advancedOrders[0].parameters.offer[1].endAmount": {
+   "t": "interval",
+   "lo": "210",
+   "hi": "210"
+  },
+  "advancedOrders[0].parameters.offer[2].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[0].parameters.offer[2].token": {
+   "t": "address",
+   "id": 65548
+  },
+  "advancedOrders[0].parameters.offer[2].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "220",
+   "hi": "220"
+  },
+  "advancedOrders[0].parameters.offer[2].startAmount": {
+   "t": "interval",
+   "lo": "230",
+   "hi": "230"
+  },
+  "advancedOrders[0].parameters.offer[2].endAmount": {
+   "t": "interval",
+   "lo": "240",
+   "hi": "240"
+  },
+  "advancedOrders[1].parameters.offerer": {
+   "t": "address",
+   "id": 65549
+  },
+  "advancedOrders[1].parameters.zone": {
+   "t": "address",
+   "id": 65550
+  },
+  "advancedOrders[1].parameters.orderType": {
+   "t": "enum",
+   "v": "FULL_OPEN"
+  },
+  "advancedOrders[1].parameters.startTime": {
+   "t": "interval",
+   "lo": "250",
+   "hi": "250"
+  },
+  "advancedOrders[1].parameters.endTime": {
+   "t": "interval",
+   "lo": "260",
+   "hi": "260"
+  },
+  "advancedOrders[1].parameters.zoneHash": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "advancedOrders[1].parameters.salt": {
+   "t": "interval",
+   "lo": "270",
+   "hi": "270"
+  },
+  "advancedOrders[1].parameters.conduit": {
+   "t": "address",
+   "id": 65551
+  },
+  "advancedOrders[1].parameters.totalOriginalConsiderationItems": {
+   "t": "interval",
+   "lo": "280",
+   "hi": "280"
+  },
+  "advancedOrders[1].numerator": {
+   "t": "interval",
+   "lo": "290",
+   "hi": "290"
+  },
+  "advancedOrders[1].denominator": {
+   "t": "interval",
+   "lo": "300",
+   "hi": "300"
+  },
+  "advancedOrders[1].parameters.consideration[0].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[1].parameters.consideration[0].token": {
+   "t": "address",
+   "id": 65552
+  },
+  "advancedOrders[1].parameters.consideration[0].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "310",
+   "hi": "310"
+  },
+  "advancedOrders[1].parameters.consideration[0].startAmount": {
+   "t": "interval",
+   "lo": "320",
+   "hi": "320"
+  },
+  "advancedOrders[1].parameters.consideration[0].endAmount": {
+   "t": "interval",
+   "lo": "330",
+   "hi": "330"
+  },
+  "advancedOrders[1].parameters.consideration[0].recipient": {
+   "t": "address",
+   "id": 65553
+  },
+  "advancedOrders[1].parameters.consideration[1].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[1].parameters.consideration[1].token": {
+   "t": "address",
+   "id": 65554
+  },
+  "advancedOrders[1].parameters.consideration[1].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "340",
+   "hi": "340"
+  },
+  "advancedOrders[1].parameters.consideration[1].startAmount": {
+   "t": "interval",
+   "lo": "350",
+   "hi": "350"
+  },
+  "advancedOrders[1].parameters.consideration[1].endAmount": {
+   "t": "interval",
+   "lo": "360",
+   "hi": "360"
+  },
+  "advancedOrders[1].parameters.consideration[1].recipient": {
+   "t": "address",
+   "id": 65555
+  },
+  "advancedOrders[1].parameters.consideration[2].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[1].parameters.consideration[2].token": {
+   "t": "address",
+   "id": 65556
+  },
+  "advancedOrders[1].parameters.consideration[2].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "370",
+   "hi": "370"
+  },
+  "advancedOrders[1].parameters.consideration[2].startAmount": {
+   "t": "interval",
+   "lo": "380",
+   "hi": "380"
+  },
+  "advancedOrders[1].parameters.consideration[2].endAmount": {
+   "t": "interval",
+   "lo": "390",
+   "hi": "390"
+  },
+  "advancedOrders[1].parameters.consideration[2].recipient": {
+   "t": "address",
+   "id": 65557
+  },
+  "advancedOrders[1].parameters.offer[0].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[1].parameters.offer[0].token": {
+   "t": "address",
+   "id": 65558
+  },
+  "advancedOrders[1].parameters.offer[0].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "400",
+   "hi": "400"
+  },
+  "advancedOrders[1].parameters.offer[0].startAmount": {
+   "t": "interval",
+   "lo": "410",
+   "hi": "410"
+  },
+  "advancedOrders[1].parameters.offer[0].endAmount": {
+   "t": "interval",
+   "lo": "420",
+   "hi": "420"
+  },
+  "advancedOrders[1].parameters.offer[1].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[1].parameters.offer[1].token": {
+   "t": "address",
+   "id": 65559
+  },
+  "advancedOrders[1].parameters.offer[1].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "430",
+   "hi": "430"
+  },
+  "advancedOrders[1].parameters.offer[1].startAmount": {
+   "t": "interval",
+   "lo": "440",
+   "hi": "440"
+  },
+  "advancedOrders[1].parameters.offer[1].endAmount": {
+   "t": "interval",
+   "lo": "450",
+   "hi": "450"
+  },
+  "advancedOrders[1].parameters.offer[2].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[1].parameters.offer[2].token": {
+   "t": "address",
+   "id": 65560
+  },
+  "advancedOrders[1].parameters.offer[2].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "460",
+   "hi": "460"
+  },
+  "advancedOrders[1].parameters.offer[2].startAmount": {
+   "t": "interval",
+   "lo": "470",
+   "hi": "470"
+  },
+  "advancedOrders[1].parameters.offer[2].endAmount": {
+   "t": "interval",
+   "lo": "480",
+   "hi": "480"
+  },
+  "advancedOrders[2].parameters.offerer": {
+   "t": "address",
+   "id": 65561
+  },
+  "advancedOrders[2].parameters.zone": {
+   "t": "address",
+   "id": 65562
+  },
+  "advancedOrders[2].parameters.orderType": {
+   "t": "enum",
+   "v": "FULL_OPEN"
+  },
+  "advancedOrders[2].parameters.startTime": {
+   "t": "interval",
+   "lo": "490",
+   "hi": "490"
+  },
+  "advancedOrders[2].parameters.endTime": {
+   "t": "interval",
+   "lo": "500",
+   "hi": "500"
+  },
+  "advancedOrders[2].parameters.zoneHash": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  },
+  "advancedOrders[2].parameters.salt": {
+   "t": "interval",
+   "lo": "510",
+   "hi": "510"
+  },
+  "advancedOrders[2].parameters.conduit": {
+   "t": "address",
+   "id": 65563
+  },
+  "advancedOrders[2].parameters.totalOriginalConsiderationItems": {
+   "t": "interval",
+   "lo": "520",
+   "hi": "520"
+  },
+  "advancedOrders[2].numerator": {
+   "t": "interval",
+   "lo": "530",
+   "hi": "530"
+  },
+  "advancedOrders[2].denominator": {
+   "t": "interval",
+   "lo": "540",
+   "hi": "540"
+  },
+  "advancedOrders[2].parameters.consideration[0].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[2].parameters.consideration[0].token": {
+   "t": "address",
+   "id": 65564
+  },
+  "advancedOrders[2].parameters.consideration[0].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "550",
+   "hi": "550"
+  },
+  "advancedOrders[2].parameters.consideration[0].startAmount": {
+   "t": "interval",
+   "lo": "560",
+   "hi": "560"
+  },
+  "advancedOrders[2].parameters.consideration[0].endAmount": {
+   "t": "interval",
+   "lo": "570",
+   "hi": "570"
+  },
+  "advancedOrders[2].parameters.consideration[0].recipient": {
+   "t": "address",
+   "id": 65565
+  },
+  "advancedOrders[2].parameters.consideration[1].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[2].parameters.consideration[1].token": {
+   "t": "address",
+   "id": 65566
+  },
+  "advancedOrders[2].parameters.consideration[1].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "580",
+   "hi": "580"
+  },
+  "advancedOrders[2].parameters.consideration[1].startAmount": {
+   "t": "interval",
+   "lo": "590",
+   "hi": "590"
+  },
+  "advancedOrders[2].parameters.consideration[1].endAmount": {
+   "t": "interval",
+   "lo": "600",
+   "hi": "600"
+  },
+  "advancedOrders[2].parameters.consideration[1].recipient": {
+   "t": "address",
+   "id": 65567
+  },
+  "advancedOrders[2].parameters.consideration[2].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[2].parameters.consideration[2].token": {
+   "t": "address",
+   "id": 65568
+  },
+  "advancedOrders[2].parameters.consideration[2].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "610",
+   "hi": "610"
+  },
+  "advancedOrders[2].parameters.consideration[2].startAmount": {
+   "t": "interval",
+   "lo": "620",
+   "hi": "620"
+  },
+  "advancedOrders[2].parameters.consideration[2].endAmount": {
+   "t": "interval",
+   "lo": "630",
+   "hi": "630"
+  },
+  "advancedOrders[2].parameters.consideration[2].recipient": {
+   "t": "address",
+   "id": 65569
+  },
+  "advancedOrders[2].parameters.offer[0].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[2].parameters.offer[0].token": {
+   "t": "address",
+   "id": 65570
+  },
+  "advancedOrders[2].parameters.offer[0].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "640",
+   "hi": "640"
+  },
+  "advancedOrders[2].parameters.offer[0].startAmount": {
+   "t": "interval",
+   "lo": "650",
+   "hi": "650"
+  },
+  "advancedOrders[2].parameters.offer[0].endAmount": {
+   "t": "interval",
+   "lo": "660",
+   "hi": "660"
+  },
+  "advancedOrders[2].parameters.offer[1].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[2].parameters.offer[1].token": {
+   "t": "address",
+   "id": 65571
+  },
+  "advancedOrders[2].parameters.offer[1].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "670",
+   "hi": "670"
+  },
+  "advancedOrders[2].parameters.offer[1].startAmount": {
+   "t": "interval",
+   "lo": "680",
+   "hi": "680"
+  },
+  "advancedOrders[2].parameters.offer[1].endAmount": {
+   "t": "interval",
+   "lo": "690",
+   "hi": "690"
+  },
+  "advancedOrders[2].parameters.offer[2].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "advancedOrders[2].parameters.offer[2].token": {
+   "t": "address",
+   "id": 65572
+  },
+  "advancedOrders[2].parameters.offer[2].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "700",
+   "hi": "700"
+  },
+  "advancedOrders[2].parameters.offer[2].startAmount": {
+   "t": "interval",
+   "lo": "710",
+   "hi": "710"
+  },
+  "advancedOrders[2].parameters.offer[2].endAmount": {
+   "t": "interval",
+   "lo": "720",
+   "hi": "720"
+  },
+  "offerComponents[0].orderIndex": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "offerComponents[0].itemIndex": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "considerationComponents[0].orderIndex": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "considerationComponents[0].itemIndex": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {
+   "offerComponents.length": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "lib/ConsiderationInternalView.sol",
+     "line": 648,
+     "src": "lib/ConsiderationInternalView.sol:10919:170"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "considerationComponents.length": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "lib/ConsiderationInternalView.sol",
+     "line": 648,
+     "src": "lib/ConsiderationInternalView.sol:10919:170"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 6,
+  "unmatched_why": {
+   "not_direct": 6
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {
+   "offerComponents": 1,
+   "considerationComponents": 1
+  },
+  "loop_bound_value": {
+   "considerationComponents[0].itemIndex": 3,
+   "considerationComponents[0].orderIndex": 3,
+   "offerComponents[0].itemIndex": 3,
+   "offerComponents[0].orderIndex": 3
+  },
+  "array_index": [
+   {
+    "slot": "considerationComponents[0].itemIndex",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 800,
+    "arrays": [
+     {
+      "base": "advancedOrders[considerationComponents[0].orderIndex].parameters.consideration",
+      "length": 3,
+      "where": {
+       "file": "lib/ConsiderationInternalView.sol",
+       "line": 698,
+       "src": "lib/ConsiderationInternalView.sol:12004:128"
+      }
+     }
+    ]
+   },
+   {
+    "slot": "considerationComponents[0].orderIndex",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 790,
+    "arrays": [
+     {
+      "base": "advancedOrders",
+      "length": 3,
+      "where": {
+       "file": "lib/ConsiderationInternalView.sol",
+       "line": 698,
+       "src": "lib/ConsiderationInternalView.sol:12004:42"
+      }
+     }
+    ]
+   },
+   {
+    "slot": "offerComponents[0].itemIndex",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 740,
+    "arrays": [
+     {
+      "base": "advancedOrders[offerComponents[0].orderIndex].parameters.offer",
+      "length": 3,
+      "where": {
+       "file": "lib/ConsiderationInternalView.sol",
+       "line": 710,
+       "src": "lib/ConsiderationInternalView.sol:12390:120"
+      }
+     }
+    ]
+   },
+   {
+    "slot": "offerComponents[0].orderIndex",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 730,
+    "arrays": [
+     {
+      "base": "advancedOrders",
+      "length": 3,
+      "where": {
+       "file": "lib/ConsiderationInternalView.sol",
+       "line": 710,
+       "src": "lib/ConsiderationInternalView.sol:12390:42"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": [
+   "_aggregateValidFulfillmentConsiderationItems: 미지원 Yul `if` at `ConsiderationPure._aggregateValidFulfillmentConsiderationItems line 705`",
+   "_aggregateValidFulfillmentOfferItems: Yul `mstore`",
+   "_aggregateValidFulfillmentOfferItems: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternalView._aggregateValidFulfillmentOfferItems line 944`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "7a1a7b723e435b5e",
+  "source_sha256": {
+   "interfaces/AbridgedProxyInterfaces.sol": "e35d0c1b7aff4c121975d2282a04ded61d2b4daf24f202af82441c0c5b3c2feb",
+   "interfaces/ConsiderationEventsAndErrors.sol": "887d51b3861d3db847e85a03aa2c54fb3c6ffdaa5a1b0f079650c3ae8902c85f",
+   "interfaces/EIP1271Interface.sol": "f1bbd574e9616ff3a8689f87827d91c408b3a1aa050879ec4f5f3775490db6b7",
+   "interfaces/ZoneInterface.sol": "6551c94577bb326e183350ef1d123cb80b88e6ced046cfba5e2ecf03141c9588",
+   "lib/ConsiderationBase.sol": "167dae4123bad1709e091225135dbe2b00f03cfebd55fb1f6bb238adb4c60f08",
+   "lib/ConsiderationConstants.sol": "511d698b612d838cb6355fdc4ce86ef70cf1d904feeab467f477fc9fe6e9ce0e",
+   "lib/ConsiderationEnums.sol": "50fd789f09899570584f759001ee8e320ff21fece2615a1771e17167eb11b399",
+   "lib/ConsiderationInternalView.sol": "adee50246d49dfb52ec5f692e2b122187229cfa06a80bd8130cbf2ff6f958885",
+   "lib/ConsiderationPure.sol": "6f29bb3fa0210bd0f66e9ffeb5a1195970db75fd64d9373849e2447f8bd77d1f",
+   "lib/ConsiderationStructs.sol": "325a3c9738da63f59ba3668b161b599905005be0b15291af9e8cb82ef065d671"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "control",
+   "if` at `ConsiderationPure._aggregateValidFulfillmentConsiderationItems line 705",
+   "_aggregateValidFulfillmentConsiderationItems"
+  ],
+  [
+   "state_op",
+   "mload",
+   "_aggregateValidFulfillmentConsiderationItems"
+  ],
+  [
+   "state_op",
+   "mload",
+   "_aggregateValidFulfillmentOfferItems"
+  ],
+  [
+   "state_op",
+   "mstore",
+   "_aggregateValidFulfillmentOfferItems"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `ConsiderationInternalView._aggregateValidFulfillmentOfferItems line 944",
+   "_aggregateValidFulfillmentOfferItems"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

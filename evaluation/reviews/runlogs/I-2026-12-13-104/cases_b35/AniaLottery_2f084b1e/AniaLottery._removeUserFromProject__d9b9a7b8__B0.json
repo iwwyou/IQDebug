@@ -1,0 +1,995 @@
+{
+ "case_id": "AniaLottery_2f084b1e::AniaLottery._removeUserFromProject(uint256,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|15452:513:1",
+ "target": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol",
+ "file": "norm_sources/AniaLottery_2f084b1e/AniaLottery.sol",
+ "contract": "AniaLottery",
+ "function": "_removeUserFromProject",
+ "sig": "_removeUserFromProject(uint256,address)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "projectId",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "userAddress",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "projectsWhitelist[10]",
+   "length": 3,
+   "index_sources": [
+    "projectId"
+   ],
+   "storage": {
+    "slot": "0xc47c2f4ab42fe2617dd76ca1eb9781d09fced5e5671df71824e2f8a8f694e024",
+    "offset": 0,
+    "type": "struct AniaLottery.Whitelist[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "tokenStaking",
+   "slot": "tokenStaking",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "contract AniaStake",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierOne",
+   "slot": "tierOne",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierOneTicketValue",
+   "slot": "tierOneTicketValue",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierTwo",
+   "slot": "tierTwo",
+   "value": 40,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierTwoTicketValue",
+   "slot": "tierTwoTicketValue",
+   "value": 50,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierThree",
+   "slot": "tierThree",
+   "value": 60,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierThreeTicketValue",
+   "slot": "tierThreeTicketValue",
+   "value": 70,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "decimals",
+   "slot": "decimals",
+   "value": 80,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectUserIndex[10][a1]",
+   "index_sources": [
+    "projectId",
+    "userAddress"
+   ],
+   "slot": "projectUserIndex[projectId][userAddress]",
+   "value": 0,
+   "storage": {
+    "slot": "0xf6d5a5a68e1d65163becd8dcfe6ed8fc0e88b2610aeb13baae1e1373e512f1d2",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][0].projectId",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][0].projectId",
+   "value": 90,
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d1",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][0].signupDate",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][0].signupDate",
+   "value": 100,
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d2",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][0].userAddress",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][0].userAddress",
+   "value": "a3",
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d3",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][1].projectId",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][1].projectId",
+   "value": 110,
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d4",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][1].signupDate",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][1].signupDate",
+   "value": 120,
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d5",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][1].userAddress",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][1].userAddress",
+   "value": "a4",
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d6",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][2].projectId",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][2].projectId",
+   "value": 130,
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][2].signupDate",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][2].signupDate",
+   "value": 140,
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][2].userAddress",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][2].userAddress",
+   "value": "a5",
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d9",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectStakeCap[10]",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectStakeCap[projectId]",
+   "value": 150,
+   "storage": {
+    "slot": "0xba9d637f252776d5e1b3534bbd7554a1265a4ef0539d9ca50abe118598a6973c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectUserCount[10]",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectUserCount[projectId]",
+   "value": 160,
+   "storage": {
+    "slot": "0x3e57c57b03145299956be61386751c5b285d460d484d5c2403a6be086d9d6baa",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "tokenStaking.hasStakeWithRewards()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, AniaStake.hasStakeWithRewards view)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "tierOne",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "tierOneTicketValue",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "tierTwo",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "tierTwoTicketValue",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "tierThree",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "tierThreeTicketValue",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "decimals",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "projectsWhitelist[projectId][0].projectId",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "projectsWhitelist[projectId][0].signupDate",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "projectsWhitelist[projectId][1].projectId",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "projectsWhitelist[projectId][1].signupDate",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "projectsWhitelist[projectId][2].projectId",
+    "center": 130,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "projectsWhitelist[projectId][2].signupDate",
+    "center": 140,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   },
+   {
+    "slot": "projectStakeCap[projectId]",
+    "center": 150,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      149,
+      151
+     ],
+     "2": [
+      148,
+      152
+     ],
+     "3": [
+      147,
+      153
+     ],
+     "4": [
+      146,
+      154
+     ],
+     "5": [
+      145,
+      155
+     ]
+    }
+   },
+   {
+    "slot": "projectUserCount[projectId]",
+    "center": 160,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      159,
+      161
+     ],
+     "2": [
+      158,
+      162
+     ],
+     "3": [
+      157,
+      163
+     ],
+     "4": [
+      156,
+      164
+     ],
+     "5": [
+      155,
+      165
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "projectId",
+    "kind": "direct"
+   },
+   {
+    "slot": "projectUserIndex[projectId][userAddress]",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "projectId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "userAddress": {
+   "t": "address",
+   "id": 65537
+  },
+  "tokenStaking": {
+   "t": "address",
+   "id": 65538
+  },
+  "tierOne": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "tierOneTicketValue": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "tierTwo": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "tierTwoTicketValue": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "tierThree": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "tierThreeTicketValue": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "decimals": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "projectUserIndex[projectId][userAddress]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "projectsWhitelist[projectId][0].projectId": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "projectsWhitelist[projectId][0].signupDate": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "projectsWhitelist[projectId][0].userAddress": {
+   "t": "address",
+   "id": 65539
+  },
+  "projectsWhitelist[projectId][1].projectId": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "projectsWhitelist[projectId][1].signupDate": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "projectsWhitelist[projectId][1].userAddress": {
+   "t": "address",
+   "id": 65540
+  },
+  "projectsWhitelist[projectId][2].projectId": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "projectsWhitelist[projectId][2].signupDate": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "projectsWhitelist[projectId][2].userAddress": {
+   "t": "address",
+   "id": 65541
+  },
+  "projectStakeCap[projectId]": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "projectUserCount[projectId]": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 4,
+  "unmatched_why": {
+   "not_direct": 4
+  },
+  "early_return": 3,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {
+   "projectUserIndex[projectId][userAddress]": 3
+  },
+  "array_index": [
+   {
+    "slot": "projectUserIndex[projectId][userAddress]",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 90,
+    "arrays": [
+     {
+      "base": "projectsWhitelist[projectId]",
+      "length": 3,
+      "where": {
+       "file": "AniaLottery.sol",
+       "line": 414,
+       "src": "AniaLottery.sol:15613:35"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "projectId": "direct",
+   "userAddress": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "5632630dac36f7d9",
+  "source_sha256": {
+   "Ania.sol": "098bf3acacf0e9f201a77bdfce4091827c8c526973b798077be08d6dfc230176",
+   "AniaLottery.sol": "c3abd95d9da7680a99baec2266c57565434700af83cc2afba55a3b9b93371d2c",
+   "AniaStake.sol": "92d26fbe15a03aa350fe1f07f205ce10211e0b605053c92c2c7c3a671bcec6ef"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 21,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

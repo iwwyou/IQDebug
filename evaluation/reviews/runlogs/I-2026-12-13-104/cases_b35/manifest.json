@@ -1,0 +1,105 @@
+{
+ "summary": {
+  "generator": "d2-b.9",
+  "mode": "boundary",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "generated": "2026-12-13T21:07:48",
+  "scope": "defs35.txt",
+  "irel": false,
+  "functions": 35,
+  "stage": {
+   "ok": 35
+  },
+  "func_timeout_s": 1200,
+  "target_timeout_s": 1800,
+  "cases": 35,
+  "invalid_cases": 0,
+  "kinds": {
+   "B0": 35
+  },
+  "cases_per_function": {
+   "1": 35
+  },
+  "with_direct_comparison": 0,
+  "ast_not_found": 0,
+  "slot_check_ast_only": 0,
+  "const_diff_functions": 1,
+  "completeness": {
+   "partial": 8,
+   "full": 17,
+   "unsupported": 10
+  },
+  "unsupported_reason": {
+   "yul": 4,
+   "eth_transfer": 3,
+   "library_storage_param": 3
+  },
+  "unsupported_yul_detail": {
+   "state_op": 4
+  },
+  "engine_check": {
+   "ok": 31,
+   "yul_unsupported": 4
+  },
+  "unfilled_by": {
+   "tool": 24,
+   "generator": 16,
+   "unknown": 0
+  },
+  "evaluate_time_s": {
+   "n": 35,
+   "max": 0.709,
+   "p50": 0.129,
+   "p90": 0.231,
+   "mean": 0.159,
+   "over_60s": 0,
+   "at_or_over_limit": 0
+  },
+  "generation_cap_cases": {},
+  "completeness_engine_checked": {
+   "partial": 8,
+   "full": 17,
+   "unsupported": 10
+  },
+  "completeness_generation_cap": {},
+  "functions_without_case": []
+ },
+ "cases": {
+  "AniaLottery_2f084b1e::AniaLottery.signUpToWhitelist(uint256)#B0": "AniaLottery_2f084b1e/AniaLottery.signUpToWhitelist__1eb585d6__B0.json",
+  "AniaLottery_2f084b1e::AniaLottery.logoutFromWhitelist(uint256)#B0": "AniaLottery_2f084b1e/AniaLottery.logoutFromWhitelist__df4bbea6__B0.json",
+  "AniaLottery_2f084b1e::AniaLottery.isUserInWhitelist(uint256)#B0": "AniaLottery_2f084b1e/AniaLottery.isUserInWhitelist__33dde082__B0.json",
+  "AniaLottery_2f084b1e::AniaLottery.checkBuy(uint256,uint256)#B0": "AniaLottery_2f084b1e/AniaLottery.checkBuy__bc0fb893__B0.json",
+  "AniaLottery_2f084b1e::AniaLottery.buy(uint256,uint256,address)#B0": "AniaLottery_2f084b1e/AniaLottery.buy__3056fb72__B0.json",
+  "AniaLottery_2f084b1e::AniaLottery._checkUserExistInProject(uint256,address)#B0": "AniaLottery_2f084b1e/AniaLottery._checkUserExistInProject__3a1acdc2__B0.json",
+  "AniaLottery_2f084b1e::AniaLottery._checkUserIsProjectWinner(uint256,address)#B0": "AniaLottery_2f084b1e/AniaLottery._checkUserIsProjectWinner__2fa9c2eb__B0.json",
+  "AniaLottery_2f084b1e::AniaLottery._removeUserFromProject(uint256,address)#B0": "AniaLottery_2f084b1e/AniaLottery._removeUserFromProject__d9b9a7b8__B0.json",
+  "AniaStake_acba83e8::AniaStake.unstakeTokens(uint256)#B0": "AniaStake_acba83e8/AniaStake.unstakeTokens__f5b414a8__B0.json",
+  "AniaStake_acba83e8::AniaStake.hasRewards()#B0": "AniaStake_acba83e8/AniaStake.hasRewards__cd680a13__B0.json",
+  "AniaStake_acba83e8::AniaStake.hasStakeWithRewards(address)#B0": "AniaStake_acba83e8/AniaStake.hasStakeWithRewards__5e84fffa__B0.json",
+  "ERC20_31260819::ERC20.releaseTreasure()#B0": "ERC20_31260819/ERC20.releaseTreasure__099b9c8b__B0.json",
+  "ERC20_31260819::ERC20.releaseLiquidity()#B0": "ERC20_31260819/ERC20.releaseLiquidity__013b89e7__B0.json",
+  "ERC20_31260819::ERC20.claim(uint256,uint8,uint256,bytes)#B0": "ERC20_31260819/ERC20.claim__7d8d6bb3__B0.json",
+  "ERC721Enumerable_b7fa0b84::ERC721Enumerable._beforeTokenTransfer(address,address,uint256)#B0": "ERC721Enumerable_b7fa0b84/ERC721Enumerable._beforeTokenTransfer__0f4cf2df__B0.json",
+  "ERC721Enumerable_b7fa0b84::ERC721Enumerable._removeTokenFromAllTokensEnumeration(uint256)#B0": "ERC721Enumerable_b7fa0b84/ERC721Enumerable._removeTokenFromAllTokensEnumeration__4c920da3__B0.json",
+  "mynft_f11b0ff6::TestNFT.safeTransferToken(address,address,uint256,uint256)#B0": "mynft_f11b0ff6/TestNFT.safeTransferToken__b73def05__B0.json",
+  "mynft_f11b0ff6::TestNFT.burn(uint256,uint256,bytes)#B0": "mynft_f11b0ff6/TestNFT.burn__ee633ea9__B0.json",
+  "mynft_f11b0ff6::TestNFT.redeemSet(uint256,uint256,bytes)#B0": "mynft_f11b0ff6/TestNFT.redeemSet__243a9214__B0.json",
+  "Staking_ee890a71::Staking.unstake(address)#B0": "Staking_ee890a71/Staking.unstake__18207cdf__B0.json",
+  "Staking_ee890a71::Staking._unstake(address)#B0": "Staking_ee890a71/Staking._unstake__2b262fe9__B0.json",
+  "Staking_ee890a71::Staking._deleteFromValidators(address)#B0": "Staking_ee890a71/Staking._deleteFromValidators__b1e117c8__B0.json",
+  "betting_9bf96d3b::betting.doBetting(bool)#B0": "betting_9bf96d3b/betting.doBetting__5d0bdf90__B0.json",
+  "Controller_5e5fc878::Controller.withdrawApplicationDeposit(address)#B0": "Controller_5e5fc878/Controller.withdrawApplicationDeposit__f621e5d4__B0.json",
+  "Controller_5e5fc878::Controller.whitelistLender(address,address)#B0": "Controller_5e5fc878/Controller.whitelistLender__fc75e442__B0.json",
+  "Controller_5e5fc878::Controller.removeStableCoin(address)#B0": "Controller_5e5fc878/Controller.removeStableCoin__a48e8c12__B0.json",
+  "StableCoin_bb5e73ab::StableCoin.remove(struct StableCoin.Data,address)#B0": "StableCoin_bb5e73ab/StableCoin.remove__78eb8b7b__B0.json",
+  "IterableMapping_b5d725dc::IterableMapping.remove(struct IterableMapping.Map,address)#B0": "IterableMapping_b5d725dc/IterableMapping.remove__61b9c95d__B0.json",
+  "OrderedCallbacksArray_f495c416::OrderedCallbacksArray.addCallback(address)#B0": "OrderedCallbacksArray_f495c416/OrderedCallbacksArray.addCallback__6e571cd9__B0.json",
+  "ERC721Enumerable_981f93fe::ERC721Enumerable._beforeTokenTransfer(address,address,uint256)#B0": "ERC721Enumerable_981f93fe/ERC721Enumerable._beforeTokenTransfer__0f4cf2df__B0.json",
+  "ERC721Enumerable_981f93fe::ERC721Enumerable._removeTokenFromAllTokensEnumeration(uint256)#B0": "ERC721Enumerable_981f93fe/ERC721Enumerable._removeTokenFromAllTokensEnumeration__4c920da3__B0.json",
+  "MinHeap_a68afdba::MinHeap.addToHeap(struct MinHeap.MinHeapData,uint64)#B0": "MinHeap_a68afdba/MinHeap.addToHeap__f21f3c99__B0.json",
+  "ConsiderationInternalView_2843b878::ConsiderationInternalView._applyFulfillment(struct AdvancedOrder[],struct FulfillmentComponent[],struct FulfillmentComponent[])#B0": "ConsiderationInternalView_2843b878/ConsiderationInternalView._applyFulfillment__7b571f73__B0.json",
+  "ERC721Enumerable_60ece1e3::ERC721Enumerable._beforeTokenTransfer(address,address,uint256)#B0": "ERC721Enumerable_60ece1e3/ERC721Enumerable._beforeTokenTransfer__0f4cf2df__B0.json",
+  "ERC721Enumerable_60ece1e3::ERC721Enumerable._removeTokenFromAllTokensEnumeration(uint256)#B0": "ERC721Enumerable_60ece1e3/ERC721Enumerable._removeTokenFromAllTokensEnumeration__4c920da3__B0.json"
+ },
+ "invalid": {}
+}

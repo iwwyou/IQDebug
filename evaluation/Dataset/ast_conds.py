@@ -146,6 +146,14 @@ class Walk:
         self._call_straight = set()           # (27-11·D10) 직선 getter 호출 노드 id — modifier 없음, require/assert·지역 선언 뒤 마지막 return 하나
         self._call_ret = {}                   # 내부 호출 노드 id → callee 반환식(식 안의 호출 `ERC721.balanceOf(from) - 1` 을 따라가려고)
         self._ptr_alias = {}                  # 지역 storage 포인터 선언 id → (초기화식, 치환) — `ReserveData storage reserve = reservesData[asset];`
+        self._local_written = set()           # (I-103) 선언 뒤 다시 쓰인 지역 변수 선언 id(대입·복합 대입·증감·delete 의 뿌리) — 순회 순서 기준
+        self._val_branchy = set()             # (I-103) 값 별칭이 갈래 있는 callee 의 마지막 return 식인 지역 — 비교 쪽 풀이에 쓰지 않는다
+        # (2026-12-13 사용자 결정 "고친다", LOG_impl I-104) index 식이 곧바로(지역 값 별칭 포함) 진입 칸인 배열 접근: 칸 → [{base, static_len, where}].
+        #   기준점이 정하지 않은 그 칸의 값은 0(파라미터 index 와 같은 규칙) — base_point.build_case 가 미리 정한 값으로 넣는다
+        self.array_index_direct = {}
+        # (2026-12-13 사용자 결정 "그렇게하자", LOG_impl I-104 (다)) 정수 진입 칸이 enum 으로 형변환되는 자리: 칸 → [{enum, members, where}].
+        #   기준점이 정하지 않은 그 칸의 값은 0(첫 멤버) — 예전엔 10·20·… 이 들어가 형변환 Panic(0x21)으로 기준 실행이 멈췄다
+        self.enum_casts = {}
         self._walk_function(target_fn, {}, 0, [target_fn.get("name") or "?"])
 
     # ── 호출 대상 ──
@@ -289,11 +297,22 @@ class Walk:
             alt = self._render_alias(n, subst)
             if alt and not ({x for x in re.findall(r"[A-Za-z_$][\w$]*", alt)} & self._written):
                 self.key_resolved.setdefault(_raw(n).replace(" ", ""), set()).add(alt)
-        if re.search(r"\[\d*\]( storage| memory| calldata)?( ref| pointer)?$", bt):
+        m_arr = re.search(r"\[(\d*)\]( storage| memory| calldata)?( ref| pointer)?$", bt)
+        if m_arr:
             ik = self.render(ix, subst)
             if ik:
                 self.array_index_keys.add(ik)
             self._fix_reads(ix, subst, "array_index")
+            # (I-104) index 가 진입 칸 그 자체(`a[idx[x]]`, `uint i = idx[x]; a[i]`)인 접근 — 식(`idx[x] - 1`)이면 0 이 맞지 않으므로 넣지 않는다
+            lw = set().union(*self._loops) if self._loops else set()
+            dk = ik or self._index_entry(ix, subst, lw, 0)
+            if dk and not re.fullmatch(r"\d+", dk.replace(" ", "")):
+                be = n.get("baseExpression") or {}
+                bk = self.render(be, subst) or self._local_value(be, subst, lw, 0)
+                row = {"base": bk, "static_len": int(m_arr.group(1)) if m_arr.group(1) else None, "where": self.ast.where(n)}
+                rows = self.array_index_direct.setdefault(dk, [])
+                if all((r["base"], r["static_len"]) != (row["base"], row["static_len"]) for r in rows):
+                    rows.append(row)
         elif bt.startswith("mapping(") and re.match(r"u?int\d*$", _type_string(ix or {}).split(" ")[0] or ""):
             self._fix_reads(ix, subst, "mapping_key")       # 정수 mapping 키 — 규칙 A(B.1-6)를 AST 로 함께 지킨다
 
@@ -334,9 +353,106 @@ class Walk:
             self._entry_reads(ch, subst, out, depth + 1)
 
     def _note_check(self, cond, subst, kind, branch, node):
-        """(27-31) 기준점용 검사 조건 — kind(require·assert·IfStatement·…), branch(check | revert | return | plain | loop), 그 앞에서 쓰인 이름."""
+        """(27-31) 기준점용 검사 조건 — kind(require·assert·IfStatement·…), branch(check | revert | return | plain | loop), 그 앞에서 쓰인 이름.
+        (I-103) local_alias: 조건 안의 지역 값 별칭 식(노드 id → 진입 이름 식) — 이 검사 시점의 별칭 상태로 푼다."""
         self.checks.append({"cond": cond, "subst": subst, "kind": kind, "branch": branch,
-                            "written": frozenset(self._written), "where": self.ast.where(node)})
+                            "written": frozenset(self._written), "where": self.ast.where(node),
+                            "local_alias": self._local_aliases(cond, subst)})
+
+    def _local_aliases(self, cond, subst):
+        """(2026-12-13 사용자 결정 "넓히자", LOG_impl I-103) 검사 조건에서 render 되지 않는 이름·멤버 식 중 지역 값 별칭으로 진입 이름 식이
+        되는 것 → {id(노드): 식}. 기준점(27-31)·판단 기준 B(27-32)가 `uint bal = _balances[a]; require(bal >= amount)`·
+        `uint allowed = comptroller.mintAllowed(..); if (allowed != 0) return ..` 의 비교 쪽을 진입 칸으로 본다."""
+        lw = set().union(*self._loops) if self._loops else set()
+        out, stack = {}, [cond]
+        while stack:
+            x = stack.pop()
+            if isinstance(x, list):
+                stack.extend(x)
+                continue
+            if not isinstance(x, dict):
+                continue
+            if x.get("nodeType") in ("Identifier", "MemberAccess", "IndexAccess") and self.render(x, subst) is None:
+                r = self._local_value(x, subst, lw, 0)
+                if r:
+                    out[id(x)] = r
+                    continue
+            for v in x.values():
+                if isinstance(v, (dict, list)):
+                    stack.append(v)
+        return out
+
+    def _note_enum_cast(self, n, subst):
+        """(I-104 (다)) `E(x)` — x 가 정수 타입이고 진입 칸(지역 값 별칭·callee 파라미터를 따라 푼 것 포함)이면 그 칸과 enum 멤버 수를 남긴다."""
+        args = n.get("arguments") or []
+        if len(args) != 1 or not _type_string(n).startswith("enum "):
+            return
+        if not re.match(r"u?int\d*$", _type_string(args[0]).split(" ")[0] or ""):
+            return
+        ed = self.ast.nodes.get((n.get("expression") or {}).get("referencedDeclaration"))
+        if ed is None or ed.get("nodeType") != "EnumDefinition":
+            return
+        lw = set().union(*self._loops) if self._loops else set()
+        k = self._index_entry(args[0], subst, lw, 0)
+        if not k or re.fullmatch(r"\d+", k.replace(" ", "")):
+            return
+        row = {"enum": _type_string(n)[len("enum "):], "members": len(ed.get("members") or []), "where": self.ast.where(n)}
+        rows = self.enum_casts.setdefault(k, [])
+        if all(r["enum"] != row["enum"] for r in rows):
+            rows.append(row)
+
+    def _index_entry(self, x, subst, lw, depth):
+        """(I-104) 배열 index 식 → 진입 칸 | None. 지역 값 별칭(_local_value)에 더해 callee 파라미터는 호출 쪽 인자로 따라간다
+        (`claim(user.matchId)` 안 `matchInfo[matchId]` → `userInfo[msg.sender].matchId`). 그 파라미터를 callee 안에서 다시 썼으면 풀지 않는다."""
+        if not isinstance(x, dict) or depth > 8:
+            return None
+        r = self._local_value(x, subst, lw, 0)
+        if r is not None:
+            return r
+        if x.get("nodeType") == "Identifier":
+            d = self.ast.nodes.get(x.get("referencedDeclaration"))
+            if d is not None and d["id"] in subst and d["id"] not in self._local_written:
+                a, s2 = subst[d["id"]]
+                return self._index_entry(a, s2, lw, depth + 1)
+        return None
+
+    def _local_value(self, x, subst, lw, depth):
+        """(I-103) 식 → 진입 이름 식 | None. render 가 못 하면 지역 값 변수를 초기화식으로 따라간다. 그 지역이 선언 뒤 다시 쓰였거나
+        (순회 순서로 이 검사 전, `_local_written`) 둘러싼 반복 안에서 쓰이는 이름이면(lw) 풀지 않는다. 초기화식이 상수면 진입 칸이 아니다.
+        멤버 식은 _render_alias(struct 생성식·필드 별칭·storage 포인터, I-101 의 끊기 포함), index 식은 base·index 를 각각 푼다."""
+        if not isinstance(x, dict) or depth > 8:
+            return None
+        while x.get("nodeType") == "TupleExpression" and len(x.get("components") or []) == 1:
+            x = x["components"][0] or {}
+        r = self.render(x, subst)
+        if r is not None:
+            return r
+        t = x.get("nodeType")
+        if t == "Identifier":
+            d = self._local_decl(x)
+            if d is None or d["id"] in subst or d.get("storageLocation") == "storage" or d["id"] in self._local_written \
+                    or d.get("name") in lw or d["id"] not in self._val_alias or d["id"] in self._val_branchy:
+                return None
+            init, s2 = self._val_alias[d["id"]]
+            if self.const(init, s2) is not None:
+                return None
+            return self._local_value(init, s2, lw, depth + 1)
+        if t == "MemberAccess":
+            b = x.get("expression") or {}
+            while b.get("nodeType") in ("MemberAccess", "IndexAccess"):
+                b = (b.get("expression") if b.get("nodeType") == "MemberAccess" else b.get("baseExpression")) or {}
+            if b.get("nodeType") == "Identifier" and b.get("name") in lw and self._local_decl(b) is not None:
+                return None
+            ra = self._render_alias(x, subst)
+            if ra:
+                return ra
+            bs = self._local_value(x.get("expression"), subst, lw, depth + 1)
+            return None if bs is None else "%s.%s" % (bs, x.get("memberName"))
+        if t == "IndexAccess":
+            bs = self._local_value(x.get("baseExpression"), subst, lw, depth + 1)
+            ix = self._local_value(x.get("indexExpression"), subst, lw, depth + 1)
+            return None if bs is None or ix is None else "%s[%s]" % (bs, ix)
+        return None
 
     def _write_root(self, lhs, subst):
         r = self.render(lhs, subst) if isinstance(lhs, dict) else None
@@ -347,6 +463,8 @@ class Walk:
         """(27-37 (2)) 자식 순회 뒤: memory struct 필드 대입·반환 변수·호출 결과로 받은 지역 변수의 필드 별칭을 기억한다.
         (27-31) 진입 이름 쓰기(대입 왼쪽·증감·delete 의 뿌리)와 배열 index 로 쓰인 칸도 여기서 기록한다."""
         t = n.get("nodeType")
+        if t == "Assignment" or (t == "UnaryOperation" and n.get("operator") in ("++", "--", "delete")):
+            self._note_local_write(n.get("leftHandSide") if t == "Assignment" else n.get("subExpression"), subst)
         if t == "Assignment":
             self._write_root(n.get("leftHandSide"), subst)
             if n.get("operator") == "=" and (n.get("leftHandSide") or {}).get("nodeType") in ("IndexAccess", "MemberAccess"):
@@ -355,6 +473,8 @@ class Walk:
             self._write_root(n.get("subExpression"), subst)
         elif t == "IndexAccess":
             self._note_index(n, subst)
+        elif t == "FunctionCall" and n.get("kind") == "typeConversion":
+            self._note_enum_cast(n, subst)
         elif t in ("WhileStatement", "ForStatement", "DoWhileStatement"):
             self._fix_reads(n.get("condition"), subst, "loop_bound")
         elif t == "Return" and n.get("expression") is not None:
@@ -382,6 +502,8 @@ class Walk:
                         self._copy_ret(rhs, d["id"])
         elif t == "VariableDeclarationStatement":
             decls = [x for x in (n.get("declarations") or []) if x]
+            for x in decls:
+                self._local_written.discard(x["id"])     # (I-103) 다시 선언(callee 를 또 걸음·반복) = 새 지역 — 이전 쓰기 표시를 지운다
             init = n.get("initialValue")
             if len(decls) == 1 and isinstance(init, dict) and init.get("nodeType") == "FunctionCall":
                 self._copy_ret(init, decls[0]["id"])
@@ -391,12 +513,30 @@ class Walk:
                 if init.get("nodeType") == "FunctionCall" and self._last_ret_expr and self._last_ret_expr[0] == id(init) \
                         and self._last_ret_expr[1] is not None:
                     self._val_alias[decls[0]["id"]] = self._last_ret_expr[1]      # `uint n = balanceOf(to)` → callee 반환식
+                    if id(init) in self._call_straight:
+                        self._val_branchy.discard(decls[0]["id"])
+                    else:
+                        self._val_branchy.add(decls[0]["id"])
                 else:
                     self._val_alias[decls[0]["id"]] = (init, subst)
+                    self._val_branchy.discard(decls[0]["id"])
         elif t == "Return":
             d = self._local_decl(n.get("expression"))
             if d is not None:
                 self._ret_decl = d["id"]
+
+    def _note_local_write(self, lhs, subst):
+        """(I-103) 쓰기 대상의 뿌리가 지역 변수면 그 선언 id 를 `_local_written` 에(튜플 대입은 원소마다)."""
+        if isinstance(lhs, dict) and lhs.get("nodeType") == "TupleExpression":
+            for c in lhs.get("components") or []:
+                self._note_local_write(c, subst)
+            return
+        e = lhs
+        while isinstance(e, dict) and e.get("nodeType") in ("MemberAccess", "IndexAccess"):
+            e = (e.get("expression") if e["nodeType"] == "MemberAccess" else e.get("baseExpression")) or {}
+        d = self._local_decl(e)
+        if d is not None and d["id"] not in subst:
+            self._local_written.add(d["id"])
 
     def _drop_fields(self, decl_id):
         for k in [k for k in self._field_alias if k[0] == decl_id]:

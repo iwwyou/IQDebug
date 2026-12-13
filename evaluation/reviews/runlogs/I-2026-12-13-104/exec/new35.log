@@ -1,0 +1,35 @@
+AniaLottery.signUpToWhitelist(uint256)#B0          OK   | normal  @None:None 4.4s
+AniaLottery.logoutFromWhitelist(uint256)#B0        OK   | normal  @None:None 2.8s
+AniaLottery.isUserInWhitelist(uint256)#B0          OK   | normal  @None:None 2.6s
+AniaLottery.checkBuy(uint256,uint256)#B0           OK   | revert Project with this ID does not  @AniaLottery.sol:319 2.6s
+AniaLottery.buy(uint256,uint256,address)#B0        OK   | revert You need to pay the exact tier @AniaLottery.sol:345 2.8s
+AniaLottery._checkUserExistInProject(uint256,addre OK   | normal  @None:None 4.3s
+AniaLottery._checkUserIsProjectWinner(uint256,addr OK   | normal  @None:None 4.3s
+AniaLottery._removeUserFromProject(uint256,address OK   | normal  @None:None 4.6s
+AniaStake.unstakeTokens(uint256)#B0                OK   | normal  @None:None 2.7s
+AniaStake.hasRewards()#B0                          OK   | normal  @None:None 2.5s
+AniaStake.hasStakeWithRewards(address)#B0          OK   | normal  @None:None 2.4s
+ERC20.releaseTreasure()#B0                         OK   | panic 0x11 @ERC20.sol:251 4.6s
+ERC20.releaseLiquidity()#B0                        OK   | panic 0x11 @ERC20.sol:260 4.5s
+ERC20.claim(uint256,uint8,uint256,bytes)#B0        OK   | revert  @ERC20.sol:346 2.7s
+ERC721Enumerable._beforeTokenTransfer(address,addr OK   | normal  @None:None 3.9s
+ERC721Enumerable._removeTokenFromAllTokensEnumerat OK   | normal  @None:None 4.0s
+TestNFT.safeTransferToken(address,address,uint256, OK   | revert Maximum tokens count in a cate @mynft.sol:56 3.0s
+TestNFT.burn(uint256,uint256,bytes)#B0             OK   | revert  @mynft.sol:237 2.8s
+TestNFT.redeemSet(uint256,uint256,bytes)#B0        OK   | revert  @mynft.sol:237 2.6s
+Staking.unstake(address)#B0                        OK   | panic 0x11 @Staking.sol:110 2.1s
+Staking._unstake(address)#B0                       OK   | panic 0x11 @Staking.sol:110 3.4s
+Staking._deleteFromValidators(address)#B0          OK   | normal  @None:None 3.3s
+betting.doBetting(bool)#B0                         OK   | revert error @betting.sol:61 2.4s
+Controller.withdrawApplicationDeposit(address)#B0  OK   | revert  @Controller/Controller.sol:108 4.0s
+Controller.whitelistLender(address,address)#B0     OK   | revert  @Controller/Controller.sol:265 4.3s
+Controller.removeStableCoin(address)#B0            OK   | normal  @None:None 3.5s
+StableCoin.remove(struct StableCoin.Data,address)# OK   | normal  @None:None 3.4s
+IterableMapping.remove(struct IterableMapping.Map, OK   | normal  @None:None 3.5s
+OrderedCallbacksArray.addCallback(address)#B0      OK   | normal  @None:None 2.5s
+ERC721Enumerable._beforeTokenTransfer(address,addr OK   | normal  @None:None 4.1s
+ERC721Enumerable._removeTokenFromAllTokensEnumerat OK   | normal  @None:None 4.1s
+MinHeap.addToHeap(struct MinHeap.MinHeapData,uint6 OK   | normal  @None:None 3.2s
+ConsiderationInternalView._applyFulfillment(struct OK   | revert  @lib/ConsiderationInternalView.sol:687 4.8s
+ERC721Enumerable._beforeTokenTransfer(address,addr OK   | normal  @None:None 3.9s
+ERC721Enumerable._removeTokenFromAllTokensEnumerat OK   | normal  @None:None 3.8s

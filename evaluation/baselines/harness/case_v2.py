@@ -1006,6 +1006,9 @@ PERTURB_GAS = (4, 300_000)                   # 섭동 실행의 가스 상한 = 
 #   나머지 99 함수 sec_function 합 ≈ 874.0 − 533.0 = 341 s. ve.merge 섭동 누적 시간 31 회째 335.6 s ≤ 341 < 32 회째 345.8 s.
 #   상한에 걸리는 함수는 ve.merge 하나. 하네스 판이 바뀌어 회당 시간이 달라지면 같은 방법으로 다시 정한다.
 PERTURB_TRACES_MAX = 31
+# 케이스 밖 칸 점검(섭동)을 돌릴지 (B-2026-12-13-146). 기본 True. run_exec_v2 --no-perturb 가 False 로 바꾸고 meta 에 남긴다.
+# 끄면 기록은 out_of_case_perturb = None, out_of_case_perturb_stat = {"disabled": True} — 점검 안 함을 "효과 없음"과 가른다.
+PERTURB_ENABLED = True
 
 
 def _outcome(r, logs):
@@ -1333,8 +1336,11 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
     # code·balance·nonce·읽거나 쓴 storage. 섭동 전에 뜬다(섭동은 끝나면 되돌리지만 순서로 분명히 한다).
     # run_exec_v2 가 파일로 빼고 기록에는 경로·해시만 남긴다.
     out["_inject_plan"] = inject_plan(anvil, tx, ov, addr, r)
-    out["out_of_case_perturb"], pstat = perturb_out_of_case(anvil, b, idx, cmap, tx, ov, addr, case_slots, fd,
-                                                            env_mocks, r, base_gas)
+    if PERTURB_ENABLED:
+        out["out_of_case_perturb"], pstat = perturb_out_of_case(anvil, b, idx, cmap, tx, ov, addr, case_slots, fd,
+                                                                env_mocks, r, base_gas)
+    else:
+        out["out_of_case_perturb"], pstat = None, {"disabled": True}
     out["out_of_case_perturb_stat"] = pstat
     out["out_of_case_perturb_capped"] = (pstat or {}).get("capped")
     tfile = case["file"].split("/", 2)[2]

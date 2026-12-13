@@ -1,0 +1,1272 @@
+{
+ "case_id": "betting_9bf96d3b::betting.doBetting(bool)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-KaoyaSwap/contracts-8273073f1d6914f372790399378f177573c52e37|PeckShield-KaoyaSwap/contracts-8273073f1d6914f372790399378f177573c52e37/betting.sol|betting|1582:753:0",
+ "target": "PeckShield-KaoyaSwap/contracts-8273073f1d6914f372790399378f177573c52e37/betting.sol",
+ "file": "norm_sources/betting_9bf96d3b/betting.sol",
+ "contract": "betting",
+ "function": "doBetting",
+ "sig": "doBetting(bool)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "payable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "msg.value": 0
+ },
+ "params": [
+  {
+   "name": "_upDown",
+   "type": "bool",
+   "value": true
+  }
+ ],
+ "state": [
+  {
+   "path": "matchInfo",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "struct MatchInfo[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "matchInfo[0].startTime",
+   "slot": "matchInfo[0].startTime",
+   "value": 10,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ace",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[0].endTime",
+   "slot": "matchInfo[0].endTime",
+   "value": 20,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5acf",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[0].startPrice",
+   "slot": "matchInfo[0].startPrice",
+   "value": 30,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad0",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[0].endPrice",
+   "slot": "matchInfo[0].endPrice",
+   "value": 40,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad1",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[0].betEndTime",
+   "slot": "matchInfo[0].betEndTime",
+   "value": 50,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad2",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[0].upBalance",
+   "slot": "matchInfo[0].upBalance",
+   "value": 60,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[0].downBalance",
+   "slot": "matchInfo[0].downBalance",
+   "value": 70,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad4",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[1].startTime",
+   "slot": "matchInfo[1].startTime",
+   "value": 80,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad5",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[1].endTime",
+   "slot": "matchInfo[1].endTime",
+   "value": 90,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad6",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[1].startPrice",
+   "slot": "matchInfo[1].startPrice",
+   "value": 100,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[1].endPrice",
+   "slot": "matchInfo[1].endPrice",
+   "value": 110,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[1].betEndTime",
+   "slot": "matchInfo[1].betEndTime",
+   "value": 120,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad9",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[1].upBalance",
+   "slot": "matchInfo[1].upBalance",
+   "value": 130,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ada",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[1].downBalance",
+   "slot": "matchInfo[1].downBalance",
+   "value": 140,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5adb",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[2].startTime",
+   "slot": "matchInfo[2].startTime",
+   "value": 150,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5adc",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[2].endTime",
+   "slot": "matchInfo[2].endTime",
+   "value": 160,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5add",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[2].startPrice",
+   "slot": "matchInfo[2].startPrice",
+   "value": 170,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ade",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[2].endPrice",
+   "slot": "matchInfo[2].endPrice",
+   "value": 180,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5adf",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[2].betEndTime",
+   "slot": "matchInfo[2].betEndTime",
+   "value": 190,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ae0",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[2].upBalance",
+   "slot": "matchInfo[2].upBalance",
+   "value": 200,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ae1",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "matchInfo[2].downBalance",
+   "slot": "matchInfo[2].downBalance",
+   "value": 210,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ae2",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "userInfo[sender].matchId",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userInfo[msg.sender].matchId",
+   "value": 0,
+   "storage": {
+    "slot": "0xc651ee22c6951bb8b5bd29e8210fb394645a94315fe10eff2cc73de1aa75c137",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "userInfo[sender].done",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userInfo[msg.sender].done",
+   "value": false,
+   "storage": {
+    "slot": "0xc651ee22c6951bb8b5bd29e8210fb394645a94315fe10eff2cc73de1aa75c13a",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "userInfo[sender].balance",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userInfo[msg.sender].balance",
+   "value": 1,
+   "storage": {
+    "slot": "0xc651ee22c6951bb8b5bd29e8210fb394645a94315fe10eff2cc73de1aa75c139",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "userInfo[sender].upDown",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userInfo[msg.sender].upDown",
+   "value": true,
+   "storage": {
+    "slot": "0xc651ee22c6951bb8b5bd29e8210fb394645a94315fe10eff2cc73de1aa75c138",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "matchInfo[0].startTime",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[0].endTime",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[0].startPrice",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[0].endPrice",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[0].betEndTime",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[0].upBalance",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[0].downBalance",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[1].startTime",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[1].endTime",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[1].startPrice",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[1].endPrice",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[1].betEndTime",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[1].upBalance",
+    "center": 130,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[1].downBalance",
+    "center": 140,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[2].startTime",
+    "center": 150,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      149,
+      151
+     ],
+     "2": [
+      148,
+      152
+     ],
+     "3": [
+      147,
+      153
+     ],
+     "4": [
+      146,
+      154
+     ],
+     "5": [
+      145,
+      155
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[2].endTime",
+    "center": 160,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      159,
+      161
+     ],
+     "2": [
+      158,
+      162
+     ],
+     "3": [
+      157,
+      163
+     ],
+     "4": [
+      156,
+      164
+     ],
+     "5": [
+      155,
+      165
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[2].startPrice",
+    "center": 170,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      169,
+      171
+     ],
+     "2": [
+      168,
+      172
+     ],
+     "3": [
+      167,
+      173
+     ],
+     "4": [
+      166,
+      174
+     ],
+     "5": [
+      165,
+      175
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[2].endPrice",
+    "center": 180,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      179,
+      181
+     ],
+     "2": [
+      178,
+      182
+     ],
+     "3": [
+      177,
+      183
+     ],
+     "4": [
+      176,
+      184
+     ],
+     "5": [
+      175,
+      185
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[2].betEndTime",
+    "center": 190,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      189,
+      191
+     ],
+     "2": [
+      188,
+      192
+     ],
+     "3": [
+      187,
+      193
+     ],
+     "4": [
+      186,
+      194
+     ],
+     "5": [
+      185,
+      195
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[2].upBalance",
+    "center": 200,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      199,
+      201
+     ],
+     "2": [
+      198,
+      202
+     ],
+     "3": [
+      197,
+      203
+     ],
+     "4": [
+      196,
+      204
+     ],
+     "5": [
+      195,
+      205
+     ]
+    }
+   },
+   {
+    "slot": "matchInfo[2].downBalance",
+    "center": 210,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      209,
+      211
+     ],
+     "2": [
+      208,
+      212
+     ],
+     "3": [
+      207,
+      213
+     ],
+     "4": [
+      206,
+      214
+     ],
+     "5": [
+      205,
+      215
+     ]
+    }
+   },
+   {
+    "slot": "userInfo[msg.sender].balance",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "betting.sol",
+      "line": 64,
+      "src": "betting.sol:1823:113"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "userInfo[msg.sender].matchId",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_upDown": {
+   "t": "bool",
+   "v": "true"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "msg.value": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "matchInfo[0].startTime": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "matchInfo[0].endTime": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "matchInfo[0].startPrice": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "matchInfo[0].endPrice": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "matchInfo[0].betEndTime": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "matchInfo[0].upBalance": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "matchInfo[0].downBalance": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "matchInfo[1].startTime": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "matchInfo[1].endTime": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "matchInfo[1].startPrice": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "matchInfo[1].endPrice": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "matchInfo[1].betEndTime": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "matchInfo[1].upBalance": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "matchInfo[1].downBalance": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "matchInfo[2].startTime": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "matchInfo[2].endTime": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "matchInfo[2].startPrice": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "matchInfo[2].endPrice": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "matchInfo[2].betEndTime": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  },
+  "matchInfo[2].upBalance": {
+   "t": "interval",
+   "lo": "200",
+   "hi": "200"
+  },
+  "matchInfo[2].downBalance": {
+   "t": "interval",
+   "lo": "210",
+   "hi": "210"
+  },
+  "userInfo[msg.sender].matchId": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "userInfo[msg.sender].done": {
+   "t": "bool",
+   "v": "false"
+  },
+  "userInfo[msg.sender].balance": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "userInfo[msg.sender].upDown": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {
+   "userInfo[msg.sender].balance": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "betting.sol",
+     "line": 64,
+     "src": "betting.sol:1823:113"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   },
+   "userInfo[msg.sender].done": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "betting.sol",
+     "line": 83,
+     "src": "betting.sol:2514:33"
+    },
+    "via_local": true,
+    "op": "==",
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 5,
+  "unmatched_why": {
+   "context_expr": 2,
+   "not_direct": 3
+  },
+  "early_return": 0,
+  "payable": true,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {
+   "userInfo[msg.sender].matchId": 3
+  },
+  "array_index": [
+   {
+    "slot": "userInfo[msg.sender].matchId",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 220,
+    "arrays": [
+     {
+      "base": "matchInfo",
+      "length": 3,
+      "where": {
+       "file": "betting.sol",
+       "line": 81,
+       "src": "betting.sol:2396:18"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "09c4ef2c3a3000f4",
+  "source_sha256": {
+   "betting.sol": "26140124c9f9734dbe058b85843c278e5ec9342207ad72f93e0e3c490bc6cfc2"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 26,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "eth_transfer"
+ ],
+ "eth_transfer": [
+  [
+   "transfer",
+   "address(msg.sender).transfer(userBalance)"
+  ]
+ ],
+ "unsupported_reason": "eth_transfer"
+}

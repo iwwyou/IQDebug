@@ -27,7 +27,14 @@ import re
 
 import make_cases as MC
 
-VERSION = "d2-b.7"   # d2-b.7 (2026-12-13, LOG_impl I-101): 지역 memory 필드를 `+=`·`++`·delete·깊은 경로로 바꾼 뒤엔 그 필드 별칭으로 키·수신자를 풀지 않는다(ast_conds._invalidate_local).
+VERSION = "d2-b.9"   # d2-b.9 (2026-12-13 사용자 결정 "고친다"·"그렇게하자", LOG_impl I-104):
+#   (가) index 가 곧바로 진입 칸인 배열 접근의 그 칸(상태변수·mapping 값·struct 필드·파라미터 경로)은 기준점이 정하지 않으면 0 — 파라미터 index
+#        규칙과 같게. 결과 값이 넣은 원소 수 밖이면 conflicts(array_index_out_of_range).
+#   (나) 기준점 비교에서 문맥 전역 block.timestamp·block.number·now 는 케이스 고정값(make_cases.CONTEXT) 상수 — 입력 쪽을 상수 비교 규칙으로.
+#        그 전역이 식 안에 있으면(`block.timestamp + d`) 정하지 않고 unmatched `context_expr`.
+#   (다) 정수 진입 칸이 enum 으로 형변환되면 기준점이 정하지 않은 그 칸은 0, 멤버 수 밖이면 conflicts(enum_cast_out_of_range).
+# d2-b.8 (2026-12-13 사용자 결정 "넓히자", LOG_impl I-103): 기준점·판단 기준 B 가 비교 쪽을 지역 값 별칭으로 푼다(`uint bal = b[a]; require(bal >= x)`).
+# d2-b.7 (2026-12-13, LOG_impl I-101): 지역 memory 필드를 `+=`·`++`·delete·깊은 경로로 바꾼 뒤엔 그 필드 별칭으로 키·수신자를 풀지 않는다(ast_conds._invalidate_local).
 # d2-b.6 (2026-12-13, LOG_impl I-100): 비교 상수의 정수 형변환을 폭으로 자른다(ast_conds.Walk.const) — `uint(-1)` 이 c = −1 이던 결함.
 #   판단 기준 B: 칸 타입 범위 전체에서 갈리지 않는 비교(uint8 `<= 255`)는 위반 대신 `type_tautology` 로 센다.
 # d2-b.5 (2026-12-13, LOG_impl I-75): 기준 실행이 생성자를 건너뛴다 — 값이 소스로 정해지는 immutable(상수식·address(this))을
@@ -184,8 +191,17 @@ def plan(builder, walk):
                 R, Rs = _expand(walk, a.get("rightExpression") or {}, asub)
                 if L is not a.get("leftExpression") or R is not a.get("rightExpression"):
                     src["getter"] = True
-                lk, rk = walk.render(L, Ls), walk.render(R, Rs)
+                lk, rk = _side(walk, L, Ls, ch), _side(walk, R, Rs, ch)
+                if (lk and walk.render(L, Ls) is None) or (rk and walk.render(R, Rs) is None):
+                    src["via_local"] = True             # (I-103) 지역 값 별칭으로 푼 비교 쪽
                 lc, rc = walk.const(L, Ls), walk.const(R, Rs)
+                # (I-104 (나)) 문맥 전역은 케이스에서 고정값 — 상수로 본다(예전엔 칸 대 칸 slot_vs_slot 으로 값을 정하지 않았다)
+                if lc is None and lk in CTX_CONST:
+                    lc = ("int", MC.CONTEXT[CTX_CONST[lk]])
+                    src["context_const"] = lk
+                if rc is None and rk in CTX_CONST:
+                    rc = ("int", MC.CONTEXT[CTX_CONST[rk]])
+                    src["context_const"] = rk
                 # (VERIFY_B-38 (b)) 동적 배열 길이 대 상수 — 원소 수를 통과 쪽 경계 옆으로(배열 칸은 원소 목록으로 채운다)
                 for side, cc, o2 in ((lk, rc, op), (rk, lc, FLIP[op])):
                     if side and side.endswith(".length") and cc is not None and cc[0] == "int":
@@ -220,7 +236,9 @@ def plan(builder, walk):
                     _addr_pair(builder, slots, lk, rk, op, truth, guard, src, decide, guard_keys, unmatched, ch, val_of)
                     continue
                 else:
-                    unmatched.append({"why": "not_direct", "where": ch["where"]})
+                    # (I-104 (나)) 문맥 전역이 식 안에 있는 쪽(`deadline > block.timestamp + d`)은 이번 규칙 밖 — 사유를 따로 남긴다
+                    why = "context_expr" if (_has_ctx(L) and lk not in CTX_CONST) or (_has_ctx(R) and rk not in CTX_CONST) else "not_direct"
+                    unmatched.append({"why": why, "where": ch["where"]})
                     continue
                 if _root(k) in ch["written"]:
                     unmatched.append({"slot": k, "why": "written_before", "where": ch["where"]})
@@ -263,7 +281,9 @@ def plan(builder, walk):
                 else:
                     unmatched.append({"slot": k, "why": "kind_" + str(s.valueKind), "where": ch["where"]})
             else:
-                k = walk.render(a, asub)
+                k = _side(walk, a, asub, ch)
+                if k is not None and walk.render(a, asub) is None:
+                    src["via_local"] = True
                 if k in slots and slots[k].valueKind == "bool" and guard:
                     if _root(k) in ch["written"]:
                         unmatched.append({"slot": k, "why": "written_before", "where": ch["where"]})
@@ -274,6 +294,32 @@ def plan(builder, walk):
     return {"overrides": overrides, "centers": centers, "guard_keys": guard_keys, "loop_keys": loop_keys,
             "unmatched": unmatched, "conflicts": conflicts, "early_return": early, "payable": payable,
             "array_len": array_len}
+
+
+CTX_CONST = {"block.timestamp": "block.timestamp", "now": "block.timestamp", "block.number": "block.number"}   # (I-104 (나)) 렌더 이름 → CONTEXT 키
+
+
+def _has_ctx(n, depth=0):
+    """(I-104 (나)) 식 안에 block.timestamp·block.number·now 가 있는가."""
+    if isinstance(n, list):
+        return any(_has_ctx(x, depth + 1) for x in n)
+    if not isinstance(n, dict) or depth > 40:
+        return False
+    if n.get("nodeType") == "MemberAccess" and n.get("memberName") in ("timestamp", "number") \
+            and (n.get("expression") or {}).get("nodeType") == "Identifier" and (n.get("expression") or {}).get("name") == "block":
+        return True
+    if n.get("nodeType") == "Identifier" and n.get("name") == "now":
+        return True
+    return any(_has_ctx(v, depth + 1) for kk, v in n.items() if isinstance(v, (dict, list)) and kk != "typeDescriptions")
+
+
+def _side(walk, n, sub, ch):
+    """(2026-12-13 사용자 결정 "넓히자", LOG_impl I-103) 비교 쪽·bool 원자 → 칸 키. 진입 이름이면 render, 아니면 검사 시점의 지역 값 별칭
+    (`ast_conds.Walk._local_aliases` — 비교 전 다시 쓰인 지역·반복 안에서 쓰이는 이름은 풀지 않음)."""
+    r = walk.render(n, sub)
+    if r is not None:
+        return r
+    return (ch.get("local_alias") or {}).get(id(n))
 
 
 def _expand(walk, n, sub, depth=0):
@@ -468,6 +514,59 @@ def _pick_move(builder, p, unexplained, moved):
     return False
 
 
+def _array_index_check(b, body, idx_direct, zeroed, from_check, moved, before_rule):
+    """(LOG_impl I-104) index 가 곧바로 진입 칸인 배열 접근마다 그 칸의 값이 넣은 원소 수 안인지 — 동적 = 이 케이스가 넣은 원소 수
+    (길이 행), 정적 = min(선언 길이, STATIC_MAX). 밖이면 conflicts 에 `array_index_out_of_range`. 행은 base_point.array_index 에 남긴다."""
+    lens = {}
+    for _s, cont, n in b.array_lengths:
+        c = str(cont).replace(" ", "")
+        lens[c] = max(lens.get(c, 0), int(n))
+    out = []
+    for k in sorted(idx_direct):
+        if k not in b.env or not isinstance(b.env[k], int) or isinstance(b.env[k], bool):
+            continue
+        v = b.env[k]
+        src = ("moved" if k in moved else "check" if k in from_check else "zero" if k in zeroed
+               else "loop_bound")
+        arrays = []
+        for u in idx_direct[k]:
+            if u["static_len"] is not None:
+                n = min(u["static_len"], MC.STATIC_MAX)
+            else:
+                bk = str(u["base"] or "").replace(" ", "")
+                n = lens.get(bk)                       # 길이 행의 키 = 칸 키 틀(`projectsWhitelist[projectId]`)
+                if n is None:
+                    for ek, ev in sorted(b.env.items(), key=lambda kv: -len(kv[0])):
+                        if isinstance(ev, int) and not isinstance(ev, bool) and "[%s]" % ek.replace(" ", "") in bk:
+                            bk = bk.replace("[%s]" % ek.replace(" ", ""), "[%d]" % ev)   # 중첩 배열 원소의 구체 키(`orders[0].items`)
+                    n = lens.get(bk)
+            arrays.append({"base": u["base"], "length": n, "where": u["where"]})
+            if n is not None and not (0 <= v < n):
+                body["base_point"]["conflicts"].append({"slot": k, "why": "array_index_out_of_range", "kept": v, "array": u["base"],
+                                                        "length": n, "source": src, "where": u["where"]})
+        # before_rule = 이 규칙 전(d2-b.8) 생성기가 이 칸에 주던 값(기준점 넣기 전 Builder) — 규칙이 실제로 바꾼 칸을 세려고
+        out.append({"slot": k, "value": v, "source": src, "before_rule": before_rule.get(k), "arrays": arrays})
+    body["base_point"]["array_index"] = out
+
+
+def _enum_cast_check(b, body, enum_casts, zeroed, from_check, moved, before_rule):
+    """(LOG_impl I-104 (다)) enum 으로 형변환되는 정수 칸의 값이 멤버 수 안인지. 밖이면 conflicts 에 `enum_cast_out_of_range`.
+    행은 base_point.enum_cast 에 남긴다(before_rule = 이 규칙 전 값)."""
+    out = []
+    for k in sorted(enum_casts):
+        if k not in b.env or not isinstance(b.env[k], int) or isinstance(b.env[k], bool):
+            continue
+        v = b.env[k]
+        src = ("moved" if k in moved else "check" if k in from_check else "zero" if k in zeroed else "loop_bound")
+        for u in enum_casts[k]:
+            if not (0 <= v < u["members"]):
+                body["base_point"]["conflicts"].append({"slot": k, "why": "enum_cast_out_of_range", "kept": v, "enum": u["enum"],
+                                                        "members": u["members"], "source": src, "where": u["where"]})
+        out.append({"slot": k, "value": v, "source": src, "before_rule": before_rule.get(k),
+                    "enums": [{"enum": u["enum"], "members": u["members"], "where": u["where"]} for u in enum_casts[k]]})
+    body["base_point"]["enum_cast"] = out
+
+
 def build_case(f, slots, kw, walk):
     """함수 하나 → (몸통, invalid 사유 | None). make_cases.Builder 로 C0 골격을 채운 뒤 기준점으로 바꾼다.
     (d2-b.3, 27-40 (바)) 기준점 값과 반복 상한 값(3)은 **미리 정한 값(presets)** 으로 넣어 다시 만든다 — 반복 키 펼치기·배열 길이가 그 값을
@@ -488,6 +587,16 @@ def build_case(f, slots, kw, walk):
     for k in sorted(p0["loop_keys"]):         # (I-71) set 순회 순서를 따르지 않게
         if k not in presets and slot_kind.get(k) == "interval":
             presets[k] = (LOOP_BOUND_VALUE, {"t": "interval", "lo": str(LOOP_BOUND_VALUE), "hi": str(LOOP_BOUND_VALUE)})
+    # (2026-12-13 사용자 결정 "고친다", LOG_impl I-104) 배열 index 칸 = 0 — 파라미터에 쓰던 규칙(make_cases.idx_params)을 index 가 곧바로 진입 칸인
+    #   모든 배열 접근으로 넓힌다. 검사 기준점·반복 상한 값이 이미 정한 칸은 그 값을 따른다(아래 _array_index_check 가 범위를 본다).
+    #   예전엔 10·20·… 이 들어가 동적 배열(원소 3 개) 밖 접근으로 기준 실행이 revert 했다(removeStableCoin).
+    idx_direct = getattr(walk, "array_index_direct", None) or {}
+    enum_casts = getattr(walk, "enum_casts", None) or {}           # (I-104 (다)) 같은 규칙: 기준점이 정하지 않으면 0(첫 멤버)
+    zeroed = set()
+    for k in sorted(set(idx_direct) | set(enum_casts)):
+        if slot_kind.get(k) == "interval" and k not in presets:
+            presets[k] = (0, {"t": "interval", "lo": "0", "hi": "0"})
+            zeroed.add(k)
     for _round in range(8):
         pre = dict(presets)
         for k, m in moved.items():
@@ -504,6 +613,8 @@ def build_case(f, slots, kw, walk):
             b.override(key, val, iq)
         body, invalid = finish(b, walk, p)
         body["base_point"]["loop_bound_value"] = {k: LOOP_BOUND_VALUE for k in p["loop_preset"]}
+        _array_index_check(b, body, idx_direct, zeroed, {x for x, _v, _i in p["overrides"]}, moved, b0.env)
+        _enum_cast_check(b, body, enum_casts, zeroed, {x for x, _v, _i in p["overrides"]}, moved, b0.env)
         body["base_point"]["getter_expand"] = GETTER_EXPAND
         unexplained = body.pop("_unexplained", [])
         if not unexplained or not _pick_move(b, p, unexplained, moved):

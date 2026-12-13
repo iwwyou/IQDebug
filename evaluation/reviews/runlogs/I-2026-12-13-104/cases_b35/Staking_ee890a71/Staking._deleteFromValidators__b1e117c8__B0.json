@@ -1,0 +1,265 @@
+{
+ "case_id": "Staking_ee890a71::Staking._deleteFromValidators(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f|Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol|Staking|3082:623:0",
+ "target": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol",
+ "file": "norm_sources/Staking_ee890a71/Staking.sol",
+ "contract": "Staking",
+ "function": "_deleteFromValidators",
+ "sig": "_deleteFromValidators(address)",
+ "tier": "T2",
+ "visibility": "private",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "staker",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_validators",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "_addressToValidatorIndex[a1]",
+   "index_sources": [
+    "staker"
+   ],
+   "slot": "_addressToValidatorIndex[staker]",
+   "value": 0,
+   "storage": {
+    "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_validators[0]",
+   "slot": "_validators[0]",
+   "value": "a2",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_validators[1]",
+   "slot": "_validators[1]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e564",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_validators[2]",
+   "slot": "_validators[2]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e565",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_addressToIsValidator[a1]",
+   "index_sources": [
+    "staker"
+   ],
+   "slot": "_addressToIsValidator[staker]",
+   "value": true,
+   "storage": {
+    "slot": "0xafe19be124faae6f721a112099d25efe1d69ae114c63b753019bebfad9b530af",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "_addressToValidatorIndex[lastAddr]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "write_only": true,
+   "code": "local_index",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "_addressToValidatorIndex[staker]",
+    "kind": "data"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "staker": {
+   "t": "address",
+   "id": 65537
+  },
+  "_addressToValidatorIndex[staker]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "_validators[0]": {
+   "t": "address",
+   "id": 65538
+  },
+  "_validators[1]": {
+   "t": "address",
+   "id": 65539
+  },
+  "_validators[2]": {
+   "t": "address",
+   "id": 65540
+  },
+  "_addressToIsValidator[staker]": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {
+   "_addressToValidatorIndex[staker]": 3
+  },
+  "array_index": [
+   {
+    "slot": "_addressToValidatorIndex[staker]",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 10,
+    "arrays": [
+     {
+      "base": "_validators",
+      "length": 3,
+      "where": {
+       "file": "Staking.sol",
+       "line": 131,
+       "src": "Staking.sol:3482:18"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_addressToValidatorIndex": "data",
+   "_validators": "data",
+   "_validators.length": "data",
+   "staker": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "56c07c60b6587acb",
+  "source_sha256": {
+   "Staking.sol": "2ac2bfd4526d2734e4a97bb5ee2ecd661de26e362a96f6b837f54fa7fc09df1a"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 6,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

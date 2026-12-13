@@ -1,0 +1,141 @@
+{
+ "tool": "stop-causes-2",
+ "run": {
+  "name": "b5_ga100c",
+  "jsonl_sha": "a2319dd39b41",
+  "meta": {
+   "started": "2026-12-13T03:10:27",
+   "argv": [
+    "--first",
+    "100",
+    "--cases",
+    "../../Dataset/cases_b",
+    "--ctor-deps",
+    "../../reviews/evidence/ctor_deps_pilot.json",
+    "--out",
+    "b5_ga100c"
+   ],
+   "harness_version": {
+    "case_v2.py": "4e3db9b3f3f6",
+    "exec_record.py": "bdc656238324",
+    "run_exec_v2.py": "f28de96a2a3c",
+    "common.py": "50096fa4d71f"
+   },
+   "cases_dir": "cases_b",
+   "generator": "d2-b.5",
+   "manifest_sha256": "764064d947a0d0fae7807e2884e1bbaf1a6baf7fd9fc9a1157ad55ffc40b23bf",
+   "forge": "forge Version: 1.9.0",
+   "anvil": "anvil Version: 1.9.0",
+   "ctor_deps": {
+    "file": "../reviews/evidence/ctor_deps_pilot.json",
+    "sha256": "d95c69ef4120b3a0f0e8b6cebe127e1b978295d0a451b32fcadc1e8f33d2bfdf",
+    "version": "ctor-deps-2"
+   }
+  }
+ },
+ "labels_sha": "57768c79c219",
+ "functions": 100,
+ "state": {
+  "normal": 74,
+  "stopped": 26
+ },
+ "class": {
+  "①a": 7,
+  "①b": 6,
+  "②": 5,
+  "③": 2,
+  "④": 2,
+  "⑤": 1,
+  "⑥": 2,
+  "⑦": 1
+ },
+ "class_by": {
+  "auto": 6,
+  "label": 20
+ },
+ "vs": {
+  "b4_ga100": {
+   "jsonl_sha": "0517ee9b8d16",
+   "generator": "d2-b.4",
+   "harness_version": {
+    "case_v2.py": "c6cece8696fb",
+    "exec_record.py": "5506c702172c",
+    "run_exec_v2.py": "37cd36ef25df",
+    "common.py": "50096fa4d71f"
+   },
+   "state": {
+    "normal": 68,
+    "stopped": 32
+   },
+   "counts": {
+    "normal_to_stopped": 0,
+    "stopped_to_normal": 6,
+    "stop_shape_changed": 3,
+    "only_in_one": 0
+   },
+   "normal_to_stopped": [],
+   "stopped_to_normal": [
+    {
+     "function_id": "ArthLendingAMO_f944e9ba::ArthLendingAMO.fnxInputCFNXForUnwinding()",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "ArthPool_bebc77b4::ArthPool.toggleCollateralPrice(uint256)",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine._updateLastTimestamp(bytes32)",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.balanceRisky()",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.withdraw(address,uint256,uint256)",
+     "old": "H2_materialize:ctor_revert"
+    },
+    {
+     "function_id": "UniswapPairOracle_438dc37b::UniswapPairOracle.consult(address,uint256)",
+     "old": "H2_materialize:ctor_revert"
+    }
+   ],
+   "stop_shape_changed": [
+    {
+     "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)",
+     "old": "H2_materialize:ctor_revert",
+     "new": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": null,
+      "loc": "PrimitiveEngine.sol:8675:25"
+     },
+     "class": "①a"
+    },
+    {
+     "function_id": "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)",
+     "old": "H2_materialize:ctor_revert",
+     "new": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "RM::rescueTokens: contract balance too low",
+      "loc": "RewardsManager.sol:11964:81"
+     },
+     "class": "②"
+    },
+    {
+     "function_id": "Tranche_873582d5::Tranche.prefundedDeposit(address)",
+     "old": "H2_materialize:ctor_revert",
+     "new": {
+      "kind": "revert",
+      "panic_code": null,
+      "error_string": "expired",
+      "loc": "Tranche.sol:2070:53"
+     },
+     "class": "①a"
+    }
+   ],
+   "only_in_one": []
+  }
+ }
+}

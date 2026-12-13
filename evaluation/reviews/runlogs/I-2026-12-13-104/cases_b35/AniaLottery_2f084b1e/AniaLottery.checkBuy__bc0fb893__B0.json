@@ -1,0 +1,800 @@
+{
+ "case_id": "AniaLottery_2f084b1e::AniaLottery.checkBuy(uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|12074:808:1",
+ "target": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol",
+ "file": "norm_sources/AniaLottery_2f084b1e/AniaLottery.sol",
+ "contract": "AniaLottery",
+ "function": "checkBuy",
+ "sig": "checkBuy(uint256,uint256)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "projectId",
+   "type": "uint256",
+   "value": 1
+  },
+  {
+   "name": "tokensToBuy",
+   "type": "uint256",
+   "value": 1
+  }
+ ],
+ "state": [
+  {
+   "path": "lotteryWinners[1]",
+   "length": 3,
+   "index_sources": [
+    "projectId"
+   ],
+   "storage": {
+    "slot": "0x169f97de0d9a84d840042b17d3c6b9638b3d6fd9024c9eb0c7a306a17b49f88f",
+    "offset": 0,
+    "type": "struct AniaLottery.LotteryWinner[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "projects[1].contractAddress",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projects[projectId].contractAddress",
+   "value": "a1",
+   "storage": {
+    "slot": "0x92e85d02570a8092d09a6e3a57665bc3815a2699a4074001bf1ccabf660f5a3a",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projects[1].id",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projects[projectId].id",
+   "value": 0,
+   "storage": {
+    "slot": "0x92e85d02570a8092d09a6e3a57665bc3815a2699a4074001bf1ccabf660f5a36",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectWinnerIndex[1][sender]",
+   "index_sources": [
+    "projectId",
+    "msg.sender"
+   ],
+   "slot": "projectWinnerIndex[projectId][msg.sender]",
+   "value": 0,
+   "storage": {
+    "slot": "0x602251fb38076a4fc2efdf9c17680ec35910644bc739632b6f4aafc62987d839",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][0].projectId",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][0].projectId",
+   "value": 10,
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b7f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][0].userAddress",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][0].userAddress",
+   "value": "a2",
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b80",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][0].reward",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][0].reward",
+   "value": 20,
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b81",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][0].claimed",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][0].claimed",
+   "value": true,
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b82",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][1].projectId",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][1].projectId",
+   "value": 30,
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b83",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][1].userAddress",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][1].userAddress",
+   "value": "a3",
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b84",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][1].reward",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][1].reward",
+   "value": 40,
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b85",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][1].claimed",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][1].claimed",
+   "value": true,
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b86",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][2].projectId",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][2].projectId",
+   "value": 50,
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b87",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][2].userAddress",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][2].userAddress",
+   "value": "a4",
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b88",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][2].reward",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][2].reward",
+   "value": 60,
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b89",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lotteryWinners[1][2].claimed",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "lotteryWinners[projectId][2].claimed",
+   "value": true,
+   "storage": {
+    "slot": "0xc5b13a48e35b77b5da88920918a464f81fc0506d103438feed5419599d552b8a",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "token.balanceOf()",
+   "value": 70,
+   "call": {
+    "receiver": "token",
+    "receiver_address": null,
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "tokensToBuy",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "AniaLottery.sol",
+      "line": 329,
+      "src": "AniaLottery.sol:12557:55"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "projects[projectId].id",
+    "center": 0,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "AniaLottery.sol",
+      "line": 378,
+      "src": "AniaLottery.sol:14364:66"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "lotteryWinners[projectId][0].projectId",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "lotteryWinners[projectId][0].reward",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "lotteryWinners[projectId][1].projectId",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "lotteryWinners[projectId][1].reward",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "lotteryWinners[projectId][2].projectId",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "lotteryWinners[projectId][2].reward",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "projectId",
+    "kind": "direct"
+   },
+   {
+    "slot": "projectWinnerIndex[projectId][msg.sender]",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "projectId": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "tokensToBuy": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "projects[projectId].contractAddress": {
+   "t": "address",
+   "id": 65537
+  },
+  "projects[projectId].id": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "projectWinnerIndex[projectId][msg.sender]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "lotteryWinners[projectId][0].projectId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "lotteryWinners[projectId][0].userAddress": {
+   "t": "address",
+   "id": 65538
+  },
+  "lotteryWinners[projectId][0].reward": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "lotteryWinners[projectId][0].claimed": {
+   "t": "bool",
+   "v": "true"
+  },
+  "lotteryWinners[projectId][1].projectId": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "lotteryWinners[projectId][1].userAddress": {
+   "t": "address",
+   "id": 65539
+  },
+  "lotteryWinners[projectId][1].reward": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "lotteryWinners[projectId][1].claimed": {
+   "t": "bool",
+   "v": "true"
+  },
+  "lotteryWinners[projectId][2].projectId": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "lotteryWinners[projectId][2].userAddress": {
+   "t": "address",
+   "id": 65540
+  },
+  "lotteryWinners[projectId][2].reward": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "lotteryWinners[projectId][2].claimed": {
+   "t": "bool",
+   "v": "true"
+  },
+  "token.balanceOf()": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.9",
+  "centers": {
+   "projectId": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "AniaLottery.sol",
+     "line": 318,
+     "src": "AniaLottery.sol:12167:52"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   },
+   "projects[projectId].id": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "AniaLottery.sol",
+     "line": 378,
+     "src": "AniaLottery.sol:14364:66"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": false
+   },
+   "tokensToBuy": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "AniaLottery.sol",
+     "line": 329,
+     "src": "AniaLottery.sol:12557:55"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 4,
+  "unmatched_why": {
+   "not_direct": 4
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {
+   "projectWinnerIndex[projectId][msg.sender]": 3
+  },
+  "array_index": [
+   {
+    "slot": "projectWinnerIndex[projectId][msg.sender]",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 40,
+    "arrays": [
+     {
+      "base": "lotteryWinners[projectId]",
+      "length": 3,
+      "where": {
+       "file": "AniaLottery.sol",
+       "line": 230,
+       "src": "AniaLottery.sol:8214:32"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "projectId": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.9",
+  "engine_commit": "d7225792493b4d4f47bc4ef6b0d68d5678703ae3",
+  "slot_fingerprint": "4e514a9896bf2f58",
+  "source_sha256": {
+   "Ania.sol": "098bf3acacf0e9f201a77bdfce4091827c8c526973b798077be08d6dfc230176",
+   "AniaLottery.sol": "c3abd95d9da7680a99baec2266c57565434700af83cc2afba55a3b9b93371d2c",
+   "AniaStake.sol": "92d26fbe15a03aa350fe1f07f205ce10211e0b605053c92c2c7c3a671bcec6ef"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 16,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 1,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}
