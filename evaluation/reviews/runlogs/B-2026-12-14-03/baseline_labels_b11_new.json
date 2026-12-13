@@ -1,0 +1,29 @@
+{
+ "tool": "stop-causes-3",
+ "run": "b11_ga100",
+ "evidence_sha256_12": "7522095bea8d",
+ "by": "baseline",
+ "scope": "n_to_judge 2 (새 꼴 2)",
+ "labels": {
+  "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0": {
+   "class": "①a",
+   "why": "시각 검사(_verifyTime)를 통과한 뒤 ConsiderationInternal 794 줄: numerator(230) < denominator(240) && _doesNotSupportPartialFills(FULL_OPEN) → PartialFillsNotEnabledForOrder. 통과하려면 numerator == denominator(앞 줄 BadFraction 이 numerator > denominator 를 막음) — 두 입력 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternal.sol:14148:39"
+   }
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0": {
+   "class": "①a",
+   "why": "시각 검사(PoolExpiredError)를 통과한 뒤 305 줄 delLiquidity == 0 → ZeroLiquidityError: liquidity0 = delRisky(1)·liquidity(20)/reserveRisky(30) = 0(정수 나눗셈). 통과하려면 delRisky·liquidity ≥ reserveRisky(·Stable 도) — 산술을 거친 입력끼리 관계이고 넘침·SafeMath 검사가 아니라 ①b 아님",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "PrimitiveEngine.sol:9020:27"
+   }
+  }
+ }
+}

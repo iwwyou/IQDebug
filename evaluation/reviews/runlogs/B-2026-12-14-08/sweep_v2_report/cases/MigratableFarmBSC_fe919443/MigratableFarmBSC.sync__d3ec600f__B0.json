@@ -1,0 +1,1010 @@
+{
+ "case_id": "MigratableFarmBSC_fe919443::MigratableFarmBSC.sync()#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Staking/MigratableFarmBSC.sol|MigratableFarmBSC|15468:353:7",
+ "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Staking/MigratableFarmBSC.sol",
+ "file": "norm_sources/MigratableFarmBSC_fe919443/Staking/MigratableFarmBSC.sol",
+ "contract": "MigratableFarmBSC",
+ "function": "sync",
+ "sig": "sync()",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [],
+ "state": [
+  {
+   "path": "rewardsToken0",
+   "slot": "rewardsToken0",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 1,
+    "type": "contract BEP20",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsToken1",
+   "slot": "rewardsToken1",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "contract BEP20",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakingToken",
+   "slot": "stakingToken",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "contract BEP20",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "periodFinish",
+   "slot": "periodFinish",
+   "value": 1699999999,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardRate0",
+   "slot": "rewardRate0",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardRate1",
+   "slot": "rewardRate1",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsDuration",
+   "slot": "rewardsDuration",
+   "value": 10,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lastUpdateTime",
+   "slot": "lastUpdateTime",
+   "value": 20,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardPerTokenStored0",
+   "slot": "rewardPerTokenStored0",
+   "value": 30,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardPerTokenStored1",
+   "slot": "rewardPerTokenStored1",
+   "value": 40,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000d",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_staking_token_supply",
+   "slot": "_staking_token_supply",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000018",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_staking_token_boosted_supply",
+   "slot": "_staking_token_boosted_supply",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000019",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "token1_rewards_on",
+   "slot": "token1_rewards_on",
+   "value": true,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000022",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "rewardsToken0.balanceOf()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, BEP20.balanceOf view)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  },
+  {
+   "slot": "rewardsToken1.balanceOf()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, BEP20.balanceOf view)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "periodFinish",
+    "center": 1699999999,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999998,
+      1700000000
+     ],
+     "2": [
+      1699999997,
+      1700000001
+     ],
+     "3": [
+      1699999996,
+      1700000002
+     ],
+     "4": [
+      1699999995,
+      1700000003
+     ],
+     "5": [
+      1699999994,
+      1700000004
+     ]
+    },
+    "boundary": {
+     "op": "<",
+     "c": 1700000000,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "Staking/MigratableFarmBSC.sol",
+      "line": 498,
+      "src": "Staking/MigratableFarmBSC.sol:15501:314"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "rewardRate0",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 76,
+      "src": "Math/SafeMath.sol:692:45"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "rewardRate1",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 76,
+      "src": "Math/SafeMath.sol:692:45"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "rewardsDuration",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "lastUpdateTime",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "rewardPerTokenStored0",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "rewardPerTokenStored1",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "_staking_token_supply",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "Staking/MigratableFarmBSC.sol",
+      "line": 236,
+      "src": "Staking/MigratableFarmBSC.sol:6091:555"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_staking_token_boosted_supply",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 114,
+      "src": "Math/SafeMath.sol:1126:28"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 5,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "rewardsToken0": {
+   "t": "address",
+   "id": 65537
+  },
+  "rewardsToken1": {
+   "t": "address",
+   "id": 65538
+  },
+  "stakingToken": {
+   "t": "address",
+   "id": 65539
+  },
+  "periodFinish": {
+   "t": "interval",
+   "lo": "1699999999",
+   "hi": "1699999999"
+  },
+  "rewardRate0": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "rewardRate1": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "rewardsDuration": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "lastUpdateTime": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "rewardPerTokenStored0": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "rewardPerTokenStored1": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "_staking_token_supply": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "_staking_token_boosted_supply": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "token1_rewards_on": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "periodFinish": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Staking/MigratableFarmBSC.sol",
+     "line": 498,
+     "src": "Staking/MigratableFarmBSC.sol:15501:314"
+    },
+    "context_const": "block.timestamp",
+    "op": "<",
+    "c": 1700000000,
+    "truth": true
+   },
+   "rewardRate0": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "Math/SafeMath.sol",
+     "line": 76,
+     "src": "Math/SafeMath.sol:692:45"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "rewardRate1": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "Math/SafeMath.sol",
+     "line": 76,
+     "src": "Math/SafeMath.sol:692:45"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "_staking_token_supply": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "Staking/MigratableFarmBSC.sol",
+     "line": 236,
+     "src": "Staking/MigratableFarmBSC.sol:6091:555"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "_staking_token_boosted_supply": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Math/SafeMath.sol",
+     "line": 114,
+     "src": "Math/SafeMath.sol:1126:28"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "periodFinish",
+    "kept": 1699999999,
+    "wanted": 1700000000,
+    "where": {
+     "file": "Math/SafeMath.sol",
+     "line": 57,
+     "src": "Math/SafeMath.sol:515:29"
+    }
+   }
+  ],
+  "unmatched": 38,
+  "unmatched_why": {
+   "not_direct": 34,
+   "written_before": 4
+  },
+  "early_return": 15,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 9,
+   "soft_sat": 9,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "branchy_call",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Staking/MigratableFarmBSC.sol",
+      "line": 477,
+      "src": "Staking/MigratableFarmBSC.sol:14794:123"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 81,
+      "src": "Math/SafeMath.sol:774:56"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 76,
+      "src": "Math/SafeMath.sol:692:45"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 81,
+      "src": "Math/SafeMath.sol:774:56"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Staking/MigratableFarmBSC.sol",
+      "line": 480,
+      "src": "Staking/MigratableFarmBSC.sol:14964:126"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 81,
+      "src": "Math/SafeMath.sol:774:56"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 29,
+      "src": "Math/SafeMath.sol:174:46"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 76,
+      "src": "Math/SafeMath.sol:692:45"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 81,
+      "src": "Math/SafeMath.sol:774:56"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 29,
+      "src": "Math/SafeMath.sol:174:46"
+     }
+    },
+    {
+     "why": [
+      "ternary"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 76,
+      "src": "Math/SafeMath.sol:692:45"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 81,
+      "src": "Math/SafeMath.sol:774:56"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 81,
+      "src": "Math/SafeMath.sol:774:56"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 29,
+      "src": "Math/SafeMath.sol:174:46"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 81,
+      "src": "Math/SafeMath.sol:774:56"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 29,
+      "src": "Math/SafeMath.sol:174:46"
+     }
+    },
+    {
+     "why": [
+      "ternary",
+      "written_before"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 57,
+      "src": "Math/SafeMath.sol:515:29"
+     }
+    },
+    {
+     "why": [
+      "ternary",
+      "written_before"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 76,
+      "src": "Math/SafeMath.sol:692:45"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "ternary",
+      "written_before"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 81,
+      "src": "Math/SafeMath.sol:774:56"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "written_before"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 29,
+      "src": "Math/SafeMath.sol:174:46"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "ternary",
+      "written_before"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Math/SafeMath.sol",
+      "line": 81,
+      "src": "Math/SafeMath.sol:774:56"
+     }
+    }
+   ],
+   "arith": {
+    "total": 11,
+    "unresolved": 8,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "3c8d8f0e4b083673",
+  "source_sha256": {
+   "Access/Ownable.sol": "32a6be6d28fe096597d108424a93e734e723c23a5d395f2df7d3882b96281d64",
+   "BEP20/BEP20.sol": "a1a5e8ed21fe634b777d96ad9604f9832b9f845c03ed7047f7f84dbb9e1a4d13",
+   "BEP20/IBEP20.sol": "23b9e2ee8bfa932ec8bac1502a70d079dee09d98fb71b4b43df444a17c4caa83",
+   "BEP20/SafeBEP20.sol": "7d2972701b0bac5c94f7073d450a20fbc2bbe82bd403e929d2161c4c86faeb3e",
+   "GSN/Context.sol": "0f4b6dd3a0e036d75d6631e21e3c46c10aa387b0c29249837be4ae47d8aaf386",
+   "Math/Math.sol": "0f6588c098d5219ccb289fd5365e7bd2d4900c9a422661e1a110c73284bdaacc",
+   "Math/SafeMath.sol": "98aa454c87c570b7f86533bffea64be365209143c5ff44bbcbb6ede3474597c2",
+   "Staking/MigratableFarmBSC.sol": "584638f27821bc0b1b713996900c48c357c3f8b023628d9e0f6681efa7795b38",
+   "Staking/Owned.sol": "2e3ac581aa5bef86b9360f14d60600b32ce6527286af9c8628f372c3609fd822",
+   "Staking/Pausable.sol": "a22a8689061f304dc63bf99bc85f4f3b68b997f311f6106bdc7f37d5e89b5180",
+   "Uniswap/TransferHelper.sol": "ea004dd19d03d35f7189f088383e434d9f991f8dda988466bb162119e732fd06",
+   "Utils/Address.sol": "3651d64578c2ccc758431fc3ea4ac9299d58f36e4a8596f3b0b1a8150b8bffc3",
+   "Utils/ReentrancyGuard.sol": "23ce5e47caab8206c72bd2f7745b3587acfad74dbfdffb1e919d1abdc2250ac9"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 13,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

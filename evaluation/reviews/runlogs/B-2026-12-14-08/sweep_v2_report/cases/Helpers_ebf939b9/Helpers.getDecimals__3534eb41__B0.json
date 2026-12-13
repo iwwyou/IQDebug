@@ -1,0 +1,179 @@
+{
+ "case_id": "Helpers_ebf939b9::Helpers.getDecimals(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f|Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/utils/Helpers.sol|Helpers|293:290:1",
+ "target": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/utils/Helpers.sol",
+ "file": "norm_sources/Helpers_ebf939b9/utils/Helpers.sol",
+ "contract": "Helpers",
+ "function": "getDecimals",
+ "sig": "getDecimals(address)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_token",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IBasicToken(_token).decimals()",
+   "value": 4,
+   "call": {
+    "receiver": "IBasicToken(_token)",
+    "receiver_address": "a1",
+    "function": "decimals",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "decimals()",
+      "0x313ce567"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_token": {
+   "t": "address",
+   "id": 65537
+  },
+  "IBasicToken(_token).decimals()": {
+   "t": "interval",
+   "lo": "4",
+   "hi": "4"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "IBasicToken(_token).decimals()": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "utils/Helpers.sol",
+     "line": 27,
+     "src": "utils/Helpers.sol:431:119"
+    },
+    "via_local": true,
+    "op": ">=",
+    "c": 4,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "IBasicToken(_token).decimals()",
+    "kept": 4,
+    "wanted": 18,
+    "where": {
+     "file": "utils/Helpers.sol",
+     "line": 27,
+     "src": "utils/Helpers.sol:431:119"
+    }
+   }
+  ],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "ddbdab50bb05d87f",
+  "source_sha256": {
+   "interfaces/IBasicToken.sol": "04847375c9ee307f3f4316e4e49eb46dbcb915b2d520b79d0e93db9be2e78d1e",
+   "utils/Helpers.sol": "d19ac5560f92014d07b15770af464600401e1cdad9543e5ee8d974d0d538f63d"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

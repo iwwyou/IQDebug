@@ -1,0 +1,878 @@
+{
+ "case_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._prepareBasicFulfillmentFromCalldata(struct BasicOrderParameters,enum OrderType,enum ItemType,enum ItemType,address,enum ItemType)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|1231:11218:8",
+ "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol",
+ "file": "norm_sources/ConsiderationInternal_1aec7f11/lib/ConsiderationInternal.sol",
+ "contract": "ConsiderationInternal",
+ "function": "_prepareBasicFulfillmentFromCalldata",
+ "sig": "_prepareBasicFulfillmentFromCalldata(struct BasicOrderParameters,enum OrderType,enum ItemType,enum ItemType,address,enum ItemType)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  },
+  "a8": {
+   "hex": "0x0000000000000000000000000000000000010008",
+   "id": 65544
+  },
+  "a9": {
+   "hex": "0x0000000000000000000000000000000000010009",
+   "id": 65545
+  },
+  "a10": {
+   "hex": "0x000000000000000000000000000000000001000a",
+   "id": 65546
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "block.chainid": 1
+ },
+ "params": [
+  {
+   "name": "parameters",
+   "type": "struct BasicOrderParameters",
+   "fields": [
+    {
+     "path": "parameters.additionalRecipients",
+     "length": 3
+    },
+    {
+     "path": "parameters.considerationToken",
+     "slot": "parameters.considerationToken",
+     "value": "a1"
+    },
+    {
+     "path": "parameters.considerationIdentifier",
+     "slot": "parameters.considerationIdentifier",
+     "value": 10
+    },
+    {
+     "path": "parameters.considerationAmount",
+     "slot": "parameters.considerationAmount",
+     "value": 20
+    },
+    {
+     "path": "parameters.offerer",
+     "slot": "parameters.offerer",
+     "value": "a2"
+    },
+    {
+     "path": "parameters.zone",
+     "slot": "parameters.zone",
+     "value": "a3"
+    },
+    {
+     "path": "parameters.offerToken",
+     "slot": "parameters.offerToken",
+     "value": "a4"
+    },
+    {
+     "path": "parameters.offerIdentifier",
+     "slot": "parameters.offerIdentifier",
+     "value": 30
+    },
+    {
+     "path": "parameters.offerAmount",
+     "slot": "parameters.offerAmount",
+     "value": 40
+    },
+    {
+     "path": "parameters.basicOrderType",
+     "slot": "parameters.basicOrderType",
+     "value": "ETH_TO_ERC721_FULL_OPEN"
+    },
+    {
+     "path": "parameters.startTime",
+     "slot": "parameters.startTime",
+     "value": 1700000000
+    },
+    {
+     "path": "parameters.endTime",
+     "slot": "parameters.endTime",
+     "value": 1700000001
+    },
+    {
+     "path": "parameters.zoneHash",
+     "slot": "parameters.zoneHash",
+     "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "parameters.salt",
+     "slot": "parameters.salt",
+     "value": 50
+    },
+    {
+     "path": "parameters.offererConduit",
+     "slot": "parameters.offererConduit",
+     "value": "a5"
+    },
+    {
+     "path": "parameters.fulfillerConduit",
+     "slot": "parameters.fulfillerConduit",
+     "value": "a6"
+    },
+    {
+     "path": "parameters.totalOriginalAdditionalRecipients",
+     "slot": "parameters.totalOriginalAdditionalRecipients",
+     "value": 4
+    },
+    {
+     "path": "parameters.additionalRecipients[0].amount",
+     "slot": "parameters.additionalRecipients[0].amount",
+     "value": 70
+    },
+    {
+     "path": "parameters.additionalRecipients[0].recipient",
+     "slot": "parameters.additionalRecipients[0].recipient",
+     "value": "a7"
+    },
+    {
+     "path": "parameters.additionalRecipients[1].amount",
+     "slot": "parameters.additionalRecipients[1].amount",
+     "value": 80
+    },
+    {
+     "path": "parameters.additionalRecipients[1].recipient",
+     "slot": "parameters.additionalRecipients[1].recipient",
+     "value": "a8"
+    },
+    {
+     "path": "parameters.additionalRecipients[2].amount",
+     "slot": "parameters.additionalRecipients[2].amount",
+     "value": 90
+    },
+    {
+     "path": "parameters.additionalRecipients[2].recipient",
+     "slot": "parameters.additionalRecipients[2].recipient",
+     "value": "a9"
+    }
+   ]
+  },
+  {
+   "name": "orderType",
+   "type": "enum OrderType",
+   "value": "FULL_OPEN"
+  },
+  {
+   "name": "receivedItemType",
+   "type": "enum ItemType",
+   "value": "NATIVE"
+  },
+  {
+   "name": "additionalRecipientsItemType",
+   "type": "enum ItemType",
+   "value": "NATIVE"
+  },
+  {
+   "name": "additionalRecipientsToken",
+   "type": "address",
+   "value": "a10"
+  },
+  {
+   "name": "offeredItemType",
+   "type": "enum ItemType",
+   "value": "NATIVE"
+  }
+ ],
+ "state": [
+  {
+   "path": "_NAME_HASH",
+   "slot": "_NAME_HASH",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_NAME_HASH",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_VERSION_HASH",
+   "slot": "_VERSION_HASH",
+   "value": "0x1300000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_VERSION_HASH",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_EIP_712_DOMAIN_TYPEHASH",
+   "slot": "_EIP_712_DOMAIN_TYPEHASH",
+   "value": "0x1400000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_EIP_712_DOMAIN_TYPEHASH",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_OFFER_ITEM_TYPEHASH",
+   "slot": "_OFFER_ITEM_TYPEHASH",
+   "value": "0x1500000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_OFFER_ITEM_TYPEHASH",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_CONSIDERATION_ITEM_TYPEHASH",
+   "slot": "_CONSIDERATION_ITEM_TYPEHASH",
+   "value": "0x1600000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_CONSIDERATION_ITEM_TYPEHASH",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_ORDER_TYPEHASH",
+   "slot": "_ORDER_TYPEHASH",
+   "value": "0x1700000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_ORDER_TYPEHASH",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_CHAIN_ID",
+   "slot": "_CHAIN_ID",
+   "value": 100,
+   "immutable": {
+    "code_refs": null,
+    "name": "_CHAIN_ID",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_DOMAIN_SEPARATOR",
+   "slot": "_DOMAIN_SEPARATOR",
+   "value": "0x1800000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_DOMAIN_SEPARATOR",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_reentrancyGuard",
+   "slot": "_reentrancyGuard",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "parameters.signature",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "_nonces[offerer]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "_orderStatus[orderHash].isValidated",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "write_only": true,
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "_orderStatus[orderHash].isCancelled",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "write_only": true,
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "_orderStatus[orderHash].numerator",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "write_only": true,
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "_orderStatus[orderHash].denominator",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "write_only": true,
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "target.staticcall",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  },
+  {
+   "slot": "returndatasize() in _revertWithReasonIfOneIsReturned",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "returndatasize() in _assertIsValidOrderStaticcallSuccess",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "returndatasize() in _verifySignatureViaERC1271",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "_assertIsValidOrderStaticcallSuccess: 미지원 Yul `if` at `ConsiderationPure._assertIsValidOrderStaticcallSuccess line 982`",
+   "_hashDigest: Yul `mstore`",
+   "_prepareBasicFulfillmentFromCalldata: Yul `calldatacopy`",
+   "_prepareBasicFulfillmentFromCalldata: Yul `mstore`",
+   "_prepareBasicFulfillmentFromCalldata: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 254`",
+   "_prepareBasicFulfillmentFromCalldata: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 255`",
+   "_prepareBasicFulfillmentFromCalldata: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 256`",
+   "_prepareBasicFulfillmentFromCalldata: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 278`",
+   "_prepareBasicFulfillmentFromCalldata: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 384`",
+   "_revertWithReasonIfOneIsReturned: 미지원 Yul `if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258`",
+   "_verifySignatureViaERC1271: 미지원 Yul `if` at `ConsiderationInternalView._verifySignatureViaERC1271 line 289`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "parameters.considerationToken": {
+   "t": "address",
+   "id": 65537
+  },
+  "parameters.considerationIdentifier": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "parameters.considerationAmount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "parameters.offerer": {
+   "t": "address",
+   "id": 65538
+  },
+  "parameters.zone": {
+   "t": "address",
+   "id": 65539
+  },
+  "parameters.offerToken": {
+   "t": "address",
+   "id": 65540
+  },
+  "parameters.offerIdentifier": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "parameters.offerAmount": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "parameters.basicOrderType": {
+   "t": "enum",
+   "v": "ETH_TO_ERC721_FULL_OPEN"
+  },
+  "parameters.startTime": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "parameters.endTime": {
+   "t": "interval",
+   "lo": "1700000001",
+   "hi": "1700000001"
+  },
+  "parameters.zoneHash": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "parameters.salt": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "parameters.offererConduit": {
+   "t": "address",
+   "id": 65541
+  },
+  "parameters.fulfillerConduit": {
+   "t": "address",
+   "id": 65542
+  },
+  "parameters.totalOriginalAdditionalRecipients": {
+   "t": "interval",
+   "lo": "4",
+   "hi": "4"
+  },
+  "parameters.additionalRecipients[0].amount": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "parameters.additionalRecipients[0].recipient": {
+   "t": "address",
+   "id": 65543
+  },
+  "parameters.additionalRecipients[1].amount": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "parameters.additionalRecipients[1].recipient": {
+   "t": "address",
+   "id": 65544
+  },
+  "parameters.additionalRecipients[2].amount": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "parameters.additionalRecipients[2].recipient": {
+   "t": "address",
+   "id": 65545
+  },
+  "orderType": {
+   "t": "enum",
+   "v": "FULL_OPEN"
+  },
+  "receivedItemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "additionalRecipientsItemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "additionalRecipientsToken": {
+   "t": "address",
+   "id": 65546
+  },
+  "offeredItemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "block.chainid": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_NAME_HASH": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_VERSION_HASH": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_EIP_712_DOMAIN_TYPEHASH": {
+   "t": "bytes",
+   "hex": "0x1400000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_OFFER_ITEM_TYPEHASH": {
+   "t": "bytes",
+   "hex": "0x1500000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_CONSIDERATION_ITEM_TYPEHASH": {
+   "t": "bytes",
+   "hex": "0x1600000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_ORDER_TYPEHASH": {
+   "t": "bytes",
+   "hex": "0x1700000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_CHAIN_ID": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "_DOMAIN_SEPARATOR": {
+   "t": "bytes",
+   "hex": "0x1800000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_reentrancyGuard": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "_reentrancyGuard": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "lib/ConsiderationInternalView.sol",
+     "line": 65,
+     "src": "lib/ConsiderationInternalView.sol:1006:88"
+    },
+    "op": "!=",
+    "c": 1,
+    "truth": false
+   },
+   "parameters.startTime": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "lib/ConsiderationInternalView.sol",
+     "line": 87,
+     "src": "lib/ConsiderationInternalView.sol:1272:190"
+    },
+    "context_const": "block.timestamp",
+    "op": ">",
+    "c": 1700000000,
+    "truth": false
+   },
+   "parameters.endTime": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "lib/ConsiderationInternalView.sol",
+     "line": 87,
+     "src": "lib/ConsiderationInternalView.sol:1272:190"
+    },
+    "context_const": "block.timestamp",
+    "op": "<=",
+    "c": 1700000000,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 19,
+  "unmatched_why": {
+   "not_direct": 18,
+   "slot_vs_slot": 1
+  },
+  "early_return": 4,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [
+    {
+     "slot": "parameters.totalOriginalAdditionalRecipients",
+     "from": 60,
+     "to": 4
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationPure.sol",
+      "line": 1396,
+      "src": "lib/ConsiderationPure.sol:28928:87"
+     }
+    },
+    {
+     "why": [
+      "local_no_init",
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationPure.sol",
+      "line": 992,
+      "src": "lib/ConsiderationPure.sol:23129:116"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationPure.sol",
+      "line": 1019,
+      "src": "lib/ConsiderationPure.sol:23479:170"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationPure.sol",
+      "line": 1036,
+      "src": "lib/ConsiderationPure.sol:23807:217"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationInternalView.sol",
+      "line": 227,
+      "src": "lib/ConsiderationInternalView.sol:3244:80"
+     }
+    },
+    {
+     "why": [
+      "local_no_init",
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationInternalView.sol",
+      "line": 299,
+      "src": "lib/ConsiderationInternalView.sol:4418:105"
+     }
+    },
+    {
+     "why": [
+      "ecrecover"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationInternalView.sol",
+      "line": 243,
+      "src": "lib/ConsiderationInternalView.sol:3509:186"
+     }
+    }
+   ],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 11
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": [
+   "_assertIsValidOrderStaticcallSuccess: 미지원 Yul `if` at `ConsiderationPure._assertIsValidOrderStaticcallSuccess line 982`",
+   "_hashDigest: Yul `mstore`",
+   "_prepareBasicFulfillmentFromCalldata: Yul `calldatacopy`",
+   "_prepareBasicFulfillmentFromCalldata: Yul `mstore`",
+   "_prepareBasicFulfillmentFromCalldata: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 254`",
+   "_prepareBasicFulfillmentFromCalldata: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 255`",
+   "_prepareBasicFulfillmentFromCalldata: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 256`",
+   "_prepareBasicFulfillmentFromCalldata: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 278`",
+   "_prepareBasicFulfillmentFromCalldata: 미지원 Yul `statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 384`",
+   "_revertWithReasonIfOneIsReturned: 미지원 Yul `if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258`",
+   "_verifySignatureViaERC1271: 미지원 Yul `if` at `ConsiderationInternalView._verifySignatureViaERC1271 line 289`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "0492790b7af27d1e",
+  "source_sha256": {
+   "interfaces/AbridgedProxyInterfaces.sol": "e35d0c1b7aff4c121975d2282a04ded61d2b4daf24f202af82441c0c5b3c2feb",
+   "interfaces/AbridgedTokenInterfaces.sol": "100bc2d682fd31c2277040c4cb363a7ebcf24454ecb44231d8a8d20b0fa81ea4",
+   "interfaces/ConsiderationEventsAndErrors.sol": "887d51b3861d3db847e85a03aa2c54fb3c6ffdaa5a1b0f079650c3ae8902c85f",
+   "interfaces/EIP1271Interface.sol": "f1bbd574e9616ff3a8689f87827d91c408b3a1aa050879ec4f5f3775490db6b7",
+   "interfaces/ZoneInterface.sol": "6551c94577bb326e183350ef1d123cb80b88e6ced046cfba5e2ecf03141c9588",
+   "lib/ConsiderationBase.sol": "167dae4123bad1709e091225135dbe2b00f03cfebd55fb1f6bb238adb4c60f08",
+   "lib/ConsiderationConstants.sol": "511d698b612d838cb6355fdc4ce86ef70cf1d904feeab467f477fc9fe6e9ce0e",
+   "lib/ConsiderationEnums.sol": "50fd789f09899570584f759001ee8e320ff21fece2615a1771e17167eb11b399",
+   "lib/ConsiderationInternal.sol": "5b1b9bb3521bfb8320fc80e697a851bd20fa6df4f965d3cc5dea94ea5ed578f3",
+   "lib/ConsiderationInternalView.sol": "adee50246d49dfb52ec5f692e2b122187229cfa06a80bd8130cbf2ff6f958885",
+   "lib/ConsiderationPure.sol": "6f29bb3fa0210bd0f66e9ffeb5a1195970db75fd64d9373849e2447f8bd77d1f",
+   "lib/ConsiderationStructs.sol": "325a3c9738da63f59ba3668b161b599905005be0b15291af9e8cb82ef065d671"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 8,
+  "immutable_harness": 8,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mstore` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "control",
+   "if` at `ConsiderationInternalView._verifySignatureViaERC1271 line 289",
+   "_verifySignatureViaERC1271"
+  ],
+  [
+   "control",
+   "if` at `ConsiderationPure._assertIsValidOrderStaticcallSuccess line 982",
+   "_assertIsValidOrderStaticcallSuccess"
+  ],
+  [
+   "control",
+   "if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258",
+   "_revertWithReasonIfOneIsReturned"
+  ],
+  [
+   "state_op",
+   "calldatacopy",
+   "_prepareBasicFulfillmentFromCalldata"
+  ],
+  [
+   "state_op",
+   "mload",
+   "_prepareBasicFulfillmentFromCalldata"
+  ],
+  [
+   "state_op",
+   "mload",
+   "_verifySignature"
+  ],
+  [
+   "state_op",
+   "mstore",
+   "_hashDigest"
+  ],
+  [
+   "state_op",
+   "mstore",
+   "_prepareBasicFulfillmentFromCalldata"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 254",
+   "_prepareBasicFulfillmentFromCalldata"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 255",
+   "_prepareBasicFulfillmentFromCalldata"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 256",
+   "_prepareBasicFulfillmentFromCalldata"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 278",
+   "_prepareBasicFulfillmentFromCalldata"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `ConsiderationInternal._prepareBasicFulfillmentFromCalldata line 384",
+   "_prepareBasicFulfillmentFromCalldata"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

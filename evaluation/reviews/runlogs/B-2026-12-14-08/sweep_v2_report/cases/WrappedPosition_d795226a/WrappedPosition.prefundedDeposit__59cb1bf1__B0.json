@@ -1,0 +1,245 @@
+{
+ "case_id": "WrappedPosition_d795226a::WrappedPosition.prefundedDeposit(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|1438:398:0",
+ "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol",
+ "file": "norm_sources/WrappedPosition_d795226a/WrappedPosition.sol",
+ "contract": "WrappedPosition",
+ "function": "prefundedDeposit",
+ "sig": "prefundedDeposit(address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_destination",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "balanceOf[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "balanceOf[msg.sender]",
+   "value": 10,
+   "storage": {
+    "slot": "0xc651ee22c6951bb8b5bd29e8210fb394645a94315fe10eff2cc73de1aa75c137",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "balanceOf[a1]",
+   "index_sources": [
+    "_destination"
+   ],
+   "slot": "balanceOf[_destination]",
+   "value": 20,
+   "storage": {
+    "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "_deposit()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "balanceOf[msg.sender]",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "balanceOf[_destination]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_destination": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "balanceOf[msg.sender]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "balanceOf[_destination]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 1,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_destination": "direct",
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "48d2c37dd71ca5f8",
+  "source_sha256": {
+   "WrappedPosition.sol": "9c7792177b2db02168539b8ebe50f00f74cf4fc96bbe720118b167cae9f5902e",
+   "interfaces/IERC20.sol": "38e5f66587c37d41ffe28c09d367a07a4a681de76846bd351ac68a0818098456",
+   "interfaces/IERC20Permit.sol": "977ef39a985489184da53d812c297680170a7730538716511d5dc122138575f2",
+   "interfaces/IWETH.sol": "a1475bab6660dd804a16dff2b3db549c9c48aee0c4f5fe0dcde6182b03719763",
+   "interfaces/IWrappedPosition.sol": "6b5a389e7d196c91af2897549afdd03543d6394e780519e7a5d058ceebba9805",
+   "libraries/ERC20.sol": "8d87a9469fc55daffa6f43c0c0ac01f1f04c3873c280681f397a2a073f4bf932"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

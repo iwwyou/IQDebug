@@ -1,0 +1,86 @@
+{
+ "new": "b11_ga100",
+ "old": "b10h_ga100",
+ "dist": {
+  "b11_ga100": {
+   "normal": 84,
+   "panic 0x11": 3,
+   "revert": 13
+  },
+  "b10h_ga100": {
+   "normal": 82,
+   "panic 0x11": 4,
+   "revert": 14
+  }
+ },
+ "only_in_one": [],
+ "flip": [
+  {
+   "case_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0",
+   "old": "revert",
+   "new": "normal"
+  },
+  {
+   "case_id": "VotingEscrow_02ba21bc::VotingEscrow.withdraw()#B0",
+   "old": "panic 0x11",
+   "new": "normal"
+  }
+ ],
+ "inputs_same": {
+  "n": 96,
+  "exit_same": 96,
+  "path_sig_same": 96,
+  "mismatch": []
+ },
+ "inputs_differ": {
+  "n": 4,
+  "cases": [
+   {
+    "case_id": "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0",
+    "inputs_changed": [
+     "param.advancedOrder.parameters.endTime"
+    ],
+    "n_changed": 1
+   },
+   {
+    "case_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0",
+    "inputs_changed": [
+     "state.latestProposalIds[sender]",
+     "state.proposals[1].againstVotes",
+     "state.proposals[1].canceled",
+     "state.proposals[1].endBlock",
+     "state.proposals[1].eta",
+     "state.proposals[1].executed",
+     "state.proposals[1].forVotes",
+     "state.proposals[1].startBlock",
+     "state.proposals[2].againstVotes",
+     "state.proposals[2].canceled",
+     "state.proposals[2].endBlock",
+     "state.proposals[2].eta"
+    ],
+    "n_changed": 15
+   },
+   {
+    "case_id": "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0",
+    "inputs_changed": [
+     "state.calibrations[0x1100000000000000000000000000000000000000000000000000000000000000].maturity"
+    ],
+    "n_changed": 1
+   },
+   {
+    "case_id": "VotingEscrow_02ba21bc::VotingEscrow.withdraw()#B0",
+    "inputs_changed": [
+     "state._totalSupply"
+    ],
+    "n_changed": 1
+   }
+  ]
+ },
+ "non_input_keys_changed": {
+  "base_point": 100,
+  "iqdebug": 4,
+  "range": 2
+ },
+ "new_stops_from_normal": [],
+ "criterion_g_pass": true
+}

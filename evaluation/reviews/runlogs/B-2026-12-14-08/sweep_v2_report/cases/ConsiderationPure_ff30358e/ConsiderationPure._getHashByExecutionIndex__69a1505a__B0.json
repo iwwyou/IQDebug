@@ -1,0 +1,424 @@
+{
+ "case_id": "ConsiderationPure_ff30358e::ConsiderationPure._getHashByExecutionIndex(struct Execution[],uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationPure.sol|ConsiderationPure|24080:441:6",
+ "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationPure.sol",
+ "file": "norm_sources/ConsiderationPure_ff30358e/lib/ConsiderationPure.sol",
+ "contract": "ConsiderationPure",
+ "function": "_getHashByExecutionIndex",
+ "sig": "_getHashByExecutionIndex(struct Execution[],uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  },
+  "a8": {
+   "hex": "0x0000000000000000000000000000000000010008",
+   "id": 65544
+  },
+  "a9": {
+   "hex": "0x0000000000000000000000000000000000010009",
+   "id": 65545
+  },
+  "a10": {
+   "hex": "0x000000000000000000000000000000000001000a",
+   "id": 65546
+  },
+  "a11": {
+   "hex": "0x000000000000000000000000000000000001000b",
+   "id": 65547
+  },
+  "a12": {
+   "hex": "0x000000000000000000000000000000000001000c",
+   "id": 65548
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "executions",
+   "type": "struct Execution[]",
+   "fields": [
+    {
+     "path": "executions",
+     "length": 3
+    },
+    {
+     "path": "executions[0].item.itemType",
+     "slot": "executions[0].item.itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "executions[0].item.token",
+     "slot": "executions[0].item.token",
+     "value": "a1"
+    },
+    {
+     "path": "executions[0].item.identifier",
+     "slot": "executions[0].item.identifier",
+     "value": 10
+    },
+    {
+     "path": "executions[0].item.amount",
+     "slot": "executions[0].item.amount",
+     "value": 20
+    },
+    {
+     "path": "executions[0].item.recipient",
+     "slot": "executions[0].item.recipient",
+     "value": "a2"
+    },
+    {
+     "path": "executions[0].offerer",
+     "slot": "executions[0].offerer",
+     "value": "a3"
+    },
+    {
+     "path": "executions[0].conduit",
+     "slot": "executions[0].conduit",
+     "value": "a4"
+    },
+    {
+     "path": "executions[1].item.itemType",
+     "slot": "executions[1].item.itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "executions[1].item.token",
+     "slot": "executions[1].item.token",
+     "value": "a5"
+    },
+    {
+     "path": "executions[1].item.identifier",
+     "slot": "executions[1].item.identifier",
+     "value": 30
+    },
+    {
+     "path": "executions[1].item.amount",
+     "slot": "executions[1].item.amount",
+     "value": 40
+    },
+    {
+     "path": "executions[1].item.recipient",
+     "slot": "executions[1].item.recipient",
+     "value": "a6"
+    },
+    {
+     "path": "executions[1].offerer",
+     "slot": "executions[1].offerer",
+     "value": "a7"
+    },
+    {
+     "path": "executions[1].conduit",
+     "slot": "executions[1].conduit",
+     "value": "a8"
+    },
+    {
+     "path": "executions[2].item.itemType",
+     "slot": "executions[2].item.itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "executions[2].item.token",
+     "slot": "executions[2].item.token",
+     "value": "a9"
+    },
+    {
+     "path": "executions[2].item.identifier",
+     "slot": "executions[2].item.identifier",
+     "value": 50
+    },
+    {
+     "path": "executions[2].item.amount",
+     "slot": "executions[2].item.amount",
+     "value": 60
+    },
+    {
+     "path": "executions[2].item.recipient",
+     "slot": "executions[2].item.recipient",
+     "value": "a10"
+    },
+    {
+     "path": "executions[2].offerer",
+     "slot": "executions[2].offerer",
+     "value": "a11"
+    },
+    {
+     "path": "executions[2].conduit",
+     "slot": "executions[2].conduit",
+     "value": "a12"
+    }
+   ]
+  },
+  {
+   "name": "executionIndex",
+   "type": "uint256",
+   "value": 0
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "_hashBatchableItemIdentifier: Yul `mstore`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "executions[0].item.itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "executions[0].item.token": {
+   "t": "address",
+   "id": 65537
+  },
+  "executions[0].item.identifier": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "executions[0].item.amount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "executions[0].item.recipient": {
+   "t": "address",
+   "id": 65538
+  },
+  "executions[0].offerer": {
+   "t": "address",
+   "id": 65539
+  },
+  "executions[0].conduit": {
+   "t": "address",
+   "id": 65540
+  },
+  "executions[1].item.itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "executions[1].item.token": {
+   "t": "address",
+   "id": 65541
+  },
+  "executions[1].item.identifier": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "executions[1].item.amount": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "executions[1].item.recipient": {
+   "t": "address",
+   "id": 65542
+  },
+  "executions[1].offerer": {
+   "t": "address",
+   "id": 65543
+  },
+  "executions[1].conduit": {
+   "t": "address",
+   "id": 65544
+  },
+  "executions[2].item.itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "executions[2].item.token": {
+   "t": "address",
+   "id": 65545
+  },
+  "executions[2].item.identifier": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "executions[2].item.amount": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "executions[2].item.recipient": {
+   "t": "address",
+   "id": 65546
+  },
+  "executions[2].offerer": {
+   "t": "address",
+   "id": 65547
+  },
+  "executions[2].conduit": {
+   "t": "address",
+   "id": 65548
+  },
+  "executionIndex": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {
+   "executionIndex": 3
+  },
+  "array_index": [
+   {
+    "slot": "executionIndex",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 70,
+    "arrays": [
+     {
+      "base": "executions",
+      "length": 3,
+      "where": {
+       "file": "lib/ConsiderationPure.sol",
+       "line": 1066,
+       "src": "lib/ConsiderationPure.sol:24263:26"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": [
+   "_hashBatchableItemIdentifier: Yul `mstore`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "dc993a6c048767df",
+  "source_sha256": {
+   "interfaces/AbridgedProxyInterfaces.sol": "e35d0c1b7aff4c121975d2282a04ded61d2b4daf24f202af82441c0c5b3c2feb",
+   "interfaces/ConsiderationEventsAndErrors.sol": "887d51b3861d3db847e85a03aa2c54fb3c6ffdaa5a1b0f079650c3ae8902c85f",
+   "interfaces/ZoneInterface.sol": "6551c94577bb326e183350ef1d123cb80b88e6ced046cfba5e2ecf03141c9588",
+   "lib/ConsiderationBase.sol": "167dae4123bad1709e091225135dbe2b00f03cfebd55fb1f6bb238adb4c60f08",
+   "lib/ConsiderationConstants.sol": "511d698b612d838cb6355fdc4ce86ef70cf1d904feeab467f477fc9fe6e9ce0e",
+   "lib/ConsiderationEnums.sol": "50fd789f09899570584f759001ee8e320ff21fece2615a1771e17167eb11b399",
+   "lib/ConsiderationPure.sol": "6f29bb3fa0210bd0f66e9ffeb5a1195970db75fd64d9373849e2447f8bd77d1f",
+   "lib/ConsiderationStructs.sol": "325a3c9738da63f59ba3668b161b599905005be0b15291af9e8cb82ef065d671"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mstore` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "state_op",
+   "mstore",
+   "_hashBatchableItemIdentifier"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

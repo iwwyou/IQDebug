@@ -1,0 +1,912 @@
+{
+ "case_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.castVoteInternal(address,uint256,uint8)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|9468:1040:0",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol",
+ "file": "norm_sources/GovernorBravoDelegate_a9457620/GovernorBravoDelegate.sol",
+ "contract": "GovernorBravoDelegate",
+ "function": "castVoteInternal",
+ "sig": "castVoteInternal(address,uint256,uint8)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "voter",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "proposalId",
+   "type": "uint256",
+   "value": 21
+  },
+  {
+   "name": "support",
+   "type": "uint8",
+   "value": 2
+  }
+ ],
+ "state": [
+  {
+   "path": "initialProposalId",
+   "slot": "initialProposalId",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposalCount",
+   "slot": "proposalCount",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "timelock",
+   "slot": "timelock",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "contract TimelockInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "comp",
+   "slot": "comp",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 0,
+    "type": "contract CompInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[21].startBlock",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].startBlock",
+   "value": 17999999,
+   "storage": {
+    "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de53758d",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[21].againstVotes",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].againstVotes",
+   "value": 40,
+   "storage": {
+    "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de537590",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[21].forVotes",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].forVotes",
+   "value": 400000000000000000000000,
+   "storage": {
+    "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de53758f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[21].abstainVotes",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].abstainVotes",
+   "value": 1699999941,
+   "storage": {
+    "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de537591",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[21].canceled",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].canceled",
+   "value": false,
+   "storage": {
+    "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de537592",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[21].endBlock",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].endBlock",
+   "value": 17999999,
+   "storage": {
+    "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de53758e",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[21].eta",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].eta",
+   "value": 1,
+   "storage": {
+    "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de537588",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[21].executed",
+   "index_sources": [
+    "proposalId"
+   ],
+   "slot": "proposals[proposalId].executed",
+   "value": false,
+   "storage": {
+    "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de537592",
+    "offset": 1,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "comp.getPriorVotes()",
+   "value": 60,
+   "call": {
+    "receiver": "comp",
+    "receiver_address": "a3",
+    "function": "getPriorVotes",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getPriorVotes(address,uint256)",
+      "0x782d6fe1"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "timelock.GRACE_PERIOD()",
+   "value": 70,
+   "call": {
+    "receiver": "timelock",
+    "receiver_address": "a2",
+    "function": "GRACE_PERIOD",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "GRACE_PERIOD()",
+      "0xc1a287e2"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "support",
+    "center": 2,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      1,
+      3
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "<=",
+     "c": 2,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 261,
+      "src": "GovernorBravoDelegate.sol:9690:75"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "initialProposalId",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "proposalCount",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalId].startBlock",
+    "center": 17999999,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      17999998,
+      18000000
+     ],
+     "2": [
+      17999997,
+      18000001
+     ],
+     "3": [
+      17999996,
+      18000002
+     ],
+     "4": [
+      17999995,
+      18000003
+     ],
+     "5": [
+      17999994,
+      18000004
+     ]
+    },
+    "boundary": {
+     "op": ">=",
+     "c": 18000000,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 203,
+      "src": "GovernorBravoDelegate.sol:7656:688"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "proposals[proposalId].againstVotes",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalId].forVotes",
+    "center": 400000000000000000000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      399999999999999999999999,
+      400000000000000000000001
+     ],
+     "2": [
+      399999999999999999999998,
+      400000000000000000000002
+     ],
+     "3": [
+      399999999999999999999997,
+      400000000000000000000003
+     ],
+     "4": [
+      399999999999999999999996,
+      400000000000000000000004
+     ],
+     "5": [
+      399999999999999999999995,
+      400000000000000000000005
+     ]
+    },
+    "boundary": {
+     "op": "<",
+     "c": 400000000000000000000000,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 207,
+      "src": "GovernorBravoDelegate.sol:7853:491"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "proposals[proposalId].abstainVotes",
+    "center": 1699999941,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999940,
+      1699999942
+     ],
+     "2": [
+      1699999939,
+      1699999943
+     ],
+     "3": [
+      1699999938,
+      1699999944
+     ],
+     "4": [
+      1699999937,
+      1699999945
+     ],
+     "5": [
+      1699999936,
+      1699999946
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalId].endBlock",
+    "center": 17999999,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      17999998,
+      18000000
+     ],
+     "2": [
+      17999997,
+      18000001
+     ],
+     "3": [
+      17999996,
+      18000002
+     ],
+     "4": [
+      17999995,
+      18000003
+     ],
+     "5": [
+      17999994,
+      18000004
+     ]
+    },
+    "boundary": {
+     "op": ">=",
+     "c": 18000000,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 205,
+      "src": "GovernorBravoDelegate.sol:7756:588"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "proposals[proposalId].eta",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 209,
+      "src": "GovernorBravoDelegate.sol:7996:348"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "proposalId",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 5,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "voter": {
+   "t": "address",
+   "id": 65537
+  },
+  "proposalId": {
+   "t": "interval",
+   "lo": "21",
+   "hi": "21"
+  },
+  "support": {
+   "t": "interval",
+   "lo": "2",
+   "hi": "2"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "initialProposalId": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "proposalCount": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "timelock": {
+   "t": "address",
+   "id": 65538
+  },
+  "comp": {
+   "t": "address",
+   "id": 65539
+  },
+  "proposals[proposalId].startBlock": {
+   "t": "interval",
+   "lo": "17999999",
+   "hi": "17999999"
+  },
+  "proposals[proposalId].againstVotes": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "proposals[proposalId].forVotes": {
+   "t": "interval",
+   "lo": "400000000000000000000000",
+   "hi": "400000000000000000000000"
+  },
+  "proposals[proposalId].abstainVotes": {
+   "t": "interval",
+   "lo": "1699999941",
+   "hi": "1699999941"
+  },
+  "proposals[proposalId].canceled": {
+   "t": "bool",
+   "v": "false"
+  },
+  "proposals[proposalId].endBlock": {
+   "t": "interval",
+   "lo": "17999999",
+   "hi": "17999999"
+  },
+  "proposals[proposalId].eta": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "proposals[proposalId].executed": {
+   "t": "bool",
+   "v": "false"
+  },
+  "comp.getPriorVotes()": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "timelock.GRACE_PERIOD()": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "proposals[proposalId].startBlock": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 203,
+     "src": "GovernorBravoDelegate.sol:7656:688"
+    },
+    "via_local": true,
+    "context_const": "block.number",
+    "op": ">=",
+    "c": 18000000,
+    "truth": false
+   },
+   "proposals[proposalId].endBlock": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 205,
+     "src": "GovernorBravoDelegate.sol:7756:588"
+    },
+    "via_local": true,
+    "context_const": "block.number",
+    "op": ">=",
+    "c": 18000000,
+    "truth": false
+   },
+   "proposals[proposalId].forVotes": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 207,
+     "src": "GovernorBravoDelegate.sol:7853:491"
+    },
+    "via_local": true,
+    "op": "<",
+    "c": 400000000000000000000000,
+    "truth": false
+   },
+   "proposals[proposalId].eta": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 209,
+     "src": "GovernorBravoDelegate.sol:7996:348"
+    },
+    "via_local": true,
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "support": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 261,
+     "src": "GovernorBravoDelegate.sol:9690:75"
+    },
+    "op": "<=",
+    "c": 2,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "support",
+    "kept": 2,
+    "wanted": 0,
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 267,
+     "src": "GovernorBravoDelegate.sol:10066:313"
+    }
+   },
+   {
+    "slot": "support",
+    "kept": 2,
+    "wanted": 1,
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 269,
+     "src": "GovernorBravoDelegate.sol:10175:204"
+    }
+   }
+  ],
+  "unmatched": 10,
+  "unmatched_why": {
+   "not_direct": 7,
+   "slot_vs_slot": 3
+  },
+  "early_return": 7,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 13,
+   "soft_sat": 13,
+   "changed": [
+    {
+     "slot": "proposalId",
+     "from": 10,
+     "to": 21
+    },
+    {
+     "slot": "proposals[proposalId].abstainVotes",
+     "from": 50,
+     "to": 1699999941
+    },
+    {
+     "slot": "proposals[proposalId].canceled",
+     "from": true,
+     "to": false
+    },
+    {
+     "slot": "proposals[proposalId].executed",
+     "from": true,
+     "to": false
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "branchy_call",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 260,
+      "src": "GovernorBravoDelegate.sol:9577:103"
+     }
+    },
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 264,
+      "src": "GovernorBravoDelegate.sol:9894:90"
+     }
+    },
+    {
+     "why": [
+      "written_before"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 378,
+      "src": "GovernorBravoDelegate.sol:13191:36"
+     }
+    }
+   ],
+   "arith": {
+    "total": 3,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 30
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "proposalId": "direct",
+   "voter": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "cbd25067cb887dcf",
+  "source_sha256": {
+   "GovernorBravoDelegate.sol": "600ebb93136819461c10a5471ed2816e9de8c600c5616c1824b030914e89e755",
+   "GovernorBravoInterfaces.sol": "019270ac97f5e6b7ba53e3eae63e00fa9049eaf9ff31e81ddca8a2320dcac604"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 12,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

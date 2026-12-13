@@ -1,0 +1,31 @@
+{
+ "started": "2026-12-14T00:39:54",
+ "argv": [
+  "--first",
+  "100",
+  "--cases",
+  "../../Dataset/cases_b11",
+  "--ctor-deps",
+  "../../reviews/evidence/ctor_deps_pilot.json",
+  "--no-perturb",
+  "--out",
+  "b11_ga100"
+ ],
+ "harness_version": {
+  "case_v2.py": "bded6a525043",
+  "exec_record.py": "bdc656238324",
+  "run_exec_v2.py": "c0999846a88a",
+  "common.py": "50096fa4d71f"
+ },
+ "cases_dir": "cases_b11",
+ "generator": "d2-b.11",
+ "manifest_sha256": "47b0049b4da99db53e8a15acbd6d3b332fd65466b3883d5f4911c2a10823add2",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0",
+ "ctor_deps": {
+  "file": "../reviews/evidence/ctor_deps_pilot.json",
+  "sha256": "d95c69ef4120b3a0f0e8b6cebe127e1b978295d0a451b32fcadc1e8f33d2bfdf",
+  "version": "ctor-deps-2"
+ },
+ "perturb": false
+}

@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -26,7 +27,15 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DS = ROOT / "evaluation" / "Dataset"
 PY = ROOT / ".venv" / "Scripts" / "python.exe"
-GEN_FILES = ("gen_cases.py", "make_cases.py", "base_point.py", "ast_conds.py", "storage_paths.py", "f0_measure.py")
+GEN_FILES = ("gen_cases.py", "make_cases.py", "base_point.py", "ast_conds.py", "storage_paths.py", "f0_measure.py",
+             "z3_ast.py")   # z3_ast.py: d2-b.10 z3 단계(B-2026-12-14-05 에서 더함)
+# (B-2026-12-14-09) GEN_FILES 는 폐포의 뿌리다. 기록·확인 대상은 _gen_closure() 가 import 를 따라 정한다 —
+# 손 목록은 z3_plan.py 등 4 개를 빠뜨렸다(B-2026-12-14-06).
+# 커밋·작업 트리 일치 확인 대상(B-2026-12-14-05): 엔진 경로 + 생성기 폐포
+ENGINE_PATHS = ("Parser", "Analyzer", "Interpreter", "Domain", "Utils", "Dependencies", "engine_api.py")
+# 생성기 모듈이 sys.path 에 넣는 폴더(gen_cases·make_cases: Dataset·저장소 뿌리, f0_measure: 뿌리·Dataset·temp,
+# compile_survey: Dataset·DAppSCAN). import 이름은 이 폴더들에서 찾는다.
+MODULE_DIRS = (DS, ROOT, ROOT / "temp", ROOT / "evaluation" / "DAppSCAN")
 LABEL = "확인 묶음 제외 집합"
 SEALED = ROOT / "evaluation" / "baselines" / "sealed"
 BAD_ENGINE_CHECK = {"engine_error", "diagnostic_error", "func_timeout", "memory_cap", "target_timeout", "timeout", "worker_error"}
@@ -65,6 +74,70 @@ def _deps_check() -> dict:
     return {"engine_fingerprint": fp, "targets_checked": sum(1 for p in (DS / "deps").iterdir() if p.is_dir())}
 
 
+def _gen_closure() -> list[pathlib.Path]:
+    """(B-2026-12-14-09) GEN_FILES 에서 시작해 import 문(함수 안 import 포함)을 따라간 .py 파일(정렬된 절대 경로).
+    - 이름의 첫 마디가 MODULE_DIRS 의 `<이름>.py` 하나로 풀리면 그 파일을 넣고 다시 따라간다.
+    - 폴더(패키지)로 풀리면 ENGINE_PATHS 안이어야 한다 — 엔진 쪽은 deps 지문과 디렉터리 단위 _git_check 가 덮는다. 밖이면 멈춘다.
+    - 둘 이상으로 풀리면(파일 둘, 파일과 폴더) 어느 것이 실릴지 sys.path 순서에 달리므로 멈춘다.
+    - 어디에도 없으면 표준·외부 라이브러리다. 상대 import 는 다루지 않으므로 멈춘다.
+    하위 프로세스는 모두 자기 파일(`__file__ --worker`)을 다시 부르므로 import 폐포가 실행 코드 전체다."""
+    todo, seen = [DS / f for f in GEN_FILES], set()
+    while todo:
+        p = todo.pop()
+        if p in seen:
+            continue
+        seen.add(p)
+        for node in ast.walk(ast.parse(p.read_text(encoding="utf-8"), filename=str(p))):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                if node.level:
+                    raise SystemExit(f"{p.relative_to(ROOT)}:{node.lineno}: 상대 import 는 폐포 계산이 다루지 않는다")
+                names = [node.module]
+            else:
+                continue
+            for name in names:
+                top = name.split(".")[0]
+                hits = [d / f"{top}.py" for d in MODULE_DIRS if (d / f"{top}.py").is_file()] \
+                    + [d / top for d in MODULE_DIRS if (d / top).is_dir()]
+                if not hits:
+                    continue
+                if len(hits) > 1:
+                    raise SystemExit(f"{p.relative_to(ROOT)}:{node.lineno}: import {name} 이 여러 곳으로 풀린다: "
+                                     + ", ".join(h.relative_to(ROOT).as_posix() for h in hits))
+                h = hits[0]
+                if h.is_dir():
+                    if h.relative_to(ROOT).as_posix() not in ENGINE_PATHS:
+                        raise SystemExit(f"{p.relative_to(ROOT)}:{node.lineno}: import {name} 이 ENGINE_PATHS 밖 패키지 {h.relative_to(ROOT)} 로 풀린다")
+                    continue
+                todo.append(h)
+    return sorted(seen, key=lambda x: x.relative_to(ROOT).as_posix())
+
+
+def _git_check(commit: str, closure: list[pathlib.Path]) -> dict:
+    """(B-2026-12-14-05) --commit 이 지금 HEAD 이고, 엔진 경로·생성기 폐포 파일에 커밋되지 않은 변경(추적·미추적)이 없는지.
+    어긋나면 멈춘다 — 케이스의 engine_commit 이 실제로 돈 코드와 다르게 남지 않게 한다.
+    (B-2026-12-14-09) 생성기 파일은 손 목록 대신 _gen_closure() 결과를 쓴다."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=str(ROOT), capture_output=True, text=True, check=True).stdout.strip()
+    head = git("rev-parse", "HEAD")
+    if not head.startswith(commit.lower()):
+        raise SystemExit(f"--commit {commit} 이 HEAD {head} 와 다르다")
+    paths = list(ENGINE_PATHS) + [r for r in (p.relative_to(ROOT).as_posix() for p in closure) if r not in ENGINE_PATHS]
+    untracked = [r for r in paths if not git("ls-files", "--", r)]
+    if untracked:
+        raise SystemExit("엔진·생성기 경로 중 git 이 추적하지 않는 것이 있다(커밋과 대조할 수 없다):\n  " + "\n  ".join(untracked))
+    dirty = [l for l in git("status", "--porcelain", "--untracked-files=all", "--", *paths).splitlines() if l.strip()]
+    if dirty:
+        raise SystemExit("엔진·생성기 경로에 커밋되지 않은 변경이 있다:\n  " + "\n  ".join(dirty[:20]))
+    return {"head": head, "paths_checked": paths, "dirty": []}
+
+
+def _z3_version() -> str | None:
+    r = subprocess.run([str(PY), "-c", "import z3; print(z3.get_version_string())"], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
 def cmd_run(a) -> None:
     out = pathlib.Path(a.out).resolve()
     defs = pathlib.Path(a.defs).resolve()
@@ -75,6 +148,8 @@ def cmd_run(a) -> None:
         if SEALED not in path.parents:
             raise SystemExit(f"{what} 는 봉인 폴더 {SEALED} 안쪽이어야 한다: {path}")
     n_defs = sum(1 for x in defs.read_text(encoding="utf-8").splitlines() if x.strip())
+    closure = _gen_closure()
+    git_info = _git_check(a.commit, closure)
     deps = _deps_check()
     cmd = [str(PY), "-u", str(DS / "gen_cases.py"), "--boundary", "--defs", str(defs), "--out", str(out),
            "--commit", a.commit, "--timeout", str(a.target_timeout)]
@@ -85,8 +160,10 @@ def cmd_run(a) -> None:
             "commit": a.commit, "func_timeout_s": a.func_timeout, "target_timeout_s": a.target_timeout,
             "defs_sha256": _sha(defs), "n_defs": n_defs, "population_label": LABEL,
             "generator_files_sha256": {f: _sha(DS / f) for f in GEN_FILES},
+            # (B-2026-12-14-09) 생성기 import 폐포 전체(저장소 상대 경로) — 위 뿌리 7 개를 포함한다
+            "generator_closure_sha256": {p.relative_to(ROOT).as_posix(): _sha(p) for p in closure},
             "version": {"gen_cases": _version("gen_cases.py"), "base_point": _version("base_point.py")},
-            "deps": deps, "python": sys.version.split()[0]}
+            "deps": deps, "python": sys.version.split()[0], "git": git_info, "z3": _z3_version()}
     log = out.with_name(out.name + ".log")
     mpath = out.with_name(out.name + ".meta.json")
     mpath.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")

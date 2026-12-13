@@ -1,0 +1,784 @@
+{
+ "case_id": "CToken_1ad2fa00::CToken.redeemInternal(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|9095:269:0",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol",
+ "file": "norm_sources/CToken_1ad2fa00/CToken.sol",
+ "contract": "CToken",
+ "function": "redeemInternal",
+ "sig": "redeemInternal(uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "redeemTokens",
+   "type": "uint256",
+   "value": 0
+  }
+ ],
+ "state": [
+  {
+   "path": "_notEntered",
+   "slot": "_notEntered",
+   "value": true,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "comptroller",
+   "slot": "comptroller",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "contract ComptrollerInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "interestRateModel",
+   "slot": "interestRateModel",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "contract InterestRateModel",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "initialExchangeRateMantissa",
+   "slot": "initialExchangeRateMantissa",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserveFactorMantissa",
+   "slot": "reserveFactorMantissa",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "accrualBlockNumber",
+   "slot": "accrualBlockNumber",
+   "value": 17999999,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "borrowIndex",
+   "slot": "borrowIndex",
+   "value": 30,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalBorrows",
+   "slot": "totalBorrows",
+   "value": 40,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalReserves",
+   "slot": "totalReserves",
+   "value": 50,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalSupply",
+   "slot": "totalSupply",
+   "value": 1,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000d",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "accountTokens[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "accountTokens[payable(msg.sender)]",
+   "value": 60,
+   "storage": {
+    "slot": "0x97de1e47b72f3681cfabddddef3e13a8b59ce5dd6ae1a2ee4cb8c1c9f590855c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "interestRateModel.getBorrowRate()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, InterestRateModel.getBorrowRate view)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  },
+  {
+   "slot": "comptroller.redeemAllowed()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, ComptrollerInterface.redeemAllowed nonpayable)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  },
+  {
+   "slot": "comptroller.redeemVerify()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, ComptrollerInterface.redeemVerify nonpayable)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  },
+  {
+   "slot": "getCashPrior()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  },
+  {
+   "slot": "doTransferOut()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "redeemTokens",
+    "center": 0,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "CToken.sol",
+      "line": 493,
+      "src": "CToken.sol:9775:107"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "initialExchangeRateMantissa",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "reserveFactorMantissa",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "accrualBlockNumber",
+    "center": 17999999,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      17999998,
+      18000000
+     ],
+     "2": [
+      17999997,
+      18000001
+     ],
+     "3": [
+      17999996,
+      18000002
+     ],
+     "4": [
+      17999995,
+      18000003
+     ],
+     "5": [
+      17999994,
+      18000004
+     ]
+    }
+   },
+   {
+    "slot": "borrowIndex",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "totalBorrows",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "totalReserves",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "totalSupply",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "CToken.sol",
+      "line": 295,
+      "src": "CToken.sol:5921:396"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "accountTokens[payable(msg.sender)]",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": [],
+   "z3_changed": [
+    {
+     "slot": "accrualBlockNumber",
+     "center": 17999999,
+     "op": "==",
+     "c": 18000000
+    }
+   ]
+  }
+ },
+ "iqdebug": {
+  "redeemTokens": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_notEntered": {
+   "t": "bool",
+   "v": "true"
+  },
+  "comptroller": {
+   "t": "address",
+   "id": 65537
+  },
+  "interestRateModel": {
+   "t": "address",
+   "id": 65538
+  },
+  "initialExchangeRateMantissa": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "reserveFactorMantissa": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "accrualBlockNumber": {
+   "t": "interval",
+   "lo": "17999999",
+   "hi": "17999999"
+  },
+  "borrowIndex": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "totalBorrows": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "totalReserves": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "totalSupply": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "accountTokens[payable(msg.sender)]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "_notEntered": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "CToken.sol",
+     "line": 1196,
+     "src": "CToken.sol:23792:34"
+    },
+    "truth": true
+   },
+   "accrualBlockNumber": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "CToken.sol",
+     "line": 333,
+     "src": "CToken.sol:6628:91"
+    },
+    "via_local": true,
+    "context_const": "block.number",
+    "op": "==",
+    "c": 18000000,
+    "truth": false
+   },
+   "redeemTokens": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "CToken.sol",
+     "line": 493,
+     "src": "CToken.sol:9775:107"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   },
+   "totalSupply": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "CToken.sol",
+     "line": 295,
+     "src": "CToken.sol:5921:396"
+    },
+    "via_local": true,
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "redeemTokens",
+    "kept": 0,
+    "wanted": 1,
+    "where": {
+     "file": "CToken.sol",
+     "line": 501,
+     "src": "CToken.sol:10032:288"
+    }
+   }
+  ],
+  "unmatched": 5,
+  "unmatched_why": {
+   "not_direct": 4,
+   "written_before": 1
+  },
+  "early_return": 2,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 5,
+   "soft_sat": 5,
+   "changed": [
+    {
+     "slot": "accrualBlockNumber",
+     "from": 18000001,
+     "to": 17999999
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "CToken.sol",
+      "line": 345,
+      "src": "CToken.sol:7011:84"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "CToken.sol",
+      "line": 462,
+      "src": "CToken.sol:9209:89"
+     }
+    },
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "CToken.sol",
+      "line": 521,
+      "src": "CToken.sol:10420:85"
+     }
+    },
+    {
+     "why": [
+      "written_before"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "CToken.sol",
+      "line": 526,
+      "src": "CToken.sol:10516:98"
+     }
+    },
+    {
+     "why": [
+      "call",
+      "local_written"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "CToken.sol",
+      "line": 531,
+      "src": "CToken.sol:10625:97"
+     }
+    }
+   ],
+   "arith": {
+    "total": 13,
+    "unresolved": 11,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 11
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "0440de3b1121da2b",
+  "source_sha256": {
+   "CToken.sol": "c164ece7cb836ff73d10619a0421291fbafcaacaa6c9a7080b08c150e10d9a7e",
+   "CTokenInterfaces.sol": "79074fca0a0cac8562c7e1f58955cd83868b910cb501ca087a7ea7b9d66973c4",
+   "ComptrollerInterface.sol": "a1925546b30c19268eae8415064157e96df7934bb0644636bf2f93dc4268da53",
+   "EIP20Interface.sol": "3497810408c4e69001342543eb04c0ad85b7be513e57b123bc5ca778569e30f7",
+   "EIP20NonStandardInterface.sol": "a85637ccae29646451c6736c48077329f4e9be2d983403beb482b9acd1221190",
+   "ErrorReporter.sol": "5422b15627d16426a2b1af512734d80c1b200e0d3781978425a8bc0a149aff80",
+   "ExponentialNoError.sol": "f48d0e507e01f7de71ece7e10853c968ecbd62f930ffbe320628d558ae503788",
+   "InterestRateModel.sol": "676dc864c66bdcf236cd5fe443bf0ce70977ee65dd27bcca1c02dbf238f95808"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 11,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,333 @@
+{
+ "case_id": "Rewards_a8c84e26::Rewards.getSupplierAccruedAmount(address,address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|7181:568:0",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol",
+ "file": "norm_sources/Rewards_a8c84e26/Controller/Rewards.sol",
+ "contract": "Rewards",
+ "function": "getSupplierAccruedAmount",
+ "sig": "getSupplierAccruedAmount(address,address,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "pool",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "holder",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "poolIndex",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "supplierState[a2][a1].index",
+   "index_sources": [
+    "holder",
+    "pool"
+   ],
+   "slot": "supplierState[holder][pool].index",
+   "value": 10,
+   "storage": {
+    "slot": "0x3bcc57b955257d0e1405e567d90d5dfab90339ad84ff0b56df7af8519c60ff3b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "supplierState[a2][a1].accrued",
+   "index_sources": [
+    "holder",
+    "pool"
+   ],
+   "slot": "supplierState[holder][pool].accrued",
+   "value": 30,
+   "storage": {
+    "slot": "0x3bcc57b955257d0e1405e567d90d5dfab90339ad84ff0b56df7af8519c60ff3c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "getSupplierBalance()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "poolIndex",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "supplierState[holder][pool].index",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "supplierState[holder][pool].accrued",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "pool": {
+   "t": "address",
+   "id": 65537
+  },
+  "holder": {
+   "t": "address",
+   "id": 65538
+  },
+  "poolIndex": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "supplierState[holder][pool].index": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "supplierState[holder][pool].accrued": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 5,
+  "unmatched_why": {
+   "not_direct": 5
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [
+    {
+     "slot": "supplierState[holder][pool].index",
+     "from": 20,
+     "to": 10
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "utils/ExponentialDouble.sol",
+      "line": 81,
+      "src": "utils/ExponentialDouble.sol:2604:55"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "utils/ExponentialDouble.sol",
+      "line": 85,
+      "src": "utils/ExponentialDouble.sol:2692:33"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "utils/ExponentialDouble.sol",
+      "line": 31,
+      "src": "utils/ExponentialDouble.sol:839:29"
+     }
+    }
+   ],
+   "arith": {
+    "total": 5,
+    "unresolved": 4,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 7
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "holder": "direct",
+   "pool": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "12b99ced9e881cf2",
+  "source_sha256": {
+   "Controller/Rewards.sol": "f5a4555b5243d4abf8f0d8d74a50a565914e5e9360b33db7a89def2460273d13",
+   "utils/CarefulMath.sol": "9b6574c745aa0b37af3f8603d1143a5f46cead51784071d21c094ce0d3188dae",
+   "utils/ExponentialDouble.sol": "d5ca50b271388bcc8605c684cb280bcc232018436ee1ad2ff2adb5d8f02cb730"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

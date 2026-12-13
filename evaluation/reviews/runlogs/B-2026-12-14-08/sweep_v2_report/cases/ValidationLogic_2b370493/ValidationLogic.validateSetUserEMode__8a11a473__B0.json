@@ -1,0 +1,563 @@
+{
+ "case_id": "ValidationLogic_2b370493::ValidationLogic.validateSetUserEMode(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,uint256,uint8)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ValidationLogic.sol|ValidationLogic|18900:998:21",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ValidationLogic.sol",
+ "file": "norm_sources/ValidationLogic_2b370493/protocol/libraries/logic/ValidationLogic.sol",
+ "contract": "ValidationLogic",
+ "function": "validateSetUserEMode",
+ "sig": "validateSetUserEMode(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,uint256,uint8)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "reservesData",
+   "type": "mapping(address => struct DataTypes.ReserveData)",
+   "fields": [
+    {
+     "path": "reservesData[a1].configuration.data",
+     "index_sources": [
+      "reserves[0]"
+     ],
+     "slot": "reservesData[reserves[0]].configuration.data",
+     "value": 20
+    },
+    {
+     "path": "reservesData[a2].configuration.data",
+     "index_sources": [
+      "reserves[1]"
+     ],
+     "slot": "reservesData[reserves[1]].configuration.data",
+     "value": 30
+    },
+    {
+     "path": "reservesData[a3].configuration.data",
+     "index_sources": [
+      "reserves[2]"
+     ],
+     "slot": "reservesData[reserves[2]].configuration.data",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "name": "reserves",
+   "type": "mapping(uint256 => address)",
+   "fields": [
+    {
+     "path": "reserves[0]",
+     "slot": "reserves[0]",
+     "value": "a1"
+    },
+    {
+     "path": "reserves[1]",
+     "slot": "reserves[1]",
+     "value": "a2"
+    },
+    {
+     "path": "reserves[2]",
+     "slot": "reserves[2]",
+     "value": "a3"
+    }
+   ]
+  },
+  {
+   "name": "eModeCategories",
+   "type": "mapping(uint8 => struct DataTypes.EModeCategory)",
+   "fields": [
+    {
+     "path": "eModeCategories[0].liquidationThreshold",
+     "index_sources": [
+      "categoryId"
+     ],
+     "slot": "eModeCategories[categoryId].liquidationThreshold",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "name": "userConfig",
+   "type": "struct DataTypes.UserConfigurationMap",
+   "fields": [
+    {
+     "path": "userConfig.data",
+     "slot": "userConfig.data",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "name": "reservesCount",
+   "type": "uint256",
+   "value": 3
+  },
+  {
+   "name": "categoryId",
+   "type": "uint8",
+   "value": 0
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "reservesData",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "reserves",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "eModeCategories",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "reserves[i]",
+   "entry_key": "reserves[0]"
+  },
+  {
+   "slot": "reserves[i]",
+   "entry_key": "reserves[1]"
+  },
+  {
+   "slot": "reserves[i]",
+   "entry_key": "reserves[2]"
+  },
+  {
+   "slot": "reservesData[reserves[i]].configuration.data",
+   "entry_key": "reservesData[reserves[0]].configuration.data"
+  },
+  {
+   "slot": "reservesData[reserves[i]].configuration.data",
+   "entry_key": "reservesData[reserves[1]].configuration.data"
+  },
+  {
+   "slot": "reservesData[reserves[i]].configuration.data",
+   "entry_key": "reservesData[reserves[2]].configuration.data"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "userConfig.data",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "protocol/libraries/logic/ValidationLogic.sol",
+      "line": 666,
+      "src": "protocol/libraries/logic/ValidationLogic.sol:19392:47"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "eModeCategories[categoryId].liquidationThreshold",
+    "center": 10,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "reservesData[reserves[0]].configuration.data",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "reservesData[reserves[1]].configuration.data",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "reservesData[reserves[2]].configuration.data",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "reservesCount",
+    "kind": "control"
+   },
+   {
+    "slot": "categoryId",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "userConfig.data": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "reservesCount": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  },
+  "categoryId": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "eModeCategories[categoryId].liquidationThreshold": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "reserves[0]": {
+   "t": "address",
+   "id": 65537
+  },
+  "reserves[1]": {
+   "t": "address",
+   "id": 65538
+  },
+  "reserves[2]": {
+   "t": "address",
+   "id": 65539
+  },
+  "reservesData[reserves[0]].configuration.data": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "reservesData[reserves[1]].configuration.data": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "reservesData[reserves[2]].configuration.data": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "categoryId": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "protocol/libraries/logic/ValidationLogic.sol",
+     "line": 660,
+     "src": "protocol/libraries/logic/ValidationLogic.sol:19247:137"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   },
+   "userConfig.data": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "protocol/libraries/logic/ValidationLogic.sol",
+     "line": 666,
+     "src": "protocol/libraries/logic/ValidationLogic.sol:19392:47"
+    },
+    "getter": true,
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "categoryId",
+    "kept": 0,
+    "wanted": 1,
+    "where": {
+     "file": "protocol/libraries/logic/ValidationLogic.sol",
+     "line": 672,
+     "src": "protocol/libraries/logic/ValidationLogic.sol:19447:447"
+    }
+   }
+  ],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 3
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "protocol/libraries/configuration/UserConfiguration.sol",
+      "line": 87,
+      "src": "protocol/libraries/configuration/UserConfiguration.sol:1732:52"
+     }
+    },
+    {
+     "why": [
+      "bitop:>>"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "protocol/libraries/logic/ValidationLogic.sol",
+      "line": 678,
+      "src": "protocol/libraries/logic/ValidationLogic.sol:19721:136"
+     }
+    }
+   ],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {
+   "reservesCount": 3
+  },
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "categoryId": "direct",
+   "reserves": "direct",
+   "reservesCount": "control"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "62930377f7ee0f8c",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/Address.sol": "886579f9ce72347f46bc579bf1bd75f2c3eb48d37fbffcfe496aec48594afaa8",
+   "dependencies/openzeppelin/contracts/IERC20.sol": "1b9820035a12433bf4017f61cc2334b70bdd014531fe766e6cb0119b95055560",
+   "dependencies/openzeppelin/contracts/SafeERC20.sol": "983d4da42252f28eb6b5637c2f850344e03ca90e87a1f2e16436fb490f9d9034",
+   "interfaces/IAToken.sol": "50af9b73e695344f484d98c057200442b63b4a2a6c9166a6898491c63f18b722",
+   "interfaces/IAaveIncentivesController.sol": "3b1a51277db39c9ea06f26c34ecf3ca10973cceefb5600e22ba4aa12553cf1a9",
+   "interfaces/IInitializableAToken.sol": "4f24c9778a8ab1832152ef2a49846465b2bf0a14281d7dd66b302703b36a99e7",
+   "interfaces/IInitializableDebtToken.sol": "3c1d68bd93eae7eeb4a344999ff5cefd786bc7d1cda7ee37593c64412921e39c",
+   "interfaces/IPool.sol": "cc2cdedb6eb492b35b107d4c5b14ddcc7c2fb82bffe76fd7360d5a0e404faa1a",
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "interfaces/IPriceOracleGetter.sol": "b8a0367b078e985410e66c5d933b849f5cb350153f5146bfeea83ee29a7b52ba",
+   "interfaces/IPriceOracleSentinel.sol": "8783a15902c3e838653bcca41d1b2476245b632c0f55c392c51a4ba64bc96bf6",
+   "interfaces/IReserveInterestRateStrategy.sol": "601c09f171e6085a2069a11f960cf71a7522dd2d672b885a6cd6743b35b13cfa",
+   "interfaces/IScaledBalanceToken.sol": "c5b0445cb6f106c2c03b4a8e8e292e8326cd4ae603baef4e21b4b54b9b3b8516",
+   "interfaces/IStableDebtToken.sol": "9d06fe105275b8d14f23064c5fac0cd9564e9fbc88117525085b2212d9582ddb",
+   "interfaces/IVariableDebtToken.sol": "f59ef2c34469ba2032311ab54f257e444545d0b30bec8de02fe3eb23eb5f44d2",
+   "protocol/libraries/configuration/ReserveConfiguration.sol": "9307783604992a1542d1cc4641715007b60d41e36b571234f8d82dbc8edaa791",
+   "protocol/libraries/configuration/UserConfiguration.sol": "50cd3687d61ade10985cc12148be6a7f586ab08b929f44622a9118337e78263b",
+   "protocol/libraries/helpers/Errors.sol": "1b1ba088575def727262153781db09b51ec677437364e5d222f54f11b502cf61",
+   "protocol/libraries/helpers/Helpers.sol": "9a76aff19f732d7bd38c90f5de5101f6aedb9129eb79930beb552cba0ff4d6d7",
+   "protocol/libraries/logic/GenericLogic.sol": "dbb200a08bcc504e7bfa11458863f8dbb3e885672057c37515802c4ea8925328",
+   "protocol/libraries/logic/ReserveLogic.sol": "40c7ac8fc7e31cbb01b3e4d1e8ce6c40f533e4c541484a8d31e7a7fdc82bdb6a",
+   "protocol/libraries/logic/ValidationLogic.sol": "78fe9c3abfb085b94ede062ca8e0c8f8e005b524a172eefb658f6c82bd9c6d58",
+   "protocol/libraries/math/MathUtils.sol": "a3f3137a8b7ee7333d3489ef5ed60cd683713b7d5eee1b39df335851fc8f82f2",
+   "protocol/libraries/math/PercentageMath.sol": "a9ff9261d883d17f07c94965899c58becdcb2e13777f7dad56683c6c3dce0840",
+   "protocol/libraries/math/WadRayMath.sol": "205b358f0e0f96c7fc68a0c388c94867a6ccf07c64e10aeb6ab08b0dad0b414d",
+   "protocol/libraries/types/DataTypes.sol": "c5a8dea40e64cb08105c8c4fe039c43b3f68d444e34df415f491f191daae84f1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "library_storage_param"
+ ],
+ "unsupported_reason": "library_storage_param"
+}

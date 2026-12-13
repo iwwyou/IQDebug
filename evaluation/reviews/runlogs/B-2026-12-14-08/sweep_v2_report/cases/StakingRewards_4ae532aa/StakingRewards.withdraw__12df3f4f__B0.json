@@ -1,0 +1,1093 @@
+{
+ "case_id": "StakingRewards_4ae532aa::StakingRewards.withdraw(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewards.sol|StakingRewards|5330:614:9",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewards.sol",
+ "file": "norm_sources/StakingRewards_4ae532aa/Staking/StakingRewards.sol",
+ "contract": "StakingRewards",
+ "function": "withdraw",
+ "sig": "withdraw(uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "address(this).balance": 10
+ },
+ "params": [
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 1
+  }
+ ],
+ "state": [
+  {
+   "path": "rewardsToken",
+   "slot": "rewardsToken",
+   "value": "a1",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 6614
+     },
+     {
+      "length": 32,
+      "start": 13121
+     },
+     {
+      "length": 32,
+      "start": 16470
+     }
+    ],
+    "name": "rewardsToken",
+    "declared_in": "StakingRewards"
+   }
+  },
+  {
+   "path": "stakingToken",
+   "slot": "stakingToken",
+   "value": "a2",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 5236
+     },
+     {
+      "length": 32,
+      "start": 8653
+     },
+     {
+      "length": 32,
+      "start": 10001
+     },
+     {
+      "length": 32,
+      "start": 10361
+     },
+     {
+      "length": 32,
+      "start": 12403
+     },
+     {
+      "length": 32,
+      "start": 15883
+     },
+     {
+      "length": 32,
+      "start": 16916
+     },
+     {
+      "length": 32,
+      "start": 17723
+     }
+    ],
+    "name": "stakingToken",
+    "declared_in": "StakingRewards"
+   }
+  },
+  {
+   "path": "_arthController",
+   "slot": "_arthController",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "contract IARTHController",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardRate",
+   "slot": "rewardRate",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "periodFinish",
+   "slot": "periodFinish",
+   "value": 1699999999,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lastUpdateTime",
+   "slot": "lastUpdateTime",
+   "value": 30,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardPerTokenStored",
+   "slot": "rewardPerTokenStored",
+   "value": 40,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsDuration",
+   "slot": "rewardsDuration",
+   "value": 50,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_stakingTokenSupply",
+   "slot": "_stakingTokenSupply",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000013",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_stakingTokenBoostedSupply",
+   "slot": "_stakingTokenBoostedSupply",
+   "value": 60,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000014",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "crBoostMaxMultiplier",
+   "slot": "crBoostMaxMultiplier",
+   "value": 1000000,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000016",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_status",
+   "slot": "_status",
+   "value": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_unlockedBalances[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_unlockedBalances[msg.sender]",
+   "value": 80,
+   "storage": {
+    "slot": "0xf2596c3e7f9b0e188de92c0a63eff53b3ebd2bf0ef2eb4613d11bdc177dbed57",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_boostedBalances[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_boostedBalances[msg.sender]",
+   "value": 90,
+   "storage": {
+    "slot": "0xba33e59aba9e4cd06966d710c6942eb3625938ca5d8f1d90c9bf2dc551f1d437",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewards[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "rewards[msg.sender]",
+   "value": 100,
+   "storage": {
+    "slot": "0x899fa98202cba08518e72b690f098d19cdc2b30cb0411c67d17f090228859dd3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "userRewardPerTokenPaid[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userRewardPerTokenPaid[msg.sender]",
+   "value": 110,
+   "storage": {
+    "slot": "0x9159b0e7d8486b4fa8d3b8522248cc8d8a9fbe8ff789ac92cecbdb9b3d1d60c7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_arthController.getGlobalCollateralRatio()",
+   "value": 120,
+   "call": {
+    "receiver": "_arthController",
+    "receiver_address": "a3",
+    "function": "getGlobalCollateralRatio",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getGlobalCollateralRatio()",
+      "0xb1e570b3"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "rewardsToken.balanceOf()",
+   "value": 1000,
+   "call": {
+    "receiver": "rewardsToken",
+    "receiver_address": "a1",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "extcodesize() in isContract",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "target.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "amount",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Staking/StakingRewards.sol",
+      "line": 202,
+      "src": "Staking/StakingRewards.sol:5466:40"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "rewardRate",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "periodFinish",
+    "center": 1699999999,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999998,
+      1700000000
+     ],
+     "2": [
+      1699999997,
+      1700000001
+     ],
+     "3": [
+      1699999996,
+      1700000002
+     ],
+     "4": [
+      1699999995,
+      1700000003
+     ],
+     "5": [
+      1699999994,
+      1700000004
+     ]
+    },
+    "boundary": {
+     "op": "<",
+     "c": 1700000000,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "Staking/StakingRewards.sol",
+      "line": 125,
+      "src": "Staking/StakingRewards.sol:3539:203"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "lastUpdateTime",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "rewardPerTokenStored",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "rewardsDuration",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "_stakingTokenSupply",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "Staking/StakingRewards.sol",
+      "line": 485,
+      "src": "Staking/StakingRewards.sol:13621:501"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_stakingTokenBoostedSupply",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "crBoostMaxMultiplier",
+    "center": 1000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      999999,
+      1000001
+     ],
+     "2": [
+      999998,
+      1000002
+     ],
+     "3": [
+      999997,
+      1000003
+     ],
+     "4": [
+      999996,
+      1000004
+     ],
+     "5": [
+      999995,
+      1000005
+     ]
+    }
+   },
+   {
+    "slot": "_status",
+    "center": 3,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      2,
+      4
+     ],
+     "2": [
+      1,
+      5
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 2,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "utils/ReentrancyGuard.sol",
+      "line": 51,
+      "src": "utils/ReentrancyGuard.sol:316:63"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_unlockedBalances[msg.sender]",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "_boostedBalances[msg.sender]",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "rewards[msg.sender]",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "userRewardPerTokenPaid[msg.sender]",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 4,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "amount": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "address(this).balance": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "rewardsToken": {
+   "t": "address",
+   "id": 65537
+  },
+  "stakingToken": {
+   "t": "address",
+   "id": 65538
+  },
+  "_arthController": {
+   "t": "address",
+   "id": 65539
+  },
+  "rewardRate": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "periodFinish": {
+   "t": "interval",
+   "lo": "1699999999",
+   "hi": "1699999999"
+  },
+  "lastUpdateTime": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "rewardPerTokenStored": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "rewardsDuration": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "_stakingTokenSupply": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "_stakingTokenBoostedSupply": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "crBoostMaxMultiplier": {
+   "t": "interval",
+   "lo": "1000000",
+   "hi": "1000000"
+  },
+  "_status": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  },
+  "_unlockedBalances[msg.sender]": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "_boostedBalances[msg.sender]": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "rewards[msg.sender]": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "userRewardPerTokenPaid[msg.sender]": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "_arthController.getGlobalCollateralRatio()": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "rewardsToken.balanceOf()": {
+   "t": "interval",
+   "lo": "1000",
+   "hi": "1000"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "_status": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "utils/ReentrancyGuard.sol",
+     "line": 51,
+     "src": "utils/ReentrancyGuard.sol:316:63"
+    },
+    "op": "!=",
+    "c": 2,
+    "truth": true
+   },
+   "periodFinish": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Staking/StakingRewards.sol",
+     "line": 125,
+     "src": "Staking/StakingRewards.sol:3539:203"
+    },
+    "context_const": "block.timestamp",
+    "op": "<",
+    "c": 1700000000,
+    "truth": true
+   },
+   "_stakingTokenSupply": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "Staking/StakingRewards.sol",
+     "line": 485,
+     "src": "Staking/StakingRewards.sol:13621:501"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "amount": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Staking/StakingRewards.sol",
+     "line": 202,
+     "src": "Staking/StakingRewards.sol:5466:40"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 7,
+  "unmatched_why": {
+   "not_direct": 3,
+   "written_before": 3,
+   "context_fixed": 1
+  },
+  "early_return": 3,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 22,
+   "soft_sat": 22,
+   "changed": [
+    {
+     "slot": "crBoostMaxMultiplier",
+     "from": 70,
+     "to": 1000000
+    },
+    {
+     "slot": "rewardsToken.balanceOf()",
+     "from": 130,
+     "to": 1000
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "ERC20/SafeERC20.sol",
+      "line": 127,
+      "src": "ERC20/SafeERC20.sol:2465:131"
+     }
+    }
+   ],
+   "arith": {
+    "total": 22,
+    "unresolved": 4,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 37
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "b7651cd74ff4af41",
+  "source_sha256": {
+   "Arth/IARTH.sol": "a88d8316ad92e0704a8c71c0fa0093663d38cec9c5ea3fb649f36483a21985b2",
+   "Arth/IARTHController.sol": "0de0b876b42b5147f10ab6f8f1598c2ef65aa57326fdaa41e9f01f07dace6339",
+   "Arth/IIncentive.sol": "dd7ffdc3232c6768383caf3bda8651772811a57fbdb9698b5c0c976ad78fed49",
+   "ERC20/IAnyswapV4Token.sol": "e47703a60451b942c21219fd3bf02fc6f7af500e9285e927510b5751da00ddca",
+   "ERC20/IERC20.sol": "ed72b53b0322172b52ed5d52412dc01028db9dd352c29b0542754cc2e7a4c0a1",
+   "ERC20/SafeERC20.sol": "ef977f499ff88153b356df122ea674c31eed87fb1e7ccc20d2529e515c4902ae",
+   "Staking/IStakingRewards.sol": "26638d2de46df48f8e320cd03aa7a52969e27946fadb306311caebbb9e2fb24f",
+   "Staking/Pausable.sol": "419d2c14bc7d7b67c579fccf92606071454163385233fe7d212675f0a6b8aeab",
+   "Staking/RewardsDistributionRecipient.sol": "0da8b68ad32c47cae610ad58dfdb8f9558c671fe8cbfc649fd3fe82709b74539",
+   "Staking/StakingRewards.sol": "d924a2feeac4792ba137eff20d51d42050ac8a0f08a2c18318149f86b0f76357",
+   "Uniswap/TransferHelper.sol": "d0c58590d79ba3ecd9ffc2e2d59012bd141ac89874eeb3770dabc6f00d4506ea",
+   "access/AccessControl.sol": "361cef95fe56c2ee37f603567c873f91c50038ebd0692e667324db88607ebd54",
+   "access/Ownable.sol": "9bd7d4cf00dc4bcdbe329b2ec30f137969c95c3fb1ec87f78c3c99bfb676ecc5",
+   "utils/Address.sol": "a8b4c4696a1f126f9be51bfe1da142598e7fb4d7d702bc54ab82af6c87994ada",
+   "utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca",
+   "utils/ReentrancyGuard.sol": "1a8de5f16f4f0433086f4cfee60fd49d5cf3579672eb5616b5cc4c063f3c981f",
+   "utils/StringHelpers.sol": "37f0c4dbbd11f3070717337b3a35fb3ad4f2fcdc1605c6a1422592f1a02c61a3",
+   "utils/introspection/ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "utils/introspection/IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "utils/math/Math.sol": "a212bc8607c0facc467c517e227eab4715ecc08cb35360f8c9dfd013618eb4ce",
+   "utils/math/SafeMath.sol": "a68db76466b845e2a46510100992f95a9092eaab55c49b8daa7018ba78f744e1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 14,
+  "immutable_code_refs": 2,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "state_op",
+   "mload",
+   "_verifyCallResult"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

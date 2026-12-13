@@ -1,0 +1,2445 @@
+{
+ "note": "sweep_v2 보충 목록(실패·표시·v1 대비 변화만). z3_partial_or_unknown 은 z3 status 가 partial·unknown 인 함수, engine_check_changed·completeness_changed 는 sweep_v1 대비 변화, unimplemented_call 은 그 빈칸이 있는 함수.",
+ "z3_partial_or_unknown": [
+  {
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol|BSB_StakingSmartStakers|17004:1327:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 29,
+    "soft_sat": 27,
+    "changed": [
+     {
+      "slot": "maxDepositedTokens[msg.sender]",
+      "from": 0,
+      "to": 1
+     },
+     {
+      "slot": "percent_claim",
+      "from": 70,
+      "to": 0
+     },
+     {
+      "slot": "stakingTime[msg.sender]",
+      "from": 1700000000,
+      "to": 1692223999
+     },
+     {
+      "slot": "totalClaimedRewards",
+      "from": 30,
+      "to": 20
+     },
+     {
+      "slot": "totalEarnedTokens[msg.sender]",
+      "from": 110,
+      "to": 20
+     }
+    ],
+    "arith": {
+     "total": 19,
+     "unresolved": 4,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "arith/",
+      "where": {
+       "file": "BSB_StakingSmartStakers.sol",
+       "line": 12,
+       "src": "BSB_StakingSmartStakers.sol:166:5"
+      }
+     },
+     {
+      "kind": "arith/",
+      "where": {
+       "file": "BSB_StakingSmartStakers.sol",
+       "line": 12,
+       "src": "BSB_StakingSmartStakers.sol:166:5"
+      }
+     }
+    ],
+    "calls": 49
+   }
+  },
+  {
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol|BSB_StakingSmartStakers|19719:1044:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 3,
+    "soft_sat": 0,
+    "changed": [],
+    "arith": {
+     "total": 3,
+     "unresolved": 2,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "require",
+      "where": {
+       "file": "BSB_StakingSmartStakers.sol",
+       "line": 767,
+       "src": "BSB_StakingSmartStakers.sol:19931:31"
+      }
+     },
+     {
+      "kind": "assert",
+      "where": {
+       "file": "BSB_StakingSmartStakers.sol",
+       "line": 24,
+       "src": "BSB_StakingSmartStakers.sol:388:14"
+      }
+     },
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "BSB_StakingSmartStakers.sol",
+       "line": 25,
+       "src": "BSB_StakingSmartStakers.sol:415:5"
+      }
+     }
+    ],
+    "calls": 4
+   }
+  },
+  {
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol|BSB_StakingSoftStakers|17001:1327:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 29,
+    "soft_sat": 27,
+    "changed": [
+     {
+      "slot": "maxDepositedTokens[msg.sender]",
+      "from": 0,
+      "to": 1
+     },
+     {
+      "slot": "percent_claim",
+      "from": 70,
+      "to": 0
+     },
+     {
+      "slot": "stakingTime[msg.sender]",
+      "from": 1700000000,
+      "to": 1697407999
+     },
+     {
+      "slot": "totalClaimedRewards",
+      "from": 30,
+      "to": 20
+     },
+     {
+      "slot": "totalEarnedTokens[msg.sender]",
+      "from": 110,
+      "to": 20
+     }
+    ],
+    "arith": {
+     "total": 19,
+     "unresolved": 4,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "arith/",
+      "where": {
+       "file": "BSB_StakingSoftStakers.sol",
+       "line": 12,
+       "src": "BSB_StakingSoftStakers.sol:166:5"
+      }
+     },
+     {
+      "kind": "arith/",
+      "where": {
+       "file": "BSB_StakingSoftStakers.sol",
+       "line": 12,
+       "src": "BSB_StakingSoftStakers.sol:166:5"
+      }
+     }
+    ],
+    "calls": 49
+   }
+  },
+  {
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol|BSB_StakingSoftStakers|19716:1044:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 3,
+    "soft_sat": 0,
+    "changed": [],
+    "arith": {
+     "total": 3,
+     "unresolved": 2,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "require",
+      "where": {
+       "file": "BSB_StakingSoftStakers.sol",
+       "line": 766,
+       "src": "BSB_StakingSoftStakers.sol:19928:31"
+      }
+     },
+     {
+      "kind": "assert",
+      "where": {
+       "file": "BSB_StakingSoftStakers.sol",
+       "line": 24,
+       "src": "BSB_StakingSoftStakers.sol:388:14"
+      }
+     },
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "BSB_StakingSoftStakers.sol",
+       "line": 25,
+       "src": "BSB_StakingSoftStakers.sol:415:5"
+      }
+     }
+    ],
+    "calls": 4
+   }
+  },
+  {
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol|BSB_StakingStrongStakers|17006:1327:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 29,
+    "soft_sat": 27,
+    "changed": [
+     {
+      "slot": "maxDepositedTokens[msg.sender]",
+      "from": 0,
+      "to": 1
+     },
+     {
+      "slot": "percent_claim",
+      "from": 70,
+      "to": 0
+     },
+     {
+      "slot": "stakingTime[msg.sender]",
+      "from": 1700000000,
+      "to": 1668463999
+     },
+     {
+      "slot": "totalClaimedRewards",
+      "from": 30,
+      "to": 20
+     },
+     {
+      "slot": "totalEarnedTokens[msg.sender]",
+      "from": 110,
+      "to": 20
+     }
+    ],
+    "arith": {
+     "total": 19,
+     "unresolved": 4,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "arith/",
+      "where": {
+       "file": "BSB_StakingStrongStakers.sol",
+       "line": 12,
+       "src": "BSB_StakingStrongStakers.sol:166:5"
+      }
+     },
+     {
+      "kind": "arith/",
+      "where": {
+       "file": "BSB_StakingStrongStakers.sol",
+       "line": 12,
+       "src": "BSB_StakingStrongStakers.sol:166:5"
+      }
+     }
+    ],
+    "calls": 49
+   }
+  },
+  {
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol|BSB_StakingStrongStakers|19721:1044:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 3,
+    "soft_sat": 0,
+    "changed": [],
+    "arith": {
+     "total": 3,
+     "unresolved": 2,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "require",
+      "where": {
+       "file": "BSB_StakingStrongStakers.sol",
+       "line": 766,
+       "src": "BSB_StakingStrongStakers.sol:19933:31"
+      }
+     },
+     {
+      "kind": "assert",
+      "where": {
+       "file": "BSB_StakingStrongStakers.sol",
+       "line": 24,
+       "src": "BSB_StakingStrongStakers.sol:388:14"
+      }
+     },
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "BSB_StakingStrongStakers.sol",
+       "line": 25,
+       "src": "BSB_StakingStrongStakers.sol:415:5"
+      }
+     }
+    ],
+    "calls": 4
+   }
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Curves/Sigmoid.sol|Sigmoid|1116:872:2",
+   "z3": {
+    "status": "partial",
+    "soft_total": 8,
+    "soft_sat": 4,
+    "changed": [],
+    "arith": {
+     "total": 12,
+     "unresolved": 4,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "IfStatement",
+      "where": {
+       "file": "Curves/Sigmoid.sol",
+       "line": 59,
+       "src": "Curves/Sigmoid.sol:1200:78"
+      }
+     },
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "utils/math/SafeMath.sol",
+       "line": 119,
+       "src": "utils/math/SafeMath.sol:1564:5"
+      }
+     },
+     {
+      "kind": "arith+",
+      "where": {
+       "file": "utils/math/SafeMath.sol",
+       "line": 105,
+       "src": "utils/math/SafeMath.sol:1452:5"
+      }
+     },
+     {
+      "kind": "arith*",
+      "where": {
+       "file": "utils/math/SafeMath.sol",
+       "line": 133,
+       "src": "utils/math/SafeMath.sol:1676:5"
+      }
+     }
+    ],
+    "calls": 11
+   }
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Genesis/BondingCurve.sol|BondingCurve|628:173:3",
+   "z3": {
+    "status": "partial",
+    "soft_total": 8,
+    "soft_sat": 4,
+    "changed": [],
+    "arith": {
+     "total": 12,
+     "unresolved": 4,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "IfStatement",
+      "where": {
+       "file": "Curves/Sigmoid.sol",
+       "line": 59,
+       "src": "Curves/Sigmoid.sol:1200:78"
+      }
+     },
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "utils/math/SafeMath.sol",
+       "line": 119,
+       "src": "utils/math/SafeMath.sol:1564:5"
+      }
+     },
+     {
+      "kind": "arith+",
+      "where": {
+       "file": "utils/math/SafeMath.sol",
+       "line": 105,
+       "src": "utils/math/SafeMath.sol:1452:5"
+      }
+     },
+     {
+      "kind": "arith*",
+      "where": {
+       "file": "utils/math/SafeMath.sol",
+       "line": 133,
+       "src": "utils/math/SafeMath.sol:1676:5"
+      }
+     }
+    ],
+    "calls": 11
+   }
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewards.sol|StakingRewards|5950:130:9",
+   "z3": {
+    "status": "unknown",
+    "soft_total": 16,
+    "soft_sat": 0,
+    "changed": [],
+    "arith": {
+     "total": 18,
+     "unresolved": 4,
+     "signed": 0
+    },
+    "unknown_reason": "rlimit",
+    "unsat": [],
+    "calls": 5
+   }
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewards.sol|StakingRewards|17104:861:9",
+   "z3": {
+    "status": "unknown",
+    "soft_total": 16,
+    "soft_sat": 0,
+    "changed": [],
+    "arith": {
+     "total": 18,
+     "unresolved": 4,
+     "signed": 0
+    },
+    "unknown_reason": "rlimit",
+    "unsat": [],
+    "calls": 5
+   }
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol|ArthLendingAMO|5182:242:16",
+   "z3": {
+    "status": "partial",
+    "soft_total": 2,
+    "soft_sat": 1,
+    "changed": [],
+    "arith": {
+     "total": 1,
+     "unresolved": 0,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "utils/math/SafeMath.sol",
+       "line": 119,
+       "src": "utils/math/SafeMath.sol:1564:5"
+      }
+     }
+    ],
+    "calls": 5
+   }
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol|ArthLendingAMO|5538:1021:16",
+   "z3": {
+    "status": "partial",
+    "soft_total": 7,
+    "soft_sat": 6,
+    "changed": [],
+    "arith": {
+     "total": 7,
+     "unresolved": 1,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "utils/math/SafeMath.sol",
+       "line": 119,
+       "src": "utils/math/SafeMath.sol:1564:5"
+      }
+     }
+    ],
+    "calls": 17
+   }
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol|PoolConfigurator|4312:1090:23",
+   "z3": {
+    "status": "partial",
+    "soft_total": 6,
+    "soft_sat": 5,
+    "changed": [
+     {
+      "slot": "ltv",
+      "from": 65535,
+      "to": 1
+     }
+    ],
+    "arith": {
+     "total": 0,
+     "unresolved": 0,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "require",
+      "where": {
+       "file": "protocol/pool/PoolConfigurator.sol",
+       "line": 165,
+       "src": "protocol/pool/PoolConfigurator.sol:4988:63"
+      }
+     }
+    ],
+    "calls": 11
+   }
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol|Pool|9154:556:10",
+   "z3": {
+    "status": "partial",
+    "soft_total": 5,
+    "soft_sat": 3,
+    "changed": [],
+    "arith": {
+     "total": 11,
+     "unresolved": 9,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "utils/CarefulMath.sol",
+       "line": 46,
+       "src": "utils/CarefulMath.sol:1137:5"
+      }
+     },
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "utils/CarefulMath.sol",
+       "line": 46,
+       "src": "utils/CarefulMath.sol:1137:5"
+      }
+     }
+    ],
+    "calls": 10
+   }
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/utils/CarefulMath.sol|CarefulMath|1001:229:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 2,
+    "soft_sat": 1,
+    "changed": [],
+    "arith": {
+     "total": 1,
+     "unresolved": 0,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "CarefulMath.sol",
+       "line": 46,
+       "src": "CarefulMath.sol:1137:5"
+      }
+     }
+    ],
+    "calls": 5
+   }
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/utils/CarefulMath.sol|CarefulMath|1236:259:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 3,
+    "soft_sat": 2,
+    "changed": [],
+    "arith": {
+     "total": 2,
+     "unresolved": 1,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "CarefulMath.sol",
+       "line": 46,
+       "src": "CarefulMath.sol:1137:5"
+      }
+     }
+    ],
+    "calls": 7
+   }
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/utils/CarefulMath.sol|CarefulMath|1501:249:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 2,
+    "soft_sat": 1,
+    "changed": [],
+    "arith": {
+     "total": 1,
+     "unresolved": 0,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "IfStatement",
+      "where": {
+       "file": "CarefulMath.sol",
+       "line": 65,
+       "src": "CarefulMath.sol:1608:136"
+      }
+     }
+    ],
+    "calls": 5
+   }
+  },
+  {
+   "definition_id": "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2|QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/OrderedCallbacksArray.sol|OrderedCallbacksArray|918:432:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 2,
+    "soft_sat": 1,
+    "changed": [],
+    "arith": {
+     "total": 3,
+     "unresolved": 2,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "require",
+      "where": {
+       "file": "OrderedCallbacksArray.sol",
+       "line": 48,
+       "src": "OrderedCallbacksArray.sol:1051:60"
+      }
+     }
+    ],
+    "calls": 4
+   }
+  },
+  {
+   "definition_id": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee|QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/strategies-keep3r/contracts-no-compile/keep3r/Keep3rV2OracleFactory.sol|Keep3rV2Oracle|5682:1956:0",
+   "z3": {
+    "status": "partial",
+    "soft_total": 6,
+    "soft_sat": 4,
+    "changed": [],
+    "arith": {
+     "total": 20,
+     "unresolved": 14,
+     "signed": 0
+    },
+    "unsat": [
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "Keep3rV2OracleFactory.sol",
+       "line": 203,
+       "src": "Keep3rV2OracleFactory.sol:6102:27"
+      }
+     },
+     {
+      "kind": "arith-",
+      "where": {
+       "file": "Keep3rV2OracleFactory.sol",
+       "line": 225,
+       "src": "Keep3rV2OracleFactory.sol:6905:27"
+      }
+     }
+    ],
+    "calls": 7
+   }
+  }
+ ],
+ "engine_check_changed": [
+  {
+   "definition_id": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf|Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/Address.sol|Address|2716:392:0",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/Address.sol|Address|3039:536:0",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewards.sol|StakingRewards|5330:614:9",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 2,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewardsDual.sol|StakingRewardsDual|10386:615:9",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 2,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewardsDualV2.sol|StakingRewardsDualV2|6589:110:8",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 3,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol|ArthLendingAMO|3793:1243:16",
+   "prev": "engine_error",
+   "cur": "ok",
+   "z3_status": "kept",
+   "z3_changed_slots": 0,
+   "first": ""
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthPoolInvestorForV2.sol|ArthPoolInvestorForV2|3394:765:16",
+   "prev": "engine_error",
+   "cur": "ok",
+   "z3_status": "kept",
+   "z3_changed_slots": 0,
+   "first": ""
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/Address.sol|Address|3461:537:0",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol|Controller|12027:122:1",
+   "prev": "engine_error",
+   "cur": "ok",
+   "z3_status": "kept",
+   "z3_changed_slots": 0,
+   "first": ""
+  },
+  {
+   "definition_id": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee|QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/strategies-keep3r/contracts-no-compile/keep3r/Keep3rV2OracleFactory.sol|Keep3rV2OracleFactory|10078:539:0",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `create2` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90|Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/VestingVault.sol|VestingVault|8458:357:5",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.uint256Ptr line 71` is not supported yet (Yul 제어 흐름"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26|Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/libraries/Address.sol|Address|3038:536:0",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol|Payments|1396:800:0",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol|Payments|2217:1010:0",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|13599:1650:0",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 2,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|15262:1525:0",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Staking/MigratableFarmBSC.sol|MigratableFarmBSC|16476:323:7",
+   "prev": "yul_unsupported",
+   "cur": "ok",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": ""
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|1231:11218:8",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mstore` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|13147:3380:8",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 2,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|16558:1324:8",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 2,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|17910:3996:8",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "changed",
+   "z3_changed_slots": 1,
+   "first": "YulUnsupported: Yul assignment to variable '_transferOfferItem' of type function is not supported"
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationPure.sol|ConsiderationPure|24080:441:6",
+   "prev": "ok",
+   "cur": "yul_unsupported",
+   "z3_status": "kept",
+   "z3_changed_slots": 0,
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mstore` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  }
+ ],
+ "completeness_changed": [
+  {
+   "definition_id": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088|BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/misc/UsingLiquidityProtectionService.sol|UsingLiquidityProtectionService|3400:566:1",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool",
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088|BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/misc/UsingLiquidityProtectionService.sol|UsingLiquidityProtectionService|3972:150:1",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|3700:285:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|5666:118:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|5795:528:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|6333:95:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|20780:577:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|21675:784:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607|Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/core/mixins/NFTPermit.sol|NFTPermit|452:792:1",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "changed"
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol|ArthLendingAMO|3793:1243:16",
+   "prev": [
+    "unsupported",
+    "engine_error"
+   ],
+   "cur": [
+    "full",
+    null
+   ],
+   "unfilled_added": [],
+   "unfilled_removed": [],
+   "engine_check": [
+    "engine_error",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthPoolInvestorForV2.sol|ArthPoolInvestorForV2|3394:765:16",
+   "prev": [
+    "unsupported",
+    "engine_error"
+   ],
+   "cur": [
+    "full",
+    null
+   ],
+   "unfilled_added": [],
+   "unfilled_removed": [],
+   "engine_check": [
+    "engine_error",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/base/DebtTokenBase.sol|DebtTokenBase|1346:142:14",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/base/DebtTokenBase.sol|DebtTokenBase|1502:866:14",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/base/DebtTokenBase.sol|DebtTokenBase|3783:358:14",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol|Controller|12027:122:1",
+   "prev": [
+    "unsupported",
+    "engine_error"
+   ],
+   "cur": [
+    "full",
+    null
+   ],
+   "unfilled_added": [],
+   "unfilled_removed": [],
+   "engine_check": [
+    "engine_error",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|936:215:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|1445:215:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|3467:852:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|4752:823:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|6083:589:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "changed"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|7181:568:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "changed"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|2884:296:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|3186:219:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|5935:1395:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool",
+    "unimplemented_call/tool",
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|9661:713:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|770:172:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|951:169:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|1132:295:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|1438:398:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|1847:228:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|2087:515:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|2615:474:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|788:172:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|969:169:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|1150:295:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|1456:400:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|1867:228:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|2107:515:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|788:172:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|969:169:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|1150:295:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|1456:400:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|1867:228:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|2107:515:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool",
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|2635:474:0",
+   "prev": [
+    "full",
+    null
+   ],
+   "cur": [
+    "partial",
+    null
+   ],
+   "unfilled_added": [
+    "unimplemented_call/tool"
+   ],
+   "unfilled_removed": [],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|6666:1265:0",
+   "prev": [
+    "partial",
+    null
+   ],
+   "cur": [
+    "full",
+    null
+   ],
+   "unfilled_added": [],
+   "unfilled_removed": [
+    "engine_rejected/tool"
+   ],
+   "engine_check": [
+    "ok",
+    "ok"
+   ],
+   "z3_status": "kept"
+  }
+ ],
+ "criterion_b_type_tautology": [
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ConfiguratorLogic.sol|ConfiguratorLogic|1362:2119:13",
+   "type_tautology": [
+    {
+     "slot": "input.underlyingAssetDecimals",
+     "center": 255,
+     "bounds_w1": [
+      253,
+      255
+     ],
+     "op": "<=",
+     "c": 255,
+     "type_range": [
+      0,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol|PoolConfigurator|10067:706:23",
+   "type_tautology": [
+    {
+     "slot": "categoryId",
+     "center": 255,
+     "bounds_w1": [
+      253,
+      255
+     ],
+     "op": "<=",
+     "c": 255,
+     "type_range": [
+      0,
+      255
+     ]
+    }
+   ]
+  }
+ ],
+ "unimplemented_call": [
+  {
+   "definition_id": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088|BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/misc/UsingLiquidityProtectionService.sol|UsingLiquidityProtectionService|2034:1360:1",
+   "slots": [
+    "liquidityProtectionService()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088|BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/misc/UsingLiquidityProtectionService.sol|UsingLiquidityProtectionService|3400:566:1",
+   "slots": [
+    "LPS_isAdmin()",
+    "liquidityProtectionService()",
+    "LPS_balanceOf()",
+    "LPS_transfer()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088|BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/misc/UsingLiquidityProtectionService.sol|UsingLiquidityProtectionService|3972:150:1",
+   "slots": [
+    "LPS_isAdmin()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|3459:229:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|3700:285:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|4104:168:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|4282:191:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|4483:186:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|4680:218:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|5463:192:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|5666:118:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|5795:528:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|6333:95:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|6439:1549:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|7999:247:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferIn()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|8258:826:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferIn()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|9095:269:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferOut()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|9375:279:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferOut()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|9667:1461:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferOut()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|11138:266:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferOut()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|11414:996:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferOut()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|12420:282:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferIn()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|12713:304:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferIn()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|13030:1128:0",
+   "slots": [
+    "doTransferIn()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|14171:526:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferIn()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|14711:1772:0",
+   "slots": [
+    "doTransferIn()",
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|16498:220:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|16733:1342:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|19451:324:0",
+   "slots": [
+    "getCashPrior()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|20462:306:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferIn()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|20780:577:0",
+   "slots": [
+    "doTransferIn()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|21369:294:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferOut()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|21675:784:0",
+   "slots": [
+    "getCashPrior()",
+    "doTransferOut()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607|Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/core/mixins/MintBatchViaSig.sol|MintBatchViaSig|248:901:0",
+   "slots": [
+    "_hasMinterRole()",
+    "_domainSeparator()",
+    "_mintBatchEdition()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607|Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/core/mixins/NFTPermit.sol|NFTPermit|452:792:1",
+   "slots": [
+    "_domainSeparator()",
+    "_approval()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/escrow/ConditionalEscrow.sol|ConditionalEscrow|196:201:3",
+   "slots": [
+    "withdrawalAllowed()"
+   ],
+   "completeness": "unsupported"
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/base/DebtTokenBase.sol|DebtTokenBase|1346:142:14",
+   "slots": [
+    "_getUnderlyingAssetAddress()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/base/DebtTokenBase.sol|DebtTokenBase|1502:866:14",
+   "slots": [
+    "_getUnderlyingAssetAddress()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/base/DebtTokenBase.sol|DebtTokenBase|3783:358:14",
+   "slots": [
+    "_getUnderlyingAssetAddress()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|936:215:0",
+   "slots": [
+    "getPoolInfo()",
+    "getBlockNumber()",
+    "getBorrowerTotalPrincipal()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|1445:215:0",
+   "slots": [
+    "getPoolInfo()",
+    "getBlockNumber()",
+    "getSupplierBalance()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|1666:160:0",
+   "slots": [
+    "getPoolInfo()",
+    "getBlockNumber()",
+    "getBorrowerTotalPrincipal()",
+    "grantRewardInternal()",
+    "getSupplierBalance()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|1832:210:0",
+   "slots": [
+    "getPoolInfo()",
+    "getBlockNumber()",
+    "getBorrowerTotalPrincipal()",
+    "grantRewardInternal()",
+    "getSupplierBalance()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|2048:983:0",
+   "slots": [
+    "getPoolInfo()",
+    "getBlockNumber()",
+    "getBorrowerTotalPrincipal()",
+    "grantRewardInternal()",
+    "getSupplierBalance()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|3467:852:0",
+   "slots": [
+    "getPoolInfo()",
+    "getBlockNumber()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|4752:823:0",
+   "slots": [
+    "getPoolInfo()",
+    "getBlockNumber()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|6083:589:0",
+   "slots": [
+    "getBorrowerTotalPrincipal()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|7181:568:0",
+   "slots": [
+    "getSupplierBalance()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|2884:296:0",
+   "slots": [
+    "getBorrowIndex()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|3186:219:0",
+   "slots": [
+    "getPenaltyIndexAndFee()",
+    "getBorrowIndex()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|3554:1101:0",
+   "slots": [
+    "getBlockNumber()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|4661:479:0",
+   "slots": [
+    "redeemAsset()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|5935:1395:0",
+   "slots": [
+    "borrowAllowed()",
+    "getBlockTimestamp()",
+    "getBorrowIndex()",
+    "getBlockNumber()",
+    "_transferTokensOnBorrow()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|9661:713:0",
+   "slots": [
+    "getBorrowIndex()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Lender.sol|Lendable|1844:1468:4",
+   "slots": [
+    "getCash()",
+    "getTotalBorrowBalance()",
+    "redeemAllowed()",
+    "this.getCash()",
+    "_transferTokens()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Lender.sol|Lendable|3318:193:4",
+   "slots": [
+    "getCash()",
+    "getTotalBorrowBalance()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Lender.sol|Lendable|3517:833:4",
+   "slots": [
+    "getCash()",
+    "getTotalBorrowBalance()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Lender.sol|Lendable|4478:314:4",
+   "slots": [
+    "getCash()",
+    "getTotalBorrowBalance()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|770:172:0",
+   "slots": [
+    "_underlying()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|951:169:0",
+   "slots": [
+    "_underlying()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|1132:295:0",
+   "slots": [
+    "_deposit()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|1438:398:0",
+   "slots": [
+    "_deposit()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|1847:228:0",
+   "slots": [
+    "_withdraw()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|2087:515:0",
+   "slots": [
+    "_underlying()",
+    "_withdraw()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol|WrappedPosition|2615:474:0",
+   "slots": [
+    "_withdraw()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|788:172:0",
+   "slots": [
+    "_underlying()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|969:169:0",
+   "slots": [
+    "_underlying()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|1150:295:0",
+   "slots": [
+    "_deposit()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|1456:400:0",
+   "slots": [
+    "_deposit()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|1867:228:0",
+   "slots": [
+    "_withdraw()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|2107:515:0",
+   "slots": [
+    "_underlying()",
+    "_withdraw()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|788:172:0",
+   "slots": [
+    "_underlying()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|969:169:0",
+   "slots": [
+    "_underlying()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|1150:295:0",
+   "slots": [
+    "_deposit()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|1456:400:0",
+   "slots": [
+    "_deposit()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|1867:228:0",
+   "slots": [
+    "_withdraw()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|2107:515:0",
+   "slots": [
+    "_underlying()",
+    "_withdraw()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol|WrappedPosition|2635:474:0",
+   "slots": [
+    "_withdraw()"
+   ],
+   "completeness": "partial"
+  },
+  {
+   "definition_id": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f|Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/oracle/OracleRouter.sol|OracleRouterBase|431:532:3",
+   "slots": [
+    "feed()"
+   ],
+   "completeness": "partial"
+  }
+ ]
+}

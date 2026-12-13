@@ -1,0 +1,10 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-14-03/b11_evidence/evidence.json sha256 7522095bea8d",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-3)",
+ "scope": "n_to_judge 2",
+ "labels": [
+  {"i": 4, "fn": "Consideration.fulfillAdvancedOrder", "class": "①a", "why": "if (numerator < denominator && _doesNotSupportPartialFills(orderType)) revert — 통과하려면 입력끼리 관계(numerator = denominator) 또는 orderType 값이 필요. && 한쪽이 호출이라 z3 StrictPlan 으로 번역 밖. 시각 검사를 통과해 더 깊이 간 자리"},
+  {"i": 8, "fn": "PrimitiveEngine.allocate", "class": "①a", "why": "delLiquidity = min(delRisky*reserve.liquidity/reserveRisky, delStable*reserve.liquidity/reserveStable); if (delLiquidity == 0) revert — 여러 입력의 산술식(지역 값·삼항) 대 상수 비교. 입력 관계를 풀어야 통과. 만기 검사를 통과해 더 깊이 간 자리"}
+ ]
+}

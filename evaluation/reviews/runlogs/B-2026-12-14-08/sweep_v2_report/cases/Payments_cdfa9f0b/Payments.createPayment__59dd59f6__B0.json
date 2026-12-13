@@ -1,0 +1,981 @@
+{
+ "case_id": "Payments_cdfa9f0b::Payments.createPayment(address,address,address,uint48,uint256,uint256,uint16)#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol|Payments|1396:800:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol",
+ "file": "norm_sources/Payments_cdfa9f0b/Payments.sol",
+ "contract": "Payments",
+ "function": "createPayment",
+ "sig": "createPayment(address,address,address,uint48,uint256,uint256,uint16)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "address(this).balance": 20
+ },
+ "params": [
+  {
+   "name": "token",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "payer",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "receiver",
+   "type": "address",
+   "value": "a3"
+  },
+  {
+   "name": "startTime",
+   "type": "uint48",
+   "value": 0
+  },
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 1
+  },
+  {
+   "name": "paymentDurationInSecs",
+   "type": "uint256",
+   "value": 864000
+  },
+  {
+   "name": "cliffDurationInDays",
+   "type": "uint16",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "paymentIds[a3]",
+   "length": 3,
+   "index_sources": [
+    "receiver"
+   ],
+   "storage": {
+    "slot": "0xcdbf5284b763e0f594a2dd64561dd2b09b7771092a13bdeeb0e59c68e87af0d2",
+    "offset": 0,
+    "type": "uint256[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "numPayments",
+   "slot": "numPayments",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].token",
+   "index_sources": [
+    "numPayments"
+   ],
+   "slot": "tokenPayments[numPayments].token",
+   "value": "a4",
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597b",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].receiver",
+   "index_sources": [
+    "numPayments"
+   ],
+   "slot": "tokenPayments[numPayments].receiver",
+   "value": "a5",
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597c",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].payer",
+   "index_sources": [
+    "numPayments"
+   ],
+   "slot": "tokenPayments[numPayments].payer",
+   "value": "a6",
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597d",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].startTime",
+   "index_sources": [
+    "numPayments"
+   ],
+   "slot": "tokenPayments[numPayments].startTime",
+   "value": 40,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597d",
+    "offset": 20,
+    "type": "uint48",
+    "bytes": 6,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].stopTime",
+   "index_sources": [
+    "numPayments"
+   ],
+   "slot": "tokenPayments[numPayments].stopTime",
+   "value": 50,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597d",
+    "offset": 26,
+    "type": "uint48",
+    "bytes": 6,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].cliffDurationInDays",
+   "index_sources": [
+    "numPayments"
+   ],
+   "slot": "tokenPayments[numPayments].cliffDurationInDays",
+   "value": 60,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597e",
+    "offset": 0,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].paymentDurationInSecs",
+   "index_sources": [
+    "numPayments"
+   ],
+   "slot": "tokenPayments[numPayments].paymentDurationInSecs",
+   "value": 70,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].amount",
+   "index_sources": [
+    "numPayments"
+   ],
+   "slot": "tokenPayments[numPayments].amount",
+   "value": 80,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a175980",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].amountClaimed",
+   "index_sources": [
+    "numPayments"
+   ],
+   "slot": "tokenPayments[numPayments].amountClaimed",
+   "value": 90,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a175981",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "paymentIds[a3][0]",
+   "index_sources": [
+    "receiver"
+   ],
+   "slot": "paymentIds[receiver][0]",
+   "value": 100,
+   "storage": {
+    "slot": "0xdfc4358fae1a02bc18dc32f31a0257bf0eea40291bddf38f1e15bd84ca72d019",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "paymentIds[a3][1]",
+   "index_sources": [
+    "receiver"
+   ],
+   "slot": "paymentIds[receiver][1]",
+   "value": 110,
+   "storage": {
+    "slot": "0xdfc4358fae1a02bc18dc32f31a0257bf0eea40291bddf38f1e15bd84ca72d01a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "paymentIds[a3][2]",
+   "index_sources": [
+    "receiver"
+   ],
+   "slot": "paymentIds[receiver][2]",
+   "value": 120,
+   "storage": {
+    "slot": "0xdfc4358fae1a02bc18dc32f31a0257bf0eea40291bddf38f1e15bd84ca72d01b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "extcodesize() in isContract",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "target.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "startTime",
+    "center": 0,
+    "signed": false,
+    "bits": 48,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "Conditional",
+     "branch": "plain",
+     "where": {
+      "file": "Payments.sol",
+      "line": 503,
+      "src": "Payments.sol:14841:52"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "amount",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Payments.sol",
+      "line": 86,
+      "src": "Payments.sol:2016:62"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "paymentDurationInSecs",
+    "center": 864000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      863999,
+      864001
+     ],
+     "2": [
+      863998,
+      864002
+     ],
+     "3": [
+      863997,
+      864003
+     ],
+     "4": [
+      863996,
+      864004
+     ],
+     "5": [
+      863995,
+      864005
+     ]
+    }
+   },
+   {
+    "slot": "cliffDurationInDays",
+    "center": 10,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "tokenPayments[numPayments].startTime",
+    "center": 40,
+    "signed": false,
+    "bits": 48,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "tokenPayments[numPayments].stopTime",
+    "center": 50,
+    "signed": false,
+    "bits": 48,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "tokenPayments[numPayments].cliffDurationInDays",
+    "center": 60,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "tokenPayments[numPayments].paymentDurationInSecs",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "tokenPayments[numPayments].amount",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "tokenPayments[numPayments].amountClaimed",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "paymentIds[receiver][0]",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "paymentIds[receiver][1]",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "paymentIds[receiver][2]",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "numPayments",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": [],
+   "z3_changed": [
+    {
+     "slot": "paymentDurationInSecs",
+     "center": 864000,
+     "op": ">",
+     "c": 0
+    }
+   ]
+  }
+ },
+ "iqdebug": {
+  "token": {
+   "t": "address",
+   "id": 65537
+  },
+  "payer": {
+   "t": "address",
+   "id": 65538
+  },
+  "receiver": {
+   "t": "address",
+   "id": 65539
+  },
+  "startTime": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "paymentDurationInSecs": {
+   "t": "interval",
+   "lo": "864000",
+   "hi": "864000"
+  },
+  "cliffDurationInDays": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "address(this).balance": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "numPayments": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "tokenPayments[numPayments].token": {
+   "t": "address",
+   "id": 65540
+  },
+  "tokenPayments[numPayments].receiver": {
+   "t": "address",
+   "id": 65541
+  },
+  "tokenPayments[numPayments].payer": {
+   "t": "address",
+   "id": 65542
+  },
+  "tokenPayments[numPayments].startTime": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "tokenPayments[numPayments].stopTime": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "tokenPayments[numPayments].cliffDurationInDays": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "tokenPayments[numPayments].paymentDurationInSecs": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "tokenPayments[numPayments].amount": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "tokenPayments[numPayments].amountClaimed": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "paymentIds[receiver][0]": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "paymentIds[receiver][1]": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "paymentIds[receiver][2]": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "paymentDurationInSecs": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Payments.sol",
+     "line": 83,
+     "src": "Payments.sol:1653:91"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   },
+   "amount": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Payments.sol",
+     "line": 86,
+     "src": "Payments.sol:2016:62"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   },
+   "startTime": {
+    "kind": "Conditional",
+    "branch": "plain",
+    "where": {
+     "file": "Payments.sol",
+     "line": 503,
+     "src": "Payments.sol:14841:52"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 4,
+  "unmatched_why": {
+   "not_direct": 4
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 6,
+   "soft_sat": 6,
+   "changed": [
+    {
+     "slot": "paymentDurationInSecs",
+     "from": 1,
+     "to": 864000
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "lib/SafeERC20.sol",
+      "line": 94,
+      "src": "lib/SafeERC20.sol:2056:85"
+     }
+    }
+   ],
+   "arith": {
+    "total": 3,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 12
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "numPayments": "direct",
+   "receiver": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "5f009e9f9bf45d26",
+  "source_sha256": {
+   "Payments.sol": "c916fc9a3abb4ef4e22ced3f12313fbb811a0657b72eaadf940b3a5328c17973",
+   "interfaces/IERC20.sol": "7b278a001d98a4a12511abaa9c8f3253c09722d2df207bc12266b3ee6aac4514",
+   "interfaces/IERC20Permit.sol": "884cad6f4a3a3db2793eed5d6cbf7ad0ac9802bfbae871812c8ed600b7d0b473",
+   "lib/Address.sol": "17478a2bb5c0a7a392213abc7382769452b608e45bc563354ac10234b8077a4a",
+   "lib/ReentrancyGuard.sol": "08e49b47ea1540f175430bdaee1219108d0a974091406a0e299e93c6d1034a0f",
+   "lib/SafeERC20.sol": "6880ee2f1db7a707fb57261b743ee876d6a331a94894968e3d5cdf89871acd3b"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 14,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "state_op",
+   "mload",
+   "_verifyCallResult"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

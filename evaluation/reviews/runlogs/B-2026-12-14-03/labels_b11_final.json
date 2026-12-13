@@ -1,0 +1,163 @@
+{
+ "tool": "stop-causes-3",
+ "run": "b11_ga100",
+ "by": "baseline+verify 합의",
+ "sources": {
+  "carried": "labels_b10h_final.json 81b348a8…(inputs_changed 빈 12)",
+  "new": "baseline_labels_b11_new.json 4dd8b0b1…(verify fc6188e1… 와 2/2 일치)"
+ },
+ "labels": {
+  "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0": {
+   "class": "①a",
+   "why": "시각 검사(_verifyTime)를 통과한 뒤 ConsiderationInternal 794 줄: numerator(230) < denominator(240) && _doesNotSupportPartialFills(FULL_OPEN) → PartialFillsNotEnabledForOrder. 통과하려면 numerator == denominator(앞 줄 BadFraction 이 numerator > denominator 를 막음) — 두 입력 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternal.sol:14148:39"
+   }
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0": {
+   "class": "①a",
+   "why": "시각 검사(PoolExpiredError)를 통과한 뒤 305 줄 delLiquidity == 0 → ZeroLiquidityError: liquidity0 = delRisky(1)·liquidity(20)/reserveRisky(30) = 0(정수 나눗셈). 통과하려면 delRisky·liquidity ≥ reserveRisky(·Stable 도) — 산술을 거친 입력끼리 관계이고 넘침·SafeMath 검사가 아니라 ①b 아님",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "PrimitiveEngine.sol:9020:27"
+   }
+  },
+  "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0": {
+   "class": "③",
+   "why": "validateRepay 의 getFlags() 비트 풀기 결과 isActive = false(configuration.data = 10) — 저장값을 조합해 상태를 계산하는 함수",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:9419:46"
+   }
+  },
+  "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0": {
+   "class": "②",
+   "why": "832 줄 comptroller.seizeAllowed() 반환이 케이스 ⊤ 칸(unfilled contract_receiver_return)이라 환경 mock 기본값 1 → 833 줄 allowed != 0 → 834 줄 revert LiquidateSeizeComptrollerRejection — mock 이 정한 외부 반환값(RewardsManager 와 같은 꼴). 하네스 stub 수정으로 빌드가 되어 드러남(B-162)",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:16997:50"
+   }
+  },
+  "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)#B0": {
+   "class": "②",
+   "why": "_transferEth 의 ETH 보내기(call value) 실패 → EtherTransferGenericFailure",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternal.sol:35090:46"
+   }
+  },
+  "ConsiderationPure_ff30358e::ConsiderationPure._verifyProof(uint256,uint256,bytes32[])#B0": {
+   "class": "④",
+   "why": "머클 증명 계산 해시 != root → InvalidProof",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationPure.sol:27595:21"
+   }
+  },
+  "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#B0": {
+   "class": "②",
+   "why": "who.call 실패 뒤 weth.deposit{value: amount} — ETH 잔고·외부 호출",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ERC721TokenVault.sol:7100:36"
+   }
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0": {
+   "class": "③",
+   "why": "require(state(proposalId) == Succeeded) — z3 로 canceled·executed 는 false 가 됐지만 proposals[1].eta = 1 이라 state() 가 eta == 0(Succeeded) 갈래를 지나 Expired(block.timestamp 1700000000 >= eta 1 + GRACE_PERIOD mock 60)를 돌려준다",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha: proposal can only be queued if it is succeeded",
+    "loc": "GovernorAlpha.sol:4357:118"
+   }
+  },
+  "Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#B0": {
+   "class": "③",
+   "why": "configuration.getFlags() 비트 풀기 결과 isActive = false(configuration.data = 20) — 저장값을 조합해 상태를 계산하는 함수",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:13476:46"
+   }
+  },
+  "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#B0": {
+   "class": "②",
+   "why": "tokenBalance = token.balanceOf(this) 반환 칸을 비웠다(ireturn_varying_args) → mock 0 < amounts[i]",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "RM::rescueTokens: contract balance too low",
+    "loc": "RewardsManager.sol:11964:81"
+   }
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)#B0": {
+   "class": "②",
+   "why": "recipient.transfer(amount) ETH 보내기 실패",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "SPMK/SpaceMonkey.sol:17540:26"
+   }
+  },
+  "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)#B0": {
+   "class": "①b",
+   "why": "SafeMath.sub 넘침: 마지막 SLOAD 가 503 줄 crBoostMaxMultiplier = 90(0x5a), crBoostMultiplier 의 crBoostMaxMultiplier.sub(_MULTIPLIER_BASE 1e6) — 저장값과 상수 사이 암묵 산술",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "utils/math/SafeMath.sol:1557:12"
+   }
+  },
+  "Staking_ee890a71::Staking.unstake(address)#B0": {
+   "class": "②",
+   "why": "앞 검사(index require·_stakedAmount 뺄셈)를 모두 지나 _unstake 끝 115 줄 payable(delegator).transfer(20) 에서 멈춤 — 대상 잔고 0(ETH 송금, 케이스 unsupported eth_transfer)",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Staking.sol:3034:35"
+   }
+  },
+  "SushiToken_7d9b9f28::SushiToken.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "ecrecover 결과 address(0) — 서명 검사",
+   "carried_from": "b10h_ga100",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "SUSHI::delegateBySig: invalid signature",
+    "loc": "ERC20/Variants/SushiToken.sol:2317:109"
+   }
+  }
+ }
+}

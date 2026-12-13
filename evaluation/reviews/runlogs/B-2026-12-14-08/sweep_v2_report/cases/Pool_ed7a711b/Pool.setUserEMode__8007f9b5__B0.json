@@ -1,0 +1,1848 @@
+{
+ "case_id": "Pool_ed7a711b::Pool.setUserEMode(uint8)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/Pool.sol|Pool|16390:374:37",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/Pool.sol",
+ "file": "norm_sources/Pool_ed7a711b/protocol/pool/Pool.sol",
+ "contract": "Pool",
+ "function": "setUserEMode",
+ "sig": "setUserEMode(uint8)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  },
+  "a8": {
+   "hex": "0x0000000000000000000000000000000000010008",
+   "id": 65544
+  },
+  "a9": {
+   "hex": "0x0000000000000000000000000000000000010009",
+   "id": 65545
+  },
+  "a10": {
+   "hex": "0x000000000000000000000000000000000001000a",
+   "id": 65546
+  },
+  "a11": {
+   "hex": "0x000000000000000000000000000000000001000b",
+   "id": 65547
+  },
+  "a12": {
+   "hex": "0x000000000000000000000000000000000001000c",
+   "id": 65548
+  },
+  "a13": {
+   "hex": "0x000000000000000000000000000000000001000d",
+   "id": 65549
+  },
+  "a14": {
+   "hex": "0x000000000000000000000000000000000001000e",
+   "id": 65550
+  },
+  "a15": {
+   "hex": "0x000000000000000000000000000000000001000f",
+   "id": 65551
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "categoryId",
+   "type": "uint8",
+   "value": 0
+  }
+ ],
+ "state": [
+  {
+   "path": "_addressesProvider",
+   "slot": "_addressesProvider",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000034",
+    "offset": 0,
+    "type": "contract IPoolAddressesProvider",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reservesCount",
+   "slot": "_reservesCount",
+   "value": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000038",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_usersEModeCategory[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_usersEModeCategory[msg.sender]",
+   "value": 10,
+   "storage": {
+    "slot": "0xcbd83fa2991999a874195b9e65dc04b7349b0ff177faa3ee04b2201210c92017",
+    "offset": 0,
+    "type": "uint8",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_usersConfig[sender].data",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_usersConfig[msg.sender].data",
+   "value": 1,
+   "storage": {
+    "slot": "0xb4c4f138b9d91b3148aca5ba0a006bfc6b20ee3f11aada1675294e85a3962558",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_eModeCategories[0].liquidationThreshold",
+   "index_sources": [
+    "categoryId"
+   ],
+   "slot": "_eModeCategories[categoryId].liquidationThreshold",
+   "value": 20,
+   "storage": {
+    "slot": "0xb4447350905ade30fbbf16eb128316f54a45abd6b02d89811edf7bbf0bb1ba7c",
+    "offset": 2,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_eModeCategories[0].priceSource",
+   "index_sources": [
+    "categoryId"
+   ],
+   "slot": "_eModeCategories[categoryId].priceSource",
+   "value": "a2",
+   "storage": {
+    "slot": "0xb4447350905ade30fbbf16eb128316f54a45abd6b02d89811edf7bbf0bb1ba7c",
+    "offset": 6,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_eModeCategories[0].ltv",
+   "index_sources": [
+    "categoryId"
+   ],
+   "slot": "_eModeCategories[categoryId].ltv",
+   "value": 30,
+   "storage": {
+    "slot": "0xb4447350905ade30fbbf16eb128316f54a45abd6b02d89811edf7bbf0bb1ba7c",
+    "offset": 0,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reservesList[0]",
+   "slot": "_reservesList[0]",
+   "value": "a4",
+   "storage": {
+    "slot": "0xa0a618d80eda9243166be83cb7421d97e9dab6ddddd3c70ac7a6b4440256e8e7",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reservesList[1]",
+   "slot": "_reservesList[1]",
+   "value": "a5",
+   "storage": {
+    "slot": "0x8e0cc0f1f0504b4cb44a23b328568106915b169e79003737a7b094503cdbeeb0",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reservesList[2]",
+   "slot": "_reservesList[2]",
+   "value": "a6",
+   "storage": {
+    "slot": "0x67dcc86da9aaaf40a183002157e56801115aa6057705e43279b4c1c90942d6b2",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a4].configuration.data",
+   "index_sources": [
+    "_reservesList[0]"
+   ],
+   "slot": "_reserves[_reservesList[0]].configuration.data",
+   "value": 40,
+   "storage": {
+    "slot": "0x035992ae0effa4dcaab2dacf18a655f2396151b5d7dd15f0756a81145e0bdc61",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a5].configuration.data",
+   "index_sources": [
+    "_reservesList[1]"
+   ],
+   "slot": "_reserves[_reservesList[1]].configuration.data",
+   "value": 50,
+   "storage": {
+    "slot": "0x29f413e334da82c602d1021ed9dd50a009f76aca15d2609123070f1bf423011b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a6].configuration.data",
+   "index_sources": [
+    "_reservesList[2]"
+   ],
+   "slot": "_reserves[_reservesList[2]].configuration.data",
+   "value": 60,
+   "storage": {
+    "slot": "0x3fce23f13a82a58b6dc5e7bda6bfb879e328b809cf5dd1bb5dd0ad029d474f30",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a4].aTokenAddress",
+   "index_sources": [
+    "_reservesList[0]"
+   ],
+   "slot": "_reserves[_reservesList[0]].aTokenAddress",
+   "value": "a7",
+   "storage": {
+    "slot": "0x035992ae0effa4dcaab2dacf18a655f2396151b5d7dd15f0756a81145e0bdc65",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a5].aTokenAddress",
+   "index_sources": [
+    "_reservesList[1]"
+   ],
+   "slot": "_reserves[_reservesList[1]].aTokenAddress",
+   "value": "a8",
+   "storage": {
+    "slot": "0x29f413e334da82c602d1021ed9dd50a009f76aca15d2609123070f1bf423011f",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a6].aTokenAddress",
+   "index_sources": [
+    "_reservesList[2]"
+   ],
+   "slot": "_reserves[_reservesList[2]].aTokenAddress",
+   "value": "a9",
+   "storage": {
+    "slot": "0x3fce23f13a82a58b6dc5e7bda6bfb879e328b809cf5dd1bb5dd0ad029d474f34",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a4].stableDebtTokenAddress",
+   "index_sources": [
+    "_reservesList[0]"
+   ],
+   "slot": "_reserves[_reservesList[0]].stableDebtTokenAddress",
+   "value": "a10",
+   "storage": {
+    "slot": "0x035992ae0effa4dcaab2dacf18a655f2396151b5d7dd15f0756a81145e0bdc66",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a5].stableDebtTokenAddress",
+   "index_sources": [
+    "_reservesList[1]"
+   ],
+   "slot": "_reserves[_reservesList[1]].stableDebtTokenAddress",
+   "value": "a11",
+   "storage": {
+    "slot": "0x29f413e334da82c602d1021ed9dd50a009f76aca15d2609123070f1bf4230120",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a6].stableDebtTokenAddress",
+   "index_sources": [
+    "_reservesList[2]"
+   ],
+   "slot": "_reserves[_reservesList[2]].stableDebtTokenAddress",
+   "value": "a12",
+   "storage": {
+    "slot": "0x3fce23f13a82a58b6dc5e7bda6bfb879e328b809cf5dd1bb5dd0ad029d474f35",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a4].variableDebtTokenAddress",
+   "index_sources": [
+    "_reservesList[0]"
+   ],
+   "slot": "_reserves[_reservesList[0]].variableDebtTokenAddress",
+   "value": "a13",
+   "storage": {
+    "slot": "0x035992ae0effa4dcaab2dacf18a655f2396151b5d7dd15f0756a81145e0bdc67",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a5].variableDebtTokenAddress",
+   "index_sources": [
+    "_reservesList[1]"
+   ],
+   "slot": "_reserves[_reservesList[1]].variableDebtTokenAddress",
+   "value": "a14",
+   "storage": {
+    "slot": "0x29f413e334da82c602d1021ed9dd50a009f76aca15d2609123070f1bf4230121",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a6].variableDebtTokenAddress",
+   "index_sources": [
+    "_reservesList[2]"
+   ],
+   "slot": "_reserves[_reservesList[2]].variableDebtTokenAddress",
+   "value": "a15",
+   "storage": {
+    "slot": "0x3fce23f13a82a58b6dc5e7bda6bfb879e328b809cf5dd1bb5dd0ad029d474f36",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a4].lastUpdateTimestamp",
+   "index_sources": [
+    "_reservesList[0]"
+   ],
+   "slot": "_reserves[_reservesList[0]].lastUpdateTimestamp",
+   "value": 70,
+   "storage": {
+    "slot": "0x035992ae0effa4dcaab2dacf18a655f2396151b5d7dd15f0756a81145e0bdc64",
+    "offset": 16,
+    "type": "uint40",
+    "bytes": 5,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a5].lastUpdateTimestamp",
+   "index_sources": [
+    "_reservesList[1]"
+   ],
+   "slot": "_reserves[_reservesList[1]].lastUpdateTimestamp",
+   "value": 80,
+   "storage": {
+    "slot": "0x29f413e334da82c602d1021ed9dd50a009f76aca15d2609123070f1bf423011e",
+    "offset": 16,
+    "type": "uint40",
+    "bytes": 5,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a6].lastUpdateTimestamp",
+   "index_sources": [
+    "_reservesList[2]"
+   ],
+   "slot": "_reserves[_reservesList[2]].lastUpdateTimestamp",
+   "value": 90,
+   "storage": {
+    "slot": "0x3fce23f13a82a58b6dc5e7bda6bfb879e328b809cf5dd1bb5dd0ad029d474f33",
+    "offset": 16,
+    "type": "uint40",
+    "bytes": 5,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a4].liquidityIndex",
+   "index_sources": [
+    "_reservesList[0]"
+   ],
+   "slot": "_reserves[_reservesList[0]].liquidityIndex",
+   "value": 100,
+   "storage": {
+    "slot": "0x035992ae0effa4dcaab2dacf18a655f2396151b5d7dd15f0756a81145e0bdc62",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a5].liquidityIndex",
+   "index_sources": [
+    "_reservesList[1]"
+   ],
+   "slot": "_reserves[_reservesList[1]].liquidityIndex",
+   "value": 110,
+   "storage": {
+    "slot": "0x29f413e334da82c602d1021ed9dd50a009f76aca15d2609123070f1bf423011c",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a6].liquidityIndex",
+   "index_sources": [
+    "_reservesList[2]"
+   ],
+   "slot": "_reserves[_reservesList[2]].liquidityIndex",
+   "value": 120,
+   "storage": {
+    "slot": "0x3fce23f13a82a58b6dc5e7bda6bfb879e328b809cf5dd1bb5dd0ad029d474f31",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a4].currentLiquidityRate",
+   "index_sources": [
+    "_reservesList[0]"
+   ],
+   "slot": "_reserves[_reservesList[0]].currentLiquidityRate",
+   "value": 130,
+   "storage": {
+    "slot": "0x035992ae0effa4dcaab2dacf18a655f2396151b5d7dd15f0756a81145e0bdc62",
+    "offset": 16,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a5].currentLiquidityRate",
+   "index_sources": [
+    "_reservesList[1]"
+   ],
+   "slot": "_reserves[_reservesList[1]].currentLiquidityRate",
+   "value": 140,
+   "storage": {
+    "slot": "0x29f413e334da82c602d1021ed9dd50a009f76aca15d2609123070f1bf423011c",
+    "offset": 16,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a6].currentLiquidityRate",
+   "index_sources": [
+    "_reservesList[2]"
+   ],
+   "slot": "_reserves[_reservesList[2]].currentLiquidityRate",
+   "value": 150,
+   "storage": {
+    "slot": "0x3fce23f13a82a58b6dc5e7bda6bfb879e328b809cf5dd1bb5dd0ad029d474f31",
+    "offset": 16,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a4].variableBorrowIndex",
+   "index_sources": [
+    "_reservesList[0]"
+   ],
+   "slot": "_reserves[_reservesList[0]].variableBorrowIndex",
+   "value": 160,
+   "storage": {
+    "slot": "0x035992ae0effa4dcaab2dacf18a655f2396151b5d7dd15f0756a81145e0bdc63",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a5].variableBorrowIndex",
+   "index_sources": [
+    "_reservesList[1]"
+   ],
+   "slot": "_reserves[_reservesList[1]].variableBorrowIndex",
+   "value": 170,
+   "storage": {
+    "slot": "0x29f413e334da82c602d1021ed9dd50a009f76aca15d2609123070f1bf423011d",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a6].variableBorrowIndex",
+   "index_sources": [
+    "_reservesList[2]"
+   ],
+   "slot": "_reserves[_reservesList[2]].variableBorrowIndex",
+   "value": 180,
+   "storage": {
+    "slot": "0x3fce23f13a82a58b6dc5e7bda6bfb879e328b809cf5dd1bb5dd0ad029d474f32",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a4].currentVariableBorrowRate",
+   "index_sources": [
+    "_reservesList[0]"
+   ],
+   "slot": "_reserves[_reservesList[0]].currentVariableBorrowRate",
+   "value": 190,
+   "storage": {
+    "slot": "0x035992ae0effa4dcaab2dacf18a655f2396151b5d7dd15f0756a81145e0bdc63",
+    "offset": 16,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a5].currentVariableBorrowRate",
+   "index_sources": [
+    "_reservesList[1]"
+   ],
+   "slot": "_reserves[_reservesList[1]].currentVariableBorrowRate",
+   "value": 200,
+   "storage": {
+    "slot": "0x29f413e334da82c602d1021ed9dd50a009f76aca15d2609123070f1bf423011d",
+    "offset": 16,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_reserves[a6].currentVariableBorrowRate",
+   "index_sources": [
+    "_reservesList[2]"
+   ],
+   "slot": "_reserves[_reservesList[2]].currentVariableBorrowRate",
+   "value": 210,
+   "storage": {
+    "slot": "0x3fce23f13a82a58b6dc5e7bda6bfb879e328b809cf5dd1bb5dd0ad029d474f32",
+    "offset": 16,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_addressesProvider.getPriceOracle()",
+   "value": "a3",
+   "call": {
+    "receiver": "_addressesProvider",
+    "receiver_address": "a1",
+    "function": "getPriceOracle",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getPriceOracle()",
+      "0xfca513a8"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "_reserves",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "IERC20(currentReserve.stableDebtTokenAddress).balanceOf()",
+   "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+   "code": "ireturn_varying_args",
+   "by": "tool"
+  },
+  {
+   "slot": "IPriceOracleGetter(params.oracle).getAssetPrice()",
+   "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+   "code": "ireturn_varying_args",
+   "by": "tool"
+  },
+  {
+   "slot": "IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()",
+   "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+   "code": "ireturn_varying_args",
+   "by": "tool"
+  },
+  {
+   "slot": "IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()",
+   "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+   "code": "ireturn_varying_args",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "_reservesList[i]",
+   "entry_key": "_reservesList[0]"
+  },
+  {
+   "slot": "_reservesList[i]",
+   "entry_key": "_reservesList[1]"
+  },
+  {
+   "slot": "_reservesList[i]",
+   "entry_key": "_reservesList[2]"
+  },
+  {
+   "slot": "_reserves[_reservesList[i]].configuration.data",
+   "entry_key": "_reserves[_reservesList[0]].configuration.data"
+  },
+  {
+   "slot": "_reserves[_reservesList[i]].configuration.data",
+   "entry_key": "_reserves[_reservesList[1]].configuration.data"
+  },
+  {
+   "slot": "_reserves[_reservesList[i]].configuration.data",
+   "entry_key": "_reserves[_reservesList[2]].configuration.data"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].aTokenAddress",
+   "entry_key": "_reserves[_reservesList[0]].aTokenAddress"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].aTokenAddress",
+   "entry_key": "_reserves[_reservesList[1]].aTokenAddress"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].aTokenAddress",
+   "entry_key": "_reserves[_reservesList[2]].aTokenAddress"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].stableDebtTokenAddress",
+   "entry_key": "_reserves[_reservesList[0]].stableDebtTokenAddress"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].stableDebtTokenAddress",
+   "entry_key": "_reserves[_reservesList[1]].stableDebtTokenAddress"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].stableDebtTokenAddress",
+   "entry_key": "_reserves[_reservesList[2]].stableDebtTokenAddress"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].variableDebtTokenAddress",
+   "entry_key": "_reserves[_reservesList[0]].variableDebtTokenAddress"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].variableDebtTokenAddress",
+   "entry_key": "_reserves[_reservesList[1]].variableDebtTokenAddress"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].variableDebtTokenAddress",
+   "entry_key": "_reserves[_reservesList[2]].variableDebtTokenAddress"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].lastUpdateTimestamp",
+   "entry_key": "_reserves[_reservesList[0]].lastUpdateTimestamp"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].lastUpdateTimestamp",
+   "entry_key": "_reserves[_reservesList[1]].lastUpdateTimestamp"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].lastUpdateTimestamp",
+   "entry_key": "_reserves[_reservesList[2]].lastUpdateTimestamp"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].liquidityIndex",
+   "entry_key": "_reserves[_reservesList[0]].liquidityIndex"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].liquidityIndex",
+   "entry_key": "_reserves[_reservesList[1]].liquidityIndex"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].liquidityIndex",
+   "entry_key": "_reserves[_reservesList[2]].liquidityIndex"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].currentLiquidityRate",
+   "entry_key": "_reserves[_reservesList[0]].currentLiquidityRate"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].currentLiquidityRate",
+   "entry_key": "_reserves[_reservesList[1]].currentLiquidityRate"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].currentLiquidityRate",
+   "entry_key": "_reserves[_reservesList[2]].currentLiquidityRate"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].variableBorrowIndex",
+   "entry_key": "_reserves[_reservesList[0]].variableBorrowIndex"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].variableBorrowIndex",
+   "entry_key": "_reserves[_reservesList[1]].variableBorrowIndex"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].variableBorrowIndex",
+   "entry_key": "_reserves[_reservesList[2]].variableBorrowIndex"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].currentVariableBorrowRate",
+   "entry_key": "_reserves[_reservesList[0]].currentVariableBorrowRate"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].currentVariableBorrowRate",
+   "entry_key": "_reserves[_reservesList[1]].currentVariableBorrowRate"
+  },
+  {
+   "slot": "_reserves[_reservesList[vars.i]].currentVariableBorrowRate",
+   "entry_key": "_reserves[_reservesList[2]].currentVariableBorrowRate"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "_usersEModeCategory[msg.sender]",
+    "center": 10,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_usersConfig[msg.sender].data",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "protocol/libraries/logic/ValidationLogic.sol",
+      "line": 666,
+      "src": "protocol/libraries/logic/ValidationLogic.sol:19392:47"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_eModeCategories[categoryId].liquidationThreshold",
+    "center": 20,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_eModeCategories[categoryId].ltv",
+    "center": 30,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[0]].configuration.data",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[1]].configuration.data",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[2]].configuration.data",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[0]].lastUpdateTimestamp",
+    "center": 70,
+    "signed": false,
+    "bits": 40,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[1]].lastUpdateTimestamp",
+    "center": 80,
+    "signed": false,
+    "bits": 40,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[2]].lastUpdateTimestamp",
+    "center": 90,
+    "signed": false,
+    "bits": 40,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[0]].liquidityIndex",
+    "center": 100,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[1]].liquidityIndex",
+    "center": 110,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[2]].liquidityIndex",
+    "center": 120,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[0]].currentLiquidityRate",
+    "center": 130,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[1]].currentLiquidityRate",
+    "center": 140,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[2]].currentLiquidityRate",
+    "center": 150,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      149,
+      151
+     ],
+     "2": [
+      148,
+      152
+     ],
+     "3": [
+      147,
+      153
+     ],
+     "4": [
+      146,
+      154
+     ],
+     "5": [
+      145,
+      155
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[0]].variableBorrowIndex",
+    "center": 160,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      159,
+      161
+     ],
+     "2": [
+      158,
+      162
+     ],
+     "3": [
+      157,
+      163
+     ],
+     "4": [
+      156,
+      164
+     ],
+     "5": [
+      155,
+      165
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[1]].variableBorrowIndex",
+    "center": 170,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      169,
+      171
+     ],
+     "2": [
+      168,
+      172
+     ],
+     "3": [
+      167,
+      173
+     ],
+     "4": [
+      166,
+      174
+     ],
+     "5": [
+      165,
+      175
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[2]].variableBorrowIndex",
+    "center": 180,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      179,
+      181
+     ],
+     "2": [
+      178,
+      182
+     ],
+     "3": [
+      177,
+      183
+     ],
+     "4": [
+      176,
+      184
+     ],
+     "5": [
+      175,
+      185
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[0]].currentVariableBorrowRate",
+    "center": 190,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      189,
+      191
+     ],
+     "2": [
+      188,
+      192
+     ],
+     "3": [
+      187,
+      193
+     ],
+     "4": [
+      186,
+      194
+     ],
+     "5": [
+      185,
+      195
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[1]].currentVariableBorrowRate",
+    "center": 200,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      199,
+      201
+     ],
+     "2": [
+      198,
+      202
+     ],
+     "3": [
+      197,
+      203
+     ],
+     "4": [
+      196,
+      204
+     ],
+     "5": [
+      195,
+      205
+     ]
+    }
+   },
+   {
+    "slot": "_reserves[_reservesList[2]].currentVariableBorrowRate",
+    "center": 210,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      209,
+      211
+     ],
+     "2": [
+      208,
+      212
+     ],
+     "3": [
+      207,
+      213
+     ],
+     "4": [
+      206,
+      214
+     ],
+     "5": [
+      205,
+      215
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "categoryId",
+    "kind": "mapping_key",
+    "kinds": [
+     "mapping_key",
+     "loop_bound"
+    ]
+   },
+   {
+    "slot": "_reservesCount",
+    "kind": "loop_bound",
+    "kinds": [
+     "loop_bound",
+     "mapping_key"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "categoryId": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_addressesProvider": {
+   "t": "address",
+   "id": 65537
+  },
+  "_reservesCount": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  },
+  "_usersEModeCategory[msg.sender]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_usersConfig[msg.sender].data": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "_eModeCategories[categoryId].liquidationThreshold": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_eModeCategories[categoryId].priceSource": {
+   "t": "address",
+   "id": 65538
+  },
+  "_eModeCategories[categoryId].ltv": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_addressesProvider.getPriceOracle()": {
+   "t": "address",
+   "id": 65539
+  },
+  "_reservesList[0]": {
+   "t": "address",
+   "id": 65540
+  },
+  "_reservesList[1]": {
+   "t": "address",
+   "id": 65541
+  },
+  "_reservesList[2]": {
+   "t": "address",
+   "id": 65542
+  },
+  "_reserves[_reservesList[0]].configuration.data": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "_reserves[_reservesList[1]].configuration.data": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "_reserves[_reservesList[2]].configuration.data": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "_reserves[_reservesList[0]].aTokenAddress": {
+   "t": "address",
+   "id": 65543
+  },
+  "_reserves[_reservesList[1]].aTokenAddress": {
+   "t": "address",
+   "id": 65544
+  },
+  "_reserves[_reservesList[2]].aTokenAddress": {
+   "t": "address",
+   "id": 65545
+  },
+  "_reserves[_reservesList[0]].stableDebtTokenAddress": {
+   "t": "address",
+   "id": 65546
+  },
+  "_reserves[_reservesList[1]].stableDebtTokenAddress": {
+   "t": "address",
+   "id": 65547
+  },
+  "_reserves[_reservesList[2]].stableDebtTokenAddress": {
+   "t": "address",
+   "id": 65548
+  },
+  "_reserves[_reservesList[0]].variableDebtTokenAddress": {
+   "t": "address",
+   "id": 65549
+  },
+  "_reserves[_reservesList[1]].variableDebtTokenAddress": {
+   "t": "address",
+   "id": 65550
+  },
+  "_reserves[_reservesList[2]].variableDebtTokenAddress": {
+   "t": "address",
+   "id": 65551
+  },
+  "_reserves[_reservesList[0]].lastUpdateTimestamp": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "_reserves[_reservesList[1]].lastUpdateTimestamp": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "_reserves[_reservesList[2]].lastUpdateTimestamp": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "_reserves[_reservesList[0]].liquidityIndex": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "_reserves[_reservesList[1]].liquidityIndex": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "_reserves[_reservesList[2]].liquidityIndex": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "_reserves[_reservesList[0]].currentLiquidityRate": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "_reserves[_reservesList[1]].currentLiquidityRate": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "_reserves[_reservesList[2]].currentLiquidityRate": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "_reserves[_reservesList[0]].variableBorrowIndex": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "_reserves[_reservesList[1]].variableBorrowIndex": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "_reserves[_reservesList[2]].variableBorrowIndex": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "_reserves[_reservesList[0]].currentVariableBorrowRate": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  },
+  "_reserves[_reservesList[1]].currentVariableBorrowRate": {
+   "t": "interval",
+   "lo": "200",
+   "hi": "200"
+  },
+  "_reserves[_reservesList[2]].currentVariableBorrowRate": {
+   "t": "interval",
+   "lo": "210",
+   "hi": "210"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "_usersConfig[msg.sender].data": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "protocol/libraries/logic/ValidationLogic.sol",
+     "line": 666,
+     "src": "protocol/libraries/logic/ValidationLogic.sol:19392:47"
+    },
+    "getter": true,
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "categoryId": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "protocol/libraries/logic/EModeLogic.sol",
+     "line": 53,
+     "src": "protocol/libraries/logic/EModeLogic.sol:1820:295"
+    },
+    "via_local": true,
+    "op": "==",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "categoryId",
+    "kept": 0,
+    "wanted": 1,
+    "where": {
+     "file": "protocol/libraries/logic/GenericLogic.sol",
+     "line": 91,
+     "src": "protocol/libraries/logic/GenericLogic.sol:2250:472"
+    }
+   }
+  ],
+  "unmatched": 19,
+  "unmatched_why": {
+   "not_direct": 18,
+   "written_before": 1
+  },
+  "early_return": 2,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "protocol/libraries/configuration/UserConfiguration.sol",
+      "line": 87,
+      "src": "protocol/libraries/configuration/UserConfiguration.sol:1732:52"
+     }
+    },
+    {
+     "why": [
+      "bitop:>>"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "protocol/libraries/logic/ValidationLogic.sol",
+      "line": 678,
+      "src": "protocol/libraries/logic/ValidationLogic.sol:19721:136"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "protocol/libraries/logic/ValidationLogic.sol",
+      "line": 564,
+      "src": "protocol/libraries/logic/ValidationLogic.sol:16996:136"
+     }
+    }
+   ],
+   "arith": {
+    "total": 9,
+    "unresolved": 9,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {
+   "_reservesCount": 3
+  },
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_reservesList": "direct",
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "0d8c2f3c0b74193f",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/Address.sol": "886579f9ce72347f46bc579bf1bd75f2c3eb48d37fbffcfe496aec48594afaa8",
+   "dependencies/openzeppelin/contracts/IERC20.sol": "1b9820035a12433bf4017f61cc2334b70bdd014531fe766e6cb0119b95055560",
+   "dependencies/openzeppelin/contracts/SafeERC20.sol": "983d4da42252f28eb6b5637c2f850344e03ca90e87a1f2e16436fb490f9d9034",
+   "flashloan/interfaces/IFlashLoanReceiver.sol": "ee40d00c402f63b2e202c3ad31f684274df70ba2c2ac485f72445d9776f01a39",
+   "flashloan/interfaces/IFlashLoanSimpleReceiver.sol": "db2b017c9ef731cfd060f8fda1d75e49adcdec30a6c8a26a73c1a2e9d6f564c5",
+   "interfaces/IACLManager.sol": "6286b6a557e472a8d5bba5a6a87a6a3936394c4e5a689942099ed0b9bd08cd3c",
+   "interfaces/IAToken.sol": "50af9b73e695344f484d98c057200442b63b4a2a6c9166a6898491c63f18b722",
+   "interfaces/IAaveIncentivesController.sol": "3b1a51277db39c9ea06f26c34ecf3ca10973cceefb5600e22ba4aa12553cf1a9",
+   "interfaces/IERC20WithPermit.sol": "55cbc86565da4c17f3493d611888bcb43c2ccfe5e83eff102fe7b83649499557",
+   "interfaces/IInitializableAToken.sol": "4f24c9778a8ab1832152ef2a49846465b2bf0a14281d7dd66b302703b36a99e7",
+   "interfaces/IInitializableDebtToken.sol": "3c1d68bd93eae7eeb4a344999ff5cefd786bc7d1cda7ee37593c64412921e39c",
+   "interfaces/IPool.sol": "cc2cdedb6eb492b35b107d4c5b14ddcc7c2fb82bffe76fd7360d5a0e404faa1a",
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "interfaces/IPriceOracleGetter.sol": "b8a0367b078e985410e66c5d933b849f5cb350153f5146bfeea83ee29a7b52ba",
+   "interfaces/IPriceOracleSentinel.sol": "8783a15902c3e838653bcca41d1b2476245b632c0f55c392c51a4ba64bc96bf6",
+   "interfaces/IReserveInterestRateStrategy.sol": "601c09f171e6085a2069a11f960cf71a7522dd2d672b885a6cd6743b35b13cfa",
+   "interfaces/IScaledBalanceToken.sol": "c5b0445cb6f106c2c03b4a8e8e292e8326cd4ae603baef4e21b4b54b9b3b8516",
+   "interfaces/IStableDebtToken.sol": "9d06fe105275b8d14f23064c5fac0cd9564e9fbc88117525085b2212d9582ddb",
+   "interfaces/IVariableDebtToken.sol": "f59ef2c34469ba2032311ab54f257e444545d0b30bec8de02fe3eb23eb5f44d2",
+   "protocol/libraries/aave-upgradeability/VersionedInitializable.sol": "b0ebda76ab4591a277d8df1d3b70c490b3de20a348e20f1f84c0529cfcf1a0a3",
+   "protocol/libraries/configuration/ReserveConfiguration.sol": "9307783604992a1542d1cc4641715007b60d41e36b571234f8d82dbc8edaa791",
+   "protocol/libraries/configuration/UserConfiguration.sol": "50cd3687d61ade10985cc12148be6a7f586ab08b929f44622a9118337e78263b",
+   "protocol/libraries/helpers/Errors.sol": "1b1ba088575def727262153781db09b51ec677437364e5d222f54f11b502cf61",
+   "protocol/libraries/helpers/Helpers.sol": "9a76aff19f732d7bd38c90f5de5101f6aedb9129eb79930beb552cba0ff4d6d7",
+   "protocol/libraries/logic/BorrowLogic.sol": "fe94a739e6d5c2d02e9827c4559e8b8e2483dbb62b95088a494b5568db836a8c",
+   "protocol/libraries/logic/BridgeLogic.sol": "c6892b2ed63fdd0883858a04dc6378b29880c82dcd34573f72d2c0518f7e09b0",
+   "protocol/libraries/logic/EModeLogic.sol": "25d6ffd6c44d5e87653fd0aeee22d5fc426e951cf0b831ae70033d65621d7e6e",
+   "protocol/libraries/logic/FlashLoanLogic.sol": "585e6ad47957b986a0352755b6e66b74e4381e36a8f75424b082065f0d8311b9",
+   "protocol/libraries/logic/GenericLogic.sol": "dbb200a08bcc504e7bfa11458863f8dbb3e885672057c37515802c4ea8925328",
+   "protocol/libraries/logic/LiquidationLogic.sol": "b14549fe57c334ded298d41479a30b00f01cffec9f33f0ab6bda14604a123b00",
+   "protocol/libraries/logic/ReserveLogic.sol": "40c7ac8fc7e31cbb01b3e4d1e8ce6c40f533e4c541484a8d31e7a7fdc82bdb6a",
+   "protocol/libraries/logic/SupplyLogic.sol": "1444abc0f39665c896f624469c4ffcb236f03a07b5c2cea15d72ba67d9bf94bc",
+   "protocol/libraries/logic/ValidationLogic.sol": "78fe9c3abfb085b94ede062ca8e0c8f8e005b524a172eefb658f6c82bd9c6d58",
+   "protocol/libraries/math/MathUtils.sol": "a3f3137a8b7ee7333d3489ef5ed60cd683713b7d5eee1b39df335851fc8f82f2",
+   "protocol/libraries/math/PercentageMath.sol": "a9ff9261d883d17f07c94965899c58becdcb2e13777f7dad56683c6c3dce0840",
+   "protocol/libraries/math/WadRayMath.sol": "205b358f0e0f96c7fc68a0c388c94867a6ccf07c64e10aeb6ab08b0dad0b414d",
+   "protocol/libraries/types/DataTypes.sol": "c5a8dea40e64cb08105c8c4fe039c43b3f68d444e34df415f491f191daae84f1",
+   "protocol/pool/Pool.sol": "ade301d933583f6bd262798589b18cb0a29a2c749557adcc94e338305ac01267",
+   "protocol/pool/PoolStorage.sol": "2fe02a31d45b29665d4501a51b067babe9c81ca72cd60f1abcb51f1d6bf34dd6"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 37,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

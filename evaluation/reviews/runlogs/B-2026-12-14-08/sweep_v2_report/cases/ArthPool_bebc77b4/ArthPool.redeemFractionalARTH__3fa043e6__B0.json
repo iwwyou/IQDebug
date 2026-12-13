@@ -1,0 +1,1228 @@
+{
+ "case_id": "ArthPool_bebc77b4::ArthPool.redeemFractionalARTH(uint256,uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPool.sol|ArthPool|14598:2266:5",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPool.sol",
+ "file": "norm_sources/ArthPool_bebc77b4/Arth/Pools/ArthPool.sol",
+ "contract": "ArthPool",
+ "function": "redeemFractionalARTH",
+ "sig": "redeemFractionalARTH(uint256,uint256,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  },
+  "a8": {
+   "hex": "0x0000000000000000000000000000000000010008",
+   "id": 65544
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "arthAmount",
+   "type": "uint256",
+   "value": 1
+  },
+  {
+   "name": "arthxOutMin",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "collateralOutMin",
+   "type": "uint256",
+   "value": 20
+  }
+ ],
+ "state": [
+  {
+   "path": "_ARTH",
+   "slot": "_ARTH",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "contract IARTH",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_ARTHX",
+   "slot": "_ARTHX",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "contract IARTHX",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_COLLATERAL",
+   "slot": "_COLLATERAL",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "contract IERC20",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_MAHA",
+   "slot": "_MAHA",
+   "value": "a4",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "contract IERC20Burnable",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_ARTHMAHAOracle",
+   "slot": "_ARTHMAHAOracle",
+   "value": "a5",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "contract ISimpleOracle",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_arthController",
+   "slot": "_arthController",
+   "value": "a6",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "contract IARTHController",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_collateralETHOracle",
+   "slot": "_collateralETHOracle",
+   "value": "a7",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "contract IUniswapPairOracle",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "redeemPaused",
+   "slot": "redeemPaused",
+   "value": false,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 21,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "collateralPricePaused",
+   "slot": "collateralPricePaused",
+   "value": false,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 24,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "redemptionFee",
+   "slot": "redemptionFee",
+   "value": 30,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stabilityFee",
+   "slot": "stabilityFee",
+   "value": 1,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000d",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "pausedPrice",
+   "slot": "pausedPrice",
+   "value": 40,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "unclaimedPoolARTHX",
+   "slot": "unclaimedPoolARTHX",
+   "value": 50,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000012",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "unclaimedPoolCollateral",
+   "slot": "unclaimedPoolCollateral",
+   "value": 60,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000013",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_missingDeciamls",
+   "slot": "_missingDeciamls",
+   "value": 70,
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 6975
+     },
+     {
+      "length": 32,
+      "start": 8986
+     },
+     {
+      "length": 32,
+      "start": 9494
+     },
+     {
+      "length": 32,
+      "start": 9704
+     },
+     {
+      "length": 32,
+      "start": 12461
+     },
+     {
+      "length": 32,
+      "start": 13241
+     },
+     {
+      "length": 32,
+      "start": 14097
+     },
+     {
+      "length": 32,
+      "start": 16163
+     },
+     {
+      "length": 32,
+      "start": 17495
+     },
+     {
+      "length": 32,
+      "start": 19687
+     },
+     {
+      "length": 32,
+      "start": 21738
+     }
+    ],
+    "name": "_missingDeciamls",
+    "declared_in": "ArthPool"
+   }
+  },
+  {
+   "path": "_wethAddress",
+   "slot": "_wethAddress",
+   "value": "a8",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000019",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "redeemCollateralBalances[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "redeemCollateralBalances[msg.sender]",
+   "value": 80,
+   "storage": {
+    "slot": "0x899fa98202cba08518e72b690f098d19cdc2b30cb0411c67d17f090228859dd3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "redeemARTHXBalances[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "redeemARTHXBalances[msg.sender]",
+   "value": 90,
+   "storage": {
+    "slot": "0xa471efc2a04dd2b4c1e13d3c01c710114793ff087a8e305d6c2f73fcf30de2f7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lastRedeemed[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lastRedeemed[msg.sender]",
+   "value": 100,
+   "storage": {
+    "slot": "0x6b7cecb07955e29e1bcc444ba162f765fd38ff165161f3657410920d6df4fcf7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_ARTHMAHAOracle.getPrice()",
+   "value": 110,
+   "call": {
+    "receiver": "_ARTHMAHAOracle",
+    "receiver_address": "a5",
+    "function": "getPrice",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getPrice()",
+      "0x98d5fdca"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_COLLATERAL.balanceOf()",
+   "value": 120,
+   "call": {
+    "receiver": "_COLLATERAL",
+    "receiver_address": "a3",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_arthController.getARTHXPrice()",
+   "value": 130,
+   "call": {
+    "receiver": "_arthController",
+    "receiver_address": "a6",
+    "function": "getARTHXPrice",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getARTHXPrice()",
+      "0x889ad309"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_arthController.getCRForRedeem()",
+   "value": 999999,
+   "call": {
+    "receiver": "_arthController",
+    "receiver_address": "a6",
+    "function": "getCRForRedeem",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getCRForRedeem()",
+      "0xb6d612ba"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_arthController.getETHGMUPrice()",
+   "value": 140,
+   "call": {
+    "receiver": "_arthController",
+    "receiver_address": "a6",
+    "function": "getETHGMUPrice",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getETHGMUPrice()",
+      "0x0984d476"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_collateralETHOracle.consult()",
+   "value": 150,
+   "call": {
+    "receiver": "_collateralETHOracle",
+    "receiver_address": "a7",
+    "function": "consult",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "consult(address,uint256)",
+      "0x3ddac953"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "arthAmount",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Arth/Pools/ArthPool.sol",
+      "line": 852,
+      "src": "Arth/Pools/ArthPool.sol:25704:43"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "arthxOutMin",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "collateralOutMin",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "redemptionFee",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "stabilityFee",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "Arth/Pools/ArthPool.sol",
+      "line": 854,
+      "src": "Arth/Pools/ArthPool.sol:25758:241"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "pausedPrice",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "unclaimedPoolARTHX",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "unclaimedPoolCollateral",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "_missingDeciamls",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "redeemCollateralBalances[msg.sender]",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "redeemARTHXBalances[msg.sender]",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "lastRedeemed[msg.sender]",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "arthAmount": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "arthxOutMin": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "collateralOutMin": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_ARTH": {
+   "t": "address",
+   "id": 65537
+  },
+  "_ARTHX": {
+   "t": "address",
+   "id": 65538
+  },
+  "_COLLATERAL": {
+   "t": "address",
+   "id": 65539
+  },
+  "_MAHA": {
+   "t": "address",
+   "id": 65540
+  },
+  "_ARTHMAHAOracle": {
+   "t": "address",
+   "id": 65541
+  },
+  "_arthController": {
+   "t": "address",
+   "id": 65542
+  },
+  "_collateralETHOracle": {
+   "t": "address",
+   "id": 65543
+  },
+  "redeemPaused": {
+   "t": "bool",
+   "v": "false"
+  },
+  "collateralPricePaused": {
+   "t": "bool",
+   "v": "false"
+  },
+  "redemptionFee": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "stabilityFee": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "pausedPrice": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "unclaimedPoolARTHX": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "unclaimedPoolCollateral": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "_missingDeciamls": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "_wethAddress": {
+   "t": "address",
+   "id": 65544
+  },
+  "redeemCollateralBalances[msg.sender]": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "redeemARTHXBalances[msg.sender]": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "lastRedeemed[msg.sender]": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "_ARTHMAHAOracle.getPrice()": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "_COLLATERAL.balanceOf()": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "_arthController.getARTHXPrice()": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "_arthController.getCRForRedeem()": {
+   "t": "interval",
+   "lo": "999999",
+   "hi": "999999"
+  },
+  "_arthController.getETHGMUPrice()": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "_collateralETHOracle.consult()": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "redeemPaused": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Arth/Pools/ArthPool.sol",
+     "line": 132,
+     "src": "Arth/Pools/ArthPool.sol:4053:63"
+    },
+    "op": "==",
+    "truth": true
+   },
+   "_arthController.getCRForRedeem()": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Arth/Pools/ArthPool.sol",
+     "line": 502,
+     "src": "Arth/Pools/ArthPool.sol:14909:209"
+    },
+    "via_local": true,
+    "op": "<",
+    "c": 1000000,
+    "truth": true
+   },
+   "arthAmount": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Arth/Pools/ArthPool.sol",
+     "line": 852,
+     "src": "Arth/Pools/ArthPool.sol:25704:43"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   },
+   "stabilityFee": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Arth/Pools/ArthPool.sol",
+     "line": 854,
+     "src": "Arth/Pools/ArthPool.sol:25758:241"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "_arthController.getCRForRedeem()",
+    "kept": 999999,
+    "wanted": 1,
+    "where": {
+     "file": "Arth/Pools/ArthPool.sol",
+     "line": 502,
+     "src": "Arth/Pools/ArthPool.sol:14909:209"
+    }
+   }
+  ],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 3
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 17,
+   "soft_sat": 17,
+   "changed": [
+    {
+     "slot": "collateralPricePaused",
+     "from": true,
+     "to": false
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "z3_kind"
+     ],
+     "kind": "arith*",
+     "where": {
+      "file": "Arth/Pools/ArthPool.sol",
+      "line": 833,
+      "src": "Arth/Pools/ArthPool.sol:25286:41"
+     }
+    },
+    {
+     "why": [
+      "z3_kind"
+     ],
+     "kind": "arith/",
+     "where": {
+      "file": "utils/math/SafeMath.sol",
+      "line": 147,
+      "src": "utils/math/SafeMath.sol:1788:5"
+     }
+    },
+    {
+     "why": [
+      "z3_kind"
+     ],
+     "kind": "arith*",
+     "where": {
+      "file": "utils/math/SafeMath.sol",
+      "line": 133,
+      "src": "utils/math/SafeMath.sol:1676:5"
+     }
+    },
+    {
+     "why": [
+      "z3_kind"
+     ],
+     "kind": "arith*",
+     "where": {
+      "file": "utils/math/SafeMath.sol",
+      "line": 133,
+      "src": "utils/math/SafeMath.sol:1676:5"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "depth"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Arth/Pools/ArthPool.sol",
+      "line": 533,
+      "src": "Arth/Pools/ArthPool.sol:16016:215"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "depth"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Arth/Pools/ArthPool.sol",
+      "line": 540,
+      "src": "Arth/Pools/ArthPool.sol:16241:118"
+     }
+    },
+    {
+     "why": [
+      "depth"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Arth/Pools/ArthPool.sol",
+      "line": 544,
+      "src": "Arth/Pools/ArthPool.sol:16369:69"
+     }
+    }
+   ],
+   "arith": {
+    "total": 23,
+    "unresolved": 3,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 34
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "196494a337a01778",
+  "source_sha256": {
+   "ARTHX/IARTHX.sol": "462d046b1b4f7b5c6abaa1b556caa49cae404aee7a585a9c4e6000102f84c238",
+   "ARTHX/IARTHXTaxController.sol": "9d36880fd4cc55c39a6f7c2e57fbdcdc3faf1e027347669419e6388e9eb752a6",
+   "Arth/IARTH.sol": "a88d8316ad92e0704a8c71c0fa0093663d38cec9c5ea3fb649f36483a21985b2",
+   "Arth/IARTHController.sol": "0de0b876b42b5147f10ab6f8f1598c2ef65aa57326fdaa41e9f01f07dace6339",
+   "Arth/IIncentive.sol": "dd7ffdc3232c6768383caf3bda8651772811a57fbdb9698b5c0c976ad78fed49",
+   "Arth/Pools/ArthPool.sol": "9bb30b8f544cf936c3ff2b5746e4de09b14766a819168ab59819e0ca1f5cf352",
+   "Arth/Pools/ArthPoolLibrary.sol": "f6895d06280056a1b852d7cde415a2aa3475833e31336476dca310b9a4bb1b41",
+   "Arth/Pools/IARTHPool.sol": "b11553c3d6124fbefdb0e5e3515a2764f14cb1342178e9b10cb646c5d3f8e19f",
+   "Curves/ICurve.sol": "53815f8ae17205f72eb5b4d0fdb94b6285ba2af57f8474639139c1e37c6a1d62",
+   "ERC20/IAnyswapV4Token.sol": "e47703a60451b942c21219fd3bf02fc6f7af500e9285e927510b5751da00ddca",
+   "ERC20/IERC20.sol": "ed72b53b0322172b52ed5d52412dc01028db9dd352c29b0542754cc2e7a4c0a1",
+   "ERC20/IERC20Burnable.sol": "cfd3a0b16e428d11505c450510f13e34100f00e7bdb4930f89e3d1188a56da14",
+   "Oracle/ISimpleOracle.sol": "fb4910bada37f79e9a31f658e973bab00ff33ce760ea1b5cd0c82ffc6eb2a149",
+   "Oracle/IUniswapPairOracle.sol": "7af32cf01a864ffd5fd445ec9384f3b7fa67f550851f100abddb4ba5db2d48e3",
+   "access/AccessControl.sol": "361cef95fe56c2ee37f603567c873f91c50038ebd0692e667324db88607ebd54",
+   "utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca",
+   "utils/introspection/ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "utils/introspection/IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "utils/math/SafeMath.sol": "a68db76466b845e2a46510100992f95a9092eaab55c49b8daa7018ba78f744e1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 18,
+  "immutable_code_refs": 1,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

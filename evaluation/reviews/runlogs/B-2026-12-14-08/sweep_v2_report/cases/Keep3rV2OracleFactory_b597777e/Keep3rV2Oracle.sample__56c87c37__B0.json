@@ -1,0 +1,1564 @@
+{
+ "case_id": "Keep3rV2OracleFactory_b597777e::Keep3rV2Oracle.sample(address,uint256,address,uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee|QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/strategies-keep3r/contracts-no-compile/keep3r/Keep3rV2OracleFactory.sol|Keep3rV2Oracle|5682:1956:0",
+ "target": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/strategies-keep3r/contracts-no-compile/keep3r/Keep3rV2OracleFactory.sol",
+ "file": "norm_sources/Keep3rV2OracleFactory_b597777e/Keep3rV2OracleFactory.sol",
+ "contract": "Keep3rV2Oracle",
+ "function": "sample",
+ "sig": "sample(address,uint256,address,uint256,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "tokenIn",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "amountIn",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "tokenOut",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "points",
+   "type": "uint256",
+   "value": 3
+  },
+  {
+   "name": "window",
+   "type": "uint256",
+   "value": 3
+  }
+ ],
+ "state": [
+  {
+   "path": "length",
+   "slot": "length",
+   "value": 3,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000ffff",
+    "offset": 0,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "pair",
+   "slot": "pair",
+   "value": "a3",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 1342
+     },
+     {
+      "length": 32,
+      "start": 2178
+     },
+     {
+      "length": 32,
+      "start": 2875
+     },
+     {
+      "length": 32,
+      "start": 3534
+     },
+     {
+      "length": 32,
+      "start": 3708
+     },
+     {
+      "length": 32,
+      "start": 3872
+     },
+     {
+      "length": 32,
+      "start": 4460
+     },
+     {
+      "length": 32,
+      "start": 5776
+     },
+     {
+      "length": 32,
+      "start": 6266
+     },
+     {
+      "length": 32,
+      "start": 6456
+     },
+     {
+      "length": 32,
+      "start": 6630
+     }
+    ],
+    "name": "pair",
+    "declared_in": "Keep3rV2Oracle"
+   }
+  },
+  {
+   "path": "e10",
+   "slot": "e10",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000010001",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[0].timestamp",
+   "slot": "observations[0].timestamp",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[1].timestamp",
+   "slot": "observations[1].timestamp",
+   "value": 40,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[2].timestamp",
+   "slot": "observations[2].timestamp",
+   "value": 50,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[3].timestamp",
+   "slot": "observations[3].timestamp",
+   "value": 60,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[4].timestamp",
+   "slot": "observations[4].timestamp",
+   "value": 70,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[5].timestamp",
+   "slot": "observations[5].timestamp",
+   "value": 80,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[6].timestamp",
+   "slot": "observations[6].timestamp",
+   "value": 90,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[7].timestamp",
+   "slot": "observations[7].timestamp",
+   "value": 100,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[0].price0Cumulative",
+   "slot": "observations[0].price0Cumulative",
+   "value": 110,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 4,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[1].price0Cumulative",
+   "slot": "observations[1].price0Cumulative",
+   "value": 120,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 4,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[2].price0Cumulative",
+   "slot": "observations[2].price0Cumulative",
+   "value": 130,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 4,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[3].price0Cumulative",
+   "slot": "observations[3].price0Cumulative",
+   "value": 140,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 4,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[4].price0Cumulative",
+   "slot": "observations[4].price0Cumulative",
+   "value": 150,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 4,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[5].price0Cumulative",
+   "slot": "observations[5].price0Cumulative",
+   "value": 160,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 4,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[6].price0Cumulative",
+   "slot": "observations[6].price0Cumulative",
+   "value": 170,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 4,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[7].price0Cumulative",
+   "slot": "observations[7].price0Cumulative",
+   "value": 180,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 4,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[0].price1Cumulative",
+   "slot": "observations[0].price1Cumulative",
+   "value": 190,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 18,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[1].price1Cumulative",
+   "slot": "observations[1].price1Cumulative",
+   "value": 200,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 18,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[2].price1Cumulative",
+   "slot": "observations[2].price1Cumulative",
+   "value": 210,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 18,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[3].price1Cumulative",
+   "slot": "observations[3].price1Cumulative",
+   "value": 220,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 18,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[4].price1Cumulative",
+   "slot": "observations[4].price1Cumulative",
+   "value": 230,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 18,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[5].price1Cumulative",
+   "slot": "observations[5].price1Cumulative",
+   "value": 240,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 18,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[6].price1Cumulative",
+   "slot": "observations[6].price1Cumulative",
+   "value": 250,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 18,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "observations[7].price1Cumulative",
+   "slot": "observations[7].price1Cumulative",
+   "value": 260,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 18,
+    "type": "uint112",
+    "bytes": 14,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 2,
+   "slot": "IUniswapV2Pair(pair).getReserves()[0]",
+   "value": 270,
+   "call": {
+    "receiver": "IUniswapV2Pair(pair)",
+    "receiver_address": "a3",
+    "function": "getReserves",
+    "returns": "[0]",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserves()",
+      "0x0902f1ac"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 2,
+   "slot": "IUniswapV2Pair(pair).getReserves()[1]",
+   "value": 280,
+   "call": {
+    "receiver": "IUniswapV2Pair(pair)",
+    "receiver_address": "a3",
+    "function": "getReserves",
+    "returns": "[1]",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserves()",
+      "0x0902f1ac"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 2,
+   "slot": "IUniswapV2Pair(pair).getReserves()[2]",
+   "value": 290,
+   "call": {
+    "receiver": "IUniswapV2Pair(pair)",
+    "receiver_address": "a3",
+    "function": "getReserves",
+    "returns": "[2]",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserves()",
+      "0x0902f1ac"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "observations[i].timestamp",
+   "reason": "정적 배열 원소 65535 개 중 앞 8 개만 채운다",
+   "code": "static_array_cap",
+   "by": "generator"
+  },
+  {
+   "slot": "observations[i].price0Cumulative",
+   "reason": "정적 배열 원소 65535 개 중 앞 8 개만 채운다",
+   "code": "static_array_cap",
+   "by": "generator"
+  },
+  {
+   "slot": "observations[i].price1Cumulative",
+   "reason": "정적 배열 원소 65535 개 중 앞 8 개만 채운다",
+   "code": "static_array_cap",
+   "by": "generator"
+  },
+  {
+   "slot": "observations[i + window].timestamp",
+   "reason": "정적 배열 원소 65535 개 중 앞 8 개만 채운다",
+   "code": "static_array_cap",
+   "by": "generator"
+  },
+  {
+   "slot": "observations[i + window].price0Cumulative",
+   "reason": "정적 배열 원소 65535 개 중 앞 8 개만 채운다",
+   "code": "static_array_cap",
+   "by": "generator"
+  },
+  {
+   "slot": "observations[i + window].price1Cumulative",
+   "reason": "정적 배열 원소 65535 개 중 앞 8 개만 채운다",
+   "code": "static_array_cap",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "amountIn",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "e10",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "observations[0].timestamp",
+    "center": 30,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "observations[1].timestamp",
+    "center": 40,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "observations[2].timestamp",
+    "center": 50,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "observations[3].timestamp",
+    "center": 60,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "observations[4].timestamp",
+    "center": 70,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "observations[5].timestamp",
+    "center": 80,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "observations[6].timestamp",
+    "center": 90,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "observations[7].timestamp",
+    "center": 100,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "observations[0].price0Cumulative",
+    "center": 110,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "observations[1].price0Cumulative",
+    "center": 120,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "observations[2].price0Cumulative",
+    "center": 130,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "observations[3].price0Cumulative",
+    "center": 140,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   },
+   {
+    "slot": "observations[4].price0Cumulative",
+    "center": 150,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      149,
+      151
+     ],
+     "2": [
+      148,
+      152
+     ],
+     "3": [
+      147,
+      153
+     ],
+     "4": [
+      146,
+      154
+     ],
+     "5": [
+      145,
+      155
+     ]
+    }
+   },
+   {
+    "slot": "observations[5].price0Cumulative",
+    "center": 160,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      159,
+      161
+     ],
+     "2": [
+      158,
+      162
+     ],
+     "3": [
+      157,
+      163
+     ],
+     "4": [
+      156,
+      164
+     ],
+     "5": [
+      155,
+      165
+     ]
+    }
+   },
+   {
+    "slot": "observations[6].price0Cumulative",
+    "center": 170,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      169,
+      171
+     ],
+     "2": [
+      168,
+      172
+     ],
+     "3": [
+      167,
+      173
+     ],
+     "4": [
+      166,
+      174
+     ],
+     "5": [
+      165,
+      175
+     ]
+    }
+   },
+   {
+    "slot": "observations[7].price0Cumulative",
+    "center": 180,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      179,
+      181
+     ],
+     "2": [
+      178,
+      182
+     ],
+     "3": [
+      177,
+      183
+     ],
+     "4": [
+      176,
+      184
+     ],
+     "5": [
+      175,
+      185
+     ]
+    }
+   },
+   {
+    "slot": "observations[0].price1Cumulative",
+    "center": 190,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      189,
+      191
+     ],
+     "2": [
+      188,
+      192
+     ],
+     "3": [
+      187,
+      193
+     ],
+     "4": [
+      186,
+      194
+     ],
+     "5": [
+      185,
+      195
+     ]
+    }
+   },
+   {
+    "slot": "observations[1].price1Cumulative",
+    "center": 200,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      199,
+      201
+     ],
+     "2": [
+      198,
+      202
+     ],
+     "3": [
+      197,
+      203
+     ],
+     "4": [
+      196,
+      204
+     ],
+     "5": [
+      195,
+      205
+     ]
+    }
+   },
+   {
+    "slot": "observations[2].price1Cumulative",
+    "center": 210,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      209,
+      211
+     ],
+     "2": [
+      208,
+      212
+     ],
+     "3": [
+      207,
+      213
+     ],
+     "4": [
+      206,
+      214
+     ],
+     "5": [
+      205,
+      215
+     ]
+    }
+   },
+   {
+    "slot": "observations[3].price1Cumulative",
+    "center": 220,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      219,
+      221
+     ],
+     "2": [
+      218,
+      222
+     ],
+     "3": [
+      217,
+      223
+     ],
+     "4": [
+      216,
+      224
+     ],
+     "5": [
+      215,
+      225
+     ]
+    }
+   },
+   {
+    "slot": "observations[4].price1Cumulative",
+    "center": 230,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      229,
+      231
+     ],
+     "2": [
+      228,
+      232
+     ],
+     "3": [
+      227,
+      233
+     ],
+     "4": [
+      226,
+      234
+     ],
+     "5": [
+      225,
+      235
+     ]
+    }
+   },
+   {
+    "slot": "observations[5].price1Cumulative",
+    "center": 240,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      239,
+      241
+     ],
+     "2": [
+      238,
+      242
+     ],
+     "3": [
+      237,
+      243
+     ],
+     "4": [
+      236,
+      244
+     ],
+     "5": [
+      235,
+      245
+     ]
+    }
+   },
+   {
+    "slot": "observations[6].price1Cumulative",
+    "center": 250,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      249,
+      251
+     ],
+     "2": [
+      248,
+      252
+     ],
+     "3": [
+      247,
+      253
+     ],
+     "4": [
+      246,
+      254
+     ],
+     "5": [
+      245,
+      255
+     ]
+    }
+   },
+   {
+    "slot": "observations[7].price1Cumulative",
+    "center": 260,
+    "signed": false,
+    "bits": 112,
+    "bounds": {
+     "1": [
+      259,
+      261
+     ],
+     "2": [
+      258,
+      262
+     ],
+     "3": [
+      257,
+      263
+     ],
+     "4": [
+      256,
+      264
+     ],
+     "5": [
+      255,
+      265
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "points",
+    "kind": "array_index",
+    "kinds": [
+     "array_index",
+     "loop_bound"
+    ]
+   },
+   {
+    "slot": "window",
+    "kind": "array_index",
+    "kinds": [
+     "array_index",
+     "loop_bound"
+    ]
+   },
+   {
+    "slot": "length",
+    "kind": "array_index",
+    "kinds": [
+     "array_index",
+     "loop_bound"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "tokenIn": {
+   "t": "address",
+   "id": 65537
+  },
+  "amountIn": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "tokenOut": {
+   "t": "address",
+   "id": 65538
+  },
+  "points": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  },
+  "window": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  },
+  "length": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  },
+  "pair": {
+   "t": "address",
+   "id": 65539
+  },
+  "e10": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "observations[0].timestamp": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "observations[1].timestamp": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "observations[2].timestamp": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "observations[3].timestamp": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "observations[4].timestamp": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "observations[5].timestamp": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "observations[6].timestamp": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "observations[7].timestamp": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "observations[0].price0Cumulative": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "observations[1].price0Cumulative": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "observations[2].price0Cumulative": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "observations[3].price0Cumulative": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "observations[4].price0Cumulative": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "observations[5].price0Cumulative": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "observations[6].price0Cumulative": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "observations[7].price0Cumulative": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "observations[0].price1Cumulative": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  },
+  "observations[1].price1Cumulative": {
+   "t": "interval",
+   "lo": "200",
+   "hi": "200"
+  },
+  "observations[2].price1Cumulative": {
+   "t": "interval",
+   "lo": "210",
+   "hi": "210"
+  },
+  "observations[3].price1Cumulative": {
+   "t": "interval",
+   "lo": "220",
+   "hi": "220"
+  },
+  "observations[4].price1Cumulative": {
+   "t": "interval",
+   "lo": "230",
+   "hi": "230"
+  },
+  "observations[5].price1Cumulative": {
+   "t": "interval",
+   "lo": "240",
+   "hi": "240"
+  },
+  "observations[6].price1Cumulative": {
+   "t": "interval",
+   "lo": "250",
+   "hi": "250"
+  },
+  "observations[7].price1Cumulative": {
+   "t": "interval",
+   "lo": "260",
+   "hi": "260"
+  },
+  "IUniswapV2Pair(pair).getReserves()[0]": {
+   "t": "interval",
+   "lo": "270",
+   "hi": "270"
+  },
+  "IUniswapV2Pair(pair).getReserves()[1]": {
+   "t": "interval",
+   "lo": "280",
+   "hi": "280"
+  },
+  "IUniswapV2Pair(pair).getReserves()[2]": {
+   "t": "interval",
+   "lo": "290",
+   "hi": "290"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "partial",
+   "soft_total": 6,
+   "soft_sat": 4,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 20,
+    "unresolved": 14,
+    "signed": 0
+   },
+   "unsat": [
+    {
+     "kind": "arith-",
+     "where": {
+      "file": "Keep3rV2OracleFactory.sol",
+      "line": 203,
+      "src": "Keep3rV2OracleFactory.sol:6102:27"
+     }
+    },
+    {
+     "kind": "arith-",
+     "where": {
+      "file": "Keep3rV2OracleFactory.sol",
+      "line": 225,
+      "src": "Keep3rV2OracleFactory.sol:6905:27"
+     }
+    }
+   ],
+   "calls": 7
+  },
+  "loop_bound_value": {
+   "length": 3,
+   "points": 3,
+   "window": 3
+  },
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "e572543965278d38",
+  "source_sha256": {
+   "Keep3rV2OracleFactory.sol": "fee6e8d1e704acd64fcb005b455b88070018cb888ab8cce18043dbcc7fda8bd0"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 26,
+  "immutable_code_refs": 1,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

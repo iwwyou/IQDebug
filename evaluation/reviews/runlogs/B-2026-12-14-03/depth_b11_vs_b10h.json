@@ -1,0 +1,380 @@
+[
+ {
+  "function_id": "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)",
+  "group": "other",
+  "old_class": "③",
+  "new_state": "stopped",
+  "new_class": "③",
+  "old": {
+   "n_steps": 7256,
+   "statements": 68,
+   "distinct": 69,
+   "loc": "protocol/libraries/logic/ValidationLogic.sol:9419:46"
+  },
+  "new": {
+   "n_steps": 7256,
+   "statements": 68,
+   "distinct": 69,
+   "loc": "protocol/libraries/logic/ValidationLogic.sol:9419:46"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)",
+  "group": "other",
+  "old_class": "②",
+  "new_state": "stopped",
+  "new_class": "②",
+  "old": {
+   "n_steps": 1349,
+   "statements": 3,
+   "distinct": 4,
+   "loc": "CToken.sol:16997:50"
+  },
+  "new": {
+   "n_steps": 1349,
+   "statements": 3,
+   "distinct": 4,
+   "loc": "CToken.sol:16997:50"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)",
+  "group": "other",
+  "old_class": "②",
+  "new_state": "stopped",
+  "new_class": "②",
+  "old": {
+   "n_steps": 810,
+   "statements": 10,
+   "distinct": 11,
+   "loc": "lib/ConsiderationInternal.sol:35090:46"
+  },
+  "new": {
+   "n_steps": 810,
+   "statements": 10,
+   "distinct": 11,
+   "loc": "lib/ConsiderationInternal.sol:35090:46"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "ConsiderationPure_ff30358e::ConsiderationPure._verifyProof(uint256,uint256,bytes32[])",
+  "group": "other",
+  "old_class": "④",
+  "new_state": "stopped",
+  "new_class": "④",
+  "old": {
+   "n_steps": 801,
+   "statements": 11,
+   "distinct": 12,
+   "loc": "lib/ConsiderationPure.sol:27595:21"
+  },
+  "new": {
+   "n_steps": 801,
+   "statements": 11,
+   "distinct": 12,
+   "loc": "lib/ConsiderationPure.sol:27595:21"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)",
+  "group": "still_①",
+  "old_class": "①a",
+  "new_state": "stopped",
+  "new_class": "①a",
+  "old": {
+   "n_steps": 6810,
+   "statements": 12,
+   "distinct": 12,
+   "loc": "lib/ConsiderationInternalView.sol:1389:20"
+  },
+  "new": {
+   "n_steps": 6886,
+   "statements": 17,
+   "distinct": 17,
+   "loc": "lib/ConsiderationInternal.sol:14148:39"
+  },
+  "d_n_steps": 76,
+  "d_statements": 5
+ },
+ {
+  "function_id": "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)",
+  "group": "other",
+  "old_class": "②",
+  "new_state": "stopped",
+  "new_class": "②",
+  "old": {
+   "n_steps": 351,
+   "statements": 3,
+   "distinct": 4,
+   "loc": "ERC721TokenVault.sol:7100:36"
+  },
+  "new": {
+   "n_steps": 351,
+   "statements": 3,
+   "distinct": 4,
+   "loc": "ERC721TokenVault.sol:7100:36"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)",
+  "group": "other",
+  "old_class": "③",
+  "new_state": "stopped",
+  "new_class": "③",
+  "old": {
+   "n_steps": 1179,
+   "statements": 15,
+   "distinct": 15,
+   "loc": "GovernorAlpha.sol:4357:118"
+  },
+  "new": {
+   "n_steps": 1179,
+   "statements": 15,
+   "distinct": 15,
+   "loc": "GovernorAlpha.sol:4357:118"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)",
+  "group": "from_①_to_normal",
+  "old_class": "①a",
+  "new_state": "normal",
+  "new_class": null,
+  "old": {
+   "n_steps": 2758,
+   "statements": 11,
+   "distinct": 11,
+   "loc": "GovernorBravoDelegate.sol:7389:115"
+  },
+  "new": {
+   "n_steps": 5656,
+   "statements": 42,
+   "distinct": 42,
+   "loc": null
+  },
+  "d_n_steps": 2898,
+  "d_statements": 31
+ },
+ {
+  "function_id": "History_920c9ccf::History.find(struct History.HistoricalBalances,address,uint256)",
+  "group": "still_①",
+  "old_class": "①b",
+  "new_state": "stopped",
+  "new_class": "①b",
+  "old": {
+   "n_steps": 716,
+   "statements": 10,
+   "distinct": 11,
+   "loc": "History.sol:3911:29"
+  },
+  "new": {
+   "n_steps": 716,
+   "statements": 10,
+   "distinct": 11,
+   "loc": "History.sol:3911:29"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "LockingVault_320db71b::LockingVault.withdraw(uint256)",
+  "group": "still_①",
+  "old_class": "①b",
+  "new_state": "stopped",
+  "new_class": "①b",
+  "old": {
+   "n_steps": 430,
+   "statements": 6,
+   "distinct": 6,
+   "loc": "vaults/LockingVault.sol:2777:33"
+  },
+  "new": {
+   "n_steps": 430,
+   "statements": 6,
+   "distinct": 6,
+   "loc": "vaults/LockingVault.sol:2777:33"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)",
+  "group": "other",
+  "old_class": "③",
+  "new_state": "stopped",
+  "new_class": "③",
+  "old": {
+   "n_steps": 5177,
+   "statements": 26,
+   "distinct": 26,
+   "loc": "protocol/libraries/logic/ValidationLogic.sol:13476:46"
+  },
+  "new": {
+   "n_steps": 5177,
+   "statements": 26,
+   "distinct": 26,
+   "loc": "protocol/libraries/logic/ValidationLogic.sol:13476:46"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)",
+  "group": "still_①",
+  "old_class": "①a",
+  "new_state": "stopped",
+  "new_class": "①a",
+  "old": {
+   "n_steps": 586,
+   "statements": 9,
+   "distinct": 9,
+   "loc": "PrimitiveEngine.sol:8675:25"
+  },
+  "new": {
+   "n_steps": 906,
+   "statements": 13,
+   "distinct": 13,
+   "loc": "PrimitiveEngine.sol:9020:27"
+  },
+  "d_n_steps": 320,
+  "d_statements": 4
+ },
+ {
+  "function_id": "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)",
+  "group": "other",
+  "old_class": "②",
+  "new_state": "stopped",
+  "new_class": "②",
+  "old": {
+   "n_steps": 2135,
+   "statements": 10,
+   "distinct": 10,
+   "loc": "RewardsManager.sol:11964:81"
+  },
+  "new": {
+   "n_steps": 2135,
+   "statements": 10,
+   "distinct": 10,
+   "loc": "RewardsManager.sol:11964:81"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)",
+  "group": "other",
+  "old_class": "②",
+  "new_state": "stopped",
+  "new_class": "②",
+  "old": {
+   "n_steps": 249,
+   "statements": 1,
+   "distinct": 2,
+   "loc": "SPMK/SpaceMonkey.sol:17540:26"
+  },
+  "new": {
+   "n_steps": 249,
+   "statements": 1,
+   "distinct": 2,
+   "loc": "SPMK/SpaceMonkey.sol:17540:26"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)",
+  "group": "still_①",
+  "old_class": "①b",
+  "new_state": "stopped",
+  "new_class": "①b",
+  "old": {
+   "n_steps": 2141,
+   "statements": 14,
+   "distinct": 14,
+   "loc": "utils/math/SafeMath.sol:1557:12"
+  },
+  "new": {
+   "n_steps": 2141,
+   "statements": 14,
+   "distinct": 14,
+   "loc": "utils/math/SafeMath.sol:1557:12"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "Staking_ee890a71::Staking.unstake(address)",
+  "group": "other",
+  "old_class": "②",
+  "new_state": "stopped",
+  "new_class": "②",
+  "old": {
+   "n_steps": 811,
+   "statements": 22,
+   "distinct": 22,
+   "loc": "Staking.sol:3034:35"
+  },
+  "new": {
+   "n_steps": 811,
+   "statements": 22,
+   "distinct": 22,
+   "loc": "Staking.sol:3034:35"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "SushiToken_7d9b9f28::SushiToken.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+  "group": "other",
+  "old_class": "④",
+  "new_state": "stopped",
+  "new_class": "④",
+  "old": {
+   "n_steps": 1388,
+   "statements": 9,
+   "distinct": 9,
+   "loc": "ERC20/Variants/SushiToken.sol:2317:109"
+  },
+  "new": {
+   "n_steps": 1388,
+   "statements": 9,
+   "distinct": 9,
+   "loc": "ERC20/Variants/SushiToken.sol:2317:109"
+  },
+  "d_n_steps": 0,
+  "d_statements": 0
+ },
+ {
+  "function_id": "VotingEscrow_02ba21bc::VotingEscrow.withdraw()",
+  "group": "from_①_to_normal",
+  "old_class": "①b",
+  "new_state": "normal",
+  "new_class": null,
+  "old": {
+   "n_steps": 237,
+   "statements": 9,
+   "distinct": 9,
+   "loc": "Governance/VotingEscrow.sol:8753:21"
+  },
+  "new": {
+   "n_steps": 239941,
+   "statements": 67,
+   "distinct": 67,
+   "loc": null
+  },
+  "d_n_steps": 239704,
+  "d_statements": 58
+ }
+]

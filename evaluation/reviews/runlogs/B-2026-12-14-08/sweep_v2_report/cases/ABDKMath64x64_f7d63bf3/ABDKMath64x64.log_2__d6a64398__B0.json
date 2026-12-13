@@ -1,0 +1,192 @@
+{
+ "case_id": "ABDKMath64x64_f7d63bf3::ABDKMath64x64.log_2(int128)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Splash/splash-core-b38add0749f450a528197909005f6666cf609960|Hacken-Splash/splash-core-b38add0749f450a528197909005f6666cf609960/src/utils/ABDKMath64x64.sol|ABDKMath64x64|8378:982:0",
+ "target": "Hacken-Splash/splash-core-b38add0749f450a528197909005f6666cf609960/src/utils/ABDKMath64x64.sol",
+ "file": "norm_sources/ABDKMath64x64_f7d63bf3/ABDKMath64x64.sol",
+ "contract": "ABDKMath64x64",
+ "function": "log_2",
+ "sig": "log_2(int128)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "x",
+   "type": "int128",
+   "value": 1
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "x",
+    "center": 1,
+    "signed": true,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      -1,
+      3
+     ],
+     "3": [
+      -2,
+      4
+     ],
+     "4": [
+      -3,
+      5
+     ],
+     "5": [
+      -4,
+      6
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "ABDKMath64x64.sol",
+      "line": 482,
+      "src": "ABDKMath64x64.sol:8459:15"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "x": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "x": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ABDKMath64x64.sol",
+     "line": 482,
+     "src": "ABDKMath64x64.sol:8459:15"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "x",
+    "kept": 1,
+    "wanted": 18446744073709551616,
+    "where": {
+     "file": "ABDKMath64x64.sol",
+     "line": 486,
+     "src": "ABDKMath64x64.sol:8526:82"
+    }
+   }
+  ],
+  "unmatched": 6,
+  "unmatched_why": {
+   "not_direct": 6
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "e423b239fc723a59",
+  "source_sha256": {
+   "ABDKMath64x64.sol": "ef19e1e3c6e40ee50c2e8c2399a07b3e6d033cf2b38689fa867df208e852887c"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,764 @@
+{
+ "case_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._applyFractionsAndTransferEach(struct OrderParameters,uint256,uint256,address,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|17910:3996:8",
+ "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol",
+ "file": "norm_sources/ConsiderationInternal_1aec7f11/lib/ConsiderationInternal.sol",
+ "contract": "ConsiderationInternal",
+ "function": "_applyFractionsAndTransferEach",
+ "sig": "_applyFractionsAndTransferEach(struct OrderParameters,uint256,uint256,address,address)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  },
+  "a8": {
+   "hex": "0x0000000000000000000000000000000000010008",
+   "id": 65544
+  },
+  "a9": {
+   "hex": "0x0000000000000000000000000000000000010009",
+   "id": 65545
+  },
+  "a10": {
+   "hex": "0x000000000000000000000000000000000001000a",
+   "id": 65546
+  },
+  "a11": {
+   "hex": "0x000000000000000000000000000000000001000b",
+   "id": 65547
+  },
+  "a12": {
+   "hex": "0x000000000000000000000000000000000001000c",
+   "id": 65548
+  },
+  "a13": {
+   "hex": "0x000000000000000000000000000000000001000d",
+   "id": 65549
+  },
+  "a14": {
+   "hex": "0x000000000000000000000000000000000001000e",
+   "id": 65550
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "msg.value": 0
+ },
+ "params": [
+  {
+   "name": "orderParameters",
+   "type": "struct OrderParameters",
+   "fields": [
+    {
+     "path": "orderParameters.offer",
+     "length": 3
+    },
+    {
+     "path": "orderParameters.consideration",
+     "length": 3
+    },
+    {
+     "path": "orderParameters.offerer",
+     "slot": "orderParameters.offerer",
+     "value": "a1"
+    },
+    {
+     "path": "orderParameters.zone",
+     "slot": "orderParameters.zone",
+     "value": "a2"
+    },
+    {
+     "path": "orderParameters.offer[0].itemType",
+     "slot": "orderParameters.offer[0].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "orderParameters.offer[0].token",
+     "slot": "orderParameters.offer[0].token",
+     "value": "a3"
+    },
+    {
+     "path": "orderParameters.offer[0].identifierOrCriteria",
+     "slot": "orderParameters.offer[0].identifierOrCriteria",
+     "value": 10
+    },
+    {
+     "path": "orderParameters.offer[0].startAmount",
+     "slot": "orderParameters.offer[0].startAmount",
+     "value": 20
+    },
+    {
+     "path": "orderParameters.offer[0].endAmount",
+     "slot": "orderParameters.offer[0].endAmount",
+     "value": 30
+    },
+    {
+     "path": "orderParameters.offer[1].itemType",
+     "slot": "orderParameters.offer[1].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "orderParameters.offer[1].token",
+     "slot": "orderParameters.offer[1].token",
+     "value": "a4"
+    },
+    {
+     "path": "orderParameters.offer[1].identifierOrCriteria",
+     "slot": "orderParameters.offer[1].identifierOrCriteria",
+     "value": 40
+    },
+    {
+     "path": "orderParameters.offer[1].startAmount",
+     "slot": "orderParameters.offer[1].startAmount",
+     "value": 50
+    },
+    {
+     "path": "orderParameters.offer[1].endAmount",
+     "slot": "orderParameters.offer[1].endAmount",
+     "value": 60
+    },
+    {
+     "path": "orderParameters.offer[2].itemType",
+     "slot": "orderParameters.offer[2].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "orderParameters.offer[2].token",
+     "slot": "orderParameters.offer[2].token",
+     "value": "a5"
+    },
+    {
+     "path": "orderParameters.offer[2].identifierOrCriteria",
+     "slot": "orderParameters.offer[2].identifierOrCriteria",
+     "value": 70
+    },
+    {
+     "path": "orderParameters.offer[2].startAmount",
+     "slot": "orderParameters.offer[2].startAmount",
+     "value": 80
+    },
+    {
+     "path": "orderParameters.offer[2].endAmount",
+     "slot": "orderParameters.offer[2].endAmount",
+     "value": 90
+    },
+    {
+     "path": "orderParameters.consideration[0].itemType",
+     "slot": "orderParameters.consideration[0].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "orderParameters.consideration[0].token",
+     "slot": "orderParameters.consideration[0].token",
+     "value": "a6"
+    },
+    {
+     "path": "orderParameters.consideration[0].identifierOrCriteria",
+     "slot": "orderParameters.consideration[0].identifierOrCriteria",
+     "value": 100
+    },
+    {
+     "path": "orderParameters.consideration[0].startAmount",
+     "slot": "orderParameters.consideration[0].startAmount",
+     "value": 110
+    },
+    {
+     "path": "orderParameters.consideration[0].endAmount",
+     "slot": "orderParameters.consideration[0].endAmount",
+     "value": 120
+    },
+    {
+     "path": "orderParameters.consideration[0].recipient",
+     "slot": "orderParameters.consideration[0].recipient",
+     "value": "a7"
+    },
+    {
+     "path": "orderParameters.consideration[1].itemType",
+     "slot": "orderParameters.consideration[1].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "orderParameters.consideration[1].token",
+     "slot": "orderParameters.consideration[1].token",
+     "value": "a8"
+    },
+    {
+     "path": "orderParameters.consideration[1].identifierOrCriteria",
+     "slot": "orderParameters.consideration[1].identifierOrCriteria",
+     "value": 130
+    },
+    {
+     "path": "orderParameters.consideration[1].startAmount",
+     "slot": "orderParameters.consideration[1].startAmount",
+     "value": 140
+    },
+    {
+     "path": "orderParameters.consideration[1].endAmount",
+     "slot": "orderParameters.consideration[1].endAmount",
+     "value": 150
+    },
+    {
+     "path": "orderParameters.consideration[1].recipient",
+     "slot": "orderParameters.consideration[1].recipient",
+     "value": "a9"
+    },
+    {
+     "path": "orderParameters.consideration[2].itemType",
+     "slot": "orderParameters.consideration[2].itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "orderParameters.consideration[2].token",
+     "slot": "orderParameters.consideration[2].token",
+     "value": "a10"
+    },
+    {
+     "path": "orderParameters.consideration[2].identifierOrCriteria",
+     "slot": "orderParameters.consideration[2].identifierOrCriteria",
+     "value": 160
+    },
+    {
+     "path": "orderParameters.consideration[2].startAmount",
+     "slot": "orderParameters.consideration[2].startAmount",
+     "value": 170
+    },
+    {
+     "path": "orderParameters.consideration[2].endAmount",
+     "slot": "orderParameters.consideration[2].endAmount",
+     "value": 180
+    },
+    {
+     "path": "orderParameters.consideration[2].recipient",
+     "slot": "orderParameters.consideration[2].recipient",
+     "value": "a11"
+    },
+    {
+     "path": "orderParameters.orderType",
+     "slot": "orderParameters.orderType",
+     "value": "FULL_OPEN"
+    },
+    {
+     "path": "orderParameters.startTime",
+     "slot": "orderParameters.startTime",
+     "value": 190
+    },
+    {
+     "path": "orderParameters.endTime",
+     "slot": "orderParameters.endTime",
+     "value": 1700000000
+    },
+    {
+     "path": "orderParameters.zoneHash",
+     "slot": "orderParameters.zoneHash",
+     "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "orderParameters.salt",
+     "slot": "orderParameters.salt",
+     "value": 210
+    },
+    {
+     "path": "orderParameters.conduit",
+     "slot": "orderParameters.conduit",
+     "value": "a12"
+    },
+    {
+     "path": "orderParameters.totalOriginalConsiderationItems",
+     "slot": "orderParameters.totalOriginalConsiderationItems",
+     "value": 220
+    }
+   ]
+  },
+  {
+   "name": "numerator",
+   "type": "uint256",
+   "value": 230
+  },
+  {
+   "name": "denominator",
+   "type": "uint256",
+   "value": 240
+  },
+  {
+   "name": "offererConduit",
+   "type": "address",
+   "value": "a13"
+  },
+  {
+   "name": "fulfillerConduit",
+   "type": "address",
+   "value": "a14"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "gas() in _transferEth",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "returndatasize() in _revertWithReasonIfOneIsReturned",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "_applyFractionsAndTransferEach: Yul `mstore`",
+   "_revertWithReasonIfOneIsReturned: 미지원 Yul `if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258`",
+   "_transferEth: Yul `call`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "orderParameters.offerer": {
+   "t": "address",
+   "id": 65537
+  },
+  "orderParameters.zone": {
+   "t": "address",
+   "id": 65538
+  },
+  "orderParameters.offer[0].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "orderParameters.offer[0].token": {
+   "t": "address",
+   "id": 65539
+  },
+  "orderParameters.offer[0].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "orderParameters.offer[0].startAmount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "orderParameters.offer[0].endAmount": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "orderParameters.offer[1].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "orderParameters.offer[1].token": {
+   "t": "address",
+   "id": 65540
+  },
+  "orderParameters.offer[1].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "orderParameters.offer[1].startAmount": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "orderParameters.offer[1].endAmount": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "orderParameters.offer[2].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "orderParameters.offer[2].token": {
+   "t": "address",
+   "id": 65541
+  },
+  "orderParameters.offer[2].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "orderParameters.offer[2].startAmount": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "orderParameters.offer[2].endAmount": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "orderParameters.consideration[0].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "orderParameters.consideration[0].token": {
+   "t": "address",
+   "id": 65542
+  },
+  "orderParameters.consideration[0].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "orderParameters.consideration[0].startAmount": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "orderParameters.consideration[0].endAmount": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "orderParameters.consideration[0].recipient": {
+   "t": "address",
+   "id": 65543
+  },
+  "orderParameters.consideration[1].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "orderParameters.consideration[1].token": {
+   "t": "address",
+   "id": 65544
+  },
+  "orderParameters.consideration[1].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "orderParameters.consideration[1].startAmount": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "orderParameters.consideration[1].endAmount": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "orderParameters.consideration[1].recipient": {
+   "t": "address",
+   "id": 65545
+  },
+  "orderParameters.consideration[2].itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "orderParameters.consideration[2].token": {
+   "t": "address",
+   "id": 65546
+  },
+  "orderParameters.consideration[2].identifierOrCriteria": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "orderParameters.consideration[2].startAmount": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "orderParameters.consideration[2].endAmount": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "orderParameters.consideration[2].recipient": {
+   "t": "address",
+   "id": 65547
+  },
+  "orderParameters.orderType": {
+   "t": "enum",
+   "v": "FULL_OPEN"
+  },
+  "orderParameters.startTime": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  },
+  "orderParameters.endTime": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "orderParameters.zoneHash": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "orderParameters.salt": {
+   "t": "interval",
+   "lo": "210",
+   "hi": "210"
+  },
+  "orderParameters.conduit": {
+   "t": "address",
+   "id": 65548
+  },
+  "orderParameters.totalOriginalConsiderationItems": {
+   "t": "interval",
+   "lo": "220",
+   "hi": "220"
+  },
+  "numerator": {
+   "t": "interval",
+   "lo": "230",
+   "hi": "230"
+  },
+  "denominator": {
+   "t": "interval",
+   "lo": "240",
+   "hi": "240"
+  },
+  "offererConduit": {
+   "t": "address",
+   "id": 65549
+  },
+  "fulfillerConduit": {
+   "t": "address",
+   "id": 65550
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "msg.value": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 23,
+  "unmatched_why": {
+   "not_direct": 17,
+   "slot_vs_slot": 6
+  },
+  "early_return": 6,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [
+    {
+     "slot": "orderParameters.endTime",
+     "from": 200,
+     "to": 1700000000
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationPure.sol",
+      "line": 316,
+      "src": "lib/ConsiderationPure.sol:6508:61"
+     }
+    },
+    {
+     "why": [
+      "loop_varying"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationInternal.sol",
+      "line": 1075,
+      "src": "lib/ConsiderationInternal.sol:19468:112"
+     }
+    },
+    {
+     "why": [
+      "local_written",
+      "loop_varying"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationInternal.sol",
+      "line": 1165,
+      "src": "lib/ConsiderationInternal.sol:21283:112"
+     }
+    },
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationPure.sol",
+      "line": 1354,
+      "src": "lib/ConsiderationPure.sol:28337:68"
+     }
+    }
+   ],
+   "arith": {
+    "total": 8,
+    "unresolved": 5,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 10
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": [
+   "_applyFractionsAndTransferEach: Yul `mstore`",
+   "_revertWithReasonIfOneIsReturned: 미지원 Yul `if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258`",
+   "_transferEth: Yul `call`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "6d44b26e32bfa36a",
+  "source_sha256": {
+   "interfaces/AbridgedProxyInterfaces.sol": "e35d0c1b7aff4c121975d2282a04ded61d2b4daf24f202af82441c0c5b3c2feb",
+   "interfaces/AbridgedTokenInterfaces.sol": "100bc2d682fd31c2277040c4cb363a7ebcf24454ecb44231d8a8d20b0fa81ea4",
+   "interfaces/ConsiderationEventsAndErrors.sol": "887d51b3861d3db847e85a03aa2c54fb3c6ffdaa5a1b0f079650c3ae8902c85f",
+   "interfaces/EIP1271Interface.sol": "f1bbd574e9616ff3a8689f87827d91c408b3a1aa050879ec4f5f3775490db6b7",
+   "interfaces/ZoneInterface.sol": "6551c94577bb326e183350ef1d123cb80b88e6ced046cfba5e2ecf03141c9588",
+   "lib/ConsiderationBase.sol": "167dae4123bad1709e091225135dbe2b00f03cfebd55fb1f6bb238adb4c60f08",
+   "lib/ConsiderationConstants.sol": "511d698b612d838cb6355fdc4ce86ef70cf1d904feeab467f477fc9fe6e9ce0e",
+   "lib/ConsiderationEnums.sol": "50fd789f09899570584f759001ee8e320ff21fece2615a1771e17167eb11b399",
+   "lib/ConsiderationInternal.sol": "5b1b9bb3521bfb8320fc80e697a851bd20fa6df4f965d3cc5dea94ea5ed578f3",
+   "lib/ConsiderationInternalView.sol": "adee50246d49dfb52ec5f692e2b122187229cfa06a80bd8130cbf2ff6f958885",
+   "lib/ConsiderationPure.sol": "6f29bb3fa0210bd0f66e9ffeb5a1195970db75fd64d9373849e2447f8bd77d1f",
+   "lib/ConsiderationStructs.sol": "325a3c9738da63f59ba3668b161b599905005be0b15291af9e8cb82ef065d671"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "value",
+  "first": "YulUnsupported: Yul assignment to variable '_transferOfferItem' of type function is not supported"
+ },
+ "yul_static": [
+  [
+   "control",
+   "if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258",
+   "_revertWithReasonIfOneIsReturned"
+  ],
+  [
+   "state_op",
+   "call",
+   "_transferEth"
+  ],
+  [
+   "state_op",
+   "mload",
+   "_applyFractionsAndTransferEach"
+  ],
+  [
+   "state_op",
+   "mstore",
+   "_applyFractionsAndTransferEach"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul",
+  "eth_transfer"
+ ],
+ "eth_transfer": [
+  [
+   "yul_call",
+   "call(…, value) in _transferEth"
+  ]
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "value"
+}

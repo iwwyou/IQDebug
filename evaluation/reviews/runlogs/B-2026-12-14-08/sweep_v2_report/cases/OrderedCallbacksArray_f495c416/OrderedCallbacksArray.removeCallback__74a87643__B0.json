@@ -1,0 +1,304 @@
+{
+ "case_id": "OrderedCallbacksArray_f495c416::OrderedCallbacksArray.removeCallback(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2|QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/OrderedCallbacksArray.sol|OrderedCallbacksArray|918:432:0",
+ "target": "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/OrderedCallbacksArray.sol",
+ "file": "norm_sources/OrderedCallbacksArray_f495c416/OrderedCallbacksArray.sol",
+ "contract": "OrderedCallbacksArray",
+ "function": "removeCallback",
+ "sig": "removeCallback(uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_atIndex",
+   "type": "uint256",
+   "value": 3
+  }
+ ],
+ "state": [
+  {
+   "path": "callbacks",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "VOTING",
+   "slot": "VOTING",
+   "value": "sender",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 421
+     },
+     {
+      "length": 32,
+      "start": 457
+     },
+     {
+      "length": 32,
+      "start": 629
+     },
+     {
+      "length": 32,
+      "start": 1274
+     }
+    ],
+    "name": "VOTING",
+    "declared_in": "OrderedCallbacksArray"
+   }
+  },
+  {
+   "path": "callbacks[0]",
+   "slot": "callbacks[0]",
+   "value": "a2",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "callbacks[1]",
+   "slot": "callbacks[1]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e564",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "callbacks[2]",
+   "slot": "callbacks[2]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e565",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "_atIndex",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_atIndex": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "VOTING": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "callbacks[0]": {
+   "t": "address",
+   "id": 65538
+  },
+  "callbacks[1]": {
+   "t": "address",
+   "id": 65539
+  },
+  "callbacks[2]": {
+   "t": "address",
+   "id": 65540
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {
+   "VOTING": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "OrderedCallbacksArray.sol",
+     "line": 24,
+     "src": "OrderedCallbacksArray.sol:307:58"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "_atIndex",
+    "why": "array_index_out_of_range",
+    "kept": 3,
+    "array": "callbacks",
+    "length": 3,
+    "source": "loop_bound",
+    "where": {
+     "file": "OrderedCallbacksArray.sol",
+     "line": 50,
+     "src": "OrderedCallbacksArray.sol:1143:19"
+    }
+   }
+  ],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "VOTING",
+   "msg.sender"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "partial",
+   "soft_total": 2,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 3,
+    "unresolved": 2,
+    "signed": 0
+   },
+   "unsat": [
+    {
+     "kind": "require",
+     "where": {
+      "file": "OrderedCallbacksArray.sol",
+      "line": 48,
+      "src": "OrderedCallbacksArray.sol:1051:60"
+     }
+    }
+   ],
+   "calls": 4
+  },
+  "loop_bound_value": {
+   "_atIndex": 3
+  },
+  "array_index": [
+   {
+    "slot": "_atIndex",
+    "value": 3,
+    "source": "loop_bound",
+    "before_rule": 10,
+    "arrays": [
+     {
+      "base": "callbacks",
+      "length": 3,
+      "where": {
+       "file": "OrderedCallbacksArray.sol",
+       "line": 50,
+       "src": "OrderedCallbacksArray.sol:1143:19"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "40150a4ad2f470db",
+  "source_sha256": {
+   "OrderedCallbacksArray.sol": "b8cbcbc43b731e811170c7f4b77d24ed9aaaab10ce9925d69f69e1d2f76bc204",
+   "interfaces/IOrderedCallbacksArray.sol": "ec4def2774820c32f59d5547b8ba6cc721deb435e572d446dbd6f7f218c16d07"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 1,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

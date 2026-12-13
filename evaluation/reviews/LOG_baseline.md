@@ -3727,3 +3727,222 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 증거: `stop_causes.py --run b11_ga100 --evidence --carry …/labels_b10h_final.json --carry-run b10h_ga100`
    - 깊이: `depth_shift.py b11_ga100 <b11 classes> b10h_ga100 …/b10h_classes/classes.jsonl`
 7. 상태: 기록 항목.
+
+## B-2026-12-14-02 — 파일럿 100 기준 실행 b11_ga100 시작(d2-b.11)
+
+1. 검증 세션 시작 알림:
+   - 구현 세션 I-110(d2-b.11) 검증을 통과했고, 커밋은 385eb0fdf717 "261214 0039 push" 다. 구현 세션은 동결 중이다.
+   - b10 대비 값이 바뀐 함수는 넷이다: GovernorBravo.propose, PrimitiveEngine.allocate, VotingEscrow.withdraw, Consideration.fulfillAdvancedOrder.
+2. 시작 전 확인:
+   - HEAD 385eb0f.
+   - cases_b11 manifest 47b0049b4da9…(알림과 같음), d2-b.11, 100 케이스, case_id 집합이 cases_b10 과 같다.
+   - 하네스는 고정 판이다: case_v2 bded6a525043, exec_record bdc656238324, run_exec_v2 c0999846a88a, common 50096fa4d71f.
+   - b11 이름의 이전 결과는 없고, anvil·forge 는 0 이다.
+3. 명령(harness 폴더, 백그라운드): `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b11 --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out b11_ga100`
+4. 보고 순서(B-2026-12-14-01 6):
+   - compare_runs 대 b10h(합격 기준, 입력이 같은 96 함수의 동일 여부).
+   - stop_causes 판정 교환.
+   - depth_shift.
+   - ①a+①b 전후(b10h 7).
+5. 상태: 기록 항목(실행 중).
+
+## B-2026-12-14-03 — b11_ga100 결과, 합격 기준, 손 판정 대상 2 건(판정 해시만)
+
+1. 실행: exit 0, done 378.4 s.
+   - 출력: results/exec/b11_ga100.jsonl 72e9fff8c293(100 행), .meta.json 0df25c98ec2f, .log da601a45e188.
+   - 끝난 뒤 anvil·forge 는 0 이다.
+2. 분포:
+   - b11: normal 84, revert 13, panic 0x11 3, H 실패 0.
+   - b10h: normal 82, revert 14, 0x11 4.
+3. 비교: `compare_runs.py b11_ga100 b10h_ga100`. 출력은 runlogs/B-2026-12-14-03/compare_b11_b10h.json(eae561275bd9)이다.
+   - 합격 기준: b10h 정상 82 가운데 새 멈춤 0. 통과.
+   - 멈춤 → 정상 2: GovernorBravoDelegate.propose(revert), VotingEscrow.withdraw(panic 0x11).
+   - 케이스 입력이 같은 96 함수는 모두 exit 꼴·path_sig 가 같다.
+   - 입력이 바뀐 함수는 4 개로, 알림과 같다.
+     - Consideration.fulfillAdvancedOrder: endTime 이 1700000001 로 바뀌었다.
+     - GovernorBravoDelegate.propose: latestProposalIds·proposals[1] 의 칸 15 개가 바뀌었다.
+     - PrimitiveEngine.allocate: maturity 가 1700000000 으로 바뀌었다.
+     - VotingEscrow.withdraw: _totalSupply 가 바뀌었다.
+4. 입력이 바뀐 4 함수의 결과:
+   - GovernorBravoDelegate.propose: revert(199 줄 state() 머리 require) → normal.
+   - VotingEscrow.withdraw: panic 0x11 → normal.
+   - Consideration.fulfillAdvancedOrder: 시각 검사(ConsiderationInternalView 90 줄)를 통과한 뒤, 더 깊은 ConsiderationInternal 794 줄 `revert PartialFillsNotEnabledForOrder()` 에서 멈춘다(새 꼴).
+   - PrimitiveEngine.allocate: 시각 검사(298 줄)를 통과한 뒤, 더 깊은 305 줄 `revert ZeroLiquidityError()` 에서 멈춘다(새 꼴).
+5. stop_causes(f87a50415173):
+   - 멈춤 16 = 자동 2(0x11 → ①b: History.find, LockingVault.withdraw) + 증거 14.
+   - 증거: runlogs/B-2026-12-14-03/b11_evidence/evidence.json(7522095bea8d), --carry labels_b10h_final.json --carry-run b10h_ga100.
+   - n 14, carried 12(입력 바뀜 0), n_to_judge 2(새 꼴 2: Consideration.fulfillAdvancedOrder, PrimitiveEngine.allocate).
+6. baseline 판정 파일(2 건): runlogs/B-2026-12-14-03/baseline_labels_b11_new.json, sha256 4dd8b0b1842e4c6a404292f11305733c365acc02c6d7eebf47d94238175ff1fc. 분류와 ①a+①b 전후는 공개·대조 뒤에 적는다.
+7. 상태: 검증 요청(1–5). 판정 해시를 교환한다.
+
+## B-2026-12-14-04 — b11 판정 대조 2/2 일치, b11 최종 분포, depth_shift
+
+1. 판정 대조:
+   - 검증 세션 판정 파일 reviews/evidence/verify/stop_causes_b11/verify_labels_b11_new.json 의 sha256 은 fc6188e1980d9ef8… 로, 받은 값과 같다.
+   - 두 건 모두 ①a 로 같다(Consideration.fulfillAdvancedOrder, PrimitiveEngine.allocate).
+2. 최종 판정 파일: runlogs/B-2026-12-14-03/labels_b11_final.json(87e2de94a599), 14 건. 이어 쓴 12 건 + 새 판정 2 건이다.
+   - 스크립트 make_labels_b11_final.py(6c80eb6ad5d1)로 만들었다.
+   - 첫 판은 b10h 스크립트를 sed 로 바꿔 만들었는데, 머리말의 출력 이름과 sources.new 문자열에 옛 값(e95f94d8…)이 남았다. 그래서 고쳐 다시 만들었다. 첫 판 출력(612d16a9ad85)은 덮어썼다.
+3. 최종 집계: `stop_causes.py --run b11_ga100 --base b10h_ga100 b9_ga100 --labels labels_b11_final.json`. 출력은 runlogs/B-2026-12-14-03/b11_classes/ 다(summary.json b77b5cedab39, classes.jsonl f0f6a48a0e54).
+   - 정상 84, 멈춤 16(자동 2 + 판정 14).
+   - 분류: ①a 2, ①b 3, ② 6, ③ 3, ④ 2, ⑤–⑦ 0. 검증 세션 집계와 같다.
+   - ①a 2: Consideration PartialFills, PrimitiveEngine ZeroLiquidity. 둘 다 시각 검사를 통과해 더 깊이 간 자리다.
+   - ①b 3: History.find, LockingVault.withdraw(0x11 자동), StakingRewardsDualV2.setRewardRates.
+   - ①a+①b 는 b10h 7 → b11 5 다.
+   - b10h 대비: 멈춤 → 정상 2, 정상 → 멈춤 0, 꼴 바뀜 2. b9 대비: 멈춤 → 정상 7, 정상 → 멈춤 0, 꼴 바뀜 4.
+4. depth_shift: `depth_shift.py b11_ga100 b11_classes/classes.jsonl b10h_ga100 ../B-2026-12-13-170/b10h_classes/classes.jsonl depth_b11_vs_b10h.json`. 출력은 4384f883f95f 다.
+   - from_①_to_normal 2:
+     - GovernorBravoDelegate.propose: n_steps 2758 → 5656, 문장 11 → 42.
+     - VotingEscrow.withdraw: n_steps 237 → 239,941, 문장 9 → 67. withdraw 뒤 _checkpoint 루프를 다 돈다.
+   - still_① 2(꼴은 바뀌고 더 깊음):
+     - Consideration.fulfillAdvancedOrder: 6810 → 6886, 문장 12 → 17.
+     - PrimitiveEngine.allocate: 586 → 906, 문장 9 → 13.
+   - 나머지는 깊이가 같다.
+5. 상태: 검증 요청(3·4).
+
+## B-2026-12-14-05 — sweep_v2 시작(d2-b.11, 커밋 385eb0f), gen_sweep 에 커밋 일치 확인·z3_ast 해시·z3 판 추가, 메모리 기록
+
+1. 근거: 검증 세션 회신(B-2026-12-14-03). 사용자 승인 순서는 "b11 통과 → 전체 재실행" 이다. 검증 세션이 다음을 요청했다.
+   - 커밋 385eb0f 의 생성기·엔진이 지금 작업 트리와 같은지 시작 전에 확인하고 meta 에 남긴다.
+   - 보고에 (가)–(사)를 넣는다.
+2. 시작 전 확인:
+   - HEAD 385eb0fdf717….
+   - `git diff --stat 385eb0f -- Parser Analyzer Interpreter Domain Utils Dependencies engine_api.py engine_server.py evaluation/Dataset/*.py evaluation/baselines/sweep` 결과는 비어 있다. 같은 경로에 미추적 파일도 없다.
+   - sealed/sweep_v2 는 없었고, anvil·forge 는 0 이었다.
+3. gen_sweep.py 9da31e3fd67d → 591d6736e048(LF 267). 사본은 runlogs/B-2026-12-14-05/before/ 에 있다.
+   - (a) GEN_FILES 에 z3_ast.py 를 더했다.
+     - 3d40026(sweep_v1) 이후 생성기에 새로 생긴 파일(d2-b.10 z3 단계)이 meta 의 generator_files_sha256 에 빠질 뻔했다.
+     - git diff --name-status 3d40026 385eb0f 로 생성기·엔진 쪽 바뀐 파일을 확인했다: Interpreter/Engine.py, engine_api.py, ast_conds.py, base_point.py, gen_cases.py, make_cases.py 는 고쳐졌고, z3_ast.py 는 새로 생겼다. 엔진 쪽은 deps 지문 확인이 덮는다.
+   - (b) _git_check(commit) 을 더했다.
+     - --commit 이 HEAD 가 아니면 멈춘다.
+     - ENGINE_PATHS(Parser·Analyzer·Interpreter·Domain·Utils·Dependencies·engine_api.py)와 생성기 파일에 커밋되지 않은 변경(추적·미추적)이 있으면 멈춘다.
+     - meta.git = {head, paths_checked, dirty: []} 로 남긴다.
+   - (c) meta.z3 = z3.get_version_string()(venv python)을 남긴다.
+   - 시험:
+     - _git_check(385eb0f…) 는 통과하고 head 를 돌려준다.
+     - _git_check("9a4e537af742") 는 "HEAD 와 다르다" 로 멈춘다.
+     - z3 판은 "5.5.0" 으로 나온다.
+4. 명령(baselines 폴더, 백그라운드): `gen_sweep.py run --defs sealed/sweep_defs_v1.txt --out sealed/sweep_v2 --commit 385eb0fdf717d87c3d4aad3fc29c692d389bb578 --func-timeout 1200 --target-timeout 1800`. 감싸개 로그는 sealed/sweep_v2.wrapper.log 다.
+5. 메모리 기록(보고 (바)): runlogs/B-2026-12-14-05/mem_sampler.py.
+   - psutil 이 없어 ctypes GlobalMemoryStatusEx(시스템 사용량)와 tasklist 의 python.exe 작업 집합 합을 15 초마다 mem_sweep_v2.jsonl 에 쓴다.
+   - 끝나면 STOP 파일로 멈춘다. 가벼운 기록기이고 엔진은 쓰지 않는다.
+   - 시작 전 기준선: 시스템 사용 약 9.45 GB / 15.75 GB(이미 다른 프로그램이 쓰는 양), python 1 개 0.016 GB.
+   - 한계: python.exe 합에는 다른 세션의 python 이 섞일 수 있다. 구현 세션은 동결 중이다.
+6. 상태: 기록 항목(실행 중).
+
+## B-2026-12-14-06 — 검증 회신 기록(B-04·05 통과) + GEN_FILES 밖 생성기 import 폐포 파일 4 개 기록
+
+1. 검증 회신:
+   - B-04 의 b11 최종과 깊이, B-05 의 gen_sweep 591d6736e048 diff 를 통과했다.
+   - 지적: z3_ast.py 가 `import z3_plan as ZP` 를 쓰므로 z3_plan.py 도 생성기 파일이다. 실행은 멈추지 않는다. LOG 와 sweep 보고에 해시를 적고, 다음 판에서 GEN_FILES 에 더한다.
+2. 이 세션의 확인: GEN_FILES 7 개에서 시작해 evaluation/Dataset 안 모듈의 import 폐포를 AST 로 따라갔다. GEN_FILES 밖 파일은 z3_plan.py 하나가 아니라 넷이다.
+   - z3_plan.py: z3_ast.py 와 make_cases.py 가 import 한다.
+   - compile_survey.py: f0_measure.py 가 import 한다.
+   - normalize_source.py, verify_normalize.py: compile_survey.py 를 거쳐 import 된다.
+3. 네 파일의 상태. 모두 커밋 385eb0f 와 같고(`git diff --quiet 385eb0f`), 작업 트리 변경은 0 이다. gen_sweep._git_check 의 확인 대상(paths_checked)에도 들지 않았다.
+   - z3_plan.py: a9269adbff2c, 마지막 커밋 ce923f2.
+   - compile_survey.py: cf36bda3aa33, 0699ac7.
+   - normalize_source.py: c71c242a58eb, 79fbecb.
+   - verify_normalize.py: d5c6752859a3, 0699ac7.
+4. 다음 판 gen_sweep 에 넣을 것(지금 실행 중이라 고치지 않는다):
+   - GEN_FILES 를 손 목록 대신 import 폐포로 정한다. 최소한 위 넷은 더한다.
+   - _git_check 의 확인 대상에도 같은 목록을 쓴다.
+5. sweep_v2 보고에 이 네 파일의 해시와 "GEN_FILES 밖, 385eb0f 와 같음" 을 적는다.
+6. 상태: 검증 요청(2·3).
+
+## B-2026-12-14-07 — 검증 회신 기록: B-06 확인, gen_sweep 폐포 제안 동의
+
+1. 검증 세션이 네 파일을 직접 확인했다.
+   - 해시: z3_plan a9269adbff2c, compile_survey cf36bda3aa33, normalize_source c71c242a58eb, verify_normalize d5c6752859a3.
+   - 모두 385eb0f 와 diff 가 없고, 작업 트리 변경은 0 이다. 이번 실행의 재현에는 문제가 없다.
+2. sweep_v2 보고에는 네 해시와 "GEN_FILES 밖, 385eb0f 와 같음" 을 적는다.
+3. 다음 판 gen_sweep 에서 GEN_FILES 를 import 폐포로 정하고, _git_check 에도 같은 목록을 쓴다.
+   - ENGINE_PATHS 는 지금처럼 디렉터리 단위로 둔다.
+   - 고치는 때는 sweep_v2 가 끝난 뒤다.
+4. 상태: 기록 항목. sweep_v2 실행 중이다.
+
+## B-2026-12-14-08 — sweep_v2 끝남: (가)–(사) 보고와 구현 세션용 실패·표시 보고
+
+1. 실행: 커밋 385eb0f, gen_sweep.py 591d6736e048, defs = 확인 묶음 제외 집합 2,503 함수(sha256 4a79b991a030), 함수 상한 1200 s·타깃 상한 1800 s. 시작 00:49:59, 끝 03:05:37, 벽시계 8,137.2 s(v1 6,603.2 s), 종료 코드 0. 생성기 판 gen_cases d2-a.17·base_point d2-b.11, deps 엔진 지문 105a0027f912(415 타깃), z3 5.5.0, Python 3.10.11. meta.git: head 385eb0f, dirty 0.
+2. 산출물(봉인 안, 해시만): manifest.json a4e64dd6b263, _validate/rows.jsonl 8b58ca41211c, _validate/cases.jsonl 8ebc66ca667b, sweep_v2.log 741d34c09ff4, sweep_v2.meta.json cc83d9d6043c, sweep_v2.wrapper.log a3020d2708fa, compare_v1_v2.json 267877430569, sweep_v2_analysis.json 4542c8df9ff0.
+   - 집계 스크립트: runlogs/B-2026-12-14-08/analyze_sweep_v2.py d85631c41498(봉인 폴더를 읽고 집계와 실패·변화 목록만 낸다).
+3. GEN_FILES 밖 생성기 import 폐포 파일 4 개(B-06·07). 넷 모두 385eb0f 와 같다(git hash-object = 커밋 blob, 작업 트리 변경 0).
+   - z3_plan.py a9269adbff2c, compile_survey.py cf36bda3aa33, normalize_source.py c71c242a58eb, verify_normalize.py d5c6752859a3.
+   - normalize_source.py 만 작업 파일 sha256(c71c242a58eb)과 `git show` 출력 sha256(f43c8fce7a83)이 다르다. 작업 파일은 CRLF, 커밋 blob 은 LF 라서다(autocrlf). blob id 는 9f2d761c82da 로 같다.
+4. (가) sweep_v1 대비 변화.
+   - stage 2,503 ok, functions_without_case 0, 케이스 2,503(B0), invalid 0 은 같다.
+   - completeness: full 1,388 → 1,350, partial 662 → 703, unsupported 453 → 450. 바뀐 함수는 46 이다.
+     - full → partial 42: 모두 새 빈칸 코드 unimplemented_call(tool)이 붙은 것이다(39 은 z3 kept, 3 은 z3 changed).
+     - unsupported(engine_error) → full 3: v1 의 엔진 오류 3 함수(ArthLendingAMO·ArthPoolInvestorForV2 showAllocations, Controller.removeStableCoin)가 이제 돈다.
+     - partial → full 1: RewardsManager 6666:1265:0. v1 의 engine_rejected 빈칸(missing_dependency, sushiPools 인덱스)이 없어졌다.
+   - unsupported_reason: engine_error 3 → 0. yul 275·library_storage_param 104·eth_transfer 71 은 같다.
+   - engine_check: ok 2,269 → 2,255, yul_unsupported 231 → 248, engine_error 3 → 0. 바뀐 함수는 22 이다.
+     - ok → yul_unsupported 18. 17 은 z3 가 기준점을 옮긴 함수다. 실행이 더 깊이 가서 inline assembly(mload 13, mstore 2, create2 1, `.slot` 1, 함수 타입 Yul 대입 1)에 닿았다. 나머지 1(ConsiderationPure 24080:441:6)은 z3 kept 이고 원인은 보지 않았다.
+     - yul_unsupported → ok 1(MigratableFarmBSC 16476:323:7, z3 changed), engine_error → ok 3.
+   - unfilled_by: tool 2,244 → 2,369(+125), generator 697 → 697, unknown 0. 빈칸 코드 증감은 unimplemented_call 0 → 132, engine_rejected 11 → 6, ireturn_varying_args 173 → 171 이고 나머지는 같다.
+   - 케이스 내용: compare 의 content_changed 는 2,503 이다. 새 칸(base_point.z3·array_index·enum_cast)과 판 문자열 때문이다. 이 네 칸과 criterion_b 의 z3_changed·type_tautology 를 빼고 다시 세면 906 이 바뀌었다.
+     - 330 은 z3 가 값을 바꾼 함수다.
+     - 576 은 그 밖이다. 주로 base_point.unmatched_why(481)·unmatched(393)·centers(314)다. not_direct 가 줄어든 꼴이 많다(예: not_direct 1 → 없음 46). d2-b.6–b.10 의 기준점 변경 결과로 보이나, 판별로 나눠 보지는 않았다.
+5. (나) z3.
+   - status: kept 2,158, changed 326, partial 17, unknown 2(둘 다 StakingRewards, unknown_reason rlimit).
+   - 값을 바꾼 함수 330(changed 326 + partial 4), 바꾼 칸 502. 부드러운 제약 6,213 중 만족 6,147, z3 호출 6,925.
+   - 기준 B 의 z3_changed: 68 함수, 79 칸(행 79).
+   - unsat: 17 함수, 34 항목(partial 17 과 같은 함수). 산술 `/` 0 나눔과 require·assert 가 섞여 있다(예: BSB_Staking* 4 함수).
+   - 번역 못 한 검사(untranslated): 1,195 함수, 4,630 자리. 사유 상위는 path_unresolved 1,400, not_slot 1,152, branchy_call 900, local_no_init 632, local_written 465, call 403, written_before 347 이다(한 자리에 사유가 여럿일 수 있다).
+6. (다) 산술 암묵 검사(z3_ast.soft_list 의 arith 집계, 같은 자리·같은 뜻은 하나).
+   - total 9,760(1,538 함수). unresolved 5,624(57.6 %, 1,075 함수), signed 722(7.4 %). 두 값은 겹치지 않는다(signed 는 번역 전에 따로 뺀다). 번역된 것은 3,414(35.0 %)다.
+7. (라) unimplemented_call 빈칸: 79 함수, 132 칸, 13 타깃. v1 은 0 이다(새 코드).
+8. (마) 상한·오류·기준 B·겹침.
+   - generation_cap 케이스 0, at_or_over_limit 0(1200 s 에 닿은 함수 없음), engine_error 0.
+   - criterion_b: checked 1,154, violations 0(v1 3). type_tautology 2 는 따로 센다(F-24·27-52): ConfiguratorLogic 1362:2119:13·PoolConfigurator 10067:706:23, 둘 다 uint8 `<= 255`. v1 의 나머지 위반 UniswapV2ERC20 2227:306:0 은 이제 위반이 없다.
+   - 기준점 겹침(base_conflicts): 55 함수 123 → 89 함수 171. 종류는 kept/wanted 164, array_index_out_of_range 5, enum_cast_out_of_range 2, unsatisfiable 0(v1 5)이다. 새로 생긴 함수 36(이 중 z3 changed 7), 없어진 함수 2(UniswapV2Pair), 44 타깃.
+   - z3 unsat 은 위 5 의 17 함수다.
+9. 시간(rows.jsonl time_s, 2,503 함수).
+   - analyze 합 4,164.4 → 4,007.6 s, structure 52.5 → 51.4 s.
+   - z3 단계(새): p50 0.013, p90 0.032, p99 0.297, 최대 18.954, 합 94.9 s. build 합 4.2 → 101.2 s 는 z3 를 포함한 값이다.
+   - evaluate: p50 0.072 → 0.073, p90 0.432 → 0.502, p99 8.253 → 11.784, 최대 267.932 → 267.059, 합 1,908.9 → 3,502.5 s. 60 s 초과 7 → 19 함수이고 모두 VotingEscrow.sol 10·ve.sol 9 다. 파일럿 b11 에서 VotingEscrow 가 더 깊이 실행된 것(B-04)과 같은 방향이다.
+10. (바) 메모리(runlogs/B-2026-12-14-05/mem_sweep_v2.jsonl 945806f18a14, 538 표본, 00:49:55–03:05:40).
+    - 시스템 사용 최대 10.115 / 15.749 GB(01:27:50), 중앙값 9.486 GB. 시작 전 기준선은 약 9.45 GB 였다. 가장 적은 여유는 5.634 GB 다.
+    - python.exe 작업 집합 합 최대 0.285 GB(7 개). 작업 집합만 재므로 commit 크기는 아니다.
+    - 기록기는 STOP 파일로 멈췄다(종료 코드 0).
+11. (사) 구현 세션용 보고(봉인 밖): runlogs/B-2026-12-14-08/sweep_v2_report/.
+    - report.json c51462c18d47(`gen_sweep.py report` 출력): failed_rows 0, flagged_cases 89, slow 19. flagged 89 는 모두 base_conflicts > 0 이다. engine_error·criterion_b 위반·invalid 는 0 이다.
+    - supplement.json ded1cd752b12(make_impl_supplement.py f12ec491e41b): z3 partial·unknown 19, engine_check 변화 22, completeness 변화 46, type_tautology 2, unimplemented_call 79 함수 목록. 실패·표시·변화 목록만 넣었고 성공 목록은 없다.
+    - 케이스 사본 167 개(report 89 + 보충 78).
+12. 판단:
+    - 실행 결손(stage·상한·무효·엔진 오류)은 없다. v1 의 엔진 오류 3 과 기준 B 위반 3 은 해소됐다(위반 2 는 type_tautology 로 분류).
+    - full 이 38 줄었다. 대부분 unimplemented_call 이 새로 빈칸으로 잡힌 것이다. 이 함수들이 v1 에서 full 이었던 것은 빈칸을 놓친 쪽이라고 보지만, 확인은 구현 세션 범위다.
+    - z3 이후 실행이 깊어져 yul_unsupported 가 17 늘었다. 기준점 개선이 unsupported 로 이어지는 꼴이라 보고할 때 함께 적어야 한다.
+    - 산술 암묵 검사의 65.0 %(unresolved + signed 6,346)가 z3 에 들어가지 못한다. 한계 서술(DECISIONS 기록 후 EXPERIMENT_PLAN 반영 예정)에 쓸 수치다.
+13. 다음: 검증 통과 뒤 보고 폴더를 구현 세션에 넘긴다(검증 세션 경유). 그사이 gen_sweep 의 GEN_FILES import 폐포 수정(B-07 3)을 한다.
+14. 상태: 검증 요청.
+
+## B-2026-12-14-09 — gen_sweep: 생성기 파일 목록을 import 폐포로 정함(B-06·07 후속), 폐포에서 Dataset 밖 파일 4 개를 더 찾음
+
+1. 근거: B-06 4, B-07 3(검증 세션 동의). sweep_v2 가 끝난 뒤 고친다.
+2. gen_sweep.py 591d6736e048 → 43244a9c5e69(LF 320, +59 −6 줄). 사본은 runlogs/B-2026-12-14-09/before/ 에 있다.
+   - (a) `_gen_closure()` 를 더했다. GEN_FILES 7 개를 뿌리로 두고, import 문(함수 안 import 포함)을 AST 로 따라간다. 이름은 MODULE_DIRS 에서 찾는다. MODULE_DIRS 는 생성기 모듈이 sys.path 에 넣는 네 곳(Dataset, 저장소 뿌리, temp, evaluation/DAppSCAN)이다.
+     - `.py` 하나로 풀리면 폐포에 넣고 다시 따라간다.
+     - 폴더로 풀리면 ENGINE_PATHS 안이어야 한다. 밖이면 멈춘다.
+     - 둘 이상으로 풀리면 멈춘다. 상대 import 도 멈춘다. 어디에도 없으면 표준·외부 라이브러리로 본다.
+     - 하위 프로세스는 모두 자기 파일(`__file__ --worker`)을 다시 부른다(gen_cases 460, make_cases 1573, f0_measure 405 행). 그래서 import 폐포가 실행 코드 전체다.
+   - (b) `_git_check(commit, closure)`: 확인 대상은 ENGINE_PATHS 에 폐포 파일을 더한 것이다(겹침 제외, 22 경로). git 이 추적하지 않는 경로(ignore 된 파일 포함)가 있으면 멈춘다. git status 는 ignore 된 파일을 보이지 않기 때문이다.
+   - (c) meta 에 `generator_closure_sha256`(저장소 상대 경로 → sha256)을 더했다. 기존 `generator_files_sha256`(뿌리 7 개)는 v1·v2 meta 와 이어 보려고 그대로 둔다.
+3. 지금 폐포는 16 파일이다. 모두 git hash-object 가 385eb0f 의 blob 과 같다. sweep_v2 의 재현성은 그대로다.
+   - 뿌리 7: gen_cases, make_cases, base_point, ast_conds, storage_paths, f0_measure, z3_ast.
+   - B-06 의 4: z3_plan, compile_survey, normalize_source, verify_normalize.
+   - 새로 찾은 Dataset 밖 4. B-06 의 폐포는 Dataset 안만 따라가서 이것들을 놓쳤다.
+     - solc_gate.py 85b258e31a6e(저장소 뿌리 폴더): gen_cases 647 행이 import 한다.
+     - evaluation/DAppSCAN/select_targets.py d4a3ddc9280b: compile_survey 가 import 한다.
+     - temp/test_nav_symmetry.py 357df545dcc9: f0_measure.nav_facts 가 import 한다. 생성 경로에서 실제로 부르는지는 보지 않았고, 정적 폐포라 넣었다.
+     - incremental.py 2531c5078581(저장소 뿌리 폴더): engine_api.update 경로가 import 한다. ENGINE_PATHS·엔진 지문(ENGINE_DIRS)에 들지 않는 엔진 쪽 파일이다.
+   - engine_api.py 478134933731 은 ENGINE_PATHS 에 이미 있다.
+4. 시험(엔진을 쓰지 않음):
+   - 실제 저장소: 폐포 16 파일, `_git_check(385eb0f…)` 통과(22 경로, dirty 0), 다른 커밋이면 "HEAD 와 다르다" 로 멈춘다.
+   - 합성 폴더(scratchpad, 저장소 밖) 네 경우:
+     - 같은 이름 둘 → "여러 곳으로 풀린다" 로 멈춤.
+     - ENGINE_PATHS 밖 패키지 → 멈춤.
+     - 상대 import → 멈춤.
+     - 함수 안 import 와 폴더 사이 사슬 → 따라감.
+5. 판단: incremental.py 가 엔진 지문 밖에 있다는 점은 deps 빌드 지문(Dependencies/registry.ENGINE_DIRS)의 문제다. baseline 은 고치지 않고 기록한다. 생성 실행에는 영향이 없어 보이나(update 경로) 확인하지 않았다. 구현 세션에 알릴지는 검증 세션 판단에 맡긴다.
+6. 상태: 검증 요청.

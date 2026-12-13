@@ -1,0 +1,248 @@
+{
+ "case_id": "ArthLendingAMO_f944e9ba::ArthLendingAMO.mintedBalance()#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol|ArthLendingAMO|5182:242:16",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol",
+ "file": "norm_sources/ArthLendingAMO_f944e9ba/amos/ArthLendingAMO.sol",
+ "contract": "ArthLendingAMO",
+ "function": "mintedBalance",
+ "sig": "mintedBalance()",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [
+  {
+   "path": "minted_sum_historical",
+   "slot": "minted_sum_historical",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000017",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "burned_sum_historical",
+   "slot": "burned_sum_historical",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000018",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "minted_sum_historical",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "burned_sum_historical",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "minted_sum_historical": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "burned_sum_historical": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.11",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "slot_vs_slot": 1
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "partial",
+   "soft_total": 2,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [
+    {
+     "kind": "arith-",
+     "where": {
+      "file": "utils/math/SafeMath.sol",
+      "line": 119,
+      "src": "utils/math/SafeMath.sol:1564:5"
+     }
+    }
+   ],
+   "calls": 5
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.11",
+  "engine_commit": "385eb0fdf717d87c3d4aad3fc29c692d389bb578",
+  "slot_fingerprint": "6ac400a82138bc1b",
+  "source_sha256": {
+   "ARTHX/IARTHX.sol": "462d046b1b4f7b5c6abaa1b556caa49cae404aee7a585a9c4e6000102f84c238",
+   "ARTHX/IARTHXTaxController.sol": "9d36880fd4cc55c39a6f7c2e57fbdcdc3faf1e027347669419e6388e9eb752a6",
+   "Arth/IARTH.sol": "a88d8316ad92e0704a8c71c0fa0093663d38cec9c5ea3fb649f36483a21985b2",
+   "Arth/IARTHController.sol": "0de0b876b42b5147f10ab6f8f1598c2ef65aa57326fdaa41e9f01f07dace6339",
+   "Arth/IIncentive.sol": "dd7ffdc3232c6768383caf3bda8651772811a57fbdb9698b5c0c976ad78fed49",
+   "Arth/Pools/IARTHPool.sol": "b11553c3d6124fbefdb0e5e3515a2764f14cb1342178e9b10cb646c5d3f8e19f",
+   "ERC20/IAnyswapV4Token.sol": "e47703a60451b942c21219fd3bf02fc6f7af500e9285e927510b5751da00ddca",
+   "ERC20/IERC20.sol": "ed72b53b0322172b52ed5d52412dc01028db9dd352c29b0542754cc2e7a4c0a1",
+   "ERC20/Variants/Comp.sol": "710f0af4516dfb60a7b6b106c332fb89968c665ddb3e5405c2714e0a3a2ddbfd",
+   "Oracle/IUniswapPairOracle.sol": "7af32cf01a864ffd5fd445ec9384f3b7fa67f550851f100abddb4ba5db2d48e3",
+   "Oracle/UniswapPairOracle.sol": "26891a51d1926f248da6c81ebd4e6613c36b230771f3df8b564cb51071c30155",
+   "Uniswap/Interfaces/IUniswapV2Factory.sol": "9e15b26bb82ff02f6e66ba244d93477167437ccf914f2b52941b9617d1a022d6",
+   "Uniswap/Interfaces/IUniswapV2Pair.sol": "aaaf62dfb8d040e15708475f388726bda11eeaa199bd7754d5f3d624b48bd2e0",
+   "Uniswap/UniswapV2Library.sol": "71cc9429929984411a449c91b50fb5038316ff56e2a36d04fcc5f4eea525ec8b",
+   "Uniswap/UniswapV2OracleLibrary.sol": "1b747d4efebf91d664b111fad246b0d9afa745fc6514ea087d0a9c63d2491f8b",
+   "access/AccessControl.sol": "361cef95fe56c2ee37f603567c873f91c50038ebd0692e667324db88607ebd54",
+   "amos/ArthLendingAMO.sol": "5d32cd032e48fcabf70c69be9b9aac79d663bf348958f08af62bcc2d85304240",
+   "amos/cream/ICREAM_crARTH.sol": "bf3a8570bd134b969c2a8db1326467ace1329c2973f0611cbecea52fd28e902a",
+   "amos/finnexus/IFNX_CFNX.sol": "2ccd9a5ae17413a1decce50bb4b9aa5a9f82dff3f3c58eec09a8b7ded078a0ce",
+   "amos/finnexus/IFNX_FPT_ARTH.sol": "2c76bdd2867c123117f48c662add8b6c44d6326e495ee8593a19820ebcca19df",
+   "amos/finnexus/IFNX_FPT_B.sol": "93f42dc55d82ea592932b83cb060a4410febcf8509d95332e81ce0cb676a0aec",
+   "amos/finnexus/IFNX_IntegratedStake.sol": "7c6dc0e87bceb02e0288b9a6a1c8d6960c1c838dd87419fa2337d0be400ed0c4",
+   "amos/finnexus/IFNX_ManagerProxy.sol": "da825e29b72c1df8bec3bc9f4ee028ca85d20023ca19ea7236525996963d0552",
+   "amos/finnexus/IFNX_MinePool.sol": "b13d873e436abd1feb964c67c773b63dedfeaac822fe2834c8a5973821838541",
+   "amos/finnexus/IFNX_Oracle.sol": "6dbca3e6082bcf2c01c722bcd22d8d7d83b87379a5935b7959870f9c5e266df8",
+   "amos/finnexus/IFNX_TokenConverter.sol": "80048ad566355316833151b5104c47230017f2c1e2125e6757bf11e9200a026e",
+   "utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca",
+   "utils/introspection/ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "utils/introspection/IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "utils/math/Babylonian.sol": "9c4dcdeaf55a381f9011bd9276a8ea9abc43da8ce1b12013d90341d75928b36f",
+   "utils/math/FixedPoint.sol": "7e1bdb7043d0819b1d7fe66737d2cfce7eb8f1627d3c2492bbf58bf5dcc7ebc0",
+   "utils/math/SafeMath.sol": "a68db76466b845e2a46510100992f95a9092eaab55c49b8daa7018ba78f744e1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}
