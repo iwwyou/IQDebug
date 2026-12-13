@@ -1,0 +1,279 @@
+{
+ "tool": "stop-causes-3",
+ "run": "t1b",
+ "evidence_sha256_12": "9356c7afa728",
+ "by": "baseline",
+ "scope": "n_to_judge 27 (조정 묶음 새 함수 전부)",
+ "labels": {
+  "AMPTChild_10491ce7::AMPTChild.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "ecrecover(digest, v 20, r, s) 결과 address(0) → invalid signature — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AMPT::delegateBySig: invalid signature",
+    "loc": "AMPTChild.sol:6116:74"
+   }
+  },
+  "AMPTChild_10491ce7::AMPTChild.deposit(address,bytes)#B0": {
+   "class": "⑧",
+   "why": "depositData 는 빈칸(dynamic_bytes: 동적 bytes 입력 형식 없음)이라 빈 bytes → 104 줄 abi.decode(depositData, (uint256)) 가 디코드 실패로 revert. 검사문이 아니라 표현 못 하는 입력 칸 때문",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "AMPTChild.sol:2600:51"
+   }
+  },
+  "AccessControl_0d23b5eb::AccessControl.revokeRole(bytes32,address)#B0": {
+   "class": "①a",
+   "why": "onlyRole(getRoleAdmin(role)) → _checkRole: _roles[adminRole].members[msg.sender] 가 false. adminRole 은 _roles[role].adminRole(저장값, 0) 이고 그 칸은 생성기가 call_index 로 비웠다 — sender 와 역할 구성원 저장값 사이 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "loc": "lib/AccessControl.sol:1371:349"
+   }
+  },
+  "ArthPool_bebc77b4::ArthPool.mintAlgorithmicARTH(uint256,uint256)#B0": {
+   "class": "①a",
+   "why": "arthOutMin(20) <= arthAmountD18 실패: arthAmountD18 = calcMintAlgorithmicARTH(getARTHXPrice 40(케이스 외부 반환), arthxAmountD18 10)·(1e6 − mintingFee 30)/1e6 = 0. 통과하려면 arthOutMin ≤ price·amount/1e6·… — 산술을 거친 입력끼리 관계(PrimitiveEngine.allocate 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Slippage limit reached",
+    "loc": "Arth/Pools/ArthPool.sol:11148:62"
+   }
+  },
+  "Borrower_6d46a2b2::Borrowable.closeCreditLineInternal(address,uint256)#B0": {
+   "class": "⑧",
+   "why": "modifier onlyIfActive → _isActive 52 줄 require(creditLines[0].isClosed == false): 케이스가 isClosed = true 로 두었고 기준점(centers)이 없다 — 입력 칸 하나와 상수 비교인데 생성기가 이 검사(modifier 안 internal 함수)를 기준점으로 잡지 않음",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "15",
+    "loc": "Liquidity/Borrower.sol:1647:87"
+   }
+  },
+  "CEther_7064be0a::CEther.borrow(uint256)#B0": {
+   "class": "②",
+   "why": "583 줄 comptroller.borrowAllowed() 반환이 빈칸(contract_receiver_return)이라 mock 기본 반환 → allowed != 0 → BorrowComptrollerRejection — mock 이 정한 외부 반환값(CToken.seizeInternal 과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:11621:42"
+   }
+  },
+  "CToken_1ad2fa00::CToken.transfer(address,uint256)#B0": {
+   "class": "②",
+   "why": "70 줄 comptroller.transferAllowed() 반환이 빈칸(contract_receiver_return)이라 mock 기본 반환 → allowed != 0 → TransferComptrollerRejection — mock 이 정한 외부 반환값",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:1697:44"
+   }
+  },
+  "ERC1155PresetMinterPauser_20c1fd34::ERC1155PresetMinterPauser.mintBatch(address,uint256[],uint256[],bytes)#B0": {
+   "class": "②",
+   "why": "_doSafeBatchTransferAcceptanceCheck: to 가 mock 코드 주소라 isContract 참, onERC1155BatchReceived 반환이 빈칸(nonview_return) → mock 응답이 selector 가 아니거나 호출 실패로 revert — 외부 환경(mock)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "erc1155/ERC1155.sol:8535:487"
+   }
+  },
+  "ERC1155_04877cd1::ERC1155._doSafeBatchTransferAcceptanceCheck(address,address,address,uint256[],uint256[],bytes)#B0": {
+   "class": "②",
+   "why": "#7 과 같은 문장: IERC1155Receiver(to).onERC1155BatchReceived 반환 빈칸(nonview_return) → mock 응답으로 revert — 외부 환경(mock)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "erc1155/ERC1155.sol:8535:487"
+   }
+  },
+  "ERC721_11a83c96::ERC721.safeTransferFrom(address,address,uint256,bytes)#B0": {
+   "class": "①a",
+   "why": "require(_isApprovedOrOwner(msg.sender, tokenId)): owner = _owners[10] = a3, _tokenApprovals[10] = a4, _operatorApprovals 는 빈칸(whole_mapping) → false. 통과하려면 sender 가 owner·approved·operator 중 하나 — sender 와 저장 주소 사이 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ERC721: transfer caller is not owner nor approved",
+    "loc": "ERC721.sol:3943:103"
+   }
+  },
+  "ERC721_60ccc710::ERC721.safeTransferFrom(address,address,uint256)#B0": {
+   "class": "①a",
+   "why": "#9 와 같은 검사(lib/ERC721.sol 183 줄): sender ≠ owner a3·approved a4, operator 칸 빈칸 — sender 와 저장 주소 사이 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ERC721: transfer caller is not owner nor approved",
+    "loc": "lib/ERC721.sol:3976:103"
+   }
+  },
+  "ERC721_60ccc710::ERC721.transferFrom(address,address,uint256)#B0": {
+   "class": "①a",
+   "why": "transferFrom 158 줄 _isApprovedOrOwner: sender ≠ owner a3·approved a4, operator 칸 빈칸 — sender 와 저장 주소 사이 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ERC721: transfer caller is not owner nor approved",
+    "loc": "lib/ERC721.sol:3469:103"
+   }
+  },
+  "GovernorAlpha_d86ca7f9::GovernorAlpha.execute(uint256)#B0": {
+   "class": "②",
+   "why": "state() == Queued 는 통과한 뒤 208 줄 timelock.executeTransaction{value: proposal.values[i] (20)} — 대상 ETH 잔고·msg.value 0 으로 value 를 보내지 못하거나 mock 호출 실패 — ETH·외부 환경(케이스 unsupported)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "GovernorAlpha.sol:5964:156"
+   }
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.castVoteBySig(uint256,bool,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "ecrecover(digest, v 10, r, s) 결과 address(0) → GovernorAlpha: invalid signature — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha: invalid signature",
+    "loc": "GovernorAlpha.sol:8640:68"
+   }
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.execute(uint256)#B0": {
+   "class": "②",
+   "why": "#12 와 같은 꼴(206 줄): timelock.executeTransaction{value: values[i]} — ETH·외부 환경(케이스 unsupported)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "GovernorAlpha.sol:5579:157"
+   }
+  },
+  "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.quote(address,uint256,address,uint256,bool)#B0": {
+   "class": "②",
+   "why": "429 줄 feeds[_pair].quote(): _pair 는 pairForSushi 의 keccak 계산 주소라 feeds[_pair] 칸이 빈칸(local_index) → address(0) → 코드 없는 주소 호출에서 revert — 외부 호출 수신자(외부 환경)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Keep3rV2OracleFactory.sol:12643:62"
+   }
+  },
+  "Payments_cdfa9f0b::Payments.stopPayment(uint256,uint48)#B0": {
+   "class": "①a",
+   "why": "stopTime 0 → block.timestamp(1700000000) 로 바뀐 뒤 stopTime < startTime(30) + paymentDurationInSecs(40) 실패 — 입력과 시각(상수) 사이 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Payments::stopPayment: stop time > payment duration",
+    "loc": "Payments.sol:13553:124"
+   }
+  },
+  "Pool_8f87b735::Pool.redeem(uint256)#B0": {
+   "class": "②",
+   "why": "getBorrowIndex 191 줄 controller.interestRateModel().getBorrowRate(): interestRateModel() 반환이 빈칸(contract_receiver_return) → mock 기본 반환 주소로 getBorrowRate 호출이 revert — mock 이 정한 외부 반환값",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Liquidity/Pool.sol:6315:95"
+   }
+  },
+  "Pool_ed7a711b::Pool.repayWithPermit(address,uint256,uint256,address,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "③",
+   "why": "validateRepay 의 getFlags() 비트 풀기 결과 isActive = false(_reserves[a1].configuration.data = 50) — 저장값을 조합해 상태를 계산하는 함수(BorrowLogic.executeRepay 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:9419:46"
+   }
+  },
+  "PrimitiveFactory_13f8e76b::PrimitiveFactory.deploy(address,address)#B0": {
+   "class": "⑧",
+   "why": "84 줄 riskyDecimals > 18 || riskyDecimals < 6 → DecimalsError: IERC20(risky).decimals() 는 케이스 외부 반환 칸 값 40(mock 기본값 아님). 입력 칸 하나와 상수 범위 비교인데 기준점이 없다 — 생성기가 `||` 로 묶인 revert 조건을 기준점으로 잡지 않음",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "PrimitiveFactory.sol:1651:35"
+   }
+  },
+  "PrismProxyImplementation_0f7b9eb2::PrismProxyImplementation.become(contract PrismProxy)#B0": {
+   "class": "②",
+   "why": "13 줄 msg.sender == prism.proxyAdmin(): proxyAdmin() 반환이 빈칸(contract_receiver_return)이라 mock 기본 반환 → 같지 않음 — mock 이 정한 외부 반환값",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Prism::become: only proxy admin can change implementation",
+    "loc": "PrismProxyImplementation.sol:196:102"
+   }
+  },
+  "PrismProxy_d6d2540b::PrismProxy.acceptProxyImplementation()#B0": {
+   "class": "①a",
+   "why": "78 줄 msg.sender == s.pendingImplementation && != 0: s = proxyStorage()(Yul 로 정한 storage 위치, 케이스 unsupported yul) 라 pendingImplementation 칸이 케이스에 없어 0 — sender 와 저장 주소 사이 관계(칸을 표현 못 함)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Prism::acceptProxyImp: caller must be pending implementation",
+    "loc": "PrismProxy.sol:1552:151"
+   }
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey.approve(address,uint256)#B0": {
+   "class": "⑧",
+   "why": "_approve 203 줄 require(!_isBlacklisted[_msgSender()]): 케이스가 _isBlacklisted[sender] = true 로 두었고 기준점이 없다 — 입력 칸 하나(bool)와 상수 비교인데 생성기가 private 함수 안 검사를 기준점으로 잡지 않음",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "You have no power here!",
+    "loc": "SPMK/SpaceMonkey.sol:5079:65"
+   }
+  },
+  "StakefishServicesContract_9be8f9a0::StakefishServicesContract.depositOnBehalfOf(address)#B0": {
+   "class": "⑤",
+   "why": "require(_state == State.PreDeposit): 케이스 _state = NotInitialized, 기준점 없음 — enum 값 검사 revert",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Validator already created",
+    "loc": "StakefishServicesContract.sol:3936:98"
+   }
+  },
+  "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2._withdrawLocked(address,address,bytes32)#B0": {
+   "class": "①a",
+   "why": "loop 로 _lockedStakes[a1][i].kekId == kekId 를 찾는다: 파라미터 kekId 0x11… 이 저장 kekId(0x12·0x13·0x14…) 어느 것과도 같지 않아 thisStake.kekId(0) != kekId → Stake not found — 파라미터와 저장 배열 원소 사이 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Stake not found",
+    "loc": "Staking/StakingRewardsDualV2.sol:23664:52"
+   }
+  },
+  "Staking_ee890a71::Staking._unstake(address)#B0": {
+   "class": "②",
+   "why": "_unstake 115 줄 payable(delegator).transfer(20) — 대상 ETH 잔고 부족(Staking.unstake 와 같은 꼴, 케이스 unsupported)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Staking.sol:3034:35"
+   }
+  },
+  "ve_82ab93af::ve.safeTransferFrom(address,address,uint256,bytes)#B0": {
+   "class": "②",
+   "why": "687 줄 try IERC721Receiver(_to).onERC721Received: _to 가 mock 코드 주소, 반환 빈칸(nonview_return) → mock 응답·실패로 catch 에서 revert — 외부 환경(mock)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ve.sol:11604:467"
+   }
+  }
+ }
+}

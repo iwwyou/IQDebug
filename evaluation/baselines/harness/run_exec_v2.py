@@ -100,6 +100,9 @@ def main():
                     help="생성자 외부 의존 정적 집계 JSON(구현 세션 evaluation/Dataset/ctor_deps.py 출력) — prep.R_dep.ctor 에 싣는다")
     ap.add_argument("--no-perturb", action="store_true",
                     help="케이스 밖 칸 점검(섭동)을 끈다(B-2026-12-13-146). meta.perturb = false 로 남는다")
+    ap.add_argument("--sample", default=None,
+                    help="(B-2026-12-14-11) 돌릴 함수 목록 JSON(\"functions\": definition_id 문자열 또는 {definition_id} 목록). "
+                         "기본 = Dataset/pilot_sample.json. meta.sample 에 경로·sha256 이 남는다")
     a = ap.parse_args()
     V.PERTURB_ENABLED = not a.no_perturb
     cases_dir = os.path.abspath(a.cases)
@@ -107,8 +110,12 @@ def main():
     if a.only:
         with open(a.only, encoding="utf-8") as f:
             only = {l.strip() for l in f if l.strip()}
-    with open(os.path.join(V.DATASET, "pilot_sample.json"), encoding="utf-8") as f:
-        sample = json.load(f)["functions"]
+    sample_fp = os.path.abspath(a.sample) if a.sample else os.path.join(V.DATASET, "pilot_sample.json")
+    with open(sample_fp, "rb") as f:
+        sample_body = f.read()
+    sample = [x if isinstance(x, dict) else {"definition_id": x} for x in json.loads(sample_body)["functions"]]
+    if len({x["definition_id"] for x in sample}) != len(sample):
+        raise SystemExit(f"함수 목록에 같은 definition_id 가 두 번 있다: {sample_fp}")
     hv = harness_version()
     by_def, gen_ver, man_sha = load_cases(cases_dir)
     ctor_deps, ctor_meta = None, None
@@ -130,6 +137,8 @@ def main():
         "anvil": tool_version(C.ANVIL),
         "ctor_deps": ctor_meta,
         "perturb": V.PERTURB_ENABLED,
+        "sample": {"file": os.path.relpath(sample_fp, V.DATASET).replace(os.sep, "/"),
+                   "sha256": hashlib.sha256(sample_body).hexdigest(), "n": len(sample)},
     }
     print("meta: " + json.dumps(meta, ensure_ascii=False))
     out = os.path.join(C.RESULTS, "exec", a.out + ".jsonl")

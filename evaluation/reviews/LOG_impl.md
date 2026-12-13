@@ -2674,3 +2674,103 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
 2. **sweep_v2 확인 예약**: 필드 별칭 시점 결함 124 함수 중 정적 결과가 그대로인 54 는 검증 세션이 "최종 값이 같은 경우"로 보고, sweep_v2 의 실제 값으로 다시 확인한다.
 3. **커밋**: 검증 세션이 385eb0fdf717 "261214 0039 push" 로 커밋했다.
 4. **동결 유지**: baseline 이 cases_b11 을 돌리는 중이다. 결과가 나오고 sweep_v2 를 넘길 때까지 생성기·엔진 파일을 바꾸지 않는다.
+
+
+## I-2026-12-14-112 — sweep_v2 보고 분석(생성기·엔진 불변), unimplemented_call 표본 확인, DECISIONS 27-55 (바)·27-58 정적 수치 보정
+
+1. **받은 알림 기록**(sweep_v2 동결 중이라 미뤘던 것)
+   - b11 파일럿 합격: b10h 정상 82 중 새 멈춤 0, 정상 84, ①a+①b 7 → 5.
+   - sweep_v2(2,503 함수, 커밋 385eb0f, d2-b.11)가 도는 동안 엔진·생성기 실행과 파일 수정을 하지 않았다.
+   - 검증 통과 VERIFY_B-2026-12-14-08, 커밋 7224406.
+   - 지금도 생성기·엔진 코드는 baseline 조정 묶음(tuning_v1b)이 끝날 때까지 동결이다. 이 항목은 문서(DECISIONS)와 분석만 다룬다.
+2. **읽은 보고**: runlogs/B-2026-12-14-08/sweep_v2_report/
+   - report.json c51462c18d47, supplement.json ded1cd752b12, 케이스 사본 167.
+   - 비교용 sweep_v1 보고: runlogs/B-2026-12-13-136/sweep_v1_report/report.json.
+3. **결함 하나 — 이른 return 갈래의 else 가 늘 revert 인 if**(Address.verifyCallResult 꼴, 4 함수)
+   - 대상: Address 2716:392:0·3039:536:0(verifyCallResult), 3038:536:0·3461:537:0(_verifyCallResult).
+   - 현상: z3 가 `success` 를 true 에서 false 로 옮겼다(부드러운 제약 1 개 = if-return 회피). 실행이 else 의 revert 거품 올리기(assembly mload)로 들어가 ok 에서 yul_unsupported 가 되었다.
+   - 원인: ast_conds._if_branch 는 참 갈래만 본다. `if (success) { return returndata; } else { if (returndata.length > 0) { assembly { ... revert(...) } } else { revert(errorMessage); } }` 는 참 갈래가 return 이라 "return"(회피 = 조건 거짓)으로 분류된다. 그런데 else 는 어느 길로 가도 revert 다. 그러니 이 if 는 검사와 같고, 통과 쪽은 조건 참이다.
+   - 같은 분류를 기준점(base_point)도 쓴다. 다만 이 4 함수의 B0 값은 true 였다(bool 식별자 단독 조건은 B0 가 정하지 않음). 그래서 z3 단계에서 드러났다.
+   - 고칠 제안(생성기 d2-b.12 후보, 묶음 사이에서):
+     - (a) 갈래 몸이 늘 탈출하는지 재귀로 판정하는 `_always_exit(body)` 를 둔다. 블록이면 지금 규칙대로 하고, else 있는 if 는 두 갈래가 같은 꼴일 때 그 꼴로 본다. InlineAssembly 는 Yul 블록 마지막 문장이 `revert(...)` 호출이면 revert 로 본다.
+     - (b) `_if_branch` 는 참 갈래 return·거짓 갈래 늘 revert 이면 "check"(조건 참을 원함)로 본다. 나머지 조합은 지금 그대로다.
+     - 한계: OZ 4.8 의 `_revert(returndata, errorMessage)` 처럼 내부 함수로 감싼 revert 는 알아보지 못한다(callee 를 따라가지 않음).
+     - 회귀 제안: test_gen_cases 에 verifyCallResult 꼴(assembly revert 와 revert(msg))과 else 가 plain 인 대조를 넣는다.
+     - 영향 범위는 정적 스캔으로 센다. 이 스캔은 묶음 사이에 돌리고, 지금은 돌리지 않는다.
+4. **ok→yul_unsupported 18 의 나머지 14 는 결함 아님**
+   - 13 함수는 z3 가 검사 통과 쪽으로 옮겨 실행이 더 깊이 들어가, 뒤에 있던 Yul(mload·mstore·create2·.slot)에 닿은 것이다. ConsiderationInternal 4, Payments 2, RewardsManager 2, StakingRewards·StakingRewardsDual·StakingRewardsDualV2 각 1, Keep3rV2OracleFactory 1, VestingVault 1.
+   - ConsiderationPure._getHashByExecutionIndex 1 은 배열 index 0 규칙(27-54 (가)) 때문이다. baseline 판단과 같다.
+5. **기준점 겹침 55 → 89**
+   - 새로 생긴 36 함수를 원인별로 나누면 다음과 같다.
+     - 문맥 전역 상수(27-54 (나)), 10 함수: block.timestamp 가 상수가 되어 비교가 값을 정하게 되었다. ve, MintBatchViaSig, NFTPermit, CGUToken 2, VotingEscrow, Payments 2, MigratableFarmBSC 2.
+     - 새 겹침 종류만 있는 것, 5 함수: array_index_out_of_range 또는 enum_cast_out_of_range(27-54 (가)(다))만 있다. OrderedCallbacksArray, MinHeap 2, Quickselect 2.
+     - 나머지 21 함수: Aave 12, ABDKMath64x64 4, ArthPool 2, ERC721 2, Helpers 1. 이 중 Aave·ArthPool·ERC721·Helpers 는 겹친 중심에 via_local·getter 표시가 있어, 지역 값 별칭·getter 펼침으로 새로 풀린 비교로 본다. ABDK 4 는 원인을 확인하지 않았다.
+   - 겹침은 먼저 정한 값을 지키는 기존 규칙(27-39)대로 기록된 것이라, 생성기 결함으로 보지 않는다.
+6. **z3 partial·unknown 19**
+   - 대부분 산술 암묵 검사끼리 또는 검사와 함께 만족 불가인 경우다(BSB 17004 꼴 3, Sigmoid·BondingCurve, CarefulMath 3, ArthLendingAMO 2, Pool, Keep3rV2Oracle).
+   - unknown 2 는 StakingRewards 5950:130:9·17104:861:9 이고, 사유는 rlimit 이다.
+   - 따로 볼 것 — 고정 칸끼리의 검사(BSB getStakersList 19719:1044:0 꼴 3 함수):
+     - 두 값: startIndex 는 규칙 A 고정 index(data)라 기본값 10, endIndex 는 반복 상한 고정값 3 이다.
+     - 첫 줄 `require(startIndex < endIndex)` 는 B0 에서 slot_vs_slot 으로 정하지 않았고, z3 에서는 두 칸이 모두 묶여 unsat 이다. 그래서 기준 실행이 첫 줄에서 revert 한다.
+     - z3 이전에도 같은 값이었을 것으로 보인다(확인 안 함).
+     - 고치려면 고정 칸의 기준값 자체를 z3 가 고르게 해야 하는데, 키 펼치기가 그 값에 기대므로 순서를 바꾸는 큰 수정이다. 규모(partial 중 require unsat 은 BSB 3·PoolConfigurator 1·OrderedCallbacksArray 1)를 붙여 수정할지 한계로 둘지 사용자 결정으로 올린다.
+7. **60 s 초과 19**: 모두 ve.sol 9·VotingEscrow.sol 10 이다. sweep_v1 에도 같은 파일 7 함수가 같은 크기로 있었다(최대 267.9 s → 267.1 s). 기준점이 더 깊은 실행으로 옮겨 간 결과로 보며, baseline 판단과 같다.
+8. **full→partial 42 표본 확인**(27-56 주인 확인 — baseline 판단 "v1 이 빈칸을 놓친 쪽"이 맞다)
+   - 42 전부를 확인했다. 표본이 아니라 42 함수의 빈칸 칸 이름 22 종 전부를 원문 선언과 대조했다.
+   - 모두 대상 컨트랙트(또는 그 기반)가 abstract 이고, 부른 함수가 몸 없는 virtual 선언이다. 구현은 대상 상속 사슬 밖의 파생 컨트랙트에만 있다.
+   - 예:
+     - CToken.getCashPrior·doTransferIn·doTransferOut(CToken.sol 1174·1180·1187)
+     - WrappedPosition._underlying·_deposit·_withdraw(WrappedPosition.sol 48·35·39, 세 판)
+     - DebtTokenBase._getUnderlyingAssetAddress(111)
+     - Rewards.getPoolInfo·getBlockNumber·getBorrowerTotalPrincipal·getSupplierBalance(Rewards.sol 202–210)
+     - Borrowable.borrowAllowed·getBlockTimestamp·getBorrowIndex·getPenaltyIndexAndFee·_transferTokensOnBorrow(Borrower.sol 279–288)
+     - NFTPermit._domainSeparator·_approval(49·51)
+     - UsingLiquidityProtectionService.LPS_* ·liquidityProtectionService(11–14)
+   - v1 은 이 호출의 결과(반환값·상태 효과)를 입력으로 받지 않은 채 full 로 셌다. 27-56 의 빈칸(tool)이 맞다.
+   - 42 중 z3 changed 3(NFTPermit, Rewards 6083·7181)도 같은 꼴이다.
+9. **DECISIONS 보정**(검증 세션 요청 3, 문서만)
+   - 27-55 (바): 상한 문장을 "정적 근사"로 표시하고 실제 실행 상한 함수를 더했다. StakingRewards 2 함수가 rlimit 에 닿았다(호출 5). StakingRewardsDualV2 24866:891:8 은 풀렸다(호출 33).
+   - 27-55 정적 영향 문장 뒤에 다음을 더했다.
+     - 정적 수치는 근사라 논문 수치로 쓰지 않는다는 문장과 그 까닭(상수·배열 길이가 변수로 들어감).
+     - 실제 수치(sweep_v2 2,503 함수): kept 2,158·changed 326·partial 17·unknown 2.
+     - status 차이 701(653 은 정적 changed·실제 kept)과 changed 의 정적 1,029 대 실제 326.
+   - 27-58: 5,655 를 "정적 근사(arith_why.json, 2,653 함수)"로 표시하고 실제 합계를 더했다(total 9,760·unresolved 5,624(57.6 %)·signed 722(7.4 %)·번역 3,414(35.0 %)). 까닭별 분포(52/37/3/5/2 %)는 정적 분류임을 밝히고 그대로 두었다.
+   - 해시: DECISIONS.md db8fa28089c7 → a4d11f225bcc. 사본은 runlogs/I-2026-12-14-112/before/ 에 있다.
+10. **I-111 2. 의 예약 정리**
+    - 필드 별칭 시점 결함 중 정적으로 그대로인 54 함수는 실제 값으로 다시 판정하지 않는다. 정적이 근사라서다.
+    - 검증 세션 판단대로 파일럿 실측(b10 대비 값이 바뀐 함수 정확히 4)과 sweep_v2 의 파일럿 100 재현 일치로 갈음한다.
+11. **기록만**(검증 세션 요청 4, 조치 없음)
+    - deps 엔진 지문(registry.ENGINE_DIRS)에 build_deps 가 쓰는 normalize_source·verify_normalize 가 들지 않는다.
+    - 지금은 영향이 없다(마지막 커밋 2026-11-13). 지문을 바꾸면 deps 전체가 StaleBuild 가 되므로 실험 중에는 바꾸지 않는다.
+    - incremental.py 가 지문 밖인 것은 설계대로다(update 경로 전용).
+12. **요청한 두 집계**(VERIFY_I-106): baseline 보고에 이미 있다.
+    - z3 changed 326 함수(칸 수는 LOG_baseline B-2026-12-14-08 참고).
+    - 산술 unresolved 5,624/9,760(57.6 %), signed 722(7.4 %).
+
+
+## I-2026-12-14-113 — VERIFY_I-2026-12-14-112 회신(통과) 반영: DECISIONS 27-55 정적 출처 밝힘, 27-59(고정 값끼리 관계 한계) 추가, d2-b.12 할 일 예약
+
+1. **회신**: VERIFY_I-2026-12-14-112 = 통과.
+   - 해시·before 사본, Address 4 함수 진단, ok→yul 나머지 14·새 겹침 36 분류, full→partial 42 확인이 모두 맞다.
+   - 작은 요청 2 가 있었다.
+2. **작은 요청 1 반영**(문서): 27-55 의 status 차이 701·changed 1,029 가 d2-b.11 정적 근사(I-110 z3_scope.json)임을 밝혔다. 같은 줄 앞쪽의 d2-b.10 정적 1,032 와 다른 집계라는 것도 적었다.
+3. **사용자 결정 반영**(문서, 27-59)
+   - 결정 원문: "좁게 고치고 나머지는 한계 (Recommended)"(검증 세션 전달). 선택지는 셋이었다: 좁게 고치고 나머지 한계 / 4 개 모두 한계 / 고정값도 z3 가 고르는 큰 수정.
+   - 한계: 미리 고정한 값(반복 상한·규칙 A index·배열 index 0)끼리의 관계는 맞추지 않는다.
+   - 규모: sweep_v2 2,503 함수 중 3. BSB_StakingSmartStakers·SoftStakers·StrongStakers 의 getStakersList 다.
+   - OrderedCallbacksArray.removeCallback 은 한계가 아니라 d2-b.12 에서 고친다고 함께 적었다. PoolConfigurator 는 다른 부류라 이 결정에서 뺐다고 적었다.
+   - 해시: DECISIONS.md a4d11f225bcc → 6f5813cf6d9f. 사본은 runlogs/I-2026-12-14-113/before/ 에 있다.
+4. **d2-b.12 예약**: 생성기는 baseline 조정 묶음(tuning_v1b)이 끝날 때까지 동결이다. 끝난 뒤 다음을 한다.
+   - (가) 갈래 분류: 참 갈래가 return 이고 거짓 갈래가 늘 revert 이면 check 로 본다. 늘 revert 하는지는 재귀로 판정한다(else 있는 if 의 두 갈래, Yul 블록 마지막 revert 호출)(I-112 3.).
+   - (나) 반복문 시작 칸: 반복 변수 초기값으로만 반복 조건에 닿는 칸에는 반복 상한 값을 주지 않는다. 그러면 OrderedCallbacksArray 가 배열 index 규칙(0)을 받는다.
+   - 회귀 test_gen_cases 를 추가한다.
+   - 정적 범위(값이 바뀌는 함수 수)를 세되, z3 영향과 B0 영향을 나누어 센다. 기준점도 같은 _if_branch 를 쓰므로, bool 단독이 아닌 조건에서는 B0 가 이미 revert 쪽 값을 골랐을 수 있다(작은 요청 2).
+
+
+## I-2026-12-14-114 — VERIFY_I-2026-12-14-113 회신 받음(통과), 동결 유지
+
+1. **회신**: VERIFY_I-2026-12-14-113 = 통과.
+   - 해시: DECISIONS 6f5813cf6d9f, LOG_impl 1d1a0f80cbe7. before 사본은 a4d11f225bcc·125aede0b823.
+   - DECISIONS 두 줄(27-55 정적 출처, 27-59)이 VERIFY_I-112 4 와 맞다.
+2. **동결 유지**: baseline 의 tuning_v1b 실행(t1b)이 돌고 있다. 끝나고 검증까지 마친 뒤 검증 세션이 시작 신호를 보낸다. 그때까지 생성기·엔진 코드를 바꾸지 않는다.
+   - 그 뒤 할 일은 d2-b.12(I-113 4.)다.

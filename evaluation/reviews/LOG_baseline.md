@@ -3946,3 +3946,114 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
      - 함수 안 import 와 폴더 사이 사슬 → 따라감.
 5. 판단: incremental.py 가 엔진 지문 밖에 있다는 점은 deps 빌드 지문(Dependencies/registry.ENGINE_DIRS)의 문제다. baseline 은 고치지 않고 기록한다. 생성 실행에는 영향이 없어 보이나(update 경로) 확인하지 않았다. 구현 세션에 알릴지는 검증 세션 판단에 맡긴다.
 6. 상태: 검증 요청.
+
+## B-2026-12-14-10 — 검증 회신 기록: B-08 통과(보정 2), B-09 통과, 다음은 조정 묶음 tuning_v1b
+
+1. 회신 기록: VERIFY_B-2026-12-14-08.md, VERIFY_B-2026-12-14-09.md. 커밋 7224406 "261214 0319 push" 에 B-03·05·08·09 runlogs 와 gen_sweep 43244a9c5e69 가 들어갔다.
+2. B-08 은 통과했다.
+   - 봉인 케이스를 다시 세어 해시와 (가)–(바) 수치가 맞았다.
+   - 파일럿 cases_b11 100 함수가 sweep_v2 의 같은 함수와 값·빈칸·판정·z3 까지 같다.
+   - 보고 폴더 사본 167 개는 원본과 바이트가 같다. 구현 세션에 그대로 넘긴다.
+3. B-08 보정(이 항목으로 B-08 의 해당 줄을 바로잡는다):
+   - (1) B-08 8 의 criterion_b "checked 1,154" 는 비교 수다. 함수로는 673 이다(v1 527).
+   - (2) B-08 4 의 ok → yul_unsupported 18 중 z3 kept 1(ConsiderationPure 24080:441:6, _getHashByExecutionIndex)은 원인이 배열 index = 0 규칙(27-54)이다. executionIndex 가 70 → 0 이 되었다. 그래서 18 은 z3 17 + 배열 index 규칙 1 이다. 한계 서술에 "기준점 개선 → unsupported 증가" 를 쓸 때도 이 구성으로 적는다.
+4. 검증 보충(기록):
+   - engine_rejected −5: 다섯 칸 모두 이제 값이 채워져 엔진이 받았다.
+   - ireturn_varying_args −2(ArthPool.mint1t1ARTH): 괄호로 감싼 SafeMath 호출을 외부 반환으로 잘못 잡던 칸이 I-102 엔진 수정으로 없어진 것으로 보인다. 어느 쪽도 칸을 버린 것이 아니다.
+5. B-09 는 통과했다.
+   - 검증 세션이 다른 방식으로 구한 폐포도 같은 16 파일, 22 경로였다.
+   - incremental.py 는 EngineSession.update 에서만 쓰인다. deps 지문 밖에 있는 것은 설계와 맞으므로 구현 세션에 요청하지 않는다.
+   - 참고: 지문의 실제 빈틈은 build_deps 가 쓰는 normalize_source·verify_normalize 다. 마지막 커밋이 2026-11-13 이라 지금 영향은 없다. 실험 중에는 기록만 한다.
+6. 다음(검증 세션 조율): 조정 묶음 tuning_v1b(150 함수)를 실행한다.
+   - 동결: 생성기 d2-b.11(385eb0f), 하네스 case_v2 bded6a525043. 구현 세션은 묶음이 끝날 때까지 생성기·엔진을 바꾸지 않는다.
+   - 케이스는 sweep_v2 것을 쓰거나 새로 만들 수 있다. 어느 쪽인지는 실행 항목에 적는다.
+   - 끝나면 멈춤 원인 분류(독립 판정: 근거 먼저, 해시 약속 뒤 공개)와 새 결함 종류 수를 보고한다. 멈춤 규칙은 연속 3 묶음에서 새 결함 종류 0 이다.
+7. 상태: 기록 항목.
+
+## B-2026-12-14-11 — 조정 묶음 tuning_v1b 준비: 실행 도구에 --sample 추가, 케이스 새로 생성(시작)
+
+1. 근거: B-10 6(검증 세션 조율).
+2. run_exec_v2.py c0999846a88a → (해시는 실행 항목에 적는다; CRLF 210, +10 −2 줄). 사본은 runlogs/B-2026-12-14-11/before/ 에 있다.
+   - 이전에는 함수 목록이 Dataset/pilot_sample.json 으로 고정되어 있어 조정 묶음을 돌릴 수 없었다.
+   - `--sample <json>` 을 더했다. "functions" 는 definition_id 문자열 목록이거나 {definition_id} 목록이다. 같은 id 가 두 번 있으면 멈춘다.
+   - meta.sample = {file, sha256, n} 이다. 기본값(파일럿)은 동작이 그대로이고, meta 에 sample 칸만 늘었다.
+   - case_v2 bded6a525043 은 그대로다(동결). harness_version 의 run_exec_v2 해시는 바뀐다.
+3. 함수 목록: tuning/tuning_v1b.json 7372f1a6fa8c 의 functions 150 개. gen_cases 의 --defs 용으로 tuning/tuning_v1b.defs.txt 1f6e4f02e41a(LF, 한 줄에 하나)를 썼다.
+4. 케이스: sweep_v2 사본 대신 새로 만든다.
+   - 이유: 봉인 폴더를 하네스 입력으로 쓰지 않는다. 결과 meta 에 봉인 경로가 남지 않게 한다. 새로 만든 150 개를 sweep_v2 와 내용 해시로 대조하면 결정성도 한 번 더 확인된다.
+   - 시작 전 확인(gen_sweep 함수 사용):
+     - HEAD 7224406. 폐포 16 파일 + 엔진 경로 22 의 dirty 는 0 이다. 385eb0f..7224406 사이에 엔진·생성기·하네스 diff 는 없다.
+     - deps 지문 105a0027f912(415 타깃), z3 5.5.0, anvil·forge 0 이다.
+   - 명령(저장소 뿌리): `gen_cases.py --boundary --defs evaluation/baselines/tuning/tuning_v1b.defs.txt --out evaluation/baselines/tuning/cases_tuning_v1b --commit 7224406… --timeout 1800`.
+     - env: PYTHONIOENCODING=utf-8, IQDEBUG_SOLC_DIR=evaluation/solc, IQDEBUG_GEN_FUNC_TIMEOUT=1200. sweep_v2 와 같다.
+     - 로그는 tuning/cases_tuning_v1b.gen.log 다.
+     - engine_commit 은 gen_cases 가 git HEAD 로 정하므로 7224406 이 된다. 내용 해시 대조에서는 generator 칸을 뺀다.
+5. 다음:
+   - 생성이 끝나면 sweep_v2 와 대조한다.
+   - 그다음 `run_exec_v2.py --sample tuning/tuning_v1b.json --cases tuning/cases_tuning_v1b --first 150 --no-perturb --out t1b` 를 돌린다.
+   - 이어서 stop_causes 로 근거를 만들고, carry 는 b11 최종 라벨로 한다.
+6. 상태: 기록 항목(생성 중).
+
+## B-2026-12-14-12 — tuning_v1b 케이스 생성 끝남(sweep_v2 와 내용 같음), 실행 t1b 시작
+
+1. 생성: 종료 코드 0. manifest 90d5c3895a22, gen.log 5375a12ae51c.
+   - summary: d2-b.11, engine_commit 7224406. 150 함수 모두 stage ok, 케이스 150, invalid 0, 상한 0, functions_without_case 0.
+   - completeness: full 81, partial 44, unsupported 25(yul 11, eth_transfer 7, library_storage_param 7). engine_check: ok 141, yul_unsupported 9.
+2. 대조: definition_id 집합은 defs 파일과 같다. sweep_v2 의 같은 150 함수와 내용 해시(generator·generation_cap·engine_check.first 제외)가 모두 같다(다름 0). engine_check.first 도 다름 0 이다.
+3. 실행: harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v1b.json --cases ../tuning/cases_tuning_v1b --first 150 --no-perturb --out t1b`(백그라운드). 로그는 results/exec/t1b.log 다.
+   - 하네스 판: case_v2 bded6a525043(동결), run_exec_v2 551b76eb9e10(B-11 의 --sample), exec_record bdc656238324, common 50096fa4d71f.
+   - 시작 전 anvil·forge 는 0 이었다.
+4. 상태: 기록 항목(실행 중).
+
+## B-2026-12-14-13 — t1b(조정 묶음 1) 실행 결과, 하네스 실패 8, 손 판정 대상 27(판정 해시만), 새 결함 후보(하네스 실패 쪽)
+
+1. 실행: python 종료 코드 0, done 468.4 s, 150 행. 끝난 뒤 anvil·forge 는 0 이다. 백그라운드 작업이 exit 1 로 보인 것은 마지막 `tasklist | grep -c` 가 0 건이라서다.
+   - 출력(harness/results/exec): t1b.jsonl ffe91171395c, t1b.meta.json 5efbbbc97965, t1b.log 76264bf489cd, t1b.plans/.
+2. 분포(150): normal 114, revert 27, panic 0x11 1, H 실패 8.
+   - 케이스 completeness: full 81, partial 44, unsupported 25.
+   - revert 의 cause: target 13, target_on_env_value 14. panic 0x11 은 cause target 이라 자동 ①b 다.
+3. H 실패 8(자동 ⑦):
+   - (가) H3 unimplemented_reached 5: CToken.liquidateBorrowInternal(getCashPrior), Rewards.getTotalSupplyReward(getPoolInfo), Rewards.claimAMPT(getPoolInfo), WrappedPosition.withdraw(_withdraw), WrappedPosition.getSharesToUnderlying(_underlying). 아는 종류다(B-170 하네스 stub 이후의 정해진 결과).
+   - (나) H2 cg2_return_layout(return_types_differ) 2: AaveProtocolDataProvider.getReserveData, PoolConfigurator.updateAToken, 둘 다 selector 35ea6a75. 처음 나온 종류다.
+     - 원인: case_v2.return_word_index 는 빌드 AST 전체에서 functionSelector 가 같은 FunctionDefinition 을 모두 모은다. 그런데 IPool.getReserveData(address)(struct ReserveData 반환)와 IPoolDataProvider.getReserveData(address)(uint 여럿 반환)가 같은 selector 다(work/<tid>/src/interfaces 두 파일에서 확인). 그래서 반환 꼴이 달라 멈춘다.
+     - 호출 지점의 수신자 타입(참조 선언)으로 골라야 한다. 하네스 코드 수정이 필요하다.
+   - (다) H1 harness_compile 1: ConsiderationInternal._prepareBasicFulfillmentFromCalldata(internal, struct BasicOrderParameters calldata 파라미터). 처음 나온 종류다.
+     - 원인: 하네스 감싸개 `__H` 가 인자를 memory 로 받아 calldata 파라미터에 넘겨 solc 9553("memory → calldata 암묵 변환 불가")이 난다.
+     - internal 대상의 calldata 파라미터를 감싸개에서 calldata 로 받게 해야 한다. 하네스 코드 수정이 필요하다. 케이스는 unsupported(yul) 다.
+   - (라) 생성기 쪽 후보 1(위 (가) 안): Rewards.getTotalSupplyReward 는 케이스가 full, 빈칸 0 인데 실행이 미구현 getPoolInfo 에 닿았다.
+     - 경로는 getTotalSupplyReward → `this.getSupplyReward(...)`(외부 self 호출) → getNewSupplyIndex → `(vars.totalSupply, ) = getPoolInfo(pool)` 이다.
+     - 같은 타깃의 claimAMPT 는 getPoolInfo 를 unimplemented_call 빈칸으로 잡는다. `this.f()` 를 거친 미구현 호출을 빈칸으로 잡지 못해 completeness 가 full 로 남은 것으로 보인다. 원인 확인은 구현 세션 범위다.
+4. stop_causes(f87a50415173) `--evidence`, carry 없음(조정 묶음 함수는 파일럿과 겹치지 않는다).
+   - 증거: runlogs/B-2026-12-14-13/t1b_evidence/evidence.json 9356c7afa728. n 27, carried 0, n_to_judge 27, 원문 못 찾음 0.
+5. baseline 판정 파일(27 건): runlogs/B-2026-12-14-13/baseline_labels_t1b.json, sha256 602605ccf075268a49d310858ea667bb0a198bbfcc7da96db12a13d504773065.
+   - 만든 스크립트는 make_baseline_labels_t1b.py 483c07911749 이다(판정이 들어 있으므로 공개 전에는 보지 않는다).
+   - 분류 분포와, 멈춤 판정에서 나온 생성기 쪽 결함 후보는 공개·대조 뒤에 적는다.
+6. 새 결함 종류(27-45 (다): 생성기·엔진·하네스 코드 변경이 필요한 지적, 기록된 한계 제외). 판정은 검증 세션이 한다.
+   - baseline 후보는 지금까지 하네스 2((나)·(다))와 생성기 1((라))이다.
+   - 하네스 2 가 결함으로 정해지면 이 묶음은 연속 횟수에 들지 않는다. 고칠 때 하네스 판이 바뀐다.
+7. 상태: 검증 요청(1–4·6). 판정 해시를 교환한다.
+
+## B-2026-12-14-14 — t1b 판정 공개·대조 24/27, 최종 분포, 판정에서 나온 생성기 쪽 결함 후보
+
+1. 교환: 검증 판정 evidence/verify/stop_causes_t1b/verify_labels_t1b.json sha256 707b4fb561cf963a80e6c6ebc8bce03e7ee5f7ecc6a2ef4e033f3d5de6cae3b1(받은 해시와 같다). baseline 602605ccf075…(B-13 5)은 바뀌지 않았다.
+2. 대조: 27 건 중 24 건이 일치했다. 다른 3 건은 모두 baseline 이 고쳐 검증 판정을 따른다.
+   - #2 AccessControl.revokeRole: baseline ①a → ⑧. 필요한 칸 `_roles[getRoleAdmin(role)].members[_msgSender()]` 가 빈칸(call_index)이다.
+   - #15 Keep3rV2OracleFactory.quote: baseline ② → ⑧. 수신자 칸 feeds[_pair] 가 빈칸(local_index)이다. mock 반환이 아니라 저장 칸이 비어 0 주소를 부른 것이다.
+   - #21 PrismProxy.acceptProxyImplementation: baseline ①a → ⑧. 칸이 Yul `.slot` 포인터 뒤에 있어 케이스에 없다.
+   - 기준(검증 판정 파일 rules): 케이스가 채운 외부 반환 칸은 케이스 입력으로 본다. 비어 있어 mock 기본 반환이 정한 경우만 ② 다. 케이스 빈칸(표현 못 하는 칸 포함) 때문에 멈춘 것은 ⑧ 이다.
+   - baseline 은 #1 AMPTChild.deposit(dynamic_bytes 빈칸)을 같은 이유로 ⑧ 로 두었으면서 #2·#21 은 검사 꼴로 ①a 를 골랐다. 이는 baseline 자신의 기준이 어긋난 것이다. 검증 기준이 더 일관적이다.
+3. 제안: 위 기준("케이스 빈칸 때문에 멈춤 → ⑧, 빈 외부 반환을 mock 기본값이 정함 → ②, 케이스가 채운 외부 반환은 입력")은 stop_causes.py 분류표 머리말에 글로 없다. 다음 묶음 전에 분류표(EXPERIMENT_PLAN 0.8 또는 도구 머리말)에 적자고 제안한다. 어디에 적을지는 검증 세션이 정한다. 도구 머리말을 바꾸면 도구 해시가 바뀐다.
+4. 최종 판정: runlogs/B-2026-12-14-13/labels_t1b_final.json 95d09cbdbd69(make_labels_t1b_final.py 7c916279e5e5). 일치 24 는 baseline 판정, 다른 3 은 검증 판정이고, 칸 src 에 출처를 적었다.
+5. 집계(`stop_causes.py --run t1b --labels labels_t1b_final.json`, t1b_classes/summary.json 99802cc0cdc4, classes.jsonl d82441307854):
+   - 150 함수: normal 114, 멈춤 36.
+   - ①a 6, ①b 1(자동), ② 10, ③ 1, ④ 2, ⑤ 1, ⑦ 8(자동), ⑧ 7. 손 판정 27, 자동 9.
+   - ⑧ 7 의 구성:
+     - 케이스 빈칸 4: #1 dynamic_bytes, #2 call_index, #15 local_index, #21 Yul 포인터.
+     - 기준점을 잡지 않은 단일 입력 검사 3: #4, #19, #22(아래 6).
+6. 판정에서 나온 생성기 쪽 결함 후보(baseline 견해, 판정은 검증 세션). 네 건 모두 기준점(centers)이 비어 있다.
+   - #4 Borrowable.closeCreditLineInternal: modifier onlyIfActive → internal _isActive 의 `require(creditLines[loanId].isClosed == false)`. 케이스는 isClosed = true 다.
+   - #19 PrimitiveFactory.deploy: `if (riskyDecimals > 18 || riskyDecimals < 6) revert`. riskyDecimals 는 케이스 외부 반환 칸(decimals() 40)이다. `||` 로 묶인 revert 조건이다.
+   - #22 SpaceMonkey.approve: private _approve 의 `require(!_isBlacklisted[_msgSender()])`. 케이스는 _isBlacklisted[sender] = true 다.
+   - #23 StakefishServicesContract.depositOnBehalfOf(⑤): `require(_state == State.PreDeposit)`. 케이스는 _state = NotInitialized 다.
+   - B-13 3 (라) 의 Rewards.getTotalSupplyReward(this. 를 거친 미구현 호출이 빈칸으로 잡히지 않음)와 B-13 3 의 하네스 2 종도 후보에 들어간다.
+7. 상태: 검증 요청(2·4–6). 새 결함 종류 판정과 B-10–12 검증 회신을 기다린다.

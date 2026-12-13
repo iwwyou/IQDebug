@@ -43,6 +43,9 @@ evaluation/Dataset/cases_b.building/
 evaluation/Dataset/cases_b.old/
 #   판별 파일럿 폴더(예: cases_b9 — d2-b.9 파일럿 100, cases_b 의 d2-b.5 manifest 를 남기려고 따로 둔다)와 그 작업 폴더 (2026-12-13)
 evaluation/Dataset/cases_b*/
+#   튜닝 묶음 케이스(tuning/cases_tuning_*, B-2026-12-14-11). 같은 커밋·defs 로 다시 만들면 내용이 같다(sweep_v2 대조 0 다름).
+#   manifest 해시는 LOG_baseline 에, 생성 로그(.gen.log)·defs 는 추적한다 (2026-12-14)
+evaluation/baselines/tuning/cases_*/
 
 # baseline 하네스 실행의 원시 출력 — 행별 jsonl·케이스별 주입 계획 폴더(*.plans/). 재실행으로 재현한다(명령·출력 sha256 은
 #   evaluation/repro/REPRO_*.csv, 휘발 필드는 그 volatile 칸). 요약(.log·.meta.json·.summary.log·.a_proj.json·비교 .json)은 추적한다 (2026-12-13)
