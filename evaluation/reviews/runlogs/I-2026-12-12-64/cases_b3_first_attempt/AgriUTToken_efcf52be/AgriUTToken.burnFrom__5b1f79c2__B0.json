@@ -1,0 +1,337 @@
+{
+ "case_id": "AgriUTToken_efcf52be::AgriUTToken.burnFrom(address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-AgriUT Smart Contract/AgriUT-a3638774be81be9f113ae0ddc54f4a5b84038947|QuillAudits-AgriUT Smart Contract/AgriUT-a3638774be81be9f113ae0ddc54f4a5b84038947/AgriUTToken.sol|AgriUTToken|4847:391:0",
+ "target": "QuillAudits-AgriUT Smart Contract/AgriUT-a3638774be81be9f113ae0ddc54f4a5b84038947/AgriUTToken.sol",
+ "file": "norm_sources/AgriUTToken_efcf52be/AgriUTToken.sol",
+ "contract": "AgriUTToken",
+ "function": "burnFrom",
+ "sig": "burnFrom(address,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_from",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "_value",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_totalSupply",
+   "slot": "_totalSupply",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_allowances[a1][sender]",
+   "index_sources": [
+    "_from",
+    "msg.sender"
+   ],
+   "slot": "_allowances[_from][msg.sender]",
+   "value": 30,
+   "storage": {
+    "slot": "0x246cc177b5ed73c889c1dbf9154b2d1055527cabbb8636d2b2a4056e0a2c1b1f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[a1]",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "_balances[_from]",
+   "value": 40,
+   "storage": {
+    "slot": "0x30d9b230475fcb8f66038f03c5e7ba3b7bbf88349338d3a1a388e0f288dec178",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_frozenAccounts[a1]",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "_frozenAccounts[_from]",
+   "value": false,
+   "storage": {
+    "slot": "0x2315feaa6f79c5eeee7b098c1c9b27884f1f765b1aac939e32698d1a80bcd4d8",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_value",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_totalSupply",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_allowances[_from][msg.sender]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "_balances[_from]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_from": {
+   "t": "address",
+   "id": 65537
+  },
+  "_value": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_totalSupply": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_allowances[_from][msg.sender]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_balances[_from]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "_frozenAccounts[_from]": {
+   "t": "bool",
+   "v": "false"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.3",
+  "centers": {
+   "_frozenAccounts[_from]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "AgriUTToken.sol",
+     "line": 227,
+     "src": "AgriUTToken.sol:5480:56"
+    },
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 1,
+   "context_fixed": 1,
+   "slot_vs_slot": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "_from": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.3",
+  "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+  "slot_fingerprint": "a0d001463ee13d6b",
+  "source_sha256": {
+   "AgriUTToken.sol": "e20dbf30cfa83ed98799e75ac7a714f5056cdfeee87cf0d2f3dfd1e40fb3a5f8",
+   "ERC20Interface.sol": "8931b7ec5b59161a2a1364d9b85f45622739735d7920ada2b2e619f6b0c19f21",
+   "OwnableToken.sol": "7aa463e9ed575d339e167e0e58de67f03b7fa7b4b13c68734f816b2382470a47"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,222 @@
+=== records ===
+   {'code': 'contract C {\n}', 'startLine': 1, 'endLine': 2, 'event': 'add'}
+   {'code': 'function f(uint256 a) public pure returns (uint256) {\n}', 'startLine': 2, 'endLine': 3, 'event': 'add'}
+   {'code': 'uint256 b = a + 1;', 'startLine': 3, 'endLine': 3, 'event': 'add'}
+   {'code': 'if (a > 10) {\n}', 'startLine': 4, 'endLine': 5, 'event': 'add'}
+   {'code': 'b = b + a;', 'startLine': 5, 'endLine': 5, 'event': 'add'}
+   {'code': 'return b;', 'startLine': 7, 'endLine': 7, 'event': 'add'}
+
+=== Structure ===
+scope     : Scope(contract='C', function='f')
+diagnostics: []
+slots     : [DebugSlot(kind='Param', key='a', label='a', valueKind='interval', opaque=False, line=None, signed=False, bits=256, specializable=False, requiresIndex=False, container=None, containerKind=None, containerLength=None, varMode=False, varModeReason=None, locationOptions=None, locationIndexHints=None, enumMembers=None, ireturnSites=None, arrayElements=None, indexVar=None, entryKey=None, loopIndex=None, distinctFrom=None)]
+entry/exit: ae4f1905d20b dcb4e9048d5b | return: e6195e5e7209 error: afda0734e29a
+nodes:
+   ae4f1905d20b       line= -1 flags=[] cond=None state={}
+   dcb4e9048d5b       line=  8 flags=['exit'] cond=None state={}
+   e6195e5e7209       line= -1 flags=['exit'] cond=None state={}
+   afda0734e29a       line= -1 flags=['exit'] cond=None state={}
+   9d801ae20d3b       line=  3 flags=[] cond=None state={}
+   2c1f9eb508dc       line=  4 flags=['condition'] cond=if state={}
+   c933b634e7d7       line=  4 flags=['branch_then'] cond=None state={}
+   99616a60ab42       line=  4 flags=['branch_else'] cond=None state={}
+   11eee3700ed9       line=  6 flags=['merge'] cond=None state={}
+   d19bc743ab6b       line=  5 flags=[] cond=None state={}
+   d223405fc952       line=  7 flags=[] cond=None state={}
+edges:
+   ae4f1905d20b       -> 9d801ae20d3b       [normal]
+   9d801ae20d3b       -> 2c1f9eb508dc       [normal]
+   2c1f9eb508dc       -> c933b634e7d7       [true]
+   2c1f9eb508dc       -> 99616a60ab42       [false]
+   c933b634e7d7       -> d19bc743ab6b       [normal]
+   99616a60ab42       -> 11eee3700ed9       [normal]
+   11eee3700ed9       -> d223405fc952       [normal]
+   d19bc743ab6b       -> 11eee3700ed9       [normal]
+   d223405fc952       -> e6195e5e7209       [normal]
+
+=== evaluate(a=[0,5]) ===
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+scope: Scope(contract='C', function='f') | top_vars: []
+nodes(with states):
+   ENTRY              line= -1 b=None
+   EXIT               line=  8 b=[1,6]
+   e6195e5e7209       line= -1 (no state)
+   afda0734e29a       line= -1 (no state)
+   VarDecl_3          line=  3 b=[1,6]
+   if_condition_4     line=  4 b=[1,6]
+   if_true_4          line=  4 b=⊥
+   if_false_4         line=  4 b=[1,6]
+   if_join_4          line=  6 b=[1,6]
+   Assign_5           line=  5 b=⊥
+   Return_7           line=  7 b=[1,6]
+
+=== verify: standalone P2 vs inline 등가 ===
+[INTENT SUCCESS] Line 3: b > 0  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [1, 6]
+  Intent   = [0, 0]
+  Risk: Type 1 (safe)
+[INTENT SUCCESS] Line 3: b > 0  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [1, 6]
+  Intent   = [0, 0]
+  Risk: Type 1 (safe)
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+[INTENT SUCCESS] Line 3: b > 0  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [1, 6]
+  Intent   = [0, 0]
+  Risk: Type 1 (safe)
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+OK b > 0: standalone=[('Satisfied', 0.0)] inline=[('Satisfied', 0.0)]
+[INTENT VIOLATION] Line 3: b > 100  →  violated (risk=10.0)  [risk=10.0]
+  Analysis = [1, 6]
+  Intent   = [100, 100]
+  Risk: Type 3 (both-side)
+[INTENT VIOLATION] Line 3: b > 100  →  violated (risk=10.0)  [risk=10.0]
+  Analysis = [1, 6]
+  Intent   = [100, 100]
+  Risk: Type 3 (both-side)
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+[INTENT VIOLATION] Line 3: b > 100  →  violated (risk=10.0)  [risk=10.0]
+  Analysis = [1, 6]
+  Intent   = [100, 100]
+  Risk: Type 3 (both-side)
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+OK b > 100: standalone=[('Violated', 10.0)] inline=[('Violated', 10.0)]
+[INTENT WARNING] Line 3: b >= a + 1  →  warning (risk=4.7)  | violation lower=None upper=None overlap=[1, 6] [risk=4.7]
+  LHS = [1, 6]
+  RHS = [1, 6]
+  Risk: Type 2 (one-side)
+[INTENT WARNING] Line 3: b >= a + 1  →  warning (risk=4.7)  | violation lower=None upper=None overlap=[1, 6] [risk=4.7]
+  LHS = [1, 6]
+  RHS = [1, 6]
+  Risk: Type 2 (one-side)
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+[INTENT WARNING] Line 3: b >= a + 1  →  warning (risk=4.7)  | violation lower=None upper=None overlap=[1, 6] [risk=4.7]
+  LHS = [1, 6]
+  RHS = [1, 6]
+  Risk: Type 2 (one-side)
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+OK b >= a + 1: standalone=[('Warning', 4.7)] inline=[('Warning', 4.7)]
+[INTENT SATISFIED] Line 3: b > 0  →  satisfied (risk=0.0)  ; b <= 6  →  satisfied (risk=0.0)  [risk=0.0]
+  [1] Analysis = [1, 6]
+  [1] Intent   = [0, 0]
+  [1] Risk: Type 1 (safe)
+  [2] Analysis = [1, 6]
+  [2] Intent   = [6, 6]
+  [2] Risk: Type 1 (safe)
+[INTENT SATISFIED] Line 3: b > 0  →  satisfied (risk=0.0)  ; b <= 6  →  satisfied (risk=0.0)  [risk=0.0]
+  [1] Analysis = [1, 6]
+  [1] Intent   = [0, 0]
+  [1] Risk: Type 1 (safe)
+  [2] Analysis = [1, 6]
+  [2] Intent   = [6, 6]
+  [2] Risk: Type 1 (safe)
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+[INTENT SATISFIED] Line 3: b > 0  →  satisfied (risk=0.0)  ; b <= 6  →  satisfied (risk=0.0)  [risk=0.0]
+  [1] Analysis = [1, 6]
+  [1] Intent   = [0, 0]
+  [1] Risk: Type 1 (safe)
+  [2] Analysis = [1, 6]
+  [2] Intent   = [6, 6]
+  [2] Risk: Type 1 (safe)
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+OK b > 0 && b <= 6: standalone=[('Satisfied', 0.0)] inline=[('Satisfied', 0.0)]
+[INTENT WARNING] Line 3: b >= a + 1  →  warning (risk=4.7)  | violation lower=None upper=None overlap=[1, 6] ; b > 0  →  satisfied (risk=0.0)  [risk=4.7]
+  [1] LHS = [1, 6]
+  [1] RHS = [1, 6]
+  [1] Risk: Type 2 (one-side)
+  [2] Analysis = [1, 6]
+  [2] Intent   = [0, 0]
+  [2] Risk: Type 1 (safe)
+[INTENT WARNING] Line 3: b >= a + 1  →  warning (risk=4.7)  | violation lower=None upper=None overlap=[1, 6] ; b > 0  →  satisfied (risk=0.0)  [risk=4.7]
+  [1] LHS = [1, 6]
+  [1] RHS = [1, 6]
+  [1] Risk: Type 2 (one-side)
+  [2] Analysis = [1, 6]
+  [2] Intent   = [0, 0]
+  [2] Risk: Type 1 (safe)
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+[INTENT WARNING] Line 3: b >= a + 1  →  warning (risk=4.7)  | violation lower=None upper=None overlap=[1, 6] ; b > 0  →  satisfied (risk=0.0)  [risk=4.7]
+  [1] LHS = [1, 6]
+  [1] RHS = [1, 6]
+  [1] Risk: Type 2 (one-side)
+  [2] Analysis = [1, 6]
+  [2] Intent   = [0, 0]
+  [2] Risk: Type 1 (safe)
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+OK b >= a+1 && b > 0: standalone=[('Warning', 4.7)] inline=[('Warning', 4.7)]
+
+=== to_analysis_result (새 세션 3콜: analyze → evaluate → verify) ===
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+[INTENT SUCCESS] Line 3: b > 0  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [1, 6]
+  Intent   = [0, 0]
+  Risk: Type 1 (safe)
+keys: ['callees', 'cfg', 'debugSlots', 'intents', 'scope', 'top_vars', 'verdict']
+scope: {'contract': 'C', 'function': 'f'} | #nodes: 11 | #edges: 9 | #verdict: 1 | #slots: 1
+edge[0]: {'from': 'cd6a2088d676', 'to': 'd59b0d70ceab', 'kind': 'true'} (from/to 키 확인)
+verdict[0]: {'line': 3, 'type': 'during', 'status': 'Satisfied', 'risk': 0.0}
+
+=== deps 로딩 (프로젝트 단위 deps: n_BoostToken 의 SafeMath library) ===
+deps load error: project deps not built (no evaluation\Dataset\deps\n_BoostToken\CURRENT) — build_project_deps.py 먼저
+
+--- stderr ---

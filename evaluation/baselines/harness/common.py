@@ -266,3 +266,21 @@ def rpc(url, method, params):
 
 
 ANVIL_KEY0 = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"  # anvil·Hardhat 공통 0번 테스트 계정
+
+
+# ------------------------------------------------------------------ 블록 문맥 탐침 (⑷ 주입 확인, B-2026-12-12-42)
+# 탐침 코드: TIMESTAMP NUMBER CHAINID COINBASE GASLIMIT BASEFEE PREVRANDAO CALLVALUE GASPRICE ORIGIN 을 차례로 word 0..9 에 두고 반환.
+# 기준 실행과 세 도구가 같은 방식(같은 from·value·블록 설정)으로 이 탐침을 불러 실행 환경 값을 다시 읽는다.
+PROBE_ADDR = "0x00000000000000000000000000000000000fe0b1"
+PROBE_FIELDS = ("block.timestamp", "block.number", "block.chainid", "block.coinbase", "block.gaslimit", "block.basefee",
+                "block.prevrandao", "msg.value", "tx.gasprice", "tx.origin")
+_PROBE_OPS = ("42", "43", "46", "41", "45", "48", "44", "34", "3a", "32")   # GASPRICE·ORIGIN: VERIFY_B-2026-12-12-42 권고
+PROBE_CODE = "0x" + "".join(f"{op}61{i * 32:04x}52" for i, op in enumerate(_PROBE_OPS)) \
+             + f"61{len(_PROBE_OPS) * 32:04x}" + "6000f3"
+
+
+def probe_decode(hexdata):
+    h = (hexdata or "0x")[2:]
+    if len(h) != 64 * len(PROBE_FIELDS):
+        raise ValueError(f"probe output length {len(h) // 2} bytes")
+    return {k: int(h[i * 64:(i + 1) * 64], 16) for i, k in enumerate(PROBE_FIELDS)}

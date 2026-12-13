@@ -155,6 +155,9 @@
 
 ## 9. 영향 범위
 
+**구현 상태(2026-12-12)**: 생성기 d2-b.2(`evaluation/Dataset/base_point.py`, `gen_cases.py --boundary`, 출력 `cases_b/`)가 생성기 최종 후보다 — 형식·집계는 CASE_SCHEMA d2-b.2, 기록 LOG_impl I-54–I-56, 결정 DECISIONS 27-31–27-39.
+
+
 1. **생성기.** 새 판(d2-b 계열)이 필요하다.
    - C2·C3 경로를 걷어 낸다.
    - 기준점 규칙(§4)을 `ast_conds` 비교 목록 위에 구현한다.

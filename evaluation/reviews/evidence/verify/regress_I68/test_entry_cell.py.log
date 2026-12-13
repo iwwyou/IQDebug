@@ -1,0 +1,16 @@
+[직접 키 + index 가 접근 전에 쓰임 → 전체 칸이 남는다]
+  ok  g2 (cnt++ 뒤 ids[cnt] 읽기): 전체 칸 ids 가 있다
+  ok  w2 (p.end = 5 뒤 callee 의 sc[n.end] 읽기): 전체 칸 sc 가 있다
+  ok  w (p.end = 0 뒤, 분기로 막힌 sc[n.end] 포함): 전체 칸 sc 가 있다(정적으로는 막힘을 모른다 — 보수)
+[접근 전에 쓰임이 없으면 그대로]
+  ok  g3 (쓰기 없이 ids[cnt] 읽기): 전체 칸 없음, ids[cnt] 변수 방식
+  ok  g3 실행: ids[cnt]=7 → require 실패 → normal_exit_unreachable
+[스냅샷 읽기의 값은 진입 칸에서 온다]
+  ok  w 실행: sc[ob[msg.sender].end]=90 → normal_exit_may_reach
+  ok  w 실행: sc[ob[msg.sender].end]=91 → normal_exit_unreachable
+[쓰기만 하는 왼쪽은 대상 아님]
+  ok  g4 (cnt++ 뒤 ids[cnt] = 1 — 쓰기만): 전체 칸 ids 없음
+  ok  g1 (바꿔 쓴 키 경로) 은 그대로 requiresIndex 칸
+ALL PASSED
+
+--- stderr ---

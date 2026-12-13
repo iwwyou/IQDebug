@@ -508,6 +508,40 @@ F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1
 파일럿 d2-a.6: 드러난 옮길 수 없는 읽기 — SushiToken `numCheckpoints`, VotingEscrow `slopeChanges`, ve `slope_changes`(전부 이미 partial 이던 케이스). 케이스 full 112 → 115(182 케이스 기준, 쓰기만 하던 전체 칸이 사라짐: ve `_transferFrom` 등).
 회귀 `temp/test_key_rewrite.py`(burn · writeOnly).
 
+### I45. 루프 노드 방문마다 환경 전체를 깊은 복사한다 — ve.merge evaluate ≈ 300 s (2026-12-12) — ⏸ 기록(사용자 결정: 일단 설계상 비용)
+
+ve.merge(`19028:707:0`)의 evaluate 가 265–325 s 였다(d2-b.2·d2-b.3 입력, 인덱스 변수까지 전 범위인 입력 285.8 s). D2-44·45 뒤 d2-b.2 입력 104 s.
+- 두 `_checkpoint` 루프(`for (uint i = 0; i < 255; ++i)`, merge 가 직접 한 번·`_deposit_for` 경유 한 번)가 각각 조건식 지연 d = 255 그대로 노드 35 개를 255–260 회씩 방문한다(W_MAX 강제 widening 없음, narrowing 30).
+- 방문당 시간은 방문 순번과 무관하게 일정하다(환경 크기도 그대로).
+- cProfile(`runlogs/I-2026-12-12-66/merge_b2.prof`): transfer 18,044 회에 `copy_variables` 140,315 회 — 노드 방문마다 환경 전체 깊은 복사 약 7.8 회(전이·간선 흐름·합류·비교·스냅샷). 비율은 복사 48 %, ⊥ 검사(`is_bottom_env`) 11 %, 나머지 join.
+- 이 비용은 지연 widening 의 반복 수 자체가 아니라 방문당 구현 비용이고 모든 루프에 공통이다(환경 크기 × 방문 수).
+- 복사를 없애도(추정 2–3 배) 30 s 측정 기준(DECISIONS C-20) 안에는 들지 않는다.
+
+F0 기록의 0.08 s(⊥ 노드 14/20)는 엔진 오해석이 아니다. F0 기본 입력은 규칙 A 인덱스 변수 칸에 값 하나(0)를 넣는데(`f0_measure._index_value`),
+ve.merge 의 `_from`·`_to` 가 둘 다 0 이라 `require(_from != _to)` 에서 항상 revert 한다(Solidity 에서도 `merge(0, 0)` 은 revert). 지금 엔진도 F0 와
+같은 순서로 돌리면 0.14 s·⊥ 노드 14/20(`runlogs/I-2026-12-12-66/f0_exact.log`). 12월 5일 커밋(b40c323) 엔진에 인덱스 변수까지 전 범위인 입력을 주면
+루프를 다 돌아 114 s(`old_engine_b40c323_f0.log`) — 그 사이 ⊥ 를 없앤 엔진 변경은 없다.
+- 그러므로 F0 시간 분포(p50·p99)는 케이스 입력의 시간 추정으로 쓰기 어렵다 — 인덱스 변수 0 이 진입 검사를 막아 본문을 돌지 않는 함수가 섞여 있다.
+- F0 기록 중 partial_bottom_nodes > 0 인 함수: 2,362 개 중 260 개(그 evaluate p99 34.0 s, 나머지 2,102 개 p99 12.5 s).
+- 사용자 결정(DECISIONS C-22): 일단 설계상 비용으로 둔다. 전수 점검(27-45 (아))의 시간 분포를 본 뒤 다시 판단한다.
+- 진단 중 드러난 값 버그 둘은 D2-44·D2-45 로 고쳤다.
+
+### I44. 기준점 규칙 밖의 검사 실패 — 칸+파라미터 대 칸·칸끼리 불변식 (2026-12-12) — 한계(기록)
+
+기준점(27-31)은 칸(또는 칸 길이) 대 상수의 직접 비교만 통과 쪽으로 맞춘다. 다음 꼴은 규칙 밖이라 B0 가 입구에서 되돌려질 수 있다(baseline ⑶, VERIFY_B-2026-12-12-38 §4): AgriUTToken `require(_balances[_to] + _value <= _totalSupply)`(칸+파라미터 대 칸), VotingEscrow.withdraw `_totalSupply -= value` 의 underflow(칸끼리 불변식 — 사용자 잔고 합 ≤ 총량). 관계 제약을 푸는 것은 정수 관계 변형(27-15 (ㄷ), 채택 안 함)·솔버(27-14 로 중단)의 영역이라 한계로 적는다 — 사용자 결정 2026-12-12(VERIFY_B-38, 검증 세션 전달).
+
+### I43. value 전송에서 잔고 부족 revert 를 모델링하지 않는다 (2026-12-12) — 한계(논문 범위 밖, unsupported eth_transfer)
+
+`.transfer(amount)`·`.send`·`call{value: v}` 에서 엔진은 대상 잔고를 보지 않고 성공으로 본다. 구체 실행은 잔고가 모자라면 되돌린다(Staking.unstake·SpaceMonkey — 잔고 칸도 없다). ~~생성기는 잔고 칸 없는 value 전송을 `value_transfer_balance`(by tool) 빈칸으로 드러낸다(DECISIONS 27-40 (아)).~~ **2026-12-12 사용자 결정(DECISIONS 27-46)**: 이번 논문은 ETH 송금·수신을 모델링하지 않는다 — 폐포에 ETH 를 보내는 코드가 있는 함수는 `unsupported(eth_transfer)` 로 비교에서 빼고 한계로 보고한다. 엔진의 잔고 부족 revert 모델링(코어)은 하지 않는다.
+
+### I42. Yul 의 caller·address·selfbalance 가 기존 입력과 이어지지 않는다 (2026-12-12) — ⏸ 보류(파일럿 필요 0)
+
+YulEval 은 `caller`·`address`·`selfbalance` 를 `_VALUE_TOP`(⊤)으로 둔다 — msg.sender·address(this)·address(this).balance 입력과 잇지 않는다. 잇는 것은 YulEval(코어) 수정이다. 시범 100 함수 폐포에서 필요한 곳은 caller 1(Consideration.fulfillAdvancedOrder — 27-41 로 정적 unsupported)뿐이라 미룬다(LOG_impl I-60, DECISIONS 27-42).
+
+### I41. IReturn 키가 캐스트 수신자의 인자를 버린다 — `IKeep3rV1Helper().getQuoteLimit()` (2026-12-12) — ⏸ 기록(지금 영향 없음)
+
+엔진 IReturn 키의 수신자가 호출 결과를 캐스트한 꼴이면(`IKeep3rV1Helper(KP3R.KPRH()).getQuoteLimit()` 류) 캐스트 안의 식이 빠진 원문 `IKeep3rV1Helper().getQuoteLimit()` 이 된다. 다른 주소를 같은 인터페이스로 캐스트한 두 호출이 한 칸으로 겹칠 수 있다(값 하나 강제 — DECISIONS 27-35 가 피하려는 꼴). 생성기의 AST 호출 기록(`ast_conds._raw`)은 인자를 넣은 원문이라 이 키와 맞지 않아, 인자 차이 판정에서도 빠진다(시범 IReturn 키 60 중 이 1 건, LOG_impl I-48 (d)). 시범에서는 호출 지점이 하나라 영향이 없다. 고칠 때는 엔진 키에 캐스트 안 식을 남기는 쪽(엔진 `IReturnKey`)이 근본이다 — 검증 세션 지적(VERIFY_I-2026-12-12-48 (다)).
+
 ### I40. callee 안에서 `this.x()` 로 부르는 public getter 는 칸이 없다 — 말없이 full 가능 (2026-12-12) — ⏸ 보류(고칠 방식 미정)
 
 public 상태변수 getter(본문 없는 자동 함수)는 칸 도출이 따라가지 않는다. 대상 함수 본문에 `this.total()` 이 있으면 본문 글자 참조로 전체 칸 `total` 이 생겨 덮이지만,

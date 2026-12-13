@@ -1,0 +1,152 @@
+{
+ "scan": "pilot_exec_v2_b11",
+ "exec": "pilot_v2_b2_wo_merge",
+ "functions_with_exec": 99,
+ "functions_with_exec_and_flags": 99,
+ "pairs": [
+  {
+   "shape": "B1_ctor_ext_call|B2_ctor_guard",
+   "fact": "H2 ctor_revert",
+   "맞음": 9,
+   "놓침": 0,
+   "헛짚음": 5,
+   "둘 다 없음": 84,
+   "examples": {
+    "놓침": [],
+    "헛짚음": [
+     "CErc20Delegator.redeem(uint256)#B0",
+     "CErc20Delegator.approve(address,uint256)#B0",
+     "TokenVault._sendETHOrWETH(address,uint256)#B0",
+     "ERC20.decreaseAllowance(address,uint256)#B0",
+     "DepositSecurityModule._addGuardian(address)#B0"
+    ]
+   }
+  },
+  {
+   "shape": "B4_abstract",
+   "fact": "H1 abstract_unimplemented",
+   "맞음": 1,
+   "놓침": 0,
+   "헛짚음": 8,
+   "둘 다 없음": 90,
+   "examples": {
+    "놓침": [],
+    "헛짚음": [
+     "Payment.approve(address,address,uint256)#B0",
+     "ERC721Enumerable._addTokenToOwnerEnumeration(address,uint256",
+     "ERC165Storage.supportsInterface(bytes4)#B0",
+     "AccessControl.renounceRole(bytes32,address)#B0",
+     "IncentivizedERC20.transferFrom(address,address,uint256)#B0",
+     "ERC721Enumerable.tokenOfOwnerByIndex(address,uint256)#B0",
+     "ERC721Enumerable._removeTokenFromOwnerEnumeration(address,ui",
+     "AccessControlEnumerable.grantRole(bytes32,address)#B0"
+    ]
+   }
+  },
+  {
+   "shape": "B5_visibility",
+   "fact": "상속 하네스 사용(harness)",
+   "맞음": 35,
+   "놓침": 6,
+   "헛짚음": 0,
+   "둘 다 없음": 48,
+   "examples": {
+    "놓침": [
+     "ERC165Storage.supportsInterface(bytes4)#B0",
+     "AccessControl.renounceRole(bytes32,address)#B0",
+     "BorrowLogic.executeRepay(mapping(address => struct DataTypes",
+     "IncentivizedERC20.transferFrom(address,address,uint256)#B0",
+     "ERC721Enumerable.tokenOfOwnerByIndex(address,uint256)#B0",
+     "AccessControlEnumerable.grantRole(bytes32,address)#B0"
+    ],
+    "헛짚음": []
+   }
+  },
+  {
+   "shape": "B6_storage_ref_param",
+   "fact": "storage 참조 행(materialize.storage_ref_rows>0)",
+   "맞음": 4,
+   "놓침": 0,
+   "헛짚음": 2,
+   "둘 다 없음": 83,
+   "examples": {
+    "놓침": [],
+    "헛짚음": [
+     "UserConfiguration.getIsolationModeState(struct DataTypes.Use",
+     "History._clear(uint256,uint256,uint256[])#B0"
+    ]
+   }
+  },
+  {
+   "shape": "B7c_contract_needs_link",
+   "fact": "링크한 라이브러리(libraries_linked>0)",
+   "맞음": 4,
+   "놓침": 1,
+   "헛짚음": 0,
+   "둘 다 없음": 84,
+   "examples": {
+    "놓침": [
+     "BorrowLogic.executeRepay(mapping(address => struct DataTypes"
+    ],
+    "헛짚음": []
+   }
+  },
+  {
+   "shape": "B8_reads_immutable",
+   "fact": "immutable 패치(materialize.immutables)",
+   "맞음": 5,
+   "놓침": 0,
+   "헛짚음": 0,
+   "둘 다 없음": 84,
+   "examples": {
+    "놓침": [],
+    "헛짚음": []
+   }
+  }
+ ],
+ "not_compared": [
+  "B10_env_reads ↔ trace opcode: 실행 기록에 opcode 집계가 없다(하네스 기록 추가 필요)",
+  "B11_lowlevel ↔ trace opcode: 같음",
+  "B9_code_size: 기준 실행은 한도를 끈다(--disable-code-size-limit) — 실패로 드러나지 않는다",
+  "B3_ctor_params: 실패 사실이 아니라 배포 시도 방식(ctor_args)과 대조 — 아래 ctor_args 분포"
+ ],
+ "ctor_args_by_params": {
+  "n_ctor_params=1": {
+   "zero": 7,
+   "alias": 1
+  },
+  "n_ctor_params=0": {
+   "zero": 52,
+   "None": 6
+  },
+  "n_ctor_params=10": {
+   "zero": 2
+  },
+  "n_ctor_params=3": {
+   "zero": 10,
+   "alias": 1
+  },
+  "n_ctor_params=2": {
+   "zero": 7,
+   "alias": 1
+  },
+  "n_ctor_params=9": {
+   "alias": 1,
+   "None": 1
+  },
+  "n_ctor_params=5": {
+   "None": 1
+  },
+  "n_ctor_params=4": {
+   "zero": 4
+  },
+  "n_ctor_params=8": {
+   "zero": 2,
+   "None": 1
+  },
+  "n_ctor_params=7": {
+   "None": 1,
+   "one": 1
+  }
+ }
+}

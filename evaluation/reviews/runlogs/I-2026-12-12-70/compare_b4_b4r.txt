@@ -1,0 +1,9 @@
+케이스 파일 해시(manifest 제외) A: 100 df5842902baf7e3a2f60185c1e3ecc798af6c2b9c71dadd693424176656ce926
+케이스 파일 해시(manifest 제외) B: 100 042dba6f816864ab87e32a66f81319f95aed9e715eb70974a812dd32b3c91c53
+파일 목록 같음: True 100 100
+바이트가 다른 케이스 파일(manifest 제외, VERIFY 조건 (a)): 28 ['AOC_BEP_5f9c6dc0/AOC_BEP.transferFrom__f0cb3589__B0.json', 'AccessControl_c7635bbf/AccessControl.renounceRole__68a91aca__B0.json', 'BSB_StakingSmartStakers_c1079bac/BSB_StakingSmartStakers.getRewardsLeft__a9b5aa50__B0.json', 'BorrowLogic_7463c8f8/BorrowLogic.executeRepay__c2bfdefe__B0.json', 'Comptroller_7c2ded7e/Comptroller.getAccountLiquidity__0fada8d7__B0.json', 'Consideration_5c49ff12/Consideration.fulfillAdvancedOrder__1d953124__B0.json', 'ERC1155_04877cd1/ERC1155.balanceOfBatch__f8f7fd84__B0.json', 'ERC20_31260819/ERC20.decreaseAllowance__d1fadc56__B0.json', 'ERC721Enumerable_60ece1e3/ERC721Enumerable._removeTokenFromOwnerEnumeration__a72e7445__B0.json', 'ERC721_be8d6992/ERC721._transfer__2696903d__B0.json', 'GovernorAlpha_d86ca7f9/GovernorAlpha.propose__37074b47__B0.json', 'GovernorAlpha_ee535697/GovernorAlpha.propose__37074b47__B0.json', 'GovernorBravoDelegate_a9457620/GovernorBravoDelegate.propose__37074b47__B0.json', 'IncentivizedERC20_6e26a343/IncentivizedERC20.transferFrom__f0cb3589__B0.json', 'Keep3rV2OracleFactory_b597777e/Keep3rV2OracleFactory.work__bc03d1d8__B0.json', 'Payments_cdfa9f0b/Payments.activePaymentBalances__9aca29ef__B0.json', 'Pool_ed7a711b/Pool.setUserUseReserveAsCollateral__714cfa7d__B0.json', 'RBAC_c76c0309/RBAC.hasRole__1e0b8e13__B0.json', 'Staking_ee890a71/Staking.unstake__18207cdf__B0.json', 'SushiToken_7d9b9f28/SushiToken.delegateBySig__57af7152__B0.json']
+engine_commit 뺀 해시 같음: True fd851826805f87fe fd851826805f87fe
+manifest 요약 차이(시각·시간·커밋 제외): 없음
+manifest cases·invalid 같음: True True
+eth_transfer 판정·기록이 바뀐 케이스: 0 []
+재생성 쪽 new_value 기록 수: 0

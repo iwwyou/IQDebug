@@ -1,0 +1,859 @@
+{
+ "exec": "b5_ga100c",
+ "functions": 99,
+ "not_evaluable": [
+  "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0"
+ ],
+ "counts": {
+  "M1": 9,
+  "M1s": 9,
+  "M2": 1,
+  "M2_small": 2,
+  "any": 9
+ },
+ "marked": {
+  "M1": [
+   "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0",
+   "AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0",
+   "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)#B0",
+   "AgriUTToken_efcf52be::AgriUTToken.burnFrom(address,uint256)#B0",
+   "Counters_e3aad770::Counters.decrement(struct Counters.Counter)#B0",
+   "DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0",
+   "ve_82ab93af::ve._mint(address,uint256)#B0",
+   "ve_82ab93af::ve._transferFrom(address,address,uint256,address)#B0",
+   "ve_82ab93af::ve.merge(uint256,uint256)#B0"
+  ],
+  "M1s": [
+   "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0",
+   "AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0",
+   "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)#B0",
+   "AgriUTToken_efcf52be::AgriUTToken.burnFrom(address,uint256)#B0",
+   "Counters_e3aad770::Counters.decrement(struct Counters.Counter)#B0",
+   "DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0",
+   "ve_82ab93af::ve._mint(address,uint256)#B0",
+   "ve_82ab93af::ve._transferFrom(address,address,uint256,address)#B0",
+   "ve_82ab93af::ve.merge(uint256,uint256)#B0"
+  ],
+  "M2": [
+   "ve_82ab93af::ve.merge(uint256,uint256)#B0"
+  ],
+  "M2_small": [
+   "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0",
+   "AOC_BEP_5f9c6dc0::AOC_BEP.updateUserInfo(address,uint256,uint256)#B0"
+  ],
+  "any": [
+   "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0",
+   "AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0",
+   "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)#B0",
+   "AgriUTToken_efcf52be::AgriUTToken.burnFrom(address,uint256)#B0",
+   "Counters_e3aad770::Counters.decrement(struct Counters.Counter)#B0",
+   "DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0",
+   "ve_82ab93af::ve._mint(address,uint256)#B0",
+   "ve_82ab93af::ve._transferFrom(address,address,uint256,address)#B0",
+   "ve_82ab93af::ve.merge(uint256,uint256)#B0"
+  ]
+ },
+ "loops_other": {
+  "while": 3,
+  "bound_not_literal": 10,
+  "small_bound_reached": 2
+ },
+ "time": {
+  "sec_function": {
+   "all": {
+    "n": 99,
+    "mean": 7.305,
+    "q1": 2.605,
+    "median": 3.28,
+    "q3": 3.9,
+    "p90": 5.146,
+    "max": 385.97,
+    "sum": 723.15
+   },
+   "M1": {
+    "marked": {
+     "n": 9,
+     "mean": 46.344,
+     "q1": 3.24,
+     "median": 3.59,
+     "q3": 5.13,
+     "p90": 82.602,
+     "max": 385.97,
+     "sum": 417.1
+    },
+    "unmarked": {
+     "n": 90,
+     "mean": 3.401,
+     "q1": 2.6,
+     "median": 3.225,
+     "q3": 3.848,
+     "p90": 4.684,
+     "max": 7.21,
+     "sum": 306.05
+    }
+   },
+   "M1s": {
+    "marked": {
+     "n": 9,
+     "mean": 46.344,
+     "q1": 3.24,
+     "median": 3.59,
+     "q3": 5.13,
+     "p90": 82.602,
+     "max": 385.97,
+     "sum": 417.1
+    },
+    "unmarked": {
+     "n": 90,
+     "mean": 3.401,
+     "q1": 2.6,
+     "median": 3.225,
+     "q3": 3.848,
+     "p90": 4.684,
+     "max": 7.21,
+     "sum": 306.05
+    }
+   },
+   "M2": {
+    "marked": {
+     "n": 1,
+     "mean": 385.97,
+     "q1": 385.97,
+     "median": 385.97,
+     "q3": 385.97,
+     "p90": 385.97,
+     "max": 385.97,
+     "sum": 385.97
+    },
+    "unmarked": {
+     "n": 98,
+     "mean": 3.441,
+     "q1": 2.603,
+     "median": 3.26,
+     "q3": 3.88,
+     "p90": 4.906,
+     "max": 7.21,
+     "sum": 337.18
+    }
+   },
+   "any": {
+    "marked": {
+     "n": 9,
+     "mean": 46.344,
+     "q1": 3.24,
+     "median": 3.59,
+     "q3": 5.13,
+     "p90": 82.602,
+     "max": 385.97,
+     "sum": 417.1
+    },
+    "unmarked": {
+     "n": 90,
+     "mean": 3.401,
+     "q1": 2.6,
+     "median": 3.225,
+     "q3": 3.848,
+     "p90": 4.684,
+     "max": 7.21,
+     "sum": 306.05
+    }
+   }
+  }
+ },
+ "detail": {
+  "ve_82ab93af::ve._transferFrom(address,address,uint256,address)#B0": {
+   "M1_slots": [
+    "0x502e20e4e219e0c509d693958f17384c185f07a810a5d31c46c2be981e979c25",
+    "0x586689db7536874b78a6eac0f58556a56a106985743f7c16a699b27bb02f88bd"
+   ],
+   "M1s_slots": [
+    "0x502e20e4e219e0c509d693958f17384c185f07a810a5d31c46c2be981e979c25",
+    "0x586689db7536874b78a6eac0f58556a56a106985743f7c16a699b27bb02f88bd"
+   ],
+   "loops": []
+  },
+  "ve_82ab93af::ve._mint(address,uint256)#B0": {
+   "M1_slots": [
+    "0x9e6c92d7be355807bd948171438a5e65aaf9e4c36f1405c1b9ca25d27c4ea3a0"
+   ],
+   "M1s_slots": [
+    "0x9e6c92d7be355807bd948171438a5e65aaf9e4c36f1405c1b9ca25d27c4ea3a0"
+   ],
+   "loops": []
+  },
+  "ve_82ab93af::ve.merge(uint256,uint256)#B0": {
+   "M1_slots": [
+    "0x92e85d02570a8092d09a6e3a57665bc3815a2699a4074001bf1ccabf660f5a36",
+    "0xad67d757c34507f157cacfa2e3153e9f260a2244f30428821be7be64587ac55f"
+   ],
+   "M1s_slots": [
+    "0x92e85d02570a8092d09a6e3a57665bc3815a2699a4074001bf1ccabf660f5a36",
+    "0xad67d757c34507f157cacfa2e3153e9f260a2244f30428821be7be64587ac55f"
+   ],
+   "loops": [
+    {
+     "id": "ve.sol:14975:1086",
+     "kind": "ForStatement",
+     "line": 829,
+     "visits": 1022,
+     "max_iter": 255,
+     "iterations": 510,
+     "exhausted": true
+    }
+   ]
+  },
+  "Equation_d77b0bab::Equation.fx(uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "Equation.sol:375:89",
+     "kind": "WhileStatement",
+     "line": 19,
+     "visits": 17,
+     "bound": null,
+     "why": "while"
+    }
+   ]
+  },
+  "CErc20Delegator_b72f0db4::CErc20Delegator.redeem(uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "CErc20Delegator_b72f0db4::CErc20Delegator.approve(address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Comptroller_7c2ded7e::Comptroller.liquidateBorrowVerify(address,address,address,address,uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "Comptroller.sol:15014:1439",
+     "kind": "ForStatement",
+     "line": 726,
+     "visits": 1,
+     "max_iter": null,
+     "iterations": 1,
+     "why": "bound_not_literal"
+    }
+   ]
+  },
+  "ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ComptrollerG7_94a080c0::ComptrollerG7.redeemVerify(address,address,uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "GovernorAlpha_d86ca7f9::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "CompoundLens_abf584a1::CompoundLens.getCompBalanceMetadata(contract Comp,address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.balanceRisky()#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine._updateLastTimestamp(bytes32)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.withdraw(address,uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ERC20_a06bd273::ERC20.transfer(address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey._getRValues(uint256,uint256,uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "RBAC_c76c0309::RBAC.hasRole(address,string)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Whitelist_a5be8b47::Whitelist.addAddressToWhitelist(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "AOC_BEP_5f9c6dc0::AOC_BEP.updateUserInfo(address,uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "AOC_BEP.sol:10312:321",
+     "kind": "ForStatement",
+     "line": 431,
+     "visits": 5,
+     "max_iter": 4,
+     "iterations": 4,
+     "why": "small_bound_reached"
+    }
+   ]
+  },
+  "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0": {
+   "M1_slots": [
+    "0x65",
+    "0xae441482a564e2fae0e8b7a7fcb75a29ecabdd589551bf9b52ea0f1acf6b58e5"
+   ],
+   "M1s_slots": [
+    "0x65",
+    "0xae441482a564e2fae0e8b7a7fcb75a29ecabdd589551bf9b52ea0f1acf6b58e5"
+   ],
+   "loops": [
+    {
+     "id": "AOC_BEP.sol:10312:321",
+     "kind": "ForStatement",
+     "line": 431,
+     "visits": 5,
+     "max_iter": 4,
+     "iterations": 4,
+     "why": "small_bound_reached"
+    }
+   ]
+  },
+  "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "AniaLottery_2f084b1e::AniaLottery.withdraw()#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "AniaLottery_2f084b1e::AniaLottery.getUserTicketValue(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getRewardsLeft()#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.updateAccount(address,bool,bool)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ERC20_cf5813ae::ERC20.transfer(address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Payment_5f352aea::Payment.approve(address,address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "WithdrawalLocks_75ed0bcc::WithdrawalLocks.unlock(struct WithdrawalLocks.Locks,address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Address_e3215d42::Address.sendValue(address payable,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ERC20_31260819::ERC20.decreaseAllowance(address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ERC721Enumerable_b7fa0b84::ERC721Enumerable._addTokenToOwnerEnumeration(address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Strings_523af327::Strings.toHexString(uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "Strings.sol:1192:132",
+     "kind": "ForStatement",
+     "line": 59,
+     "visits": 7,
+     "max_iter": null,
+     "iterations": 6,
+     "why": "bound_not_literal"
+    }
+   ]
+  },
+  "Staking_ee890a71::Staking.stake(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Staking_ee890a71::Staking.unstake(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ArthController_a496844e::ArthController.setETHGMUOracle(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ArthPool_bebc77b4::ArthPool.toggleCollateralPrice(uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "SushiToken_7d9b9f28::SushiToken.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "UniswapPairOracle_438dc37b::UniswapPairOracle.consult(address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ArthPoolRouter_cc6088ae::ArthPoolRouter.mintFractionalARTHAndStakeWithETH(contract IARTHPool,uint256,uint256,uint256,contract IStakingRewards,bool,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.removeMigrator(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "Staking/StakingRewardsDualV2.sol:18895:219",
+     "kind": "ForStatement",
+     "line": 703,
+     "visits": 4,
+     "max_iter": null,
+     "iterations": 3,
+     "why": "bound_not_literal"
+    }
+   ]
+  },
+  "ArthLendingAMO_f944e9ba::ArthLendingAMO.fnxInputCFNXForUnwinding()#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ERC165Storage_6cedb99a::ERC165Storage.supportsInterface(bytes4)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "AccessControl_c7635bbf::AccessControl.renounceRole(bytes32,address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "SafeToken_622bb2b7::SafeToken.myBalance(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "UserConfiguration_61db21ab::UserConfiguration.getIsolationModeState(struct DataTypes.UserConfigurationMap,mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address))#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "configuration/UserConfiguration.sol:3928:70",
+     "kind": "WhileStatement",
+     "line": 208,
+     "visits": 1,
+     "bound": null,
+     "why": "while"
+    }
+   ]
+  },
+  "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Pool_ed7a711b::Pool.getUserAccountData(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "protocol/libraries/logic/GenericLogic.sol:2728:3140",
+     "kind": "WhileStatement",
+     "line": 103,
+     "visits": 4,
+     "bound": null,
+     "why": "while"
+    }
+   ]
+  },
+  "Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "PoolConfigurator_4832e4e1::PoolConfigurator.disableBorrowingOnReserve(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "PoolConfigurator_4832e4e1::PoolConfigurator.setSupplyCap(address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "IncentivizedERC20_6e26a343::IncentivizedERC20.transferFrom(address,address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "FeeRegistry_43411ba1::FeeRegistry.setFees(uint256,uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ModuleGlobals_fc62139a::ModuleGlobals._setTreasury(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)#B0": {
+   "M1_slots": [
+    "0x2315feaa6f79c5eeee7b098c1c9b27884f1f765b1aac939e32698d1a80bcd4d8",
+    "0xf15ef600528e1d92cd3a7f43b046d7894f912e3b450683a006c7001a9019380"
+   ],
+   "M1s_slots": [
+    "0x2315feaa6f79c5eeee7b098c1c9b27884f1f765b1aac939e32698d1a80bcd4d8",
+    "0xf15ef600528e1d92cd3a7f43b046d7894f912e3b450683a006c7001a9019380"
+   ],
+   "loops": []
+  },
+  "AgriUTToken_efcf52be::AgriUTToken.burnFrom(address,uint256)#B0": {
+   "M1_slots": [
+    "0x2315feaa6f79c5eeee7b098c1c9b27884f1f765b1aac939e32698d1a80bcd4d8"
+   ],
+   "M1s_slots": [
+    "0x2315feaa6f79c5eeee7b098c1c9b27884f1f765b1aac939e32698d1a80bcd4d8"
+   ],
+   "loops": []
+  },
+  "ERC721_be8d6992::ERC721._transfer(address,address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "VotingEscrow_02ba21bc::VotingEscrow.withdraw()#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "WhitePaperInterestRateModel_ae4ffd88::WhitePaperInterestRateModel.utilizationRate(uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "CheckDot_a3cd6969::CheckDot.burn(uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0": {
+   "M1_slots": [
+    "0x30d9b230475fcb8f66038f03c5e7ba3b7bbf88349338d3a1a388e0f288dec178"
+   ],
+   "M1s_slots": [
+    "0x30d9b230475fcb8f66038f03c5e7ba3b7bbf88349338d3a1a388e0f288dec178"
+   ],
+   "loops": []
+  },
+  "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "Keep3rV2OracleFactory.sol:11409:128",
+     "kind": "ForStatement",
+     "line": 387,
+     "visits": 4,
+     "max_iter": null,
+     "iterations": 3,
+     "why": "bound_not_literal"
+    },
+    {
+     "id": "Keep3rV2OracleFactory.sol:10690:84",
+     "kind": "ForStatement",
+     "line": 356,
+     "visits": 4,
+     "max_iter": null,
+     "iterations": 3,
+     "why": "bound_not_literal"
+    }
+   ]
+  },
+  "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.pairForUni(address,address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Tranche_873582d5::Tranche.prefundedDeposit(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "History_920c9ccf::History.find(struct History.HistoricalBalances,address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "History_920c9ccf::History._clear(uint256,uint256,uint256[])#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "LockingVault_320db71b::LockingVault.withdraw(uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "VestingVault_02b48c03::VestingVault.getGrant(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Address_1a2a96fd::Address.functionDelegateCall(address,bytes,string)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Payments_cdfa9f0b::Payments.activePaymentBalances(address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "Payments.sol:6912:170",
+     "kind": "ForStatement",
+     "line": 298,
+     "visits": 4,
+     "max_iter": null,
+     "iterations": 3,
+     "why": "bound_not_literal"
+    },
+    {
+     "id": "Payments.sol:7190:227",
+     "kind": "ForStatement",
+     "line": 309,
+     "visits": 4,
+     "max_iter": null,
+     "iterations": 3,
+     "why": "bound_not_literal"
+    }
+   ]
+  },
+  "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "RewardsManager.sol:11399:898",
+     "kind": "ForStatement",
+     "line": 462,
+     "visits": 1,
+     "max_iter": null,
+     "iterations": 1,
+     "why": "bound_not_literal"
+    }
+   ]
+  },
+  "VotingPower_075486e9::VotingPower._writeCheckpoint(address,uint32,uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "VotingPower_075486e9::VotingPower._stake(address,address,uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ERC721Enumerable_981f93fe::ERC721Enumerable.tokenOfOwnerByIndex(address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "PrismProxy_d6d2540b::PrismProxy.proxyAdmin()#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Counters_e3aad770::Counters.decrement(struct Counters.Counter)#B0": {
+   "M1_slots": [
+    "0x0"
+   ],
+   "M1s_slots": [
+    "0x0"
+   ],
+   "loops": []
+  },
+  "EnumerableMap_0fe8f604::EnumerableMap._get(struct EnumerableMap.Map,bytes32,string)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Math_cec30782::Math.average(uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "WadRayMath_53d63c2f::WadRayMath.rayToWad(uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "WadRayMath_53d63c2f::WadRayMath.wadToRay(uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "WadRayMath_53d63c2f::WadRayMath.wadMul(uint256,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Units_c789c362::Units.scalefromX64(int128,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Consideration_5c49ff12::Consideration.DOMAIN_SEPARATOR()#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ConsiderationInternalView_2843b878::ConsiderationInternalView._domainSeparator()#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ConsiderationPure_ff30358e::ConsiderationPure._verifyProof(uint256,uint256,bytes32[])#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "lib/ConsiderationPure.sol:27161:364",
+     "kind": "ForStatement",
+     "line": 1287,
+     "visits": 7,
+     "max_iter": null,
+     "iterations": 3,
+     "why": "bound_not_literal"
+    }
+   ]
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "Tribe_8282a333::Tribe.transferFrom(address,address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ERC1155_04877cd1::ERC1155.balanceOfBatch(address[],uint256[])#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": [
+    {
+     "id": "erc1155/ERC1155.sol:1621:120",
+     "kind": "ForStatement",
+     "line": 95,
+     "visits": 4,
+     "max_iter": null,
+     "iterations": 3,
+     "why": "bound_not_literal"
+    }
+   ]
+  },
+  "ERC1155_04877cd1::ERC1155.setApprovalForAll(address,bool)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "ERC721Enumerable_60ece1e3::ERC721Enumerable._removeTokenFromOwnerEnumeration(address,uint256)#B0": {
+   "M1_slots": [],
+   "M1s_slots": [],
+   "loops": []
+  },
+  "AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0": {
+   "M1_slots": [
+    "0xe794e7eb1e5844b7492b748a93155f44c891f8059f5ae5327549cf2e58926c31"
+   ],
+   "M1s_slots": [
+    "0xe794e7eb1e5844b7492b748a93155f44c891f8059f5ae5327549cf2e58926c31"
+   ],
+   "loops": []
+  }
+ }
+}

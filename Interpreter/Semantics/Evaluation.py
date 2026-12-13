@@ -3263,16 +3263,20 @@ class Evaluation :
         if operator in _ARITH_OPS:
             leftInterval, rightInterval = _unify_operand_types(expr, leftInterval, rightInterval)
 
+        # (2026-12-12 사용자 승인, DECISIONS D2-45) `unchecked` 밖의 정수 `+`·`*`·signed `-` 는 checked — 넘는 경로는 revert 라
+        #   범위 안쪽만 남는다(unsigned 뺄셈은 Phase 2 부터 이미 그랬다). 예전엔 넘으면 TOP 이라 widening 뒤 `x += 1` 이 하한까지 잃었다.
+        _chk = {"checked": not self.an.engine._unchecked} \
+            if isinstance(leftInterval, (IntegerInterval, UnsignedIntegerInterval)) else {}
         if operator == '+':
-            result = leftInterval.add(rightInterval)
+            result = leftInterval.add(rightInterval, **_chk)
         elif operator == '-':
             if isinstance(leftInterval, UnsignedIntegerInterval):
                 # (Phase 2) unchecked 블록에서는 wrap — Engine 이 문장 해석 중 노드 플래그로 켠다
                 result = leftInterval.subtract(rightInterval, wrapping=self.an.engine._unchecked)
             else:
-                result = leftInterval.subtract(rightInterval)
+                result = leftInterval.subtract(rightInterval, **_chk)
         elif operator == '*':
-            result = leftInterval.multiply(rightInterval)
+            result = leftInterval.multiply(rightInterval, **_chk)
         elif operator == '/':
             result = leftInterval.divide(rightInterval)
         elif operator == '%':

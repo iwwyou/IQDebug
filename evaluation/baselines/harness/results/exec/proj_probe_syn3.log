@@ -1,0 +1,23 @@
+run: steps 12458/12458 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=2 faults=2 fault_with_stack=0 fault_ops=['REVERT@2'] same_rows=True
+    fault k=806 row=(13, 'REVERT', 2, ()) prev=PUSH0 same=True
+    fault k=1009 row=(348, 'REVERT', 2, ()) prev=SWAP1 same=True
+failTop: steps 415/415 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=2 faults=1 fault_with_stack=0 fault_ops=['REVERT@1'] same_rows=True
+    fault k=414 row=(2220, 'REVERT', 1, ()) prev=SWAP1 same=True
+run_lowgas: steps 10791/10791 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=2 faults=3 fault_with_stack=0 fault_ops=['REVERT@1', 'REVERT@2'] same_rows=True
+    fault k=806 row=(13, 'REVERT', 2, ()) prev=PUSH0 same=True
+    fault k=1009 row=(348, 'REVERT', 2, ()) prev=SWAP1 same=True
+    fault k=10790 row=(1301, 'REVERT', 1, ()) prev=PUSH0 same=True
+faults_nested: steps 7787/7787 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=4 faults=2 fault_with_stack=2 fault_ops=['REVERT@2', 'REVERT@4'] same_rows=True
+    fault k=1662 row=(7, 'REVERT', 2, (0,)) prev=SLOAD same=True
+    fault k=7368 row=(7, 'REVERT', 4, (0,)) prev=SLOAD same=True
+top_invalid: steps 3/3 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=1 faults=0 fault_with_stack=0 fault_ops=[] same_rows=True
+top_badjump: steps 2/2 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=1 faults=0 fault_with_stack=0 fault_ops=[] same_rows=True
+top_underflow: steps 1/1 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=1 faults=0 fault_with_stack=0 fault_ops=[] same_rows=True
+top_sload_invalid: steps 3/3 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=1 faults=0 fault_with_stack=0 fault_ops=[] same_rows=True
+top_sload_underflow: steps 3/3 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=1 faults=0 fault_with_stack=0 fault_ops=[] same_rows=True
+top_sload_revert: steps 5/5 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=1 faults=1 fault_with_stack=1 fault_ops=['REVERT@1'] same_rows=True
+    fault k=4 row=(7, 'REVERT', 1, (0,)) prev=SLOAD same=True
+top_sload_oog: steps 2/2 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=1 faults=0 fault_with_stack=0 fault_ops=[] same_rows=True
+top_callcode: steps 13/13 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=2 faults=0 fault_with_stack=0 fault_ops=[] same_rows=True
+top_selfdestruct: steps 2/2 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=1 faults=0 fault_with_stack=0 fault_ops=[] same_rows=True
+written C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\proj_probe_syn3.json

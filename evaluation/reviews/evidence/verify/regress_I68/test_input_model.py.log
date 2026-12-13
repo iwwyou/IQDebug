@@ -1,0 +1,35 @@
+PASS var key, index unchanged
+PASS var key with index modified later = entry cell
+PASS same cell, equal values accepted
+PASS same cell, different values -> contradictory on both keys
+PASS contradiction keeps other inputs
+PASS contradiction: rejected keys not applied (m[3] stays ⊤)
+PASS range index var in user key -> key rejected (index_var_range)
+PASS rejected key keeps x input
+PASS rule A: range on source index var rejected, other range kept
+PASS missing index var -> missing_dependency
+PASS index var given -> accepted
+PASS nested key, inner unset -> missing_dependency
+PASS nested key resolved
+PASS nested key, reversed input order
+PASS mixed var/concrete keys accepted
+PASS same address id -> same cell (contradictory)
+PASS unset dynamic array with other inputs -> length ⊤
+PASS explicit empty array -> length 0
+PASS added elements -> length = count
+PASS array in mapping: entered -> count, other entry ⊤
+PASS P1-3 key depending on another input: order-independent
+PASS P1-3 resolved key vs literal key contradiction
+PASS P1-3 dependency not given -> missing_dependency, others kept
+PASS P1-3 mutually dependent keys rejected (no resolution order)
+PASS P1-3 bytes32 key input (right-padded, same cell)
+PASS P1-3 bytes32 same key different values -> contradictory
+PASS P1-3 bytes32 different keys -> different cells
+PASS P1-3 malformed bytes rejected
+PASS keccak256 of string-literal constant is a concrete key
+PASS address -> uint cast of a concrete address id is a concrete key
+PASS reserved id (msg.sender default 101) is not a value -> key rejected
+
+0 failed
+
+--- stderr ---

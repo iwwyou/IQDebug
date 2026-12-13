@@ -36,3 +36,27 @@ evaluation/Dataset/cases_v2.old/
 # 회귀 실행의 스크립트별 출력(재실행으로 재현) — summary.txt·run_regress.sh·고치기 전 실패 로그(before_fix_*)·생성/감사 로그·비교 출력은 추적한다 (2026-12-12)
 evaluation/reviews/runlogs/**/test_*.log
 evaluation/reviews/runlogs/**/smoke_engine_api.log
+
+# 경계 중심 생성기(d2-b, gen_cases.py --boundary) 생성물과 작업 폴더 (2026-12-12, DECISIONS 27-38)
+evaluation/Dataset/cases_b/
+evaluation/Dataset/cases_b.building/
+evaluation/Dataset/cases_b.old/
+
+# baseline 하네스 실행의 원시 출력 — 행별 jsonl·케이스별 주입 계획 폴더(*.plans/). 재실행으로 재현한다(명령·출력 sha256 은
+#   evaluation/repro/REPRO_*.csv, 휘발 필드는 그 volatile 칸). 요약(.log·.meta.json·.summary.log·.a_proj.json·비교 .json)은 추적한다 (2026-12-13)
+evaluation/baselines/harness/results/**/*.jsonl
+evaluation/baselines/harness/results/**/*.plans/
+
+# 정적 전수 조사의 함수별 행(shape_survey scan, 재실행으로 재현). summary.json·log·비교 .json 은 추적한다 (2026-12-13)
+evaluation/baselines/survey/results/*.jsonl
+
+# 진단용 원시 덤프 — 결과 전체 덤프·방문 기록·프로파일(예: I-2026-12-12-66 ve.merge 진단). 요약·로그·비교 출력은 추적한다 (2026-12-13)
+evaluation/reviews/runlogs/**/result_*.json
+evaluation/reviews/runlogs/**/visits_*.jsonl
+evaluation/reviews/runlogs/**/*.prof
+evaluation/reviews/runlogs/**/count_repeat_alloc.jsonl
+
+# 확인 묶음 봉인 폴더 —확인 묶음 목록과 그 여집합을 드러내는 생성 전수 점검 출력(목록 파일·manifest·_validate)을 둔다.
+#   생성기·하네스 고정 전에는 구현 세션이 읽지 않는다(DECISIONS 27-45 (라)(사)). 내용은 LOG_baseline 의 sha256 으로 대조한다.
+#   (2026-12-12 사용자 결정 "그렇게 해줘", 검증 세션, VERIFY_B-2026-12-12-71)
+evaluation/baselines/sealed/

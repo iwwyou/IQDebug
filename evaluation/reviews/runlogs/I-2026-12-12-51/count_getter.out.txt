@@ -1,0 +1,5 @@
+pilot functions with contract-receiver public getter calls: 2
+   ('ComptrollerG7._setCompSpeed', 'cToken.borrowIndex()', 'CTokenStorage.borrowIndex')
+   ('ComptrollerG7._setCompSpeed', 'CToken(cToken).totalSupply()', 'CTokenStorage.totalSupply')
+   ('ComptrollerG7._setCompSpeed', 'CToken(cToken).totalBorrows()', 'CTokenStorage.totalBorrows')
+   ('CompoundLens.getCompBalanceMetadata', 'comp.delegates()', 'Comp.delegates')

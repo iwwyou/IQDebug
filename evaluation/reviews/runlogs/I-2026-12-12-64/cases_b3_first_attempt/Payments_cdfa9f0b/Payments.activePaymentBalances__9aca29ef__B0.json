@@ -1,0 +1,749 @@
+{
+ "case_id": "Payments_cdfa9f0b::Payments.activePaymentBalances(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol|Payments|6708:738:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol",
+ "file": "norm_sources/Payments_cdfa9f0b/Payments.sol",
+ "contract": "Payments",
+ "function": "activePaymentBalances",
+ "sig": "activePaymentBalances(address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "receiver",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "paymentIds[a1]",
+   "length": 3,
+   "index_sources": [
+    "receiver"
+   ],
+   "storage": {
+    "slot": "0xbbf8b90d99e7c5d9e58b371467da43114f57564687a98b46cbc2a76bf21e3e90",
+    "offset": 0,
+    "type": "uint256[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "paymentIds[a1][0]",
+   "index_sources": [
+    "receiver"
+   ],
+   "slot": "paymentIds[receiver][0]",
+   "value": 10,
+   "storage": {
+    "slot": "0x84c883f05993368ffe13d4c9d60a902f46c5b33b73ee8e7f1d15eb0867fd16a6",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "paymentIds[a1][1]",
+   "index_sources": [
+    "receiver"
+   ],
+   "slot": "paymentIds[receiver][1]",
+   "value": 20,
+   "storage": {
+    "slot": "0x84c883f05993368ffe13d4c9d60a902f46c5b33b73ee8e7f1d15eb0867fd16a7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "paymentIds[a1][2]",
+   "index_sources": [
+    "receiver"
+   ],
+   "slot": "paymentIds[receiver][2]",
+   "value": 30,
+   "storage": {
+    "slot": "0x84c883f05993368ffe13d4c9d60a902f46c5b33b73ee8e7f1d15eb0867fd16a8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[10].startTime",
+   "index_sources": [
+    "paymentIds[receiver][0]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][0]].startTime",
+   "value": 40,
+   "storage": {
+    "slot": "0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7d",
+    "offset": 20,
+    "type": "uint48",
+    "bytes": 6,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[20].startTime",
+   "index_sources": [
+    "paymentIds[receiver][1]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][1]].startTime",
+   "value": 50,
+   "storage": {
+    "slot": "0x467a5c61216cad3003bc3395c339807c735d5c3d989ca4bc0ef2a37e14ce267b",
+    "offset": 20,
+    "type": "uint48",
+    "bytes": 6,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].startTime",
+   "index_sources": [
+    "paymentIds[receiver][2]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][2]].startTime",
+   "value": 60,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597d",
+    "offset": 20,
+    "type": "uint48",
+    "bytes": 6,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[10].stopTime",
+   "index_sources": [
+    "paymentIds[receiver][0]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][0]].stopTime",
+   "value": 70,
+   "storage": {
+    "slot": "0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7d",
+    "offset": 26,
+    "type": "uint48",
+    "bytes": 6,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[20].stopTime",
+   "index_sources": [
+    "paymentIds[receiver][1]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][1]].stopTime",
+   "value": 80,
+   "storage": {
+    "slot": "0x467a5c61216cad3003bc3395c339807c735d5c3d989ca4bc0ef2a37e14ce267b",
+    "offset": 26,
+    "type": "uint48",
+    "bytes": 6,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].stopTime",
+   "index_sources": [
+    "paymentIds[receiver][2]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][2]].stopTime",
+   "value": 90,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597d",
+    "offset": 26,
+    "type": "uint48",
+    "bytes": 6,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[10].cliffDurationInDays",
+   "index_sources": [
+    "paymentIds[receiver][0]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][0]].cliffDurationInDays",
+   "value": 100,
+   "storage": {
+    "slot": "0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7e",
+    "offset": 0,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[20].cliffDurationInDays",
+   "index_sources": [
+    "paymentIds[receiver][1]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][1]].cliffDurationInDays",
+   "value": 110,
+   "storage": {
+    "slot": "0x467a5c61216cad3003bc3395c339807c735d5c3d989ca4bc0ef2a37e14ce267c",
+    "offset": 0,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].cliffDurationInDays",
+   "index_sources": [
+    "paymentIds[receiver][2]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][2]].cliffDurationInDays",
+   "value": 120,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597e",
+    "offset": 0,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[10].paymentDurationInSecs",
+   "index_sources": [
+    "paymentIds[receiver][0]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][0]].paymentDurationInSecs",
+   "value": 130,
+   "storage": {
+    "slot": "0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[20].paymentDurationInSecs",
+   "index_sources": [
+    "paymentIds[receiver][1]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][1]].paymentDurationInSecs",
+   "value": 140,
+   "storage": {
+    "slot": "0x467a5c61216cad3003bc3395c339807c735d5c3d989ca4bc0ef2a37e14ce267d",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].paymentDurationInSecs",
+   "index_sources": [
+    "paymentIds[receiver][2]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][2]].paymentDurationInSecs",
+   "value": 150,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a17597f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[10].amount",
+   "index_sources": [
+    "paymentIds[receiver][0]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][0]].amount",
+   "value": 160,
+   "storage": {
+    "slot": "0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e80",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[20].amount",
+   "index_sources": [
+    "paymentIds[receiver][1]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][1]].amount",
+   "value": 170,
+   "storage": {
+    "slot": "0x467a5c61216cad3003bc3395c339807c735d5c3d989ca4bc0ef2a37e14ce267e",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].amount",
+   "index_sources": [
+    "paymentIds[receiver][2]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][2]].amount",
+   "value": 180,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a175980",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[10].amountClaimed",
+   "index_sources": [
+    "paymentIds[receiver][0]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][0]].amountClaimed",
+   "value": 190,
+   "storage": {
+    "slot": "0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e81",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[20].amountClaimed",
+   "index_sources": [
+    "paymentIds[receiver][1]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][1]].amountClaimed",
+   "value": 200,
+   "storage": {
+    "slot": "0x467a5c61216cad3003bc3395c339807c735d5c3d989ca4bc0ef2a37e14ce267f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenPayments[30].amountClaimed",
+   "index_sources": [
+    "paymentIds[receiver][2]"
+   ],
+   "slot": "tokenPayments[paymentIds[receiver][2]].amountClaimed",
+   "value": 210,
+   "storage": {
+    "slot": "0x68fb8e7cad479ccc9244a179d64897454189fd25db04e15d3a5135327a175981",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].token",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].receiver",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].payer",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].startTime",
+   "entry_key": "tokenPayments[paymentIds[receiver][0]].startTime"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].startTime",
+   "entry_key": "tokenPayments[paymentIds[receiver][1]].startTime"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].startTime",
+   "entry_key": "tokenPayments[paymentIds[receiver][2]].startTime"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].stopTime",
+   "entry_key": "tokenPayments[paymentIds[receiver][0]].stopTime"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].stopTime",
+   "entry_key": "tokenPayments[paymentIds[receiver][1]].stopTime"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].stopTime",
+   "entry_key": "tokenPayments[paymentIds[receiver][2]].stopTime"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].cliffDurationInDays",
+   "entry_key": "tokenPayments[paymentIds[receiver][0]].cliffDurationInDays"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].cliffDurationInDays",
+   "entry_key": "tokenPayments[paymentIds[receiver][1]].cliffDurationInDays"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].cliffDurationInDays",
+   "entry_key": "tokenPayments[paymentIds[receiver][2]].cliffDurationInDays"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].paymentDurationInSecs",
+   "entry_key": "tokenPayments[paymentIds[receiver][0]].paymentDurationInSecs"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].paymentDurationInSecs",
+   "entry_key": "tokenPayments[paymentIds[receiver][1]].paymentDurationInSecs"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].paymentDurationInSecs",
+   "entry_key": "tokenPayments[paymentIds[receiver][2]].paymentDurationInSecs"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].amount",
+   "entry_key": "tokenPayments[paymentIds[receiver][0]].amount"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].amount",
+   "entry_key": "tokenPayments[paymentIds[receiver][1]].amount"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].amount",
+   "entry_key": "tokenPayments[paymentIds[receiver][2]].amount"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].amountClaimed",
+   "entry_key": "tokenPayments[paymentIds[receiver][0]].amountClaimed"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].amountClaimed",
+   "entry_key": "tokenPayments[paymentIds[receiver][1]].amountClaimed"
+  },
+  {
+   "slot": "tokenPayments[receiverPaymentIds[i]].amountClaimed",
+   "entry_key": "tokenPayments[paymentIds[receiver][2]].amountClaimed"
+  }
+ ],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "paymentIds[receiver][0]",
+    "kind": "data"
+   },
+   {
+    "slot": "paymentIds[receiver][1]",
+    "kind": "data"
+   },
+   {
+    "slot": "paymentIds[receiver][2]",
+    "kind": "data"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][0]].startTime",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][1]].startTime",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][2]].startTime",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][0]].stopTime",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][1]].stopTime",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][2]].stopTime",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][0]].cliffDurationInDays",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][1]].cliffDurationInDays",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][2]].cliffDurationInDays",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][0]].paymentDurationInSecs",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][1]].paymentDurationInSecs",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][2]].paymentDurationInSecs",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][0]].amount",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][1]].amount",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][2]].amount",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][0]].amountClaimed",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][1]].amountClaimed",
+    "kind": "control"
+   },
+   {
+    "slot": "tokenPayments[paymentIds[receiver][2]].amountClaimed",
+    "kind": "control"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "receiver": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "paymentIds[receiver][0]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "paymentIds[receiver][1]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "paymentIds[receiver][2]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "tokenPayments[paymentIds[receiver][0]].startTime": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "tokenPayments[paymentIds[receiver][1]].startTime": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "tokenPayments[paymentIds[receiver][2]].startTime": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "tokenPayments[paymentIds[receiver][0]].stopTime": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "tokenPayments[paymentIds[receiver][1]].stopTime": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "tokenPayments[paymentIds[receiver][2]].stopTime": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "tokenPayments[paymentIds[receiver][0]].cliffDurationInDays": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "tokenPayments[paymentIds[receiver][1]].cliffDurationInDays": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "tokenPayments[paymentIds[receiver][2]].cliffDurationInDays": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "tokenPayments[paymentIds[receiver][0]].paymentDurationInSecs": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "tokenPayments[paymentIds[receiver][1]].paymentDurationInSecs": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "tokenPayments[paymentIds[receiver][2]].paymentDurationInSecs": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "tokenPayments[paymentIds[receiver][0]].amount": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "tokenPayments[paymentIds[receiver][1]].amount": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "tokenPayments[paymentIds[receiver][2]].amount": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "tokenPayments[paymentIds[receiver][0]].amountClaimed": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  },
+  "tokenPayments[paymentIds[receiver][1]].amountClaimed": {
+   "t": "interval",
+   "lo": "200",
+   "hi": "200"
+  },
+  "tokenPayments[paymentIds[receiver][2]].amountClaimed": {
+   "t": "interval",
+   "lo": "210",
+   "hi": "210"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.3",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 20,
+  "unmatched_why": {
+   "not_direct": 20
+  },
+  "early_return": 9,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "tokenPayments.amount": "control",
+   "paymentIds": "data",
+   "block.timestamp": "control",
+   "tokenPayments.cliffDurationInDays": "control",
+   "receiver": "direct",
+   "tokenPayments.amountClaimed": "control",
+   "tokenPayments.paymentDurationInSecs": "control",
+   "tokenPayments.startTime": "control",
+   "paymentIds.length": "control",
+   "tokenPayments.stopTime": "control"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.3",
+  "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+  "slot_fingerprint": "76b5a31cf902381e",
+  "source_sha256": {
+   "Payments.sol": "c916fc9a3abb4ef4e22ced3f12313fbb811a0657b72eaadf940b3a5328c17973",
+   "interfaces/IERC20.sol": "7b278a001d98a4a12511abaa9c8f3253c09722d2df207bc12266b3ee6aac4514",
+   "interfaces/IERC20Permit.sol": "884cad6f4a3a3db2793eed5d6cbf7ad0ac9802bfbae871812c8ed600b7d0b473",
+   "lib/Address.sol": "17478a2bb5c0a7a392213abc7382769452b608e45bc563354ac10234b8077a4a",
+   "lib/ReentrancyGuard.sol": "08e49b47ea1540f175430bdaee1219108d0a974091406a0e299e93c6d1034a0f",
+   "lib/SafeERC20.sol": "6880ee2f1db7a707fb57261b743ee876d6a331a94894968e3d5cdf89871acd3b"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 22,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

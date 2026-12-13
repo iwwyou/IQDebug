@@ -1,0 +1,508 @@
+{
+ "case_id": "PrimitiveEngine_58facc56::PrimitiveEngine.withdraw(address,uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|7523:544:0",
+ "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol",
+ "file": "norm_sources/PrimitiveEngine_58facc56/PrimitiveEngine.sol",
+ "contract": "PrimitiveEngine",
+ "function": "withdraw",
+ "sig": "withdraw(address,uint256,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "recipient",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "delRisky",
+   "type": "uint256",
+   "value": 1
+  },
+  {
+   "name": "delStable",
+   "type": "uint256",
+   "value": 1
+  }
+ ],
+ "state": [
+  {
+   "path": "risky",
+   "slot": "risky",
+   "value": "a2",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 3857
+     },
+     {
+      "length": 32,
+      "start": 7051
+     },
+     {
+      "length": 32,
+      "start": 7343
+     },
+     {
+      "length": 32,
+      "start": 12666
+     }
+    ],
+    "name": "risky",
+    "declared_in": "PrimitiveEngine"
+   }
+  },
+  {
+   "path": "stable",
+   "slot": "stable",
+   "value": "a3",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 1489
+     },
+     {
+      "length": 32,
+      "start": 3474
+     },
+     {
+      "length": 32,
+      "start": 7136
+     },
+     {
+      "length": 32,
+      "start": 13109
+     }
+    ],
+    "name": "stable",
+    "declared_in": "PrimitiveEngine"
+   }
+  },
+  {
+   "path": "unlocked",
+   "slot": "unlocked",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "uint8",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "margins[sender].balanceRisky",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "margins[msg.sender].balanceRisky",
+   "value": 10,
+   "storage": {
+    "slot": "0xa3c1274aadd82e4d12c8004c33fb244ca686dad4fcc8957fc5668588c11d9502",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "margins[sender].balanceStable",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "margins[msg.sender].balanceStable",
+   "value": 20,
+   "storage": {
+    "slot": "0xa3c1274aadd82e4d12c8004c33fb244ca686dad4fcc8957fc5668588c11d9502",
+    "offset": 16,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "address(token).call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "delRisky",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "PrimitiveEngine.sol",
+      "line": 265,
+      "src": "PrimitiveEngine.sol:7660:86"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "delStable",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "libraries/Margin.sol",
+      "line": 48,
+      "src": "libraries/Margin.sol:832:89"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "unlocked",
+    "center": 1,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 1,
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "PrimitiveEngine.sol",
+      "line": 78,
+      "src": "PrimitiveEngine.sol:1962:64"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "margins[msg.sender].balanceRisky",
+    "center": 10,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "margins[msg.sender].balanceStable",
+    "center": 20,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 3,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "recipient": {
+   "t": "address",
+   "id": 65537
+  },
+  "delRisky": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "delStable": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "risky": {
+   "t": "address",
+   "id": 65538
+  },
+  "stable": {
+   "t": "address",
+   "id": 65539
+  },
+  "unlocked": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "margins[msg.sender].balanceRisky": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "margins[msg.sender].balanceStable": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.4",
+  "centers": {
+   "unlocked": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "PrimitiveEngine.sol",
+     "line": 78,
+     "src": "PrimitiveEngine.sol:1962:64"
+    },
+    "op": "!=",
+    "c": 1,
+    "truth": false
+   },
+   "delRisky": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "PrimitiveEngine.sol",
+     "line": 265,
+     "src": "PrimitiveEngine.sol:7660:86"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "delStable": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "libraries/Margin.sol",
+     "line": 48,
+     "src": "libraries/Margin.sol:832:89"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 6,
+  "unmatched_why": {
+   "not_direct": 6
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.4",
+  "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+  "slot_fingerprint": "a98cd487d48811d1",
+  "source_sha256": {
+   "PrimitiveEngine.sol": "db42e883ed2e6c5ed2d1ff97b25229c6c264549331cd91bbc47983ffa0ac3e7d",
+   "interfaces/IERC20.sol": "58a2e2612dba105de9e1033011bc925b8281ca8c1612f91943bc08cba42dd736",
+   "interfaces/IPrimitiveEngine.sol": "e5742763663ce52f681a2567ad987548d81680f2300987c812ee4d5814e346b2",
+   "interfaces/IPrimitiveFactory.sol": "db4298d1412dde566522b7b54d80fdd87c5e629ef8c523c9abfb3eab38a2f2bf",
+   "interfaces/callback/IPrimitiveCreateCallback.sol": "0e496b28146519fdeed681d029a15235c0b14c730a28e3e74dc12ed4ccf8f2e0",
+   "interfaces/callback/IPrimitiveDepositCallback.sol": "6d634536d5c0b5c3d852c66b73e25bfeb7806aa4ead7c68674b59791d73df3b7",
+   "interfaces/callback/IPrimitiveLiquidityCallback.sol": "f80aaeb09117a5948b9bdbbe37d9e4ec68fe79267b0b95069d941ee15a57af2e",
+   "interfaces/callback/IPrimitiveSwapCallback.sol": "4b7c6f861a875118382f2272b239fc929cb2a63fc2c024006a8278d871d519ef",
+   "interfaces/engine/IPrimitiveEngineActions.sol": "18556c299890f5ca3621a907fabfc31f32de0217d69afc06f18e6eefd293ceac",
+   "interfaces/engine/IPrimitiveEngineErrors.sol": "c28d09fd383545afb6120ed48bcbc83260cb729df17da22b0fe2ccccae268cf7",
+   "interfaces/engine/IPrimitiveEngineEvents.sol": "e0398ff5f70098a8f80190338ccd5b2082c798141ce02c786a8031ef55e562d5",
+   "interfaces/engine/IPrimitiveEngineView.sol": "e9478ee76e86ac7cd43da1de608ac881ce8490c23bc482c34281d3da313adcd3",
+   "libraries/ABDKMath64x64.sol": "7bc5b5bb09f172ba05351d051c8061eb4a3ce817eae6682038e4a9df3eb2e1a4",
+   "libraries/CumulativeNormalDistribution.sol": "2ba861cc663aeff5b6991fba2f1801cd82ccc4a423d42bab942a6ca7ccaaccef",
+   "libraries/Margin.sol": "4275f5aff904f8589f702239c6bc78fda1a41e54169e54d619a2d311a3ecb3cd",
+   "libraries/ReplicationMath.sol": "f41192b43f6da6adb1da97e1d861ccd78070922f5c32fd88c0f3ff35619d9220",
+   "libraries/Reserve.sol": "378b934185978c2869569f10d7e93c6c9d4151e422555bf0d1be45239fd4c1da",
+   "libraries/SafeCast.sol": "adc3a7cc126ff9cdc65741eaa70af153171ec4b8ae46d5ed129bea4c4f5c9b43",
+   "libraries/Transfers.sol": "84d60c696106bfc185641f6e4817d68f74220f3fc80460d44cde0a06d8f7df20",
+   "libraries/Units.sol": "fc3a7ddc0394f68151d206745bf9877a819ec4a942666215cd12eaed2eafd994"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 2,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,9 @@
+summary 같은지(sec·generated 제외): True
+BSB_StakingSmartStakers 19440:273:0 slots 20 -> 18
+BSB_StakingSmartStakers 6687:571:0 slots 14 -> 13
+BSB_StakingStrongStakers 7266:3466:0 slots 22 -> 20
+Payment 663:289:6 slots 5 -> 6
+SushiToken 1534:1188:2 slots 15 -> 16
+RewardsManager 11158:1145:0 slots 7 -> 8
+VotingPower 8225:546:0 slots 5 -> 6
+case_completeness 차이(v6 는 d2-b.2 케이스, 이번은 d2-b.3 cases_b 를 읽음): 7 [('CToken', ['full'], ['partial']), ('Comptroller', ['full'], ['partial']), ('ComptrollerG7', ['full'], ['partial']), ('CompoundLens', ['full'], ['partial']), ('AniaLottery', ['full'], ['partial']), ('Keep3rV2OracleFactory', ['full'], ['partial']), ('RewardsManager', ['full', 'unsupported'], ['partial', 'unsupported'])]

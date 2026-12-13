@@ -329,10 +329,52 @@ contract K {
     }
 }
 contract E {
+    struct Cache {
+        address tok;
+        uint256 x;
+    }
+    IO constant CO = IO(0x0000000000000000000000000000000000001234);
     IO oracle;
     K k;
     address[] assets;
     uint256 z;
+    address tokAddr;
+    IO[] toks;
+    function _cacheOf() internal view returns (Cache memory) {
+        Cache memory c;
+        c.tok = tokAddr;
+        return c;
+    }
+    function cacheAlias() public {
+        Cache memory c = _cacheOf();
+        z = IO(c.tok).latest();
+    }
+    struct S2 {
+        address tok;
+    }
+    mapping(uint256 => S2) sm;
+    function _cacheFrom(S2 storage r) internal view returns (Cache memory) {
+        Cache memory c;
+        c.tok = r.tok;
+        return c;
+    }
+    function _viaPtr(uint256 key) internal view returns (uint256) {
+        S2 storage r = sm[key];
+        Cache memory c = _cacheFrom(r);
+        return IO(c.tok).latest();
+    }
+    function ptrAlias(uint256 key) public {
+        z = _viaPtr(key);
+    }
+    function constRecv() public {
+        z = CO.latest();
+    }
+    function recvLoop() public {
+        for (uint256 i = 0; i < toks.length; i++) {
+            IO t = toks[i];
+            z += t.latest();
+        }
+    }
     function loopVary() public {
         for (uint256 i = 0; i < assets.length; i++) {
             z += oracle.price(assets[i]);
@@ -351,6 +393,9 @@ contract E {
     }
     function viaContract() public {
         z = k.get();
+    }
+    function viaGetter() public {
+        z = k.s();
     }
     function crossArgs(address a, address b) public {
         z = oracle.price(a) + IO(address(oracle)).price(b);
@@ -376,7 +421,8 @@ def ext_call_part():
         w = walk_of(EXT_SRC, "E", fn)
         finfo = {"params": params, "contract": "E", "name": fn, "sig": fn}
         kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "E"),
-              "ireturn_varying": w.varying_iface_keys(), "contract_calls": w.contract_calls, "iface_args": w.iface_args()}
+              "ireturn_varying": w.varying_iface_keys(), "contract_calls": w.contract_calls, "iface_args": w.iface_args(),
+              "recv_resolved": w.recv_resolved()}
         cases, _st = G.build_cases(finfo, st.debug_slots, kw, w, irel=False)
         b = cases[0][1]
         codes = {u["slot"]: MC.classify_unfilled(u["reason"])[0] for u in b.get("unfilled") or []}
@@ -407,6 +453,31 @@ def ext_call_part():
           not any(k.startswith("k.get") for k in sl) and codes.get("k.get()") == "contract_receiver_return" and b.get("unfilled"),
           (sl, codes))
     check("viaContract: 엔진이 입력을 받는다", not errs, errs)
+    sl, b, codes, errs = run("viaGetter", [])
+    check("viaGetter: 컨트랙트 타입 수신자의 public 상태변수 getter k.s() 도 빈칸 행 contract_receiver_return(VERIFY_I-48 (나))",
+          codes.get("k.s()") == "contract_receiver_return" and b.get("unfilled"), (sl, codes))
+    sl, b, codes, errs = run("cacheAlias", [])
+    ext = {e["slot"]: (e.get("call") or {}) for e in b.get("externals") or []}
+    ra = (ext.get("IO(c.tok).latest()") or {}).get("receiver_address")
+    check("cacheAlias: memory struct 필드 복사(c.tok = tokAddr)를 따라 수신자 주소를 푼다 — receiver_address = tokAddr 의 별칭(27-37 (2))",
+          ra is not None and b["addresses"][ra]["id"] == b["iqdebug"]["tokAddr"]["id"], (sl, ext, b["iqdebug"].get("tokAddr")))
+    check("cacheAlias: 엔진이 입력을 받는다", not errs, errs)
+    sl, b, codes, errs = run("ptrAlias", [{"name": "key", "type": "uint256"}])
+    ext = {e["slot"]: (e.get("call") or {}) for e in b.get("externals") or []}
+    ra = (ext.get("IO(c.tok).latest()") or {}).get("receiver_address")
+    tk = b["iqdebug"].get("sm[key].tok")
+    check("ptrAlias: callee 지역 storage 포인터(r = sm[k])를 지나 memory 복사된 수신자도 푼다 — receiver_address = sm[key].tok 의 별칭(27-37 (2))",
+          ra is not None and tk is not None and b["addresses"][ra]["id"] == tk["id"], (sl, ext, tk))
+    sl, b, codes, errs = run("constRecv", [])
+    ext = {e["slot"]: (e.get("call") or {}) for e in b.get("externals") or []}
+    ra = (ext.get("CO.latest()") or {}).get("receiver_address")
+    check("constRecv: 상수 주소 수신자(IO constant CO = IO(0x…1234))는 리터럴 별칭으로 receiver_address(27-37 (2))",
+          ra is not None and int(b["addresses"][ra]["hex"], 16) == 0x1234, (sl, ext))
+    sl, b, codes, errs = run("recvLoop", [])
+    tk = [k for k in sl if k.endswith(".latest()")]
+    check("recvLoop: 반복마다 바뀌는 수신자(t = toks[i])의 IReturn 칸은 비운다(ireturn_varying_args, 27-37 (1))",
+          tk and all(codes.get(k) == "ireturn_varying_args" and k not in b["iqdebug"] for k in tk), (sl, codes))
+    check("recvLoop: 엔진이 입력을 받는다", not errs, errs)
     sl, b, codes, errs = run("crossArgs", [{"name": "a", "type": "address"}, {"name": "b", "type": "address"}])
     print("    crossArgs 칸:", sl, "빈칸:", codes, "same_cell:", b.get("same_cell"))
     irs = [k for k in sl if k.endswith(".price()")]
@@ -419,6 +490,510 @@ def ext_call_part():
     check("crossSame: 같은 인자면 묶어 값 하나(same_cell 한 행)",
           len(irs) == 2 and all(k in b["iqdebug"] for k in irs) and len(b.get("same_cell") or []) == 1
           and b["iqdebug"][irs[0]] == b["iqdebug"][irs[1]], (sl, codes, b.get("same_cell")))
+
+
+NEWV_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract Kid {
+    constructor() payable {}
+}
+contract NK {
+    function mk(uint256 v) public {
+        new Kid{value: v}();
+    }
+    function mkSalt(uint256 v, bytes32 s) public {
+        new Kid{salt: s, value: v}();
+    }
+    function mkZero() public {
+        new Kid{value: 0}();
+    }
+    function _mk(uint256 v) internal {
+        new Kid{value: v}();
+    }
+    function mkZeroVia() public {
+        _mk(0);
+    }
+    function mkVia(uint256 a) public {
+        _mk(a);
+    }
+    function mkSaltOnly(bytes32 s) public {
+        new Kid{salt: s}();
+    }
+}
+"""
+
+IMM_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract IM {
+    uint256 public immutable fixedRate = 7 * 3;
+    address private immutable selfAddr = address(this);
+    address public immutable owner_;
+    uint256 public immutable a1;
+    uint256 public immutable b1;
+    uint256 z;
+    constructor(address o) {
+        owner_ = o;
+        (a1, b1) = (1, 2);
+    }
+    function useSelf() public {
+        require(address(this) != selfAddr);
+        z = 1;
+    }
+    function useRate(uint256 x) public {
+        z = x * fixedRate;
+    }
+}
+"""
+
+
+def immutable_part():
+    """(2026-12-13, LOG_impl I-75 — 기준 실행이 생성자를 건너뛴다) 값이 소스로 정해지는 immutable: 상수식 → const_expr(엔진 constant, 입력 칸 아님),
+    `address(this)` → self(엔진 입력 칸 — 값 self), 생성자 대입(단일·튜플)은 들지 않는다. 케이스 `immutable_fixed`·self 칸 값."""
+    import base_point as BPm
+    print("[값이 소스로 정해지는 immutable — I-75]")
+    w = walk_of(IMM_SRC, "IM", "useSelf")
+    fx = {x["name"]: x for x in AC.fixed_immutables(w.ast, w.tc)}
+    check("상수식 immutable fixedRate = 21 (const_expr)", fx.get("fixedRate", {}).get("init") == "const_expr" and fx["fixedRate"]["value"] == 21, fx.get("fixedRate"))
+    check("address(this) immutable selfAddr → self", fx.get("selfAddr", {}).get("init") == "self" and fx["selfAddr"]["value"] == "self", fx.get("selfAddr"))
+    check("생성자 대입(단일·튜플) immutable 은 들지 않는다", not ({"owner_", "a1", "b1"} & set(fx)), sorted(fx))
+
+    def run(fn, params):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(IMM_SRC), contract="IM", func=fn)
+            s.set_target_param_types([p["type"] for p in params])
+            st = s.structure(contract="IM", func=fn)
+        wf = walk_of(IMM_SRC, "IM", fn)
+        fxl = AC.fixed_immutables(wf.ast, wf.tc)
+        finfo = {"params": params, "contract": "IM", "name": fn, "sig": fn}
+        kw = {"elem_slot": s.match_slot, "constants": AC.contract_constants(wf.ast, wf.tc), "index_kind": s._index_kind_of,
+              "ireturn_varying": wf.varying_iface_keys(), "contract_calls": wf.contract_calls, "iface_args": wf.iface_args(),
+              "recv_resolved": wf.recv_resolved(), "env_reads": wf.env_reads, "value_transfers": wf.value_transfers,
+              "write_paths": (wf.pure_write_paths, wf.read_paths), "key_resolved": wf.key_resolved,
+              "self_immutables": {x["name"] for x in fxl if x["init"] == "self"}}
+        body, _inv = BPm.build_case(finfo, st.debug_slots, kw, wf)
+        return [x.key for x in st.debug_slots], body
+    keys, body = run("useSelf", [])
+    check("useSelf: selfAddr 는 엔진 입력 칸(상수식 아님)", "selfAddr" in keys, keys)
+    st = {r.get("path"): r for r in body.get("state") or []}
+    check("useSelf: selfAddr 칸 값 = self(배포 주소), IQDebug id 1", st.get("selfAddr", {}).get("value") == "self"
+          and body["iqdebug"].get("selfAddr", {}).get("id") == 1, (st.get("selfAddr"), body["iqdebug"].get("selfAddr")))
+    keys, body = run("useRate", [{"name": "x", "type": "uint256"}])
+    check("useRate: 상수식 immutable fixedRate 는 엔진 입력 칸이 아니다(constant)", "fixedRate" not in keys, keys)
+
+
+SEED_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract SD {
+    mapping(uint256 => uint256) ma;
+    mapping(uint256 => uint256) mb;
+    mapping(uint256 => uint256) mc;
+    mapping(address => mapping(uint256 => uint256)) md;
+    uint256[] arr;
+    uint256 z;
+    function f(uint256 i, uint256 j, uint256 k, uint256 q, address who) public {
+        require(ma[i] > 3);
+        z = mb[j] + mc[k] + arr[q] + md[who][i];
+    }
+}
+"""
+SEED_PARAMS = [{"name": n, "type": t} for n, t in (("i", "uint256"), ("j", "uint256"), ("k", "uint256"), ("q", "uint256"), ("who", "address"))]
+
+
+def seed_child():
+    """(I-71) 해시 시드 하나로 B0 케이스 몸통 + rule_a(gen_cases._rule_a)를 만들어 JSON 바이트로 찍는다."""
+    import base_point as BPm
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        s = engine_api.EngineSession()
+        s.analyze(slice_solidity(SEED_SRC), contract="SD", func="f")
+        s.set_target_param_types([p["type"] for p in SEED_PARAMS])
+        st = s.structure(contract="SD", func="f")
+        ia = s.index_vars_info()
+    w = walk_of(SEED_SRC, "SD", "f")
+    finfo = {"params": SEED_PARAMS, "contract": "SD", "name": "f", "sig": "f"}
+    kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "SD"), "index_kind": s._index_kind_of,
+          "rule_a_unknown": ia["unknown"], "ireturn_varying": w.varying_iface_keys(), "contract_calls": w.contract_calls,
+          "iface_args": w.iface_args(), "recv_resolved": w.recv_resolved(), "env_reads": w.env_reads,
+          "value_transfers": w.value_transfers, "write_paths": (w.pure_write_paths, w.read_paths), "key_resolved": w.key_resolved}
+    body, _inv = BPm.build_case(finfo, st.debug_slots, kw, w)
+    body["rule_a"] = G._rule_a(ia)
+    sys.stdout.write(json.dumps({"engine_vars": list(ia["vars"]), "body": body}, ensure_ascii=False, indent=1))
+
+
+def seed_part():
+    """(I-71, VERIFY_I-2026-12-12-70) 케이스 바이트가 해시 시드와 무관 — 시드 넷(별도 프로세스)으로 같은 바이트, index_vars 는 이름순."""
+    import subprocess
+    print("[해시 시드와 무관한 케이스 바이트 — I-71]")
+    outs = {}
+    for seed in ("1", "2", "3", "4242"):
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONHASHSEED=seed)
+        p = subprocess.run([sys.executable, os.path.abspath(__file__), "--seed-child"], capture_output=True, env=env,
+                           stdin=subprocess.DEVNULL, timeout=300)
+        outs[seed] = p.stdout
+        if p.returncode != 0:
+            check("seed %s 자식 프로세스 성공" % seed, False, p.stderr.decode("utf-8", "replace")[-400:])
+    d = json.loads(outs["1"] or b"{}")
+    iv = list(((d.get("body") or {}).get("rule_a") or {}).get("index_vars") or {})
+    check("index 변수가 셋 이상(순서가 흔들릴 수 있는 예)", len(iv) >= 3, iv)
+    check("케이스 rule_a.index_vars 키 = 이름순", iv == sorted(iv), iv)
+    check("엔진 index_vars_info 키도 이름순(engine_api _mark_index_vars)", d.get("engine_vars") == sorted(d.get("engine_vars") or []), d.get("engine_vars"))
+    check("시드 1·2·3·4242 의 케이스 바이트가 모두 같다", len(set(outs.values())) == 1 and outs["1"],
+          {k: len(v) for k, v in outs.items()})
+
+
+BP_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+interface IM {
+    function mint(address a) external returns (uint256);
+}
+interface IWT {
+    function deposit() external payable;
+}
+contract BP {
+    bool pausedG;
+    mapping(uint256 => address) ownersG;
+    function isPausedG() public view returns (bool) {
+        return pausedG;
+    }
+    function thresholdG() public pure returns (uint256) {
+        return 100;
+    }
+    function ownerOfG(uint256 id) public view returns (address) {
+        address o = ownersG[id];
+        require(o != address(0));
+        return o;
+    }
+    function branchyG() public view returns (uint256) {
+        if (z > 1) {
+            return 1;
+        }
+        return 2;
+    }
+    function gp(uint256 amt, uint256 tid) public {
+        require(!isPausedG());
+        require(amt > thresholdG());
+        require(ownerOfG(tid) == msg.sender);
+        z = amt;
+    }
+    function gb(uint256 amt) public {
+        require(amt > branchyG());
+        z = amt;
+    }
+    function arity(uint256[] memory xs, uint256[] memory ys) public {
+        require(xs.length == ys.length);
+        require(xs.length != 0);
+        z = xs[0] + ys[0];
+    }
+    address public constant OWNER_C = 0x0000000000000000000000000000000000001234;
+    uint256[] vals;
+    IWT wt;
+    function feeOnly() public {
+        require(OWNER_C == msg.sender);
+        z = 1;
+    }
+    function lenChk() public {
+        require(vals.length > 4);
+        z = vals[0];
+    }
+    function dep(uint256 amt) public {
+        wt.deposit{value: amt}();
+    }
+    function _sendV(address payable to, uint256 v) internal {
+        (bool ok, ) = to.call{value: v}("");
+        require(ok);
+    }
+    function zeroSend(address payable to) public {
+        _sendV(to, 0);
+    }
+    function nzSend(address payable to, uint256 a) public {
+        _sendV(to, a);
+    }
+    function yulSend(address to, uint256 a) public {
+        assembly {
+            let ok := call(gas(), to, a, 0, 0, 0, 0)
+        }
+    }
+    function yulZero(address to) public {
+        assembly {
+            let ok := call(gas(), to, 0, 0, 0, 0, 0)
+        }
+    }
+    function kill(address payable to) public {
+        selfdestruct(to);
+    }
+    IM minter;
+    mapping(uint256 => uint256) wo;
+    struct L {
+        uint256 e;
+    }
+    mapping(uint256 => L) lk2;
+    mapping(uint256 => uint256) sc;
+    function nv(address a) public {
+        z = minter.mint(a);
+    }
+    function ll(address payable to) public {
+        (bool ok, ) = to.call{value: 1}("");
+        require(ok);
+    }
+    function gl() public {
+        z = gasleft();
+    }
+    function wonly(uint256 k) public {
+        uint256 t = k;
+        if (k > 5) {
+            t = k + 1;
+        }
+        z = wo[k];
+        wo[t] = 5;
+    }
+    function selfBal() public view returns (uint256) {
+        return address(this).balance;
+    }
+    function mcopy(uint256 id) public view returns (uint256) {
+        L memory l = lk2[id];
+        return sc[l.e];
+    }
+    address owner;
+    mapping(address => uint256) bal;
+    bool paused;
+    uint256[] arr;
+    uint256 z;
+    function f(uint256 amount, address to) public payable {
+        require(msg.sender == owner);
+        require(!paused);
+        if (amount == 0) {
+            return;
+        }
+        require(amount < 100);
+        if (to == address(0)) {
+            revert();
+        }
+        require(msg.value > 0);
+        bal[owner] += amount;
+        bal[msg.sender] += 1;
+    }
+    function g(uint256 n) public {
+        for (uint256 i = 0; i < n; i++) {
+            z += i;
+        }
+    }
+    function h(uint256 i) public view returns (uint256) {
+        return arr[i];
+    }
+    function cap(uint256 x) public {
+        require(x > 1000);
+        z = x;
+    }
+    mapping(uint256 => uint256) lk;
+    struct P {
+        uint256 n;
+    }
+    uint256 cnt;
+    uint256[] own;
+    mapping(address => uint256) catOf;
+    mapping(uint256 => uint256) byCat;
+    function _loopP(P memory q) internal {
+        for (uint256 j = 0; j < q.n; j++) {
+            z += j;
+        }
+    }
+    function loopStruct() public {
+        _loopP(P({n: cnt}));
+    }
+    function arrExpr(uint256 m) public view returns (uint256) {
+        uint256 last = m - 1;
+        return own[last];
+    }
+    mapping(address => uint256) bals;
+    mapping(address => mapping(uint256 => uint256)) owned;
+    function _balOf(address o) internal view returns (uint256) {
+        return bals[o];
+    }
+    function addTok(address to, uint256 tid) public {
+        uint256 length = _balOf(to);
+        owned[to][length] = tid;
+    }
+    function remTok(address from) public view returns (uint256) {
+        uint256 last = _balOf(from) - 1;
+        return owned[from][last];
+    }
+    function _byCat(uint256 cid) internal view returns (uint256) {
+        return byCat[cid];
+    }
+    function mkey(address u) public view returns (uint256) {
+        return _byCat(catOf[u]);
+    }
+    function _chk(uint256 t) internal {
+        if (t != 0) {
+            z += 1;
+        }
+    }
+    function mg(uint256 a, uint256 c) public {
+        _chk(a);
+        _chk(c);
+        lk[a] += lk[c];
+    }
+    function wb(uint256 x) public {
+        x = x + 5;
+        require(x < 10);
+        z = x;
+    }
+}
+"""
+
+
+def boundary_part():
+    """(2026-12-12 사용자 결정, DECISIONS 27-31·27-32·27-33·27-38 — LOG_impl I-54) 경계 중심 정본 케이스(B0): 검사 통과 쪽 기준점·조기 return 회피·
+    검사로 강제된 주소 같음(guard_equal same_cell)·bool·payable msg.value·폭 [v−w, v+w] 밀기·폭 0 고정(반복 상한·배열 index)·판단 기준 B·조건 앞 쓰기."""
+    import base_point as BPm
+    print("[경계 중심 기준점 B0 — d2-b]")
+
+    def run(fn, params):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(BP_SRC), contract="BP", func=fn)
+            s.set_target_param_types([p["type"] for p in params])
+            st = s.structure(contract="BP", func=fn)
+        w = walk_of(BP_SRC, "BP", fn)
+        finfo = {"params": params, "contract": "BP", "name": fn, "sig": fn}
+        kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "BP"), "index_kind": s._index_kind_of,
+              "ireturn_varying": w.varying_iface_keys(), "contract_calls": w.contract_calls, "iface_args": w.iface_args(),
+              "recv_resolved": w.recv_resolved(), "env_reads": w.env_reads, "value_transfers": w.value_transfers,
+              "write_paths": (w.pure_write_paths, w.read_paths), "key_resolved": w.key_resolved}
+        body, invalid = BPm.build_case(finfo, st.debug_slots, kw, w)
+        errs = []
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                ev = s.evaluate(body["iqdebug"], contract="BP", func=fn)
+            errs = [str(d.message)[:160] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
+        except Exception as e:                  # noqa: BLE001
+            errs = ["%s: %s" % (type(e).__name__, str(e)[:160])]
+        return body, invalid, errs
+
+    b, inv, errs = run("f", [{"name": "amount", "type": "uint256"}, {"name": "to", "type": "address"}])
+    iq = b["iqdebug"]
+    check("f: require(msg.sender == owner) → owner = sender(검사가 강제한 주소 같음)", iq["owner"]["id"] == iq["msg.sender"]["id"], iq.get("owner"))
+    check("f: require(!paused) → paused = false(bool 직접 검사 통과 쪽)", iq["paused"] == {"t": "bool", "v": "false"}, iq.get("paused"))
+    check("f: if (amount == 0) return → 조기 return 을 피하는 쪽 경계 옆 1(첫 비교가 정함)", iq["amount"]["lo"] == "1", iq.get("amount"))
+    check("f: if (to == address(0)) revert → to ≠ 0(기본 별칭 그대로)", iq["to"]["id"] != 0, iq.get("to"))
+    check("f: payable require(msg.value > 0) → msg.value = 1, 케이스 value 와 같다",
+          iq.get("msg.value", {}).get("lo") == "1" and b["value"] == 1 and b["context"].get("msg.value") == 1, (iq.get("msg.value"), b["value"]))
+    rv = {v["slot"]: v for v in b["range"]["vars"]}
+    check("f: amount 폭 [v−w, v+w] 밀기 — w1 [0,2], w2 [0,4](uint 아래로 넘지 않음)",
+          rv["amount"]["bounds"]["1"] == [0, 2] and rv["amount"]["bounds"]["2"] == [0, 4], rv.get("amount"))
+    check("f: 판단 기준 B — amount 의 기준 비교(== 0)를 w1 이 걸친다, 위반 0",
+          rv["amount"]["boundary"]["crosses_w1"] and not b["range"]["criterion_b"]["violations"], b["range"]["criterion_b"])
+    sc = b.get("same_cell") or []
+    check("f: bal[owner]·bal[msg.sender] 는 같은 칸 — 사유 guard_equal, 케이스는 유효",
+          inv is None and sc and all(r.get("reason") == "guard_equal" for r in sc), (inv, sc))
+    check("f: 엔진이 입력을 받는다", not errs, errs)
+    b, inv, errs = run("g", [{"name": "n", "type": "uint256"}])
+    fx = {x["slot"]: x["kind"] for x in b["range"].get("index_fixed") or []}
+    check("g: 반복 상한 n 은 폭 0 고정(loop_bound)", fx.get("n") == "loop_bound" and "n" not in {v["slot"] for v in b["range"]["vars"]}, b["range"])
+    b, inv, errs = run("h", [{"name": "i", "type": "uint256"}])
+    fx = {x["slot"]: x["kind"] for x in b["range"].get("index_fixed") or []}
+    check("h: 배열 index i 는 폭 0 고정(array_index)", fx.get("i") == "array_index", b["range"])
+    b, inv, errs = run("cap", [{"name": "x", "type": "uint256"}])
+    rv = {v["slot"]: v for v in b["range"]["vars"]}
+    check("cap: require(x > 1000) → x = 1001, w1 [1000,1002] 가 경계를 걸침",
+          b["iqdebug"]["x"]["lo"] == "1001" and rv["x"]["bounds"]["1"] == [1000, 1002] and rv["x"]["boundary"]["crosses_w1"], rv.get("x"))
+    b, inv, errs = run("wb", [{"name": "x", "type": "uint256"}])
+    check("wb: 조건 앞에서 쓰인 칸(x = x + 5)은 기준점을 정하지 않는다(written_before)",
+          "x" not in b["base_point"]["centers"] and b["base_point"]["unmatched_why"].get("written_before"), b["base_point"])
+    b, inv, errs = run("mg", [{"name": "a", "type": "uint256"}, {"name": "c", "type": "uint256"}])
+    mv = b["base_point"].get("moved") or {}
+    md = {x["slot"] for x in b["range"]["criterion_b"].get("moved_for_distinct") or []}
+    check("mg: 같은 if (t != 0) 을 지나 둘 다 1 이 되던 a·c — 나중 칸 c 를 2 로 옮겨 lk[a]·lk[c] 가 다른 칸(27-39), 유효 케이스",
+          inv is None and b["iqdebug"]["a"]["lo"] == "1" and b["iqdebug"]["c"]["lo"] == "2" and mv.get("c", {}).get("to") == 2
+          and not b.get("same_cell"), (inv, b["iqdebug"].get("a"), b["iqdebug"].get("c"), mv, b.get("same_cell")))
+    fxm = {x["slot"] for x in b["range"].get("index_fixed") or []}
+    check("mg: 옮긴 칸은 판단 기준 B 위반이 아니다 — 범위 변수면 moved_for_distinct, 아니면 폭 0 고정(여기선 정수 mapping 키라 고정)",
+          ("c" in md or "c" in fxm) and not b["range"]["criterion_b"]["violations"], (b["range"]["criterion_b"], sorted(fxm)))
+    for fn, params, key, why in (("loopStruct", [], "cnt", "struct 생성식 P({n: cnt}) 을 지난 반복 상한"),
+                                 ("arrExpr", [{"name": "m", "type": "uint256"}], "m", "지역 변수 식(last = m - 1)을 지난 배열 index"),
+                                 ("mkey", [{"name": "u", "type": "address"}], "catOf[u]", "callee 파라미터를 지난 정수 mapping 키"),
+                                 ("addTok", [{"name": "to", "type": "address"}, {"name": "tid", "type": "uint256"}], "bals[to]",
+                                  "대입 왼쪽 index(owned[to][length] = …)와 호출 반환(length = _balOf(to))을 지난"),
+                                 ("remTok", [{"name": "from", "type": "address"}], "bals[from]",
+                                  "식 안의 호출(last = _balOf(from) - 1)을 지난")):
+        b2, _inv, _e = run(fn, params)
+        fx = {x["slot"]: x["kind"] for x in b2["range"].get("index_fixed") or []}
+        check("%s: %s %s 는 폭 0 고정(VERIFY_I-54 지적, 27-31 (다))" % (fn, why, key),
+              key in fx and key not in {v["slot"] for v in b2["range"]["vars"]}, b2["range"])
+        rein = [x.get("path") for x in (b2.get("state") or []) + [f for pr in b2.get("params") or [] for f in pr.get("fields") or []]
+                if x.get("reinstantiate")]
+        check("%s: index 출처가 폭 0 이면 reinstantiate 행이 없다" % fn, not rein, rein)
+    # (2026-12-12, DECISIONS 27-40 — LOG_impl I-61) completeness 판정 보강
+    def codes_of(body):
+        return {u["slot"]: (MC.classify_unfilled(u["reason"])[0], bool(u.get("write_only"))) for u in body.get("unfilled") or []}
+    b3, _i, _e = run("nv", [{"name": "a", "type": "address"}])
+    check("nv: 결과를 쓰는 비-view 외부 호출 minter.mint() → 빈칸 nonview_return", codes_of(b3).get("minter.mint()", ("",))[0] == "nonview_return",
+          codes_of(b3))
+    b3, _i, _e = run("ll", [{"name": "to", "type": "address"}])
+    cs3 = {c for c, _w in codes_of(b3).values()}
+    check("ll: 결과를 쓰는 저수준 call → lowlevel_result(빈칸), value 전송은 빈칸 행이 아니다(27-46 — 케이스 unsupported eth_transfer)",
+          "lowlevel_result" in cs3 and "value_transfer_balance" not in cs3, codes_of(b3))
+    eth = lambda fn: sorted(x["kind"] for x in walk_of(BP_SRC, "BP", fn).value_transfers)
+    check("ll: Walk 가 ETH 전송 call{value: 1} 을 기록(eth_transfer)", eth("ll") == ["call_value"], eth("ll"))
+    b3, _i, _e = run("gl", [])
+    check("gl: gasleft() → 빈칸 gasleft", any(c == "gasleft" for c, _w in codes_of(b3).values()), codes_of(b3))
+    b3, _i, _e = run("wonly", [{"name": "k", "type": "uint256"}])
+    wo_rows = [k for k, (c, w) in codes_of(b3).items() if w]
+    check("wonly: 쓰기만 하는 칸 wo[t] 의 빈칸 행은 write_only(completeness 에서 뺀다)", "wo[t]" in wo_rows, codes_of(b3))
+    b3, _i, _e = run("selfBal", [])
+    check("selfBal: address(this).balance 칸 값이 context 에도 실린다(하네스가 대상 잔고를 놓는다)",
+          "address(this).balance" in b3["iqdebug"] and "address(this).balance" in b3["context"], (sorted(b3["iqdebug"]), b3["context"]))
+    b3, _i, errs3 = run("mcopy", [{"name": "id", "type": "uint256"}])
+    ek = [x["entry_key"] for x in b3.get("entry_keyed") or [] if x["slot"].startswith("sc[")]
+    check("mcopy: memory 복사본 index(sc[l.e])를 진입 키 sc[lk2[id].e] 로 채운다(27-40 (마))", ek == ["sc[lk2[id].e]"], (ek, codes_of(b3)))
+    check("mcopy: 엔진이 그 키 입력을 받는다", not errs3, errs3)
+    b3, _i, _e = run("g", [{"name": "n", "type": "uint256"}])
+    fx3 = {x["slot"]: x for x in b3["range"].get("index_fixed") or []}
+    check("g: 반복 상한 n 의 값은 3(27-40 (바)), 사유는 목록(kinds)",
+          b3["iqdebug"]["n"]["lo"] == "3" and "loop_bound" in (fx3.get("n") or {}).get("kinds", [(fx3.get("n") or {}).get("kind")]),
+          (b3["iqdebug"].get("n"), fx3.get("n")))
+    # (2026-12-12, DECISIONS 27-43 — VERIFY_B-38)
+    b4, _i, errs4 = run("feeOnly", [])
+    sa = b4.get("sender")
+    check("feeOnly: require(OWNER_C == msg.sender)(상수 주소) → sender 를 그 주소로(케이스 sender 별칭·IQDebug msg.sender 같은 id)",
+          sa and int(b4["addresses"][sa]["hex"], 16) == 0x1234 and b4["iqdebug"]["msg.sender"]["id"] == 0x1234, (sa, b4["iqdebug"].get("msg.sender")))
+    check("feeOnly: 엔진이 입력을 받는다", not errs4, errs4)
+    b4, _i, errs4 = run("lenChk", [])
+    ks = sorted(k for k in b4["iqdebug"] if k.startswith("vals["))
+    check("lenChk: require(vals.length > 4) → 원소 5 개(길이 기준점 5)", len(ks) == 5 and b4["base_point"]["array_len"].get("vals") == 5, (ks, b4["base_point"].get("array_len")))
+    check("lenChk: 엔진이 입력을 받는다", not errs4, errs4)
+    check("dep: 고수준 외부 호출의 value 옵션(wt.deposit{value: amt}) → ETH 전송 opt_value", eth("dep") == ["opt_value"], eth("dep"))
+    check("zeroSend: callee 파라미터 v 가 이 호출 지점에서 리터럴 0 → ETH 전송 아님", eth("zeroSend") == [], eth("zeroSend"))
+    check("nzSend: 같은 callee, v = 파라미터 a → ETH 전송", eth("nzSend") == ["call_value"], eth("nzSend"))
+    check("yulSend: Yul call(gas(), to, a, …) → yul_call", eth("yulSend") == ["yul_call"], eth("yulSend"))
+    check("yulZero: Yul call 의 value 리터럴 0 → 아님", eth("yulZero") == [], eth("yulZero"))
+    check("kill: selfdestruct(to) → selfdestruct", eth("kill") == ["selfdestruct"], eth("kill"))
+    # (2026-12-12 사용자 결정, 27-46 덧붙임) new C{value: v}() · new C{salt: s, value: v}() = ETH 전송 new_value
+    ethn = lambda fn: sorted(x["kind"] for x in walk_of(NEWV_SRC, "NK", fn).value_transfers)
+    check("mk: new Kid{value: v}() → new_value", ethn("mk") == ["new_value"], ethn("mk"))
+    check("mkSalt: new Kid{salt: s, value: v}() → new_value", ethn("mkSalt") == ["new_value"], ethn("mkSalt"))
+    check("mkZero: new Kid{value: 0}() → 아님", ethn("mkZero") == [], ethn("mkZero"))
+    check("mkZeroVia: callee 파라미터 v 가 이 호출 지점에서 리터럴 0 → 아님", ethn("mkZeroVia") == [], ethn("mkZeroVia"))
+    check("mkVia: 같은 callee, v = 파라미터 a → new_value", ethn("mkVia") == ["new_value"], ethn("mkVia"))
+    check("mkSaltOnly: new Kid{salt: s}() (value 없음) → 아님", ethn("mkSaltOnly") == [], ethn("mkSaltOnly"))
+    # (2026-12-12, D10 getter 펼치기·VERIFY_B-38 길이 묶음)
+    b5, _i, errs5 = run("gp", [{"name": "amt", "type": "uint256"}, {"name": "tid", "type": "uint256"}])
+    iq5 = b5["iqdebug"]
+    check("gp: 직선 getter 펼치기 — !isPausedG() → pausedG=false, amt > thresholdG()(pure 100) → amt=101, ownerOfG(tid)(지역 반환) == msg.sender → ownersG[tid] = sender",
+          iq5.get("pausedG", {}).get("v") == "false" and iq5["amt"]["lo"] == "101"
+          and iq5.get("ownersG[tid]", {}).get("id") == iq5["msg.sender"]["id"],
+          (iq5.get("pausedG"), iq5.get("amt"), iq5.get("ownersG[tid]"), iq5.get("msg.sender")))
+    check("gp: 엔진이 입력을 받는다", not errs5, errs5)
+    b5, _i, _e = run("gb", [{"name": "amt", "type": "uint256"}])
+    check("gb: 분기 있는 getter(branchyG)는 펼치지 않는다 — amt 는 기준점 없음",
+          "amt" not in b5["base_point"]["centers"], b5["base_point"]["centers"].get("amt"))
+    b5, _i, errs5 = run("arity", [{"name": "xs", "type": "uint256[]"}, {"name": "ys", "type": "uint256[]"}])
+    nx = len([k for k in b5["iqdebug"] if k.startswith("xs[")])
+    ny = len([k for k in b5["iqdebug"] if k.startswith("ys[")])
+    check("arity: xs.length == ys.length 로 묶인 배열은 같은 길이 — xs.length != 0 → 둘 다 원소 1 개",
+          nx == ny == 1 and b5["base_point"]["array_len"] == {"xs": 1, "ys": 1}, (nx, ny, b5["base_point"]["array_len"]))
+    check("arity: 엔진이 입력을 받는다", not errs5, errs5)
+    check("B0: case 하나·variant 없음 형식(build_case 반환이 몸통 하나)", isinstance(b, dict) and "variant" not in b, sorted(b)[:5])
 
 
 def by_part():
@@ -447,12 +1022,18 @@ def by_part():
 
 
 if __name__ == "__main__":
+    if "--seed-child" in sys.argv:
+        seed_child()
+        sys.exit(0)
     ast_part()
     gen_part()
     loop_key_part()
     distinct_key_part()
     ext_call_part()
+    boundary_part()
     by_part()
+    seed_part()
+    immutable_part()
     print()
     if fails:
         print("FAILED - %d" % fails)

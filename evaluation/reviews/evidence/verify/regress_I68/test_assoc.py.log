@@ -1,0 +1,13 @@
+  ok  중첩 삼항 (a,b)=(0,0) = 1
+  ok  중첩 삼항 (a,b)=(1,0) = 7
+  ok  중첩 삼항 (a,b)=(1,1) = 5
+  ok  2 ** 3 ** 2 = 512
+  ok  a = b = 9 → a = b = 9
+  ok  a = total = b + 1 (StableDebtToken 모양)
+  ok  total = a += b += 2
+  ok  s.x = m[3] = a + 1 (ReserveLogic 모양 — 멤버·매핑)
+  ok  저장 위치가 아닌 대입 대상 = 오류
+
+PASSED
+
+--- stderr ---

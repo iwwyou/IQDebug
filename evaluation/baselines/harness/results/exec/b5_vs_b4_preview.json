@@ -1,0 +1,2237 @@
+{
+ "new": "b5_ga100",
+ "old": "b4_ga100",
+ "rows_new": 100,
+ "rows_old": 100,
+ "dropped_keys": [
+  "harness_version",
+  "max_trace_sec",
+  "sec",
+  "sec_function",
+  "started",
+  "sec_*",
+  "*_sec",
+  "inject_plan.file",
+  "inject_plan.sha256 (내용으로 비교)"
+ ],
+ "env_fields": [
+  "exec_env.block.timestamp",
+  "exec_env.block.prevrandao",
+  "latest_block.timestamp"
+ ],
+ "only_new": [],
+ "only_old": [],
+ "env_differed": [
+  {
+   "case_id": "ve_82ab93af::ve._transferFrom(address,address,uint256,address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ve_82ab93af::ve._mint(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ve_82ab93af::ve.merge(uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/materialize/immutables[0]/declared_in",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Equation_d77b0bab::Equation.fx(uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "CErc20Delegator_b72f0db4::CErc20Delegator.redeem(uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "CErc20Delegator_b72f0db4::CErc20Delegator.approve(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Comptroller_7c2ded7e::Comptroller.liquidateBorrowVerify(address,address,address,address,uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ComptrollerG7_94a080c0::ComptrollerG7.redeemVerify(address,address,uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "GovernorAlpha_d86ca7f9::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "CompoundLens_abf584a1::CompoundLens.getCompBalanceMetadata(contract Comp,address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "PrimitiveEngine_58facc56::PrimitiveEngine.balanceRisky()#B0",
+   "paths": [
+    "/E1",
+    "/E2",
+    "/H/H2_materialize/detail",
+    "/H/H2_materialize/ok",
+    "/H/H2_materialize/reason",
+    "/H/H3_execute",
+    "/H/H4_observe",
+    "/case_same_cell",
+    "/codeless_calls",
+    "/deploy",
+    "/depth",
+    "/env_calls",
+    "/exit",
+    "/guard_prefix_len",
+    "/guard_revert",
+    "/immutable_unprovided",
+    "/in_target_file",
+    "/inject_plan",
+    "/materialize",
+    "/n_steps"
+   ],
+   "n_paths": 33,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "PrimitiveEngine_58facc56::PrimitiveEngine._updateLastTimestamp(bytes32)#B0",
+   "paths": [
+    "/E1",
+    "/E2",
+    "/H/H2_materialize/detail",
+    "/H/H2_materialize/ok",
+    "/H/H2_materialize/reason",
+    "/H/H3_execute",
+    "/H/H4_observe",
+    "/case_same_cell",
+    "/codeless_calls",
+    "/deploy",
+    "/depth",
+    "/env_calls",
+    "/exit",
+    "/guard_prefix_len",
+    "/guard_revert",
+    "/immutable_unprovided",
+    "/in_target_file",
+    "/inject_plan",
+    "/materialize",
+    "/n_steps"
+   ],
+   "n_paths": 33,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "PrimitiveEngine_58facc56::PrimitiveEngine.withdraw(address,uint256,uint256)#B0",
+   "paths": [
+    "/E1",
+    "/E2",
+    "/H/H2_materialize/detail",
+    "/H/H2_materialize/ok",
+    "/H/H2_materialize/reason",
+    "/H/H3_execute",
+    "/H/H4_observe",
+    "/case_same_cell",
+    "/codeless_calls",
+    "/deploy",
+    "/depth",
+    "/env_calls",
+    "/exit",
+    "/guard_prefix_len",
+    "/guard_revert",
+    "/immutable_unprovided",
+    "/in_target_file",
+    "/inject_plan",
+    "/materialize",
+    "/n_steps"
+   ],
+   "n_paths": 33,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0",
+   "paths": [
+    "/E1",
+    "/E2",
+    "/H/H2_materialize/detail",
+    "/H/H2_materialize/ok",
+    "/H/H2_materialize/reason",
+    "/H/H3_execute",
+    "/H/H4_observe",
+    "/case_same_cell",
+    "/codeless_calls",
+    "/deploy",
+    "/depth",
+    "/env_calls",
+    "/exit",
+    "/guard_prefix_len",
+    "/guard_revert",
+    "/immutable_unprovided",
+    "/in_target_file",
+    "/inject_plan",
+    "/materialize",
+    "/n_steps"
+   ],
+   "n_paths": 33,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC20_a06bd273::ERC20.transfer(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "SpaceMonkey_84e54382::SpaceMonkey._getRValues(uint256,uint256,uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35/code",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 11,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35/code",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 11,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "RBAC_c76c0309::RBAC.hasRole(address,string)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Whitelist_a5be8b47::Whitelist.addAddressToWhitelist(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "AOC_BEP_5f9c6dc0::AOC_BEP.updateUserInfo(address,uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35/code",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 11,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35/code",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 11,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "/inject_plan_content/prestate/0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+    "/inject_plan_content/target",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 13,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "AniaLottery_2f084b1e::AniaLottery.withdraw()#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "AniaLottery_2f084b1e::AniaLottery.getUserTicketValue(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getRewardsLeft()#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.updateAccount(address,bool,bool)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC20_cf5813ae::ERC20.transfer(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Payment_5f352aea::Payment.approve(address,address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "WithdrawalLocks_75ed0bcc::WithdrawalLocks.unlock(struct WithdrawalLocks.Locks,address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Address_e3215d42::Address.sendValue(address payable,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC20_31260819::ERC20.decreaseAllowance(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/sloads[0]/address",
+    "/sstore_seq[0][0]",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "/inject_plan_content/prestate/0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+    "/inject_plan_content/reference/sstore_seq[0][0]",
+    "/inject_plan_content/target",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 16,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC721Enumerable_b7fa0b84::ERC721Enumerable._addTokenToOwnerEnumeration(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Strings_523af327::Strings.toHexString(uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Staking_ee890a71::Staking.stake(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Staking_ee890a71::Staking.unstake(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ArthController_a496844e::ArthController.setETHGMUOracle(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ArthPool_bebc77b4::ArthPool.toggleCollateralPrice(uint256)#B0",
+   "paths": [
+    "/E1",
+    "/E2",
+    "/H/H2_materialize/detail",
+    "/H/H2_materialize/ok",
+    "/H/H2_materialize/reason",
+    "/H/H3_execute",
+    "/H/H4_observe",
+    "/case_same_cell",
+    "/codeless_calls",
+    "/deploy",
+    "/depth",
+    "/env_calls",
+    "/exit",
+    "/guard_prefix_len",
+    "/guard_revert",
+    "/immutable_unprovided",
+    "/in_target_file",
+    "/inject_plan",
+    "/materialize",
+    "/n_steps"
+   ],
+   "n_paths": 33,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "SushiToken_7d9b9f28::SushiToken.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "UniswapPairOracle_438dc37b::UniswapPairOracle.consult(address,uint256)#B0",
+   "paths": [
+    "/E1",
+    "/E2",
+    "/H/H2_materialize/detail",
+    "/H/H2_materialize/ok",
+    "/H/H2_materialize/reason",
+    "/H/H3_execute",
+    "/H/H4_observe",
+    "/case_same_cell",
+    "/codeless_calls",
+    "/deploy",
+    "/depth",
+    "/env_calls",
+    "/exit",
+    "/guard_prefix_len",
+    "/guard_revert",
+    "/immutable_unprovided",
+    "/in_target_file",
+    "/inject_plan",
+    "/materialize",
+    "/n_steps"
+   ],
+   "n_paths": 33,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ArthPoolRouter_cc6088ae::ArthPoolRouter.mintFractionalARTHAndStakeWithETH(contract IARTHPool,uint256,uint256,uint256,contract IStakingRewards,bool,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.removeMigrator(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ArthLendingAMO_f944e9ba::ArthLendingAMO.fnxInputCFNXForUnwinding()#B0",
+   "paths": [
+    "/E1",
+    "/E2",
+    "/H/H2_materialize/detail",
+    "/H/H2_materialize/ok",
+    "/H/H2_materialize/reason",
+    "/H/H3_execute",
+    "/H/H4_observe",
+    "/case_same_cell",
+    "/codeless_calls",
+    "/deploy",
+    "/depth",
+    "/env_calls",
+    "/exit",
+    "/guard_prefix_len",
+    "/guard_revert",
+    "/immutable_unprovided",
+    "/in_target_file",
+    "/inject_plan",
+    "/materialize",
+    "/n_steps"
+   ],
+   "n_paths": 33,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC165Storage_6cedb99a::ERC165Storage.supportsInterface(bytes4)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "AccessControl_c7635bbf::AccessControl.renounceRole(bytes32,address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "SafeToken_622bb2b7::SafeToken.myBalance(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "UserConfiguration_61db21ab::UserConfiguration.getIsolationModeState(struct DataTypes.UserConfigurationMap,mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address))#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Pool_ed7a711b::Pool.getUserAccountData(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "PoolConfigurator_4832e4e1::PoolConfigurator.disableBorrowingOnReserve(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "PoolConfigurator_4832e4e1::PoolConfigurator.setSupplyCap(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "IncentivizedERC20_6e26a343::IncentivizedERC20.transferFrom(address,address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "FeeRegistry_43411ba1::FeeRegistry.setFees(uint256,uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ModuleGlobals_fc62139a::ModuleGlobals._setTreasury(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/sloads[0]/address",
+    "/sloads[1]/address",
+    "/sstore_seq[0][0]",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "/inject_plan_content/prestate/0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+    "/inject_plan_content/reference/sstore_seq[0][0]",
+    "/inject_plan_content/target",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 17,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "AgriUTToken_efcf52be::AgriUTToken.burnFrom(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC721_be8d6992::ERC721._transfer(address,address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "VotingEscrow_02ba21bc::VotingEscrow.withdraw()#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "WhitePaperInterestRateModel_ae4ffd88::WhitePaperInterestRateModel.utilizationRate(uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "CheckDot_a3cd6969::CheckDot.burn(uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/sloads[0]/address",
+    "/sloads[1]/address",
+    "/sstore_seq[0][0]",
+    "/sstore_seq[1][0]",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "/inject_plan_content/prestate/0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+    "/inject_plan_content/reference/sstore_seq[0][0]",
+    "/inject_plan_content/reference/sstore_seq[1][0]",
+    "/inject_plan_content/target",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 19,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/sloads[0]/address",
+    "/sloads[1]/address",
+    "/sloads[2]/address",
+    "/sloads[3]/address",
+    "/sstore_seq[0][0]",
+    "/sstore_seq[1][0]",
+    "/sstore_seq[2][0]",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "/inject_plan_content/prestate/0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+    "/inject_plan_content/reference/sstore_seq[0][0]",
+    "/inject_plan_content/reference/sstore_seq[1][0]"
+   ],
+   "n_paths": 23,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.pairForUni(address,address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Tranche_873582d5::Tranche.prefundedDeposit(address)#B0",
+   "paths": [
+    "/E1",
+    "/E2",
+    "/H/H2_materialize/detail",
+    "/H/H2_materialize/ok",
+    "/H/H2_materialize/reason",
+    "/H/H3_execute",
+    "/H/H4_observe",
+    "/case_same_cell",
+    "/codeless_calls",
+    "/deploy",
+    "/depth",
+    "/env_calls",
+    "/exit",
+    "/guard_prefix_len",
+    "/guard_revert",
+    "/immutable_unprovided",
+    "/in_target_file",
+    "/inject_plan",
+    "/materialize",
+    "/n_steps"
+   ],
+   "n_paths": 33,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "History_920c9ccf::History.find(struct History.HistoricalBalances,address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "History_920c9ccf::History._clear(uint256,uint256,uint256[])#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "LockingVault_320db71b::LockingVault.withdraw(uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/materialize/immutables[0]/declared_in",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "VestingVault_02b48c03::VestingVault.getGrant(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Address_1a2a96fd::Address.functionDelegateCall(address,bytes,string)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Payments_cdfa9f0b::Payments.activePaymentBalances(address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#B0",
+   "paths": [
+    "/E1",
+    "/E2",
+    "/H/H2_materialize/detail",
+    "/H/H2_materialize/ok",
+    "/H/H2_materialize/reason",
+    "/H/H3_execute",
+    "/H/H4_observe",
+    "/case_same_cell",
+    "/codeless_calls",
+    "/deploy",
+    "/depth",
+    "/env_calls",
+    "/exit",
+    "/guard_prefix_len",
+    "/guard_revert",
+    "/immutable_unprovided",
+    "/in_target_file",
+    "/inject_plan",
+    "/materialize",
+    "/n_steps"
+   ],
+   "n_paths": 33,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "VotingPower_075486e9::VotingPower._writeCheckpoint(address,uint32,uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "VotingPower_075486e9::VotingPower._stake(address,address,uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC721Enumerable_981f93fe::ERC721Enumerable.tokenOfOwnerByIndex(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "PrismProxy_d6d2540b::PrismProxy.proxyAdmin()#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Counters_e3aad770::Counters.decrement(struct Counters.Counter)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "EnumerableMap_0fe8f604::EnumerableMap._get(struct EnumerableMap.Map,bytes32,string)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Math_cec30782::Math.average(uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "WadRayMath_53d63c2f::WadRayMath.rayToWad(uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "WadRayMath_53d63c2f::WadRayMath.wadToRay(uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "WadRayMath_53d63c2f::WadRayMath.wadMul(uint256,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Units_c789c362::Units.scalefromX64(int128,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Consideration_5c49ff12::Consideration.DOMAIN_SEPARATOR()#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/materialize/immutables[0]/declared_in",
+    "/materialize/immutables[1]/declared_in",
+    "/materialize/immutables[2]/declared_in",
+    "/materialize/immutables[3]/declared_in",
+    "/materialize/immutables[4]/declared_in",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35/code",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 16,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/materialize/immutables[0]/declared_in",
+    "/materialize/immutables[1]/declared_in",
+    "/materialize/immutables[2]/declared_in",
+    "/materialize/immutables[3]/declared_in",
+    "/materialize/immutables[4]/declared_in",
+    "/materialize/immutables[5]/declared_in",
+    "/materialize/immutables[6]/declared_in",
+    "/materialize/immutables[7]/declared_in",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 18,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/materialize/immutables[0]/declared_in",
+    "/materialize/immutables[1]/declared_in",
+    "/materialize/immutables[2]/declared_in",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 13,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ConsiderationInternalView_2843b878::ConsiderationInternalView._domainSeparator()#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/materialize/immutables[0]/declared_in",
+    "/materialize/immutables[1]/declared_in",
+    "/materialize/immutables[2]/declared_in",
+    "/materialize/immutables[3]/declared_in",
+    "/materialize/immutables[4]/declared_in",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 15,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ConsiderationPure_ff30358e::ConsiderationPure._verifyProof(uint256,uint256,bytes32[])#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "Tribe_8282a333::Tribe.transferFrom(address,address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 9,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC1155_04877cd1::ERC1155.balanceOfBatch(address[],uint256[])#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC1155_04877cd1::ERC1155.setApprovalForAll(address,bool)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "ERC721Enumerable_60ece1e3::ERC721Enumerable._removeTokenFromOwnerEnumeration(address,uint256)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  {
+   "case_id": "AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0",
+   "paths": [
+    "/ctor_args",
+    "/ctor_storage_cleared",
+    "/deploy",
+    "/immutable_unprovided",
+    "/libraries_linked",
+    "/prep",
+    "/inject_plan_content/exec_env/block.number",
+    "/inject_plan_content/latest_block/number",
+    "/inject_plan_content/prestate/0x0000000000000000000000000000000000000000/balance",
+    "/inject_plan_content/tx/to"
+   ],
+   "n_paths": 10,
+   "env": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  }
+ ],
+ "mismatch": [
+  {
+   "case_id": "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0",
+   "paths": [
+    "/prep"
+   ],
+   "n_paths": 1,
+   "env": []
+  }
+ ],
+ "same_env_diff_only": [],
+ "same_rows": 0
+}

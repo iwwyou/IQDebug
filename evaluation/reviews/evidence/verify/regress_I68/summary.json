@@ -1,0 +1,282 @@
+[
+ {
+  "test": "test_assoc.py",
+  "rc": 0,
+  "sec": 1.2
+ },
+ {
+  "test": "test_ast_constants.py",
+  "rc": 0,
+  "sec": 0.3
+ },
+ {
+  "test": "test_base_name_call.py",
+  "rc": 0,
+  "sec": 1.6
+ },
+ {
+  "test": "test_blank_during.py",
+  "rc": 0,
+  "sec": 1.1
+ },
+ {
+  "test": "test_block_scope_join.py",
+  "rc": 0,
+  "sec": 2.1
+ },
+ {
+  "test": "test_bottom_strict.py",
+  "rc": 0,
+  "sec": 2.0
+ },
+ {
+  "test": "test_branch_revert.py",
+  "rc": 0,
+  "sec": 0.8
+ },
+ {
+  "test": "test_bytes_incremental.py",
+  "rc": 0,
+  "sec": 1.7
+ },
+ {
+  "test": "test_bytes_keys.py",
+  "rc": 0,
+  "sec": 2.0
+ },
+ {
+  "test": "test_callee_heap.py",
+  "rc": 0,
+  "sec": 4.7
+ },
+ {
+  "test": "test_dataset_regressions.py",
+  "rc": 0,
+  "sec": 17.7
+ },
+ {
+  "test": "test_delete_cfg.py",
+  "rc": 0,
+  "sec": 1.0
+ },
+ {
+  "test": "test_delete_fallthrough.py",
+  "rc": 0,
+  "sec": 4.9
+ },
+ {
+  "test": "test_determinism.py",
+  "rc": 0,
+  "sec": 25.2
+ },
+ {
+  "test": "test_do_while.py",
+  "rc": 0,
+  "sec": 2.7
+ },
+ {
+  "test": "test_do_while_incremental.py",
+  "rc": 0,
+  "sec": 3.3
+ },
+ {
+  "test": "test_dyn_array_slot.py",
+  "rc": 0,
+  "sec": 10.3
+ },
+ {
+  "test": "test_engine_gaps.py",
+  "rc": 0,
+  "sec": 2.6
+ },
+ {
+  "test": "test_entry_cell.py",
+  "rc": 0,
+  "sec": 1.8
+ },
+ {
+  "test": "test_entry_equiv.py",
+  "rc": 0,
+  "sec": 1.4
+ },
+ {
+  "test": "test_expr_fixes.py",
+  "rc": 0,
+  "sec": 1.5
+ },
+ {
+  "test": "test_gen_cap.py",
+  "rc": 0,
+  "sec": 86.9
+ },
+ {
+  "test": "test_gen_cases.py",
+  "rc": 0,
+  "sec": 20.3
+ },
+ {
+  "test": "test_grammar_gap.py",
+  "rc": 0,
+  "sec": 0.8
+ },
+ {
+  "test": "test_i33_dynamic_key.py",
+  "rc": 0,
+  "sec": 1.3
+ },
+ {
+  "test": "test_index_deps.py",
+  "rc": 0,
+  "sec": 3.6
+ },
+ {
+  "test": "test_input_model.py",
+  "rc": 0,
+  "sec": 2.7
+ },
+ {
+  "test": "test_intent_keywords.py",
+  "rc": 0,
+  "sec": 1.5
+ },
+ {
+  "test": "test_ireturn_cast.py",
+  "rc": 0,
+  "sec": 1.0
+ },
+ {
+  "test": "test_key_rewrite.py",
+  "rc": 0,
+  "sec": 40.7
+ },
+ {
+  "test": "test_library_overload.py",
+  "rc": 0,
+  "sec": 1.9
+ },
+ {
+  "test": "test_literal_overload.py",
+  "rc": 0,
+  "sec": 2.0
+ },
+ {
+  "test": "test_local_defaults.py",
+  "rc": 0,
+  "sec": 1.2
+ },
+ {
+  "test": "test_memory_model.py",
+  "rc": 0,
+  "sec": 22.8
+ },
+ {
+  "test": "test_multiline.py",
+  "rc": 0,
+  "sec": 3.3
+ },
+ {
+  "test": "test_nav_symmetry.py",
+  "rc": 0,
+  "sec": 2.5
+ },
+ {
+  "test": "test_normalize_source.py",
+  "rc": 0,
+  "sec": 4.2
+ },
+ {
+  "test": "test_overload_target.py",
+  "rc": 0,
+  "sec": 1.1
+ },
+ {
+  "test": "test_ref_semantics.py",
+  "rc": 0,
+  "sec": 2.0
+ },
+ {
+  "test": "test_registry.py",
+  "rc": 0,
+  "sec": 1.2
+ },
+ {
+  "test": "test_session_flow.py",
+  "rc": 0,
+  "sec": 1.1
+ },
+ {
+  "test": "test_set_intents.py",
+  "rc": 0,
+  "sec": 1.6
+ },
+ {
+  "test": "test_side_effects.py",
+  "rc": 0,
+  "sec": 1.9
+ },
+ {
+  "test": "test_slot_audit.py",
+  "rc": 0,
+  "sec": 6.7
+ },
+ {
+  "test": "test_slot_containers.py",
+  "rc": 0,
+  "sec": 1.4
+ },
+ {
+  "test": "test_sparse_array.py",
+  "rc": 0,
+  "sec": 2.2
+ },
+ {
+  "test": "test_state_root.py",
+  "rc": 0,
+  "sec": 1.1
+ },
+ {
+  "test": "test_storage_paths.py",
+  "rc": 0,
+  "sec": 0.6
+ },
+ {
+  "test": "test_this_context.py",
+  "rc": 0,
+  "sec": 1.1
+ },
+ {
+  "test": "test_transaction.py",
+  "rc": 0,
+  "sec": 1.6
+ },
+ {
+  "test": "test_try_catch.py",
+  "rc": 0,
+  "sec": 1.3
+ },
+ {
+  "test": "test_update.py",
+  "rc": 0,
+  "sec": 1.0
+ },
+ {
+  "test": "test_yul_static.py",
+  "rc": 0,
+  "sec": 1.3
+ },
+ {
+  "test": "test_yul_unsupported.py",
+  "rc": 0,
+  "sec": 1.2
+ },
+ {
+  "test": "test_z3_plan.py",
+  "rc": 0,
+  "sec": 2.3
+ },
+ {
+  "test": "smoke_engine_api.py",
+  "rc": 0,
+  "sec": 1.2
+ }
+]

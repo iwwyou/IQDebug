@@ -1,0 +1,9 @@
+케이스 파일 해시(manifest 제외) A: 100 d2c88039558722f23122a374e6e1a024a3413afe5ebe19d72a28ef73d2da6717
+케이스 파일 해시(manifest 제외) B: 100 d2c88039558722f23122a374e6e1a024a3413afe5ebe19d72a28ef73d2da6717
+파일 목록 같음: True 100 100
+바이트가 다른 케이스 파일(manifest 제외, VERIFY 조건 (a)): 0 []
+engine_commit 뺀 해시 같음: True fd851826805f87fe fd851826805f87fe
+manifest 요약 차이(시각·시간·커밋 제외): 없음
+manifest cases·invalid 같음: True True
+eth_transfer 판정·기록이 바뀐 케이스: 0 []
+재생성 쪽 new_value 기록 수: 0

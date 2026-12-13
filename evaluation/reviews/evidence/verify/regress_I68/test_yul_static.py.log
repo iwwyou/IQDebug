@@ -1,0 +1,21 @@
+[판정 한 곳 — yul_builtin_kind ≡ YulEvaluator.builtin]
+  ok  모든 builtin 이름에서 정적 판정 = 해석기 결과(86 이름)
+  ok  chainid·timestamp·number·callvalue 는 전역값(global)
+  ok  mload·sload·call·create 는 state_op, 사용자 정의 함수는 control
+[footprint 정적 수집 — yul_static]
+  ok  memDeep: 닿기 어려운 callee(_neverMem)의 mload 도 state_op 로 잡는다
+  ok  ptr: `.slot` 대입은 pointer
+  ok  arith: 산술만 쓰는 assembly 는 비어 있다
+[Yul 전역값 — chainid() → GlobalVar block.chainid]
+  ok  chain: GlobalVar 칸 block.chainid 가 있다
+  ok  chain: yul_static 은 비어 있다(전역값은 unsupported 가 아니다)
+  ok  chain: 엔진이 block.chainid 입력을 받는다
+[using-for 범위 = 실행 중인 함수의 소속 — 라이브러리 안의 using]
+  ok  lib2: L1 안의 `address(t).g()`(L1 의 using L2) → L2.g 의 mload 를 state_op 로 잡는다
+  ok  solc 컴파일
+  ok  AST: lib2 의 L2.g mload 도 잡힌다(엔진과 같은 함수)
+  ok  AST: `.slot` 읽기(slotRead)와 대입(_s) 모두 pointer
+  ok  엔진: slotRead·_s 모두 pointer(AST 와 같은 함수)
+ALL PASSED
+
+--- stderr ---

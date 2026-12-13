@@ -1,0 +1,26 @@
+요약 generator: "d2-b.3" → "d2-b.4"
+요약 completeness: {"full": 49, "partial": 26, "unsupported": 25} → {"full": 49, "partial": 25, "unsupported": 26}
+요약 unsupported_reason: {"yul": 13, "eth_transfer": 6, "library_storage_param": 6} → {"yul": 14, "eth_transfer": 6, "library_storage_param": 6}
+요약 unsupported_yul_detail: {"control": 2, "pointer": 5, "state_op": 5, "static:control,state_op,unparsed": 1} → {"control": 2, "static:state_op": 1, "pointer": 5, "state_op": 5, "static:control,state_op,unparsed": 1}
+요약 evaluate_time_s: {"n": 100, "max": 148.554, "p50": 0.055, "p90": 0.391, "mean": 1.707, "over_60s": 1, "at_or_over_limit": 0} → {"n": 100, "max": 153.72, "p50": 0.058, "p90": 0.391, "mean": 1.76, "over_60s": 1, "at_or_over_limit": 0}
+케이스 수 100 → 100, 함수 행 100 → 100
+== History._clear
+   yul engine −[] +[] | ast −[] +[('_clear', 'pointer')] | ast_only [] engine_only []
+== History.find
+   yul engine −[] +[] | ast −[] +[('_loadAndUnpack', 'pointer'), ('_loadBounds', 'pointer')] | ast_only [] engine_only []
+== LockingVault.withdraw
+   yul engine −[] +[] | ast −[] +[('_loadAndUnpack', 'pointer'), ('_loadBounds', 'pointer'), ('_setBounds', 'pointer'), ('load', 'pointer'), ('push', 'pointer')] | ast_only [] engine_only []
+== Payment.approve
+   completeness partial/None/None → unsupported/yul/static:state_op
+   입력 칸 −[] +['address(this).balance']
+   값 변화 2 칸 ['IBEP20(token).allowance()', 'token.allowance()']
+   yul engine −[] +[('verifyCallResult', 'state_op')] | ast −[] +[] | ast_only [] engine_only []
+== RewardsManager.rescueTokens
+   입력 칸 −[] +['address(this).balance']
+   yul engine −[] +[('_verifyCallResult', 'state_op')] | ast −[] +[] | ast_only [] engine_only []
+== VotingPower._stake
+   입력 칸 −[] +['address(this).balance']
+   yul engine −[] +[('_verifyCallResult', 'state_op')] | ast −[] +[] | ast_only [] engine_only []
+
+바뀐 항목 수(함수): {'yul': 6, 'completeness': 1, 'slots': 3, 'values': 1}
+ast_only·engine_only 가 남은 함수: []

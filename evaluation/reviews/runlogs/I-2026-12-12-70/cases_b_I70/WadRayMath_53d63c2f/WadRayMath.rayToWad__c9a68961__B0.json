@@ -1,0 +1,141 @@
+{
+ "case_id": "WadRayMath_53d63c2f::WadRayMath.rayToWad(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402|Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol|WadRayMath|1776:248:1",
+ "target": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol",
+ "file": "norm_sources/WadRayMath_53d63c2f/WadRayMath.sol",
+ "contract": "WadRayMath",
+ "function": "rayToWad",
+ "sig": "rayToWad(uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "a",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "a",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "a": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.4",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.4",
+  "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+  "slot_fingerprint": "ad1873d742dfc574",
+  "source_sha256": {
+   "Errors.sol": "6a7eaf62922f3b010feae58a7fb82c4dd0993fcadbee25e9a25fae7b26832efc",
+   "WadRayMath.sol": "b00e6de17dce2ee15e451842bf8853839060ec819af624e71dbe6504c572f80c"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

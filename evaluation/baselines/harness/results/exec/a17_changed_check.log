@@ -1,0 +1,16 @@
+cases: manifest d2-a.17, 182 케이스, manifest 밖 파일 0 개 무시
+[9] ComptrollerG7._setCompSpeed(contract CToken,uint256)#C0    OK   | revert only admin can set comp speed @ComptrollerG7.sol:1292 target E1=True E2=False stmts=2 miss=0 mocks=0
+[9] ComptrollerG7._setCompSpeed(contract CToken,uint256)#C2a   OK   | revert only admin can set comp speed @ComptrollerG7.sol:1292 target E1=True E2=False stmts=2 miss=0 mocks=0
+[9] ComptrollerG7._setCompSpeed(contract CToken,uint256)#C2b   OK   | revert only admin can set comp speed @ComptrollerG7.sol:1292 target E1=True E2=False stmts=2 miss=0 mocks=0
+[13] CompoundLens.getCompBalanceMetadata(contract Comp,address) OK   | normal  @None:None  E1=True E2=True stmts=1 miss=0 mocks=1
+[25] TokenVault._sendETHOrWETH(address,uint256)#C0              OK   | revert  @ERC721TokenVault.sol:323 target_on_env_value E1=True E2=True stmts=4 miss=0 mocks=1
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[53] Pool.getUserAccountData(address)#C0                        OK   | normal  @None:None  E1=True E2=True stmts=75 miss=0 mocks=5
+[54] Pool.setUserUseReserveAsCollateral(address,bool)#C0        OK   | revert 2 @protocol/libraries/logic/ValidationLogic.sol:448 target_on_env_value E1=True E2=True stmts=26 miss=0 mocks=1
+[67] Keep3rV2OracleFactory.work()#C0                            OK   | normal  @None:None  E1=True E2=True stmts=14 miss=0 mocks=4
+[76] RewardsManager.rescueTokens(address[],uint256[],address)#C BAD H2_materialize:ctor_revert | None  @None:None  E1=None E2=None stmts=None miss=0 mocks=0
+[76] RewardsManager.rescueTokens(address[],uint256[],address)#C BAD H2_materialize:ctor_revert | None  @None:None  E1=None E2=None stmts=None miss=0 mocks=0
+done 38.8s → C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\a17_changed_check.jsonl

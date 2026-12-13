@@ -1,0 +1,303 @@
+# -*- coding: utf-8 -*-
+"""경계 중심 정본 케이스(d2-b)의 기준점·폭 — DECISIONS 27-31·27-32·27-33·27-38 (2026-12-12 사용자 결정).
+
+값은 solc AST(ast_conds.Walk 의 검사 조건)와 타입만으로 정한다(27-15·27-16 — IQDebug 분석에 기대지 않는다). 엔진에서 받는 것은
+입력 형식(칸 집합·규칙 A 표시)뿐이다. 칸 채우기 골격(구체 키 별칭·외부 반환 규칙 27-30·27-34·27-35·27-37)은 make_cases.Builder 를 쓴다.
+
+기준점(폭 0) 규칙 — 검사 조건을 순회 순서(modifier → 본문, callee 펼침)대로 보고, 칸마다 처음 정한 값을 쓴다:
+  * require/assert(c)            → c 참.   `if (c) revert …`(참 갈래가 revert 하나) → c 거짓(= require(!c)).
+  * `if (c) return …`(조기 종료)  → c 거짓 — return 을 피하는 쪽(27-31 (가)).   그 밖의 if·삼항 → c 참(B.2-10).   반복 조건 → 정하지 않음.
+  * `!`·`&&`·`||` 는 극성을 따라 원자 비교로 나눈다(`&&` 거짓·`||` 참은 왼쪽 하나만).
+  * 정수 칸 vs 상수: 원하는 참·거짓을 만족하는 값 중 경계 바로 옆(예: x < c 참 → c−1, x == c 거짓 → c+1).
+  * 주소 칸 vs 주소 칸·msg.sender: 검사(check·revert)가 같음을 요구할 때만 같은 별칭(27-31 (가)) — 그 밖은 구체 키마다 다른 별칭 그대로.
+    주소 칸 vs 상수 주소: 검사가 같음을 요구하면 그 주소.
+  * bool 칸: 직접 검사(check·revert)에서만 통과 쪽 값(27-31 (라)), 그 밖은 true.
+  * msg.value: payable 함수의 직접 검사에서만 통과 쪽 값, 폭 0(27-32 (다)). 그 밖은 0.
+  * 조건 앞에서 이미 쓰인 칸(뿌리 이름)은 정하지 않는다 — 진입 값이 그 비교의 값이 아니다(`written_before`).
+폭: 정수 범위 변수마다 w = 1…5 의 [v−w, v+w], 타입 범위를 넘으면 안쪽으로 민다(점 수 2w+1, 27-32 (가)).
+폭 0 고정: 규칙 A 인덱스 변수 + 반복 조건의 정수 칸(loop_bound) + 배열 index 로 쓰인 정수 칸(array_index)(27-31 (다)).
+판단 기준 B(27-32 (나)): 기준점을 정한 직접 비교의 범위 변수는 w = 1 에서 그 경계를 걸쳐야 한다 — 아니면 생성기 결함 목록.
+same_cell(27-33): 사유가 붙는 것만 남긴다 — guard_equal(검사 통과용 주소 같음), external_effect_unmodeled(같은 수신자·함수·인자의 외부 반환).
+    그 밖의 겹침은 케이스를 _invalid 로 보낸다.
+"""
+from __future__ import annotations
+
+import re
+
+import make_cases as MC
+
+VERSION = "d2-b.1"
+WIDTHS = (1, 2, 3, 4, 5)
+FLIP = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "==": "==", "!=": "!="}
+
+
+def _cmp(x, op, c):
+    return {"<": x < c, "<=": x <= c, ">": x > c, ">=": x >= c, "==": x == c, "!=": x != c}[op]
+
+
+def _int_range(s):
+    bits = getattr(s, "bits", None) or 256
+    if getattr(s, "signed", False):
+        return -(1 << (bits - 1)), (1 << (bits - 1)) - 1
+    return 0, (1 << bits) - 1
+
+
+def choose_int(op, c, truth, lo, hi):
+    """x op c 가 truth 가 되는 값 중 경계 바로 옆(타입 범위 안). 없으면 None."""
+    cands = {"<": (c - 1, c), "<=": (c, c + 1), ">": (c + 1, c), ">=": (c, c - 1),
+             "==": (c, c + 1), "!=": (c + 1, c)}[op]
+    v = cands[0] if truth else cands[1]
+    if lo <= v <= hi and _cmp(v, op, c) == truth:
+        return v
+    for alt in (c - 1, c + 1, c):                      # 경계 반대편 옆(== 거짓·!= 참에서 c+1 이 넘칠 때)
+        if lo <= alt <= hi and _cmp(alt, op, c) == truth:
+            return alt
+    return None
+
+
+def bounds(v, w, lo, hi):
+    """[v−w, v+w] — 타입 범위를 넘으면 안쪽으로 민다(점 수 2w+1 유지, 범위가 그보다 좁으면 범위 전체)."""
+    a, b = v - w, v + w
+    if hi - lo < 2 * w:
+        return lo, hi
+    if a < lo:
+        a, b = lo, lo + 2 * w
+    if b > hi:
+        a, b = hi - 2 * w, hi
+    return a, b
+
+
+def atoms(cond, truth, out):
+    """극성을 따라 원자로 나눈다 → [(원자 노드, 원하는 참·거짓)]."""
+    if not isinstance(cond, dict):
+        return
+    t = cond.get("nodeType")
+    if t == "TupleExpression" and len(cond.get("components") or []) == 1:
+        return atoms(cond["components"][0], truth, out)
+    if t == "UnaryOperation" and cond.get("operator") == "!":
+        return atoms(cond.get("subExpression"), not truth, out)
+    if t == "BinaryOperation" and cond.get("operator") == "&&":
+        atoms(cond.get("leftExpression"), truth, out)
+        if truth:
+            atoms(cond.get("rightExpression"), truth, out)
+        return
+    if t == "BinaryOperation" and cond.get("operator") == "||":
+        atoms(cond.get("leftExpression"), truth, out)
+        if not truth:
+            atoms(cond.get("rightExpression"), truth, out)
+        return
+    out.append((cond, truth))
+
+
+def _root(key):
+    return re.split(r"[\[.(]", key, 1)[0]
+
+
+def plan(builder, walk):
+    """기준점 계획 → dict(overrides[(key, val, iq)], centers{key: 출처}, guard_keys, loop_keys, unmatched[], conflicts[], early_return)."""
+    slots = {k: s for s, k, _v in builder.placed}
+    payable = (walk.fn.get("stateMutability") == "payable") if walk is not None else False
+    decided, overrides, centers, guard_keys = {}, [], {}, set()
+    unmatched, conflicts, loop_keys = [], [], set()
+    early = 0
+    if walk is None:
+        return {"overrides": [], "centers": {}, "guard_keys": set(), "loop_keys": set(), "unmatched": [], "conflicts": [],
+                "early_return": 0, "payable": payable}
+
+    def val_of(k):
+        return decided[k][0] if k in decided else builder.env.get(k)
+
+    def decide(k, val, iq, src):
+        if k in decided:
+            if decided[k][0] != val:
+                conflicts.append({"slot": k, "kept": decided[k][0], "wanted": val, "where": src["where"]})
+            return
+        decided[k] = (val, iq)
+        overrides.append((k, val, iq))
+        centers[k] = src
+
+    for ch in walk.checks:
+        br = ch["branch"]
+        if br == "loop":
+            for a, _tr in _flat(ch["cond"]):
+                for side in ("leftExpression", "rightExpression"):
+                    r = walk.render(a.get(side) or {}, ch["subst"]) if a.get("nodeType") == "BinaryOperation" else None
+                    if r in slots:
+                        loop_keys.add(r)
+            continue
+        want = {"check": True, "revert": False, "return": False, "plain": True}[br]
+        if br == "return":
+            early += 1
+        guard = br in ("check", "revert")
+        for a, truth in _flat(ch["cond"], want):
+            src = {"kind": ch["kind"], "branch": br, "where": ch["where"]}
+            t = a.get("nodeType")
+            if t == "BinaryOperation" and a.get("operator") in FLIP:
+                op = a["operator"]
+                L, R = a.get("leftExpression") or {}, a.get("rightExpression") or {}
+                lk, rk = walk.render(L, ch["subst"]), walk.render(R, ch["subst"])
+                lc, rc = walk.const(L, ch["subst"]), walk.const(R, ch["subst"])
+                if lk in slots and rc is not None:
+                    k, c, o = lk, rc, op
+                elif rk in slots and lc is not None:
+                    k, c, o = rk, lc, FLIP[op]
+                elif lk in slots and rk in slots or (lk in slots and rk == "msg.sender") or (rk in slots and lk == "msg.sender"):
+                    _addr_pair(builder, slots, lk, rk, op, truth, guard, src, decide, guard_keys, unmatched, ch, val_of)
+                    continue
+                else:
+                    unmatched.append({"why": "not_direct", "where": ch["where"]})
+                    continue
+                if _root(k) in ch["written"]:
+                    unmatched.append({"slot": k, "why": "written_before", "where": ch["where"]})
+                    continue
+                s = slots[k]
+                if s.kind == "GlobalVar" and k == "msg.value" and not payable:
+                    unmatched.append({"slot": k, "why": "msg_value_not_payable", "where": ch["where"]})
+                    continue
+                if s.kind == "GlobalVar" and k != "msg.value":
+                    unmatched.append({"slot": k, "why": "context_fixed", "where": ch["where"]})
+                    continue
+                if s.valueKind == "interval" and c[0] == "int":
+                    lo, hi = _int_range(s)
+                    v = choose_int(o, c[1], truth, lo, hi)
+                    if v is None:
+                        conflicts.append({"slot": k, "why": "unsatisfiable", "op": o, "c": c[1], "truth": truth, "where": ch["where"]})
+                        continue
+                    decide(k, v, {"t": "interval", "lo": str(v), "hi": str(v)},
+                           {**src, "op": o, "c": c[1], "truth": truth})
+                elif s.valueKind == "address" and c[0] in ("addr", "int"):
+                    if not guard:
+                        continue                               # 검사가 아닌 if 의 주소 비교로는 값을 정하지 않는다
+                    if (o == "==") == truth:                    # 같음을 요구
+                        n = c[1]
+                        alias = "zero" if n == 0 else (builder.id_alias.get(n) or builder._literal_alias(n))
+                        decide(k, alias, {"t": "address", "id": builder.addresses[alias]["id"]}, {**src, "op": o, "truth": truth})
+                        guard_keys.add(k)
+                elif s.valueKind == "bool" and c[0] == "bool":
+                    if guard:
+                        b = (c[1] if (o == "==") == truth else not c[1])
+                        decide(k, b, {"t": "bool", "v": "true" if b else "false"}, {**src, "op": o, "truth": truth})
+                else:
+                    unmatched.append({"slot": k, "why": "kind_" + str(s.valueKind), "where": ch["where"]})
+            else:
+                k = walk.render(a, ch["subst"])
+                if k in slots and slots[k].valueKind == "bool" and guard:
+                    if _root(k) in ch["written"]:
+                        unmatched.append({"slot": k, "why": "written_before", "where": ch["where"]})
+                        continue
+                    decide(k, truth, {"t": "bool", "v": "true" if truth else "false"}, {**src, "truth": truth})
+                elif k is None:
+                    unmatched.append({"why": "not_direct", "where": ch["where"]})
+    return {"overrides": overrides, "centers": centers, "guard_keys": guard_keys, "loop_keys": loop_keys,
+            "unmatched": unmatched, "conflicts": conflicts, "early_return": early, "payable": payable}
+
+
+def _flat(cond, truth=True):
+    out = []
+    atoms(cond, truth, out)
+    return out
+
+
+def _addr_pair(builder, slots, lk, rk, op, truth, guard, src, decide, guard_keys, unmatched, ch, val_of):
+    """칸 vs 칸(또는 msg.sender): 주소이고 검사가 같음을 요구할 때만 한쪽을 다른 쪽 별칭으로 — msg.sender 쪽은 고정, 둘 다 칸이면 오른쪽을 바꾼다."""
+    if lk == "msg.sender":
+        k, other = rk, lk
+    elif rk == "msg.sender":
+        k, other = lk, rk
+    else:
+        k, other = rk, lk
+    s = slots.get(k)
+    if s is None or s.valueKind != "address":
+        unmatched.append({"slot": k, "why": "slot_vs_slot", "where": ch["where"]})   # 칸 대 칸 정수 비교 등(27-31 §4-5: 정하지 않음)
+        return
+    if op not in ("==", "!=") or not guard or (op == "==") != truth:
+        return                                         # 같음을 요구하는 검사가 아니면 구체 키마다 다른 별칭 그대로
+    if _root(k) in ch["written"]:
+        unmatched.append({"slot": k, "why": "written_before", "where": ch["where"]})
+        return
+    ov = "sender" if other == "msg.sender" else val_of(other)
+    if ov is None or ov not in builder.addresses:
+        unmatched.append({"slot": k, "why": "addr_pair_value", "where": ch["where"]})
+        return
+    decide(k, ov, {"t": "address", "id": builder.addresses[ov]["id"]}, {**src, "op": op, "truth": truth, "same_as": other})
+    guard_keys.update({k, other})
+
+
+def finish(builder, walk, p):
+    """기준점을 넣은 Builder → 케이스 몸통. 폭·폭 0 고정·판단 기준 B·same_cell 사유를 단다. 반환 (body, invalid_reason | None)."""
+    builder.unified = []
+    builder.unify_cells()
+    body = builder.emit()
+    slots = {k: s for s, k, _v in builder.placed}
+    rng = body["range"]
+    fixed_extra = {}
+    for k in sorted(p["loop_keys"]):
+        fixed_extra[k] = "loop_bound"
+    for k in sorted(walk.array_index_keys if walk is not None else ()):
+        if k in slots and slots[k].valueKind == "interval":
+            fixed_extra.setdefault(k, "array_index")
+    keep = []
+    for v in rng.get("vars") or []:
+        if v["slot"] in fixed_extra:
+            rng.setdefault("index_fixed", []).append({"slot": v["slot"], "kind": fixed_extra[v["slot"]]})
+        else:
+            keep.append(v)
+    crit = {"checked": 0, "violations": []}
+    for v in keep:
+        s = slots.get(v["slot"])
+        lo, hi = _int_range(s) if s is not None else (0, (1 << 256) - 1)
+        c0 = v["center"]
+        v["bounds"] = {str(w): list(bounds(c0, w, lo, hi)) for w in WIDTHS}
+        src = p["centers"].get(v["slot"])
+        if src and "op" in src and "c" in src:
+            a, b = v["bounds"]["1"]
+            vals = {_cmp(x, src["op"], src["c"]) for x in range(a, b + 1)}
+            v["boundary"] = {"op": src["op"], "c": src["c"], "kind": src["kind"], "branch": src["branch"],
+                             "where": src["where"], "crosses_w1": len(vals) == 2}
+            crit["checked"] += 1
+            if len(vals) != 2:
+                crit["violations"].append({"slot": v["slot"], "center": c0, "bounds_w1": [a, b], "op": src["op"], "c": src["c"]})
+    rng["vars"] = keep
+    rng["widths"] = list(WIDTHS)
+    rng["criterion_b"] = crit
+    # same_cell 사유(27-33)
+    invalid = None
+    rows = builder.unified or []
+    for r in rows:
+        s1, s2 = slots.get(r["slot"]), slots.get(r["same_cell_as"])
+        if s1 is not None and s2 is not None and s1.kind == "IReturn" and s2.kind == "IReturn":
+            r["reason"] = "external_effect_unmodeled"
+            continue
+        _p1, _u1, src1 = builder.to_path(r["slot"])
+        _p2, _u2, src2 = builder.to_path(r["same_cell_as"])
+        if set(src1 or ()) & p["guard_keys"] or set(src2 or ()) & p["guard_keys"]:
+            r["reason"] = "guard_equal"
+            continue
+        r["reason"] = None
+        invalid = "same_cell_unexplained"
+    if rows:
+        body["same_cell"] = rows
+    body.pop("boundary", None)
+    body["base_point"] = {"version": VERSION, "centers": {k: dict(v) for k, v in p["centers"].items()},
+                          "conflicts": p["conflicts"], "unmatched": len(p["unmatched"]),
+                          "unmatched_why": _count(x["why"] for x in p["unmatched"]),
+                          "early_return": p["early_return"], "payable": p["payable"],
+                          "guard_equal": sorted(p["guard_keys"])}
+    return body, invalid
+
+
+def _count(xs):
+    out = {}
+    for x in xs:
+        out[x] = out.get(x, 0) + 1
+    return out
+
+
+def build_case(f, slots, kw, walk):
+    """함수 하나 → (몸통, invalid 사유 | None). make_cases.Builder 로 C0 골격을 채운 뒤 기준점으로 바꾼다."""
+    b = MC.Builder(f, slots, conditions=None, **kw)
+    b.assign()
+    p = plan(b, walk)
+    for key, val, iq in p["overrides"]:
+        b.override(key, val, iq)
+    return finish(b, walk, p)

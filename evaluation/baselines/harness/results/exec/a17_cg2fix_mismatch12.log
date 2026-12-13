@@ -1,0 +1,14 @@
+cases: manifest d2-a.17, 182 케이스, manifest 밖 파일 0 개 무시
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[52] BorrowLogic.executeRepay(mapping(address => struct DataTyp OK   | panic 0x21 @protocol/libraries/logic/BorrowLogic.sol:160 target_on_env_value E1=True E2=True stmts=22 miss=0 mocks=0
+[54] Pool.setUserUseReserveAsCollateral(address,bool)#C0        OK   | revert 2 @protocol/libraries/logic/ValidationLogic.sol:448 target_on_env_value E1=True E2=True stmts=26 miss=0 mocks=0
+[55] PoolConfigurator.disableBorrowingOnReserve(address)#C0     OK   | normal  @None:None  E1=True E2=True stmts=8 miss=0 mocks=0
+[56] PoolConfigurator.setSupplyCap(address,uint256)#C0          OK   | normal  @None:None  E1=True E2=True stmts=9 miss=0 mocks=0
+[56] PoolConfigurator.setSupplyCap(address,uint256)#C2a         OK   | normal  @None:None  E1=True E2=True stmts=9 miss=0 mocks=0
+[67] Keep3rV2OracleFactory.work()#C0                            OK   | normal  @None:None  E1=True E2=True stmts=14 miss=0 mocks=3
+[90] ConsiderationInternal._transfer(struct ReceivedItem,addres OK   | revert  @lib/ConsiderationInternal.sol:1852 target_on_env_value E1=True E2=True stmts=11 miss=0 mocks=1
+[90] ConsiderationInternal._transfer(struct ReceivedItem,addres OK   | revert  @lib/ConsiderationPure.sol:1355 target E1=True E2=True stmts=6 miss=0 mocks=0
+[90] ConsiderationInternal._transfer(struct ReceivedItem,addres OK   | revert  @lib/ConsiderationInternal.sol:1852 target_on_env_value E1=True E2=True stmts=11 miss=0 mocks=1
+done 38.8s → C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\a17_cg2fix_mismatch12.jsonl

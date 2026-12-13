@@ -1,0 +1,7 @@
+{
+ "n_sources": 141,
+ "n_excluded": 65,
+ "n_ambiguous_keys": 24,
+ "nonpilot_in_pilot_units": 895,
+ "n_pilot_units": 75
+}

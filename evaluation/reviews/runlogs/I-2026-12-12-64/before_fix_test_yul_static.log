@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-12-64\before_fix_run.py", line 22, in <module>
+    g[k]()
+  File "test_yul_static.py", line 59, in single_source_part
+    k = engine_api.yul_builtin_kind(nm)
+AttributeError: module 'engine_api' has no attribute 'yul_builtin_kind'
+Traceback (most recent call last):
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-12-64\before_fix_run.py", line 22, in <module>
+    g[k]()
+  File "test_yul_static.py", line 125, in footprint_part
+    ys = s.yul_static()
+AttributeError: 'EngineSession' object has no attribute 'yul_static'
+Traceback (most recent call last):
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-12-64\before_fix_run.py", line 22, in <module>
+    g[k]()
+  File "test_yul_static.py", line 139, in chainid_part
+    check("chain: yul_static 은 비어 있다(전역값은 unsupported 가 아니다)", not s.yul_static(), s.yul_static())
+AttributeError: 'EngineSession' object has no attribute 'yul_static'
+[판정 한 곳 — yul_builtin_kind ≡ YulEvaluator.builtin]
+[footprint 정적 수집 — yul_static]
+[Yul 전역값 — chainid() → GlobalVar block.chainid]
+  FAIL chain: GlobalVar 칸 block.chainid 가 있다
+        {}
+fails 1

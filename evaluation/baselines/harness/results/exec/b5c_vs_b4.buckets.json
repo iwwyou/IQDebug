@@ -1,0 +1,1324 @@
+{
+ "new": "b5_ga100c",
+ "old": "b4_ga100",
+ "rows": {
+  "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0": {
+   "n_paths": 8,
+   "buckets": {
+    "new_fields": 6,
+    "immutables": 1,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "AOC_BEP_5f9c6dc0::AOC_BEP.updateUserInfo(address,uint256,uint256)#B0": {
+   "n_paths": 8,
+   "buckets": {
+    "new_fields": 6,
+    "immutables": 1,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "AccessControl_c7635bbf::AccessControl.renounceRole(bytes32,address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Address_1a2a96fd::Address.functionDelegateCall(address,bytes,string)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Address_e3215d42::Address.sendValue(address payable,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "AgriUTToken_efcf52be::AgriUTToken.burnFrom(address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "AniaLottery_2f084b1e::AniaLottery.getUserTicketValue(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "AniaLottery_2f084b1e::AniaLottery.withdraw()#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ArthController_a496844e::ArthController.setETHGMUOracle(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ArthLendingAMO_f944e9ba::ArthLendingAMO.fnxInputCFNXForUnwinding()#B0": {
+   "n_paths": 33,
+   "buckets": {
+    "ctor_new": 33
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ArthPoolRouter_cc6088ae::ArthPoolRouter.mintFractionalARTHAndStakeWithETH(contract IARTHPool,uint256,uint256,uint256,contract IStakingRewards,bool,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "ArthPool_bebc77b4::ArthPool.toggleCollateralPrice(uint256)#B0": {
+   "n_paths": 33,
+   "buckets": {
+    "ctor_new": 33
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getRewardsLeft()#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.updateAccount(address,bool,bool)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "CErc20Delegator_b72f0db4::CErc20Delegator.approve(address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "CErc20Delegator_b72f0db4::CErc20Delegator.redeem(uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0": {
+   "n_paths": 1,
+   "buckets": {
+    "new_fields": 1
+   },
+   "unclassified": [],
+   "env_differs": []
+  },
+  "CheckDot_a3cd6969::CheckDot.burn(uint256)#B0": {
+   "n_paths": 19,
+   "buckets": {
+    "new_fields": 6,
+    "addr_rows": 12,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ],
+   "addr_row_exec_same": true
+  },
+  "CompoundLens_abf584a1::CompoundLens.getCompBalanceMetadata(contract Comp,address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ComptrollerG7_94a080c0::ComptrollerG7.redeemVerify(address,address,uint256,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Comptroller_7c2ded7e::Comptroller.liquidateBorrowVerify(address,address,address,address,uint256,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ConsiderationInternalView_2843b878::ConsiderationInternalView._domainSeparator()#B0": {
+   "n_paths": 17,
+   "buckets": {
+    "new_fields": 6,
+    "immutables": 10,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)#B0": {
+   "n_paths": 13,
+   "buckets": {
+    "new_fields": 6,
+    "immutables": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ConsiderationPure_ff30358e::ConsiderationPure._verifyProof(uint256,uint256,bytes32[])#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Consideration_5c49ff12::Consideration.DOMAIN_SEPARATOR()#B0": {
+   "n_paths": 18,
+   "buckets": {
+    "new_fields": 6,
+    "immutables": 10,
+    "coinbase": 1,
+    "code_unprov": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ],
+   "code_diff_bytes": 192
+  },
+  "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0": {
+   "n_paths": 23,
+   "buckets": {
+    "new_fields": 6,
+    "immutables": 16,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "Counters_e3aad770::Counters.decrement(struct Counters.Counter)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0": {
+   "n_paths": 23,
+   "buckets": {
+    "new_fields": 6,
+    "addr_rows": 16,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ],
+   "addr_row_exec_same": true
+  },
+  "ERC1155_04877cd1::ERC1155.balanceOfBatch(address[],uint256[])#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ERC1155_04877cd1::ERC1155.setApprovalForAll(address,bool)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ERC165Storage_6cedb99a::ERC165Storage.supportsInterface(bytes4)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ERC20_31260819::ERC20.decreaseAllowance(address,uint256)#B0": {
+   "n_paths": 16,
+   "buckets": {
+    "new_fields": 6,
+    "addr_rows": 9,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ],
+   "addr_row_exec_same": true
+  },
+  "ERC20_a06bd273::ERC20.transfer(address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ERC20_cf5813ae::ERC20.transfer(address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ERC721Enumerable_60ece1e3::ERC721Enumerable._removeTokenFromOwnerEnumeration(address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ERC721Enumerable_981f93fe::ERC721Enumerable.tokenOfOwnerByIndex(address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ERC721Enumerable_b7fa0b84::ERC721Enumerable._addTokenToOwnerEnumeration(address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#B0": {
+   "n_paths": 13,
+   "buckets": {
+    "new_fields": 6,
+    "addr_rows": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ],
+   "addr_row_exec_same": true
+  },
+  "ERC721_be8d6992::ERC721._transfer(address,address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "EnumerableMap_0fe8f604::EnumerableMap._get(struct EnumerableMap.Map,bytes32,string)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Equation_d77b0bab::Equation.fx(uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "FeeRegistry_43411ba1::FeeRegistry.setFees(uint256,uint256,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "GovernorAlpha_d86ca7f9::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "History_920c9ccf::History._clear(uint256,uint256,uint256[])#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "History_920c9ccf::History.find(struct History.HistoricalBalances,address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "IncentivizedERC20_6e26a343::IncentivizedERC20.transferFrom(address,address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.pairForUni(address,address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "LockingVault_320db71b::LockingVault.withdraw(uint256)#B0": {
+   "n_paths": 9,
+   "buckets": {
+    "new_fields": 6,
+    "immutables": 2,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Math_cec30782::Math.average(uint256,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ModuleGlobals_fc62139a::ModuleGlobals._setTreasury(address)#B0": {
+   "n_paths": 17,
+   "buckets": {
+    "new_fields": 6,
+    "addr_rows": 10,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ],
+   "addr_row_exec_same": true
+  },
+  "Payment_5f352aea::Payment.approve(address,address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Payments_cdfa9f0b::Payments.activePaymentBalances(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "PoolConfigurator_4832e4e1::PoolConfigurator.disableBorrowingOnReserve(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "PoolConfigurator_4832e4e1::PoolConfigurator.setSupplyCap(address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Pool_ed7a711b::Pool.getUserAccountData(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine._updateLastTimestamp(bytes32)#B0": {
+   "n_paths": 33,
+   "buckets": {
+    "ctor_new": 33
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0": {
+   "n_paths": 33,
+   "buckets": {
+    "ctor_new": 33
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.balanceRisky()#B0": {
+   "n_paths": 33,
+   "buckets": {
+    "ctor_new": 33
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.withdraw(address,uint256,uint256)#B0": {
+   "n_paths": 33,
+   "buckets": {
+    "ctor_new": 33
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "PrismProxy_d6d2540b::PrismProxy.proxyAdmin()#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "RBAC_c76c0309::RBAC.hasRole(address,string)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#B0": {
+   "n_paths": 33,
+   "buckets": {
+    "ctor_new": 33
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "SafeToken_622bb2b7::SafeToken.myBalance(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey._getRValues(uint256,uint256,uint256,uint256)#B0": {
+   "n_paths": 8,
+   "buckets": {
+    "new_fields": 6,
+    "immutables": 1,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)#B0": {
+   "n_paths": 8,
+   "buckets": {
+    "new_fields": 6,
+    "immutables": 1,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.removeMigrator(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "Staking_ee890a71::Staking.stake(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Staking_ee890a71::Staking.unstake(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Strings_523af327::Strings.toHexString(uint256,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "SushiToken_7d9b9f28::SushiToken.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "Tranche_873582d5::Tranche.prefundedDeposit(address)#B0": {
+   "n_paths": 33,
+   "buckets": {
+    "ctor_new": 33
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Tribe_8282a333::Tribe.transferFrom(address,address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "UniswapPairOracle_438dc37b::UniswapPairOracle.consult(address,uint256)#B0": {
+   "n_paths": 33,
+   "buckets": {
+    "ctor_new": 33
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Units_c789c362::Units.scalefromX64(int128,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "UserConfiguration_61db21ab::UserConfiguration.getIsolationModeState(struct DataTypes.UserConfigurationMap,mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address))#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "VestingVault_02b48c03::VestingVault.getGrant(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "VotingEscrow_02ba21bc::VotingEscrow.withdraw()#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  },
+  "VotingPower_075486e9::VotingPower._stake(address,address,uint256,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "VotingPower_075486e9::VotingPower._writeCheckpoint(address,uint32,uint256,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "WadRayMath_53d63c2f::WadRayMath.rayToWad(uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "WadRayMath_53d63c2f::WadRayMath.wadMul(uint256,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "WadRayMath_53d63c2f::WadRayMath.wadToRay(uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "WhitePaperInterestRateModel_ae4ffd88::WhitePaperInterestRateModel.utilizationRate(uint256,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "Whitelist_a5be8b47::Whitelist.addAddressToWhitelist(address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "WithdrawalLocks_75ed0bcc::WithdrawalLocks.unlock(struct WithdrawalLocks.Locks,address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ve_82ab93af::ve._mint(address,uint256)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ve_82ab93af::ve._transferFrom(address,address,uint256,address)#B0": {
+   "n_paths": 7,
+   "buckets": {
+    "new_fields": 6,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "exec_env.block.timestamp",
+    "latest_block.timestamp"
+   ]
+  },
+  "ve_82ab93af::ve.merge(uint256,uint256)#B0": {
+   "n_paths": 9,
+   "buckets": {
+    "new_fields": 6,
+    "immutables": 2,
+    "coinbase": 1
+   },
+   "unclassified": [],
+   "env_differs": [
+    "exec_env.block.prevrandao",
+    "latest_block.timestamp"
+   ]
+  }
+ },
+ "totals": {
+  "new_fields": 541,
+  "immutables": 50,
+  "coinbase": 90,
+  "ctor_new": 297,
+  "addr_rows": 53,
+  "code_unprov": 1
+ },
+ "unclassified_total": 0,
+ "only_new": [],
+ "only_old": [],
+ "rows_with_unclassified": [],
+ "ctor_rows": [
+  "ArthLendingAMO_f944e9ba::ArthLendingAMO.fnxInputCFNXForUnwinding()#B0",
+  "ArthPool_bebc77b4::ArthPool.toggleCollateralPrice(uint256)#B0",
+  "PrimitiveEngine_58facc56::PrimitiveEngine._updateLastTimestamp(bytes32)#B0",
+  "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0",
+  "PrimitiveEngine_58facc56::PrimitiveEngine.balanceRisky()#B0",
+  "PrimitiveEngine_58facc56::PrimitiveEngine.withdraw(address,uint256,uint256)#B0",
+  "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#B0",
+  "Tranche_873582d5::Tranche.prefundedDeposit(address)#B0",
+  "UniswapPairOracle_438dc37b::UniswapPairOracle.consult(address,uint256)#B0"
+ ],
+ "addr_rows": [
+  "CheckDot_a3cd6969::CheckDot.burn(uint256)#B0",
+  "DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0",
+  "ERC20_31260819::ERC20.decreaseAllowance(address,uint256)#B0",
+  "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#B0",
+  "ModuleGlobals_fc62139a::ModuleGlobals._setTreasury(address)#B0"
+ ]
+}

@@ -1,0 +1,24 @@
+ok   상한 없음: 두 함수 케이스
+ok   상한 없음: generation_cap 없음
+ok   상한: 두 함수 모두 케이스
+ok   상한: functions_without_case = []
+ok   상한: generation_cap_cases = {func_timeout: 1}
+ok   상한: completeness 분리 집계(엔진 확인 1 · 상한 1)
+ok   상한 케이스 표시 kind
+ok   상한 케이스 표시 filled_by
+ok   상한 케이스 표시 limit
+ok   상한 케이스 engine_check
+ok   상한 함수 row stage
+ok   상한 케이스 값 = 상한 없는 케이스 값
+ok   다른 함수: 표시 없음·ok
+ok   요약 evaluate_time_s 기록
+ok   row time_s 기록
+ok   타깃 상한: 두 함수 모두 케이스
+ok   타깃 상한: functions_without_case = []
+ok   타깃 상한 표시 kind·limit
+ok   타깃 상한 함수 row stage
+ok   타깃 상한 뒤 함수 정상
+ok   타깃 상한 케이스 값 = 상한 없는 값
+ALL PASS 0
+
+--- stderr ---

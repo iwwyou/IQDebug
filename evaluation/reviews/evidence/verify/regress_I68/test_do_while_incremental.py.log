@@ -1,0 +1,56 @@
+  ok  본문 문장 수정 — update ok
+  ok  본문 문장 수정 — EXIT 같음
+  ok  본문 문장 수정 — 줄별 착지 상태 같음
+  ok  본문 문장 수정 — S1–S4
+  ok  본문 문장 추가 — update ok
+  ok  본문 문장 추가 — EXIT 같음
+  ok  본문 문장 추가 — 줄별 착지 상태 같음
+  ok  본문 문장 추가 — S1–S4
+  ok  본문 문장 삭제 — update ok
+  ok  본문 문장 삭제 — EXIT 같음
+  ok  본문 문장 삭제 — 줄별 착지 상태 같음
+  ok  본문 문장 삭제 — S1–S4
+  ok  본문에 if + break 추가 — update ok
+  ok  본문에 if + break 추가 — EXIT 같음
+  ok  본문에 if + break 추가 — 줄별 착지 상태 같음
+  ok  본문에 if + break 추가 — S1–S4
+  ok  본문에 if + continue 추가 — update ok
+  ok  본문에 if + continue 추가 — EXIT 같음
+  ok  본문에 if + continue 추가 — 줄별 착지 상태 같음
+  ok  본문에 if + continue 추가 — S1–S4
+  ok  본문의 if 삭제 — update ok
+  ok  본문의 if 삭제 — EXIT 같음
+  ok  본문의 if 삭제 — 줄별 착지 상태 같음
+  ok  본문의 if 삭제 — S1–S4
+  ok  while 조건 수정 — update ok
+  ok  while 조건 수정 — EXIT 같음
+  ok  while 조건 수정 — 줄별 착지 상태 같음
+  ok  while 조건 수정 — S1–S4
+  ok  do-while 뒤 문장 추가 — update ok
+  ok  do-while 뒤 문장 추가 — EXIT 같음
+  ok  do-while 뒤 문장 추가 — 줄별 착지 상태 같음
+  ok  do-while 뒤 문장 추가 — S1–S4
+  ok  편집 두 번 연속 — update ok
+  ok  편집 두 번 연속 — EXIT 같음
+  ok  편집 두 번 연속 — 줄별 착지 상태 같음
+  ok  편집 두 번 연속 — S1–S4
+  ok  중첩 do-while 안쪽 본문 수정 — update ok
+  ok  중첩 do-while 안쪽 본문 수정 — EXIT 같음
+  ok  중첩 do-while 안쪽 본문 수정 — 줄별 착지 상태 같음
+  ok  중첩 do-while 안쪽 본문 수정 — S1–S4
+  ok  중첩 do-while 바깥 본문 추가 — update ok
+  ok  중첩 do-while 바깥 본문 추가 — EXIT 같음
+  ok  중첩 do-while 바깥 본문 추가 — 줄별 착지 상태 같음
+  ok  중첩 do-while 바깥 본문 추가 — S1–S4
+  ok  본문에 do-while 새로 추가 — update ok
+  ok  본문에 do-while 새로 추가 — EXIT 같음
+  ok  본문에 do-while 새로 추가 — 줄별 착지 상태 같음
+  ok  본문에 do-while 새로 추가 — S1–S4
+  ok  for 안 do-while 본문 수정 — update ok
+  ok  for 안 do-while 본문 수정 — EXIT 같음
+  ok  for 안 do-while 본문 수정 — 줄별 착지 상태 같음
+  ok  for 안 do-while 본문 수정 — S1–S4
+
+PASSED - 13 cases
+
+--- stderr ---

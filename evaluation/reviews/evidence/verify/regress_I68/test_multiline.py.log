@@ -1,0 +1,45 @@
+[1] 여러 줄 문장 = 한 줄 문장, 조건 노드 줄 = 원본 줄
+  ok  if 3줄 값
+  ok  if 3줄 조건 노드 줄
+  ok  if 2줄 값
+  ok  if 2줄 조건 노드 줄
+  ok  else if 3줄 값
+  ok  else if 3줄 조건 노드 줄
+  ok  연속 else if 값
+  ok  연속 else if 조건 노드 줄
+  ok  while 3줄 값
+  ok  while 3줄 조건 노드 줄
+  ok  for 5줄 값
+  ok  for 5줄 조건 노드 줄
+  ok  호출 여러 줄 값
+  ok  호출 여러 줄 조건 노드 줄
+[2] 증분 편집 = 새 분석 (한 줄·여러 줄)
+  ok  한 줄 본문 추가 값
+  ok  한 줄 본문 추가 저장소
+  ok  한 줄 조건 수정 값
+  ok  한 줄 조건 수정 저장소
+  ok  한 줄 else if 조건 수정 값
+  ok  한 줄 else if 조건 수정 저장소
+  ok  한 줄 앞에 추가 값
+  ok  한 줄 앞에 추가 저장소
+  ok  여러 줄 본문 추가 값
+  ok  여러 줄 본문 추가 저장소
+  ok  여러 줄 조건 수정 값
+  ok  여러 줄 조건 수정 저장소
+  ok  여러 줄 else if 조건 수정 값
+  ok  여러 줄 else if 조건 수정 저장소
+  ok  여러 줄 앞에 추가 값
+  ok  여러 줄 앞에 추가 저장소
+[3] import 레코드
+  ok  named 한 줄
+  ok  named 여러 줄
+  ok  공백 없는 import
+  ok  별칭 거부 {A as Z}
+  ok  별칭 거부 * as X
+  ok  별칭 거부 "x" as X
+  ok  경로 안 as 허용
+  ok  두 문장 거부
+  ok  여러 줄 import 뒤 분석
+실패 0
+
+--- stderr ---

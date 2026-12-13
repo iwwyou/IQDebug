@@ -1,0 +1,33 @@
+# b5_ga100c: 함수 99, 추적 없는 행 1 ['CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0']
+# 표지별 함수 수 (표지는 판정이 아니다): {'M1': 9, 'M1s': 9, 'M2': 1, 'M2_small': 2, 'any': 9}
+  M1  AOC_BEP.transferFrom(address,address,uint256)#B0  slots=2
+  M1  AccessControlEnumerable.grantRole(bytes32,address)#B0  slots=1
+  M1  AgriUTToken._transfer(address,address,uint256)#B0  slots=2
+  M1  AgriUTToken.burnFrom(address,uint256)#B0  slots=1
+  M1  Counters.decrement(struct Counters.Counter)#B0  slots=1
+  M1  DepositSecurityModule._addGuardian(address)#B0  slots=1
+  M1  ve._mint(address,uint256)#B0  slots=1
+  M1  ve._transferFrom(address,address,uint256,address)#B0  slots=2
+  M1  ve.merge(uint256,uint256)#B0  slots=2
+  M1s AOC_BEP.transferFrom(address,address,uint256)#B0  slots=2
+  M1s AccessControlEnumerable.grantRole(bytes32,address)#B0  slots=1
+  M1s AgriUTToken._transfer(address,address,uint256)#B0  slots=2
+  M1s AgriUTToken.burnFrom(address,uint256)#B0  slots=1
+  M1s Counters.decrement(struct Counters.Counter)#B0  slots=1
+  M1s DepositSecurityModule._addGuardian(address)#B0  slots=1
+  M1s ve._mint(address,uint256)#B0  slots=1
+  M1s ve._transferFrom(address,address,uint256,address)#B0  slots=2
+  M1s ve.merge(uint256,uint256)#B0  slots=2
+  M2  ve.merge(uint256,uint256)#B0  line 829 M=255 I=510
+  M2_small AOC_BEP.transferFrom(address,address,uint256)#B0  line 431 M=4 I=4
+  M2_small AOC_BEP.updateUserInfo(address,uint256,uint256)#B0  line 431 M=4 I=4
+# 표지 밖 루프(꼴 밖·while·작은 상한 도달): {'while': 3, 'bound_not_literal': 10, 'small_bound_reached': 2}
+# 시간 sec_function: 전체 {'n': 99, 'mean': 7.305, 'q1': 2.605, 'median': 3.28, 'q3': 3.9, 'p90': 5.146, 'max': 385.97, 'sum': 723.15}
+  M1   표지만 {'n': 9, 'mean': 46.344, 'q1': 3.24, 'median': 3.59, 'q3': 5.13, 'p90': 82.602, 'max': 385.97, 'sum': 417.1}
+  M1   표지 뺌 {'n': 90, 'mean': 3.401, 'q1': 2.6, 'median': 3.225, 'q3': 3.848, 'p90': 4.684, 'max': 7.21, 'sum': 306.05}
+  M1s  표지만 {'n': 9, 'mean': 46.344, 'q1': 3.24, 'median': 3.59, 'q3': 5.13, 'p90': 82.602, 'max': 385.97, 'sum': 417.1}
+  M1s  표지 뺌 {'n': 90, 'mean': 3.401, 'q1': 2.6, 'median': 3.225, 'q3': 3.848, 'p90': 4.684, 'max': 7.21, 'sum': 306.05}
+  M2   표지만 {'n': 1, 'mean': 385.97, 'q1': 385.97, 'median': 385.97, 'q3': 385.97, 'p90': 385.97, 'max': 385.97, 'sum': 385.97}
+  M2   표지 뺌 {'n': 98, 'mean': 3.441, 'q1': 2.603, 'median': 3.26, 'q3': 3.88, 'p90': 4.906, 'max': 7.21, 'sum': 337.18}
+  any  표지만 {'n': 9, 'mean': 46.344, 'q1': 3.24, 'median': 3.59, 'q3': 5.13, 'p90': 82.602, 'max': 385.97, 'sum': 417.1}
+  any  표지 뺌 {'n': 90, 'mean': 3.401, 'q1': 2.6, 'median': 3.225, 'q3': 3.848, 'p90': 4.684, 'max': 7.21, 'sum': 306.05}

@@ -1,0 +1,165 @@
+{
+ "case_id": "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa|Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol|SpaceMonkey|17447:124:2",
+ "target": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol",
+ "file": "norm_sources/SpaceMonkey_84e54382/SPMK/SpaceMonkey.sol",
+ "contract": "SpaceMonkey",
+ "function": "transferToAddressETH",
+ "sig": "transferToAddressETH(address payable,uint256)",
+ "tier": "T2",
+ "visibility": "private",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "recipient",
+   "type": "address payable",
+   "value": "a1"
+  },
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "address(this).balance",
+   "reason": "잔고 칸 없이 value 를 보낸다 — 대상 잔고가 입력이 아니다(recipient.transfer)",
+   "code": "value_transfer_balance",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "recipient": {
+   "t": "address",
+   "id": 65537
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.3",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.3",
+  "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+  "slot_fingerprint": "8b500fe85be94c95",
+  "source_sha256": {
+   "ERC/IERC20.sol": "6eb55aa79454921e54cc1debd1232f82ffae4ab99a5c33d1dbef28e6ee0cbf6a",
+   "ERC/IERC223Recipient.sol": "99c69faf10f9d46e7ba69091e4cc724fc0e5e36220d2b3fcaab563bec5f2725a",
+   "SPMK/SpaceMonkey.sol": "a1a2b7614819ce46a8ba1888c928622322400b39b974f7575cdac08b70ed3610",
+   "SPMK/SpaceMonkeyStorage.sol": "2ddeae084dd3bd728e1e06ffd0bf379b52b9f93a22bc74c8c6c8476b37a26929",
+   "library/Address.sol": "59847c0f6337a0668fbcf950bfea4920b03948cd3fc03ec6a9a280da0fca4fb3",
+   "library/Context.sol": "0a43cd4fca8239a14c535a3b7c2ca6f33367904350f52dee964f5566e6bb2e26",
+   "library/Ownable.sol": "de265ac192b073a7f74772dc2bae3bf788a682f0ba2ad6fafc380672f2c667d4",
+   "library/PCS.sol": "e33b8654a0ed509668ba9165d2d882bb94cd08c89ca1d5d74a5ac75963cd28aa"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

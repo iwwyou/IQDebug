@@ -16,6 +16,27 @@ from __future__ import annotations
 import collections
 import re
 
+def _straight_getter(cd):
+    """(DECISIONS 27-11 직선 규칙, D10) modifier 없음 · 본문 = require/assert 문·지역 선언 … 마지막 return 식 하나."""
+    if cd.get("modifiers"):
+        return False
+    st = ((cd.get("body") or {}).get("statements")) or []
+    if not st or st[-1].get("nodeType") != "Return" or st[-1].get("expression") is None:
+        return False
+    for x in st[:-1]:
+        t = x.get("nodeType")
+        if t == "VariableDeclarationStatement":
+            continue
+        if t == "ExpressionStatement":
+            e = x.get("expression") or {}
+            f = e.get("expression") or {}
+            if e.get("nodeType") == "FunctionCall" and f.get("nodeType") == "Identifier" and f.get("name") in ("require", "assert"):
+                continue
+        return False
+    return True
+
+
+YUL_WORLD = {"extcodesize", "extcodehash", "balance", "returndatasize", "blockhash", "gas"}   # (27-40 (다)) 입력 밖 세계 읽기
 MAX_DEPTH = 3
 # (2026-12-12, LOG_impl I-48) 외부 호출 기록(27-34·27-35)만 엔진 슬롯 도출과 같은 깊이까지 내려간다(engine_api: depth > 6 이면 멈춤).
 #   비교(C2)·읽기 뿌리 집계는 MAX_DEPTH 그대로 — 그 결과는 바뀌지 않는다.
@@ -112,6 +133,19 @@ class Walk:
         # (2026-12-12 사용자 결정, DECISIONS 27-34·27-35 — LOG_impl I-48) 외부 호출 기록: 컨트랙트 타입 수신자 호출(입력 칸 없음)과
         #   인터페이스 호출 지점별 인자(같은 IReturn 칸이 서로 다른 인자를 덮는지). 값은 정하지 않는다 — 생성기가 빈칸 행을 남긴다.
         self.contract_calls, self.iface_calls, self._loops = [], [], []
+        # (2026-12-12, DECISIONS 27-37 (2)) 지역 memory struct 필드 ← 식 대입 기억(`reserveCache.aTokenAddress = reserve.aTokenAddress`)과
+        #   함수가 돌려준 지역 변수(`return reserveCache;`) — 외부 호출 수신자를 진입 이름 식으로 풀 때 쓴다
+        self._field_alias, self._ret_decl, self._last_ret = {}, None, None
+        # (2026-12-12, DECISIONS 27-31·27-32 — 경계 중심 기준점 d2-b) 검사 조건(갈래 종류·그 앞에서 쓰인 이름)·배열 index 로 쓰인 칸·쓰인 이름
+        self.checks, self.array_index_keys, self._written = [], set(), set()
+        # (27-31 (다), VERIFY_I-54 지적) 폭 0 고정 대상: 진입 칸 → kind(loop_bound | array_index | mapping_key). 지역 변수 값 별칭·callee 반환식
+        self.fixed_keys, self._val_alias, self._ret_expr, self._last_ret_expr = {}, {}, None, None
+        # (2026-12-12, DECISIONS 27-40·27-41 — LOG_impl I-61) 입력 밖 값 읽기(env_reads)·value 전송·쓰기 전용 경로·memory 복사 키 풀이·AST 쪽 Yul 정적 판정
+        self.env_reads, self.value_transfers, self.yul_ast = [], [], []
+        self.pure_write_paths, self.read_paths, self.key_resolved = set(), set(), {}
+        self._call_straight = set()           # (27-11·D10) 직선 getter 호출 노드 id — modifier 없음, require/assert·지역 선언 뒤 마지막 return 하나
+        self._call_ret = {}                   # 내부 호출 노드 id → callee 반환식(식 안의 호출 `ERC721.balanceOf(from) - 1` 을 따라가려고)
+        self._ptr_alias = {}                  # 지역 storage 포인터 선언 id → (초기화식, 치환) — `ReserveData storage reserve = reservesData[asset];`
         self._walk_function(target_fn, {}, 0, [target_fn.get("name") or "?"])
 
     # ── 호출 대상 ──
@@ -183,6 +217,11 @@ class Walk:
         t = n.get("nodeType")
         if t == "FunctionCall":
             self._note_external(n, subst)
+            self._note_lowlevel(n, subst)
+        elif t == "InlineAssembly":
+            self._note_yul(n)
+        elif t in ("IndexAccess", "MemberAccess"):
+            self.read_paths.add(_raw(n).replace(" ", ""))
         if depth > MAX_DEPTH:
             # 외부 호출 기록만을 위한 깊이 — 비교·읽기는 모으지 않는다(반복 문맥과 callee 하강은 유지)
             loop = t in ("WhileStatement", "ForStatement", "DoWhileStatement")
@@ -194,6 +233,7 @@ class Walk:
                 self._loops.pop()
             if t == "FunctionCall" and depth < EXT_DEPTH:
                 self._descend(n, subst, depth, via, ctx_fn)
+            self._post(n, subst)
             return
         if t == "Identifier":
             self._note_read(n, subst)
@@ -205,14 +245,19 @@ class Walk:
             e = n.get("expression") or {}
             if e.get("nodeType") == "Identifier" and e.get("name") in ("require", "assert") and n.get("arguments"):
                 self._collect(n["arguments"][0], subst, depth, via, n.get("expression", {}).get("name"))
+                self._note_check(n["arguments"][0], subst, e.get("name"), "check", n)
         elif t in ("IfStatement", "WhileStatement", "ForStatement", "DoWhileStatement", "Conditional"):
             c = n.get("condition")
             if c is not None:
                 self._collect(c, subst, depth, via, t)
+                br = (_if_branch(n) if t == "IfStatement" else
+                      "loop" if t in ("WhileStatement", "ForStatement", "DoWhileStatement") else "plain")
+                self._note_check(c, subst, t, br, n)
         if t == "Assignment":
             # 대입의 왼쪽(이름·경로)은 쓰기 — 읽기로 세지 않는다. 오른쪽·왼쪽 안의 index 는 읽기
             self._walk_lhs(n.get("leftHandSide"), subst, depth, via, ctx_fn, compound=n.get("operator") != "=")
             self._walk(n.get("rightHandSide"), subst, depth, via, ctx_fn)
+            self._post(n, subst)
             return
         loop = t in ("WhileStatement", "ForStatement", "DoWhileStatement")
         if loop:
@@ -223,6 +268,187 @@ class Walk:
             self._loops.pop()
         if t == "FunctionCall" and depth < EXT_DEPTH:
             self._descend(n, subst, depth, via, ctx_fn)
+        self._post(n, subst)
+
+    def _local_decl(self, ident):
+        """식별자가 가리키는 지역 변수 선언(상태변수·파라미터 치환 대상이 아닌 VariableDeclaration) | None."""
+        if not isinstance(ident, dict) or ident.get("nodeType") != "Identifier":
+            return None
+        d = self.ast.nodes.get(ident.get("referencedDeclaration"))
+        if d is None or d.get("nodeType") != "VariableDeclaration" or d.get("stateVariable"):
+            return None
+        return d
+
+    def _note_index(self, n, subst):
+        """(27-31 (다)) 배열 index·정수 mapping 키 식에서 읽히는 진입 칸을 폭 0 고정 대상으로(읽기·대입 왼쪽 모두).
+        (27-40 (마)) index 가 지역 값(memory 복사본 등)이라 render 가 못 하는 접근은 별칭으로 진입 이름 키를 풀어 둔다 — 그 뿌리가
+        이 지점 전에 쓰였으면 진입 값 키가 아니므로 풀지 않는다."""
+        bt = _type_string(n.get("baseExpression") or {})
+        ix = n.get("indexExpression")
+        if self.render(n, subst) is None:
+            alt = self._render_alias(n, subst)
+            if alt and not ({x for x in re.findall(r"[A-Za-z_$][\w$]*", alt)} & self._written):
+                self.key_resolved.setdefault(_raw(n).replace(" ", ""), set()).add(alt)
+        if re.search(r"\[\d*\]( storage| memory| calldata)?( ref| pointer)?$", bt):
+            ik = self.render(ix, subst)
+            if ik:
+                self.array_index_keys.add(ik)
+            self._fix_reads(ix, subst, "array_index")
+        elif bt.startswith("mapping(") and re.match(r"u?int\d*$", _type_string(ix or {}).split(" ")[0] or ""):
+            self._fix_reads(ix, subst, "mapping_key")       # 정수 mapping 키 — 규칙 A(B.1-6)를 AST 로 함께 지킨다
+
+    def _fix_reads(self, expr, subst, kind):
+        """(27-31 (다)) 식에서 읽히는 진입 칸을 폭 0 고정 대상으로 — 지역 변수 값·callee 파라미터·struct 생성식·memory 필드 별칭을 따라간다."""
+        out = set()
+        self._entry_reads(expr, subst, out, 0)
+        for k in out:
+            ks = self.fixed_keys.setdefault(k, [])
+            if kind not in ks:
+                ks.append(kind)                     # (VERIFY_I-56 권고) 사유를 첫 경로 하나가 아니라 목록으로
+
+    def _entry_reads(self, n, subst, out, depth):
+        if not isinstance(n, dict) or depth > 16:
+            return
+        t = n.get("nodeType")
+        if t == "FunctionCall" and n.get("kind") in (None, "functionCall"):
+            ret = self._call_ret.get(id(n))
+            if ret is not None:
+                self._entry_reads(ret[0], ret[1], out, depth + 1)   # 내부 호출 — callee 반환식(파라미터는 호출 쪽 인자로)
+            for a in n.get("arguments") or []:
+                self._entry_reads(a, subst, out, depth + 1)
+            return
+        if t in ("Identifier", "MemberAccess", "IndexAccess"):
+            r = self._render_alias(n, subst)
+            if r is not None:
+                out.add(r)
+            elif t == "Identifier":
+                d = self.ast.nodes.get(n.get("referencedDeclaration"))
+                if d is not None and d["id"] in subst:
+                    a, s2 = subst[d["id"]]
+                    self._entry_reads(a, s2, out, depth + 1)
+                elif d is not None and d["id"] in self._val_alias:
+                    a, s2 = self._val_alias[d["id"]]
+                    self._entry_reads(a, s2, out, depth + 1)
+                return
+        for ch in _sorted_children(n):
+            self._entry_reads(ch, subst, out, depth + 1)
+
+    def _note_check(self, cond, subst, kind, branch, node):
+        """(27-31) 기준점용 검사 조건 — kind(require·assert·IfStatement·…), branch(check | revert | return | plain | loop), 그 앞에서 쓰인 이름."""
+        self.checks.append({"cond": cond, "subst": subst, "kind": kind, "branch": branch,
+                            "written": frozenset(self._written), "where": self.ast.where(node)})
+
+    def _write_root(self, lhs, subst):
+        r = self.render(lhs, subst) if isinstance(lhs, dict) else None
+        if r:
+            self._written.add(re.split(r"[\[.]", r, 1)[0])
+
+    def _post(self, n, subst):
+        """(27-37 (2)) 자식 순회 뒤: memory struct 필드 대입·반환 변수·호출 결과로 받은 지역 변수의 필드 별칭을 기억한다.
+        (27-31) 진입 이름 쓰기(대입 왼쪽·증감·delete 의 뿌리)와 배열 index 로 쓰인 칸도 여기서 기록한다."""
+        t = n.get("nodeType")
+        if t == "Assignment":
+            self._write_root(n.get("leftHandSide"), subst)
+            if n.get("operator") == "=" and (n.get("leftHandSide") or {}).get("nodeType") in ("IndexAccess", "MemberAccess"):
+                self.pure_write_paths.add(_raw(n.get("leftHandSide")).replace(" ", ""))
+        elif t == "UnaryOperation" and n.get("operator") in ("++", "--", "delete"):
+            self._write_root(n.get("subExpression"), subst)
+        elif t == "IndexAccess":
+            self._note_index(n, subst)
+        elif t in ("WhileStatement", "ForStatement", "DoWhileStatement"):
+            self._fix_reads(n.get("condition"), subst, "loop_bound")
+        elif t == "Return" and n.get("expression") is not None:
+            self._ret_expr = (n.get("expression"), subst)
+        if t == "Assignment" and n.get("operator") == "=":
+            lhs, rhs = n.get("leftHandSide") or {}, n.get("rightHandSide") or {}
+            if lhs.get("nodeType") == "MemberAccess":
+                d = self._local_decl(lhs.get("expression"))
+                if d is not None and d["id"] not in subst:
+                    self._field_alias[(d["id"], lhs.get("memberName"))] = (rhs, subst)
+            elif lhs.get("nodeType") == "Identifier":
+                d = self._local_decl(lhs)
+                if d is not None:
+                    self._ptr_alias.pop(d["id"], None)       # 다시 묶인 storage 포인터는 초기화식으로 풀지 않는다
+                    self._val_alias.pop(d["id"], None)
+                    if rhs.get("nodeType") == "FunctionCall":
+                        self._copy_ret(rhs, d["id"])
+        elif t == "VariableDeclarationStatement":
+            decls = [x for x in (n.get("declarations") or []) if x]
+            init = n.get("initialValue")
+            if len(decls) == 1 and isinstance(init, dict) and init.get("nodeType") == "FunctionCall":
+                self._copy_ret(init, decls[0]["id"])
+            if len(decls) == 1 and isinstance(init, dict) and decls[0].get("storageLocation") == "storage":
+                self._ptr_alias[decls[0]["id"]] = (init, subst)
+            if len(decls) == 1 and isinstance(init, dict):
+                if init.get("nodeType") == "FunctionCall" and self._last_ret_expr and self._last_ret_expr[0] == id(init) \
+                        and self._last_ret_expr[1] is not None:
+                    self._val_alias[decls[0]["id"]] = self._last_ret_expr[1]      # `uint n = balanceOf(to)` → callee 반환식
+                else:
+                    self._val_alias[decls[0]["id"]] = (init, subst)
+        elif t == "Return":
+            d = self._local_decl(n.get("expression"))
+            if d is not None:
+                self._ret_decl = d["id"]
+
+    def _copy_ret(self, call, decl_id):
+        """호출이 돌려준 callee 지역 변수의 필드 별칭을 받는 지역 변수로 옮긴다."""
+        if self._last_ret is None or self._last_ret[0] != id(call) or self._last_ret[1] is None:
+            return
+        src = self._last_ret[1]
+        for (did, f), v in list(self._field_alias.items()):
+            if did == src:
+                self._field_alias[(decl_id, f)] = v
+
+    def _render_alias(self, n, subst, depth=0):
+        """(27-37 (2)) 수신자 식을 진입 이름 식으로 — render 가 못 하면 지역 memory struct 필드 별칭·파라미터 치환을 따라간다."""
+        if not isinstance(n, dict) or depth > 12:
+            return None
+        r = self.render(n, subst)
+        if r is not None:
+            return r
+        t = n.get("nodeType")
+        if t == "TupleExpression" and len(n.get("components") or []) == 1:
+            return self._render_alias(n["components"][0], subst, depth + 1)
+        if t == "Identifier":
+            d = self.ast.nodes.get(n.get("referencedDeclaration"))
+            if d is not None and d["id"] in subst:
+                a, s2 = subst[d["id"]]
+                return self._render_alias(a, s2, depth + 1)
+            if d is not None and d["id"] in self._ptr_alias:
+                a, s2 = self._ptr_alias[d["id"]]          # 지역 storage 포인터 — 초기화식 위치(옮겨 쓰지 않은 포인터만, 이름 수준)
+                return self._render_alias(a, s2, depth + 1)
+            return None
+        if t == "MemberAccess":
+            b, s = n.get("expression") or {}, subst
+            while b.get("nodeType") == "Identifier":
+                d = self.ast.nodes.get(b.get("referencedDeclaration"))
+                if d is not None and d["id"] in s:
+                    b, s = s[d["id"]]
+                    continue
+                if d is not None and d["id"] in self._val_alias and (d["id"], n.get("memberName")) not in self._field_alias:
+                    b, s = self._val_alias[d["id"]]
+                    continue
+                break
+            if b.get("nodeType") == "FunctionCall" and b.get("kind") == "structConstructorCall":
+                a = _struct_field(self.ast, b, n.get("memberName"))   # `P({n: cnt}).n` → cnt
+                return None if a is None else self._render_alias(a, s, depth + 1)
+            d = self._local_decl(b)
+            if d is not None and (d["id"], n.get("memberName")) in self._field_alias:
+                a, s2 = self._field_alias[(d["id"], n.get("memberName"))]
+                return self._render_alias(a, s2, depth + 1)
+            bs = self._render_alias(b, s, depth + 1)
+            return None if bs is None else "%s.%s" % (bs, n.get("memberName"))
+        if t == "IndexAccess":
+            bs = self._render_alias(n.get("baseExpression"), subst, depth + 1)
+            ix = self._render_alias(n.get("indexExpression"), subst, depth + 1)
+            return None if bs is None or ix is None else "%s[%s]" % (bs, ix)
+        if t == "FunctionCall" and n.get("kind") == "typeConversion" and len(n.get("arguments") or []) == 1:
+            e = n.get("expression") or {}
+            tn = e.get("typeName")
+            nm = e.get("name") or (tn.get("name") if isinstance(tn, dict) else tn)
+            inner = self._render_alias(n["arguments"][0], subst, depth + 1)
+            return None if inner is None or not nm else "%s(%s)" % (str(nm).replace(" ", ""), inner)
+        return None
 
     def _descend(self, n, subst, depth, via, ctx_fn):
         """내부·라이브러리 호출이면 callee 본문으로 들어간다(파라미터 → 호출 쪽 인자 치환)."""
@@ -234,7 +460,111 @@ class Walk:
             if recv is not None:
                 args = [recv] + args
             cs = {p["id"]: (a, subst) for p, a in zip(ps, args)}
+            self._ret_decl, self._ret_expr = None, None
             self._walk_function(cd, cs, depth + 1, via + [cd.get("name")])
+            self._last_ret = (id(n), self._ret_decl)
+            self._last_ret_expr = (id(n), self._ret_expr)
+            if self._ret_expr is not None:
+                self._call_ret[id(n)] = self._ret_expr
+                if _straight_getter(cd):
+                    self._call_straight.add(id(n))
+
+    def _zero(self, v, subst):
+        """(27-46) 보내는 값이 상수 0 인가 — callee 파라미터면 이 경로(호출 지점)의 인자로 따라간다. 모르면 0 이 아니다(보수적)."""
+        c = self.const(v, subst) if isinstance(v, dict) else None
+        return c is not None and c[0] == "int" and c[1] == 0
+
+    def _eth(self, kind, text, where):
+        self.value_transfers.append({"kind": kind, "text": text, "where": where})
+
+    def _note_lowlevel(self, call, subst):
+        """(27-40 (나)(다)) 저수준 호출 결과·gasleft() 를 기록한다. "결과를 쓴다" = 호출의 부모가 식 문장이 아님.
+        (2026-12-12 사용자 결정, DECISIONS 27-46 — C8 대체) ETH 를 보내는 코드(`value_transfers`, 종류 kind)를 기록한다 — 폐포에 하나라도 있으면
+        케이스는 unsupported(eth_transfer). 보내는 값이 상수 0 이면(callee 파라미터는 이 호출 경로의 인자로 따라가 리터럴 0) 대상이 아니다.
+        Walk 는 callee 본문을 호출 지점마다 그 치환으로 다시 걸으므로 "모든 호출 지점에서 0" 이면 기록이 남지 않는다."""
+        e = call.get("expression") or {}
+        opts = None
+        if e.get("nodeType") == "FunctionCallOptions":
+            opts = e
+            e = e.get("expression") or {}
+        par = self.ast.parent.get(call.get("id"))
+        used = (par or {}).get("nodeType") != "ExpressionStatement"
+        where = self.ast.where(call)
+        args = call.get("arguments") or []
+        if e.get("nodeType") == "Identifier" and e.get("name") == "gasleft":
+            self.env_reads.append({"code": "gasleft", "text": "gasleft()", "where": where})
+            return
+        if e.get("nodeType") == "Identifier" and e.get("name") in ("selfdestruct", "suicide"):
+            self._eth("selfdestruct", "selfdestruct(%s)" % (_raw(args[0]) if args else ""), where)
+            return
+        val = None
+        if opts is not None and "value" in (opts.get("names") or []):
+            val = (opts.get("options") or [None] * 8)[(opts.get("names") or []).index("value")]
+        if e.get("nodeType") == "NewExpression":
+            # (2026-12-12 사용자 결정, 27-46 덧붙임) `new C{value: v}()`·`new C{salt: s, value: v}()` — 생성하며 내 잔고에서 v 를 보낸다,
+            #   모자라면 생성이 실패해 revert(송금과 같은 실패 경로). 상수 0 판정은 다른 value 꼴과 같다(호출 경로 치환)
+            if val is not None and not self._zero(val, subst):
+                self._eth("new_value", "%s{value: %s}" % (_raw(e), _raw(val)), where)
+            return
+        if e.get("nodeType") != "MemberAccess":
+            return
+        m = e.get("memberName")
+        bt = _type_string(e.get("expression") or {})
+        if val is not None and not self._zero(val, subst):
+            # `x.call{value: v}(…)` · 고수준 `IWETH(w).deposit{value: v}()`
+            self._eth("call_value" if bt.startswith("address") else "opt_value",
+                      "%s.%s{value: %s}" % (_raw(e.get("expression")), m, _raw(val)), where)
+        if not bt.startswith("address"):
+            return
+        if m in ("call", "staticcall", "delegatecall", "send") and used:
+            self.env_reads.append({"code": "lowlevel_result", "text": "%s.%s" % (_raw(e.get("expression")), m), "where": where})
+        if m in ("transfer", "send") and args and not self._zero(args[0], subst):
+            self._eth(m, "%s.%s(%s)" % (_raw(e.get("expression")), m, _raw(args[0])), where)
+
+    def _note_yul(self, n):
+        """(27-40 (다)·27-41) InlineAssembly: 입력 밖 세계 읽기(빈칸 사유)와 AST 쪽 정적 미지원 판정(엔진 yul_static 과 대조용)."""
+        try:
+            from engine_api import yul_builtin_kind
+        except Exception:                            # noqa: BLE001
+            yul_builtin_kind = None
+        where = self.ast.where(n)
+        fn = None
+        p = self.ast.parent.get(n.get("id"))
+        while p is not None and p.get("nodeType") not in ("FunctionDefinition", "ModifierDefinition"):
+            p = self.ast.parent.get(p.get("id"))
+        fn = (p or {}).get("name")
+        stack = [n.get("AST")]
+        while stack:
+            x = stack.pop()
+            if isinstance(x, list):
+                stack.extend(x)
+                continue
+            if not isinstance(x, dict):
+                continue
+            t = x.get("nodeType")
+            if t == "YulFunctionCall":
+                nm = (x.get("functionName") or {}).get("name")
+                if nm in YUL_WORLD:
+                    self.env_reads.append({"code": "yul_world_read", "text": "%s() in %s" % (nm, fn), "where": where})
+                if nm in ("call", "callcode") and len(x.get("arguments") or []) >= 3:
+                    # (27-46, M7 yul_call) Yul `call(g, to, v, …)` — v 가 리터럴 0 이 아니면 ETH 전송(Solidity 변수 참조는 값을 모르므로 보수적으로 전송)
+                    v = x["arguments"][2]
+                    if not (v.get("nodeType") == "YulLiteral" and str(v.get("value")) in ("0", "0x0", "0x00")):
+                        self._eth("yul_call", "%s(…, value) in %s" % (nm, fn), where)
+                if nm == "selfdestruct":
+                    self._eth("selfdestruct", "selfdestruct in %s (Yul)" % fn, where)
+                k = yul_builtin_kind(nm) if yul_builtin_kind else None
+                if k not in (None, "global"):
+                    self.yul_ast.append({"fn": fn, "kind": k, "what": nm})
+            elif t in ("YulIf", "YulForLoop", "YulSwitch", "YulFunctionDefinition", "YulLeave", "YulBreak", "YulContinue"):
+                self.yul_ast.append({"fn": fn, "kind": "control", "what": t})
+            elif t == "YulIdentifier" and str(x.get("name", "")).endswith((".slot", ".offset")):
+                # (2026-12-12, VERIFY_I-2026-12-12-67 확인 요청 — LOG_impl I-68) `.slot`·`.offset` 은 읽기(`p := s.slot`, History.load)도
+                #   해석기가 거부한다(YulEval) — 예전엔 대입 왼쪽만 세어 LockingVault.withdraw 의 `load` 가 engine_only 로 보였다.
+                self.yul_ast.append({"fn": fn, "kind": "pointer", "what": x.get("name")})
+            for v in x.values():
+                if isinstance(v, (dict, list)):
+                    stack.append(v)
 
     def _note_external(self, call, subst):
         """(DECISIONS 27-34·27-35) 외부 호출 하나를 기록한다. 수신자 타입이 interface 면 IReturn 칸 후보(호출 지점 원문 키·인자·반복 안에서
@@ -245,10 +575,14 @@ class Walk:
         if e.get("nodeType") != "MemberAccess":
             return
         d = self.ast.nodes.get(e.get("referencedDeclaration"))
-        if d is None or d.get("nodeType") != "FunctionDefinition":
+        getter = d is not None and d.get("nodeType") == "VariableDeclaration" and d.get("stateVariable") \
+            and d.get("visibility") == "public"
+        if d is None or (d.get("nodeType") != "FunctionDefinition" and not getter):
             return
         dc = self.ast.contract_of(d)
         kind = dc.get("contractKind") if dc is not None else None
+        if getter and kind != "contract":
+            return                                   # (VERIFY_I-48 (나)) public 상태변수 getter 는 contract 수신자일 때만 — 칸 없는 외부 호출
         if kind not in ("interface", "contract"):
             return
         base = e.get("expression") or {}
@@ -260,19 +594,36 @@ class Walk:
         text = "%s.%s()" % (_raw(base), e.get("memberName"))
         if kind == "contract":
             self.contract_calls.append({"text": text, "callee": "%s.%s" % (dc.get("name"), d.get("name")),
-                                        "mutability": d.get("stateMutability"), "where": self.ast.where(call)})
+                                        "mutability": "view(getter)" if getter else d.get("stateMutability"),
+                                        "where": self.ast.where(call)})
             return
+        par = self.ast.parent.get(call.get("id"))
+        if d.get("stateMutability") not in ("view", "pure") and (par or {}).get("nodeType") != "ExpressionStatement":
+            # (27-40 (가)) 결과를 쓰는 비-view 외부 호출 — IReturn 칸이 없다(엔진 ireturn_rejected)
+            self.env_reads.append({"code": "nonview_return", "text": text, "where": self.ast.where(call)})
         args = call.get("arguments") or []
         written = set().union(*self._loops) if self._loops else set()
-        varying = bool(written) and any(_names(a, subst, self.ast) & written for a in args)
-        ident = tuple(self.render(a, subst) or ("raw", _raw(a), id(subst)) for a in args)
-        self.iface_calls.append({"text": text, "args": ident, "loop_varying": varying, "where": self.ast.where(call)})
+        # (27-35) 인자, (27-37 (1)) 수신자 — 반복 안에서 쓰이는 이름을 쓰면 반복마다 바뀔 수 있다
+        varying = bool(written) and (any(_names(a, subst, self.ast) & written for a in args)
+                                     or bool(_names(base, subst, self.ast) & written))
+        recv = self._render_alias(base, subst)
+        ident = ((recv or ("raw", _raw(base))),) + tuple(self.render(a, subst) or ("raw", _raw(a), id(subst)) for a in args)
+        self.iface_calls.append({"text": text, "args": ident, "recv": recv, "loop_varying": varying,
+                                 "where": self.ast.where(call)})
 
     def iface_args(self):
         """(27-35, 칸을 넘는 인자 차이) IReturn 칸 키(공백 없는 호출 지점 원문) → 그 칸이 덮는 호출 지점들의 인자 꼴 집합."""
         by = collections.defaultdict(set)
         for c in self.iface_calls:
             by[c["text"].replace(" ", "")].add(c["args"])
+        return dict(by)
+
+    def recv_resolved(self):
+        """(27-37 (2)) IReturn 칸 키 → 수신자를 진입 이름 식으로 푼 꼴들(못 푼 지점은 넣지 않는다)."""
+        by = collections.defaultdict(set)
+        for c in self.iface_calls:
+            if c.get("recv"):
+                by[c["text"].replace(" ", "")].add(c["recv"])
         return dict(by)
 
     def varying_iface_keys(self):
@@ -293,6 +644,7 @@ class Walk:
         if t == "IndexAccess":
             self._walk_lhs(n.get("baseExpression"), subst, depth, via, ctx_fn, False)
             self._walk(n.get("indexExpression"), subst, depth, via, ctx_fn)
+            self._note_index(n, subst)                    # 대입 왼쪽의 index 도 폭 0 고정 대상(`_ownedTokens[to][length] = …`)
         elif t == "MemberAccess":
             self._walk_lhs(n.get("expression"), subst, depth, via, ctx_fn, False)
         elif t == "TupleExpression":
@@ -406,6 +758,37 @@ class Walk:
                 return "addr", c[1]
             return c
         return None
+
+
+def _if_branch(n):
+    """IfStatement 참 갈래의 꼴: revert(문장 하나가 revert·revert(...)·throw) | return(문장 하나가 return) | plain."""
+    tb = n.get("trueBody") or {}
+    stmts = tb.get("statements") if tb.get("nodeType") == "Block" else [tb]
+    stmts = [x for x in (stmts or []) if isinstance(x, dict)]
+    if len(stmts) != 1:
+        return "plain"
+    x = stmts[0]
+    t = x.get("nodeType")
+    if t in ("RevertStatement", "Throw"):
+        return "revert"
+    if t == "ExpressionStatement":
+        e = (x.get("expression") or {})
+        if e.get("nodeType") == "FunctionCall" and (e.get("expression") or {}).get("name") == "revert":
+            return "revert"
+    if t == "Return":
+        return "return"
+    return "plain"
+
+
+def _struct_field(ast, call, member):
+    """struct 생성식 `S({a: x, b: y})`·`S(x, y)` 에서 멤버의 인자 식 | None."""
+    args = call.get("arguments") or []
+    names = call.get("names") or []
+    if names:
+        return args[names.index(member)] if member in names else None
+    sd = ast.nodes.get((call.get("expression") or {}).get("referencedDeclaration"))
+    mems = [m.get("name") for m in (sd or {}).get("members") or []]
+    return args[mems.index(member)] if member in mems and mems.index(member) < len(args) else None
 
 
 def _raw(n):
@@ -675,6 +1058,36 @@ def _cast_to(c, ts):
     if ts == "bool":
         return c if c[0] == "bool" else None
     return c
+
+
+def fixed_immutables(ast: Ast, contract: dict) -> list:
+    """(2026-12-13, LOG_impl I-75 — 생성자 건너뛰기) 배포 계약(상속 선형화, 파생 쪽 우선)의 immutable 중 값이 소스로 정해지는 것:
+    선언 초기식이 있고 다시 대입하지 않으며 (가) 상수식이면 `const_expr`(값 = contract_constants 와 같은 계산 — 엔진은 constant 로 고정, 입력 칸 아님),
+    (나) `address(this)` 이면 `self`(값 = 배포 주소 — 엔진은 상수식이 아니라 입력 칸으로 둔다).
+    반환 [{name, declared_in, type, init, value}]. 생성자에서 대입하는 immutable 은 값이 배포 인자에 달려 여기 들지 않는다(읽으면 입력 칸)."""
+    consts = contract_constants(ast, contract)
+    assigned = {(x.get("leftHandSide") or {}).get("referencedDeclaration") for x in ast.nodes.values()
+                if x.get("nodeType") == "Assignment"}
+    for x in ast.nodes.values():                     # 튜플 대입 `(a, b) = …` 의 왼쪽도 대입이다
+        if x.get("nodeType") == "Assignment" and (x.get("leftHandSide") or {}).get("nodeType") == "TupleExpression":
+            assigned |= {(c or {}).get("referencedDeclaration") for c in x["leftHandSide"].get("components") or []}
+    out, seen = [], set()
+    for cid in contract.get("linearizedBaseContracts") or [contract["id"]]:
+        c = ast.nodes.get(cid) or {}
+        for d in c.get("nodes") or []:
+            if d.get("nodeType") != "VariableDeclaration" or d.get("mutability") != "immutable" or d["name"] in seen:
+                continue
+            seen.add(d["name"])
+            v = d.get("value")
+            if v is None or d["id"] in assigned:
+                continue
+            row = {"name": d["name"], "declared_in": c.get("name"), "type": _type_string(d)}
+            if (v.get("nodeType") == "FunctionCall" and v.get("kind") == "typeConversion" and v.get("arguments")
+                    and v["arguments"][0].get("nodeType") == "Identifier" and v["arguments"][0].get("name") == "this"):
+                out.append({**row, "init": "self", "value": "self"})
+            elif d["name"] in consts:
+                out.append({**row, "init": "const_expr", "value": consts[d["name"]]})
+    return out
 
 
 def contract_constants(ast: Ast, contract: dict) -> dict:

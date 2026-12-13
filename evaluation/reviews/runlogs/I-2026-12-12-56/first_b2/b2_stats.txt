@@ -1,0 +1,13 @@
+cases 98 invalid 0
+criterion B checked 30 violations 0
+moved [('ve.merge', {'_to': {'from': 1, 'to': 2, 'because': ['idToApprovals[1]', 'idToOwner[1]', 'locked[1].amount', 'locked[1].end', 'user_point_epoch[1]']}})]
+same_cell reasons {'external_effect_unmodeled': 1}
+fixed kinds {'control': 46, 'direct': 15, 'data': 67, 'array_index': 1, 'mapping_key': 4, 'loop_bound': 1}
+reinstantiate rows 8
+k-dist {0: 32, 1: 17, 2: 13, 3: 10, 4: 8, 5: 2, 6: 2, 7: 5, 9: 1, 12: 2, 13: 1, 14: 1, 15: 2, 51: 1, 60: 1}
+--- b1 -> b2 changes
+== EnumerableMap._get newly fixed ['map._indexes[key]']
+== Pool.getUserAccountData newly fixed ['_reservesCount', '_usersEModeCategory[user]']
+== Pool.setUserUseReserveAsCollateral newly fixed ['_reservesCount', '_usersEModeCategory[msg.sender]']
+== Strings.toHexString newly fixed ['length']
+== ve.merge invalid True -> False; iqdebug changed ['_to', 'idToApprovals[_to]', 'idToOwner[_to]', 'locked[_to].amount', 'locked[_to].end', 'user_point_epoch[_to]']

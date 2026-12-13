@@ -837,3 +837,1915 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 하네스 수정은 어느 쪽이든 필요 없다.
 3. 왜: 검증 세션 전달(구현 세션 회신, 2026-12-12).
 4. 상태: 기록 항목. 사용자 결정 대기(구현 세션 쪽).
+
+## B-2026-12-12-29 — d2-a.16 구체 실행 비교(B-25) + 놓지 못한 CG2 행 발견
+
+1. 무엇을: 하네스 실행(코드 수정 없음) `run_exec_v2.py --first 100 --only <a16 바뀐 8 함수> --out a16_changed_check`. 결과는 `results/exec/a16_changed_check.jsonl` 과 `.log`, 함수 목록은 scratchpad `a16_changed_defs.txt` 다.
+2. 왜: 검증 세션 전달(d2-a.16, VERIFY_I-2026-12-12-48). B-25 에 따라 바뀐 케이스를 구체 실행으로 비교한다.
+3. 검증 가능한 주장:
+   - (a) 로그 첫 줄: manifest d2-a.16, 182 케이스, 밖 0.
+   - (b) 10 기록 모두 직전 기록과 exit·E1·E2·path_sig·n_steps·sstore_seq·statements·SLOAD slot 집합·H 단계 ok 여부가 같다. 직전 기록은 Pool 두 함수와 Keep3r 가 `a15_changed_check_mockcap`, 나머지가 a9q 다. CToken.seizeInternal C0·C3 는 a9q 와 같이 H1 `abstract_unimplemented` 다. `mock_rounds` 도 같다.
+   - (c) `contract_receiver_return` 6 케이스는 하네스 입력이 같아 결과가 같은 것이 예상대로다.
+   - (d) `ireturn_varying_args` 4 케이스도 결과가 같다. 이유는 둘이다.
+     - GovernorAlpha.queue C0·C2a: CG2 mock 에서 selector 0xf2b06537(queuedTransactions)이 빠졌다. 그러나 두 케이스 모두 그 호출 전에 revert 한다(186 행 / 236 행, E2 false).
+     - Pool 두 C0: `IPriceOracleGetter(params.oracle).getAssetPrice()` 는 a9q·a15 에서도 `cg2_unresolved`(no_receiver)였다. 그래서 하네스는 그때도 기본 mock(1)을 줬다. a16 에서 IQDebug 쪽이 ⊤ 로 바뀌어 비로소 두 도구가 맞춰졌다.
+   - (e) **발견: 놓지 못한 CG2 행은 IQDebug 입력과 어긋난다.**
+     - d2-a.16 전체에서 externals 중 하네스가 mock 을 놓지 못하는 행은 71 행(16 케이스, 9 함수)이다. 사유는 `no_receiver` 56, `returns_member` 15 다. 케이스 completeness 는 full 6, partial 3, unsupported 7 이다.
+     - 71 행 모두 `iqdebug` 입력에 값이 있다. 하네스는 기본 mock 반환(1)이나 튜플 첫 word 만 준다.
+     - 그러니 이 케이스들에서 두 도구의 입력이 다르다. 27-27 범주이고, VERIFY_I-39 (A)의 입력 어긋남과 같은 꼴이다.
+     - CASE_SCHEMA 183 행은 `receiver_address` 가 null 이면 "baseline 이 실행 때 수신자 값을 읽어 정한다" 고 적는다. 하네스는 이것을 구현하지 않았다(`run_case` 829–835 행이 건너뛰고 기록만 함). 튜플·struct 멤버 반환(`returns`)도 EnvMock 이 그 자리에 값을 두지 못한다.
+     - 관련 미결: DECISIONS F-21(지역 별칭 수신자는 selector 가 같으면 baseline 이 구분 못 함).
+4. 상태: 검증 대기. (e)의 처리 방식은 결정이 필요하다. 하네스가 실행 때 수신자를 읽어 mock 을 놓을지(스키마대로), 생성기가 그 행을 ⊤ 로 비울지 등이다. 하네스 수정이면 사용자 승인이 필요하다.
+
+## B-2026-12-12-30 — 검증 회신 반영: B-2026-12-12-29 (VERIFY_B-2026-12-12-29), 입력 어긋남 목록 파일
+
+1. 무엇을: `evaluation/baselines/INPUT_MISMATCH_RECORDS.md` 를 새로 썼다(목록 문서).
+   - §1: 생성기 값 어긋남(EnumerableMap._get C0, Payment.approve C0·C2a, a9q ~ a14, a15 에서 해소).
+   - §2: CG2 미적용 16 케이스 71 행(d2-a.16 externals 기준, 미해결)을 케이스·행별로 열거했다.
+   - 하네스 결과 파일은 고치지 않는다. 집계 때 이 목록으로 거른다.
+2. 왜: 검증 세션 권고("16 케이스의 기존 기록을 입력 어긋남(CG2 미적용)으로 표시하고 비교 집계에서 따로 두어 달라").
+3. 번호별 상태: B-29 1·2 검증됨.
+   - 검증 세션 판단으로 71 행은 넷으로 갈린다.
+     - (1) 반복마다 바뀌는 수신자 → ⊤.
+     - (2) 생성기가 풀 수 있는 수신자 → 생성기.
+     - (3) 실행 중에만 정해지는 단일 수신자 → 하네스.
+     - (4) 튜플 반환 → 하네스 조립.
+   - 섞는 안으로 구현 세션에 결정 요청이 올라갔다.
+4. 상태: 기록 항목. 하네스 쪽 (3)(4)는 사용자 결정 뒤 승인을 받아 한다.
+
+## B-2026-12-12-31 — I-51 전달 기록(abstract 수신자, public getter)
+
+1. 무엇을: 파일 수정 없음. 전달 내용을 기록한다.
+   - 사용자 결정: IReturn 은 interface 로 부르는 호출에만 붙인다. abstract contract 도 인터페이스로 보지 않는다(27-34 문안 수정). CToken.seizeInternal 의 `comptroller.seizeAllowed()`, Comptroller 의 `oracle.getUnderlyingPrice()` 는 contract_receiver_return(⊤, partial)으로 남는다.
+   - 생성기 수정 예정(d2-a.17): 컨트랙트 타입 수신자의 public getter 호출도 contract_receiver_return 이다. ComptrollerG7._setCompSpeed C0 가 full → partial 이 된다. 하네스 입력은 바뀌지 않는다.
+   - d2-a.17 은 B-29(CG2 71 행) 결정과 묶어 재생성한다.
+2. 왜: 검증 세션 전달(VERIFY_I-2026-12-12-51).
+3. 다음 할 일(B-25): d2-a.17 이 오면 바뀐 케이스를 구체 실행으로 비교한다. `INPUT_MISMATCH_RECORDS.md` §2 를 그 판 기준으로 갱신한다.
+4. 상태: 기록 항목.
+
+## B-2026-12-12-32 — d2-a.17 구체 실행 비교(B-25), 입력 어긋남 목록 갱신
+
+1. 무엇을:
+   - 하네스 실행(코드 수정 없음) `--only <a17 바뀐 8 함수> --out a17_changed_check`. 결과는 `results/exec/a17_changed_check.jsonl`·`.log`, 함수 목록은 scratchpad `a17_changed_defs.txt` 다.
+   - `INPUT_MISMATCH_RECORDS.md` 를 고쳤다. §2 제목을 "d2-a.16 기준 목록(a9q ~ a16 기록에 해당)" 으로 바꾸고, §3 "d2-a.17 기준 남은 행" 을 더했다(12 케이스 45 행).
+2. 왜: 검증 세션 전달(DECISIONS 27-37, d2-a.17, VERIFY_I-2026-12-12-52).
+3. 검증 가능한 주장(비교 기준은 직전 기록이다: a16_changed_check, a15_changed_check_mockcap, 없으면 a9q):
+   - (a) 로그 첫 줄: manifest d2-a.17, 182 케이스, 밖 0. H 단계 ok 여부는 14 기록 모두 기준과 같다(RewardsManager 2 는 기준과 같이 H2 ctor_revert).
+   - (b) exit·E·path_sig·statements·SLOAD slot 이 같은 기록은 13 이다.
+     - 이 중 BorrowLogic 4 와 Pool.setUserUseReserveAsCollateral 은 n_steps 만 다르다. 새로 놓인 CG2 mock 이 케이스 값을 돌려주기 때문이다.
+     - BorrowLogic 의 cg2_mocks 는 a2 에 0x79ce6b8c 가, a3 에 0xe0753986·0xb1bf962d 가 더해졌다.
+     - Pool.setUser 는 a3·a5 mock 이 더해졌고 env 기본 mock 이 3 → 1 이다.
+   - (c) 경로가 바뀐 것은 Keep3rV2OracleFactory.work C0 하나다. 기준(a16)은 revert(294 행) 13 문장이었고, 이번에는 normal 14 문장이다.
+     - `KP3R.KPRH()` 가 이제 KP3R 상수 주소(lit1)에 CG2 mock(0x09aff02b → a4)으로 놓인다.
+     - 앞서는 기본 1 이 돌아와 다음 호출 수신자가 주소 0x1 이 됐다. 그러니 a16 까지의 기록은 입력 어긋남이었다(INPUT_MISMATCH_RECORDS §2 에 있음).
+   - (d) TokenVault._sendETHOrWETH C0 는 weth 상수 주소(…56cc2)에 balanceOf mock 이 놓였고 경로는 같다.
+   - (e) d2-a.17 externals 중 하네스가 못 놓는 행은 12 케이스 45 행이다(검증 세션 수치와 같음).
+4. 상태: 검증 대기. 27-37 (3)(4)의 하네스 수정은 사용자 승인 대기다.
+
+## B-2026-12-12-33 — 검증 회신 반영: B-2026-12-12-32 (VERIFY_B-2026-12-12-32)
+
+1. 무엇을: 파일 수정 없음. 상태와 덧붙임을 기록한다.
+2. 번호별 상태: B-32 (a)–(e) 검증됨.
+3. 덧붙임(검증 권고):
+   - RewardsManager.rescueTokens C0·C3 는 a9q 부터 지금까지 H2 `ctor_revert` 다. 그래서 d2-a.17 의 입력 변화(`token.*` 반복 수신자 비움)가 실행에 주는 영향은 확인할 수 없다.
+   - 하네스 (3)(4)를 고친 뒤에는 `INPUT_MISMATCH_RECORDS.md` §3 의 12 케이스를 다시 돌려 어긋남이 0 인지 확인한다(B-32 뒤 사용자에게 올린 확인 계획에 더한다).
+4. 상태: 기록 항목. 하네스 (3)(4) 수정은 사용자 승인 대기다.
+
+## B-2026-12-12-34 — 하네스 CG2 처리 수정(DECISIONS 27-37 (3)(4), 사용자 승인) + 확인 실행
+
+1. 무엇을:
+   - **코드 수정** `evaluation/baselines/harness/case_v2.py`(exec_record.py 는 고치지 않음):
+     - EnvMock: storage[k] = word 수 n, storage[k+1+i] = word i 로 바꿨다. 반환은 word max(n, 8) 개이고 놓지 않은 word 는 1 이다. n = 1 이면 예전과 같은 반환 바이트다. 단, n = 0(기본 mock)이면 k+1 을 읽지 않는다.
+     - `install_mock` 은 word 목록을 받는다.
+     - `return_word_index`·`_type_words`: AST 의 FunctionDefinition(functionSelector) 반환 매개변수로 `[i]`·`.멤버` 의 word 자리를 정한다. 동적 타입이거나 정할 수 없으면 H2 `cg2_return_layout` 이다.
+     - `call_targets`: callTracer 로 하위 호출 (주소, selector) 를 받는다.
+     - `run_case`:
+       - 수신자를 모르는 행은 루프에서 그 selector 를 받은 주소가 하나면 거기에 놓고 다시 실행한다.
+       - 주소가 둘 이상이거나 같은 selector 행끼리 값이 다르면 H2 `cg2_receiver_ambiguous` 다. 후보 주소에 실제 코드가 있으면 `cg2_receiver_has_code` 다. 같은 자리에 다른 값이면 `cg2_value_conflict` 다.
+       - 끝까지 호출되지 않은 행은 `materialize.cg2_not_called`, 실행 중에 찾은 행은 `cg2_runtime_resolved` 에 기록한다.
+     - 파일 머리말을 고쳤다.
+   - `INPUT_MISMATCH_RECORDS.md` §4 를 더했다.
+   - 실행:
+     - 45 행 12 케이스: `a17_cg2fix_mismatch12`.
+     - 반환 word 탐침: `cg2fix_probe`·`cg2fix_probe2`. install_mock 을 실행 중에만 감싸 `eth_call` 로 확인했다. 집계 제외다.
+     - 시범 100 함수 전체: `pilot_v2_100_a17_cg2fix`, 462.6 s.
+2. 왜: 사용자 승인 "제안대로 해줘"(2026-12-12, B-32 뒤 제안). 결과를 검증 세션에 전달하라는 사용자 지시도 있었다.
+3. 검증 가능한 주장:
+   - (a) 12 케이스(45 행) 모두 H ok 다. 처리 결과는 셋이다.
+     - 자리에 놓임 35: BorrowLogic 7×4, Pool.setUser 4, PoolConfigurator `.data` 3.
+     - 실행 중 수신자 4: PoolConfigurator `aclManager.isRiskAdmin()` 3 은 a4(= `getACLManager()` 값), Keep3r `getQuoteLimit()` 1 은 a4.
+     - 호출 안 됨 6: `isPoolAdmin` 3, `ProxyInterface(proxy).implementation()` 3.
+   - (b) 탐침: BorrowLogic `calculateInterestRates` 는 [170,180,190], `getSupplyData` 는 [210,220,230,240] 가 eth_call 반환과 같다. PoolConfigurator `getConfiguration` 은 [10], 실행 중 놓인 `isRiskAdmin` 은 [1] 이다.
+   - (c) 시범 전체 182 기록을 케이스마다 가장 최근 기준 기록과 비교했다. 기준은 a17_cg2fix_mismatch12 → a17 → a16 → a15 mockcap → a14 → a13 → a12 → a9q 순서로 찾았다.
+     - H 단계(ok·사유)는 182 모두 같다. H 실패 20 = ctor_revert 18 + abstract_unimplemented 2 다.
+     - H 성공 162 중 exit·E1·E2·path_sig·statements·sstore_seq 는 모두 같다.
+     - SLOAD (주소, slot) 집합이 다른 기록은 17 이다. 차이는 모두 `by_env_code` 읽기(EnvMock 코드가 한 읽기, DELEGATECALL 포함)이고 모두 "예전에만 있음" 이다. 새 EnvMock 이 n = 0 일 때 k+1 을 읽지 않기 때문이다.
+     - n_steps 가 다른 기록은 26 이다. mock 을 부르는 기록이고, EnvMock 바이트코드가 바뀌어 mock 실행 단계 수가 달라졌다. 그러니 n_steps 는 하네스 판 사이에 비교하지 않는다. 경로 지표는 statements·path_sig 를 쓴다.
+4. 상태: 검증 대기.
+
+## B-2026-12-12-35 — 검증 회신 반영: B-2026-12-12-34 (VERIFY_B-2026-12-12-34)
+
+1. 무엇을: 파일 수정 없음. 상태와 권고를 기록한다.
+2. 번호별 상태:
+   - B-34 (a)(c) 검증됨.
+   - (b) 탐침은 결과 파일 수준에서만 확인됐다. 구현 세션 엔진 작업 중이라 검증 세션이 다시 돌리지 않았다.
+   - 덧붙임: 12 케이스는 수정 전 기록(a17·a9q)과도 경로가 같다. 새로 놓인 값이 이 입력에서 경로를 바꾸지 않았다. 바뀐 것은 두 도구가 같은 값을 본다는 점이다.
+3. 검증 권고(사용자 승인 필요): 하네스 판(`case_v2.py`·`exec_record.py`·`run_exec_v2.py` 의 sha256 앞자리)을 실행 기록이나 로그 첫 줄에 남긴다. n_steps·by_env_code SLOAD 가 하네스 판에 따라 달라지므로, 실험 단계의 반복 측정에서 같은 판인지 확인하는 근거가 된다. baseline 판단도 같다.
+4. 상태: 기록 항목. 하네스 판 기록은 사용자 승인 대기다. 승인되더라도 구현 세션의 엔진 작업이 끝난 뒤에 실행 확인을 한다.
+
+## B-2026-12-12-36 — 전달 기록: DECISIONS 27-39, 재부팅 뒤 실행 대기
+
+1. 무엇을: 파일 수정 없음. 검증 세션 전달 두 건을 기록한다.
+   - DECISIONS 27-39: 경계 중심 생성기에서 두 칸의 기준점이 겹치면(예: ve.merge 의 `_from`·`_to` 가 둘 다 1) 나중 칸을 같은 비교를 만족하는 다음 값으로 옮기고 `moved_for_distinct` 로 따로 센다. d2-b.2 에 들어간다. 값만 바뀌므로 하네스 수정은 없다.
+   - 재부팅 알림: 재부팅 전 약속은 그대로다.
+     - d2-b.2 회귀 53 은 재부팅 전에 모두 통과했다(`runlogs/I-2026-12-12-56/summary.txt`).
+     - cases_b 재생성은 50/75 에서 끊겼고, 구현 세션이 다시 시작했다(약 13 분). 끝나면 LOG_impl I-56 에 "d2-b.2 = 생성기 최종 후보" 검증 요청이 올라온다.
+     - 그 뒤 검증 세션 회귀(53) → baseline 재개 알림 순서다. 재개 알림은 "생성기 최종" 통지가 아니다. 재개 뒤에도 최종 통지 전까지는 B-25 범위(바뀐 케이스 구체 실행 비교)까지만 한다.
+     - 재생성이 끝나기 전에는 `cases_b` 와 `cases_b.building` 을 읽지 않는다(섞인 판을 볼 수 있음).
+2. 왜: 검증 세션 전달(2026-12-12).
+3. 상태: 기록 항목. 엔진·하네스·forge 실행 없이 파일 작업만 한다. 하네스 판 기록(B-35 권고)은 사용자 승인 대기다.
+
+## B-2026-12-12-37 — 재개 알림 기록, d2-b.2 비교 준비(코드 수정 승인 대기)
+
+1. 무엇을: 파일 수정 없음. 읽기만 했다(cases_b 는 재생성 완료 뒤에 읽음).
+   - 검증 세션 재개 알림: d2-b.2 생성과 검증 회귀(53/53)가 끝났다. 엔진·하네스·forge 실행 차례는 baseline 이다. "생성기 최종" 통지는 아직 아니다(사용자 확인 대기).
+   - d2-b.2 cases_b: 해시 ee0dc317…(101 파일), B0 100, _invalid 0(VERIFY_I-2026-12-12-56). B-25 비교 대상은 d2-b.1 대비 바뀐 7 함수다(ve.merge 의 `_to` 1→2 와 그 키 5 칸, 나머지 6 함수는 범위 변수 폭 0 으로 B0 값 그대로). externals 차이는 0 이다.
+   - 읽어서 확인한 것:
+     - `cases_b/manifest.json` 은 cases_v2 와 같은 꼴이다(`summary.generator` = d2-b.2, `cases` = case_id → 상대 경로 100 개). 케이스의 `generator.version` 도 d2-b.2 다. 그래서 `run_exec_v2.load_cases` 는 폴더만 바꾸면 그대로 읽는다.
+     - 케이스 폴더 경로(`CASES_V2`)를 쓰는 곳은 `run_exec_v2.py` 25·29·30·34 행뿐이다. 파일 이름 꼬리는 `__B0.json` 이라 `rsplit("__", 1)` 로 작업 폴더 키를 잡는 것(B-26 (e))도 그대로 맞다. `case_kind` = "B0" 가 있으니 `_case_rec` 도 그대로 읽는다(B-26 (a) 해소).
+   - 하네스 판 기록은 검증 세션이 사용자 승인("그렇게해줘")을 전했다. 다른 세션을 거친 승인이라 이 세션에서 사용자에게 다시 확인을 받는다. 수정안(사용자에게 올림):
+     - 기존 `harness` 필드(`case_v2.py:825`)는 Solidity 감싸개를 썼는지 나타내는 bool 이라 뜻을 바꾸지 않는다. 새 필드 `harness_version` 에 `case_v2.py`·`exec_record.py`·`run_exec_v2.py`·`common.py` sha256 앞 12 자리를 넣는다.
+     - 결과 jsonl 머리에 줄을 넣으면 한 줄 = 케이스 하나라는 가정이 깨지므로 `<이름>.meta.json` 을 따로 쓴다. 같은 내용을 로그 첫 줄에도 찍는다(하네스 판, 생성기 판·manifest 해시, forge·anvil·solc 판, 시각, 인자).
+     - 엔진 커밋은 넣지 않는다. 하네스는 엔진을 쓰지 않고, 작업 트리가 커밋되지 않은 수정을 많이 갖고 있어 커밋 번호로 판을 가를 수 없다.
+   - `--cases` 폴더 인자(27-38)도 같은 승인으로 묶어 올린다. 기본값은 cases_v2 그대로 둔다.
+2. 왜: 검증 세션 재개 알림(2026-12-12). B-25 에 따라 d2-b.2 의 바뀐 케이스를 구체 실행으로 비교해야 하는데, 이 두 수정이 먼저 필요하다.
+3. 상태: 기록 항목. 사용자 승인 뒤 고치고 실행한다.
+
+## B-2026-12-12-38 — 하네스 판 기록·--cases·대상 잔고·msg.value 대조 + d2-b.2 B0 기준 실행(⑶)
+
+1. 무엇을:
+   - **코드 수정**
+     - `run_exec_v2.py`(사용자 승인 "그렇게해줘"):
+       - `--cases` 폴더 인자를 더했다. 기본값은 cases_v2 다.
+       - 각 기록에 `harness_version` 필드를 넣는다. `case_v2.py`·`exec_record.py`·`run_exec_v2.py`·`common.py` 의 sha256 앞 12 자리다.
+       - `<out>.meta.json` 과 로그 첫 줄 `meta:` 에 하네스 판, 케이스 폴더, 생성기 판, manifest sha256, forge·anvil 판, 시각, 인자를 남긴다.
+       - 기존 `harness` 필드(Solidity 감싸개를 썼는지의 bool)는 뜻을 바꾸지 않았다.
+       - 엔진 커밋은 넣지 않는다. 하네스는 엔진을 쓰지 않는다.
+     - `case_v2.py`·`exec_record.py`, 대상 잔고(사용자 결정 C7, DECISIONS 27-40 (사), 검증 세션 전달):
+       - `context["address(this).balance"]` = B 가 있으면 호출 전 대상 주소 잔고를 B − msg.value 로 놓는다(anvil_setBalance). EVM 이 실행 전에 value 를 더하므로, 실행 중에 보이는 값이 B 가 되게 하려는 것이다.
+       - B < value 면 H2 `target_balance_below_value` 다.
+       - `block_overrides` 는 이 키를 unsupported 로 세지 않는다.
+       - 기록 필드는 `materialize.target_balance_set` 이다.
+     - `case_v2.py`·`exec_record.py`, msg.value 대조(결함 수정):
+       - `context["msg.value"]` 가 케이스 `value` 와 다르면 H2 `msg_value_mismatch` 다.
+       - `block_overrides` 는 msg.value 를 unsupported 로 세지 않는다. 그 전까지는 payable 3 케이스에서 `context_unsupported: ['msg.value']` 가 잘못 기록됐다. 실제 전송 값은 `value` 로 맞게 들어갔다. 3 케이스 모두 value = context 였다(Staking.stake 2e24, 나머지 둘은 0).
+   - **실행**(d2-b.2 cases_b, manifest sha256 01810e911ecc…, 실행 판 = 위 대상 잔고·msg.value 수정 전 판 d9355a1b1c77/7c312f52d62a/92b65aeace40/d3d02a49f6e4)
+     - `pilot_v2_100_b2_aborted_merge.*`: 100 함수 실행을 시작했으나 ve.merge 에서 30 분 넘게 멈춰 중단했다. 2 기록이다(ve._transferFrom·_mint). 집계에서 뺀다.
+     - `pilot_v2_b2_wo_merge.*`: ve.merge 를 뺀 99 함수, 490.1 s 다.
+2. 왜: 검증 세션 재개 알림과 사용자 결정 D10(첫 실패 지점, 특히 입구 가드 수), B-25 비교, C7.
+3. 검증 가능한 주장:
+   - (a) 99 기록 모두 `harness_version` 이 같은 값이다. meta 의 generator 는 d2-b.2 다.
+   - (b) H 실패는 10 이다: ctor_revert 9, abstract_unimplemented 1(CToken.seizeInternal). H 성공 89 의 결과는 정상 60, revert 22, panic 7 이다.
+   - (c) **입구 실패 12.**
+     - 본문 전(modifier) 실패가 2 다.
+       - AOC_BEP.transferFrom: `whenNotPaused` → `require(!paused())`(PausableUpgradeable.sol:58).
+       - FeeRegistry.setFees: modifier 의 `require(owner == msg.sender, "!auth")`(FeeRegistry.sol:28).
+     - 본문 앞 가드 접두(`guard_revert`) 실패가 10 이다.
+       - 함수 호출을 거치는 조건 7:
+         - ComptrollerG7._setCompSpeed `adminOrInitializing()`.
+         - AccessControl.renounceRole `_msgSender()`.
+         - ERC721._transfer `ERC721.ownerOf(tokenId)`.
+         - DepositSecurityModule._addGuardian `_isGuardian(addr)`.
+         - GovernorAlpha.queue `state(proposalId)`.
+         - GovernorAlpha.propose 2: Compound·Tribe 두 판이고, 조건은 `getPriorVotes(..) > proposalThreshold()` 다.
+       - 두 칸과 파라미터의 합 비교 1: AgriUTToken._transfer `_balances[_to] + _value <= _totalSupply`.
+       - 대상 잔고 1: Address.sendValue `address(this).balance >= amount`. C7 로 d2-b.3 에서 풀린다.
+       - 서명 1: SushiToken.delegateBySig `ecrecover`. 기준점으로 맞출 수 없다.
+     - 즉 getter·내부 함수·modifier 를 펼치면 풀릴 수 있는 후보는 9(호출 경유 7 + modifier 2)다. 나머지 3 은 펼치기와 무관하다.
+   - (d) 가드 통과 뒤 실패는 17 이다(revert 10, panic 7).
+     - 잔고 부족으로 보이는 ETH 전송 실패가 3 이다.
+       - SpaceMonkey.transferToAddressETH `recipient.transfer(amount)`(668 행).
+       - TokenVault._sendETHOrWETH `IWETH(weth).deposit{value: amount}()`(323 행).
+       - ConsiderationInternal._transfer `EtherTransferGenericFailure`(1852 행).
+     - Staking.unstake 는 전송 전에 `require`(99 행, "Number of validators can't be less than…")에서 되돌려져 잔고 문제는 확인하지 못했다.
+     - AniaLottery.withdraw 는 정상 종료다. 잔고 0 을 보내고, IQDebug 쪽 잔고는 10 이라 입력 어긋남이다.
+   - (e) **ve.merge B0 가 끝나지 않은 원인**(VERIFY_R-03 §4.1 과 같은 사실):
+     - `epoch`=40 인데 `point_history[40]` 이 칸이 아니라 ts=0 이다. 그래서 `_checkpoint` 반복(ve.sol:829)이 255 회씩 두 번 돈다.
+     - 반복이 읽는 칸 밖 slot(`slope_changes[t_i]`, `point_history[..]`) 수백 개마다 `perturb_out_of_case`(case_v2.py:908)가 PERTURB_FILLS 값별로 긴 trace 를 다시 받는다.
+     - 결함은 아니고 비용 문제다. 섭동 방식은 사용자 결정 대상이다.
+   - (f) B-25(d2-b.1 대비 바뀐 7 함수): d2-b.1 은 하네스로 돌린 적이 없어 직전 판 기록이 없다. 이번이 B0 첫 기준 기록이다.
+     - 6 함수 결과:
+       - ERC721Enumerable 두 함수, Strings.toHexString, Pool.getUserAccountData: 정상이다(getUserAccountData 는 75 문장, mock 5).
+       - Pool.setUserUseReserveAsCollateral: callee `require(isActive)`(ValidationLogic.sol:448) revert 다.
+       - EnumerableMap._get: panic 0x32 다(unsupported).
+     - ve.merge 는 (e) 대로 결과가 없다.
+   - (g) CG2: cg2_unresolved 0, 실행 중 수신자 3, 호출 안 됨 3. 칸 밖 섭동은 9 기록 17 slot 이고, 그중 effect 12 다.
+4. 상태: 검증 대기. 섭동 비용 처리(ve.merge)는 사용자 결정 대기다. 대상 잔고·msg.value 수정 코드는 d2-b.3 실행에서 확인한다(지금 실행은 정지 순서다).
+
+## B-2026-12-12-39 — 검증 회신 반영: B-2026-12-12-38 (VERIFY_B-2026-12-12-38), 문서 두 곳 갱신
+
+1. 무엇을:
+   - `INPUT_MISMATCH_RECORDS.md` 에 §5 를 더했다. 대상 잔고 미적용 어긋남이고, Address.sendValue·AniaLottery.withdraw 의 d2-b.2 까지 모든 기록이 해당한다. d2-b.3 부터 해소된다.
+   - `EXPERIMENT_PLAN.md` §0.3-1 을 고쳤다. 비교군은 W1·W2·W3b 이고 W3a 는 제외다(DECISIONS 191·290 행). 아래 본문의 옛 W3·W3a 서술은 결정 전 기록이라고 적었다.
+2. 번호별 상태:
+   - B-38 (a)(b)(d)(e)(f)(g) 검증됨. (c) 수 12 와 목록도 검증됨.
+   - 정정: 펼치기로 풀릴 후보는 9 가 아니라 **7** 이다.
+     - GovernorAlpha.queue 의 `state()` 는 갈래가 많은 상태 기계라 27-11 직선 펼치기 밖이다.
+     - FeeRegistry.setFees 는 `owner` 가 constant 주소다. 기준점이 msg.sender 를 고정 context 로 둔 생성기 결손(27-31 (가) 주소 검사 통과 쪽 미적용)이고 getter 와 무관하다.
+   - 덧붙임:
+     - Staking.unstake 실패는 `_validators.length > 4` 인데 길이가 기본 3 이라서다. 기준점이 길이 행을 다루지 않는 결손으로 구현 세션에 전달됐다. C8 확인은 이 케이스로는 할 수 없다.
+     - TokenVault `deposit{value}` 가 C8 범위에 드는지는 구현 세션 확인 중이다.
+   - 하네스 수정(대상 잔고·msg_value_mismatch·block_overrides 제외)은 코드 판독으로 확인됐다. 실행 확인은 d2-b.3 실행에서 `harness_version` 변경과 `target_balance_set` 으로 한다. IQDebug 칸 = 진입 시점 값(value 포함)인지는 구현 세션에 물었다.
+   - 섭동: 검증 세션도 (나)+(가) 상한에 동의했다. K 는 "함수 하나가 나머지 99 전체(490 s)를 넘지 않는 정도" 를 제안했다. 사용자 결정 대기다.
+   - ⑷ 첫 확인 대상 권고: W2 의 immutable 패치 코드 소스 대응, 블록 번호 맞추기.
+3. 상태: 기록 항목. D10·섭동은 사용자 결정 대기다.
+
+## B-2026-12-12-40 — 칸 밖 섭동: 묶음 + 이분 + 추적 수 상한(사용자 결정, 코드만)
+
+1. 무엇을(코드 수정, `case_v2.py`, 실행 없음):
+   - `perturb_out_of_case` 를 바꿨다.
+     - 값(PERTURB_FILLS 셋)마다 칸 밖 읽기 slot 전체를 한 번에 바꿔 추적한다. 다르면 반으로 나눠 다시 본다.
+     - slot 하나에서 다르면 그 slot 은 effect True 다. 같은 묶음에 든 slot 은 그 값에서 same 이고, 묶음 크기 > 1 이면 `by_group` 을 붙인다.
+     - 추적 수 상한 `PERTURB_TRACES_MAX`(잠정 48)에 닿으면 멈춘다. 판정이 안 끝난 slot 은 effect = None("모름")이다.
+   - 반환을 (slot 별 목록, 요약)으로 바꿨다. 기록 필드가 둘 늘었다.
+     - `out_of_case_perturb_stat` = {n_slots, traces, sec, max_trace_sec, capped}.
+     - `out_of_case_perturb_capped` = {n_slots, traces, cap, stopped_at_fill, undecided_slots} 또는 null.
+   - `_writes_same` 은 섭동 slot 여러 개를 받도록 고쳤다(slot 마다 보존 비트를 따로 추적한다). slot 하나일 때의 판정은 예전과 같다.
+   - K 는 잠정 48 이다. 사용자 결정 기준은 "함수 하나가 나머지 99 함수 실행(약 490 s)을 넘지 않는 정도" 다. ve.merge 의 추적당 시간을 아직 재지 않았으므로, d2-b.3 실행에서 `max_trace_sec` 을 보고 K = floor(490 / max_trace_sec) 쪽으로 다시 정해 기록한다.
+2. 왜: 사용자 결정 2026-12-12(VERIFY_B-2026-12-12-38, 검증 세션 전달 "3. 제안한대로 해주고"). ve.merge B0 처럼 칸 밖 읽기가 수백 개인 케이스에서 slot 마다 추적하면 끝나지 않는다(B-38 (e)).
+3. 검증 가능한 주장:
+   - (a) 효과 있는 slot 이 하나도 없으면 추적 수는 값 셋 × 1 = 3 이다. 예전에는 slot 수 × 3 이었다.
+   - (b) 묶음 판정은 한 slot 씩 바꾼 판정과 다를 수 있다(상쇄). 그래서 `by_group` 으로 구분해 집계할 수 있다.
+   - (c) 실행 확인은 d2-b.3 실행 순서에서 한다. 이전 실행(pilot_v2_b2_wo_merge)의 칸 밖 slot 17 개(9 기록)와 effect 수가 새 판정에서 어떻게 되는지를 같이 비교한다.
+4. 상태: 검증 대기(코드 판독). 실행 확인은 d2-b.3 뒤다.
+
+## B-2026-12-12-41 — ⑷ 워크플로별 입력 주입 확인 코드(작성만, 실행 없음)
+
+1. 무엇을(코드, 실행 없음):
+   - `case_v2.py` `inject_plan`: 기준 실행이 tx 를 실행하기 직전 상태를 주입 계획으로 낸다.
+     - 내용은 prestateTracer(비 diff)의 계정별 code·balance·nonce·읽거나 쓴 storage, 블록 문맥, chain id, tx, 기준 결과(종료·반환 데이터·storage 쓰기 순서열)다.
+     - 섭동 전에 뜬다.
+   - `run_exec_v2.py`:
+     - 계획을 `results/exec/<out>.plans/<sha256(case_id)[:16]>.json` 으로 쓰고, 기록에는 `inject_plan{file, sha256}` 만 남긴다.
+     - 기록에 `build_key` = [tid, key] 를 더했다(빌드 폴더).
+   - 새 파일 `inject_v2.py`(도구별 주입·대조):
+     - W1 = forge test(최소 프로젝트, solc 0.8.38). vm.etch·deal·setNonceUnsafe·store·warp·roll·chainId·prank(from, from) 다음에 call{value, gas}. 다시 읽기는 vm.load·.code 해시 비교·.balance·getNonce, 사후는 vm.load 다.
+     - W2 = anvil(--chain-id) + anvil_set* RPC. 다시 읽기는 eth_get*, 호출은 `cast call --block.number --block.time --value --gas-limit` 다. 기준 빌드 폴더에서 `--trace --with-local-artifacts` 로 대상이 이름으로 풀리는지(immutable 패치 코드의 소스 대응)도 본다.
+     - W3b = Hardhat 3 EDR. hardhat_set* 를 쓰고, `hardhat_mine` 으로 블록 번호를, `evm_setNextBlockTimestamp` 로 시각을 맞춘다(initialDate 를 목표 시각 앞으로 둔다). 사칭 tx 를 보내고 debug_traceTransaction 으로 종료·반환 데이터를 얻는다.
+     - 블록 문맥·chain id 는 탐침 코드(TIMESTAMP·NUMBER·CHAINID 를 반환)로 다시 읽는다. W3b 는 tx 가 든 블록에서 읽는다.
+     - 대조 항목은 넷이다: (a) 항목별 넣음 / 다름 / 못 넣음(사유), (b) 종료 형태, (c) 반환 데이터(revert 데이터 포함), (d) 사후 상태(기준 실행이 쓴 slot). W2 cast call 은 상태를 바꾸지 않으므로 사후 상태가 없다.
+   - 새 파일 `run_inject_v2.py`(구동부):
+     - 기준 실행 결과에서 H 가 모두 ok 이고 계획이 있는 기록을 쓴다. 계획 해시와, 케이스 폴더 manifest 해시가 기준 실행과 같은지 확인한다.
+     - `--sample auto` 는 입력 종류 표지(storage 꼴·immutable·CG2 튜플·env mock·context·msg.value·대상 잔고·상속 하네스·private·completeness)를 탐욕으로 덮어 n 개를 고른다.
+     - 출력은 `results/inject/<out>.jsonl` 과 `.meta.json`(하네스 6 파일 해시, 기준 실행 meta, forge·anvil·Hardhat 판)이고, 도구 × 입력 종류 집계를 함께 낸다.
+   - 실행 없이 순수 함수(plan_items·reference_post·compare·_blob·탐침 코드)만 가짜 계획으로 점검했다.
+2. 왜: 사용자 결정(⑷, "응 그렇게 baseline에 요청해줘", 검증 세션 전달)과 새 실행 순서(구현 세션이 d2-b.3 을 생성하는 동안 코드만 쓴다).
+3. 설계 판단과 한계(검증 요청):
+   - (a) 정본을 케이스가 아니라 기준 실행의 prestate 로 잡았다. 케이스 칸뿐 아니라 하네스가 구체화한 것(immutable 패치 코드, CG2·env mock 코드와 storage, 라이브러리 코드, 생성자 storage 를 지운 값)까지 세 도구가 같은 것을 받는지 보기 위해서다. 그 대신 이 대조는 "도구가 같은 상태를 넣을 수 있는가" 이지 "사람이 케이스만 보고 쓰는 준비" 가 아니다. 준비 비용 측정은 따로 정한다.
+   - (b) W1 은 대상 소스 없이 코드 바이트를 etch 하는 최소 프로젝트다. 대상 solc 판과 무관하게 돌기 위해서다. W1 의 소스 대응(--debug)은 이 확인 범위 밖이다. W3b 의 console.log 계측 빌드에 기준 코드를 맞추는 것도 관찰 지점이 생길 때 한다(케이스 observe 는 exit 만 있다).
+   - (c) msg.value 는 세 도구 모두 호출 인자로 넣으므로 다시 읽기 대신 인자를 그대로 적는다. 결과 대조(종료·반환)로 간접 확인한다.
+   - (d) 첫 확인 대상(사용자 결정): W2 의 블록 번호(`cast call --block.number`)와 immutable 패치 코드 소스 대응(`trace_decoded`). Hardhat 설정 키(initialDate·initialBaseFeePerGas·allowUnlimitedContractSize)도 실행에서 처음 확인한다.
+4. 상태: 검증 대기(코드 판독). 실행은 d2-b.3 검증 뒤 열린다.
+
+## B-2026-12-12-42 — 검증 회신 반영: B-40·B-41 (VERIFY_B-2026-12-12-40), ⑷ 코드 세 곳 고침(실행 없음)
+
+1. 번호별 상태: B-40 검증됨. B-41 은 설계 검증됨이고, 첫 실행 전에 고칠 것 셋을 받아 아래처럼 고쳤다. 검증 세션 주의도 적어 둔다.
+   - 집계는 effect None 을 따로 센다.
+   - 단일 slot 판정(a17·d2-b.2)과 묶음 판정(d2-b.3~) 기록을 섞어 셀 때는 harness_version·by_group 으로 나눈다.
+2. 무엇을(코드, 실행 없음):
+   - (1) 블록 문맥 전체(검증 1):
+     - `common.py` 에 탐침 코드 `PROBE_CODE` 를 더했다. TIMESTAMP·NUMBER·CHAINID·COINBASE·GASLIMIT·BASEFEE·PREVRANDAO·CALLVALUE 를 word 0..7 로 반환한다. `probe_decode` 도 더했다.
+     - `case_v2.inject_plan` 은 기준 anvil 에서 대상 tx 와 같은 from·value·blockOverrides 로 탐침을 불러 `exec_env` 를 계획에 싣는다. 계획 판은 2 다. 탐침 코드는 읽은 뒤 지운다.
+     - `inject_v2.plan_items` 의 실행 환경 기대값은 이제 override 한 키만이 아니라 `exec_env` 8 값 전체다. 블록 값은 필드별 kind 다.
+     - 도구별로 맞추는 수단:
+       - W1: vm.chainId·warp·roll·coinbase·fee·prevrandao, foundry.toml `block_gas_limit`.
+       - W2: `cast call --block.time/--block.number`, anvil 시작 옵션 `--gas-limit`·`--block-base-fee-per-gas`, `anvil_setCoinbase`. prevrandao 는 맞출 수단을 아직 모른다. 다르면 "다름" 으로 남는다.
+       - W3b: hardhat_mine·evm_setNextBlockTimestamp·hardhat_setCoinbase·hardhat_setPrevRandao·hardhat_setNextBlockBaseFeePerGas, 설정 chainId·blockGasLimit. gasPrice = base fee 이고, 선불 가스비만큼 sender 잔고를 더 줘서 실행 중 sender 잔고가 계획 값과 같게 한다.
+   - (2) msg.value 를 실제로 다시 읽는다(검증 2):
+     - W1 은 같은 prank·value 로 탐침을 call 하고, 그 뒤 sender·탐침 잔고를 되돌린다.
+     - W2 는 같은 `--from --value` 로 탐침을 cast call 한다.
+     - W3b 는 tx 의 `value` 를 읽는다(eth_getTransactionByHash).
+     - 예전처럼 계획 값을 그대로 적던 곳은 없앴다.
+   - (3) 결과 분류 `outcome`(검증 3): same / exit_same_data_differs / exit_differs. 종료(정상·비정상)와 반환 데이터(revert 이유·panic 코드 포함)를 함께 센다. 구동부 집계도 outcome 으로 바꿨다.
+3. 범위(검증 권고를 받아들임): ⑷ 의 결론은 "세 도구가 같은 상태를 넣을 수 있다(주입 가능성)" 로 한정한다. 실험 워크플로(소스 빌드 forge --debug, W3b 계측 빌드)도 같은 계획 파일을 입력으로 쓴다. 실험 때 확인 항목은 둘이다.
+   - 소스 빌드 코드 = 기준 코드(immutable 제외)인지.
+   - 계측 빌드 결과 = 기준 결과인지.
+4. 상태: 검증 대기(코드 판독). 가짜 계획으로 compare·탐침 해독만 점검했다. 실행은 d2-b.3 검증 뒤다.
+
+## B-2026-12-12-43 — 검증 회신 반영: B-42 (VERIFY_B-2026-12-12-42), 탐침에 GASPRICE·ORIGIN 추가(실행 없음)
+
+1. 번호별 상태: B-42 검증됨(블록 문맥 전체, msg.value 다시 읽기, outcome 세 값).
+2. 무엇을(권고 반영, 코드만):
+   - `common.PROBE_FIELDS`·`PROBE_CODE` 에 `tx.gasprice`(GASPRICE 0x3a)와 `tx.origin`(ORIGIN 0x32)을 더했다. 필드는 10 개, 반환은 320 바이트다.
+   - 오프셋이 0x100 을 넘으므로 모든 MSTORE 오프셋을 PUSH2 로 바꿨다. 디스어셈블해서 OP·PUSH2·MSTORE × 10 다음 PUSH2 0x0140 PUSH1 0 RETURN 인 것을 확인했다.
+   - 도구별 gas price:
+     - W1: `vm.txGasPrice(기준 값)`.
+     - W2: `cast call --gas-price 기준 값`.
+     - W3b: tx 의 gasPrice·from 을 다시 읽는다. W3b 는 gasPrice = base fee 라 기준(0)과 다를 수 있다. 다르면 "다름" 으로 드러난다(Hardhat 은 base fee 보다 낮은 가스 가격의 tx 를 받지 않는다).
+   - W1 탐침 길이 검사와 읽는 횟수는 필드 수에서 계산한다.
+3. 상태: 검증 대기(코드 판독). 실행은 d2-b.3 검증 뒤다.
+
+## B-2026-12-12-44 — 검증 회신 반영: B-43 (VERIFY_B-2026-12-12-42 §5)
+
+1. 무엇을: 파일 수정 없음. 상태와 해석 주의를 기록한다.
+2. 번호별 상태: B-43 검증됨. 검증 세션이 탐침을 따로 디스어셈블해 10 필드·길이·RETURN(0, 0x140)이 맞음을 확인했다. W3b 의 gasprice "다름" 명시 기록도 맞다.
+3. 해석 주의(⑷ 보고 때 지킨다): 항목 "다름" 이 곧 결과 차이는 아니다. 예를 들어 대상이 tx.gasprice 를 읽지 않으면 W3b 의 gasprice "다름" 은 결과에 영향이 없다. 그래서 보고는 항목별 상태(주입 차이)와 outcome·post_same(결과 차이)을 나란히 두고, 둘을 섞어 세지 않는다.
+4. 상태: 기록 항목. 실행은 d2-b.3 검증 뒤다.
+
+## B-2026-12-12-45 — 의견: 전수 생성 전 묶음 확대 계획(검증 세션 제안)
+
+1. 무엇을: 파일 수정 없음. d2-b.2 기준 실행 기록(`pilot_v2_b2_wo_merge`)을 읽어 의견을 적는다.
+2. (a) 정적 조사에 더할 하네스 쪽 모양
+   - d2-b.2 실행 사실:
+     - H 실패 10 은 ctor_revert 9 + abstract_unimplemented 1 이다.
+     - ctor_revert 9 중 5 는 생성자 인자가 없는데도 되돌려졌다(PrimitiveEngine 4, Tranche 1, 시도 'zero' 하나). 생성자가 배포자(msg.sender)나 외부 주소를 부르는 꼴로 보인다(예: 팩토리가 배포하고 생성자가 `IFactory(msg.sender).args()` 를 읽는 꼴). 원인은 소스로 아직 확인하지 않았다.
+     - 나머지 4(ArthPool, UniswapPairOracle, ArthLendingAMO, RewardsManager)는 인자 0·별칭·1 세 방식이 모두 되돌려졌다. 생성자가 인자를 검사하거나 인자로 받은 주소를 부르는 꼴로 보인다.
+   - 그래서 더할 모양은 다음과 같다.
+     - (1) 생성자 본문에 외부 호출이 있음. 수신자가 msg.sender 인지, 생성자 인자인지, 상수인지로 나눈다.
+     - (2) 생성자 본문의 require·revert 가 인자나 msg.sender 에 걸림.
+     - (3) 생성자 인자 개수·타입(address·배열·struct·string).
+     - (4) 대상 컨트랙트가 abstract 이거나 구현 없는 함수를 물려받음.
+     - (5) 대상 함수 가시성 internal·private(상속 하네스·private 패치가 필요). 파일럿 100 에서 하네스 43, private 8 이다.
+     - (6) storage 참조 파라미터(파일럿 4).
+     - (7) 외부 라이브러리 링크(파일럿 5).
+     - (8) immutable 을 읽는 함수(파일럿 5).
+     - (9) 런타임 코드 크기 > 24,576 B(optimizer off 기준. 기준 실행은 한도를 끄지만, W1·W3b 설정과 소스 빌드 실험에 영향이 있다).
+     - (10) 블록 값·chainid·gasprice·origin·coinbase·prevrandao·selfbalance 를 읽는 함수(⑷ 에서 도구별 맞추기가 갈리는 입력. W2 prevrandao, W3b gasprice).
+     - (11) 대상이 쓰는 저수준 call·delegatecall·create(코드 없는 대상 env mock, 주소 계산).
+   - 하네스 개선 여지(결정 아님): (1)의 msg.sender 꼴은 배포자를 EnvMock 코드가 있는 주소로 두고 anvil 사칭으로 배포하면 풀릴 수 있다. 그러면 파일럿 기준 5/100 이 실행 가능해진다. 고칠지는 정적 조사 결과로 규모를 보고 정하자는 것이 의견이다.
+3. (b) 묶음 하나(약 150 함수)를 돌리는 비용(추정, 이 기계 직렬)
+   - 기준 실행: d2-b.2 의 99 함수가 490 s, 함수당 약 5 s 다. 150 이면 약 12–13 분이다.
+   - 섭동 상한은 함수당 최악 490 s 기준이다. 상한에 닿는 함수가 m 개면 최대 m × 8 분이 더 든다. d2-b.2 에서는 ve.merge 1 개였다. d2-b.3 에서 잰 추적당 시간으로 K 를 정하면 실제는 이보다 작을 것이다.
+   - 주입 표본: 25 케이스 × 3 도구가 약 15–25 분이다. 묶음 전체 150 × 3 이면 약 1.5–2 h 다(케이스·도구당 10–15 s 추정, 아직 실측 없음 — ⑷ 첫 실행에서 잰다).
+   - 합계: 표본만 하면 약 40 분 + 섭동 상한분, 전체 주입이면 약 2–2.5 h + 섭동 상한분이다.
+4. (c) 멈출 기준에 baseline 조건을 넣는 것에 찬성한다. 제안:
+   - (i) 새 H 실패 종류 0. 종류는 H 단계 + reason 이다. 이미 아는 종류(ctor_revert 등)가 다시 나오는 것은 "새 종류" 가 아니라 비율로 따로 보고한다.
+   - (ii) 새 주입 불가·다름 종류 0. 종류는 도구 × 항목 kind × 사유다.
+   - (iii) outcome ≠ same 이면서 설명되지 않은 경우 0. 설명된 경우란 항목 "다름" 이 결과 경로에 닿은 것으로 확인된 경우다(VERIFY_B-42 §5 주의).
+   - 이 기준이 잡는 범위(비판적 의견):
+     - 무작위 150 에서 새 종류 0 이면, 함수 비율 p 인 결함 종류를 놓칠 확률은 (1−p)^150 이다. p = 2% 면 약 5%, p = 1% 면 약 22% 다.
+     - 그러니 "새 결함 0" 이 보장하는 것은 대략 비율 2% 이상인 종류뿐이다. 더 드문 꼴은 정적 조사로 고른 100(모양 덮기)이 맡아야 한다.
+     - 그래서 모양 덮기 100 의 선정 근거(모양별 모집단 수와 덮은 수)를 기록에 남기는 것이 중요하다.
+   - 하네스 실행 불가(H 실패) 함수는 baseline 비교에서 빠진다. 전수에서 그 비율(파일럿 10%)과 모양별 분포를 따로 보고해야 한다. 빠진 함수가 특정 모양(팩토리 배포 등)에 몰리면 표본 편향이 되기 때문이다.
+5. 상태: 기록 항목(의견). 결정은 사용자 몫이다. 지금 순서(d2-b.3 → 기준 실행 100 → 주입 25×3)는 그대로다.
+
+## B-2026-12-12-46 — 사용자 결정 기록: 튜닝 묶음·멈출 기준·하네스 판 고정 규칙
+
+1. 무엇을: 파일 수정 없음. 결정을 기록한다. 출처: 사용자 결정 2026-12-12, 검증 세션 전달("멈출 기준은 한묶음만 보지 말고 적어도 세 묶음 연속으로 한번 볼까? 나머지는 제안한대로").
+2. 결정 내용(baseline 몫):
+   - 정적 조사는 구현 세션이 d2-b.3 생성 뒤에 한다. baseline 이 제안한 하네스 쪽 모양 11 개(B-45)가 목록에 들어갔다.
+   - 튜닝 묶음은 각 약 150 이다. 모양별로 3 개까지 채우고(파일당 최대 2, 고정 시드) 나머지는 무작위다. 묶음마다 생성 → 검증 → baseline 기준 실행 → 도구별 주입을 한다.
+   - 멈출 기준: 새 결함 종류 0 인 묶음이 세 묶음 연속이어야 한다. baseline 조건은 (i) 새 H 실패 종류 0, (ii) 새 주입 불가·다름 종류 0, (iii) 설명 안 된 outcome ≠ same 0 이다. 아는 종류의 재발은 비율로 따로 보고한다.
+   - **하네스 판 고정 규칙**: 결함을 고치면 연속 횟수가 0 으로 돌아간다. 세 묶음 동안 하네스도 바뀌지 않아야 한다. 하네스 판이 바뀔 때마다 이 로그에 판(`harness_version`)과 이유를 남긴다.
+   - 기준을 통과하면 생성기·하네스를 함께 고정한다. 그 뒤 미리 고정한 무작위 100 이상 확인 묶음을 같은 깊이로 돌린다. 논문에는 확인 묶음 수치를 따로 내고, 전수는 "튜닝 포함" 으로 적는다. H 실패 함수의 모양별 분포를 함께 보고한다.
+   - 보류: 배포자 EnvMock 사칭 배포는 정적 조사로 규모를 본 뒤 정한다.
+3. baseline 쪽 할 일과 주의:
+   - 섭동 추적 상한 K(`PERTURB_TRACES_MAX`, 잠정 48)는 d2-b.3 기준 실행의 실측으로 정한다. 튜닝 묶음 1 을 시작하기 전에 확정한다. 확정 뒤에 바꾸면 하네스 판 변경이다.
+   - 하네스 판을 바꾸는 경우: 하네스 6 파일(`case_v2.py`·`exec_record.py`·`run_exec_v2.py`·`common.py`·`inject_v2.py`·`run_inject_v2.py`)의 내용이 바뀌는 경우다. 결과 기록의 `harness_version` 으로 판을 가른다. `run_exec_v2` 가 기록하는 판은 앞의 4 파일이고, `run_inject_v2` 는 6 파일 모두를 기록한다.
+4. 상태: 기록 항목. 지금 순서는 그대로다(d2-b.3 → 검증 → 기준 실행 100 → 주입 25×3).
+
+## B-2026-12-12-47 — 연속 판단의 "하네스 판" 에 외부 도구 판 포함(검증 세션 덧붙임)
+
+1. 무엇을(코드, 실행 없음): `run_inject_v2.py` meta 에 외부 도구 판을 더했다.
+   - `node`(`node --version`)를 더했다. `hardhat`(node_modules package.json 판)은 이미 있었다.
+   - `w1_solc` = {version 0.8.38, 바이너리 sha256 앞 12 자리 3fb6699791d7}.
+   - `forge_std` = {package.json 판 1.16.2, Test·Vm·console.sol 해시를 묶은 앞 12 자리 fab091741958}. forge-std 는 저장소 안 사본이라 git 판이 없다.
+   - forge·anvil 판은 `run_exec_v2`·`run_inject_v2` meta 에 이미 있다.
+2. 왜: 검증 세션 덧붙임(B-46 수신 확인). 도구 판이 바뀌어도 결과가 바뀔 수 있으므로 같은 규칙으로 본다. 바뀌면 연속 횟수는 0 이다.
+3. 연속 판단에 쓰는 판의 정의: 하네스 파일 해시(`harness_version`)와 외부 도구 판(forge·anvil·Hardhat·node·W1 solc·forge-std)을 함께 본다. 대상 컨트랙트의 solc 는 타깃마다 evaluation/solc 의 고정 바이너리라 판에서 뺀다.
+4. 상태: 기록 항목. 이 수정으로 `run_inject_v2.py` 해시가 바뀐다. 아직 실행 전이라 연속 횟수에는 영향이 없다.
+
+## B-2026-12-12-48 — 정적 전수 조사(AST) 코드 + 파일럿 빌드로 판정·실행 대조 맞추기(forge 실행 없음)
+
+1. 무엇을:
+   - 사용자 결정(2026-12-12, 검증 세션 전달): 정적 전수 조사는 baseline 이 하고 검증 세션이 검증한다.
+   - 모양 목록 원문: `evaluation/reviews/VERIFY_R-2026-12-12-04.md`(A1–A37, 구현 세션 4 포함, baseline 11 은 C 절)와 `evaluation/Dataset/SHAPE_DEFINITIONS_GENERATOR.md`(M1–M10 정식 정의. M 이 있는 A 줄은 M 을 따른다).
+   - 새 파일 `evaluation/baselines/survey/shape_survey.py`(sha256 9bcbcfda2dce):
+     - `build`: 타깃마다 `work/<tid>/survey/` 에 forge 빌드. case_v2 와 같은 규칙이고 ast·build_info 를 켠다. **아직 실행하지 않았다.**
+     - `scan`: out/ artifact AST 를 읽어 함수별 표지를 낸다.
+     - `compare`: 표지와 하네스 실행 사실을 대조한다.
+     - baseline 11 표지는 B1–B11 이다. 하네스 대조를 위해 B4b_library 를 더했다.
+   - 새 파일 `shapes_a.py`(da7703c320ac): A1–A37, 공통 정의(검사·진리 쪽·원자, "결과를 쓴다"), 폐포 깊이를 다룬다.
+   - 독립성: 생성기 코드(gen_cases·ast_conds·base_point·make_cases)는 가져다 쓰지 않는다. 함수 찾기는 definition_id 의 원본 경로 → norm_sources 타깃·상대경로와 src start:len 이다. 파일럿 100/100 이 맞았다.
+   - 폐포: 대상 함수 + modifier + 내부·라이브러리 internal·기반 이름·super 호출이다. 가상 함수는 대상 컨트랙트 선형화로 푼다. 깊이 제한은 두지 않고, 표지마다 최소 깊이와 함수마다 폐포 최대 깊이를 남긴다. 파일럿 빌드 995 함수의 폐포 최대 깊이 분포: 0:264, 1:337, 2:179, 3:122, 4:36, 5:37, 6:20.
+   - 실행(파일 읽기만, forge·anvil 없음):
+     - `scan --source exec_v2 --out pilot_exec_v2_all`. 파일럿 기준 실행이 남긴 75 타깃 빌드(ast 켬)에 든 선정 함수 995 개다. 나머지 340 타깃은 빌드가 없어 전수 빌드 뒤에 한다.
+     - `compare --scan pilot_exec_v2_all --exec pilot_v2_b2_wo_merge --cases cases_b(d2-b.2)` 의 결과는 `survey/results/compare_pilot_exec_v2_all__pilot_v2_b2_wo_merge.json` 이다.
+2. 왜: 사용자 결정. 실행 순서(d2-b.3 생성 중)상 forge 빌드는 뒤로 미루고, 이미 있는 빌드로 판정을 먼저 맞춘다(검증 세션 동의).
+3. 검증 가능한 주장(파일럿 99 함수, d2-b.2 실행 사실):
+   - (a) 생성자 외부 호출·가드(B1|B2) ↔ H2 ctor_revert: 맞음 9, 놓침 0, 헛짚음 5. ctor_revert 9 를 모두 잡는다. 헛짚음 5 는 생성자가 외부를 불러도 배포가 된 경우다.
+   - (b) abstract·library·internal·private(B4|B4b|B5) ↔ 하네스 사용: 맞음 41, 놓침 0, 헛짚음 0.
+   - (c) B4 ↔ H1 abstract_unimplemented: 맞음 1, 헛짚음 8. abstract 대부분은 상속 하네스로 실행된다. 실패는 구현 없는 함수가 경로에 있을 때뿐이다.
+   - (d) B6 ↔ storage 참조 행: 4/0/2. B7c ↔ 라이브러리 링크: 4/1/0 이고, 놓침 BorrowLogic 은 library 자신이 아니라 호출 하네스가 링크를 요구한다. B8 ↔ immutable 패치: 5/0/0.
+   - (e) 가드 표지(A16|A17|A18|A19) ↔ 입구 실패: 맞음 9, 놓침 3, 헛짚음 24.
+     - 놓침 3 은 B-38 의 펼치기 무관 3 과 같다(Address.sendValue 잔고, SushiToken 서명, AgriUTToken 합 비교).
+     - 헛짚음은 가드가 있어도 B0 가 통과한 경우다. 가드가 있다는 것이 곧 실패는 아니다.
+   - (f) A11(Yul 해석 불가 근사, 엔진 필요) ↔ 케이스 unsupported yul(엔진 판정): 맞음 11, 놓침 0, 헛짚음 3(Payment.approve, History._clear, Consideration.fulfillAdvancedOrder). 근사는 상위 집합이다. Payment·Consideration 은 d2-b.3 에서 unsupported 가 될 예정이다.
+   - (g) A30 ↔ unsupported library_storage_param: 6/0/0.
+   - (h) A9|A10(value 전송·잔고 읽기) ↔ revert 문장이 ETH 전송·잔고: 맞음 3, 놓침 1, 헛짚음 5. 놓침 ConsiderationInternal._transfer 는 Yul `call` 로 value 를 보낸다. M7 정의(Solidity 꼴)에 Yul call value 가 없다 — 정의에 더할지 묻는다.
+   - (i) 비교하지 못한 것:
+     - B10·B11·A12–A14 ↔ trace opcode 는 실행 기록에 opcode 집계가 없다(하네스 기록 추가가 필요하고, 판 변경이 된다).
+     - B9 은 기준 실행이 코드 크기 한도를 끄므로 실패로 드러나지 않는다.
+4. 알려 둘 한계:
+   - A28(M2)의 "풀 수 있음" 은 엔진 entryKey 가 먼저 풀 수 있어 AST 로는 과소 집계일 수 있다.
+   - A11·A29·A31 은 [엔진 필요] AST 근사다(표지에 engine_needed).
+   - A29 는 "같은 본문에서 그 이름에 대한 쓰기가 접근보다 앞" 으로 근사해 넓다.
+   - A33 은 상태변수 단위(경로 단위 아님)다.
+5. 상태: 검증 대기. 판정 구현은 구현 세션 검토가 필요하다(검증 세션 경유). 전수 빌드(415 타깃 × 약 2 s)는 d2-b.3 생성 뒤 알리고 실행한다.
+
+## B-2026-12-12-49 — 검증 회신 반영(VERIFY_B-2026-12-12-48) + opcode 집계(사용자 결정, 하네스 판 변경) — 코드만
+
+1. 번호별 상태(B-48): 함수 찾기와 audit_completeness 와 겹치는 모양(A1·A2·A3·A8·A10·Yul 유무·gasleft·A34·A36)은 함수 단위로 모두 같다는 확인을 받았다. 지적 셋은 아래처럼 고쳤다.
+   - (가) A15 가 좁았다(ecrecover 결과를 지역 변수로 받아 비교하는 꼴을 놓침). 이제 지역 값(선언 또는 대입)을 한 단계 따라간다. sub 는 `:via_local` 이다. 파일럿 빌드 995 에서 A15 는 4 → 28 이고, 파일럿 덮음 0 → 2(SushiToken.delegateBySig·Consideration 계열)다.
+   - (나) 분모: 쌍마다 `denominator`·`denominator_rule`·`denominator_why`·`excluded`(·sample)를 남긴다.
+     - 규칙은 셋이다. all = 케이스 판정 대조와 빌드 사실, h1_ok = 배포 사실, h_all_ok = 실행 사실.
+     - A11 ↔ yul 은 all 99 로 세서 12/0/3 이다.
+     - B1|B2 ↔ ctor_revert 는 h1_ok 98 이다. 빠진 1 은 CToken.seizeInternal(H1 abstract_unimplemented, 배포 단계에 가지 않음)이다.
+     - 입구 가드 쌍의 "헛짚음" 이름표는 "가드 있음·통과(기준점이 맞힘)" 다.
+   - (다) ⑷ 코드 크기 한도: `run_inject_v2` meta `code_size_limit` 에 기준(anvil --disable-code-size-limit), W1(vm.etch 라 배포 한도 검사 없음), W2(anvil --disable-code-size-limit), W3b(allowUnlimitedContractSize, hardhat_setCode)를 적는다.
+2. opcode 집계(사용자 결정 2026-12-12, 검증 세션 전달 "응 opcode 집계 넣도록 baseline에 요청해줘"):
+   - `exec_record.analyze_trace` 가 기록에 `opcodes` = {target, mock, other} → {opcode: 실행 횟수} 를 넣는다.
+     - 묶음은 실행 중인 코드 주소로 정한다. target = 대상 주소 코드(상속·호출 하네스면 하네스 컨트랙트), mock = 하네스가 놓은 mock, other = 라이브러리 DELEGATECALL·다른 실제 코드·CREATE 중 코드다.
+     - CALL·CALLCODE 는 value ≠ 0 인 것을 `CALL_value`·`CALLCODE_value` 로 따로 센다.
+     - 섭동 추적도 같은 함수를 지나지만, 기록에는 원 실행 집계만 남는다(섭동 결과는 비교 필드만 쓴다).
+   - **하네스 판 변경**: `exec_record.py`(sha256 앞 12 자리 1ae8c5b30077)다. K(섭동 추적 상한) 확정과 함께 튜닝 묶음 1 전에 바꾸는 것이라 연속 횟수에는 영향이 없다. d2-b.3 기준 실행(100)이 이 판으로 돈다. K 를 실측으로 바꾸면 그때 한 번 더 판이 바뀐다(그것도 튜닝 묶음 1 전).
+   - 대조 쌍을 넷 더했다(`shape_survey.py` 1489e665e70a). 이름표는 "있으나 실행 안 됨" 이다(정적 표지는 폐포 안 있음, 실행은 경로).
+     - B10|A12|A13|A14 ↔ 환경 opcode(대상 코드).
+     - A1|A2|A3|A8|B11|A9 ↔ 외부 호출 opcode.
+     - A9 ↔ value 있는 호출.
+     - A35 ↔ CREATE·CREATE2.
+     - 환경 쌍에서는 컴파일러가 스스로 내는 GAS·EXTCODESIZE·RETURNDATASIZE 를 뺐다. 고수준 외부 호출마다 나오기 때문이다. 집계 자체에는 남는다.
+     - opcode 가 없는 옛 기록(d2-b.2)에서는 이 쌍을 "건너뜀" 으로 표시한다.
+3. 상태: 검증 대기(코드 판독). 실행은 d2-b.3 검증 뒤 순서대로다(기준 실행 100 → 주입 25×3 → 전수 AST 빌드·scan).
+
+## B-2026-12-12-50 — 검증 회신 반영: B-49 (VERIFY_B-2026-12-12-48 §5)
+
+1. 번호별 상태: B-49 검증됨. 확인된 것은 A15 via_local, 분모 규칙, B1|B2 의 빠진 1, A11 99 기준 12/0/3, code_size_limit 기록, opcode 집계(프레임 코드 주소 묶음, CALL·CALLCODE value = st[-3]), 판 1ae8c5b30077 로 d2-b.3 기준 실행을 돌리는 순서다.
+2. 무엇을: `shape_survey.compare` 결과의 `not_compared` 에 한계를 적었다. 환경 opcode 쌍에서 GAS·EXTCODESIZE·RETURNDATASIZE 를 뺐으므로, A13 의 Yul gas()·extcodesize·returndatasize sub 는 opcode 로 확인되지 않는다("확인 불가 sub"). opcode 쌍은 B-49 판 이후 기록에서만 센다는 것도 적었다. 하네스 파일이 아니라 판 변경은 없다.
+3. 상태: 기록 항목. Yul call value(M7)는 구현 세션 답을 기다린다.
+
+## B-2026-12-12-51 — 사용자 결정 기록: ETH 송금 함수 = unsupported(eth_transfer), A9 에 Yul call value 추가
+
+1. 결정(사용자 2026-12-12, 검증 세션 전달 "응 ETH 송금 함수는 unsupported로 바꾸고 두 세션에 전달해줘"): ETH 송금 함수는 unsupported(사유 `eth_transfer`)다. C8(partial `value_transfer_balance`)을 대체한다. 이번 논문에서는 ETH 송금·수신을 모델링하지 않고 한계로 적는다.
+2. 무엇을(조사 코드, 하네스 판 변경 아님): `survey/shapes_a.py`(sha256 77b9c4f89f67)의 A9 에 sub `yul_call` 을 더했다. Yul `call`·`callcode` 의 셋째 인자(value)가 상수 0 리터럴이 아니면 해당한다. 구현 세션 M7 갱신과 같은 정의다. selfdestruct 는 A9 에 그대로 있다.
+   - 파일럿 빌드 995 함수에서 A9 모집단은 53 → 67 이다(transfer 5, call_option_value 48, yul_call 14). 파일럿 덮음은 9 → 11 이다.
+   - 실행 대조 A9|A10 ↔ ETH 전송·잔고 revert(파일럿 d2-b.2, 분모 89): 맞음 4, 놓침 0, 헛짚음 6. 예전 놓침 ConsiderationInternal._transfer 가 이제 잡힌다.
+   - 전수 조사에서 A9 모집단 수를 따로 보고한다. 이 수가 논문 한계("ETH 송금 미모델링")의 규모다.
+3. baseline 판단(결정 2 "하네스가 이 함수들을 계속 돌릴지"): 계속 돌린다. 집계에서는 케이스 `unsupported_reason == "eth_transfer"` 로 구분한다. 이유는 셋이다.
+   - (가) 비용이 작다. 묶음 실행에 그대로 들어 있고 따로 빼는 코드가 필요 없다.
+   - (나) baseline 단독 지표(실행 가능성·H 실패 분포·주입 가능성)는 IQDebug 비교와 무관하게 전체 표본에서 낸다.
+   - (다) 한계 서술의 근거가 된다. 이 함수들이 구체 실행에서 실제로 어떻게 끝나는지(잔고 0 송금 실패 등)를 사실로 보여 줄 수 있다.
+   - IQDebug 비교 집계(같은 입력 대조·성공률)에서는 뺀다.
+4. 그대로인 것: 대상 잔고 주입(C7, `context["address(this).balance"]`)은 입력 모델이다. 잔고를 읽되 ETH 를 보내지 않는 함수는 비교에 남는다.
+5. 상태: 기록 항목. d2-b.3 은 이 규칙으로 다시 생성될 수 있으므로 기준 실행은 검증 세션의 d2-b.3 검증 알림 뒤에 한다.
+
+## B-2026-12-12-52 — 검증 회신 반영: B-51
+
+1. 번호별 상태: B-51 검증됨. 검증 세션이 결과 파일로 다시 셌고 기록과 같았다: A9 67(transfer 5, call_option_value 48, yul_call 14), 파일럿 덮음 11. 새로 덮인 2 는 ConsiderationInternal._transfer, Consideration.fulfillAdvancedOrder 다.
+2. eth_transfer 함수를 하네스로 계속 돌리고 집계에서 unsupported_reason 으로 나누는 방식에 검증 세션도 동의했다.
+3. 상태: 기록 항목. d2-b.3 검증 알림 뒤에 기준 실행을 한다.
+
+## B-2026-12-12-53 — 구현 세션 검토 반영: shapes_a.py 판정 고침(코드만, 정숙 중 재실행 없음)
+
+1. 무엇을(`survey/shapes_a.py`, 77b9c4f89f67 → **fbea7cdf16f2**; 조사 코드라 하네스 판 변경은 아니다):
+   - (a) 결함 M5 arity: 조건을 `(op == "==") == truth` 로 고쳤다. `if (a.length != b.length) revert()`(통과 쪽에서 같음)도 센다. 생성기와 같다.
+   - (b) M7 갱신(DECISIONS 27-46):
+     - 0 값 제외: `.transfer(0)`·`.send(0)`·`{value: 0}`(리터럴·0 상수)는 대상이 아니다.
+     - value 식이 둘러싼 함수의 파라미터이고, 폐포 안 그 함수를 부르는 모든 지점의 해당 인자가 0 이면 대상이 아니다. using-for 호출은 인자 한 칸을 민다. 예: Payment.approve → functionCallWithValue(…, 0).
+     - 호출 지점이 없는 파라미터(대상 함수 자신)는 0 이 아니라고 본다.
+     - Yul value 는 리터럴 0 만 뺀다(그대로).
+     - sub 이름은 정의대로다: call_value(주소 수신자 `.call{value}`), opt_value(고수준 `f{value}`), transfer, send, yul_call, selfdestruct.
+     - `new C{value}` 는 뺀다. 정의상 대상 밖이고 사용자 확인 중이다. 검증 세션 grep 으로는 0 건이다.
+   - (c) 작은 것:
+     - M1 `_straight` 는 마지막이 `return 식;` 이어야 한다(식 없는 return 은 직선 아님).
+     - M2 A28: 뿌리(초기화식이 읽는 이름)나 지역 변수 자신을 접근 전에 같은 본문에서 쓰면 unresolvable 로 둔다. A29 와 같은 쓰기 목록을 쓴다.
+     - M4 A20: 통과 쪽에서 요구하는 최소 길이가 8 을 넘으면 sub `want_len_gt8` 을 붙인다. 계산은 ==·>= → c, > → c+1 이고, 진리 쪽과 좌우를 반영한다. dynamic_array 에만 붙인다.
+     - M10 A23: Yul `eq/lt/gt/slt/sgt` 의 인자에 `callvalue()` 가 있으면 sub `yul_callvalue_check` 를 붙인다.
+   - 나머지 M1(펼침 대상)·M3·M6·M8·M9 는 구현 세션이 정의와 맞는다고 판단했다. 고치지 않았다.
+2. 왜: 구현 세션 검토 결과(검증 세션 전달). 정숙 요청(d2-b.3 생성 시간 재측정)에 따라 코드만 고치고 py_compile 만 했다. scan·compare 재실행과 전수 빌드는 정숙 해제 뒤에 한다.
+3. 상태: 검증 대기(코드 판독). 파일럿 빌드 scan 수치(A9 67 등)는 이 수정 뒤 바뀔 수 있다. 0 값 송금 제외로 A9 가 줄 수 있다. 재실행 뒤 다시 보고한다.
+
+## B-2026-12-12-54 — 검증 회신 반영: B-53 (VERIFY_B-2026-12-12-48 §6), M7 0 값 추적을 끝까지(코드만)
+
+1. 번호별 상태: B-53 검증됨(코드 판독). 확인된 것은 M5, M7 송금 판정·sub 이름·`new C{value}` 제외, M1 `return 식;`, A28 먼저 쓰임, A20 want_len_gt8, A23 yul_callvalue_check 다.
+2. 지적 반영(보고에 적는 대신 고쳤다): `_zero_value` 는 파라미터를 한 단계만 따라가서, 0 이 두 단계 이상 파라미터로 넘어오면 송금으로 셌다(생성기보다 과대). 이제 호출 지점의 인자가 다시 호출자의 파라미터면 끝까지 따라간다(생성기의 경로별 치환과 같은 결과). 되부름 고리는 (함수, 파라미터) 방문 집합으로 끊고, 고리 안 값은 0 이 아니라고 본다. 호출 지점은 (인자, using-for 이동, 호출자 노드)로 남긴다.
+   - `survey/shapes_a.py` fbea7cdf16f2 → **95dfe8f16284**. 조사 코드라 하네스 판 변경은 아니다.
+3. 남은 차이: `new C{value}` 포함 여부는 사용자 확인 중이다(데이터셋 0 건).
+4. 상태: 검증 대기(코드 판독). 정숙 중이라 py_compile 만 했다. scan·compare 재실행은 정숙 해제 뒤에 한다.
+
+## B-2026-12-12-55 — 검증 회신 반영: B-54 (VERIFY_B-2026-12-12-48 §7)
+
+1. 번호별 상태: B-54 검증됨(코드 판독). 재귀로 거슬러 오르기, 경로별 방문 집합, 고리 = 0 아님, 호출 지점 없는 파라미터 = 0 아님은 생성기의 경로별 치환과 같은 결과를 내는 구조다. §6 차이는 풀렸다.
+2. 남는 차이: 폐포 깊이다. 조사는 제한이 없고, 생성기는 비교·읽기 깊이 3, 외부 호출 깊이 6 이다. 수치 대조에서 갈리면 이것을 원인 후보로 적는다. 표지마다 최소 깊이가 남으므로 깊이 ≤ 3·≤ 6 으로 잘라 다시 셀 수 있다.
+3. 상태: 기록 항목. 재실행·수치 검증은 정숙 해제 뒤에 한다.
+
+## B-2026-12-12-56 — 사용자 결정 기록: 시간 초과 = 그 도구의 실패(빼지 않음), EXPERIMENT_PLAN §E 문구, 정숙 연장
+
+1. 무엇을:
+   - 정숙 연장을 받았다. 구현 세션이 ve.merge 해석 시간(케이스 입력 넣고 약 293 초, 생성 상한 300 초)을 진단하는 동안 엔진·하네스·forge·anvil·Hardhat·대량 AST 작업을 계속 멈춘다. d2-b.3 생성은 진단 뒤로 밀렸다. 해제는 검증 세션이 알린다.
+   - 사용자 결정(검증 세션 전달, 원문 "빼면 안되긴 해."): IQDebug 가 시간 상한을 넘은 함수는 비교에서 빼지 않고 IQDebug 실패로 센다.
+   - `evaluation/baselines/EXPERIMENT_PLAN.md` §E "실패" 항목 아래에 세 줄을 덧붙였다. 원래 문장은 그대로 두었다.
+     - 상한을 넘은 함수는 그 도구의 실패로 센다(IQDebug 포함). 성공률에 시간 초과 수를 실패 사유 하나로 따로 적는다.
+     - 시간 비교(쌍체 비율)는 공통 성공 집합 위에서만 한다. 그 집합 밖으로 나간 함수 수와 도구별 시간 초과 수를 같은 자리에 적는다.
+     - 시간 분포 요약에는 시간 초과를 "상한 이상" 오른쪽 검열값으로 남긴다. 꼬리 지표는 미정(사용자 논의 중).
+2. 왜: 검증 세션이 문구를 분명히 해 달라고 요청했다. "공통 성공 집합에서만 시간 비교" 만 남으면 IQDebug 시간 초과가 보고에서 사라질 수 있다.
+3. 이 세션의 판단(사용자 확인 필요, 문서에는 아직 넣지 않음):
+   - (a) 생성 시간 초과와 baseline 의 관계: 케이스 입력은 생성기가 엔진으로 만든다. 생성 단계에서 시간 초과가 나면 그 함수에는 케이스가 없다. 그러면 baseline 도 같은 입력으로 돌릴 수 없다. 이 함수의 baseline 칸을 무엇으로 둘지 정해야 한다. 이 세션의 제안은 "입력 없음(IQDebug 생성 실패)" 이라는 별도 상태다. baseline 실패로도 성공으로도 세지 않는다. 성공률 분모에는 넣고, 사유별 줄에서 보이게 한다.
+   - (b) 상한 값의 비대칭: §E 의 baseline 케이스 타임아웃은 120 초(S1 에서 재조정)다. IQDebug 생성 상한은 300 초다. "상한 이상" 검열값을 도구끼리 견주려면 상한이 같거나, 다르면 그 차이를 표에 밝혀야 한다. 이 세션의 제안은 두 쪽을 같은 값으로 맞추는 것이다. 값은 K 보정(≈490 초 이하)과 함께 정한다. 다만 IQDebug 의 300 초가 "생성" 상한인지 "해석" 상한인지 구분이 필요하다. 생성 상한이면 실험 측정의 상한과는 다른 것이다.
+4. 검증 가능한 주장: §E 의 기존 문장 "타임아웃은 검열 자료로 취급한다. 공통 성공 집합을 명시한다." 는 바뀌지 않았다. 덧붙인 세 줄은 그 아래 들여쓴 목록이다. 코드·하네스 변경은 없다.
+5. 상태: 검증 대기(문서 판독). 3(a)(b) 는 사용자 결정 대기.
+
+## B-2026-12-12-57 — 검증 회신 반영: B-56 (VERIFY_B-2026-12-12-56), 사용자 결정 기록: 꼬리 지표·지표 넓게 모으기
+
+1. 번호별 상태: B-56 의 1·2·4–6 성립. 3 에는 권고가 하나 있었다. 첫째 줄의 출처 괄호가 "모든 도구" 규칙 전체에 붙어 있었다. 권고대로 범위를 나눠 고쳤다: "(IQDebug: 사용자 결정 … B-56. 다른 도구: 기존 `F_TIMEOUT`(B.1)과 같다)".
+2. 사용자 결정(검증 세션 전달, 원문 "응. 그러고 논문에는 필요한 지표만 쓸게 어지간한거는 취합해달라 해줘"):
+   - 꼬리 지표 네 가지를 §E 통계에 넣었다: 최댓값, p90, 60 초 초과 함수 수, 시간 초과 수. 평균은 보조 값이다.
+   - 측정 쪽은 지표를 넓게 모은다. §E 통계 아래에 모을 목록을 적었다.
+     - 반복 원시값 전부(warm-up 표지 포함), B.2 구간별 원시값.
+     - 분포 요약: 중앙값, Q1·Q3·사분위 범위, 평균, 표준편차, 최솟값·최댓값, p90·p95·p99. 함수 대표값 위의 요약과 반복 사이 흩어짐(사분위 범위·변동계수)을 따로 낸다.
+     - 10·30·60 초 초과 수와 시간 초과 수를 도구별·프로젝트별로 낸다.
+     - 단계별 시간: 준비, 첫 실행, 재관찰(B.3).
+     - 감도 분석 (i) 공통 성공 집합 쌍체 비율, (ii) 시간 초과를 상한값으로 넣은 쌍체 비율. (ii) 는 실제 시간이 상한 이상이므로 시간 초과가 난 도구에 유리한 쪽 추정이라고 적었다.
+     - cold·warm 따로, micro·macro 따로.
+   - 검증 세션 예시 목록에 이 세션이 더한 것: 표준편차, p99, 10·30 초 문턱, 반복 사이 흩어짐, 프로젝트별 계수, cold·warm 구분. 검열값에 분위수가 걸리면 "상한 이상" 으로 적는다는 문장도 더했다. 앞 판의 "꼬리 지표는 미정" 문장은 지웠다.
+3. 검증 세션 확인 요청에 대한 답(측정 상한과 K 를 묶은 이유): 묶을 이유가 없다. 이 세션의 판단 착오였다.
+   - K 는 하네스 기준 실행 안의 섭동 확인(케이스 밖 칸이 결과를 바꾸는지)의 trace 예산이다. 490 초는 기준 실행에서 함수 하나의 하네스 시간 상한(생성 상한과 비슷한 자원 한도)이다.
+   - 시간 비교의 측정 단위(B.2 `T_cold`·`T_warm`·`T_dbg1`)는 baseline 워크플로로 첫 관찰까지 가는 시간이다. 섭동 실행은 들어가지 않는다.
+   - 따라서 측정 상한은 K 와 따로 정한다. 3(b) 의 제안은 "모든 도구에 같은 측정 상한, 결과를 보기 전에 §E 에 기록" 으로 고쳐 둔다. 값은 사용자 결정 대기다.
+4. 검증 가능한 주장:
+   - §E 의 기존 문장 "타임아웃은 검열 자료로 취급한다. 공통 성공 집합을 명시한다." 는 그대로다.
+   - §E 바깥은 바꾸지 않았다. 코드·하네스 변경은 없다.
+   - 지표 목록은 계획이다. 현재 하네스(run_exec_v2)는 기준 실행 기록용이고 반복 시간 측정은 아직 구현되지 않았다. 집계 스크립트는 측정 하네스와 함께 만든다.
+5. 상태: 검증 대기(문서 판독). 3(a)(b) 는 사용자 결정 대기, §E 에 반영하지 않았다.
+
+## B-2026-12-12-58 — 검증 회신 반영: B-57 (VERIFY_B-2026-12-12-57)
+
+1. 번호별 상태: B-57 주장 1–8 성립.
+2. 권고 반영: §E "단계별 시간" 줄 아래에 IQDebug 대응 한 줄을 붙였다(§0.5-4 와 같은 짝). 준비 ↔ 소스 로드·폐포·입력 슬롯, 첫 실행 ↔ 추상해석, 재관찰 ↔ 재평가. 쌍체 비교는 같은 단계끼리 맞물린다.
+3. 기존 불일치 기록(고치지 않음): 반복 횟수가 §0.5-7 "기본 5 회" 와 §E "케이스당 10회, 첫 회 warm-up" 으로 다르다. 측정 하네스를 설계할 때 제안 값과 근거를 붙여 검증 세션에 올린다.
+4. 검증 가능한 주장: EXPERIMENT_PLAN.md 에 한 줄(604 행)만 더했다. §E 밖과 코드는 바꾸지 않았다.
+5. 상태: 검증 대기(문서 판독). 3(a)(b) 는 사용자 결정 대기, 정숙 계속.
+
+## B-2026-12-12-59 — 검증 회신 반영: B-58 (VERIFY_B-2026-12-12-58), 사용자 결정 기록: 반복 횟수·측정 상한 통일
+
+1. 번호별 상태: B-58 의 1–3 성립.
+2. 사용자 결정(검증 세션 전달, 원문 "반복 측정 횟수랑 상한은 통일할 필요가 있을 것 같아"). EXPERIMENT_PLAN.md 에 세 줄을 덧붙였다. 기존 문장은 그대로 두었다.
+   - §0.5-7 아래(90 행): 반복 횟수는 문서 전체(§0.5-7, §E)에서 하나의 값으로 통일한다. 값은 사용자 결정 대기다. "기본 5 회" 와 §E "10회" 는 값이 정해질 때 함께 고친다.
+   - §E 반복 아래(596 행): 반복 횟수는 §0.5-7 과 하나의 값으로 통일한다(값 대기).
+   - §E 제한 아래(599 행): 측정 상한은 모든 도구(IQDebug, W1, W2, W3b)에 같은 값으로 통일한다(값 대기). 120 초는 값이 정해질 때 함께 고친다. 결과를 보기 전에 정해 적는다.
+3. 반영하지 않은 것(사용자 결정 대기): 반복 횟수 값, 측정 상한 값, 생성 상한을 측정 상한과 같게 할지, "그 안에 끝난 비율" 의 문턱(검증 세션 제안: 주 30 초, 10·60 초 병기).
+4. 검증 가능한 주장: 이번에 더한 줄은 90·596·599 행 세 줄이다. 누적 diff 는 +17 −1 이다(−1 은 B-39 §0.3). 코드는 바꾸지 않았다.
+5. 상태: 검증 대기(문서 판독). 정숙 계속.
+
+## B-2026-12-12-60 — 검증 회신 반영: B-59 (VERIFY_B-2026-12-12-59), 사용자 결정 기록: 5회+준비 1회, 생성 상한 분리, 측정 범위 원칙
+
+1. 번호별 상태: B-59 의 1–3 성립.
+2. 사용자 결정 반영(검증 세션 전달). EXPERIMENT_PLAN.md:
+   - (1) 반복 = 5 회 + 준비 1 회. 88 행 "(기본 5 회)" 를 "(5 회 + 준비 1 회. 준비 회는 따로 기록하고 5 회의 중앙값을 쓴다)" 로 고쳤다. 90 행은 값을 적는 문장으로 고쳤다. §E 595 행 "케이스당 10회. 첫 회는 warm-up 으로 분리." 를 "케이스당 5회 + 준비(warm-up) 1회. 준비 회는 따로 기록하고 대표값에 넣지 않는다." 로 고쳤다. 596 행도 값이 정해졌다는 문장으로 고쳤다.
+   - (2) 생성 상한은 측정 상한과 따로, 넉넉히 둔다(사용자 원문 "측정 상한 30초 생성 상한은 넉넉히 하자"). §E 제한 아래 601 행에 적었다. 값은 구현 세션이 정해 cases manifest 에 기록한다.
+   - (3) 측정 범위 원칙(사용자 원문 "내꺼는 dependency pkl로 만드는 것은 포함 안하고 타깃 함수에 대해 분석하는 시간으로 … 단 다른 도구들과 공평하게"). §E 에 "측정 범위" 항목(597 행)을 새로 두고 원칙 한 줄만 적었다. 도구별 짝(검증 세션 제안: 양쪽 의존성 준비물을 미리 만들어 두고 측정에서 뺌, cold 는 보조 지표)은 사용자 확인 전이라 넣지 않았다.
+   - 그대로 둔 것: §E "케이스 타임아웃 120초" 문구(측정 상한 값 확인 중). 357 행 "W2 warm (단일 프로세스 7회 중앙값)" 은 S0 실측 기록이라 반복 규칙과 무관하다.
+3. 이 세션의 판단(측정 하네스 설계·사용자 확인 때 다룰 것):
+   - (a) 측정 상한 30 초와 꼬리 지표의 충돌: 상한이 30 초면 §E 꼬리 지표 "60 초 초과 함수 수" 와 문턱 계수 "60 초 초과" 는 시간 초과 수와 같아져 정보가 없다. 사용자 답 중 "30초 주 기준, 재는 건 60초" 쪽이면 이 지표들이 살아난다. 상한 값이 정해지면 문턱 목록(10·30·60)을 상한 이하로 맞춰 고친다.
+   - (b) 반복 중 일부만 시간 초과인 함수: 대표값이 5 회 중앙값이므로, 5 회 중 3 회 이상이 초과면 대표값은 "상한 이상" 검열값이고 그 도구의 실패로 센다. 2 회 이하면 중앙값이 정의된다. 이 규칙을 측정 하네스 설계 때 제안한다. 준비 회의 시간 초과는 대표값에 넣지 않고 따로 기록한다.
+   - (c) 측정 범위 원칙과 B.2 의 짝: §E "cold 는 매회 캐시·산출물 삭제" 와 B.2 `T_warm`(같은 케이스 재실행)은 새 원칙(의존성 준비물은 미리, 타깃·하네스 처리부터 잰다)과 맞지 않는다. 측정 하네스 설계 때 새 시나리오 정의와 함께 고친다. forge·Hardhat 캐시에서 라이브러리 산출물은 두고 타깃·하네스만 다시 컴파일하는 방법도 그때 구체화한다.
+4. 검증 가능한 주장: 누적 diff 는 +21 −3 이다(−3 = B-39 §0.3 1 줄, 88 행, 595 행. 90·596 행은 이번 판에서 다시 쓴 덧붙임 줄이다). "10회" 와 "기본 5 회" 문구는 문서에 남아 있지 않다. 코드는 바꾸지 않았다.
+5. 상태: 검증 대기(문서 판독). 측정 상한 값·"입력 없음" 상태·도구별 짝은 사용자 결정 대기. 정숙 계속.
+
+## B-2026-12-12-61 — 검증 회신 반영: B-60 (VERIFY_B-2026-12-12-60)
+
+1. 번호별 상태: B-60 의 1–4 성립. 3(b)(c) 의견에 동의를 받았다.
+2. 권고 반영: §0.5-7(88 행) "IQDebug · W1 · W2 · W3" 를 "IQDebug · W1 · W2 · W3b" 로 고쳤다(§0.3 의 W3a 제외 결정, B-39). 118·121 행의 "W1·W2·W3" 는 S0 실측 기록이라 그대로 두었다. §0.3-1 의 "이 아래 본문과 부록의 W3a·"W3" 서술은 그 결정 전의 것이다" 문장이 이미 덮는다.
+3. 측정 하네스 설계 때 반영할 것으로 기록: 30/60 안이 채택되면 성공 판정(5 회 중앙값 ≤ 30 초)과 검열(측정 창 60 초)을 나눠 적는다.
+4. 검증 가능한 주장: 바꾼 것은 88 행의 "W3" → "W3b" 한 단어다. 코드는 바꾸지 않았다.
+5. 상태: 검증 대기(문서 판독). 측정 상한 값·도구별 짝·"입력 없음" 상태는 사용자 결정 대기. 정숙 계속.
+
+## B-2026-12-12-62 — 검증 회신 반영: B-61 (VERIFY_B-2026-12-12-61)
+
+1. 번호별 상태: B-61 의 1–4 성립. 88 행 W3b, 118·121 행 유지(§0.3-1 50 행이 덮음), 누적 diff +21 −3.
+2. 상태: 기록 항목. 측정 상한 값·도구별 짝·"입력 없음" 상태는 사용자 결정 대기. 정숙 계속.
+
+## B-2026-12-12-63 — 사용자 결정 기록: 측정 상한 30 초 성공 기준 + 60 초 측정 창, 도구별 측정 범위 짝, B.2 `T_tgt`
+
+1. 무엇을(사용자 원문 "나머지는 제안한대로 해주면 될 것 같고", 검증 세션 전달). EXPERIMENT_PLAN.md 를 고쳤다.
+   - §E "제한": "케이스 타임아웃 120초 (S1 에서 재조정)" 와 B-59 의 "값 대기" 줄을 지우고 새로 적었다. 모든 도구(IQDebug, W1, W2, W3b)에 같은 값을 쓴다.
+     - 성공 기준 30 초: 5 회 중앙값 ≤ 30 초이면 성공, 넘으면 그 도구의 실패(사유 `시간 초과`). 논문 주 기준이다.
+     - 측정 창 60 초: 회마다 60 초까지 잰다. 30–60 초는 실제 시간을 남기고, 60 초에 이르면 그 회를 끊고 "60 초 이상" 검열값으로 둔다.
+     - 일부 회만 넘는 경우: 성공 판정은 중앙값 ≤ 30 초로만 한다. 검열은 회마다 60 초로 한다. 5 회 중 3 회 이상이 검열값이면 중앙값도 검열값이다. 준비 회는 판정에 넣지 않는다.
+     - 생성 상한 줄(B-60)은 그대로 둔다.
+   - §E "측정 범위": 도구별 짝을 덧붙였다. 양쪽 모두 의존성 준비물(IQDebug deps pkl, baseline import 라이브러리 컴파일 산출물)은 미리 만들어 두고 뺀다. 준비물 읽기, 타깃 처리(IQDebug 분석·입력 슬롯, baseline 타깃·하네스 컴파일), 배포·상태 주입·실행, 첫 관찰까지를 잰다. cold 는 양쪽 보조 지표다. 구체 캐시 방법은 측정 하네스 설계 때 정해 검증받는다.
+   - §E "반복": "cold 는 매회 캐시·산출물 삭제" 를 "보조 지표 `T_cold` 는 매회 캐시·산출물 삭제(의존성 만들기 포함)" 로 고쳤다.
+   - B.2 표: 주 지표 `T_tgt` 를 새로 두었다(위 측정 범위). `T_cold`·`T_warm` 은 "보조" 로 표시했다. `T_cold` 에 의존성 만들기 포함을 적었고 `T_warm` 은 "같은 케이스 재실행" 으로 적었다. 표 아래에 `T_tgt` 출처와 캐시 방법 미정 문장을 붙였다.
+   - 꼬리 지표: 네 가지는 그대로 두고 측정 창에 맞춘 뜻을 붙였다. "시간 초과 수" = 중앙값 30 초 초과 함수 수이고, "60 초 초과 함수 수" = 중앙값이 검열값인 함수 수다. 최댓값·p90 이 검열에 걸리면 "60 초 이상" 이다.
+   - 문턱 계수: 중앙값 기준 10 초 초과, 30 초 초과(= 실패), 60 초 이상(= 검열)으로 정리했다. 그 안에 끝난 비율(10·30·60 초)과 회 단위 검열 수도 더했다.
+   - 감도 분석: (i) 공통 성공 집합(양쪽 중앙값 ≤ 30 초), (ii) 30 초를 넘은 함수까지 넣되 30–60 초는 실제 시간, 검열값은 60 초로 대체. (ii) 는 검열이 난 도구에 유리한 쪽 추정이다.
+   - 보고 구분: "cold·warm 따로" 를 "`T_tgt`(주)·`T_cold`·`T_warm`(보조) 따로" 로 고쳤다.
+   - §E "실패": "시간 상한을 넘은" → "성공 기준(중앙값 30 초)을 넘은" 으로, 분포 줄의 "상한 이상" → 30–60 초는 실제 시간·60 초 이상은 검열값으로 고쳤다.
+2. 넣지 않은 것: "케이스를 못 만든 함수 = 입력 없음" 상태. 사용자가 되물어 설명 중이다.
+3. 이 세션의 판단(측정 하네스 설계 때 다룰 것):
+   - (a) `T_tgt` 의 프로세스 시작 비용이 공평해야 한다. baseline 은 forge·node 프로세스 시작이 매 회 들어간다. IQDebug 도 같은 조건이어야 한다. Python 인터프리터 시작과 엔진 import 를 매 회 넣을지 상주 프로세스로 뺄지를 양쪽 같은 규칙으로 정해야 한다(예: 양쪽 모두 새 프로세스, 또는 양쪽 모두 상주 서버·anvil 노드).
+   - (b) 비용 상한: 함수 하나·도구 하나에 최악 6 회 × 60 초 = 6 분이다. 측정 대상 함수 수가 정해지면 최악 총시간을 계산해 일정에 적는다.
+4. 검증 가능한 주장: "120" 은 문서에 남지 않았다. "값은 사용자 결정 대기" 문구도 남지 않았다. 코드·하네스 변경은 없다. 누적 diff 는 +33 −6 이다.
+5. 상태: 검증 대기(문서 판독). "입력 없음" 상태는 사용자 결정 대기. 정숙 계속.
+
+## B-2026-12-12-64 — 검증 회신 반영: B-63 (VERIFY_B-2026-12-12-63)
+
+1. 번호별 상태: B-63 의 1–6 성립.
+2. 문구 권고 반영: §E "실패" 의 "타임아웃은 검열 자료로 취급한다." 를 "60 초 측정 창을 넘은 회는 검열 자료로 취급한다(30–60 초는 실제 시간이 남으므로 검열 자료가 아니다)." 로 고쳤다. B-56·B-57 에서 "그대로 둔다" 고 한 기존 문장이 이번에 처음 바뀐 것이다. 측정 창 결정(B-63) 뒤 "시간 초과"(중앙값 > 30 초 실패)와 검열(회 > 60 초)이 갈라졌기 때문이다.
+3. 하네스 과제 (a) 의견 반영: §E 원시값 줄 아래에 "프로세스 시작 구간(인터프리터·CLI 시작, 엔진 import, 노드·서버 기동)도 따로 남겨 두 기준('양쪽 같은 규칙'·'각 도구의 실제 사용 방식')을 모두 계산할 수 있게 한다" 를 적었다. 주 지표 기준은 측정 하네스 설계 때 제안을 붙여 올린다.
+   - 이 세션의 예비 판단(제안 때 근거로 다듬는다): 주 지표는 "각 도구의 실제 사용 방식" 쪽이 자연스럽다. IQDebug 는 서버 상주, W1·W3b 는 매번 CLI, W2 는 anvil 상주 + cast CLI 다. 다만 상주 프로세스의 한 번 기동 비용은 보조로 따로 보고한다. 엔진 서버의 deps pkl 로드가 기동 비용에 들어가는지, 호출마다 들어가는지에 따라 측정 범위 원칙(준비물 읽기는 측정에 넣는다)과 맞물리므로 그 경계를 설계 때 확인한다.
+4. 검증 가능한 주장: "타임아웃은 검열" 문구는 0 건이다. 바꾼 줄은 §E 615(덧붙임)·622 행이다. 누적 diff 는 +35 −7 이다. 코드는 바꾸지 않았다.
+5. 상태: 검증 대기(문서 판독). "입력 없음" 상태는 사용자 결정 대기. 정숙 계속.
+
+## B-2026-12-12-65 — 검증 회신 반영: B-64 (VERIFY_B-2026-12-12-64), 엔진 서버의 deps pkl 읽기 시점 확인(코드 판독만)
+
+1. 번호별 상태: B-64 의 1–3 성립.
+2. 확인 요청(세션마다 의존성을 다시 읽는가)에 대한 코드 판독 결과: 다시 읽는다. 세션을 새로 만들 때마다 디스크에서 다시 읽고, 세션 사이 메모리 캐시는 없다.
+   - `engine_server.py:116` `_build` 는 호출마다 `EngineSession(_deps_root(r.deps))` 를 새로 만든다. `_session`(127 행)은 같은 키의 세션이 있으면 재사용하고, `/analyze` 쪽은 `_build` 로 항상 새로 만든다.
+   - `engine_server.py:88` `_deps_root` 는 첨부 의존성 내용 해시별 빌드 디렉터리를 한 번만 빌드한다(`registry.current_build` 가 성공하면 재빌드 없음). 이것이 "의존성 만들기"(측정에서 뺄 것)에 해당한다.
+   - `engine_api.py:4461` `EngineSession.__init__` 는 끝에서 `self._load_deps()`(4494 행)를 부른다. 5353 행 `_load_deps` 는 `Dependencies.main.load_project_deps`(main.py:446)를 거쳐 `registry.load` 를 부른다.
+   - `Dependencies/registry.py:502–508` 은 단위마다 `units/<uid>.pkl` 을 `read_bytes()` 로 읽고 `pickle.Unpickler` 로 푼다. 모듈 수준 캐시는 없다. 전역 `_ENGINE_FP`(55 행)는 엔진 지문이라 로드 결과 캐시가 아니다.
+   - 4497–4498 행에서 의존성만 올린 세션 사본(`_pristine`)을 만든다. 이 복사도 세션마다 든다.
+3. 측정 범위와의 관계(이 세션의 판단):
+   - "준비물 읽기는 측정에 넣는다"(§E 측정 범위)에 따르면, IQDebug 의 `T_tgt` 에는 세션 생성 시 deps pkl 읽기·풀기·사본 만들기가 들어간다. 실제 사용 방식(서버 상주, 분석마다 새 세션)과 같은 비용이므로 두 기준이 이 구간에서는 갈리지 않는다.
+   - 갈리는 것은 서버 프로세스 기동과 엔진 모듈 import(한 번)뿐이다. 이것은 B-64 의 프로세스 시작 구간으로 따로 남긴다.
+   - 남은 확인: 실험에서 IQDebug 를 HTTP 서버로 부를지, 같은 `EngineSession` 을 직접 쓰는 워커(F0 워커 방식)로 부를지 정해야 한다. 어느 쪽이든 세션 생성 = deps 로드는 같지만, HTTP 직렬화 비용이 다르다. 측정 하네스 설계 때 제안에 넣는다.
+4. 검증 가능한 주장: 코드 판독만 했고 실행하지 않았다. 파일 변경은 이 로그뿐이다.
+5. 상태: 검증 대기(코드 판독). 정숙 계속.
+
+## B-2026-12-12-66 — 검증 회신 반영: B-65 (VERIFY_B-2026-12-12-65)
+
+1. 번호별 상태: B-65 의 1–5 성립. 정정 하나: B-65 2 의 "전역 `_ENGINE_FP`(55 행)" 은 위치가 틀렸다. 변수는 registry.py 67 행이고, 55 행은 `engine_fingerprint()` 정의다. 서술 내용(로드 캐시가 아님)은 그대로다.
+2. 의견 반영: §E 원시값 목록의 프로세스 시작 구간 줄 아래에 한 줄을 더했다. "IQDebug 의 HTTP 직렬화 구간(요청·응답 인코딩과 전송)도 따로 남겨 HTTP 서버 경로와 `EngineSession` 직접 워커 경로를 모두 계산할 수 있게 한다. 주 경로는 측정 하네스 설계 때 제안을 붙여 사용자 결정을 받는다."
+   - 이 세션의 예비 판단: 주 경로는 HTTP 서버다. 프론트가 실제로 쓰는 경로이고, "각 도구의 실제 사용 방식" 기준과도 맞는다. 제안 때 근거와 함께 올린다.
+3. 검증 가능한 주장: EXPERIMENT_PLAN.md 에 한 줄을 더했다. 누적 diff 는 +36 −7 이다. 코드는 바꾸지 않았다.
+4. 상태: 검증 대기(문서 판독). 정숙 계속.
+
+## B-2026-12-12-67 — 검증 회신 반영: B-66 (VERIFY_B-2026-12-12-66)
+
+1. 번호별 상태: B-66 의 1–4 성립. 616 행 HTTP 직렬화 구간, HTTP 주 경로 예비 판단은 기록으로만 둠, `_ENGINE_FP` 정정은 덧붙인 항목으로 적힘, 누적 diff +36 −7.
+2. 상태: 기록 항목. "입력 없음" 상태는 사용자 결정 대기. 정숙 계속.
+
+## B-2026-12-12-68 — 사용자 결정 기록: "입력 없음" 상태 없음, 생성 상한 도달 케이스는 표시해 쓴다
+
+1. 무엇을(사용자 원문 "케이스는 못만드는건 말이 안되는 것 같아 …", 검증 세션 안에 "응 제안한대로 해줘", 검증 세션 전달). EXPERIMENT_PLAN.md §E 에 적었다.
+   - "제한" 의 생성 상한 줄 아래(610 행): 생성 상한에 걸려도 케이스를 버리지 않는다. "상한 도달" 표시를 붙여 그대로 쓰고 두 도구가 같은 입력으로 돈다. 표시가 붙은 케이스 수는 baseline 집계에서 따로 센다. 표시 이름은 구현 세션이 정한다.
+   - "실패" 바로 앞(624 행) 새 항목: 케이스 없음 상태는 두지 않는다. B-56 3(a) 의 "입력 없음(IQDebug 생성 실패)" 상태는 쓰지 않는다. 입력 모순은 생성기 결함으로 고친다. 케이스 없는 함수가 나오면 생성기 결함이고 튜닝 묶음 멈춤 규칙의 "새 결함 유형" 으로 센다.
+2. 왜: B-56 3(a) 의 제안이 이 결정으로 닫혔다.
+3. 이 세션의 판단(표시 이름이 나오면 할 일):
+   - (a) 하네스: run_exec_v2 기록과 run_inject_v2 집계에 표시를 그대로 옮겨 적는다. 지금 코드는 케이스의 이 표시를 읽지 않는다. 이름이 정해지면 고친다(하네스 판 변경, 로그에 적음).
+   - (b) 튜닝 묶음 조건: 상한 도달 케이스에서 나온 "outcome ≠ same" 이나 H 실패는 조건 (iii) "설명되지 않은 outcome" 으로 바로 세지 않는다. 먼저 표시별로 나눠 보고, 원인이 상한 도달(값이 덜 채워짐)로 설명되면 따로 센다. 이 규칙은 표시가 정해질 때 검증 세션에 제안한다.
+   - (c) 묶음 멈춤 규칙은 EXPERIMENT_PLAN 에 아직 적혀 있지 않다(LOG 와 DECISIONS 쪽에 있다). 그래서 이번 줄은 규칙 이름만 가리킨다.
+4. 검증 가능한 주장: 바꾼 줄은 610 행(1 줄)과 624–626 행(3 줄)이다. 누적 diff 는 +40 −7 이다. 코드는 바꾸지 않았다.
+5. 상태: 검증 대기(문서 판독). 정숙 계속.
+
+## B-2026-12-12-69 — 검증 회신 반영: B-68 (VERIFY_B-2026-12-12-68)
+
+1. 번호별 상태: B-68 의 1–3 성립.
+2. 2(a) 반영 계획: "상한 도달" 표시를 하네스(run_exec_v2 기록·run_inject_v2 집계)에 옮기는 수정은 첫 튜닝 묶음 전에 넣는다. 묶음 도중에 넣으면 DECISIONS 27-45 (다) "세 묶음 동안 하네스 불변" 에 걸려 연속 횟수가 0 으로 돌아간다. 표시 이름이 나오기 전에 묶음 1 이 시작되는 일이 없도록, 묶음 1 시작 조건에 "표시 이름 확정 + 하네스 반영" 을 넣는다. K 보정과 같은 판 변경으로 묶는 것이 좋다.
+3. 2(b) 정정: B-68 3(b) 의 "상한 도달로 설명되면 따로 센다" 는 받지 않는다. 표시별 분리는 보고용이고, 멈춤 조건 (iii) "설명 안 된 outcome ≠ same" 은 표시와 상관없이 건별 기전 설명을 요구한다. 두 도구가 같은 입력을 받으므로, 표시만으로는 주입 결과 차이나 H 실패가 설명되지 않는다. 동의한다.
+4. 3 반영: 멈춤 규칙은 옮겨 적지 않았다. EXPERIMENT_PLAN.md §E 627 행에 "튜닝 묶음·멈춤 규칙·확인 묶음 = DECISIONS 27-45 (정본, 여기에 옮겨 적지 않는다)" 를 적고, 위 3 의 판정 규칙을 같은 줄에 붙였다. DECISIONS 172 행이 27-45 임을 확인했다.
+5. 검증 가능한 주장: 바꾼 것은 627 행 한 줄이다. 누적 diff 는 +41 −7 이다. 코드는 바꾸지 않았다.
+6. 상태: 검증 대기(문서 판독). 정숙 계속.
+
+## B-2026-12-12-70 — 검증 회신 반영: B-69 (VERIFY_B-2026-12-12-69), 사용자 결정 기록: 묶음 확대 앞 생성 전수 점검, 전수 점검 실행 주체 의견
+
+1. 번호별 상태: B-69 의 1–4 성립.
+2. 사용자 결정(검증 세션 전달, 원문 "그렇게 하자"): 순서는 다음과 같다.
+   - (1) ve.merge 진단·수정, d2-b.3 생성·검증.
+   - (2) baseline 이 정적 조사와 함께 확인 묶음을 뽑아 봉인한다(해시만 공개).
+   - (3) 확인 묶음을 뺀 나머지 전체로 생성 전수 점검을 한다.
+   - (4) 결함을 고친다.
+   - (5) 튜닝 묶음(기준 실행·주입 포함)을 돌리고, 세 묶음 연속 새 결함 0 이면 멈춘다.
+   - (6) 고정 후 확인 묶음을 돌린다.
+   - 원칙: 고친 뒤에는 실패한 것만 다시 돌리지 않는다. 전체를 다시 생성하고 이전 판과 비교해 바뀐 함수만 다시 검증한다.
+   - EXPERIMENT_PLAN.md 627 행의 가리키는 줄이 이 순서도 가리키게 고쳤다. 정본은 구현 세션이 DECISIONS 에 적는다. 번호가 나오면 627 행에 그 번호를 더한다.
+3. 검증 세션 제안(3)(전수 점검을 baseline 이 생성기를 고치지 않고 돌림)에 대한 이 세션의 의견: 찬성한다. 조건과 보완이 있다.
+   - (a) 실행 가능성: gen_cases.py 에 `--defs`(definition_id 목록 파일)와 `--out`(출력 폴더)이 있다. 그래서 생성기를 고치지 않고 "확인 묶음을 뺀 목록" 으로 돌릴 수 있다. 출력은 baseline 쪽 폴더(예: evaluation/baselines/gen_sweep/<판>/)에 두고 evaluation/Dataset/ 은 건드리지 않는다. 함수당 `--timeout` 기본은 900 초다. 이 값과 생성 상한(B-60)의 관계는 구현 세션이 정한 값을 따른다. 실행마다 생성기 판(코드 해시·manifest generator)과 deps 빌드 지문을 기록한다.
+   - (b) 한 번으로 끝나지 않는다: 덧붙인 원칙("고친 뒤 전체 다시 생성, 이전 판과 비교")에 따르면 (4) 이후 재생성도 확인 묶음을 빼고 해야 한다. 그러니 재생성도 매번 baseline 이 돌려야 한다. 아니면 구현 세션이 목록 없이 돌릴 수 있는 장치가 필요하다. 이 세션은 "전수 재생성은 매번 baseline" 을 제안한다. 구현 세션은 결함 함수로 국소 재현만 한다.
+   - (c) 이전 판과의 비교: 바뀐 함수 판정(케이스 sha·빈칸 사유·판정 변화)은 baseline 이 만들어 구현 세션에는 변화 목록과 집계만 넘긴다. 변화 목록은 확인 묶음 밖 함수뿐이므로 봉인을 깨지 않는다.
+   - (d) 남는 누출: 실패 목록과 튜닝 묶음 목록이 쌓이면 구현 세션은 "확인 묶음이 아닌 함수" 를 점점 많이 안다. 확인 묶음은 무작위로 뽑았고 남은 후보가 많으므로(약 2,500) 실질 위험은 작다. 넘기는 정보는 실패·변화 목록으로 한정한다. 전체 목록, 성공 목록, 총 함수 수의 세부는 넘기지 않는다.
+   - (e) 선후 의존: (2) 확인 묶음 봉인은 전체 AST 빌드와 조사가 끝나야 한다. 이것도 정숙 해제 뒤다. 그래서 정숙이 풀리면 이 세션의 순서는 (가) d2-b.3 기준 실행 100 + K 보정, (나) 주입 확인 25×3, (다) 전체 AST 빌드·조사 → 확인 묶음 봉인, (라) 생성 전수 점검이 된다. (가)(나) 를 (라) 뒤로 미룰지는 검증 세션의 조율에 따른다.
+   - (f) 부담: 엔진 직렬 규칙 때문에 전수 생성 동안 이 세션과 구현 세션 모두 다른 엔진 작업을 못 한다. 반나절 이상이면 밤에 돌리는 편이 낫다. 시간 추정은 d2-b.3 함수별 시간으로 검증 세션이 낸다고 했다. 이 세션은 추정에 생성 상한 도달 함수의 비율도 함께 보길 권한다. 상한에 걸리는 함수가 총시간을 지배한다.
+   - (g) 산출물 형태: 실패 목록의 각 행은 definition_id, 실패 단계, 오류 종류, 로그 위치다. 시간 분포는 함수별 생성·해석 시간과 상한 도달 표시다. 시간 분포 집계는 B-57 §E 지표 목록 형식을 따른다.
+4. 검증 가능한 주장: EXPERIMENT_PLAN.md 627 행 한 줄을 고쳤다(줄 수 변화 없음, 누적 diff +41 −7). gen_cases.py 는 읽기만 했다(458–483 행 인자). 코드는 바꾸지 않았다.
+5. 상태: 검증 대기(문서 판독). 3 은 의견이며 사용자 결정 대기. 정숙 계속.
+
+## B-2026-12-12-71 — 전수 점검 실행 정보·보고 형식에 대한 의견(검증 세션 확정 전 의견 요청)
+
+1. 받은 것(검증 세션 전달, 구현 세션 동의): 명령은 `PYTHONIOENCODING=utf-8 IQDEBUG_SOLC_DIR=evaluation/solc .venv/Scripts/python.exe evaluation/Dataset/gen_cases.py --boundary --defs <목록> --out <폴더> [--timeout <타깃 상한 초>]` 이다. 함수 상한은 `IQDEBUG_GEN_FUNC_TIMEOUT` 이다. 보고는 실패 함수만 (1)–(5) 로 넘긴다. 상한 표시 이름은 `generation_cap` 이다.
+2. 코드 판독(gen_cases.py 545–584, make_cases.py 1371, 읽기만):
+   - `summary` 에 `func_timeout_s`·`target_timeout_s`·`evaluate_time_s`(n·max·p50·p90·mean·over_60s·at_or_over_limit)·`generation_cap_cases`·`functions_without_case` 가 있다. crow 의 `generation_cap` 은 engine_check 문자열(522 행)이라 Counter 집계가 된다. 케이스 쪽은 dict 표시(521 행)다.
+   - `IQDEBUG_GEN_FUNC_TIMEOUT` 기본은 300 초, `--timeout`(타깃) 기본은 900 초다.
+3. 이 세션의 의견:
+   - (a) 봉인 범위가 목록 파일보다 넓다. `--defs` 목록(전체 − 확인 묶음)뿐 아니라 출력 폴더의 `manifest.json`(cases·invalid 전체 목록), `_validate/rows.jsonl`·`cases.jsonl` 도 여집합으로 확인 묶음을 드러낸다. 그래서 목록 파일과 출력 폴더 전체를 봉인 위치(evaluation/baselines/sealed/ 아래)에 두고 구현 세션은 읽지 않는다. 같은 저장소라 강제할 수 없으므로 약속이다. 봉인 파일은 sha256 만 LOG 에 적는다. 사용자 커밋에 들어가면 다른 세션이 볼 수 있으니 .gitignore 를 할지 사용자에게 물을 필요가 있다.
+   - (b) 상한 값을 명시해 달라. "생성 상한은 넉넉히"(B-60) 인데 함수 기본 300 초, 타깃 기본 900 초다. 전수 점검에 쓸 `IQDEBUG_GEN_FUNC_TIMEOUT` 과 `--timeout` 값을 구현 세션이 정해 주면 명령에 그대로 넣고 summary 로 확인한다. 타깃 상한이 함수 상한 × 함수 수보다 작으면 한 타깃 안 뒤쪽 함수가 타깃 상한에 걸린다. 이때 케이스가 생기는지(`generation_cap`) 아니면 functions_without_case 로 가는지 확인이 필요하다.
+   - (c) deps 전제: 실행 직전에 엔진 지문 일치를 확인한다. 어긋나면(StaleBuild) `build_deps.py --jobs 1`(약 7 분)이 필요하다. 이것을 누가 돌릴지 정해 달라. 이 세션이 돌려도 되지만 deps 는 구현 세션 생성물이다.
+   - (d) 보고 형식 (1)–(5) 에 동의한다. 덧붙일 것이 셋이다.
+     - (6) 실행 메타: 명령 전체, 생성기 판(summary generator·engine_commit), deps 빌드 지문, 상한 값, 시작·끝 시각, 벽시계 총시간.
+     - (7) 집계 분포에 "확인 묶음 제외 집합" 표시를 붙인다(검증 세션 덧붙임에 동의).
+     - (8) summary 의 `scope` 에는 목록 파일 이름이 들어간다. 이름은 중립적으로 짓는다(예: sweep_defs.txt). summary 의 `functions` 는 함수 수라 확인 묶음 크기가 드러난다. 크기는 공개(≥100)로 보고 그대로 넘긴다.
+     - (5) "evaluate 60 초 초과 함수" 에는 성공 함수도 들어간다. 모두 확인 묶음 밖이라 봉인은 안 깨진다. 넘긴다.
+   - (e) 부담: 반나절 이상 직렬은 괜찮다. 밤에 돌리기를 권한다. 백그라운드로 돌리고 `.log` 를 남기며, 이 세션이 시작한 프로세스만 멈춘다.
+   - (f) 확인 묶음을 뽑는 시점: 27-45 (라) 대로 정적 조사와 함께, 전수 점검 전에 뽑는다. 동의한다. 전제는 전체 AST 빌드와 scan 이다(정숙 해제 뒤). 뽑기 규칙(모집단 = 선정 2,653 함수, 무작위 ≥100, 고정 시드)은 뽑을 때 시드와 목록 sha256 을 LOG 에 적는다.
+4. 하네스 2(a): 표시 이름 `generation_cap` 으로 run_exec_v2 기록·run_inject_v2 집계에 옮겨 적는 수정은 묶음 1 시작 전에 K 보정과 함께 넣는다(B-69). 지금은 고치지 않는다.
+5. 상태: 의견. 검증 세션 확정 대기. 정숙 계속. 파일 변경은 이 로그뿐이다.
+
+## B-2026-12-12-72 — 검증 회신 반영: B-70 (VERIFY_B-2026-12-12-70), 전수 점검·재생성·비교 = baseline 확정
+
+1. 번호별 상태: B-70 의 1 성립. 2(b)(c)(d)(f)(g) 동의.
+2. 정정(B-70 3(a)): "함수당 `--timeout` 기본은 900 초" 는 틀렸다. `--timeout`(기본 900)은 **타깃당** 상한이다(`run_one(r["target"], a.timeout, …)`). 함수당 상한은 `IQDEBUG_GEN_FUNC_TIMEOUT`(기본 300, make_cases.py:1371)이다. 두 값 모두 구현 세션이 정한 생성 상한을 쓴다. B-71 2·3(b) 의 서술은 이미 이 구분대로다.
+3. 실행 때 필수 보완(받아들임):
+   - `--commit` 에 커밋 해시를 넘긴다(기본 "unknown" 이 케이스 `generator.engine_commit` 에 들어간다).
+   - 작업 트리에 미커밋 변경이 많으므로 실행 기록(`<out>.meta.json` 과 첫 줄 `meta:`)에 함께 남긴다: 생성기 파일 sha256(gen_cases.py, make_cases.py, base_point.py, ast_conds.py, storage_paths.py, f0_measure.py), deps 엔진 지문, VERSION 문자열(summary generator).
+   - 이 기록은 전수 점검용 감싸개 스크립트(evaluation/baselines/ 아래, 생성기를 고치지 않고 부름)가 남기게 한다. 정숙 중에도 코드 작성은 되므로 미리 써 두고, 실행은 정숙 해제 뒤 순서대로 한다.
+4. 비교 산출물(B-70 3(c))에 더한다: completeness·unsupported_reason 이 바뀐 함수 목록, 빈칸 사유가 바뀐 함수 목록을 따로 뽑는다. 검증 세션의 판정 자체 점검용이다.
+5. 확정(조율): 전수 점검, 이후 전수 재생성과 이전 판 비교는 baseline 이 맡는다. 구현 세션은 결함 함수 국소 재현만 한다.
+6. 순서 확정: (가) d2-b.3 기준 실행 100 + K 보정 → (나) 주입 25×3 → (다) 전체 AST 빌드·조사, 확인 묶음 봉인 → (라) 생성 전수 점검. 엔진 실행과 하네스 실행은 같은 시간에 겹치지 않게 한다(시간 분포 보호).
+7. 상태: 기록 항목. B-71 의견은 검증 대기. 정숙 계속.
+
+## B-2026-12-12-73 — 검증 회신 반영: B-71 (VERIFY_B-2026-12-12-71), 전수 점검 감싸개 `sweep/gen_sweep.py` 작성(실행 없음)
+
+1. 번호별 상태: B-71 의견 모두 받아들여졌다.
+   - 봉인: 목록 파일과 출력 폴더 전체를 `evaluation/baselines/sealed/` 에 둔다. 구현 세션은 읽지 않는다. 검증 세션도 그 폴더의 함수 목록을 구현 세션에 전하지 않는다. `.gitignore` 여부는 사용자 확인 중이다.
+   - 상한 값과 타깃 상한에 걸린 뒤 남은 함수의 처리는 구현 세션에 요청됐다. 참고로 run_one 은 진전이 있으면 남은 함수로 다시 돌고, 진전이 없으면 멈춘다(gen_cases.py:419–).
+   - deps(조율 확정): 엔진을 고친 구현 세션이 고친 직후 `build_deps.py --jobs 1` 로 다시 빌드한다. baseline 은 실행 직전에 지문 일치만 확인한다. 어긋나면 돌리지 않고 알린다.
+   - 보고 (6)(7)(8) 와 (5) 의 성공 함수 포함, 밤 실행, 확인 묶음 추출 시점, 하네스 반영 시점에 모두 동의를 받았다.
+2. 무엇을: `evaluation/baselines/sweep/gen_sweep.py`(새 파일, sha256 5852f71b67dc)를 썼다. 생성기는 고치지 않고 부른다. B-72 의 필수 보완과 B-70 3(c)·B-72 4 의 비교 항목을 담았다.
+   - `run --defs --out --commit --func-timeout --target-timeout`:
+     - 먼저 모든 `deps/<tid>` 에 `registry.current_build` 를 부른다. StaleBuild 나 읽기 실패가 하나라도 있으면 멈춘다(옛 빌드로 돌리지 않는다).
+     - 그다음 `gen_cases.py --boundary --defs --out --commit --timeout` 을 `IQDEBUG_GEN_FUNC_TIMEOUT`·`IQDEBUG_SOLC_DIR`·`PYTHONIOENCODING=utf-8`, `python -u` 로 실행한다.
+     - `<out>.meta.json` 과 `<out>.log`(첫 줄 `meta:`)를 남긴다. 담는 것은 명령, env, commit, 상한 두 값, defs sha256·개수, 생성기 6 파일 sha256, VERSION(gen_cases·base_point), deps 엔진 지문, 시작·끝, 벽시계, 종료 코드, "확인 묶음 제외 집합" 표시다.
+     - 출력 폴더가 이미 있으면 멈춘다(판마다 새 폴더).
+   - `report --out --dst`: 구현 세션에 넘길 보고를 쓴다.
+     - (1) manifest summary 전체, (2) stage≠ok 행, (3) engine_check ∈ {engine_error, diagnostic_error, func_timeout, memory_cap, timeout, worker_error}·invalid_reason·criterion_b_violations>0·base_conflicts>0 인 케이스 행(definition_id 를 붙임), (4) 그 케이스 파일 사본, (5) evaluate 60 초 초과 함수의 time_s, (6) 실행 메타, (7) "확인 묶음 제외 집합" 표시를 담는다.
+     - 실행 메타에서 argv·command 는 뺀다. 봉인 위치 경로가 드러나지 않게 하려는 것이다. 성공 함수 목록은 쓰지 않는다.
+   - `compare --prev --cur --dst`: 케이스별로 비교한다.
+     - 내용 해시는 판 정보 `generator` 를 뺀 JSON 해시다.
+     - 내용이 바뀐 것, completeness·unsupported_reason 이 바뀐 것, 빈칸(slot, code, by) 이 바뀐 것, valid 여부가 바뀐 것, 새로 생긴 것·없어진 것을 따로 뽑는다.
+3. 검증 가능한 주장: py_compile 만 했다. 실행하지 않았다(정숙). deps 지문 확인도 아직 돌리지 않았다. 생성기 파일은 읽기만 했다.
+4. 남은 것: 상한 값(구현 세션), sealed 폴더 `.gitignore` 여부(사용자), 확인 묶음 추출(전체 AST 조사 뒤).
+5. 상태: 검증 대기(코드 판독). 정숙 계속.
+
+## B-2026-12-12-74 — 검증 회신 반영: B-72·B-73 (VERIFY_B-2026-12-12-72·73), gen_sweep.py 비교·보고 고침(실행 없음)
+
+1. 번호별 상태: B-72 의 1–4 성립. B-73 은 생성기 무수정 호출, deps 전제 확인(registry.py:574 StaleBuild), 기록·report 필드 이름 모두 성립.
+2. 전수 점검 전 필수 수정(반영):
+   - `_content_sha` 가 실행마다 바뀌는 값을 뺀다. 뺀 것은 `generator`, `generation_cap` 전체, `engine_check.first` 다.
+     - `generation_cap` 은 `measured` 만이 아니라 전체를 뺐다. `stage`(어느 단계에서 상한에 걸렸나)도 기계 부하로 바뀔 수 있어서다.
+     - `engine_check.first` 는 예외 문구다(gen_cases.py 404·408·410 행, `F.short_exc` = 타입 + 메시지 앞 200 자). 판독상 시각·난수는 없지만, 예외 메시지에 객체 repr(`at 0x…`)이나 임시 경로가 들어갈 수 있다. 그래서 해시에서 빼고 `engine_check_first_changed` 로 따로 낸다. 상태 `status` 는 해시에 남기고 `engine_check_changed` 로도 따로 낸다.
+   - `cap_status_changed` 를 따로 뽑는다. 상한 표시 있음/없음과 [kind, stage] 변화이고, 내용 해시가 같아도 본다.
+3. 권고 반영:
+   - report 의 `evaluate_over_60s` 행에 `evaluate_sum_s`, `evaluate_max_s`, `evaluate_runs` 를 남긴다. 입력 거부가 있으면 evaluate 가 두 번 돌기 때문이다(399–401 행).
+   - `_snap` 에서 케이스의 `unsupported_reasons`(겹친 사유 목록, 358 행)도 비교한다. `completeness_or_unsupported_changed` 의 값은 [completeness, unsupported_reason, unsupported_reasons] 이다.
+4. 알림 반영: `evaluation/baselines/sealed/` 는 .gitignore 48 행에 들어 있다(사용자 결정 "그렇게 해줘", 검증 세션 추가). `git check-ignore -v` 로 확인했다.
+   - `run` 은 이제 `--defs`·`--out` 이 봉인 폴더 안쪽이 아니면 멈춘다. gen_cases 가 `<out>.building`·`<out>.old` 를 출력 폴더 옆에 만들기 때문이다.
+5. 검증 가능한 주장: `evaluation/baselines/sweep/gen_sweep.py` 는 5852f71b67dc → **25db5c74c8a1** 이다. py_compile 만 했고 실행하지 않았다(정숙).
+6. 상태: 검증 대기(코드 판독). 정숙 계속.
+
+## B-2026-12-12-75 — 검증 회신 반영: B-74 (VERIFY_B-2026-12-12-74)
+
+1. 번호별 상태: B-74 의 1–4 성립. 25db5c74c8a1 판을 실행 전 판독 기준으로 쓸 수 있다는 판정을 받았다.
+2. 참고 반영: 상한 도달 여부가 바뀐 케이스는 content_changed 에도 잡힌다(status·입력 거부 빈칸이 실제로 바뀜). 그래서 content_changed 행마다 `cap_status_changed: true/false` 를 붙여 원인을 겹쳐 표시한다. 보고할 때 이 표시로 "상한 변화로 인한 내용 변화" 와 "그 밖의 내용 변화" 를 나눠 적는다.
+3. 검증 가능한 주장: `evaluation/baselines/sweep/gen_sweep.py` 는 25db5c74c8a1 → **a738d052121c** 이다. 바뀐 것은 compare 의 content_changed 행에 표시 하나를 더한 것뿐이다. py_compile 만 했다.
+4. 상태: 기록 항목(작은 고침이라 첫 실행 뒤 출력 대조 때 함께 검증받는다). 정숙 계속.
+
+## B-2026-12-12-76 — 알림 기록: I-66 검증 완료, 엔진 지문 f4261f34993f, 생성 상한 27-48, gen_sweep 보고 필터에 target_timeout 추가
+
+1. 받은 것(검증 세션 알림):
+   - I-66 검증이 끝났다(ve.merge 진단, 엔진 값 버그 D2-44·45, 생성 상한 27-47·48·49). 구현 세션이 곧 d2-b.3 을 생성한다. 정숙은 d2-b.3 검증이 끝날 때까지 계속이다.
+   - 엔진 지문은 f4261f34993f 이다(deps 415 재빌드 완료). 전수 점검 때 gen_sweep 의 deps 전제 확인은 그때의 엔진 지문과 맞아야 한다. 그 사이 엔진이 바뀌면 검증 세션이 알린다.
+   - 생성 상한(27-48)은 함수 1200 s, 타깃 회차 1800 s, 회차 수 200 이다. gen_cases.py 기본값도 이 값이다. 전수 점검 명령은 `gen_sweep.py run … --func-timeout 1200 --target-timeout 1800` 이다.
+   - `generation_cap.kind` 값은 func_timeout·memory_cap·target_timeout·timeout·worker_error 다.
+   - 요약 completeness 에서 상한 케이스를 따로 세는 항목이 전수 점검 전에 생성기에 들어간다(검증 세션 요청).
+2. 고친 것: gen_sweep.py 의 report 필터 `BAD_ENGINE_CHECK` 에 `target_timeout` 을 더했다. 새 kind 가 빠져 있으면 타깃 회차 상한에 걸린 케이스가 실패 보고에서 빠진다(gen_cases.py 463–466·535 행에서 그 kind 가 생긴다).
+   - sha256 a738d052121c → **9da31e3fd67d**. py_compile 만 했다.
+3. 하네스 2(a) 메모: run_exec_v2·run_inject_v2 에 `generation_cap` 을 옮길 때 kind 5 가지를 그대로 집계 키로 쓴다(묶음 1 전, K 보정과 함께).
+4. 상태: 기록 항목. 순서는 그대로다: (가) 기준 실행 100·K 보정 → (나) 주입 → (다) 전체 AST·봉인 → (라) 전수 점검. 정숙 계속.
+
+## B-2026-12-12-77 — 알림 기록: d2-b.3(3830a3e1…) 결함 하나, 파일럿 재생성 뒤 정숙 해제 예정
+
+1. 받은 것(검증 세션 알림):
+   - d2-b.3 검증에서 결함이 하나 나왔다. Payment.approve 가 partial 로 나왔는데 27-41 대로면 unsupported(yul) 다. 원인은 Yul footprint 수집 범위가 B0 경로에 묶여 있는 것이다. 케이스 값은 바뀌지 않고 판정만 바뀐다.
+   - 순서: 구현 세션이 고쳐 파일럿을 다시 생성한다 → 검증 세션이 검증한다 → 정숙 해제 → (가) 기준 실행 100 을 그 판으로 시작한다. 기준 실행이 참조할 판 해시를 한 번에 고정하기 위해서다.
+   - 그 밖의 d2-b.3 점검은 맞았다.
+     - 전역 키(msg.sender·block.*·chainid·msg.value·address(this).balance)는 context·sender·value 로 모두 덮인다.
+     - eth_transfer unsupported 는 6 건(사유 목록 기준 8 건)이다.
+     - Address.sendValue·AniaLottery.withdraw 의 잔고가 context 에 실렸다. INPUT_MISMATCH_RECORDS §5 의 대상이다.
+     - FeeRegistry.setFees 의 sender 는 상수 owner(0x59cf…)다.
+     - 값 번호가 −10(ve.merge 는 −20·−30) 당겨진 함수들이 있다.
+2. (가) 기준 실행 때 볼 것(이 세션의 점검 목록에 더함):
+   - B-38 의 입구 실패 12 중 FeeRegistry.setFees(`owner==msg.sender`)가 풀리는지 본다.
+   - Address.sendValue·AniaLottery.withdraw 가 `target_balance_set` 으로 잔고 부족 revert 없이 가는지 본다. INPUT_MISMATCH_RECORDS §5 를 닫을 수 있는지가 걸려 있다.
+   - outcome 이 d2-b.2(B-38)와 다르면 먼저 값 번호 당김(−10·−20·−30)이 원인인지 본다.
+   - eth_transfer unsupported 함수들은 하네스가 돌리되 집계에서 `unsupported_reason` 으로 따로 센다(B-51).
+3. 상태: 기록 항목. 재생성 판 검증과 정숙 해제 알림을 기다린다. 실행 없음.
+
+## B-2026-12-12-78 — 정숙 해제, (가) 기준 실행 전 하네스 판 정리: 케이스 판정·generation_cap 을 기록에 옮김
+
+1. 받은 것(검증 세션 정숙 해제 알림):
+   - cases_b 는 d2-b.4 다(해시 de0e97fe…, 101 파일). manifest.json sha256 은 213cf7a86ccdd99a… 다.
+   - 엔진 지문은 46c58074a66e 다. completeness 는 full 49 / partial 25 / unsupported 26(yul 14·eth_transfer 6·library_storage_param 6)이다.
+   - 대상 잔고 context 가 있는 케이스는 5 개다(Address.sendValue 20, AniaLottery.withdraw, Payment.approve 20, RewardsManager.rescueTokens 40, VotingPower._stake 30). FeeRegistry.setFees 의 sender 는 lit1 이다.
+2. 하네스 확인(코드 판독):
+   - 대상 잔고: case_v2 가 `context["address(this).balance"]` 를 읽어 `anvil_setBalance(addr, B − value)` 를 놓는다. B < value 이면 `H2_materialize/target_balance_below_value` 로 멈춘다(B-46 구현).
+   - 상수 주소 sender: case_v2.py:1095 `sender = case["addresses"][case["sender"]]["hex"]` 가 별칭(lit1 → 0x59cf…)을 푼다. debug_traceCall 의 from 은 잠금이 필요 없다.
+3. 하네스 판 변경(run_exec_v2.py 만 고침): 기록마다 케이스 판정을 옮겨 적는다.
+   - `case_completeness`, `case_unsupported_reasons`(케이스 `unsupported_reasons`, 없으면 `[unsupported_reason]`), `generation_cap`(27-47 표시, 없으면 null)이다.
+   - 집계에서 eth_transfer·yul·library_storage_param 과 상한 케이스를 따로 셀 수 있게 하려는 것이다(B-51, B-68·B-69 의 2(a)).
+   - harness_version: case_v2 0074ee11bf37, exec_record 1ae8c5b30077, run_exec_v2 37cd36ef25df(바뀜), common 50096fa4d71f.
+4. K 보정 반영 여부: 이번 (가) 는 `PERTURB_TRACES_MAX = 48`(잠정, case_v2.py:883) 그대로 돈다. K 는 이 실행의 `max_trace_sec` 으로 정한다(K = floor(490 / max_trace_sec)). 정한 K 는 묶음 1 전에 하네스 판 변경으로 넣는다. 그 판에서 (나) 주입과 묶음을 돈다.
+5. 실행: `python -u run_exec_v2.py --first 100 --cases evaluation/Dataset/cases_b --out pilot_v2_b4_ref`(PYTHONIOENCODING=utf-8). 로그는 results/exec/pilot_v2_b4_ref.log 이고 ve.merge 를 포함한다. 이 동안 구현 세션은 엔진을 돌리지 않는다.
+6. 상태: 실행 중. 끝나면 결과 항목을 따로 적는다.
+
+## B-2026-12-12-79 — (가) 기준 실행 중단: 시스템 메모리 부족으로 Claude Code 가 백그라운드 작업을 멈춤(ve.merge 진행 중)
+
+1. 무엇이: B-78 의 `run_exec_v2.py --first 100 --cases cases_b --out pilot_v2_b4_ref`(20:49:40 시작)가 멈췄다. 시스템 메모리가 매우 부족해지자 Claude Code 가 백그라운드 셸을 정리한 것이다. 명령 자체의 오류 종료가 아니다.
+2. 남은 것: `results/exec/pilot_v2_b4_ref.jsonl` 2 행([0] ve._transferFrom, [1] ve._mint 모두 H OK, normal)과 `.log`·`.meta.json` 이다. 멈춘 시점은 [2] ve.merge 처리 중이다. 남은 anvil·forge·python 프로세스는 없다(tasklist 확인).
+3. 이 세션의 판단(가설, 측정 전):
+   - ve.merge 가 메모리를 쓴 주체일 가능성이 높다. d2-b.2 때도 이 함수에서 30 분 넘게 멈췄다(B-4x). 당시 원인은 `_checkpoint` 255 회 반복 두 번과 케이스 밖 칸 수백 개의 섭동이었다.
+   - debug_traceCall 은 이미 `disableStorage`·`enableMemory: False` 다(exec_record.py:334). 다만 stack 은 켜 두어야 한다(CALL value 집계). 그래서 수백만 step 의 structLogs JSON 이 anvil 과 Python 양쪽에 한꺼번에 올라간다.
+   - 묶음 섭동은 이 trace 를 최대 48 회 더 받는다. 한 번에 하나씩 받지만 매번 같은 크기다.
+   - 다만 알림 문구대로라면 메모리 부족의 원인이 이 명령이라는 보장은 없다. 다른 세션의 작업일 수도 있다. 확인하려면 다시 돌릴 때 ve.merge 단독 실행의 최대 메모리를 재야 한다.
+4. 다시 시작하지 않았다. 알림 지시대로 사용자 요청이 있을 때만 다시 시작한다.
+5. 다시 시작할 때의 제안(사용자 결정 대기):
+   - (A) 순서를 나눈다. 먼저 ve.merge 를 뺀 99 함수를 돌린다(`--only` 목록). 그다음 ve.merge 하나를 따로 돌리며 anvil·python 최대 메모리와 trace step 수를 기록한다. 판·케이스는 그대로라 결과는 합칠 수 있다(같은 harness_version).
+   - (B) ve.merge 의 메모리가 실제로 크면 근본 수정을 검토한다. 기준 실행 trace 를 받으면서 스트리밍으로 집계해 structLogs 전체를 메모리에 두지 않는 방식이다. 하네스 판 변경이라 묶음 1 전에 넣는다.
+6. 상태: 중단. 사용자 결정 대기. 구현 세션은 계속 엔진을 돌리지 않는 상태로 두기를 검증 세션에 요청한다.
+
+## B-2026-12-12-80 — 검증 회신 반영: B-78·B-79 (VERIFY_B-2026-12-12-78·79), 순서 의견과 근본 수정 후보 판독
+
+1. 번호별 상태: B-78 성립(하네스 해시 넷, 기록 필드, 대상 잔고·lit1). B-79 는 사실 기록이 성립했고, 가설은 측정이 필요하다. 같은 시간대에 다른 엔진 작업은 없었다. 기계는 물리 15.7 GB, 당시 여유 약 6.6 GB 다.
+2. 순서 의견: 검증 세션 안(ve.merge 단독 측정 → 필요하면 근본 수정 → 100 전체를 최종 판으로 한 번)이 B-79 의 (A) 보다 낫다. 99 를 먼저 돌린 뒤 하네스를 고치면 (가) 결과와 K 가 옛 판에 묶이기 때문이다. trace 방식이 바뀌면 max_trace_sec 도 바뀐다. 이 세션도 이 순서를 권한다(사용자 결정 대기).
+3. 근본 수정 후보 판독(exec_record.py 403–463, case_v2.py 893–923):
+   - (B-2) "structLogs 를 disableStack 으로 받고 CALL value 는 callTracer 로" 는 그대로는 안 된다. stack 은 CALL value 말고도 기준 실행 지표의 핵심에 쓰인다.
+     - SLOAD 칸·읽은 값(447–451, 412–413): 칸 밖 읽기 판정과 섭동 대상이 여기서 나온다.
+     - SSTORE 칸·값 순서열(457–459): 섭동 비교 `_writes_same` 의 입력이다.
+     - CALL 류 대상 주소(403–405, 463), EXTCODESIZE 대상(417·461).
+     - 이것들을 stack 없이 얻으려면 다른 tracer(prestateTracer 는 최종 값만 줘서 순서열이 없다)나 JS tracer 가 필요하다.
+   - (B-1) 스트리밍 집계: Python 쪽은 응답을 점진적으로 풀어 step 마다 집계하면 structLogs 전체를 들지 않는다. anvil 쪽은 응답 전체를 만들어 보내므로 줄지 않을 수 있다(검증 세션 지적에 동의).
+   - (B-3, 새 후보) anvil 이 JS tracer 를 받는지 확인한다. 받으면 SLOAD/SSTORE/CALL/EXTCODESIZE 와 문장 위치만 tracer 안에서 모아 작은 결과만 돌려받는다. anvil·Python 양쪽 메모리가 준다. 지원 여부는 측정 때 작은 호출 하나로 확인한다(문서가 아니라 실측).
+   - 어느 쪽이든 지금 집계와 같은 결과인지 대조가 필요하다(기존 100 함수 중 작은 함수들로 판 사이 대조).
+4. 측정 계획(결정 뒤): ve.merge 단독으로 한다.
+   - 기록할 것: trace step 수, 응답 JSON 바이트, anvil·python 최대 작업 집합(프로세스별, 1 초 간격 표본), 단계별 시간(빌드·기준 trace·섭동 회차별).
+   - 감시: anvil+python 합이 4 GB 를 넘으면 이 세션이 띄운 그 두 프로세스만 끊는다.
+   - 결과에 따라 B-1·B-3 중 고르고 제안한다.
+5. 상태: 사용자 결정 대기. 실행 없음.
+
+## B-2026-12-12-81 — 검증 회신 반영: B-80 (VERIFY_B-2026-12-12-80)
+
+1. 번호별 상태: B-80 성립. 검증 세션은 (B-2) 제안을 철회했다. stack 사용처는 다음과 같다(정정된 행 번호).
+   - CALL 진입 대상 403–407.
+   - SLOAD 칸과 다음 step 의 읽은 값 411–414·448–455.
+   - SSTORE 순서열 456–459.
+   - EXTCODESIZE 415–419·460–461.
+   - CALL 대상 462–465.
+2. 후보 정리:
+   - (B-1) 스트리밍은 가능하다. analyze_trace 는 앞뒤 한 step 만 보는 한 번 훑기다.
+   - (B-3) JS tracer 를 받으면 tracer 는 pc·depth·code 주소·필요한 stack 값만 넘기고, 소스맵 대응은 Python 에 남긴다.
+   - 바꾸면 기존 집계와 visits·order·sloads·sstores·codeless_calls·opcount 를 한 칸씩 대조한다.
+3. 상태: 기록 항목. 순서(ve.merge 단독 측정 → 필요하면 수정 → 100 전체)는 사용자 결정 대기다. 실행 없음.
+
+## B-2026-12-12-82 — 사용자 결정: ve.merge 단독 메모리 측정 시작, 측정 감싸개 mem_probe.py
+
+1. 무엇을: 사용자 결정 원문 "그렇게 해줘"(이 세션의 질문 "ve.merge 하나만 돌리는 메모리 측정을 4 GB 를 넘으면 끊는 방식으로 시작할까요?" 에 대한 답). 순서 = ve.merge 단독 측정 → 필요하면 근본 수정 → 100 전체를 최종 판으로.
+2. 새 파일 `evaluation/baselines/harness/mem_probe.py`(측정 도구, HARNESS_FILES 에 넣지 않는다 — 하네스 판은 그대로 case_v2 0074ee11bf37 · exec_record 1ae8c5b30077 · run_exec_v2 37cd36ef25df · common 50096fa4d71f).
+   - run_exec_v2.main() 을 그대로 부르고, 실행 중에만 C.Anvil.__enter__(띄운 anvil pid 등록)·C.rpc(debug_traceCall 만: 응답 바이트·structLogs 단계 수·최대 stack 길이·RPC/파싱 시간, 나머지 메서드는 원래 함수)·X.analyze_trace(시간)를 덧씌운다. 덧씌운 rpc 는 common.rpc 와 같은 본문·60 초 제한·오류 처리다.
+   - 1 초마다 이 python 과 이 실행의 anvil 의 작업 집합·private bytes·시스템 가용 메모리를 `<out>.mem.jsonl` 에, trace 사건을 `<out>.rpc.jsonl` 에, 요약을 `<out>.probe.json` 에 쓴다.
+   - 끊기: 작업 집합 합 > 4 GB 이면 이 실행의 anvil 만 죽이고 종료 코드 3.
+3. 입력: `results/exec/merge_only.txt`(ve.merge definition_id 한 줄), 실행 인자 `--first 3 --only merge_only.txt --cases ../../Dataset/cases_b --out merge_mem_b4`.
+4. 검증 가능한 주장: mem_probe.py py_compile 통과. 하네스 네 파일은 고치지 않았다(해시 위와 같음). 시작 시 물리 여유 6.3 GB / 15.7 GB, 남은 anvil·forge 프로세스 없음.
+5. 상태: 실행 시작(결과는 다음 항목).
+
+## B-2026-12-12-83 — ve.merge 단독 메모리 측정 결과, JS 추적기 실측, 근본 수정 제안
+
+1. 무엇을: B-82 의 측정을 돌렸다(23:41:18 시작). 기록 = `results/exec/merge_mem_b4.{log,meta.json,mem.jsonl,rpc.jsonl,probe.json}`. 결과 jsonl 은 0 줄(함수가 끝나기 전에 끊겼다).
+2. 끊김: t=304.4 s, 작업 집합 합 4.01 GB > 4 GB, 단계 = 섭동 회차의 structLog RPC. 종료 코드 3. 이 실행의 anvil(pid 20344)만 죽였고, 남은 anvil·forge 프로세스는 없다(확인함).
+3. trace 크기(rpc.jsonl): 기준 trace 1 회 = 507,080 step, 응답 187.2 MB, 최대 stack 44. 섭동 trace 34 회(끊길 때까지) = 507,080–514,715 step, 각 187–192 MB. 한 회 = RPC 1.3–1.6 s + JSON 파싱 3.4–4.9 s + analyze_trace 0.69–0.91 s. 앞쪽 회차 사이에는 이 셋으로 설명되지 않는 간격이 있다(예: 8.6 s → 23.3 s 약 15 s, 뒤쪽은 약 0.5 s 로 줄어든다) — 원인 미확인.
+4. 메모리(mem.jsonl, 1 초 표본):
+   - python: 첫 trace 뒤 상시 약 1.5 GB, 섭동 trace 를 파싱할 때마다 2.95–3.32 GB. 최고 3.57 GB(PeakWorkingSetSize).
+   - 상시 1.5 GB 의 원인(판독): case_v2.py 1131 의 `tr`(기준 trace 의 파싱된 structLogs)가 함수 끝까지 살아 있어 섭동 중에도 들고 있다. 섭동 회차의 새 trace 가 그 위에 하나 더 얹힌다.
+   - anvil: 시작 0.03 GB, trace 를 만들 때 최고 1.28–1.34 GB, 회차 사이 바닥이 0.40 → 0.72 GB 로 계속 오른다. 최고 1.56 GB.
+   - 두 프로세스 최고값 합 4.31 GB. 시작 때 물리 여유 6.3 GB 였고 최저 2.52 GB 까지 내려갔다. 이전 (가) 실행이 저메모리로 죽은 것과 맞는다.
+5. JS 추적기 실측(같은 anvil 1.9.0, 작은 호출 두 개):
+   - 받는다. `log.getPC()`·`log.op`·`log.getDepth()`·`log.stack.peek(i)`·`log.contract.getAddress()` 가 structLog 와 같은 값을 준다(PUSH/SSTORE/SLOAD 6 step 대조: pc·op·depth·stack 꼭대기 일치).
+   - 70 만 step 반복: JS 추적기(매 step pc 기록 + SLOAD/SSTORE 때 stack 읽기) RPC 0.65 s, 응답 57 바이트. structLog(stack 켬) RPC 0.47 s + 파싱 1.57 s, 응답 66.5 MB.
+6. 판단·제안(사용자 결정 필요 — 하네스 판 변경):
+   - (B-3) JS 추적기로 바꾸기를 권한다. anvil 은 응답 JSON 을 만들지 않고, python 은 작은 결과만 받는다. 양쪽 메모리가 함께 준다. 속도도 파싱 시간이 빠져 한 회 약 6.5 s 에서 크게 줄 것으로 본다(ve.merge 에서 실측 필요).
+     - 추적기가 할 일: step 마다 (code 주소, pc, depth) 를 압축해 넘기고, SLOAD(칸 + 다음 step 의 값)·SSTORE(칸·값)·CALL 류(대상·value)·EXTCODESIZE(대상) 의 stack 값과 opcode 수(코드 주소별)를 모은다. 소스맵 대응·문장 판정은 지금처럼 Python 의 analyze_trace 가 한다.
+     - 대조: 기존 100 함수 중 끝난 함수들에서 structLog 판과 visits·order·sloads·sstores·codeless_calls·opcount 를 한 칸씩 비교해 모두 같아야 바꾼다.
+   - (B-1) 만 하면(스트리밍 파싱 + 기준 trace 를 들고 있지 않기) python 은 줄지만 anvil 최고 1.3 GB 와 회차마다 오르는 바닥은 남는다. ijson 은 설치돼 있지 않다.
+   - 어느 쪽이든 `tr` 을 analyze 뒤 놓는 것(1.5 GB 상시)은 함께 고친다.
+7. 상태: 측정 끝. 수정 방식은 사용자 결정 대기. 100 전체 실행 없음.
+
+## B-2026-12-12-84 — 검증 회신 반영: B-82·B-83 (VERIFY_B-2026-12-12-83), JS 추적기 탐침 기록 남김
+
+1. 번호별 상태:
+   - B-82 성립. 한계(검증 지적, 받아들임): json.loads 중에는 GIL 때문에 표본 스레드가 돌지 못하므로 동시 합 최고값은 하한이다.
+   - B-83 (a) 끊김·trace 크기·시간 성립. (c) `tr` 판독 성립 — 덧붙임: mock 라운드가 둘 이상이면 새 trace 를 다 파싱한 뒤 다시 묶으므로 파싱 중 trace 둘을 함께 든다.
+2. 정정(B-83 4번):
+   - 단위: 3.57 GB·4.31 GB 는 10^9 단위였다. 2^30 단위로 python 최고 3.33 GiB, anvil 최고 1.46 GiB. "두 프로세스 최고값 합 4.31 GB" 는 동시 표본 합의 최고값 4.01 GiB 이고, 프로세스별 최고값 합은 4.78 GiB 다. 끊기 기준 4 GB 는 2^30 단위였다.
+   - anvil "바닥이 0.40 → 0.72 GB 로 계속 오른다" 는 틀렸다. t≤125 와 그 뒤 여러 시점(≈141·147·175·246·268)에서 0.03 GB 로 돌아왔다. 누수 증거가 아니고, 부담은 trace 마다 1.25–1.46 GB 까지 오르는 최고값이다.
+3. 15 s 간격 원인(검증 확인): try_group 이 칸마다 보내는 anvil_setStorageAt(case_v2.py 959 쓰기, 967–968 되돌리기). 이분 묶음이 반씩 줄며 간격도 줄었다. 추적 방식과 무관하다.
+   - 결과: max_trace_sec 에 이 루프가 들어가 ve.merge 첫 묶음 ≈35 s → K≈13. K 는 추적 방식과 칸 쓰기 방식이 정해진 판에서 정해야 한다. K 를 max 대신 총시간 기준으로 정하는 것은 검증 세션 제안이며 사용자 결정 사항이다.
+4. JS 추적기 탐침 기록(검증 3번 요청): `results/exec/js_tracer_probe.py`(sha ed6ebcbad7de)와 `js_tracer_probe.log` 를 남겼다. 다시 돌린 값:
+   - 6 step 대조: pc·op·depth·stack 꼭대기 모두 structLog 와 같다(JS 는 "0"·"2a", structLog 는 "0x0"·"0x2a" 표기 차이).
+   - 70 만 step: JS RPC 0.881 s·57 B, structLog RPC 1.028 s + 파싱 2.125 s·66.5 MB. B-83 의 0.65 / 0.47 + 1.57 s 와 시간이 다르다 — 한 번씩 잰 값이라 편차가 크다. 시간 비교는 ve.merge 탐침에서 반복으로 다시 잰다.
+5. 검증 세션의 독립 판단과 이 세션 판단:
+   - B-1 만으로는 근본 수정이 아니다 — 동의(anvil 최고값이 step 수에 비례해 남는다).
+   - B-0(`tr` 놓기)은 어느 안이든 함께 — 동의.
+   - B-3′ 투영 추적기(JS 는 모든 step 의 pc·op·depth, 필요한 op 에서만 stack 꼭대기 최대 3 개, 맨 위 gas·failed·returnValue 를 넘기고, analyze_trace 는 그대로) — 동의한다. 내 B-3 안(추적기 안에서 집계)보다 낫다. 판정 로직이 Python 한 곳에 남아 어긋날 여지가 줄고, run_exec_synth 도 그대로 돈다.
+     - contract.getAddress() 를 쓰지 말라는 지적 — 맞다. 내 탐침이 그것을 썼다. DELEGATECALL 에서는 문맥 주소가 나온다. analyze_trace 는 지금도 CALL 류 stack 값으로 코드 주소를 정하므로 투영에서 빼면 된다.
+     - 비판적으로 덧붙일 점: "pending 해소 step"(SLOAD·EXTCODESIZE 다음 step 의 stack 꼭대기)은 op 로만 고를 수 없다. 추적기가 직전 step 의 op 를 기억해 다음 step 에서 꼭대기를 넘기거나, 모든 step 이 아니라 직전 op 가 그 집합일 때만 넘겨야 한다. 호출 복귀(depth 감소) 직후 step 의 꼭대기(성공 여부)를 analyze_trace 가 쓰는지도 구현 전에 확인한다.
+   - 대조 기준: L1(trace 마다 투영 동일 단언, 섭동 trace 포함, 그림자 방식) + L2(행 전체 동일, 시간·해시·시각 제외) + (가) 100 전체의 기능별 출현 수, 0 건 기능은 합성 계약으로 채우기 — 동의.
+   - 섭동을 callTracer·prestate 로만 판정하는 안은 쓰지 않는다 — 동의(path_sig·문장 방문 비교가 빠져 사용자 승인 정의가 바뀐다).
+6. 순서(검증 제안, 이 세션 동의): B-0 → B-3′ ve.merge 단독 탐침 → 구현 + 그림자 100 → 칸 쓰기 방식과 K 계산 방식 결정·K 보정 → (가) 확정 실행.
+7. 상태: 기록 항목. 검증 세션이 이 판단을 사용자에게 올린다. 사용자 결정 전에는 하네스 수정·실행 없음.
+
+## B-2026-12-12-85 — B-84 5번에서 "구현 전에 확인" 으로 남긴 두 가지 확인(exec_record.py 396–470 판독)
+
+1. 호출 복귀 직후 step 의 stack 꼭대기(성공 여부)는 analyze_trace 가 쓰지 않는다. depth 감소는 frames.pop 만 한다(399–400). 투영에 넣을 필요가 없다.
+2. 투영이 넘겨야 할 stack 값(판독 기준):
+   - SLOAD·SSTORE: 꼭대기 1 개·2 개(411–414 의 다음 step 값은 아래 3).
+   - EXTCODESIZE: 꼭대기 1 개.
+   - CALL 류: st[-2](대상), CALL·CALLCODE 는 st[-3](value ≠ 0 집계, 418–421) — 꼭대기 3 개.
+   - depth 증가 처리(401–407)는 직전 step(CALL 류)의 st[-2] 를 다시 읽으므로 위 CALL 류 투영으로 덮인다.
+3. pending 해소: SLOAD·EXTCODESIZE 다음에 "같은 depth 의 첫 step" 의 꼭대기 1 개를 읽는다(411–419). SLOAD·EXTCODESIZE 는 하위 호출을 만들지 않으므로 그 step 은 바로 다음 step 이다. 추적기는 직전 op 가 SLOAD·EXTCODESIZE 인 step 에서 꼭대기 1 개를 넘기면 된다.
+4. 상태: 판독 기록. 구현은 사용자 결정 뒤.
+
+## B-2026-12-13-86 — 검증 회신 반영(VERIFY_B-2026-12-12-85), 사용자 결정 "1,2 모두 제안한대로 해줘": M7 에 new C{value} 넣기, 투영 추적기 탐침 결과
+
+1. 검증 회신 상태: B-84 성립. 주의 셋을 받아들인다.
+   - 70만 step 탐침에는 결과를 내보내는 비용이 없었다.
+   - JS 는 bigint 16 진 문자열로 내보내고, L1 은 정수로 비교한다.
+   - 6 step 대조는 깊이 1 뿐이었다.
+   B-85 결론 성립. 줄 번호 정정: "418–421" → 423–426.
+   - pending 근거 정정(규칙은 그대로): 해소 step 은 "바로 다음 step, 또는 SLOAD·EXTCODESIZE 가 실패해 그 depth 를 벗어났다면 그 depth 로 새로 들어간 프레임의 첫 step(빈 stack → None)" 이다. 투영도 그 step 에 stack 을 넘기지 않으므로 같다.
+2. 사용자 결정(검증 세션 창, 원문 "1,2 모두 제안한대로 해줘", 검증 세션 전달):
+   - 1 = `new C{value: v}()` 를 eth_transfer 에 넣는다. 생성기 쪽은 구현 세션이 한다. 이 세션은 정적 조사 M7 을 맞춘다.
+   - 2 = ve.merge 하나로 투영 추적기를 탐침한다. 측정만 하고 하네스 네 파일은 고치지 않는다. 판 변경(B-0 + B-3′)은 결과를 보고 다시 묻는다.
+3. M7(`survey/shapes_a.py`, sha 20ef5cb78c3b):
+   - `new C{value}` 를 빼던 조건(옛 221 행)을 지우고, A9 sub `new_value` 로 센다. 0 값 제외(_zero_value)는 다른 꼴과 같다.
+   - 확인: 파일럿 표본 빌드(exec_v2, 995 함수) 다시 조사 `survey/results/pilot_exec_v2_m7new.{jsonl,summary.json,log}` 에 `new_value` 0 건이다. 그래서 이 수정으로 바뀐 건수는 없다.
+   - 옛 결과 `pilot_exec_v2_all` 과의 A9 건수 차이는 그 뒤의 다른 수정(27-46 갱신 등)에서 온 것이다. 이 수정 때문이 아니다.
+   - 2,653 전체는 (다) 전수 조사에서 센다.
+4. 투영 추적기 탐침 `harness/proj_probe.py`(sha 384f79eab1c2, 측정 도구, HARNESS_FILES 밖). 투영 규칙은 B-85 대로다.
+   - JS 는 contract.getAddress() 를 쓰지 않는다. 맨 위 = gasUsed·error·output.
+   - 발견: anvil JS 추적기는 REVERT step 을 step() 이 아니라 fault() 로만 부른다.
+     - 처음 합성 대조에서 REVERT 1–3 step 이 빠졌다.
+     - fault() 에서도 같은 기록을 남기도록 고친 뒤 0 차이가 되었다.
+     - 가스 소진 step 은 step() 으로 온다(fault 0 회).
+   - (a) 합성(`results/exec/proj_probe_syn.{json,log}`, solc 0.8.38): 중첩 CALL·STATICCALL(get·sha256·ecrecover precompile)·DELEGATECALL·CREATE·CREATE2·하위 revert·하위 가스 소진(spin{gas:50000})·value CALL·코드 없는 주소 CALL·EXTCODESIZE.
+     - run 12,458 step, failTop(맨 위 revert) 415 step, run_lowgas(가스 150,000) 10,791 step.
+     - 셋 다 step 차이 0, 맨 위 gas·failed·returnValue 일치, 최대 depth 2.
+   - (b) ve.merge(`results/exec/proj_probe_merge.{json,log,mem.jsonl}`): 하네스가 준비한 같은 기준 tx(blockOverrides time·number 포함)로 투영과 structLog 를 번갈아 준비 1 + 5 회 쟀다. 그 뒤 하네스는 멈췄고 섭동은 돌지 않았다. `proj_probe_merge_run.jsonl` 은 0 줄이다.
+     - 대조: 6 회 모두 507,080 step 이고 step 차이 0, 맨 위 일치.
+     - 가스 상한 8,312,867(gasUsed 16,625,735 의 절반): 253,121 step 에서 OutOfGas, 차이 0, 맨 위 일치.
+     - ve.merge 는 depth 1 뿐이고 관심 op 는 SLOAD 1,581·SSTORE 2,072 다.
+     - 크기: 응답 11.8 MB vs 187.2 MB(1/16).
+     - anvil 최고: 투영 0.51–0.58 GiB vs structLog 1.22–1.49 GiB.
+     - python 파싱 직후 작업 집합: 0.17–0.18 GiB vs 1.63 GiB.
+     - 동시 합 표본 최고 2.22 GiB(structLog 회차, GIL 때문에 하한).
+     - 시간(측정 5 회 중앙값): 투영 RPC 3.62 s + 파싱 0.49 s = 4.11 s. structLog RPC 1.43 s + 파싱 2.83 s = 4.26 s. 5 회째는 둘 다 느렸다(투영 8.66 s, structLog 3.30 s RPC, 원인 미확인).
+   - JS 기본 시간 제한: 50 만 step 이 끝까지 갔고, 8.7 s 걸린 회도 끊기지 않았다. 기본 제한이 있는지는 확인하지 못했다(걸리지 않았을 뿐이다).
+5. 판단(검증 기준 "크기·시간이 확실히 작고 ② 차이 0" 에 대어):
+   - 차이 0 과 크기·메모리는 성립한다.
+   - 시간은 성립하지 않는다. 거의 같다. JS 실행(boa)이 RPC 를 2.5 배로 늘려 파싱에서 번 시간을 대부분 잃는다.
+   - 그래도 이 수정의 목적은 메모리였고, 결과는 이렇다: anvil 최고 약 1/2.5, python 약 1/9. B-0 을 더하면 섭동 중 기준 trace 1.5 GiB 상시 보유도 사라진다.
+   - 섭동 한 회의 시간은 trace 가 아니라 칸 쓰기 루프가 좌우한다(B-84 3).
+   - 시간을 줄이려면 JS 쪽 비용을 줄이는 변형이 있다. 예: op 를 이름 대신 번호로 내고, 행을 배열 대신 평평한 배열로 낸다. 이 변형도 같은 L1 대조를 거쳐야 하고, 아직 재지 않았다.
+6. 상태: 탐침 끝. 이 세션이 띄운 anvil·forge 는 남지 않았다. 구현 세션의 엔진·회귀 실행을 다시 해도 된다(직렬 해제). 판 변경(B-0 + B-3′, 변형 여부)은 사용자 결정 대기.
+
+## B-2026-12-13-87 — 검증 회신 반영: B-86 (VERIFY_B-2026-12-13-86)
+
+1. 번호별 상태:
+   - M7 new_value 성립. 생성기 I-70 정의와 같고, salt 만 있는 꼴은 세지 않는다.
+   - 탐침의 대조·크기·메모리 성립. 중앙값도 다시 계산해 같다.
+   - 정정 둘(받아들임):
+     - python 파싱 직후 1.63 GiB 에는 아직 놓지 않은 투영 결과가 함께 들어 있다.
+     - compare 단계 1.76–1.98 GiB 는 탐침 값이지 하네스 값이 아니다.
+   - 5 회째 느려짐은 메모리 압박이 아니다(가용 5.1–6.0 GiB). 원인은 미정이다.
+2. 남은 위험(검증 지적, 받아들임):
+   - (a) fault 로 들어온 step 의 stack 은 아직 한 번도 비교되지 않았다. fault 는 모두 REVERT(NEED 0)였다. 남은 꼴은 STATICCALL 안 SSTORE, SLOAD 직후 실패, INVALID, 잘못된 JUMP, stack 부족이다.
+   - (c) 합성의 depth 는 2 까지만 덮였다.
+   - (d) 투영은 anvil 처리 시간이 약 2.5 배라, common.rpc 의 60 s 소켓 제한 안에 끝나는 step 수가 약 2,000 만에서 약 840 만으로 준다. 섭동의 RPC 오류는 trace_error = effect(case_v2 964–973)라 아주 긴 섭동에서 판정이 갈릴 수 있다.
+     - 이 세션 의견: 60 s 는 하네스 판의 일부다. 늘릴지는 판 변경과 함께 정할 일이다. 먼저 그림자 100 에서 trace 별 anvil 시간을 보고 30 s 넘는 trace 가 있는지 확인한다.
+3. 검증 판단: 시간은 기준 미달이지만 나빠지지 않았고, 메모리 목적은 성립한다. 그래서 B-0 + B-3′ 채택을 사용자에게 권한다(검증 세션이 올린다). 시간 변형은 선택이며, 하려면 그림자 100 전에 형식을 확정한다.
+4. 채택되면 그림자 100 전에 할 것(검증 5 번, 동의):
+   - 어댑터: trace_call 이 structLog 꼴 dict(gas = gasUsed, failed = error 있음, returnValue = output)를 돌려준다. analyze_trace·run_exec_synth 는 그대로 둔다.
+   - 합성 추가: STATICCALL 안 SSTORE, SLOAD 직후 실패, INVALID, 잘못된 JUMP, depth 3. 각각 step/fault 경로와 L1 차이 0 을 남긴다.
+   - mem_probe 를 새 형식에 맞춘다.
+   - 그림자 100 에서 L1·L2·기능별 출현 수·trace 별 anvil 시간(30 s 초과 표시)을 남긴다.
+5. 상태: 기록 항목. 하네스 수정·실행 없음. 사용자 결정과 구현 세션 I-70 실행이 끝나기를 기다린다.
+
+## B-2026-12-13-88 — 사용자 결정 "응 제안한대로 해줘": 하네스 판 변경 B-0 + B-3′ 구현, 합성 추가·mem_probe 맞춤·그림자 도구 (실행 전)
+
+1. 결정: 사용자 원문은 "응 제안한대로 해줘"(검증 세션 창, 2026-12-13)이고 검증 세션이 전달했다.
+   - 물은 질문(원문): "baseline 하네스를 이렇게 바꿔도 될까요? 기준 기록을 놓는 수정과 JS 추적기 전환을 함께 넣고, 실패 단계와 깊은 중첩을 작은 예제로 먼저 확인한 뒤, 100개를 기존 방식과 새 방식으로 같이 돌려 결과가 모두 같은지 대조합니다."
+   - 범위 = VERIFY_B-2026-12-13-86 §5 (a)–(e).
+   - 시간 변형(op 번호·평평한 배열)은 넣지 않는다(검증 판단).
+   - K 계산 방식과 칸 쓰기 방식은 그림자 100 뒤 사용자에게 묻는다.
+2. DECISIONS: 검증 세션은 이 결정을 DECISIONS 에 넣어 달라고 했다. 이 세션은 DECISIONS.md 를 고치지 않는다(정본 항목은 구현 세션이 쓴다는 기존 분담). 구현 세션이 넣을 한 줄 안은 다음과 같다.
+   "baseline 실행 기록 장치의 trace 수집 = anvil JS 투영 추적기(step 마다 pc·op·depth·필요한 stack 만, REVERT 는 fault 로도 기록), structLog 꼴로 바꿔 analyze_trace 는 그대로. 기준 trace 는 분석 직후 놓는다. 채택 전 합성·ve.merge 에서 structLog 와 step 차이 0, 그림자 100 으로 L1·L2 대조 — 사용자 결정 2026-12-13 "응 제안한대로 해줘"(검증 세션 전달), LOG_baseline B-83–B-88."
+3. (a) B-0 — `case_v2.py`(0074ee11bf37 → 267d855f9bc2):
+   - mock 라운드 루프에서 analyze_trace 뒤 `base_gas = tr.get("gas")`, `tr = None`.
+   - 섭동 호출은 `tr.get("gas")` 대신 `base_gas` 를 받는다. 마지막 라운드의 가스라 옛 값과 같다.
+   - 다음 라운드의 trace 전에는 이전 `tr` 이 이미 None 이다.
+   - 섭동 try_group 의 tr2 는 그 함수 안 지역 변수라 돌아오면 놓인다(그대로 둠).
+4. (b) B-3′ — `exec_record.py`(1ae8c5b30077 → cd3b2a5213da):
+   - `PROJ_TRACER`(탐침 규칙 그대로, fault() 도 rec, contract.getAddress() 없음)를 둔다.
+   - `trace_call` 은 투영 결과를 structLog 꼴 dict({gas: gasUsed, failed: error 있음, returnValue: output, structLogs: [{pc, op, depth, stack: "0x"+16진}]})로 돌려준다.
+   - analyze_trace·trace_logs·run_exec_synth·run_exec_s0 는 고치지 않았다.
+   - 줄 끝(CRLF) 일관성을 확인했다. 고치기 전 해시를 다시 계산해 1ae8c5b30077 과 같음을 확인했다(다른 변경이 섞이지 않았다).
+   - run_exec_v2 37cd36ef25df·common 50096fa4d71f 는 그대로다.
+   - 새 하네스 판 = case_v2 267d855f9bc2 · exec_record cd3b2a5213da · run_exec_v2 37cd36ef25df · common 50096fa4d71f.
+5. (c) 합성 추가 — `proj_probe.py`(384f79eab1c2 → 46af90309ac3):
+   - 대조 대상을 하네스의 `X.PROJ_TRACER` 로 바꿨다. fault 경로는 표시가 달린 탐침 추적기로 같은 tx 를 한 번 더 받아 찾는다. 두 추적기의 행이 같은지도 남긴다.
+   - 새 경우 `faults_nested`(Driver2 → 원시 코드) 가 덮는 꼴:
+     - INVALID, 잘못된 JUMP, stack 부족, SLOAD 직후 INVALID, SLOAD 직후 stack 부족.
+     - STATICCALL 안 SSTORE.
+     - 가스 2000 으로 부른 SLOAD 자체 가스 소진.
+     - depth 3(Driver → Mid → raw), depth 4(Driver → Mid → Mid → raw), depth 3 의 STATICCALL… 은 Mid 가 call 이라 정적 문맥은 depth 2 STATICCALL 하나다.
+   - 맨 위(depth 1) 실패: top_invalid·top_badjump·top_underflow·top_sload_invalid·top_sload_underflow·top_sload_oog.
+   - 각 경우: step 차이·맨 위 일치·fault step 의 (op, depth, 투영 stack, 직전 op, 같음) 을 남긴다.
+6. (d) `mem_probe.py`(23f75abdccda → 99a4d78848d1): 투영 추적기를 "proj" 로 적고, step 수를 투영 결과의 steps 길이로 센다.
+7. (e) 그림자 도구 `shadow_run.py`(9eab981af2df, 측정 도구):
+   - `run` 은 run_exec_v2 를 그대로 돌리되 X.trace_call 을 그림자로 바꾼다. trace 마다(기준·mock 라운드·섭동) 투영(X.PROJ_TRACER)과 structLog 를 같은 tx 로 받아 L1 을 대조하고, 옛 방식처럼 structLog 를 돌려준다. 따라서 이 실행의 jsonl 은 "옛 방식 행" 이다.
+   - RPC 예외는 옛 trace_call 과 같은 꼴로 그대로 올린다.
+   - trace 마다 `<out>.shadow.jsonl` 에 함수·호출 자리(run_case/try_group)·step 수·L1 차이·바이트·RPC 시간·기능 수(관심 op, 최대 depth, 비정상 종료 op)와 over30(투영 RPC > 30 s) 을 남긴다.
+   - 요약은 `<out>.shadow_summary.json` 이다(L1 차이 trace, 맨 위 차이, 오류, over30, 기능별 trace 수·함수 수, 0 건 op). 4 GiB 감시를 붙였다.
+   - `l2` 는 투영 실행(새 하네스를 mem_probe 로 감싸 돌림)과 그림자 실행의 행을 case_id 로 맞춘다. sec_*·*_sec·sec·max_trace_sec·harness_version·started·inject_plan.file 을 빼고 전체를 비교한다.
+8. 실행 계획(검증 세션의 "I-70 끝" 알림 뒤, 직렬):
+   1. 합성: `proj_probe.py syn --out proj_probe_syn2`.
+   2. 투영 100: `mem_probe.py --limit-gb 4 -- --first 100 --cases ../../Dataset/cases_b --out b4_proj100`.
+   3. 그림자 100: `shadow_run.py run --limit-gb 4 -- --first 100 --cases ../../Dataset/cases_b --out b4_shadow100`.
+   4. `shadow_run.py l2 --new b4_proj100 --old b4_shadow100 --out b4_l2`.
+   - 0 건 기능은 합성으로 채운다.
+9. 검증 가능한 주장: 위 해시, py_compile 통과(case_v2·exec_record·proj_probe·mem_probe·shadow_run). 아직 anvil·forge 실행은 없다.
+10. 상태: 코드 작성 끝. 실행은 "I-70 끝" 대기.
+
+## B-2026-12-13-89 — 검증 회신 반영: B-88 (VERIFY_B-2026-12-13-88), 권고 1·2 구현
+
+1. 회신 상태: B-88 의 해시·범위와 (a) 어댑터는 성립한다. (b) 그림자 old 행이 옛 하네스 행과 같다는 것도 성립하지만, 같은 실행 안에서만 그렇다. (d) faults_nested 는 다섯 꼴과 depth 3·4, SLOAD 자체 가스 소진을 덮는다. CALL 류 stack 부족 fault 만 빠졌다(선택 사항).
+2. (c) 정정(받아들임): L2 의 빼는 키가 모자랐다.
+   - inject_plan.sha256 은 실행마다 바뀐다. plan 의 exec_env block.timestamp·latest_block.timestamp 는 벽시계이고, block.prevrandao 는 anvil 인스턴스마다 다르다(pilot_v2_b4_ref.plans 두 파일이 서로 다름).
+   - 그래서 투영 100 대 그림자 100 의 L2 는 거의 모든 행이 다르게 나왔을 것이다.
+3. 권고 1(L1.5, 주 기준) 구현:
+   - exec_record 에 proj_to_struct(res) 를 빼고, trace_call 이 그것을 쓴다(동작은 같다).
+   - shadow_run 은 trace_call 이 structLog 와 X.proj_to_struct(투영) 를 함께 들고 있다가, X.analyze_trace 감싸개에서 같은 trace 에 대해 두 결과 r 을 비교한다(l15 = same/diff/error, 다른 경로 10 개). 하네스에는 structLog 쪽 r 을 돌려준다.
+   - analyze_trace 로 이어지지 않은 trace 는 l15 = not_analyzed 로 쓴다.
+4. 권고 2(L2, 보조) 구현:
+   - inject_plan 은 file·sha256 대신 plan 내용을 비교한다. 세 실행 환경 필드는 빼서 따로 보고한다.
+   - 행은 셋으로 나눈다: mismatch(다른데 환경 값은 같음 = 실제 불일치), env_differed(다르고 환경 값도 다름), same(환경 값만 달랐던 행은 same_env_diff_only 에 표시).
+5. 기타(검증 6): 요약에 proj_error_n 을 넣었다. 구조체는 받았는데 투영만 실패한 trace 수이고, 새 하네스라면 trace_error 가 되었을 자리다. 합성 결과에서 fault_with_stack > 0 인지 보고하겠다. 투영 100 은 K 결정 전 판이라 (가) 확정 실행이 아니다.
+6. 해시: exec_record 5506c702172c(cd3b2a5213da 에서 바뀜, CRLF 629/629 일관), shadow_run 093e6284e9d2. case_v2 267d855f9bc2·run_exec_v2 37cd36ef25df·common 50096fa4d71f·proj_probe 46af90309ac3·mem_probe 99a4d78848d1 는 그대로. py_compile 통과.
+7. 상태: 코드 작성 끝, 실행 없음. "I-70 끝" 대기.
+
+## B-2026-12-13-90 — 검증 회신 반영: B-89 (VERIFY_B-2026-12-13-89), 사용자 결정: 재현 목록 REPRO_baseline.csv
+
+1. 회신 상태: B-89 성립.
+   - analyze_trace 를 두 번 부르는 데 부작용은 없다. idx._cache·cmap.prep 는 순수 결과를 기억할 뿐이고, code_of 캐시는 호출마다 새로 만든다. eth_getCode 는 읽기 전용이다.
+2. 순서 변경(검증 세션 전달): 구현 세션의 I-70 실행은 끝났다.
+   - 그러나 케이스 바이트에 비결정성이 있었다(rule_a.index_vars 키 순서가 해시 시드에 따라 바뀜, 값은 같음). 그래서 구현 세션이 cases_b 를 제자리에서 정렬하고 재생성으로 바이트 재현을 보인다.
+   - baseline 의 anvil 실행은 검증 세션의 "정렬 끝" 알림 뒤에 시작한다. manifest 해시가 실행 기록에 남기 때문이다. 하네스는 rule_a 를 읽지 않으므로 판정에는 영향이 없다.
+3. 사용자 결정(검증 세션 전달, 원문):
+   - "집계한 것들 모두 재현이 가능하도록 재현파일들을 남겨놓고 따로 엑셀파일이나 csv로 어떤 파일이 뭘 재현하는앤지 구현 세션과 baseline 세션 각각에서 각자 다루는 파일들을 통합적으로 관리"
+   - 형식(evaluation/repro/README.md 의 16 칸, 범위, 봉인 분리)은 검증 세션 제안이다.
+4. 한 것: evaluation/repro/REPRO_baseline.csv 를 만들었다(UTF-8 BOM, README 헤더 그대로, 현행 수치 5 행).
+   - B-001: M7 new_value 파일럿 0 건(B-86).
+   - B-002: ve.merge structLog 메모리(B-83, 단위 정정 반영).
+   - B-003: JS 추적기 실측(B-84).
+   - B-004: 합성 3 실행 차이 0(B-86 탐침 판).
+   - B-005: ve.merge 투영 대 structLog(B-86).
+   - 볼 것:
+     - volatile 칸에 시간·메모리·pid 를 적었다.
+     - 옛 하네스 판·옛 탐침 판으로 잰 행(B-002·004·005)은 script_sha12 에 실행 당시 해시를 적었다. merge_repro 가 sha 불일치 3 행으로 표시하는데, 이는 정상이다(note 에 이유).
+     - 옛 판 파일은 사용자 커밋 전이라 git 에 없을 수 있다고 note 에 적었다.
+     - 봉인 행은 아직 없다(확인 묶음 미추출).
+   - 확인: merge_repro.py 를 돌려 9 행(REPRO_impl.csv 없음), sha 불일치 3 행. 그 결과로 REPRO_all.csv(생성물)가 다시 써졌다.
+5. 앞으로: 합성 2 차·투영 100·그림자 100·L2 를 돌릴 때마다 같은 LOG 번호로 행을 덧붙인다. 하네스 기준 실행 행의 volatile 에는 anvil 블록 시각·prevrandao·sec_*·inject_plan.sha256 을 적는다.
+6. 상태: 실행 없음. "정렬 끝" 대기.
+7. 정정(쓰는 즉시): 이 항목을 셸 heredoc 으로 덧붙일 때 역따옴표 안의 파일 이름 두 개(4번 첫 줄의 REPRO_baseline.csv, 4번 "확인" 의 merge_repro.py)가 명령으로 해석돼 빠졌다. 같은 줄을 바로 채웠고, 다른 줄은 바뀌지 않았다.
+
+## B-2026-12-13-91 — 검증 회신 반영: B-90 (VERIFY_B-2026-12-13-90), 옛 판 사본 되살림(판 보존), 재현 목록 고침
+
+1. 회신 상태: 형식 성립. B-001·B-003 current 성립.
+   - B-002·004·005 는 지금 파일로 재현되지 않고 옛 판은 git 에도 없어서 current 가 맞지 않았다.
+   - output_sha12 개수가 모자랐다(B-002 4/3, B-005 3/2).
+   - heredoc 사고 처리는 성립했다. 앞으로는 `<<'EOF'` 나 파일 쓰기 도구를 쓴다(이 항목부터).
+2. 판 보존(README 새 규칙 (a)): `evaluation/reviews/runlogs/B-2026-12-13-91/before/` 에 옛 판 넷을 다시 만들었다.
+   - 방법: 지금 파일에서 뒤에 바뀐 부분을 원래 글로 되돌렸다. 줄 끝은 CRLF·LF 둘 다 시도했다.
+   - 결과: sha256 앞 12 자리가 기록과 모두 같다.
+     - case_v2.py 0074ee11bf37(CRLF)
+     - exec_record.py 1ae8c5b30077(CRLF)
+     - mem_probe.py 23f75abdccda(LF)
+     - proj_probe.py 384f79eab1c2(CRLF)
+   - 되살린 스크립트는 스크래치(세션 임시 폴더)의 rebuild_before.py 다. 결과 사본만 남긴다.
+   - before/README.txt 에 실행 방법을 적었다: 파일이 자기 위치 기준 경로를 쓰므로 작업 사본의 harness/ 에 덮어쓰고 돌린다.
+   - run_exec_v2 37cd36ef25df·common 50096fa4d71f 는 아직 바뀌지 않았다. 바뀌기 전에 이곳(또는 그 LOG 번호 폴더)에 복사한다.
+3. REPRO_baseline.csv 고침:
+   - B-002: script = before/mem_probe.py. inputs = before 의 case_v2·exec_record + run_exec_v2·common 해시. output_sha12 는 4 개(로그 3e355285a749 추가). status current.
+   - B-004: script = before/proj_probe.py, output_sha12 2 개(로그 dfe2d05c9df2). 합성 2 차가 돌면 superseded 로 돌린다.
+   - B-005: script·inputs 에 before 사본, output_sha12 3 개(로그 7c49f10cf267). 그림자 100 의 ve.merge 행이 생기면 superseded 로 돌린다.
+   - B-001: exec_v2 빌드 입력을 다시 만드는 방법을 적었다(run_exec_v2 → case_v2.build_target 이 norm_sources 타깃 + 하네스 감싸개를 work/<tid>/exec_v2/<key>/ 로 복사해 forge build, AST·build-info 포함; scan 은 out/ 의 AST 만 읽음). 폴더 해시는 없다.
+   - merge_repro.py 결과: 9 행, sha 불일치 0 행.
+4. 앞으로: 목록 행이 가리키는 스크립트를 고치기 전에 runlogs/<번호>/before/ 에 먼저 복사한다.
+5. 상태: anvil 실행 없음. "정렬 끝" 대기.
+6. 덧붙임: 되살린 스크립트도 `evaluation/reviews/runlogs/B-2026-12-13-91/rebuild_before.py` 로 남겼다. 이 스크립트는 2026-12-13 지금 하네스 파일(exec_record 5506c702172c·case_v2 267d855f9bc2·mem_probe 99a4d78848d1·proj_probe 46af90309ac3)을 입력으로 삼아서, 그 파일들이 바뀌면 그대로는 다시 돌지 않는다. 사본 자체의 해시가 증거다.
+
+## B-2026-12-13-92 — 검증 회신 반영: B-91 (VERIFY_B-2026-12-13-91)
+
+1. 번호별 상태:
+   - before 사본 넷의 해시가 수정 전 판 해시와 같다(성립).
+   - 검증 세션이 B-83 때 읽어 둔 수정 전 exec_record 330–574 행(245 행)이 되살린 사본과 한 줄도 다르지 않다(독립 대조 성립).
+   - REPRO_baseline 은 merge_repro 9 행, 불일치 0 이다. B-001 빌드 단계 서술을 받아들였다.
+   - run_exec_v2·common 은 inputs 에 해시가 있으므로 harness 경로로 충분하다. 바뀌기 전에 before/ 로 복사한다.
+   - B-004·005 를 superseded 로 돌리는 계획에 동의를 받았다.
+2. 상태: 기록 항목. anvil 실행 없음. "정렬 끝" 대기.
+
+## B-2026-12-13-93 — 사용자 결정: 재현 관리 범위 조정 (검증 세션 전달)
+
+1. 원문: "지금은 재현 그렇게 신경 안써도 되는데 나중에 실험 완성했을 때 full, partial, unsupported 목록이라던가 ast 기반 정답지?(맞나?) 라던가 등 논문에 정의해야할 것들에 대해서만 확실히 재현될 수 있으면 돼. 그 전에 디벨롭 과정에서는 필요하면 하고 필요없으면 안해도 되고"(검증 세션 창, 2026-12-13).
+2. 이 세션에 미치는 것:
+   - 개발 중에는 REPRO_baseline.csv 관리가 선택이다. 이미 쓴 행은 그대로 두고, 그림자 100 뒤 B-004·005 를 superseded 로 돌리는 일도 선택이다.
+   - 실험 완성 때 반드시 재현돼야 하는 것(검증 세션 제안, repro/README 범위 절) 가운데 이 세션 몫은 둘이다.
+     - 실행 기반 정답지(SLOT_COMPLETENESS_ORACLE — 하네스 기준 실행), 측정 결과(도구별 시간·성공).
+     - 논문에 쓰는 shape survey 수치.
+   - 하네스 판을 바꿀 때 before/ 로 복사하는 일은 계속한다. 정답지 재현의 근거이고 가벼운 일이다(검증 권고, 이 세션 동의).
+3. 상태: 기록 항목. anvil 실행은 "정렬 끝" 대기.
+
+## B-2026-12-13-94 — 사용자 보충: 재현 대상은 예시에 한정되지 않는다 (검증 세션 전달), baseline 몫 목록
+
+1. 원문: "내가 말한 것들 외에도 재현이 필요한 파일에 대해서 그렇게 해달라는거야"(검증 세션 창, 2026-12-13).
+   - 실험 완성 때 논문의 정의·수치·표가 기대는 산출물은 모두 재현돼야 한다.
+   - 개발 중에는 선택이라는 점은 그대로다.
+2. baseline 몫. 검증 세션이 든 것:
+   - 정답지(기준 실행).
+   - W1·W2·W3b 워크플로·측정.
+   - 주입 확인.
+   - 확인 묶음(봉인 목록).
+   - 논문 shape survey 수치.
+3. 이 세션이 더하는 것:
+   - (a) 생성 전수 점검(gen_sweep run·report·compare)과 판 사이 비교 결과. 케이스 생성 상한 도달·실패 건수를 논문에 쓰면 해당한다.
+   - (b) 튜닝 묶음 추출(시드·목록)과 K 보정값(max_trace_sec 또는 총시간 기준 계산, 판 고정 시점).
+   - (c) 섭동 판정(칸 밖 읽기 effect/same/capped)과 그 상한·가스 비례 설정 — 정답지의 일부.
+   - (d) 입력 불일치 기록(INPUT_MISMATCH_RECORDS.md)과 사례별 원인 설명. 확인 묶음의 "설명 안 된 결과" 판정 근거다.
+   - (e) shape survey 와 실행의 대조(compare: 맞음·놓침·헛짚음). 정적 꼬리표의 정확도를 논문에 쓰면 해당한다.
+   - (f) 도구·환경 판: forge/anvil 1.9.0, solc 바이너리, Hardhat 설정, Python·패키지, 하네스 판 해시와 before/ 사본.
+   - (g) 측정 원자료: 회별 시간(준비 1 + 5), 검열 회, 프로세스 시작·HTTP 직렬화 구간 — 중앙값·꼬리 지표의 원자료다.
+4. 상태: 기록 항목. 개발 중에는 선택이고, 실험 완성 때 위 목록으로 REPRO_baseline.csv 를 채운다.
+
+## B-2026-12-13-95 — 검증 회신 반영: B-94
+
+1. (a)–(g) 모두 타당하다는 회신을 받았다. 검증 세션이 evaluation/repro/README.md 범위 절 2 에 "baseline 몫(B-94)" 으로 넣었다. 그때 (a)·(e) 의 건수는 논문에 쓸 때만 해당한다는 조건을 붙였다. 덧붙일 것은 없다.
+2. 상태: 기록 항목. anvil 실행은 "정렬 끝" 대기.
+
+## B-2026-12-13-96 — 사용자 확인: B-94 재현 대상 (a)–(g) 확정 (검증 세션 전달)
+
+1. 원문: "응 그렇게 진행해줘"(검증 세션 창, 2026-12-13). README 범위 절 2 의 baseline 몫 (a)–(g)는 제안이 아니라 확정이다. 개발 중에는 선택이고, 실험 완성 때는 필수다.
+2. 상태: 기록 항목. anvil 실행은 "정렬 끝" 대기.
+
+## B-2026-12-13-97 — 실행 결과: 합성 2·3 차, 투영 100, 그림자 100(L1·L1.5), L2 — 새 하네스 판 채택 근거
+
+1. 시작 조건: 검증 세션의 "정렬 끝" 을 받았다(구현 세션 I-71, VERIFY_I-2026-12-12-71). 시작 전 확인한 것:
+   - manifest 213cf7a86ccd.
+   - 하네스 판 case_v2 267d855f9bc2 · exec_record 5506c702172c · run_exec_v2 37cd36ef25df · common 50096fa4d71f.
+   - 물리 여유 6.6 GB, 남은 anvil·forge 0.
+   - 실행은 직렬이다.
+2. 탐침 수정(proj_probe 46af90309ac3 → ce39143462c9, 측정 도구라 before 복사는 하지 않음):
+   - 배포를 수동 채굴 + X.send_and_mine 으로 바꿨다. 자동 채굴에서 영수증이 None 으로 나와 첫 실행이 멈췄다.
+   - faults_nested 의 원시 하위 호출마다 가스를 제한했다. 처음에는 첫 INVALID 가 넘겨받은 가스를 다 써서 depth 2 에서 맨 위 가스 소진으로 끝났다.
+   - 원시 코드 sload_revert(SLOAD 직후 REVERT)를 넣었다. 그림자 100 에서 0 건이던 CALLCODE·SELFDESTRUCT 맨 위 실행도 넣었다(3 차).
+3. 합성(proj_probe_syn2.json 5de9a418edde, proj_probe_syn3.json a29e15c5c1be, 대조 대상 = X.PROJ_TRACER):
+   - 3 차는 15 실행 모두 step 차이 0, 맨 위 gas·failed·returnValue 일치, 탐침 추적기와 하네스 추적기의 행이 같다.
+   - faults_nested 는 7,787 step, 최대 depth 4 다. CALL 18·INVALID 3·STATICCALL 1(안에서 SSTORE 실패)·SSTORE 3 을 지난다.
+   - fault() 로 오는 것은 REVERT 뿐이다. INVALID·잘못된 JUMP·stack 부족·가스 소진(SLOAD 자체 포함)은 step() 으로 온다. 이 실패 step 들의 stack(SLOAD 직후 실패 포함)은 step 경로로 비교되어 같았다.
+   - fault 경로로 stack 을 넘긴 step 은 3 개(sload_revert 의 depth 2·4, 맨 위)이고 모두 같았다.
+   - 한계: 합성에서 읽은 storage 값은 모두 0(빈 칸)이다.
+   - CALLCODE: 13 step, depth 2, 차이 0. SELFDESTRUCT: 2 step, 차이 0.
+4. 투영 100(새 하네스 판, mem_probe 로 감쌈. b4_proj100.jsonl 27e8e581d7af · .log 47da21052485 · .probe.json 46742e40c36a):
+   - 100 행, 실행 874 s. 4 GiB 끊김 없음.
+   - 동시 합 최고 0.67 GB(python 0.34 GB, anvil 최고 0.47 GB). 옛 판은 ve.merge 하나에서 4.01 GiB 를 넘어 끊겼다(B-83).
+   - 투영 trace 230 개: RPC 최대 8.1 s, 응답 최대 10.9 MB, 최대 514,715 step. 30 s 초과 0. RPC 오류 0.
+   - H 실패 10 행: CToken.seizeInternal H1_build abstract_unimplemented 1, H2_materialize ctor_revert 9(PrimitiveEngine 4·ArthPool·UniswapPairOracle·ArthLendingAMO·Tranche·RewardsManager). 그림자 쪽도 같은 10 행이다.
+5. 그림자 100(b4_shadow100.jsonl 514eeaac0fc6 · .shadow.jsonl 9df938de9cc7 · .shadow_summary.json 73ccb2ac04e8 · .log c6e472143621):
+   - 100 행, 실행 1,693 s(trace 마다 두 방식을 받는다). 동시 합 표본 최고 2.95 GiB(structLog 쪽, B-0 적용).
+   - L1: trace 230 개 모두 비교했다. step 차이 0, 맨 위 차이 0, proj_error 0, struct_error 0, over30 0. 투영 RPC 최대 8.26 s, structLog RPC 최대 3.34 s, 응답 최대 10.9 MB 대 191.6 MB.
+   - L1.5: 230 개 모두 same. structLog 와 proj_to_struct 를 각각 analyze_trace 에 넣은 결과 r 이 같다.
+   - 함수별 trace 수: ve.merge 49(기준 1 + 섭동 상한 48), VestingVault.getGrant 22, VotingPower._stake 19 …
+   - 기능별 출현(trace 수 / 함수 수): SLOAD 202/69, SSTORE 111/36, REVERT 55/37, CALL 42/12, EXTCODESIZE 40/12, STATICCALL 32/18, DELEGATECALL 7/5.
+   - 최대 depth: 1 은 177 trace, 2 는 51, 3 은 2.
+   - 비정상 종료(그 depth 의 마지막 step 이 정상 종료 op 가 아님): SLOAD 2·SWAP2 2. 섭동 가스 상한으로 본다(확인은 아래 7).
+   - 0 건 op: CALLCODE·CREATE·CREATE2·INVALID·SELFDESTRUCT. 모두 합성(3)에서 덮었다.
+6. L2(b4_l2.json 9c0115f9f434): 행 100 대 100, 한쪽에만 있는 행 0, mismatch 0, env_differed 0, same 100.
+   - 그 가운데 90 행은 세 환경 필드만 달랐다(same_env_diff_only — 벽시계 timestamp·prevrandao). 나머지 10 행은 H1·H2 실패로 inject_plan 이 없는 행이다.
+7. K 관련 사실(결정 아님):
+   - 투영 100 에서 섭동이 돈 함수는 12 개다.
+   - max_trace_sec 최대 = ve.merge 35.09 s(칸 쓰기 루프 포함, B-84 3). 그대로 쓰면 K = floor(490 / 35.09) = 13.
+   - ve.merge 섭동 총시간 517.0 s 이고, 상한 48 에 닿았다(capped).
+   - 그림자 쪽은 49.01 s·1,280.8 s 다. 두 방식을 함께 받으므로 K 에는 쓰지 않는다.
+   - 비정상 종료 4 trace 가 섭동 가스 상한(hit_gas_cap)인지는 아직 행별로 맞춰 보지 않았다.
+8. 판단: 사용자가 정한 채택 조건(합성의 실패 step·깊은 중첩에서 차이 0, 100 개를 두 방식으로 돌려 결과가 모두 같음)을 충족한다. 새 하네스 판(case_v2 267d855f9bc2 · exec_record 5506c702172c)을 (가) 의 판으로 쓴다.
+   - 남은 사용자 결정: K 계산 방식(max 대 총시간)과 칸 쓰기 방식(칸마다 anvil_setStorageAt 대 일괄·state override). 이 둘이 정해져야 (가) 확정 실행이 된다.
+9. 상태: 실행 끝. 이 세션이 띄운 anvil 은 남지 않았다(아래 확인). 구현 세션의 엔진 실행을 다시 해도 된다. REPRO 행은 개발 중이라 선택이라 올리지 않았다(B-93).
+10. 덧붙임(쓴 뒤 바로 확인):
+   - 6 의 "나머지 10 행은 inject_plan 이 없는 행" 을 확인했다. inject_plan 이 없는 행 10 개가 H 실패 10 행과 같은 집합이다.
+   - 7 의 비정상 종료 4 trace 는 모두 섭동(try_group)이고 가스 상한이 0x493e0 = 300,000 이다(섭동 가스 하한값, PERTURB_GAS). SushiToken.delegateBySig 의 SLOAD 2 개와 History.find 의 SWAP2 2 개다. 섭동 가스 상한에 닿은 가스 소진으로 본다.
+
+## B-2026-12-13-98 — 검증 회신 반영: B-97 (VERIFY_B-2026-12-13-97), K 에 대한 이 세션 의견
+
+1. 회신 상태: 해시·결과 성립. 새 판을 (가) 판으로 쓰는 데 검증 세션도 동의했다.
+   - (a) L1.5 는 행 필드가 추적기에서 오는 네 경로를 모두 덮는다: out.update(r), mock 라운드, 섭동(r2·trace_logs·tr2.gas), inject_plan.reference. H1·H2·materialize 는 추적 전 단계다. L2 same 100 이 이를 실증한다.
+2. 정정(B-97 의 메모리 비교 서술, 받아들임):
+   - 그림자 2.95 GiB 를 옛 4.01 GiB 와 그대로 견주면 안 된다. 그림자에는 B-0 이 있고, 투영 결과와 L1.5 분석까지 함께 든다.
+   - 맞는 짝은 투영 100 의 0.67 GB 대 옛 하네스 4.01 GiB 이상(끊김)이다.
+   - 2.95 GiB 는 "structLog + B-0" 의 상한으로만 읽는다. 이 100 개에서는 B-0 만으로도 4 GiB 안에 들었을 것이다. B-3′ 이 주는 것은 여유, 그리고 긴 trace 에서 anvil 메모리가 커지는 것을 막는 일이다.
+3. K 사실(검증 세션 집계, 받아들임):
+   - 섭동을 도는 함수는 12/100 이다. 섭동 총 527.9 s 중 ve.merge 가 517.0 s 다(slot 1,027, 48 회 상한, 모름 1,013).
+   - max 식 K=13 이면 13 회를 넘는 함수가 셋이다(48·21·17). 둘은 총시간이 2.3·2.9 s 인데도 상한에 걸린다.
+   - 총시간 예산이면 ve.merge 하나만 걸린다. 새 하네스에서 사용자 기준 "나머지 99 를 넘지 않게" 는 874.0 − 533.0 ≈ 341 s 다.
+   - 칸 쓰기를 일괄로 바꾸면 ve.merge 첫 회가 약 5 s → K≈98 이다.
+   - 검증 권고: 총시간 예산 ≈ 340 s, 칸 쓰기는 유지.
+4. 이 세션 의견(비판, 사용자 결정에 붙일 것):
+   - (a) 총시간 예산을 그대로 상한으로 쓰면 판정이 기계 속도에 따라 달라진다. 어느 slot 에서 멈추는지, 무엇이 모름이 되는지가 실행마다 바뀔 수 있다. 확인 묶음 재현과 "같은 입력이면 같은 결과" 에 어긋난다. 지금 회수 상한(48)은 결정적이다.
+   - (b) 그래서 권한다: 시간으로 정하되 회수로 고정한다. 기준 시간(≈340 s)을 이번 측정의 회당 시간으로 나눠 회수 K 를 한 번 정하고 판에 고정한다. 예: ve.merge 회당 평균 517.0/48 ≈ 10.8 s → K ≈ 31. 이러면 정답지가 결정적이고, 시간 기준의 원뜻(나머지 99 를 넘지 않음)도 이번 판에서 지킨다.
+     - 이 산식이 max 식과 다른 점: 가장 느린 한 회가 아니라 그 함수의 평균 회당 시간을 쓴다.
+     - 다른 함수는 회당 시간이 짧아도 같은 K 를 받는다. 짧은 함수 둘(21·17 회)도 K≈31 이면 상한에 걸리지 않는다.
+   - (c) 칸 쓰기 방식: 섭동 시간의 대부분은 칸마다 보내는 anvil_setStorageAt 두 번이다. debug_traceCall 의 stateOverrides(stateDiff)로 한 RPC 에 함께 실으면 쓰기·되돌리기가 사라진다. anvil 상태를 바꾸지 않으므로 되돌리기 실패 위험도 없다.
+     - 다만 하네스 판이 또 바뀌고 L1.5·L2 같은 대조가 다시 필요하다. 지금 판의 결정성은 (b) 로 충분하다. 그래서 이번에는 유지(검증 권고)에 동의하고, 바꾸는 것은 선택지로만 남긴다.
+5. 상태: 기록 항목. case_v2 는 결정 전에 고치지 않는다. 고칠 때는 before/ 에 복사한다.
+
+## B-2026-12-13-99 — 사용자 결정: 섭동 상한 K = 31 고정, generation_cap 집계를 같은 판에 묶음 (하네스 판 변경, 실행 전)
+
+1. 결정(검증 세션 전달): 사용자 원문 "일단 그렇게 진행해줘. 논리는 고민해봐야겠다."(검증 세션 창, 2026-12-13).
+   - 물은 질문: "섭동 재실행 상한을 K=31 회로 고정하고 (가) 확정 실행을 진행할까요?"
+   - 칸 쓰기 방식은 유지한다. 하네스 판이 바뀌어 회당 시간이 달라지면 같은 방법으로 K 를 다시 정한다.
+2. 근거를 이 세션이 다시 계산했다(b4_proj100.rpc.jsonl). ve.merge 기준 trace 다음 callTracer(21.657 s)부터 각 섭동의 callTracer 까지의 누적 시간이다.
+   - 31 회째 335.6 s, 32 회째 345.8 s(검증 세션 값과 같음). 48 회째는 521.5 s(stat 의 sec 517.0 s 와 약 4 s 차이 — 셈 시작점 차이).
+   - 기준 341 s = 874.0 − 533.0(나머지 99 함수 sec_function 합, 검증 세션 집계).
+3. 판 보존: 고치기 전 `evaluation/reviews/runlogs/B-2026-12-13-99/before/` 에 case_v2.py 267d855f9bc2·run_inject_v2.py af76ac028850 를 복사했다.
+4. (a) `case_v2.py` 267d855f9bc2 → c6cece8696fb: PERTURB_TRACES_MAX = 48 → 31. 주석에 결정 원문, 계산 근거(판·파일·수치), 다시 정하는 규칙을 적었다. CRLF 1222/1222 다.
+5. (b) `run_inject_v2.py` af76ac028850 → ae3278743011. B-69 합의에 따라 generation_cap 표시를 집계에만 옮겼다.
+   - 함수 `case_group(rec)` = "completeness|eth 또는 -|cap=kind 또는 none". kind 는 5 가지(func_timeout·memory_cap·target_timeout·timeout·worker_error, DECISIONS 27-47·48·49)이고, 모르는 kind 면 멈춘다.
+   - 행에 case_unsupported_reasons·generation_cap·case_group 을 더했다.
+   - 끝에 "도구 × 케이스 묶음" 결과 대조(outcome·post_same)를 찍는다.
+   - 표본 고르기(case_features·pick)는 바꾸지 않았다. 그래서 (나) 의 25 표본이 이 변경으로 달라지지 않는다.
+   - 확인: b4_proj100 의 행으로 "full|-|cap=none", 가짜 행으로 "unsupported|eth|cap=func_timeout" 이 나온다. py_compile 통과.
+   - run_exec_v2 는 B-78 에서 이미 generation_cap·case_completeness·case_unsupported_reasons 를 기록한다(그대로). d2-b.4 의 100 행은 generation_cap 이 모두 None 이다(full 49·partial 25·unsupported 26).
+6. 새 하네스 판:
+   - 실행 쪽(run_exec_v2 의 HARNESS_FILES): case_v2 c6cece8696fb · exec_record 5506c702172c · run_exec_v2 37cd36ef25df · common 50096fa4d71f.
+   - 주입 쪽(run_inject_v2 FILES 에 더 있는 것): inject_v2 44f5f15e5439 · run_inject_v2 ae3278743011.
+   - 이 판이 (가)·(나)·묶음의 판이 된다.
+7. 미결 쟁점(사용자 "논리는 고민해봐야겠다", 결정 아님), 도달 가능성에 대해 baseline 쪽 사실:
+   - (a) 하네스는 케이스 상태를 anvil_setStorageAt 으로 storage 단어에 바로 쓴다(case_v2 H2_materialize). 그 상태가 어떤 트랜잭션 열로 도달 가능한지는 보지 않는다. 기준 실행은 "주어진 상태에서의 구체 실행" 이고, 도달 가능한 상태라는 보장은 없다.
+   - (b) W1·W2·W3b 도 같은 상태를 각자의 방식(vm.store·anvil_setStorageAt·hardhat_setStorageAt)으로 직접 놓는다. 그래서 도구 사이 비교는 같은 가정 위에서 공정하지만, 모두 같은 비도달 가능성을 물려받는다.
+   - (c) 섭동은 칸 밖 slot 을 1·0xab..·2^256−1 로 바꾸므로, 도달 불가능한 상태를 더 만든다. 판정은 "그 값에서 결과가 바뀌는가" 일 뿐이다.
+   - (d) 비도달 상태는 실행 비용을 부풀릴 수 있다. ve.merge 는 point_history[20] 빈칸 → ts=0 에서 255 주 반복을 꽉 채워 기준 trace 가 507,080 step 이다. 그래서 측정 시간(도구별)에도 영향이 간다. 도구 사이에는 같은 상태라 공정하지만, 절대 시간의 대표성은 떨어진다.
+   - (e) 하네스가 알려 줄 수 있는 신호: 기준 실행의 SLOAD 가 케이스 칸(in_case)인데 값이 0 인 읽기, 반복 상한까지 도는 루프(문장 방문 수). 이것으로 도달 가능성을 판정할 수는 없고 의심 표지일 뿐이다.
+8. 상태: 코드 작성 끝, 실행 없음. 검증 확인 뒤 (가) 100 을 돌린다.
+
+## B-2026-12-13-100 — (가) 확정 실행 b4_ga100 결과 (판 case_v2 c6cece8696fb, K = 31)
+
+1. 실행:
+   - 명령: `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b --out b4_ga100`(python -u, 감싸개 없음), 01:54:00 시작, 636.9 s.
+   - 판: case_v2 c6cece8696fb · exec_record 5506c702172c · run_exec_v2 37cd36ef25df · common 50096fa4d71f, manifest 213cf7a86ccd, d2-b.4, forge/anvil 1.9.0.
+   - 출력: b4_ga100.jsonl 0517ee9b8d16 · .log 308818c8e321 · .meta.json 4c0733a7d1c2. 남은 anvil·forge 0.
+2. 결과: 100 행. H 모두 ok 90, 실패 10(투영 100 과 같은 10 행).
+   - completeness × H: full ok 45·실패 4, partial ok 20·실패 5, unsupported ok 25·실패 1.
+3. H 실패 10 행의 원인(소스 판독, 실행 없음):
+   - (a) CToken.seizeInternal — H1_build abstract_unimplemented. CToken 은 구현이 빠진 함수가 있는 abstract 계약이다. 하네스는 감싸개로 구현을 채우지 않으므로 배포할 수 없다(case_v2 260–261).
+   - (b) ctor_revert 9 행은 모두 "생성자 안에서 코드 없는 주소를 부른다" 이다. 하네스는 생성자 인자를 0·별칭·1 로 세 번 시도하지만, 생성자 실행 때 부르는 주소에는 mock 을 놓지 않는다(case_v2 deploy_with_ctor 415–440).
+     - PrimitiveEngine 4 행: `IPrimitiveFactory(msg.sender).args()`. 배포자가 EOA 라 코드가 없고 반환 해석이 revert 한다.
+     - Tranche.prefundedDeposit: `ITrancheFactory(msg.sender).getData()` — 같은 꼴.
+     - ArthPool.toggleCollateralPrice·ArthLendingAMO.fnxInputCFNXForUnwinding: `18.sub(collateral.decimals())` — 인자 주소에 코드가 없다.
+     - UniswapPairOracle.consult: `pairFor(factory, tokenA, tokenB)` 로 계산한 pair 의 token0()·getReserves() + `require(reserve0 != 0 && reserve1 != 0)` — 코드도 없고 reserve 도 0 이다.
+     - RewardsManager.rescueTokens: `rewardToken.safeIncreaseAllowance(vault, max)` — SafeERC20 가 코드 없는 주소에서 revert 한다.
+   - 판단: 생성자 시점 외부 호출을 하네스가 모델링하지 않아 생긴 실패다. 케이스·생성기 결함이 아니다. 고치려면 배포 전에 생성자가 부르는 주소에 mock 을 놓거나, msg.sender 를 factory mock 으로 하는 배포 경로가 있어야 한다. 하네스 판 변경이라 사용자 결정 사항이다. 지금은 실패로 기록·보고만 한다.
+4. 섭동(칸 밖 읽기 판정):
+   - 섭동이 돈 함수는 12 개이고, 섭동 총 321.6 s 다.
+   - ve.merge: traces 31(상한), 310.7 s, max_trace_sec 33.11 s, capped. slot 1,027 개 중 effect 9·모름 1,018. 첫 값(0x1)에서 멈췄다(stopped_at_fill 0x1).
+   - 나머지 11 함수(effect / same, 모름 0):
+     - RBAC.hasRole 1/0.
+     - WithdrawalLocks.unlock 0/1.
+     - SushiToken.delegateBySig 1/0.
+     - UserConfiguration.getIsolationModeState 0/2.
+     - DepositSecurityModule._addGuardian 0/1.
+     - History.find 1/0.
+     - LockingVault.withdraw 1/0.
+     - VestingVault.getGrant 4/0(21 traces).
+     - VotingPower._writeCheckpoint 0/3.
+     - VotingPower._stake 3/1(17 traces).
+     - PrismProxy.proxyAdmin 1/0.
+5. 투영 100 과의 대조(shadow_run l2, b4_ga100_vs_proj100.json 32f660c3036b):
+   - 99 행 same(그 가운데 89 행은 환경 세 필드만 다름). 다른 것은 ve.merge 1 행뿐이고, 경로는 out_of_case_perturb·capped·stat 의 traces·cap·undecided 다(K 48 → 31 의 예정된 차이).
+   - 다른 행은 판 변경의 영향이 없다.
+6. 메모리: 이번 실행은 감시 감싸개 없이 돌았다. trace 코드는 투영 100 과 같으므로 메모리는 그 측정(동시 합 최고 0.67 GB)으로 갈음한다. 이번 실행의 메모리는 재지 않았다.
+7. K 기준에 대한 사실(비판, 결정 아님):
+   - 이번 실행에서 ve.merge 의 sec_function 은 324.6 s, 나머지 99 함수 합은 312.0 s 다. 사용자 기준 "함수 하나가 나머지 99 를 넘지 않게" 가 이번 실행에서는 약 12.6 s 넘었다.
+   - 이유는 둘이다.
+     - (a) K 의 근거 341 s 는 mem_probe 로 감싼 투영 100 에서 쟀는데, 그 실행은 감시 감싸개(1 초 표본·RPC 재구현) 때문에 느렸다. 이번 맨 실행은 나머지 99 가 312 s 다.
+     - (b) 근거 산식은 섭동 누적 시간(31 회 335.6 s)만 셌고, ve.merge 의 빌드·기준 trace·준비 시간(약 14 s)은 넣지 않았다.
+   - 같은 방법으로 이번 실행을 다시 셈하면 K 는 31 보다 작아진다(대략 28–29). 시간 기준을 횟수로 고정했으므로 실행 조건이 바뀌면 이런 차이가 생긴다. B-98 (b) 의 예상대로다.
+   - 이 세션 판단: 판정 결과는 바뀌지 않는다(ve.merge 는 어느 K 에서도 첫 값 0x1 묶음 이분 중 상한에 닿고, 모름 약 1,000 개). K 를 다시 정할지는 사용자 결정 사항이다. 지금 K = 31 로 (가) 를 확정 기록으로 둔다.
+8. 상태: (가) 실행 끝. 다음은 K 산출에 쓸 max_trace_sec 등 판 확정 사실 보고, 이어서 (나) 주입 25×3.
+
+## B-2026-12-13-101 — 검증 회신 반영: B-100 (VERIFY_B-2026-12-13-100), 생성자 실패 방안에 대한 이 세션 의견
+
+1. 회신 상태:
+   - 해시·결과 성립. l2 의 ve.merge 20 경로는 모두 섭동 필드다.
+   - H 실패 원인 성립. 덧붙임: 세 도구는 prestate 의 런타임 code 를 etch·setCode 로 놓아 생성자를 돌리지 않는다. 그래서 이 9 함수는 주입 계획이 없어 (나)·정답지에서 빠진다.
+   - K 비판은 사실로 성립한다. 검증 세션은 차이가 약 4 % 라 K = 31 유지를 권하고, 판이 바뀌면 맨 실행 시간으로 다시 정하자고 한다. 이 세션도 동의한다.
+2. 검증 세션이 사용자에게 올릴 방안: (A) 생성자를 건너뛰고 런타임 code 를 anvil_setCode 로 놓은 뒤 immutable 을 케이스로 패치, (B) 생성자 시점 mock, (C) 한계로 빼기. 검증 권고는 (A).
+3. 이 세션 의견(비판, 사용자 결정에 붙일 것):
+   - (a) (A) 에 동의한다. 다만 생성자가 실패할 때만 쓰는 대체 경로로 넣으면 안 된다. "조용한 폴백 금지" 원칙에 어긋나고, 같은 데이터셋 안에서 배포 방식이 함수마다 달라진다. 모든 함수에 같은 방식으로 넣어야 한다.
+     - 이점: 세 도구가 런타임 code 를 놓는 방식과 같아진다. 기준 실행과 도구 사이의 차이 원천이 하나 준다.
+     - 대가: 하네스 판이 바뀌고, 되는 90 행을 L2 로 다시 대조해야 한다.
+   - (b) (A) 의 위험:
+     - 생성자가 정하는 immutable 이 케이스에 없을 수 있다. PrimitiveEngine 의 factory·risky·stable 등은 생성자가 외부 호출로 정한다. 이 9 함수는 지금까지 H2 에서 멈춰 immutable_missing 이 집계된 적이 없다. "100 행의 immutable_missing 0" 은 되는 90 행의 사실일 뿐이다.
+     - 런타임 code 안의 라이브러리 링크 자리(deployedBytecode 의 linkReferences)를 생성 code 와 따로 풀어야 한다.
+     - immutable 자리를 패치하는 방식이 생성자 실행 결과와 바이트까지 같은지는 90 행 L2 로 확인한다.
+   - (c) CToken(abstract_unimplemented)은 (A) 로도 풀리지 않는다. 런타임 code 자체가 없기 때문이다. 이것은 (C) 한계로 남는다.
+   - (d) 순서: (A) 가 채택되면 판이 바뀌므로 (나) 주입 25×3 은 새 판으로 돌려야 한다. 지금 판으로 (나) 를 먼저 돌리면 다시 해야 하므로 기다린다.
+4. 상태: 기록 항목. 사용자 답을 받을 때까지 하네스를 고치지 않는다. b4_ga100 은 지금 판(K = 31)의 기록으로 둔다.
+
+## B-2026-12-13-102 — 사용자 결정: 보수적 비교·생성자 건너뛰기(A, 모든 함수)·준비 요구량 집계, 역할 배분 / 착수 전 발견: 케이스에 없는 immutable
+
+1. 결정(검증 세션 전달):
+   - 사용자 원문: "응 그렇게 진행해줘 다만 너가 직접 진행하지 말고 구현 세션과 baseline 세션에게 각자의 맡는 역할을 배분에서 그 세션들에서 진행하게 하고 너는 그 프로세스에 대한 검증과 결과 자체에 대한 검증을 수행해줘"(검증 세션 창, 2026-12-13).
+   - 물은 질문(원문): "보수적 비교로 가면서, 준비 요구량 지표를 v2 파이프라인에서 실제로 집계하게 하고 생성자 외부 의존·하네스가 대신 놓은 실행 코드·프로젝트 단위 1회 준비를 항목으로 더할까요? 생성자 건너뛰기와 한 판으로 묶어 (가)를 다시 돌리는 방식입니다."
+   - 확정:
+     - 보수적 비교: T_tgt 는 최선 경로로 재고, 준비 작업은 빠짐없이 따로 집계한다.
+     - 기준 실행은 모든 함수에서 생성자를 건너뛴다(A). K = 31 은 유지한다.
+     - B.1 을 v2 에서 집계하고, 새 항목 셋(생성자 외부 의존, 하네스가 대신 놓은 실행 코드, 프로젝트 단위 1 회 준비)을 더한다.
+   - baseline 몫 (a)–(f)는 검증 세션 메시지대로다.
+   - 순서:
+     - 코드 작성은 지금 한다.
+     - anvil 실행은 구현 세션의 정적 집계가 끝났다는 알림 뒤에 한다.
+     - (나) 는 그 뒤에 한다.
+2. 착수 전 발견 — 케이스에 없는 immutable. 빌드 산출물(work/*/exec_v2/*/out)만 읽어 셌고, 실행은 하지 않았다:
+   - 100 함수 중 배포 대상 런타임 코드에 immutable 이 있는 함수는 24 개다. 그 가운데 21 개는 케이스가 주지 않은 immutable 이 하나 이상 있다.
+   - 지금 되는 90 행 가운데 13 행이 여기에 든다: ve._transferFrom·_mint(token), SpaceMonkey 2(deadAddress), AOC_BEP 2(__self), Payment.approve(WBNB_ADDRESS), WhitePaperInterestRateModel(blocksPerYear), DepositSecurityModule(4 개), LockingVault(staleBlockLag), VestingVault(staleBlockLag·token), Consideration 2(typehash·legacy proxy 등 3–6 개).
+   - 지금 판은 생성자를 실제로 돌리므로, 이 값들은 생성자가 정한 값이다. 예: 상수 식(keccak typehash), address(this)(__self), 0·별칭 인자에서 온 값.
+   - (A) 로 런타임 코드를 그대로 놓으면 이 자리는 0 이다. 그래서 검증 세션 지시 "케이스에 없는 immutable 은 H2 명시 실패" 를 그대로 쓰면 되는 90 행 가운데 13 행이 실패로 바뀐다.
+   - 실제로 읽지 않는 immutable 이면 0 이 무해하다. 저장소 칸 밖 = 0 이라는 계약과 같은 꼴이다.
+   - 배포 런타임 코드에 라이브러리 링크 자리(deployedBytecode.linkReferences)가 있는 함수는 6 개다. exec_record.build_dir 은 지금 생성 코드 쪽 linkReferences 만 모으므로 더해야 한다.
+3. 이 세션 제안(검증·사용자 확인 필요):
+   - (i) 케이스에 없는 immutable 은 0 으로 두되 조용히 두지 않는다. 기준 실행 trace 에서 그 immutable 을 실제로 읽었는지 본다. immutableReferences 의 start − 1 위치의 PUSH32 를 대상 코드에서 실행했는지로 판정한다.
+     - 읽었으면 H3 명시 실패(immutable_unprovided_read, 이름 목록).
+     - 읽지 않았으면 기록만 한다(immutable_unprovided_unread).
+   - (ii) 읽었는데 케이스에 없는 것은 생성기 쪽 문제다. 상수 식 immutable(typehash 등)은 엔진이 constant 경로로 값을 알고, address(this) 는 대상 주소다. 구현 세션이 케이스에 넣는 것이 근본 수정이다. 하네스가 값을 대신 계산하면 하네스가 의미를 정하게 되므로 하지 않는다.
+4. 상태: 코드 작성 시작 전. (i)·(ii) 를 검증 세션에 보냈다.
+
+## B-2026-12-13-103 — 사용자 결정: 생성자 외부 의존 집계 배분(검증 세션 전달), ctor_deps.py 정의 검토
+
+1. 결정:
+   - 원문: "제안한대로 하자", "아 알겠어 그렇게 해"(검증 세션 창, 2026-12-13).
+   - 물은 질문: "생성자 외부 의존 집계는 이미 쓴 구현 세션 스크립트로 마저 돌리고 baseline 이 정의를 검토하게 하며, 앞으로 준비 비용용 정적 꼬리표는 baseline 쪽에 두는 것으로 할까요?"
+   - 이 세션 몫: ctor_deps.py 정의 검토, 하네스가 읽을 출력 형식 맞추기. 앞으로 준비 비용용 정적 꼬리표는 shape survey 에 둔다.
+2. 정의 검토(`evaluation/Dataset/ctor_deps.py`, VERSION ctor-deps-1, 읽기만):
+   - (a) 배포 대상 분기는 case_v2.harness_for 와 결과가 같다(의존 수 기준).
+     - library 는 하네스가 호출 계약을 만들어 부르지만, 그 계약에는 생성자 의존이 없으므로 0 이 맞다. 라벨("library")만 하네스와 다르다.
+     - abstract 이면서 구현이 빠진 계약(CToken)은 하네스에서 H1 abstract_unimplemented 로 멈춘다. ctor_deps 는 harness_subcontract 로 센다. 집계에서 이 둘을 섞지 않도록 하네스 쪽에서 표시한다.
+   - (b) 폐포는 상태변수 초기식(immutable 포함) → 상속 지정자 인자 → 생성자 modifier·본문이고, 내부·super·기반 이름·using-for·라이브러리·new X 를 재귀로 따른다. 가상 함수는 배포 계약 선형화로 푼다. 맞다.
+   - (c) 정의상 고칠 점 — 지점 수와 의존 수가 다르다.
+     - deps 는 지점(site) 수다. 같은 수신자에 두 번 부르면(token.decimals()·token.symbol()) 2 로 센다.
+     - 그런데 B.1 R_dep 은 "구성이 요구되는 외부 의존 수" 다. 도구가 놓아야 하는 것은 주소(계약)다.
+     - 그래서 지점마다 수신자 뿌리(root: 생성자 파라미터·상태변수 이름, msg.sender, 계산식 텍스트, 리터럴 주소)를 남기고, 함수마다 서로 다른 수신자 수(receivers)를 따로 내 달라.
+     - new_contract 는 수신자가 아니라 생성이므로 receivers 와 따로 센다(생성되는 계약 이름).
+     - lowlevel 의 send/transfer 는 코드가 없어도 되는 송금이다. 다만 payable 수신 검사로 실패할 수 있다. 종류는 그대로 두되 member 를 남기는 것(지금도 남김)으로 충분하다.
+   - (d) 대조 기준: 하네스의 옛 실행 사실(b4_ga100 의 ctor_revert 9 함수)과 맞아야 한다. 예상은 다음과 같다.
+     - PrimitiveEngine 4 = msg_sender, Tranche = msg_sender.
+     - ArthPool·ArthLendingAMO = arg_or_state(decimals).
+     - UniswapPairOracle = computed(pairFor).
+     - RewardsManager = SafeERC20 안의 저수준 call(arg_or_state 수신자).
+     - 생성자를 끝까지 돌렸던 81 함수에 의존이 있다면 in_try 이거나, 결과를 쓰지 않거나, 0·별칭·1 인자에서도 revert 하지 않은 것이다. 이를 행별로 설명할 수 있어야 한다.
+3. 하네스가 읽을 형식(요구):
+   - JSON 하나.
+   - summary 에 version·입력(norm_sources manifest sha·solc 바이너리)·defs 범위.
+   - functions[] 는 definition_id 로 찾는다. 필드:
+     - deploy, deploy_contract, status.
+     - deps(지점 수), receivers(서로 다른 수신자 수), kinds{…}.
+     - receivers_list[{root, kind, sites}].
+     - new_contracts[이름], library_link, in_try_sites, in_branch_sites.
+   - sites 원본은 그대로 둔다.
+   - 파일 위치는 구현 세션이 정하고, 해시를 알려 주면 하네스가 기록에 함께 남긴다.
+4. 하네스 쪽 사용: 기준 실행 행의 prep.R_dep 에 ctor_receivers(위 receivers)·ctor_sites·ctor_new_contracts·ctor_library_link 를 싣는다. A_env 에는 "생성자 의존 구성" 항목 수로 같은 receivers 를 싣는다. 하네스 자신은 (A) 로 생성자를 돌리지 않으므로, 이 수는 도구가 실제 배포 경로를 쓸 때의 준비 요구량이다(보수적 비교에서 따로 집계).
+5. 상태: 검토만. ctor_deps 실행은 구현 세션이 한다. 이 세션의 anvil 실행은 "ctor_deps 끝" 알림 뒤에 한다.
+
+## B-2026-12-13-104 — B-102 의 baseline 몫 코드 작성 끝(실행 전): 생성자 건너뛰기·immutable 읽기 판정·런타임 링크·B.1 두 층 집계·A_proj·계획 갱신
+
+1. 검증 회신 반영:
+   - (B-102) (i)·(ii) 동의. 판정 단위는 "대상 코드 주소에서 그 offset 의 PUSH32 실행" 이고, 합성으로 시험한다.
+   - (B-103) 형식 요구 동의. RewardsManager 기대값 정정을 받아들인다: 고수준 token.allowance(SafeERC20 63)가 먼저 revert 하므로 arg_or_state, receivers 1, sites 2 다.
+   - 정정(B-103 2 (d)): "생성자를 끝까지 돌렸던 81 함수" 는 틀렸다. b4_ga100 에서 생성자를 끝까지 돌려 배포한 행은 90 이다(ctor_args zero 85·alias 4·one 1). 나머지 10 은 ctor_revert 9·H1 abstract 1 이다. 81 이라는 수는 근거가 없다.
+2. 판 보존: `evaluation/reviews/runlogs/B-2026-12-13-102/before/` 에 사본을 두었다.
+   - case_v2 c6cece8696fb, exec_record 5506c702172c, run_exec_v2 37cd36ef25df, common 50096fa4d71f.
+   - inject_v2 44f5f15e5439, run_inject_v2 ae3278743011, EXPERIMENT_PLAN 64ced5ed4f25.
+3. `exec_record.py` 5506c702172c → bdc656238324:
+   - analyze_trace 가 대상 주소 코드 프레임에서 실행한 PUSH32 의 pc 집합을 `_target_push32_pcs` 로 돌려준다. 라이브러리·mock·CREATE 중 코드처럼 다른 주소의 같은 pc 는 넣지 않는다.
+   - build_dir 이 deployedBytecode.linkReferences 를 `deployed_link_refs` 로 모은다.
+4. `case_v2.py` c6cece8696fb → 56865ac2e45d:
+   - `deploy_runtime`: 라이브러리 배포·링크(link_creation 재사용, 생성 코드는 보내지 않음) → 배포 계정(9 번)의 다음 CREATE 주소(cast compute-address)에 런타임 코드를 anvil_setCode → anvil_setNonce 1.
+     - 런타임 링크 자리를 채우고, 남으면 H2 runtime_link_unresolved 다.
+     - 옛 `deploy_with_ctor`·`clear_ctor_storage`·`_zero_arg` 는 지웠다(쓰지 않음).
+     - 대상 주소는 옛 판에서 zero 로 배포되던 행과 같다. alias·one 으로 배포되던 5 행은 주소가 달라진다(L2 에서 배포 관련 차이로 나온다).
+   - `unprovided_immutables`: 빌드의 immutableReferences 가운데 케이스가 패치하지 않은 것 → [{name, declared_in, refs, read}]. read = start−1 이 대상 PUSH32 pc 집합에 있음.
+     - run_case 가 `immutable_unprovided` 를 기록한다.
+     - 읽은 것이 있으면 H3 를 `immutable_unprovided_read`(이름 목록)로 바꾼다. H3 가 이미 실패면 그 사유를 그대로 두고 기록만 남긴다.
+   - 행에 `deploy`(mode runtime_setcode·libraries_linked·runtime_link_refs·ctor_inputs·target_nonce)를 둔다. 옛 ctor_args·libraries_linked·ctor_storage_cleared 필드는 없어진다.
+   - `base_prep`(B.1 기준 실행 층) → 행의 `prep`:
+     - R_input·R_state·R_env·R_dep(cg2 수신자·환경 mock·라이브러리·ctor)·C_slot.
+     - A_code_harness·A_env·A_access·E_src.
+   - `slot_structure` 가 C_slot 을 정한다. storageLayout 으로 경로를 따라가 mapping(깊이)·dynamic·static_array·struct·string·packed 를 표지한다.
+     - packed 는 같은 컨테이너에서 slot 을 나눠 쓰거나, 16 바이트 이하 원소 배열의 원소인 경우다. 처음 판(32 바이트 미만이면 packed)은 address 단독 칸까지 세어 고쳤다.
+     - 오프라인 시험: b4_ga100 빌드 산출물로 케이스 storage 줄 702 개를 분류했다. unresolved 0, mapping 352·struct 227·dynamic 58·simple 118·packed(고친 뒤 규칙으로 다시 세야 함).
+5. `run_exec_v2.py` 37cd36ef25df → f28de96a2a3c:
+   - `--ctor-deps <json>` 을 받는다. meta 에 파일 경로·sha256·version 을 남긴다.
+   - 행마다 prep.R_dep.ctor 를 싣는다: status·deploy·deps·receivers·kinds·receivers_list·new_contracts·library_link·in_try·in_branch. 집계를 안 넘겼으면 "not_loaded", 함수가 없으면 "missing" 이다(조용히 0 이 아님).
+   - A_env.ctor_dep_config_required = receivers 다. 하네스는 하지 않는 일이고, 도구가 실제 배포할 때 필요한 수다.
+   - 빌드·배포 전에 멈춘 행은 prep.layer = spec_only(케이스 명세 몫만, A_* 는 None)다.
+6. `inject_v2.py` 44f5f15e5439 → ee55c2c1e753: `tool_prep`(B.1 워크플로 층).
+   - 준비 요구량:
+     - A_slot_tool 0(v2 는 prestate slot 으로 놓음).
+     - A_slot_harness(대상·그 밖), A_code_harness.
+     - A_env: 노드·코드·nonce·잔고·문맥 동작 수 — 도구별 목록 TOOL_ENV_ACTIONS.
+     - A_access(테스트 계약·스크립트 + 하네스 계약), E_src 0.
+     - L_add: W1 Inject.t.sol, W3b 설정. 빈 줄·주석·import·pragma·확인용 다시 읽기 줄은 뺀다.
+     - F_cli: W2 명령 수·slot 인자 수.
+   - 실행 결과 필드:
+     - setup: setup_error → F_TIMEOUT/F_COMPILE/F_STATE, 문맥 항목 못 넣음 → F_PRECOND, 상태 항목 → F_STATE.
+     - termination, goal_reached = outcome same 이고 사후 상태가 다르지 않음.
+     - cause: 입력은 모두 같은데 결과가 다르면 harness_incomplete 다(dataset 은 여기서 판정할 수 없어 쓰지 않음).
+     - dep_mode: mock 있음 → mocked, 다른 실제 코드 → real, 아니면 none.
+   - 프로젝트당 동작 TOOL_PROJECT(A_proj)를 둔다.
+7. `run_inject_v2.py` ae3278743011 → 5d38cd38cea6:
+   - 행에 prep(도구)·prep_base(기준 실행 행의 prep)를 싣는다.
+   - `<out>.a_proj.json` 을 쓴다: 도구별 프로젝트 수 × 프로젝트당 동작, 그리고 대상 빌드(공통) 프로젝트별 remappings 수·외부 라이브러리 수.
+8. `EXPERIMENT_PLAN.md` 64ced5ed4f25 → ac2acbac82fd:
+   - §0.6-2 에 가정이 틀렸다는 것(9 함수)과 대체(생성자 건너뛰기·immutable 판정)를 적었다.
+   - B 머리에 보수적 비교 원칙을 적었다.
+   - B.1 표에 A_code_harness·A_proj·R_dep.ctor 를 더했다(설명 문구는 검증 4 그대로).
+   - "어디서 세는가" 세 층(기준 실행·워크플로·프로젝트)을 적었다.
+9. 합성 판정 시험 `harness/imm_probe.py`(822da343f597, 측정 도구): T(immutable a 읽음·c 안 읽음·o 주소)와 B(immutable b 읽음, 다른 주소)를 하네스 경로(build_dir → deploy_runtime → trace_call → analyze_trace → unprovided_immutables)로 돌린다. 기대는 a read·c unread 다. anvil·forge 가 필요하므로 아직 돌리지 않았다.
+10. 오프라인 시험(실행 없음): base_prep·tool_prep·ctor_entry 를 기존 b4_ga100 데이터로 불러 형식을 확인했다(VotingPower._stake). 줄 끝은 CRLF 로 일관된다(각 파일 CRLF 줄 수 = 전체 줄 수).
+11. 새 판:
+    - 실행: case_v2 56865ac2e45d · exec_record bdc656238324 · run_exec_v2 f28de96a2a3c · common 50096fa4d71f.
+    - 주입: inject_v2 ee55c2c1e753 · run_inject_v2 5d38cd38cea6.
+12. 실행 계획("ctor_deps 끝" 알림 뒤, 직렬):
+    - (1) imm_probe.
+    - (2) (가) 재실행 `run_exec_v2 --first 100 --cases ../../Dataset/cases_b --ctor-deps <구현 세션 파일> --out b4_ga100_a`.
+    - (3) b4_ga100 과 L2(되는 90 행 같음 — 다를 수 있는 것은 배포 관련 필드·prep·immutable_unprovided·주소가 바뀐 5 행. ctor_revert 9 행은 H3 까지 가거나 명시 사유).
+    - (4) K 다시 정하기(맨 실행 시간, 검증 권고).
+    - (5) (나).
+13. 정정(쓰는 즉시) — 줄 끝 확인 방법이 틀렸다.
+   - 그동안의 `grep -c $'\r$'`(B-88·B-89·B-97·B-99·이 항목 10)는 이 셸에서 CR 이 빠져 "$" 만 남았다. 그래서 모든 줄에 맞았다. 그 "CRLF n/n 일관" 서술은 근거가 없었다.
+   - Python 으로 바이트를 다시 셌다(\r\n 수 대 \n 수). 섞인 파일은 없다.
+     - CRLF: case_v2 1344/1344, exec_record 635/635, run_exec_v2 197/197, inject_v2 593/593, run_inject_v2 260/260, proj_probe·mem_probe·shadow_run.
+     - LF: common 286, imm_probe 94, EXPERIMENT_PLAN 683, LOG_baseline.
+     - before/ 사본도 섞인 것이 없다.
+   - 앞으로 줄 끝은 Python 바이트 셈으로 확인한다.
+
+## B-2026-12-13-105 — 검증 회신 반영: B-104 (VERIFY_B-2026-12-13-104), 워크플로 층 고침 넷 (실행 전)
+
+1. 회신 상태: 해시를 확인받았고 설계도 받아들여졌다. 고칠 점 넷은 워크플로 층이라 (가) 에는 영향이 없고, (나) 전까지 넣는다.
+2. 순서(검증 세션 전달): 구현 세션의 d2-b.5 재생성·회귀와 그 검증이 끝나야 알림이 온다. 그 뒤 imm_probe → 90 행 L2 → (가)(d2-b.5) 다. 그때까지 anvil 은 돌리지 않는다.
+3. 고친 것(`inject_v2.py` ee55c2c1e753 → 53d14a9aac1f, `run_inject_v2.py` 5d38cd38cea6 → 621b10e3ec9e):
+   - (a) cause 를 다시 가른다.
+     - TOOL_NO_MEANS 표(W2: block.prevrandao, W1·W3b: 없음)를 둔다. 못 넣은 항목이 모두 그 표의 실행 환경 항목일 때만 tool_unsupported 다.
+     - 수단이 있는데 못 넣은 것, 하네스·도구 실행 오류는 harness_incomplete 다. 시간 초과는 resource 다.
+     - 입력이 모두 같은데 결과가 다르면 harness_incomplete 이고 manual_check = true 다.
+   - (b) setup 을 단계로 가른다. setup_error 가 나는 곳마다 setup_stage 를 단다.
+     - W1: 컴파일 실패 compile, 그 밖 테스트 실패 tool_setup, __EXIT__ 없음 invoke.
+     - W3b: 스크립트 실패 tool_setup, tx 못 보냄 invoke.
+     - run_inject_v2 의 하네스 예외는 harness, subprocess 시간 초과는 timeout(새로 따로 잡음 — 전에는 harness_error 로 섞였다).
+     - 매핑: compile → F_COMPILE, timeout → F_TIMEOUT, invoke → F_ACCESS, harness·tool_setup → F_DEPLOY.
+     - 다시 읽은 항목으로 가를 때는 코드·nonce 항목 → F_DEPLOY, 실행 환경 → F_PRECOND, 그 밖 상태 → F_STATE 다.
+     - prep 에 setup_stage 를 남긴다.
+   - (d) A_env 를 나누고 probe 를 뺐다.
+     - env_required = 기준 실행 층 R_env.context(케이스·함수가 쓰는 문맥 항목).
+     - env_emitted = 도구가 늘 하는 동작 수(문맥 동작 + 잔고 놓기), 세부는 env_emitted_detail.
+     - 주입 확인용 probe 는 세지 않는다.
+   - (e) A_proj 를 상수표에서 프로젝트 사실 계산으로 바꿨다.
+     - project_facts(tid) = norm_sources manifest 의 nonrelative_import_roots 수(remappings)와 기준 실행 deploy.libraries_linked 다. 타깃이 manifest 에 없으면 멈춘다.
+     - project_actions(tool, facts) 는 다음과 같다.
+       - target_build(공통): project_create 1, solc_pin 1, remappings = 사실, lib_precompile = 라이브러리 있으면 1.
+       - W1: project_create·solc_pin·dep_install(forge-std)·remappings(forge-std) 각 1.
+       - W2: target_build_by_harness 1(하네스가 만든 빌드를 그대로 씀, 사용자라면 직접 해야 함).
+       - W3b: project_create·solc_pin(solidity.path)·dep_install(hardhat)·script 각 1.
+     - `<out>.a_proj.json` 은 도구별 프로젝트 수·합·프로젝트별 동작, target_build 는 사실까지 낸다.
+4. 오프라인 시험(실행 없음):
+   - (c 권고) mapping 값이 packed struct 인 합성 layout(m: mapping→S{uint128 a, uint128 b, uint256 c}, x·y 가 slot 1 공유, uint8[] 배열):
+     - "m[a1].a" = mapping·struct·packed, "m[a1].c" = mapping·struct(packed 아님).
+     - "x" = packed, "arr[3]" = dynamic·packed, 길이 줄 = dynamic, 없는 멤버 = unresolved.
+   - tool_prep 은 b4_ga100 의 VotingPower._stake 계획으로 시험했다.
+     - W2 에서 prevrandao 만 못 넣으면 setup F_PRECOND·cause tool_unsupported.
+     - 모두 넣고 결과가 다르면(가짜 빈 사후 상태) harness_incomplete·manual_check true.
+   - project_facts·project_actions 가 그 타깃에서 remappings 0·라이브러리 0 을 낸다.
+5. 줄 끝(Python 바이트 셈): inject_v2 624/624, run_inject_v2 271/271 CRLF 로 섞이지 않았다.
+6. 상태: 코드 작성 끝. anvil 실행 없음. 알림 대기.
+
+## B-2026-12-13-106 — 검증 회신 반영: B-105 (VERIFY_B-2026-12-13-105), setup F_HARNESS·모르는 단계 멈춤·A_proj 이중 계산 고침 (실행 전)
+
+1. 회신 상태: 넷 모두 성립(해시·py_compile).
+2. 고친 것:
+   - (1) setup 매핑.
+     - 모르는 setup_stage 는 조용히 F_DEPLOY 로 두지 않고 멈춘다. 가짜 단계 "weird" 로 SystemExit 를 확인했다.
+     - 하네스(우리 실행기) 예외는 새 값 F_HARNESS 다. cause 는 harness_incomplete 그대로다.
+     - EXPERIMENT_PLAN B.1 실행 결과 표의 setup 값에 F_HARNESS 를 더했다.
+   - (2) A_proj 이중 계산을 없앴다. 도구별 합계 = target_build(project_create·solc_pin·remappings·lib_precompile) + 도구 추가분이다.
+     - 추가분은 W1: dep_install(forge-std)·remappings(forge-std)·test_file, W2: target_build_by_harness 표시만, W3b: script.
+     - run_inject_v2 요약과 a_proj.json 에 도구별 total = target_build + additional 과 프로젝트별 구성을 찍는다.
+     - EXPERIMENT_PLAN "어디서 세는가" 3 을 같은 뜻으로 고쳤다.
+     - 확인: facts {remappings 2, libraries 1} 에서 target_build {1,1,2,1}, W1 {1,1,1}, W2 {by_harness 1}, W3b {script 1}.
+3. 해시: inject_v2 53d14a9aac1f → 128388b3a621, run_inject_v2 621b10e3ec9e → c1514524bdb6, EXPERIMENT_PLAN ac2acbac82fd → e2c160fd11a1. 실행 쪽 네 파일은 그대로다.
+4. 상태: 코드 작성 끝. anvil 실행 없음. 알림 대기.
+
+## B-2026-12-13-107 — 검증 회신 반영: B-106 (회신 메시지가 기록, VERIFY 파일 없음)
+
+1. 회신 상태: B-106 성립.
+   - 해시: inject_v2 128388b3a621 · run_inject_v2 c1514524bdb6 · EXPERIMENT_PLAN e2c160fd11a1. 실행 쪽 넷(case_v2 56865ac2e45d · exec_record bdc656238324 · run_exec_v2 f28de96a2a3c · common 50096fa4d71f)은 그대로다.
+   - 모르는 setup_stage 는 SystemExit, harness → F_HARNESS 다. B.1 표에 F_HARNESS 가 들어갔다.
+   - A_proj 는 target_build + additional 이다.
+2. 상태: 기록 항목. anvil 실행은 "d2-b.5 재생성·검증 끝" 알림 대기. 이어서 imm_probe → 90 행 L2 → (가)(d2-b.5, --ctor-deps) → K 다시 정하기 → (나).
+
+## B-2026-12-13-108 — 실행: imm_probe, (가) 세 번(마지막 b5_ga100c 가 확정), b4_ga100 과의 L2 분류, immutable_fixed·주소 표기·빈 블록 수정
+
+1. 시작 조건: 검증 세션의 "실행 시작 가능" 을 받았다(d2-b.5 검증 VERIFY_I-2026-12-12-76).
+   - cases_b = d2-b.5(manifest 764064d947a0, digest ecbc932327b1…).
+   - ctor_deps_pilot.json d95c69ef4120(version ctor-deps-2).
+2. imm_probe(합성, 하네스 경로) — 통과(results/exec/imm_probe.log f29e02276913).
+   - T.a(refs 200·378) read = true(PUSH32 pc 377 실행). T.c(462) read = false.
+   - B.b 의 pc 105·142 는 대상 집합에 없다. 반환 7.
+   - 아래 3 의 수정 뒤에도 다시 돌려 통과했다(imm_probe2.log 32622e6095ec).
+3. (가) 1 차 b5_ga100(case_v2 56865ac2e45d)에서 둘을 잡아 고쳤다. b5_ga100 은 기록으로만 남긴다. 판 보존은 runlogs/B-2026-12-13-108/before/ 다(case_v2_56865ac2e45d = case_v2.py, case_v2_8de9e812ece7.py).
+   - (a) d2-b.5 의 새 칸 `immutable_fixed`(CASE_SCHEMA d2-b.5: 상수 초기식·address(this) immutable 중 입력 칸이 아닌 것 — 하네스가 써 넣을 값)를 하네스가 읽지 않고 있었다.
+     - 해당 4 케이스(AOC_BEP 2 `__self` = self, SpaceMonkey 2 `deadAddress` = 0xdead)는 immutable_unprovided(read = false)로만 남았다.
+     - 고침(case_v2 → 8de9e812ece7): run_case 가 immutable_fixed 를 state immutable 줄과 같이 patch_immutables 로 넣는다. 우리 빌드의 immutableReferences 를 이름으로 찾는다. 케이스 code_refs 는 대상 빌드 기준이라 __H 빌드와 다를 수 있기 때문이다.
+     - materialize.immutables 에 fixed 표시를 남긴다. prep.A_env 는 immutable_patch(입력)와 immutable_fixed_patch(입력 아님)로 나눈다.
+   - (b) b4_ga100 과 미리 L2 를 해 보니 두 가지가 체계적으로 달랐다.
+     - tx.to 표기: cast compute-address 가 체크섬 표기를 내서, 주소는 같은데 표기만 달랐다.
+     - 최신 블록 번호가 0 이었다(옛 판은 배포 tx 를 캐서 1). 케이스가 덮지 않은 block.number 가 0 이 되면 genesis 블록의 예외적 값(block.number − 1 등)에 닿을 수 있다.
+     - 고침(case_v2 → 4e3db9b3f3f6): 주소를 소문자로 둔다. setCode·nonce 뒤에 빈 블록 하나를 캐서(evm_mine) 옛 배포 블록 자리를 채운다. deploy 기록에 empty_block_mined 1 을 둔다.
+   - 2 차 b5_ga100b 는 (a) 만 고친 판이라 내가 도중에 멈췄다(TaskStop, 2 함수 기록). 남은 anvil 은 없다. 기록만 남는다.
+4. (가) 확정 b5_ga100c — 판 case_v2 4e3db9b3f3f6 · exec_record bdc656238324 · run_exec_v2 f28de96a2a3c · common 50096fa4d71f, K = 31.
+   - 출력: .jsonl a2319dd39b41 · .log 540fd43cb3c0 · .meta.json 3a75b2cd67b8. 725.2 s.
+   - H 실패는 1 행뿐이다: CToken.seizeInternal H1 abstract_unimplemented.
+   - 옛 ctor_revert 9 행은 모두 H1–H4 ok 다. 종료: normal 5, revert 3(PrimitiveEngine.allocate target, Tranche.prefundedDeposit target, RewardsManager.rescueTokens target_on_env_value).
+   - immutable_unprovided 는 17 행이다(21 − fixed 4). read 는 0 이므로 immutable_unprovided_read 실패는 0 이다.
+   - prep: layer base 99·spec_only 1(CToken). R_dep.ctor 는 100 행 모두 실렸다(not_loaded·missing 0).
+     - receivers > 0 은 12 행이다: CErc20Delegator 2(lowlevel 2), PrimitiveEngine 4(msg_sender 1), TokenVault 1, ArthPool 1, UniswapPairOracle 2(computed 5 지점), ArthLendingAMO 1, Tranche 3(msg_sender 1·computed 4), RewardsManager 1(arg_or_state 1·lowlevel 1 — 검증 기대 receivers 1·sites 2 와 맞음).
+   - 섭동: 12 함수.
+     - ve.merge 31 회(capped), 370.0 s, effect 9·모름 1,018.
+     - VestingVault.getGrant 21 회·2.4 s, VotingPower._stake 17 회·2.7 s, History.find 3 회·3.2 s, 나머지 8 함수 3 회 각 0.2–0.3 s.
+5. b4_ga100(옛 판 + d2-b.4)과의 L2(b5c_vs_b4.json d2e21e4febe6) 분류 — 모든 차이를 기계적으로 나눴다.
+   - 차이가 없는 행은 없다. 99 행이 env_differed(벽시계 timestamp·prevrandao), 1 행(CToken)이 mismatch 다. 그 안의 경로는 모두 아래 묶음 가운데 하나다.
+     - (i) 배포·새 필드: deploy, prep, immutable_unprovided, 옛 ctor_args·libraries_linked·ctor_storage_cleared(CToken mismatch 는 prep 뿐).
+     - (ii) prestate 0 주소(coinbase) 잔고: 옛 판 배포 tx 의 수수료다. 88 행이다.
+     - (iii) materialize.immutables: 새 필드(declared_in·fixed) 23 행, fixed 패치가 생긴 4 행.
+     - (iv) 주소가 바뀐 5 행(옛 alias·one 배포: CheckDot.burn, DepositSecurityModule._addGuardian, ERC20.decreaseAllowance, TokenVault._sendETHOrWETH, ModuleGlobals._setTreasury). sloads.address·sstore_seq 주소·계획의 target·tx.to·prestate 주소·블록 번호(옛 판의 실패한 배포 tx 들)만 다르다. E1·E2·exit 는 같다.
+     - (v) Consideration.DOMAIN_SEPARATOR 의 대상 코드: 다른 192 바이트가 모두 케이스가 주지 않은 immutable 6 개(typehash·legacy proxy 등)의 자리 안에 있다. 옛 판은 생성자 값, 새 판은 0 이다. 모두 read = false 이고 실행 결과는 같다.
+   - 옛 ctor_revert 9 행은 대조에서 뺐다. 옛 판에서는 실행이 없었다.
+   - 판단: 되던 90 행(정확히는 ctor_revert 9·CToken 1 을 뺀 90 행)에서 실행 결과(E1·E2·exit·문장·sload·sstore 값)의 실제 불일치는 0 이다.
+   - 13 행(immutable 미공급, B-102)은 SpaceMonkey·AOC_BEP 4 행이 fixed 로 넘어가고, 나머지 9 행은 read = false 로만 남았다. ctor 9 행 가운데 PrimitiveEngine 4·ArthPool·UniswapPairOracle·ArthLendingAMO·Tranche 의 미공급 immutable 도 모두 read = false 다.
+   - 구현 세션 정적 판정과의 교차 확인은 그 결과 파일을 받으면 한다.
+6. K 사실(결정 아님 — 판이 바뀌었으므로 검증 권고대로 맨 실행 시간으로 다시 셈):
+   - 이번 맨 실행에서 ve.merge sec_function 은 386.0 s 다(준비 16.0 + 섭동 370.0, 회당 평균 11.93 s). 나머지 99 함수 합은 338.8 s 다.
+   - 같은 방법(준비 + K × 회당 평균 ≤ 나머지 합)이면 K = 27 이다.
+   - b4_ga100 의 회당 평균은 10.0 s 였다(같은 섭동 코드, 기계 상태 차이로 보임). 그래서 K 가 실행마다 27–31 로 흔들린다. 이것은 B-98 (a) 의 우려(시간 기준의 비결정성)가 실제로 나타난 것이다.
+   - 이 세션 판단: 판정 꼴은 K 27–31 사이에서 같다(ve.merge 는 첫 값 0x1 묶음 이분에서 상한, 모름 약 1,000). 그래서 K 를 다시 바꾸기보다 31 로 고정을 유지하고 이 변동을 기록하는 것을 권한다. 결정은 사용자에게 올린다.
+7. 상태: (가) 확정 실행 끝. 남은 anvil·forge 0. 다음은 (나) 주입 25×3(새 워크플로 층 집계 포함)이다. K 결정을 받으면 시작한다.
+
+## B-2026-12-13-109 — 검증 회신 반영: B-108 (VERIFY_B-2026-12-13-108), 전체 경로 묶음 분류 파일, 계획 문서 이유
+
+1. 회신 상태:
+   - 해시·결과 성립.
+   - 구현 세션 정적 immutable 판정과의 교차 확인(검증 세션이 함): "읽는데 없음" 은 양쪽 0 으로 일치한다. 집합 차이 8 행은 설명된다.
+     - AOC_BEP·SpaceMonkey 4 = fixed.
+     - Consideration 하위 3·Tranche _underlyingDecimals = 정의 차이(정적은 선언 기준, 하네스는 런타임 immutableReferences 기준).
+   - K 31 유지는 검증 세션도 동의했고, 사용자에게 올린다.
+2. 덧붙임(B-108 5 에): 옛 ctor_revert 9 행은 실행 필드 전체(E1·E2·H·exit·n_steps 등)가 다르다. 옛 판에서는 실행이 없었으므로 새 결과다. 이 9 행은 행 단위 묶음 "ctor_new" 다.
+3. 전체 경로 묶음 분류(요청 3). b5c_vs_b4.json 은 행당 경로를 20 개까지만 저장해 11 행이 잘렸었다.
+   - `harness/l2_buckets.py`(6c57626df2cd, 측정 도구): 두 실행 행을 처음부터 다시 비교해 모든 경로를 묶음에 넣는다. 묶음은 ctor_new·new_fields·coinbase·immutables·addr_rows·code_unprov 이고, code_unprov 는 다른 바이트가 모두 미공급 immutable 자리 안일 때만이다.
+   - 결과 `results/exec/b5c_vs_b4.buckets.json`(bff064abd854)·.log(bc1339f24877):
+     - 100 행. 묶음 합 new_fields 541·coinbase 90·immutables 50·ctor_new 297·addr_rows 53·code_unprov 1.
+     - 묶이지 않은 경로 0. 한쪽에만 있는 행 0.
+   - 주소가 바뀐 5 행: addr_rows 묶음이 sloads·sstore_seq 를 통째로 받으므로, 값 차이가 숨을 수 있는지 따로 봤다(`b5c_vs_b4.addr_rows.log`).
+     - 옛 행의 옛 대상 주소를 새 주소로 바꾼 뒤 다시 비교하면 행 차이는 0 이다(새 필드·immutables 제외).
+     - 계획 차이는 block.number·latest_block.number(옛 판의 실패한 배포 tx 들)뿐이고, DepositSecurityModule 은 대상 코드(미공급 immutable 4 개, read 0)가 더 있다.
+     - E1·E2·exit 종류·반환 데이터는 5 행 모두 같다.
+4. 이유 기록(요청 4): 소문자 주소와 빈 블록 채굴의 이유를 case_v2.deploy_runtime 주석(B-108)과 EXPERIMENT_PLAN §0.6-2 에 적었다. immutable_fixed 와 묶음 분류 참조도 함께 적었다(EXPERIMENT_PLAN 1c7701de7a95, LF 687/687).
+5. 상태: (나) 는 K 사용자 답을 받은 뒤 시작한다.
+
+## B-2026-12-13-110 — 검증 회신 반영: B-109 (회신 메시지가 기록)
+
+1. 회신 상태: B-109 성립.
+   - 해시: l2_buckets.py 6c57626df2cd · buckets.json bff064abd854 · EXPERIMENT_PLAN 1c7701de7a95.
+   - buckets.json: unclassified_total 0, 한쪽에만 있는 행 없음, 묶음 합계가 보고와 같다.
+   - addr_rows 5 행은 주소를 바꿔 넣으면 행 차이 0 이다. 블록 번호 차이는 옛 판의 alias·one 배포가 블록을 더 캔 탓이고, 실행에는 영향이 없다.
+2. 상태: 기록 항목. (나) 는 K 사용자 답 대기.
+
+## B-2026-12-13-111 — 사용자 결정: K = 31 고정 유지·변동 기록, (나) 주입 25×3 시작 (검증 세션 전달)
+
+1. 사용자 결정(검증 세션 전달). 질문 "K 는 31로 고정한 채 이 변동을 기록만 하고, 다음 단계인 (나) 주입 확인으로 넘어갈까요?" → 답(원문) "응 그렇게 진행해줘".
+   - `PERTURB_TRACES_MAX = 31` 그대로다. 하네스 판 변경은 없다.
+2. 변동 기록(B-2026-12-13-108 6 의 사실): b5_ga100c 회당 평균 11.93 s → 같은 셈이면 K = 27, b4_ga100 회당 10.0 s → 31. 상한에 걸리는 함수는 ve.merge 하나이고 판정 꼴은 27–31 사이에서 같다. 사용자 확정: 31 고정, 변동 기록.
+3. `EXPERIMENT_PLAN.md` §0.6 에 7 번 항목(케이스 밖 칸 섭동의 추적 상한 K)을 더했다. 1c7701de7a95 → 614e3c77ab19, LF 696 줄, CR 0.
+   - 근거 줄: 31 은 b4 판 실측 섭동 누적 시간 31 회째 335.6 s ≤ 나머지 99 합 341 s < 32 회째 345.8 s 로 정했다(B-2026-12-13-99). b5_ga100c 의 27 은 준비 시간까지 넣은 셈이다(B-108 6). 두 셈법이 다르다는 것도 적었다.
+   - `case_v2.py` 1006–1007 행 K 주석의 마지막 문장("하네스 판이 바뀌어 회당 시간이 달라지면 같은 방법으로 다시 정한다")은 이 결정과 어긋난다. 주석을 고치면 case_v2 해시가 바뀌어 하네스 판 변경이 되므로 지금은 두고, 계획 문서에 "이 결정이 대신한다, 다음 판 변경 때 함께 고친다" 고 적었다.
+4. DECISIONS C-24 덧붙임은 구현 세션 몫이다(검증 세션이 맡김). 이 세션은 DECISIONS 를 고치지 않는다.
+5. (나) 실행 전 해시 확인(검증 세션 조건과 같음): case_v2 4e3db9b3f3f6 · exec_record bdc656238324 · run_exec_v2 f28de96a2a3c · common 50096fa4d71f · inject_v2 128388b3a621 · run_inject_v2 c1514524bdb6. 남은 anvil·forge 0.
+6. 상태: 기록 항목. 검증 요청은 (나) 결과 항목과 함께 보낸다.
+
+## B-2026-12-13-112 — 사용자 결정: F-23(케이스 상태 도달 가능성) = (a) 설계로 밝힘 + (b) 위협 요인 (검증 세션 전달), 사후 표지 집계 맡음
+
+1. 사용자 결정(검증 세션 전달). 선택지 (a) 설계로 밝힌다, (b) 위협 요인으로 적는다, (c) 생성기 일관성 규칙 — 검증 세션 제안 "(a)+(b) 권장, (c) 피함" → 답(원문) "응 a+b로 할게". DECISIONS 반영은 구현 세션 몫이다.
+2. 이 세션이 맡은 일(검증 세션 제안, 사용자가 지목한 것은 (a)+(b) 까지): (b) 를 숫자로 뒷받침하는 사후 집계.
+   - 대상 표지 둘: B-2026-12-13-99 7(e) 의 (i) 케이스가 값을 준 칸(in_case)에서 0 을 읽은 SLOAD, (ii) 반복 상한까지 돈 루프. 정확한 정의는 이 세션이 정해 EXPERIMENT_PLAN 에 적는다.
+   - 하네스는 고치지 않는다. 기록된 결과 jsonl 만 읽는 별도 스크립트로 한다.
+   - 출력: 표지별 함수 수, 표지 함수를 뺐을 때·넣었을 때의 시간 분포 차이.
+   - 표지는 판정이 아니다(도달 불가능하다는 증거가 아니다) — 이 서술을 그대로 둔다.
+   - 숫자는 (다) 이후 묶음 결과에서 낸다. 지금은 정의와 스크립트, (가) b5_ga100c 로 시험 집계(anvil 안 씀)만 한다.
+3. 순서: (나) 검증 요청을 먼저 보내고 이 일을 한다. 지금 (나) b5_inj25 는 계속 돈다.
+4. 상태: 기록 항목.
+
+## B-2026-12-13-114 — 사용자 결정: K 기준 문장 정정 승인·F-23 표지 집계 확정 (검증 세션 전달), 계획 문서 §0.6-7 덧붙임
+
+1. 사용자 답(원문, 검증 세션 전달): "응 그냥 다 제안한대로 할게 논문에 자세히 설명안할수도 있을 것 같아. 어느정도만 해도 되지 않을까".
+   - 물은 질문: K 를 31 그대로 두고 기준 문장만 사실대로 고치는 것. "다 제안한대로" 에는 열려 있던 검증 세션 제안이 함께 들어간다.
+   - 그래서 B-112 의 F-23 사후 표지 집계는 "검증 세션 제안" 에서 "사용자 확정" 으로 바뀐다. 순서는 그대로다((나) 검증 요청이 먼저).
+   - 논문 서술 수준은 사용자 생각이고 결정이 아니라서 기록하지 않는다(검증 세션 안내).
+2. 숫자를 두 결과 jsonl 에서 다시 셌다(sec_function, out_of_case_perturb_stat). 검증 세션 값과 같다.
+   - b4_ga100: ve.merge sec_function 324.55 s, 섭동 31 회 310.71 s, 준비 13.84 s, 회당 10.023 s, 나머지 99 합 312.00 s → 약 4.0 % 넘음. 같은 셈이면 K = 29.
+   - b5_ga100c: 385.97 s, 섭동 31 회 369.97 s, 준비 16.00 s, 회당 11.935 s, 나머지 338.81 s → 약 13.9 % 넘음. K = 27.
+   - 두 실행 모두 capped {n_slots 1027, cap 31, stopped_at_fill 0x1, undecided_slots 1018}.
+3. 정정: B-111 에서 계획 문서에 쓴 "b4 판 실측 … 341 s" 는 출처가 틀렸다. 341 s(= 874.0 − 533.0)와 31 회째 335.6 s 는 투영 실행 b4_proj100 의 rpc 기록에서 나온 값이다(B-99 2). b4_ga100 의 나머지 합은 312.00 s 다. 계획 문서에 출처를 b4_proj100 으로 고쳤다.
+   - 또 B-111 의 "K 가 27–31 로 흔들린다" 는 두 셈법을 섞은 말이었다. 같은 셈(준비 포함)으로는 27–29 이고, 셈법을 바꾸면 31 이다. 계획 문서를 그렇게 고쳤다. 판정 꼴이 27–31 에서 같다는 사실은 그대로다.
+4. `EXPERIMENT_PLAN.md` §0.6-7: 614e3c77ab19 → 이 항목 끝의 해시(아래 5). 덧붙인 것: 기준 셈이 준비 시간을 넣지 않았다는 점, 넣으면 넘는 비율, 같은 셈의 K 29·27, 사용자가 이 사실을 보고 31 유지를 확정했다는 점.
+5. 해시: EXPERIMENT_PLAN.md 9 자리 아래 줄에 적는다. 하네스 판 변경 없음. DECISIONS C-24 는 구현 세션이 고친다.
+   - EXPERIMENT_PLAN.md 1da709e5398f, LF 699, CR 0.
+
+## B-2026-12-13-113 — (나) 1 차 실행 b5_inj25 (시도 기록), W3b tx 가스 상한 수정, 2 차 실행 b5_inj25b
+
+(늦게 적는 항목이다. 이 번호는 검증 세션 보고 메시지에서 먼저 썼고, 그 사이 B-114 가 먼저 들어갔다. 또 B-114 5 의 "9 자리" 는 "12 자리" 의 잘못이다.)
+
+1. 1 차 실행 b5_inj25(시도 기록, 파일은 지우지 않는다): `run_inject_v2.py --exec b5_ga100c --cases ../../Dataset/cases_b --out b5_inj25`, 215.2 s, exit 0.
+   - 판: case_v2 4e3db9b3f3f6 · exec_record bdc656238324 · run_exec_v2 f28de96a2a3c · common 50096fa4d71f · inject_v2 128388b3a621 · run_inject_v2 c1514524bdb6, d2-b.5.
+   - W1: outcome same 25/25, post_same True 25. W2: outcome same 25/25, 항목 '다름' 25 = 모두 block.prevrandao.
+   - W3b: 25/25 가 "Transaction gas limit is 30000000 and exceeds transaction gas cap of 16777216"(setup_stage invoke). tx 가 안 들어가 outcome None.
+   - 파일: results/inject/b5_inj25.{jsonl,meta.json,a_proj.json,log}.
+2. 원인: Hardhat 3.21.1 의 L1 기본 hardfork Osaka 는 EIP-7825 tx 가스 상한 2^24 를 건다. 기준 실행의 anvil 1.9.0(hardFork "Bpo1", Osaka 와 EVM 같음)은 이 검사를 기본으로 끈다(`--enable-tx-gas-limit` 로 켬). 노드 설정 불일치이고 W3b 결함이다.
+3. 수정(before 사본 `runlogs/B-2026-12-13-113/before/inject_v2.py` 128388b3a621): inject_v2.py → 9f1b6974b637(CRLF 632/632).
+   - HH_CONFIG 에 `transactionGasCap: false` 와 이유 주석.
+   - TOOL_ENV_ACTIONS["W3b"] 에 "config transactionGasCap" 을 더함(env_emitted 만 +1, env_required 는 그대로).
+   - tx 가스를 줄이는 길은 기준 실행 입력(tx.gas)과 달라지므로 택하지 않았다.
+4. 검증 회신(메시지): 수정 성립, b5_inj25b 진행. 반복 3 회 항목은 25×3 을 잘못 읽은 것이라 뺀다.
+5. 2 차 실행 b5_inj25b: 같은 명령, out b5_inj25b, 193.3 s, exit 0.
+   - W3b: outcome same 25/25, post_same True 25. 그러나 항목은 모두 '못 넣음'(why = no_readback). 다음 항목(B-115)의 원인 1 이다.
+   - W1·W2 는 1 차와 같은 꼴(상세 대조는 검증 요청 항목에서).
+
+## B-2026-12-13-115 — 하네스 수정 둘(inject_v2): W3b 다시 읽기 키 정규형, 기준 실행이 읽지 않은 문맥 값 차이를 준비 실패에서 뺌
+
+1. before 사본: `runlogs/B-2026-12-13-115/before/inject_v2.py` 9f1b6974b637. 고친 뒤 e8df1cb87b95(CRLF 652/652).
+2. 결함 1 — W3b 항목이 모두 '못 넣음'(no_readback, b5_inj25b).
+   - 원인: 스크립트는 다시 읽은 값의 키를 JS `JSON.stringify` 로 쓴다(공백 없음 `["code","0x.."]`). compare 는 Python `json.dumps`(공백 있음 `["code", "0x.."]`)로 찾는다. 같은 목록인데 문자열이 달라 한 번도 맞지 않았다.
+   - 주소(소문자)·slot(_hex32) 표기는 두 쪽이 같다(_accounts 확인).
+   - 수정: w3b() 가 결과를 읽을 때 readback·fails 의 키를 한 번 풀어 Python 형식으로 다시 쓴다(canon).
+   - 수정 전 오프라인 확인: b5_inj25b 의 W3b run.log 25 개를 이 정규형으로 compare 에 다시 넣으면 모든 종류가 '넣음'(예외 0)이다.
+3. 결함 2 — 검증 세션 지적(B-113 회신 3): W2 의 block.prevrandao '다름' 25 건이 모두 setup F_PRECOND · cause tool_unsupported 로 갔다.
+   - 사실: b5_ga100c 99 함수 기준 실행의 opcodes(target·mock·other 프레임 합)에 PREVRANDAO·DIFFICULTY 는 0 함수다. 문맥 opcode 를 실행한 함수 수는 CALLVALUE 97, TIMESTAMP 15, NUMBER 8, SELFBALANCE 3, CHAINID 3 이다.
+   - 기준 실행이 읽지 않은 값은, 다른 입력이 모두 같으면 도구 실행도 읽지 않는다. 그래서 그 차이는 준비 실패가 아니다.
+   - 수정: 새 표 ENV_OPCODES(문맥 값 → 읽는 opcode; block.number 는 NUMBER·BLOCKHASH, prevrandao 는 PREVRANDAO·DIFFICULTY, msg.value 는 늘 쓰임). tool_prep 은 env 항목 중 대응 opcode 가 기준 실행 어느 프레임에서도 실행되지 않은 것을 bad 에서 빼고 prep.env_mismatch_unread 에 남긴다.
+   - 항목 상태('다름')는 그대로 둔다(주입 사실 보고). 기준 기록에 opcodes 가 없으면 멈춘다(조용히 넘기지 않음). PROBE_FIELDS 와 ENV_OPCODES 키가 같다는 단언을 확인했다.
+4. 다음: 25×3 을 b5_inj25c 로 다시 돌린다(나머지 판 그대로). 끝나면 b5_inj25b 대 b5_inj25c 를 대조한다. 기대: W1 은 prep 에 env_mismatch_unread=[] 만 더해짐, W2 는 setup·cause 만 바뀜, W3b 는 항목 상태·setup·cause 가 바뀜.
+5. 결과 요약 스크립트 `harness/inject_summary.py`(새 파일, HARNESS_FILES 밖, anvil 안 씀)를 만들었다. 결과 jsonl·meta·a_proj 만 읽는다.
+
+## B-2026-12-13-116 — 사용자 요청: 계획 문서 '섭동' 용어 풀이 (검증 세션 전달), B-115 검증 회신, 다음 판에 넣을 규칙 하나
+
+1. 사용자 요청(원문, 검증 세션 전달): "세션들끼리 주고받는 메시지는 안바꿔도 되는데 결정 문서에는 '섭동'을 유지 하더라도 '섭동'을 쓰는 제일 위에 정의나 내용 뭐 이해하기 쉬운 예시 그런걸 같이 기재해줘", 이어서 "응 실험 계획 문서에도 같이 넣어줘".
+2. 반영: `EXPERIMENT_PLAN.md` 에서 '섭동' 이 처음 나오는 §0.6-7 굵은 제목 바로 뒤에 "용어 풀이" 하위 항목을 넣었다. 항목 번호는 그대로다. 1da709e5398f → 509729e5b11b, LF 717, CR 0.
+   - 내용은 case_v2.py 의 perturb_out_of_case docstring·PERTURB_FILLS·PERTURB_GAS·_writes_same 에서 옮겼다: 대상 칸(target_not_in_case_unwritten), 넣는 값 셋, 비교 대상, 보존 비트 규칙, 판정(영향 있음 / 시도한 값에서 영향 없음 / 모름), 묶음과 이분, 가스 상한 min(tx 가스, max(원 가스 × 4, 300,000)), K, 쓰임(정답지 보조 지표, T_tgt 밖).
+   - 예시: 가상 예 하나(feeRate, 검증 세션 제안 그대로), 데이터셋 실제 예 둘(PrismProxy.proxyAdmin = 영향 있음, 반환값이 세 값 모두에서 다름 / DepositSecurityModule._addGuardian = 영향 없음, push 의 새 원소 칸 보존 비트), ve.merge 수.
+   - 수는 b5_ga100c 에서 다시 셌다: 섭동 대상 칸이 있는 함수 12, 칸 판정 영향 있음 21 · 영향 없음 8 · 모름 1,018. ve.merge 는 1,027 칸 중 영향 있음 9 · 모름 1,018.
+   - DECISIONS C-24 의 같은 풀이는 구현 세션이 쓴다. 뜻이 어긋나는지는 검증 세션이 대조한다.
+3. 검증 회신(메시지): B-115 두 수정 성립, b5_inj25c 진행.
+   - 회신 확인 사항: opcodes 가 없는 b5_ga100c 행 1 개(CToken)가 25 표본에 드는지 → 결과 검증 요청에서 답한다.
+4. 다음 판 변경 때 넣을 규칙(검증 세션 제안, 이 세션 동의, 이번 표본 영향 0):
+   - tx.gasprice·block.basefee 는 GASPRICE·BASEFEE 를 실행하지 않아도 보인다. 실행 시작 때 보낸 사람 잔액에서 가스 선불(gas × 실효 가스 가격)이 빠지므로, BALANCE 로 보낸 사람(또는 tx.origin) 잔액을 읽으면 값이 달라진다.
+   - 그래서 ENV_OPCODES 의 두 항목에 "BALANCE" 를 더한다(보수적: 잘못 '안 읽음' 으로 빼는 것보다 '읽음' 으로 남긴다). block.coinbase 는 수수료가 실행 뒤에 들어오므로 COINBASE 만으로 된다.
+   - b5_ga100c 에서 BALANCE 를 실행한 함수는 0 이라 25c 결과는 바뀌지 않는다. 묶음 실행 전 판 변경 때 넣는다.
+5. 상태: 기록 항목. 검증 요청은 (나) 결과와 함께 보낸다.
+
+## B-2026-12-13-117 — (나) 확정 실행 b5_inj25c: 주입 25×3 결과, 세 실행 대조, B.1 워크플로 층
+
+1. 실행: `run_inject_v2.py --exec b5_ga100c --cases ../../Dataset/cases_b --out b5_inj25c`(harness 폴더), exit 0.
+   - 판: case_v2 4e3db9b3f3f6 · exec_record bdc656238324 · run_exec_v2 f28de96a2a3c · common 50096fa4d71f · inject_v2 e8df1cb87b95 · run_inject_v2 c1514524bdb6, d2-b.5. 도구: forge·anvil 1.9.0, Hardhat 3.21.1, node v22.21.1, forge-std 1.16.2, W1 solc 0.8.38.
+   - 파일(sha256 앞 12): b5_inj25c.jsonl 40a8aa86d252 · .meta.json a56fb4204d57 · .a_proj.json 7defd91cd8a3 · .log fb0a0dd31c8e · .summary.log 8b4a72241f23.
+   - 요약 도구 `harness/inject_summary.py` 4a0e68fca05f(결과 파일만 읽음). 세 실행 대조 `runlogs/B-2026-12-13-117/cross_runs.py` 95c86b294e44, 출력 cross_runs.log 3a3856998c04.
+   - 앞선 시도: b5_inj25(jsonl 8c4411bf261f, B-113), b5_inj25b(jsonl 01e962b97d51, .summary.log f70fff139713 = 25b 대 25). 지우지 않는다.
+   - 실행 뒤 anvil·forge 0. 남은 node.exe 는 2026-12-12 에 뜬 PDF MCP 서버라 이 세션 것이 아니다.
+2. 표본: 25(eligible 99 = b5_ga100c 에서 H 가 모두 ok 인 행). 고르기 = run_inject_v2 의 case_features + pick(탐욕 덮기). 두 함수의 소스는 B-99 before 사본(af76ac028850)과 AST 구간이 같다.
+   - 묶음: full 8 · partial 12 · unsupported 2 · unsupported+eth_transfer 3, generation_cap 은 모두 none. 프로젝트 22.
+   - opcodes 가 없는 기준 행은 CToken.seizeInternal 하나이고(H1 실패), 표본에 들지 않는다.
+3. 결과(세 도구 모두): setup OK 25 · setup_stage null 25 · cause null 25 · manual_check false 25 · goal_reached true 25. termination return 18 · revert 7. dep_mode none 10 · mocked 15. 알 수 없는 stage 로 SystemExit 은 없었다.
+   - outcome same 25/25(세 도구). post_same: W1 True 25, W3b True 25, W2 None 25(cast call 은 사후 상태를 내지 않는다, 설계).
+4. 주입 항목 상태:
+   - W1·W3b: 20 종류 모두 '넣음'(storage 128, cg2_mock 51, nonce 27, env_mock 23, 블록·tx 값 각 25 등).
+   - W2: block.prevrandao '다름' 25 를 빼고 모두 '넣음'. prevrandao 는 TOOL_NO_MEANS 항목이다. 25 케이스 기준 실행은 PREVRANDAO·DIFFICULTY 를 실행하지 않았고, 케이스 context 키(block.timestamp 13 · block.number 5 · address(this).balance 3 · msg.value 2 · block.chainid 1, 합 24 = env_required 합)에도 없다. 그래서 env_mismatch_unread = ["block.prevrandao"] 로 남고 setup·cause 에 들어가지 않는다.
+5. B.1 워크플로 층(prep, 25 행 합 / 중앙값):
+   - 세 도구 공통: A_slot_tool 0, A_slot_harness total 179(target 128 · other 51) / 5, A_code_harness 50 / 2, A_env code_set 50 · nonce_set 27 · env_required 24 / 1, E_src 0, A_access harness_contract 10.
+   - W1: node_start 0, env_emitted 302(context_actions 9 × 25 + balance_set 77), entry_artifact 25, L_add 1,354 / 54, F_cli 없음.
+   - W2: node_start 25, env_emitted 277(8 × 25 + 77), entry_artifact 0, L_add 0, F_cli commands 383 / 13 · slot_args 179.
+   - W3b: node_start 25, env_emitted 327(10 × 25 + 77, B-113 의 config transactionGasCap 포함), entry_artifact 25, L_add 100(설정 파일 4 줄 × 25).
+   - A_proj(프로젝트 22): target_build = project_create 22 · solc_pin 22 · remappings 1 · lib_precompile 2. 추가분 W1 dep_install 22 · remappings 22 · test_file 22, W2 target_build_by_harness 22, W3b script 22.
+   - 기준 층(prep_base) 요약은 summary.log §3 끝에 있다(R_state total 413, C_slot rows 293, R_dep total_runtime 41, R_dep.ctor receivers 2 등).
+6. 세 실행 대조(W1·W2 행, harness_version·sec 를 뺀 모든 필드):
+   - 25 대 25b: 차이 0(W3b 만 고친 판이라 같아야 한다).
+   - 25b 대 25c: W1 prep.env_mismatch_unread(새 필드) 25, W2 prep.setup·prep.cause·prep.env_mismatch_unread 각 25. 그 밖 0. W3b 는 항목 상태·setup·cause 가 바뀌었다(B-115 기대와 같음).
+7. 검증 세션이 물은 W3b gas 사용량: 지금 기록으로는 비교할 수 없다. 기준 실행의 가스 사용량은 run_case 안에서만 쓰이고(base_gas, 섭동 가스 상한) 결과 행·주입 계획(reference 키: exit·panic_code·error_string·return_data·sstore_seq)에 남지 않는다. W3b 스크립트도 receipt gasUsed 를 내지 않는다.
+   - 제안(다음 판 변경 때, B-116 의 BALANCE 규칙과 함께): 기준 실행 행에 gas 를 남기고(case_v2 → (가) 다시 실행이 필요), W2·W3b 가 trace gas 를 내게 한다. 비교 정의(실호출의 intrinsic 가스 포함 여부)를 먼저 정해야 한다. 지금은 outcome·post_same 이 같다는 것만 확인됐다.
+8. 상태: 검증 요청. (나) 실행 끝 — 구현 세션 엔진 실행 해제를 검증 세션에 부탁한다.
+
+## B-2026-12-13-118 — 검증 회신 반영: B-111·113·114·115·116·117 (VERIFY_B-2026-12-13-117), 계획 문서 두 곳, BALANCE 규칙(inject_v2 판 변경), gas 는 한계로 기록
+
+1. 회신 상태: 모두 성립. 검증 세션이 독립 스크립트로 해시 5 개, 세 도구 분포, 항목 상태(W1·W3b 559 넣음, W2 prevrandao 다름 25), env_required 24, env_emitted 302/277/327, L_add, F_cli, 표본 묶음, A_proj 를 다시 셌고 보고와 같다. 세 실행 대조, prevrandao unread, CToken 표본 밖, 계획 문서와 DECISIONS C-24 의 뜻 일치도 확인됐다. 구현 세션 실행 정지는 풀렸다.
+2. 계획 문서 고침(회신 5): `EXPERIMENT_PLAN.md` 509729e5b11b → f48905faa803, LF 719, CR 0.
+   - "회당 11.94 s" → "11.93 s"(369.97 / 31 = 11.9345). B-114 2 의 "회당 11.935 s" 는 반올림 전 값이라 뜻은 같다.
+   - 용어 풀이 '무엇' 에 "delegatecall 로 들어간 환경 mock 코드가 대상 storage 에서 읽은 칸(by_env_code)은 대상에서 뺀다" 를 더했다(exec_record.py 495·610 행).
+   - '판정' 에 "다시 추적이 끝나지 않으면 그 시도는 다름(trace_error) → 영향 있음", "가스 상한에 닿아 종료가 달라진 것도 다름, hit_gas_cap 으로 남김" 을 더했다(case_v2.py try_group 의 except·반환값).
+3. BALANCE 규칙(회신 7, B-116 4): `inject_v2.py` e8df1cb87b95 → 38e4a738896b(CRLF 656/656). before 사본 `runlogs/B-2026-12-13-118/before/inject_v2.py`.
+   - ENV_OPCODES 의 tx.gasprice = {GASPRICE, BALANCE}, block.basefee = {BASEFEE, BALANCE}. 이유는 주석에 적었다. PROBE_FIELDS 와 키가 같다는 단언을 다시 확인했다.
+   - 영향: BALANCE 를 실행한 기준 행은 b5_inj25c 표본 25 개 중 0, b5_ga100c 99 행 중 0 이다. 그래서 b5_inj25c 의 판정은 이 판에서도 같다. 다시 돌리지 않는다. 묶음 실행은 이 판으로 돈다.
+4. gas 기록 제안(B-117 7)은 철회하고 한계로 기록한다(회신 6, 이 세션 동의).
+   - (나) 의 같음은 항목 다시 읽기, exit·반환값·사후 상태로 확인된다. gas 는 도구마다 재는 방식이 달라(W1 내부 호출이라 intrinsic 없음·cold/warm, W2 eth_call) 거짓 불일치를 만든다.
+   - 다른 이유로 case_v2 판을 바꿀 때만 기준 실행 gasUsed 를 비교가 아닌 기록용으로 남긴다.
+5. 다음: F-23 표지 집계(B-112, 사용자 확정). anvil 을 쓰지 않는다. (다) 에서 anvil 을 쓰기 전에는 검증 세션에 알린다.
+
+## B-2026-12-13-119 — 검증 회신 반영: B-118 (회신 메시지가 기록), 재현 목록 B-006 (나) 행
+
+1. 회신 상태: B-118 성립. inject_v2 diff 는 ENV_OPCODES 두 항목의 BALANCE 와 주석 3 줄뿐이고, BALANCE 실행 0(표본 25·99 행)도 검증 세션 집계와 같다. EXPERIMENT_PLAN f48905faa803 의 세 곳(11.93·by_env_code·trace_error·hit_gas_cap)은 코드와 DECISIONS C-24 와 맞는다.
+2. 회신 요청 반영: `evaluation/repro/REPRO_baseline.csv` 에 B-006((나) 주입 확인 b5_inj25c)을 더했다. 3a1695d830ed → 764c66ab2b3d, BOM·CRLF 유지, 7 줄 × 16 칸.
+   - note 에 "b5_inj25c 는 inject_v2 e8df1cb87b95 판의 결과, 묶음은 38e4a738896b 판, 판정 동일 근거 = BALANCE 실행 0" 과 앞선 시도 두 개를 적었다. 실행 판 사본은 runlogs/B-2026-12-13-118/before/inject_v2.py 다.
+3. 상태: 기록 항목. 다음은 F-23 표지 집계(anvil 안 씀).
+
+## B-2026-12-13-120 — 사용자 확인: gas 는 재지 않는다, 진행 순서 = F-23 표지 집계 → (다) (검증 세션 전달)
+
+1. 사용자 원문: "가스 사용량은 굳이 안해도 되지 않을까. 어짜피 opcode 수 잰대매 그리고 프로세스는 제안한대로 해줘".
+   - 기준 실행이 n_steps·프레임별 opcodes 를 이미 기록하므로 gas 는 따로 재지 않는다(사용자 확인).
+   - B-118 4 의 단서("다른 이유로 case_v2 판을 바꿀 때 기준 실행 gasUsed 를 기록용으로 남긴다")는 뺀다. 이 세션 판단: 사용자 말과 맞추고, 쓸 곳이 없는 필드를 판 변경에 섞지 않는다.
+2. 순서(검증 세션 제안 = 합의된 순서): (1) F-23 표지 집계(정의를 EXPERIMENT_PLAN 에, 스크립트, b5_ga100c 시험 집계, 검증 요청) → (2) (다) DECISIONS 27-45 (가)(라)(사)(아): 선정 2,653 함수 전체 solc AST 빌드·조사(shape_survey), 모양별 수·파일럿 덮음·"엔진 필요" 표시 → 확인 묶음 뽑기 규칙을 먼저 검증 세션에 보내 확정 → 뽑아 `evaluation/baselines/sealed/` 에 봉인, 해시·시드·모집단 해시만 공개.
+   - 구현 세션에는 모양별 수와 정의만 넘긴다(함수 목록 아님, 27-45 (사)). 생성기 관련 모양(SHAPE_DEFINITIONS_GENERATOR M1–M10)의 판정 코드와 정의 대응표를 검증 요청에 넣는다.
+   - (다) 는 solc 만 쓴다. anvil·엔진을 쓸 일이 생기면 시작 전에 알린다.
+3. 상태: 기록 항목.
+
+## B-2026-12-13-121 — F-23 사후 표지: 정의(계획 문서 §F), 집계 스크립트 f23_markers.py, b5_ga100c 시험 집계, M1 은 정보 없음
+
+1. 새 파일 `baselines/harness/f23_markers.py` bf5e9138d880(LF 208). 하네스가 아니고 기록된 기준 실행 jsonl 과 빌드 폴더 소스만 읽는다(anvil·엔진 안 씀).
+   - 명령(harness 폴더): `PYTHONIOENCODING=utf-8 ../../../.venv/Scripts/python.exe f23_markers.py --exec b5_ga100c --out results/f23/b5_ga100c_trial.json`.
+   - 출력: results/f23/b5_ga100c_trial.json 5e54a01138b5, .log 90cc030208bb.
+   - `--time <jsonl>:<함수 키>:<시간 필드>[:<이름>]` 로 묶음 결과의 도구별 시간 파일을 받는다. 없으면 기준 실행의 sec_function(하네스 시간, 도구 비교 시간 아님)을 쓴다.
+2. 정의(계획 문서 §F 새 항목, EXPERIMENT_PLAN f48905faa803 → 34ca1141a739, LF 734, CR 0). 표지는 판정이 아니다.
+   - M2 큰 고정 상한 루프 소진: for 머리가 `i = s; i < N; i++` 꼴(s·N 리터럴)이라 최대 반복 M = N − s(`<=` 면 +1)이 정해지고 M ≥ 64, 본문 첫 문장 방문 수 I ≥ M.
+   - M2_small: 같은 꼴에서 M < 64 이고 I ≥ M 인 것. 작은 열거 루프는 끝까지 도는 것이 보통이라 표지에서 뺀다.
+   - M1 케이스가 0 을 준 칸 읽기, M1s(같은 문장 read-modify-write 제외).
+3. 처음 쓴 M2 판에서 고친 것(시험 중 발견): 진입 수 E = for 방문 − 2·I 로 추정했는데 틀렸다. 문장 방문은 제어가 다른 문장에서 들어올 때 세므로, for 머리의 방문은 코드 배치에 따라 반복당 1–2 회다(ve.merge 1022 = 2 × (2·255 + 1), AOC_BEP 레벨 루프 5 = 4 + 1).
+   - 그래서 진입 수 추정을 버렸다. I(진입 합) ≥ M 으로 정하고, 짧은 진입 여럿의 합을 가르지 못하는 한계를 정의에 적었다.
+   - 또 상한을 초기값까지 넣어 셌다(AOC_BEP `i = 1; i <= 4` → M = 4).
+4. 시험 집계(b5_ga100c, 99 함수, 추적 없는 행 1 = CToken).
+   - M2 1(ve.merge, line 829, M 255, I 510). M2_small 2(AOC_BEP.transferFrom·updateUserInfo, M 4, I 4). 꼴 밖 for 10, while 3.
+   - M1 9 = M1s 9.
+   - 시간(sec_function): 전체 99 중앙값 3.28 · p90 5.146 · 최댓값 385.97 · 합 723.15. M2 를 빼면 98 중앙값 3.26 · p90 4.906 · 최댓값 7.21 · 합 337.18.
+5. M1 은 정보가 없다(이 세션 판단, 결정 필요). 9 함수 14 읽기의 원문을 모두 봤다.
+   - 모두 0 이 기본값이자 도달 가능한 상태인 플래그·계수였다: `_paused`, `blacklisted[..]`, `_frozenAccounts[..]`, `attachments[..] == 0`, `voted[..]`, `set._indexes[v] != 0`, `guardianIndicesOneBased[addr] > 0`, `counter._type == 0`, `idToOwner[id] == address(0)`(assert·이어서 대입).
+   - 그래서 M1 은 도달 불가능 의심을 가려내지 못한다. read-modify-write 를 빼도(M1s) 같은 9 개다.
+   - 실제 의심 꼴은 0 읽기가 아니라 칸 사이의 모순이다. 예: ve._mint 케이스는 `idToOwner[10] = 0`(아직 없는 토큰)인데 `tokenToOwnerIndex[10] = 30`, `ownerToNFTokenCount[a1] = 20` 이다. 실제 tx 로는 없는 토큰의 index 가 30 이 될 수 없다. 이런 모순은 계약별 불변식을 알아야 하므로 일반 표지로 잡기 어렵다.
+6. 대체안(검증 세션·사용자 결정 필요). 이 세션 권고는 (b).
+   - (a) M1 을 그대로 두고 "정보 없음 확인" 과 함께 보고한다.
+   - (b) M1 을 빼고 표본 감사로 바꾼다. 묶음 결과에서 무작위 k 함수(예: 30, 시드 고정)를 뽑아, 케이스 상태가 배포부터의 tx 열로 만들어질 수 있는지 미리 적은 기준표로 판정한다: 도달 가능 / 도달 불가(모순 칸·이유) / 모름. 비율과 Wilson 구간을 낸다. 판정은 이 세션이 하고 검증 세션이 독립으로 일부를 다시 판정한다.
+   - (c) M1 을 빼고 M2 와 설계 서술만 둔다.
+   - (b) 는 판단이 들어가지만 위협 요인에 숫자를 붙일 수 있는 유일한 길이다. (a) 는 숫자가 있으나 뜻이 없다.
+7. 상태: 검증 요청. 다음은 (다) — 확인 묶음 뽑기 규칙을 먼저 보낸다.
+
+## B-2026-12-13-122 — 검증 회신 반영: B-119·120·121 (VERIFY_B-2026-12-13-121), M2 한계 덧붙임, (다) 시작: 전체 AST 빌드, 확인 묶음 뽑기 규칙(제안·뽑기 전)
+
+1. 회신 상태: 수치·스크립트 성립(M1 9 함수·읽기 14·서로 다른 칸 13, M2 ve.merge for 829 행 1,022 회·본문 832 행 510 회·M 255, 시간 수치, 표지 밖 루프 수 모두 같음). M1 처리는 사용자 결정 대기 — 검증 세션 권고는 (c′) M1 을 빼고 M2·시간 민감도를 두되, 전수 묶음에서 M2 가 붙은 함수마다 루프를 끝까지 돌게 만든 칸 값이 실제로 만들 수 있는 상태인지 코드로 확인해 원인을 적는 것, (b) 표본 감사는 대안으로 함께 올림.
+2. 회신 3 반영: 계획 문서 §F M2 정의에 "리터럴 상한 for 만 본다 — storage 값·배열 길이가 상한인 루프가 케이스 값 때문에 길게 도는 경우는 잡지 못한다(시험에서 이 꼴 for 10, while 3)" 를 더했다. EXPERIMENT_PLAN 34ca1141a739 → d68bf4f95976, LF 735, CR 0.
+3. (다) 시작: `survey/shape_survey.py build`(415 타깃, work/<tid>/survey/ 에 forge 빌드, case_v2._build 와 같은 규칙) 을 백그라운드로 돌리는 중이다. 로그 survey/results/build_full.log, 결과 survey/results/build.jsonl. solc 만 쓴다(anvil·엔진 안 씀). 끝나면 scan → summary 와 생성기 모양 판정 대응표를 보낸다.
+   - 시작 때 해시: shape_survey.py·shapes_a.py·case_v2.py 는 로그 첫 줄 앞에 적은 값(다음 항목에서 결과와 함께 적는다).
+4. 확인 묶음 뽑기 규칙(제안 — 검증 세션 확인 전에는 뽑지 않는다). 스크립트 `baselines/sealed/draw_confirm.py` e34e0fc800c7(아직 --dry 만 돌림).
+   - 모집단: Dataset/target_functions.json 의 selected 2,653 − 파일럿 표본 100 = 2,553 함수, 411 타깃. population_sha256 = 7bc70c018e58c5bc61e6598dd5f3c10ef2133a3dc39297baa7b4d7b59cfc0fbf(정렬 definition_id 를 "\n" 으로 이은 것). 입력: target_functions.json 64d7338c3468 · pilot_sample.json 5908c1e6b507.
+   - 추가 제외(선택, --exclude): 파일럿 밖에서 개발 중 개별로 본 함수(구현 세션 회귀 시험·국소 재현에 쓴 함수 등). 그 목록이 있으면 빼는 것을 권한다 — 이미 본 함수가 확인 묶음에 들면 "고정 전에 보지 않은 함수" 라는 전제가 깨진다.
+   - 크기 n = 150 제안(27-45 (라) "100 이상"). 이유: 비율 추정 반폭이 p = 0.5 에서 100 이면 약 ±10 %p, 150 이면 약 ±8 %p. 튜닝 묶음 크기(약 150)와 같다. 남는 튜닝 모집단은 2,403.
+   - 같은 타깃 상한 cap = 2(튜닝 묶음 규칙과 같다). 섞인 순서로 보며 같은 타깃 2 개를 이미 골랐으면 건너뛴다.
+   - 층 나누기 없음: 확인 묶음은 모집단을 그대로 대표해야 하므로 모양·completeness 로 나누지 않는다.
+   - 시드: 이 세션이 고르지 않는다. 검증 세션이 정해 회신에 적어 주기를 제안한다.
+   - 섞기: definition_id 오름차순 목록에 random.Random(seed).shuffle (Python 3.10.11).
+   - 봉인: sealed/confirm_<tag>.json(규칙·시드·n·cap·모집단 크기·해시·입력 해시·스크립트 해시·목록)과 .sha256. 표준 출력은 해시·수만 낸다. 공개는 파일 해시·시드·모집단 해시뿐이다.
+   - 뒤 처리: 생성 전수 점검(27-45 (아) (3))과 튜닝 묶음은 모집단 − 확인 묶음에서 한다. 그 차집합 목록은 이 세션 안에서만 만들고 구현 세션에는 넘기지 않는다(실패·변화 목록과 집계만).
+5. 상태: 검증 요청(뽑기 규칙 확정·시드). 
+
+## B-2026-12-13-123 — 검증 회신 반영: B-122 (확인 묶음 뽑기 규칙 확정), baseline 몫 추가 제외 목록, 뽑기 스크립트 수정
+
+1. 회신 상태: 규칙 성립. 검증 세션이 정한 값: n = 150, cap = 2, 층 나누기 없음, 섞기·고르기는 제안대로, 추가 제외 = 파일럿 밖에서 개발 중 개별로 본 함수(구현 세션 몫 + 이 세션 몫).
+   - 시드는 검증 세션이 정해 보냈다. 이 세션은 시드를 봉인 파일 안에만 둔다 — LOG·EXPERIMENT_PLAN 에 적지 않는다(검증 세션 지시: 시드·스크립트·모집단이 함께 공개되면 목록을 다시 만들 수 있다). 공개는 봉인 파일 해시·모집단 해시·n·cap 까지.
+   - 같은 회신의 F-23 M1 "(b) 사용자 결정" 은 검증 세션이 곧바로 취소했다(사용자 원문 "아냐 어떤게 더 나은지 판단이 안되서 더 자세히 각 선택별 영향에 대해 설명해줄래?"). 결정 대기이고 계획 문서 §F 는 고치지 않았다.
+2. baseline 몫 추가 제외: 0 함수. `baselines/sealed/exclude_baseline.txt` e3b0c44298fc(빈 파일), 이유 `exclude_baseline.reasons.md` 0506cb5ba82c.
+   - 하네스 실행 기록 전부의 function_id 를 selected 와 맞추면 파일럿 밖 0(맞추지 못한 6 개는 시그니처 표기 차이인 파일럿 함수). s0.json 은 Vault 예제, build_survey 는 타깃 단위.
+   - 이 세션 문서에서 타깃 id 와 Contract.f 가 300 자 안에 함께 나오는 파일럿 밖 함수는 2 개였으나 둘 다 파일럿 함수의 같은 이름 다른 오버로드였다(원문은 파일럿 함수를 가리킴). 이름만 맞추면 47 개지만 다른 타깃 사본이 섞인 과대 일치다.
+   - halmos 배치(temp/halmos_backup, gen_F_315 케이스 373·199 항목)는 일괄 실행·집계만이라 넣지 않았다. 검증 세션 판단을 묻는다.
+3. 뽑기 스크립트 수정(회신 4): `draw_confirm.py` e34e0fc800c7 → a62181265fa6(LF).
+   - docstring 규칙 줄을 확정 문구로 바꿨다(봉인 파일의 rule 에 들어간다).
+   - body 에 python = sys.version, exclude = {file, sha256, n} 를 넣었다.
+   - --dry(제외 파일 = exclude_baseline.txt): 모집단 2,553(파일럿 제외 100, 추가 제외 0), 타깃 411, population_sha256 7bc70c018e58…0fbf.
+4. 다음(회신 5 순서): 구현 세션 목록을 받으면 두 목록을 합친 `sealed/exclude_confirm.txt` 의 해시를 LOG 에 적고 --dry 를 다시 보낸다 → 검증 세션 확인 뒤 뽑기·봉인.
+5. 상태: 검증 요청(halmos 판단, 스크립트 a62181265fa6).
+
+## B-2026-12-13-124 — 검증 회신 반영: B-123 (회신 메시지가 기록), halmos 배치 제외 안 함
+
+1. 회신 상태: B-123 성립(draw_confirm.py a62181265fa6, exclude_baseline.txt 빈 파일, 찾은 방법).
+2. halmos 배치는 추가 제외에 넣지 않는다(검증 세션 판단). 제외 기준 = 함수 단위로 케이스·결과·원문을 보고 생성기·하네스를 그 함수에 맞춰 고쳤을 수 있는 것. 그 배치는 집계만 봤고, 옛 생성기 판(gen_F) 케이스이며, halmos 는 2026-12-07 중단됐다.
+   - 이 판단을 `sealed/exclude_baseline.reasons.md` 3 에 덧붙였다: 0506cb5ba82c → 아래 해시.
+3. 다음: 구현 세션 목록 → 합친 exclude_confirm.txt 해시·--dry → 검증 세션 확인 → 뽑기·봉인.
+4. 상태: 기록 항목.
+   - exclude_baseline.reasons.md 049440e8c185
+
+## B-2026-12-13-125 — 사용자 결정: F-23 M1 → (b) 표본 감사 (검증 세션 전달), 계획 문서 §F, (다) 정적 전수 조사 빌드·조사 결과
+
+1. 사용자 결정(원문, 검증 세션 전달): "나로 하고 싶은데 그래야 어느정도 논리방어가 되지 않을까?" — 검증 세션이 (가) M1 유지·(나) 무작위 k 표본 감사·(다) M1 빼고 M2 원인 확인만, 셋의 영향을 설명한 뒤의 답이다. "나" = 이 세션 제안 (b).
+   - 확정: M1 을 빼고 (b) 표본 감사로 바꾼다. M2·시간 민감도는 그대로.
+   - 제안(검증 세션, 사용자 설명·반대 없음·명시 지목 아님): 확인 묶음(150) 실행 결과에서 k = 30(시드 고정), 기준표를 판정 전에 계획 문서에 고정·해시·검증 세션에 먼저 보냄, baseline 이 30 판정·검증 세션이 보지 않고 약 10 독립 판정, 비율·Wilson 95 % 구간(모름 포함), M2 표지 함수도 같은 기준표로 원인 판정.
+   - DECISIONS C-29 는 구현 세션 몫.
+2. 계획 문서 §F: M1 항목을 "M1 은 쓰지 않는다 — 표본 감사로 바꾼다(확정)" 와 "표본 감사 실행 조건(제안)" 으로 바꿨다. 폐기한 M1 의 정의·시험 결과는 이유로 남겼다. EXPERIMENT_PLAN d68bf4f95976 → 75471d9f36b0, LF 744, CR 0.
+3. (다) 빌드: `survey/shape_survey.py build`(shape_survey 6f2cdb75d76e · shapes_a 20ef5cb78c3b · case_v2 4e3db9b3f3f6) → 415/415 ok, 합 502.7 s. build.jsonl 06e0a7b04666, build_full.log 4af5160d7ec7.
+4. (다) 조사: `shape_survey.py scan --source survey --out full_survey` → selected 2,653 · scanned 2,653 · 위치 오류 0 · 빌드 없는 타깃 0 · 함수 못 찾음 0. 모양 50 개.
+   - 파일: full_survey.jsonl 93696499dcf7 · .summary.json 44622beb3cdc · .log f08cfdab6bcc.
+   - 파일럿 덮음 3 미만 모양(튜닝 묶음 규칙 27-45 (나) 의 대상): A12_yul_env_global 모집단 13 · 덮음 1, A15_crypto_precision 76 · 2, A28_memory_copy_key 15 · 1, A34_try_catch 34 · 0, A35_new_contract 28 · 0, A36_this_call 7 · 0, B7_external_library 36 · 1.
+   - 엔진 필요: summary 의 engine_needed 3 가지(정적 Yul 미지원 kind·옮길 수 없는 키·library storage 바인딩)와, AST 근사라 행에 engine_needed 를 붙이는 A11·A29·A31.
+5. 일관성 확인: 앞선 파일럿 조사 `pilot_exec_v2_m7new`(파일럿 타깃의 selected 995 함수, exec_v2 빌드)와 같은 함수끼리 표지를 대조했다.
+   - src 위치까지 보면 많은 표지가 다르다 — exec_v2 빌드는 private 패치·하네스 감싸개로 바이트 위치가 밀리기 때문이다.
+   - src 를 빼면 표지 유무 차이 0, 값 차이는 B5_visibility 6 개뿐이다: exec_v2 빌드가 private → internal 로 패치한 소스를 읽어 internal, 새 조사는 원본이라 private. 새 조사가 맞다.
+6. 상태: 검증 요청(조사 결과, 생성기 모양 판정 대응표는 메시지로).
+
+## B-2026-12-13-126 — 확인 묶음 추가 제외 목록 합침(76), --dry, 계획 문서에 확인 묶음 규칙·민감도
+
+1. 검증 세션 지시대로 `baselines/sealed/exclude_confirm.txt` 를 만들었다: a4d17e8a55b8, 76 줄(정렬·중복 없음·LF).
+   - (a) 구현 세션 `reviews/runlogs/I-2026-12-13-89/excluded_defs.txt` e9e06e52454e, 65 개(모두 selected 안, 파일럿 ∩ 0, 중복 0 — 이 세션도 다시 확인).
+   - (b) baseline `exclude_baseline.txt` 0 개.
+   - (c) 검증 세션 판단: 타깃 ERC721_fefff26c 의 선정 함수 17 개 전부(KNOWN_ISSUES I19 의 "9 건" 이 어느 함수인지 기록에 없음). (a) 와 겹침 6 → 더해지는 것 11. 파일럿 ∩ 0.
+   - 합계 76. 이유 파일 `exclude_confirm.reasons.md` 290b83b4be6d.
+2. --dry(`draw_confirm.py` a62181265fa6, --exclude exclude_confirm.txt): 모집단 2,477(파일럿 제외 100, 추가 제외 76), 타깃 404, population_sha256 09f034310a2da5ba3b02d8dd6e0421928b9587b20c4c50a284ddc80b114ffbd4. 검증 세션 기대값과 같다.
+3. 계획 문서 §E 에 확인 묶음 규칙 한 항목을 더했다(모집단·n 150·cap 2·층 없음·공개 범위·시드는 고정 뒤 공개, 형제 함수를 빼지 않는 대신 "파일럿과 같은 타깃 / 다른 타깃" 으로 나눈 결과를 함께 냄 — 검증 세션 제안). EXPERIMENT_PLAN 75471d9f36b0 → 04c9ca1b3831, LF 747, CR 0. 시드 값은 적지 않았다.
+4. 상태: 검증 요청(뽑기 허락).
+
+## B-2026-12-13-127 — 확인 묶음 v1 뽑기·봉인
+
+1. 검증 세션 허락(B-126 회신: exclude_confirm.txt a4d17e8a55b8 76 줄과 --dry 2,477 · 404 · 09f03431…ffbd4 를 독립 확인)에 따라 뽑았다. 명령: `draw_confirm.py --seed <검증 세션이 준 값, 봉인 파일 안에만> --n 150 --cap 2 --tag v1 --exclude exclude_confirm.txt`(sealed 폴더, draw_confirm.py a62181265fa6).
+2. 결과(공개 범위만): `baselines/sealed/confirm_v1.json` sha256 3f5a66bc93ea19af80eec90889212a51af26a0e94d9c6aabeb959daf00ee2cb6(`confirm_v1.sha256` 와 같음), n 150, 타깃 116, cap 2, population_sha256 09f034310a2da5ba3b02d8dd6e0421928b9587b20c4c50a284ddc80b114ffbd4.
+   - 이 세션은 봉인 파일을 열지 않았다. 표준 출력의 시드 표기도 이 기록에 옮기지 않았다.
+   - sealed 폴더에 이 세션이 만들지 않은 `seed_derivation_verify.txt` 가 있다(검증 세션 것으로 보임). 열지 않았다.
+3. 뒤 규칙(검증 세션 회신): confirm_v1.json 은 생성기·하네스 고정 때까지 아무도 열지 않는다. 차집합은 스크립트로 읽기만 하고 목록을 출력·기록하지 않는다. 생성 전수 점검 (라) 의 --defs = (모집단 2,477 − 확인 묶음 150 = 2,327) ∪ 제외 76 이고, 수와 해시는 (라) 시작 때 보고한다. 제외 76 은 확인 묶음에서만 빠진다.
+4. 계획 문서 §E 에 "추가 제외 76 은 확인 묶음에서만 빠진다 — 튜닝·전수 점검에는 들어간다" 와 봉인 해시·n·타깃·cap·모집단 해시를 적었다. EXPERIMENT_PLAN 04c9ca1b3831 → 아래 해시.
+5. 상태: 검증 요청.
+   - EXPERIMENT_PLAN.md d435ccb24f5c, LF 749, CR 0.
+6. 정정(검증 세션, 같은 회신의 뒤이은 메시지): 위 3 의 (라) --defs 는 27-45 (아)(3) 대로 "확인 묶음을 뺀 나머지 전체" = 2,653 − 150 = 2,503(= 2,327 + 제외 76 + 파일럿 100)이다. 파일럿 100 도 들어간다.
+
+## B-2026-12-13-128 — 검증 회신 반영: B-127 (회신 메시지가 기록), 봉인 독립 재현 일치
+
+1. 회신 상태: 성립. 검증 세션이 confirm_v1.json 을 열지 않고 같은 규칙(draw_confirm.population·시드·n 150·cap 2·같은 키 순서의 body)으로 메모리에서 다시 만들어 바이트 sha256 만 비교했다 → 3f5a66bc…2cb6 같음, 타깃 116 같음. 봉인 내용이 확정 규칙과 공개 입력에서 결정적으로 나온 것이 확인됐다.
+2. seed_derivation_verify.txt 는 검증 세션 파일(시드 정한 방법)이다. 고정 때 시드와 함께 공개한다.
+3. 다음: (라) 준비. 시작 전에 gen_sweep.py 해시·--defs 수·해시, deps 지문 일치, 상한값(27-48), 예상 시간(d2-b.5 생성 시간 기준)을 보낸다. 생성기 실행은 검증 세션이 구현 세션 엔진 작업과 겹치지 않게 조율한 뒤 시작한다.
+4. 상태: 기록 항목.
+
+## B-2026-12-13-129 — (라) 생성 전수 점검 준비: 목록·deps 지문·상한·예상 시간 (실행 전)
+
+1. 목록: `baselines/sealed/sweep_defs_v1.txt`(봉인 폴더, .gitignore 됨). selected 2,653 − 확인 묶음 150 = 2,503 줄(파일럿 100·추가 제외 76 포함), 412 타깃. sha256 4a79b991a03005e290d1ec403f09974b3cd387d60a8621ed1e9e41cec37cf53f.
+   - confirm_v1.json 은 스크립트로 읽어 집합 차만 만들었고, 목록을 출력·기록하지 않았다(단언: 150 개, selected 안, 파일럿·제외와 겹침 0).
+2. 감싸개 `baselines/sweep/gen_sweep.py` 9da31e3fd67d(고치지 않음). 생성기 gen_cases.py 0ed9beec13a9(VERSION 문자열 d2-a.17 — 파일 안 VERSION 은 옛 표기이고 생성기 판은 base_point.py VERSION d2-b.5 다, manifest generator = d2-b.5).
+3. deps 전제: `gen_sweep._deps_check()` 를 따로 불렀다 → 415 타깃 모두 지금 엔진 지문 46c58074a66eee3cafd816a4339d7f0632396faebda1aa6e63e31fd96c79adde 와 같다(어긋남 0, 못 읽음 0).
+4. 상한(27-48): 함수 1200 s(--func-timeout), 타깃 회차 1800 s(--target-timeout), 회차 수 200(생성기 기본값).
+5. 예상 시간(d2-b.5 파일럿 생성 기준: 75 타깃·100 함수 597 s, 그중 ve.merge 약 267 s).
+   - ve.merge 를 뺀 99 함수가 약 330 s → 함수당 약 3.3 s. 2,503 × 3.3 ≈ 8,300 s ≈ 2.3 시간 + ve.merge.
+   - 꼬리: 파일럿은 100 중 1 개만 evaluate 60 s 초과(260 s)였다. 모집단에서 같은 비율(약 25 개)이 300 s 씩 걸리면 약 2 시간이 더해진다. 그래서 2.5–5 시간으로 본다. 상한에 걸리는 함수가 많으면 더 길어진다(함수당 최대 1200 s).
+6. --commit: HEAD 는 ce923f23af348edeb269b759e6bee8e98970b873 이고 작업 트리가 dirty 다(생성기 파일 수정이 커밋 안 됨). 재현은 meta 의 generator_files_sha256 으로 된다. 사용자가 먼저 커밋할지 묻는다(커밋은 사용자 몫).
+7. 상태: 검증 요청(실행 시작 조율).
+
+## B-2026-12-13-130 — 검증 회신 반영: B-125 (VERIFY_B-2026-12-13-125), 튜닝 묶음 덮음 대상 모양 기록
+
+1. 회신 상태: 검증 세션 대조 범위에서 성립. M1–M10 정의 일치는 구현 세션 검토 뒤 덧붙는다.
+   - 해시 5 개 같음. summary.json 에 함수 목록 없음을 확인했고, 구현 세션에는 summary.json 과 shapes_a.py 만 넘겼다.
+   - 독립 대조(audit_completeness AST 폐포, 깊이 6, 2,653, 오류 0): 같은 것 8(A34 34·A36 7·B7 36·A30 110·B6 117·B4b 449·B5 1,014 함수별 값까지).
+   - A35 28 대 21: survey 에만 있는 8 은 Yul create/create2(검증 세션 폐포는 Yul 을 안 봄), 검증 세션에만 있는 1(PoolConfigurator.initReserves)은 아래 2 의 정의 차이.
+   - A9 98 대 151: survey 에만 14 = yul_call, 검증 세션에만 67 = Address.(_)functionCallWithValue 안의 call{value} 에 리터럴 0 을 넘기는 감싸개 경로 → 27-46 의 0 값 제외로 survey 가 맞다.
+   - 설명 안 된 차이 0.
+2. 정의 차이(결함 아님, 고치지 않고 대기): survey 는 public·external 라이브러리 함수 본문을 폐포에 넣지 않는다(shape_survey.py 291 행). 그 코드는 DELEGATECALL 로 대상 storage 문맥에서 실행되므로 실행 코드의 일부다. 영향은 B7 36 함수 한정, 실제 차이 1 함수. 생성기 Walk 와 맞출지 계획 문서 한계로 적을지는 구현 세션 검토(Walk 가 public 라이브러리를 걷는지) 뒤에 정한다.
+3. 회신 4 반영: 계획 문서 §E 에 튜닝 묶음에서 채울 모양 7 개(A12·A15·A28·A34·A35·A36·B7, 모집단·파일럿 덮음 수)를 적었다. EXPERIMENT_PLAN d435ccb24f5c → 아래 해시.
+4. 상태: 기록 항목. (라) 는 B-129 회신(시작 조율·커밋 여부)을 기다린다.
+   - EXPERIMENT_PLAN.md 7d30f68f0fc8, LF 752, CR 0.
+
+## B-2026-12-13-131 — 검증 회신 반영: B-129 (회신 메시지가 기록), 사전 점검 성립·커밋 여부 사용자 답 대기
+
+1. 회신 상태: 사전 점검 성립.
+   - sweep_defs_v1.txt 4a79b991…: 2,503 줄·정렬·CR 0. 검증 세션이 확인 묶음을 열지 않고 메모리에서 만든 "selected − 확인 묶음" 과 같고, 해시도 같은 규칙(정렬 + 줄마다 \n)으로 같다.
+   - gen_sweep.py 9da31e3fd67d 고치지 않음, 생성기 다섯 파일 해시 같음(모두 cases_b manifest d2-b.5 02:51 보다 먼저 고쳐짐 → d2-b.5 와 같은 판), 상한 1200 / 1800 / 200 회차 = 27-48.
+2. 커밋 여부는 사용자 결정 사항이라 검증 세션이 물었다. 검증 세션 권고: "+dirty 로 바로 돌린다"(재현은 meta 의 생성기 파일 sha256 과 deps 엔진 지문, 개발용 점검). 이 세션도 같은 의견이다.
+3. 답이 오면 검증 세션이 시작을 알리고, 그때 구현 세션 엔진 실행을 끝날 때까지 멈춘다. 그때까지 시작하지 않는다.
+4. 상태: 기록 항목.

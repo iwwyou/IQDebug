@@ -1,0 +1,14 @@
+  ok  ConsiderationPure.sol _applyCriteriaResolvers → _applyCriteriaResolvers(struct AdvancedOrder[],s: stage evaluate
+  ok      이유에 'mapping·배열이 아니다' 없음
+  ok      이유에 'Yul' 있음
+  ok  Harvester.sol getHarvestTransaction → getHarvestTransaction(uint256,bytes): stage ok
+  ok  Lender.sol redeemInternal → redeemInternal(address,uint256,uint256): stage ok
+  ok  Pool.sol mintUnbacked → mintUnbacked(address,uint256,address,uint16): stage ok
+  ok  BridgeLogic.sol mintUnbacked → mintUnbacked(struct DataTypes.ReserveData,struct: stage ok
+  ok  Counters.sol decrement → decrement(struct Counters.Counter): stage ok
+  ok  StableDebtToken.sol mint( → mint(address,address,uint256,uint256): stage ok
+  ok  StableDebtToken.sol burn( → burn(address,uint256): stage ok
+
+PASSED
+
+--- stderr ---

@@ -1,0 +1,12 @@
+ok   g: out = 'BytesSet({0}, size=32)' (기대 'BytesSet({0}, size=32)')
+ok   g: sel = 'BytesSet({0}, size=4)' (기대 'BytesSet({0}, size=4)')
+ok   g: n = '[0,0]' (기대 '[0,0]')
+ok   g: out = 'BytesSet(⊤, size=32)' (기대 'BytesSet(⊤, size=32)')
+ok   g: sel = 'BytesSet({0}, size=4)' (기대 'BytesSet({0}, size=4)')
+ok   r: out = 'BytesSet({0}, size=32)' (기대 'BytesSet({0}, size=32)')
+ok   r: sel = 'BytesSet({0}, size=4)' (기대 'BytesSet({0}, size=4)')
+ok   t: str = '' (기대 '')
+ok   h: out = 'BytesSet({0}, size=32)' (기대 'BytesSet({0}, size=32)')
+ALL PASS 0
+
+--- stderr ---

@@ -1,0 +1,45 @@
+PASS direct key
+PASS data via local
+PASS control: branch changes key value
+PASS access-only condition not counted
+PASS require condition not counted
+PASS callee early return -> control through call
+PASS loop bound controls key
+PASS array index not counted
+PASS mapping key through array element
+PASS IReturn is not a source
+PASS through state variable write
+PASS callee key translated to caller arg
+PASS modifier key translated
+PASS local bytes index not counted (declared type)
+PASS state struct: only the key field
+PASS local struct: field-sensitive
+PASS storage ref member: only that field
+PASS self-referential struct write terminates quickly
+PASS self-referential struct: key field marked
+PASS using-for filtered by receiver type
+PASS struct param: only key field (through callee)
+PASS state write path-sensitive: other field not mixed
+PASS R11 storage-ref param write reaches caller storage
+PASS R11 local storage-ref alias write
+PASS R11 modifier write -> body key
+PASS R11 body write -> modifier key after _
+PASS R11 caller write -> callee key
+PASS R11 conditional callee write -> control
+PASS R11 recursion: summary iterated
+PASS R11 delete under branch
+PASS R11 side effect inside expression (guarded)
+PASS R11 long reverse chain converges (no 60 cap)
+PASS R11 Yul storage write -> dependency_unknown
+PASS R11 using-for uint vs uint256 keeps candidate
+PASS R11 storage-ref index dep is not an alias target (no false key)
+PASS R11 using-for on qualified library struct type
+PASS R11 early return choosing between constant keys: x not counted
+PASS range on index var rejected, other range kept
+PASS singleton on index var accepted
+PASS lazy: structure and singleton inputs do not run the analysis
+PASS lazy: range input runs only the full pass and rejects
+
+0 failed
+
+--- stderr ---

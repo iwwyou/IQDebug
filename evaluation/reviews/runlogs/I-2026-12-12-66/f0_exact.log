@@ -1,0 +1,4 @@
+index-var slots: ['_from', '_to', 'block.number', 'block.timestamp', 'epoch', 'idToOwner[_from]', 'idToOwner[_to]', 'locked[_from].amount', 'locked[_from].end', 'locked[_to].amount', 'locked[_to].end', 'msg.sender', 'ownerToNFTokenCount[msg.sender]', 'ownerToNFTokenIdList[msg.sender][ownerToNFTokenCount[msg.sender] - 1]', 'point_history', 'slope_changes', 'slope_changes[_locked0.end]', 'tokenToOwnerIndex[_from]']
+_from/_to input: {'t': 'interval', 'lo': '0', 'hi': '0'} {'t': 'interval', 'lo': '0', 'hi': '0'}
+evaluate 0.14s
+nodes 20 nodes with ⊥ value 14 callees 0

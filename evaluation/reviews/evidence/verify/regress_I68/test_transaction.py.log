@@ -1,0 +1,72 @@
+=== T1. 오류 → 지움 → struct 추가 → 다시 씀 (사용자 시나리오) ===
+  OK  S1 거부(ok=False) {'ok': False, 'diagnostics': [{'line': 6, 'message': 'DeclarationError: Identifier not found or not 
+  OK  S1 진단 = compile(solc 게이트), 줄 6 [{'line': 6, 'message': 'DeclarationError: Identifier not found or not unique.', 'severity': 'error', 'category': 'compi
+  OK  S2 지움 ok 
+  OK  S3 struct 추가 ok 
+  OK  S4 다시 씀 ok 
+
+=======  ANALYSIS  =======
+  10 │ return         │ {'p.x': '[0,115792089237316195423570985008687907853269984665640564039457584007913129639935]'}
+==========================
+
+  OK  S4 후 f evaluate 
+
+=== T2. 유효한 헤더 → 오류 헤더로 modify → 정상 상태 보존 → 되돌리기 ===
+  OK  오류 헤더 거부 
+  OK  f 구조 그대로(id 포함) 
+  OK  오류 중 evaluate 거부 현재 코드에 오류가 있어 디버깅할 수 없음 — L9: DeclarationError: Identifier not found o
+  OK  되돌리기 ok 
+
+=======  ANALYSIS  =======
+  10 │ return         │ {'p.x': '[0,115792089237316195423570985008687907853269984665640564039457584007913129639935]'}
+==========================
+
+  OK  되돌린 뒤 evaluate 
+
+=== T3. modify = delete 성공 후 add 실패 → 전체 롤백 ===
+  OK  거부 [{'line': 6, 'message': 'DeclarationError: Identifier not found or not unique.', 'severity
+  OK  g 구조 그대로(지워진 노드 없음) 
+
+=== T4. 여러 연산 중 마지막에서 오류 → 앞 연산도 반영 안 함 ===
+  OK  거부 
+  OK  앞 연산(c 선언)도 반영 안 됨 
+
+=== T5. 엔진 내부 예외 → IncrementalSurgeryError, 정상 상태 보존, 이후 계속 사용 ===
+  OK  내부 예외 = IncrementalSurgeryError (SourceError 로 위장 안 함) 증분 분석 실패: delete line 7 (auto) `uint256 c = 1;`: RuntimeError: injecte
+  OK  정상 상태 보존 
+  OK  이후 정상 update 
+
+=== T6. 처음 analyze 부터 오류 → 빈 정상 상태, 고치면 update 로 복구 ===
+  OK  analyze 진단 
+  OK  고친 소스 update ok 
+  OK  f 구조 생김 
+
+=== T7. 성공한 update 뒤 바뀌지 않은 노드는 id 유지 ===
+  OK  VarDecl 노드 id 유지 18442f46c2f0 18442f46c2f0
+
+=== T8. 의존성 CFG 는 후보와 공유되고 타깃 분석으로 바뀌지 않는다 ===
+  SKIP T8 — 옛 데이터셋 파일이 없다: evaluation\Dataset\target_contraction_auto\web3bugs_70_H_04.sol
+
+=== T9. 컨트랙트 수준 선언 삭제·수정 = 현재 소스 전체 재분석 (2026-10-22) ===
+  OK  참조되는 struct 삭제 → 거부(compile, solc 게이트) [{'line': 6, 'message': 'DeclarationError: Identifier not found or not unique.', 'severity
+  OK  거부 후 정상 상태(P 유지) 
+  OK  멤버 삭제 ok 
+  OK  멤버 y 정의도 사라짐 
+  OK  안 쓰는 상태변수 삭제 ok 
+  OK  상태변수 t 정의도 사라짐 
+
+=======  ANALYSIS  =======
+  10 │ return         │ {'p.x': '[0,115792089237316195423570985008687907853269984665640564039457584007913129639935]'}
+==========================
+
+  OK  재분석 뒤 f evaluate 
+
+=== T10. 입력 전제 위반(한 입력 = 한 문장) = 진단, 세션 유지 ===
+  OK  다중 문장 줄 → 거부 [{'line': 7, 'message': 'line 7: 입력 전제 위반 — 한 줄에 문장이 둘 이상(한 줄 블록 또는 다중 문장): `b = 1; return
+  OK  정상 상태 보존 
+  OK  고치면 ok 
+  OK  처음 소스의 한 줄 블록 → analyze_source 진단 [Diagnostic(line=2, message='line 2: 입력 전제 위반 — 블록 헤더와 본문이 한 줄(한 줄 블록): `enum E { A, B }` 
+
+=== RESULT: 33 passed, 0 failed ===
+
+--- stderr ---

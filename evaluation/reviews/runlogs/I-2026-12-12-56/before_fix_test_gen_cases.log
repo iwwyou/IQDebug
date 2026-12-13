@@ -1,0 +1,26 @@
+[경계 중심 기준점 B0 — d2-b]
+  ok  f: require(msg.sender == owner) → owner = sender(검사가 강제한 주소 같음)
+  ok  f: require(!paused) → paused = false(bool 직접 검사 통과 쪽)
+  ok  f: if (amount == 0) return → 조기 return 을 피하는 쪽 경계 옆 1(첫 비교가 정함)
+  ok  f: if (to == address(0)) revert → to ≠ 0(기본 별칭 그대로)
+  ok  f: payable require(msg.value > 0) → msg.value = 1, 케이스 value 와 같다
+  ok  f: amount 폭 [v−w, v+w] 밀기 — w1 [0,2], w2 [0,4](uint 아래로 넘지 않음)
+  ok  f: 판단 기준 B — amount 의 기준 비교(== 0)를 w1 이 걸친다, 위반 0
+  ok  f: bal[owner]·bal[msg.sender] 는 같은 칸 — 사유 guard_equal, 케이스는 유효
+  ok  f: 엔진이 입력을 받는다
+  ok  g: 반복 상한 n 은 폭 0 고정(loop_bound)
+  ok  h: 배열 index i 는 폭 0 고정(array_index)
+  ok  cap: require(x > 1000) → x = 1001, w1 [1000,1002] 가 경계를 걸침
+  ok  wb: 조건 앞에서 쓰인 칸(x = x + 5)은 기준점을 정하지 않는다(written_before)
+  FAIL mg: 같은 if (t != 0) 을 지나 둘 다 1 이 되던 a·c — 나중 칸 c 를 2 로 옮겨 lk[a]·lk[c] 가 다른 칸(27-39), 유효 케이스
+        ('same_cell_unexplained', {'t': 'interval', 'lo': '1', 'hi': '1'}, {'t': 'interval', 'lo': '1', 'hi': '1'}, {}, [{'slot': 'lk[c]', 'same_cell_as': 'lk[a]', 'path': 'lk[1]', 'reason': None}])
+  FAIL mg: 옮긴 칸은 판단 기준 B 에서 moved_for_distinct 로 따로 — 위반 0
+        {'checked': 2, 'violations': []}
+  FAIL loopStruct: struct 생성식 P({n: cnt}) 을 지난 반복 상한 cnt 는 폭 0 고정(VERIFY_I-54 지적, 27-31 (다))
+        {'vars': [{'slot': 'z', 'center': 10, 'signed': False, 'bits': 256, 'bounds': {'1': [9, 11], '2': [8, 12], '3': [7, 13], '4': [6, 14], '5': [5, 15]}}, {'slot': 'cnt', 'center': 20, 'signed': False, 'bits': 256, 'bounds': {'1': [19, 21], '2': [18, 22], '3': [17, 23], '4': [16, 24], '5': [15, 25]}}], 'index_fixed': [], 'widths': [1, 2, 3, 4, 5], 'criterion_b': {'checked': 0, 'violations': []}}
+  FAIL arrExpr: 지역 변수 식(last = m - 1)을 지난 배열 index m 는 폭 0 고정(VERIFY_I-54 지적, 27-31 (다))
+        {'vars': [{'slot': 'm', 'center': 10, 'signed': False, 'bits': 256, 'bounds': {'1': [9, 11], '2': [8, 12], '3': [7, 13], '4': [6, 14], '5': [5, 15]}}, {'slot': 'own[0]', 'center': 20, 'signed': False, 'bits': 256, 'bounds': {'1': [19, 21], '2': [18, 22], '3': [17, 23], '4': [16, 24], '5': [15, 25]}}, {'slot': 'own[1]', 'center': 30, 'signed': False, 'bits': 256, 'bounds': {'1': [29, 31], '2': [28, 32], '3': [27, 33], '4': [26, 34], '5': [25, 35]}}, {'slot': 'own[2]', 'center': 40, 'signed': False, 'bits': 256, 'bounds': {'1': [39, 41], '2': [38, 42], '3': [37, 43], '4': [36, 44], '5': [35, 45]}}], 'index_fixed': [], 'widths': [1, 2, 3, 4, 5], 'criterion_b': {'checked': 0, 'violations': []}}
+  FAIL mkey: callee 파라미터를 지난 정수 mapping 키 catOf[u] 는 폭 0 고정(VERIFY_I-54 지적, 27-31 (다))
+        {'vars': [{'slot': 'catOf[u]', 'center': 10, 'signed': False, 'bits': 256, 'bounds': {'1': [9, 11], '2': [8, 12], '3': [7, 13], '4': [6, 14], '5': [5, 15]}}, {'slot': 'byCat[catOf[u]]', 'center': 20, 'signed': False, 'bits': 256, 'bounds': {'1': [19, 21], '2': [18, 22], '3': [17, 23], '4': [16, 24], '5': [15, 25]}}], 'index_fixed': [], 'widths': [1, 2, 3, 4, 5], 'criterion_b': {'checked': 0, 'violations': []}}
+  ok  B0: case 하나·variant 없음 형식(build_case 반환이 몸통 하나)
+fails 5

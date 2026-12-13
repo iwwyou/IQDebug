@@ -1,0 +1,165 @@
+cases: manifest d2-b.5, 100 케이스, manifest 밖 파일 0 개 무시
+meta: {"started": "2026-12-13T10:45:00", "argv": ["--exec", "b5_ga100c", "--cases", "../../Dataset/cases_b", "--out", "b5_inj25b"], "harness_version": {"case_v2.py": "4e3db9b3f3f6", "exec_record.py": "bdc656238324", "run_exec_v2.py": "f28de96a2a3c", "common.py": "50096fa4d71f", "inject_v2.py": "9f1b6974b637", "run_inject_v2.py": "c1514524bdb6"}, "reference_exec": "b5_ga100c", "generator": "d2-b.5", "manifest_sha256": "764064d947a0d0fae7807e2884e1bbaf1a6baf7fd9fc9a1157ad55ffc40b23bf", "forge": "forge Version: 1.9.0", "anvil": "anvil Version: 1.9.0", "hardhat": "3.21.1", "node": "v22.21.1", "w1_solc": {"version": "0.8.38", "sha256": "3fb6699791d7"}, "forge_std": {"version": "1.16.2", "sha256": "fab091741958"}, "code_size_limit": {"reference": "anvil --disable-code-size-limit (case_v2)", "W1": "vm.etch 로 코드를 놓으므로 배포 한도 검사가 없다(배포 안 함)", "W2": "anvil --disable-code-size-limit (inject_v2.w2)", "W3b": "Hardhat allowUnlimitedContractSize: true, 코드는 hardhat_setCode 로 놓음(배포 안 함)"}, "tools": ["W1", "W2", "W3b"], "chosen": ["AOC_BEP_5f9c6dc0::AOC_BEP.updateUserInfo(address,uint256,uint256)#B0", "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0", "Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#B0", "Address_e3215d42::Address.sendValue(address payable,uint256)#B0", "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.updateAccount(address,bool,bool)#B0", "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0", "Staking_ee890a71::Staking.stake(address)#B0", "UniswapPairOracle_438dc37b::UniswapPairOracle.consult(address,uint256)#B0", "GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0", "IncentivizedERC20_6e26a343::IncentivizedERC20.transferFrom(address,address,uint256)#B0", "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#B0", "Pool_ed7a711b::Pool.getUserAccountData(address)#B0", "Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#B0", "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0", "AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0", "AniaLottery_2f084b1e::AniaLottery.withdraw()#B0", "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()#B0", "ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#B0", "DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0", "ERC721Enumerable_60ece1e3::ERC721Enumerable._removeTokenFromOwnerEnumeration(address,uint256)#B0", "ERC721Enumerable_b7fa0b84::ERC721Enumerable._addTokenToOwnerEnumeration(address,uint256)#B0", "GovernorAlpha_d86ca7f9::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0", "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0", "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0", "Payment_5f352aea::Payment.approve(address,address,uint256)#B0"], "covered_features": ["cg2_mock", "cg2_tuple", "chainid_read", "completeness:full", "completeness:partial", "completeness:unsupported", "context", "env_mock", "immutable", "inherit_harness", "msg_value", "other_code", "private", "storage", "storage_array_length", "storage_mapping_or_array", "storage_mapping_struct", "storage_struct", "target_balance", "target_balance_read"], "eligible_records": 99}
+[0] W1  AOC_BEP.updateUserInfo(address,uint256,uint256)#B0      items {'넣음': 25} outcome=same (ref normal) post=True 
+[0] W2  AOC_BEP.updateUserInfo(address,uint256,uint256)#B0      items {'넣음': 24, '다름': 1} outcome=same (ref normal) post=None 
+[0] W3b AOC_BEP.updateUserInfo(address,uint256,uint256)#B0      items {'못 넣음': 25} outcome=same (ref normal) post=True 
+[1] W1  BorrowLogic.executeRepay(mapping(address => struct Data items {'넣음': 37} outcome=same (ref panic) post=True 
+[1] W2  BorrowLogic.executeRepay(mapping(address => struct Data items {'넣음': 36, '다름': 1} outcome=same (ref panic) post=None 
+[1] W3b BorrowLogic.executeRepay(mapping(address => struct Data items {'못 넣음': 37} outcome=same (ref panic) post=True 
+[2] W1  Comptroller.getAccountLiquidity(address)#B0             items {'넣음': 20} outcome=same (ref normal) post=True 
+[2] W2  Comptroller.getAccountLiquidity(address)#B0             items {'넣음': 19, '다름': 1} outcome=same (ref normal) post=None 
+[2] W3b Comptroller.getAccountLiquidity(address)#B0             items {'못 넣음': 20} outcome=same (ref normal) post=True 
+[3] W1  Address.sendValue(address payable,uint256)#B0           items {'넣음': 15} outcome=same (ref normal) post=True 
+[3] W2  Address.sendValue(address payable,uint256)#B0           items {'넣음': 14, '다름': 1} outcome=same (ref normal) post=None 
+[3] W3b Address.sendValue(address payable,uint256)#B0           items {'못 넣음': 15} outcome=same (ref normal) post=True 
+[4] W1  BSB_StakingStrongStakers.updateAccount(address,bool,boo items {'넣음': 20} outcome=same (ref normal) post=True 
+[4] W2  BSB_StakingStrongStakers.updateAccount(address,bool,boo items {'넣음': 19, '다름': 1} outcome=same (ref normal) post=None 
+[4] W3b BSB_StakingStrongStakers.updateAccount(address,bool,boo items {'못 넣음': 20} outcome=same (ref normal) post=True 
+[5] W1  Consideration.fulfillAdvancedOrder(struct AdvancedOrder items {'넣음': 15} outcome=same (ref revert) post=True 
+[5] W2  Consideration.fulfillAdvancedOrder(struct AdvancedOrder items {'넣음': 14, '다름': 1} outcome=same (ref revert) post=None 
+[5] W3b Consideration.fulfillAdvancedOrder(struct AdvancedOrder items {'못 넣음': 15} outcome=same (ref revert) post=True 
+[6] W1  Staking.stake(address)#B0                               items {'넣음': 17} outcome=same (ref normal) post=True 
+[6] W2  Staking.stake(address)#B0                               items {'넣음': 16, '다름': 1} outcome=same (ref normal) post=None 
+[6] W3b Staking.stake(address)#B0                               items {'못 넣음': 17} outcome=same (ref normal) post=True 
+[7] W1  UniswapPairOracle.consult(address,uint256)#B0           items {'넣음': 19} outcome=same (ref normal) post=True 
+[7] W2  UniswapPairOracle.consult(address,uint256)#B0           items {'넣음': 18, '다름': 1} outcome=same (ref normal) post=None 
+[7] W3b UniswapPairOracle.consult(address,uint256)#B0           items {'못 넣음': 19} outcome=same (ref normal) post=True 
+[8] W1  GovernorAlpha.propose(address[],uint256[],string[],byte items {'넣음': 20} outcome=same (ref revert) post=True 
+[8] W2  GovernorAlpha.propose(address[],uint256[],string[],byte items {'넣음': 19, '다름': 1} outcome=same (ref revert) post=None 
+[8] W3b GovernorAlpha.propose(address[],uint256[],string[],byte items {'못 넣음': 20} outcome=same (ref revert) post=True 
+[9] W1  IncentivizedERC20.transferFrom(address,address,uint256) items {'넣음': 21} outcome=same (ref normal) post=True 
+[9] W2  IncentivizedERC20.transferFrom(address,address,uint256) items {'넣음': 20, '다름': 1} outcome=same (ref normal) post=None 
+[9] W3b IncentivizedERC20.transferFrom(address,address,uint256) items {'못 넣음': 21} outcome=same (ref normal) post=True 
+[10] W1  Keep3rV2OracleFactory.work()#B0                         items {'넣음': 38} outcome=same (ref normal) post=True 
+[10] W2  Keep3rV2OracleFactory.work()#B0                         items {'넣음': 37, '다름': 1} outcome=same (ref normal) post=None 
+[10] W3b Keep3rV2OracleFactory.work()#B0                         items {'못 넣음': 38} outcome=same (ref normal) post=True 
+[11] W1  Pool.getUserAccountData(address)#B0                     items {'넣음': 29} outcome=same (ref normal) post=True 
+[11] W2  Pool.getUserAccountData(address)#B0                     items {'넣음': 28, '다름': 1} outcome=same (ref normal) post=None 
+[11] W3b Pool.getUserAccountData(address)#B0                     items {'못 넣음': 29} outcome=same (ref normal) post=True 
+[12] W1  Pool.setUserUseReserveAsCollateral(address,bool)#B0     items {'넣음': 42} outcome=same (ref revert) post=True 
+[12] W2  Pool.setUserUseReserveAsCollateral(address,bool)#B0     items {'넣음': 41, '다름': 1} outcome=same (ref revert) post=None 
+[12] W3b Pool.setUserUseReserveAsCollateral(address,bool)#B0     items {'못 넣음': 42} outcome=same (ref revert) post=True 
+[13] W1  AOC_BEP.transferFrom(address,address,uint256)#B0        items {'넣음': 31} outcome=same (ref normal) post=True 
+[13] W2  AOC_BEP.transferFrom(address,address,uint256)#B0        items {'넣음': 30, '다름': 1} outcome=same (ref normal) post=None 
+[13] W3b AOC_BEP.transferFrom(address,address,uint256)#B0        items {'못 넣음': 31} outcome=same (ref normal) post=True 
+[14] W1  AccessControlEnumerable.grantRole(bytes32,address)#B0   items {'넣음': 20} outcome=same (ref normal) post=True 
+[14] W2  AccessControlEnumerable.grantRole(bytes32,address)#B0   items {'넣음': 19, '다름': 1} outcome=same (ref normal) post=None 
+[14] W3b AccessControlEnumerable.grantRole(bytes32,address)#B0   items {'못 넣음': 20} outcome=same (ref normal) post=True 
+[15] W1  AniaLottery.withdraw()#B0                               items {'넣음': 16} outcome=same (ref normal) post=True 
+[15] W2  AniaLottery.withdraw()#B0                               items {'넣음': 15, '다름': 1} outcome=same (ref normal) post=None 
+[15] W3b AniaLottery.withdraw()#B0                               items {'못 넣음': 16} outcome=same (ref normal) post=True 
+[16] W1  BSB_StakingSmartStakers.claimDivs()#B0                  items {'넣음': 24} outcome=same (ref normal) post=True 
+[16] W2  BSB_StakingSmartStakers.claimDivs()#B0                  items {'넣음': 23, '다름': 1} outcome=same (ref normal) post=None 
+[16] W3b BSB_StakingSmartStakers.claimDivs()#B0                  items {'못 넣음': 24} outcome=same (ref normal) post=True 
+[17] W1  ComptrollerG7._setCompSpeed(contract CToken,uint256)#B0 items {'넣음': 22} outcome=same (ref normal) post=True 
+[17] W2  ComptrollerG7._setCompSpeed(contract CToken,uint256)#B0 items {'넣음': 21, '다름': 1} outcome=same (ref normal) post=None 
+[17] W3b ComptrollerG7._setCompSpeed(contract CToken,uint256)#B0 items {'못 넣음': 22} outcome=same (ref normal) post=True 
+[18] W1  DepositSecurityModule._addGuardian(address)#B0          items {'넣음': 17} outcome=same (ref normal) post=True 
+[18] W2  DepositSecurityModule._addGuardian(address)#B0          items {'넣음': 16, '다름': 1} outcome=same (ref normal) post=None 
+[18] W3b DepositSecurityModule._addGuardian(address)#B0          items {'못 넣음': 17} outcome=same (ref normal) post=True 
+[19] W1  ERC721Enumerable._removeTokenFromOwnerEnumeration(addre items {'넣음': 19} outcome=same (ref normal) post=True 
+[19] W2  ERC721Enumerable._removeTokenFromOwnerEnumeration(addre items {'넣음': 18, '다름': 1} outcome=same (ref normal) post=None 
+[19] W3b ERC721Enumerable._removeTokenFromOwnerEnumeration(addre items {'못 넣음': 19} outcome=same (ref normal) post=True 
+[20] W1  ERC721Enumerable._addTokenToOwnerEnumeration(address,ui items {'넣음': 17} outcome=same (ref normal) post=True 
+[20] W2  ERC721Enumerable._addTokenToOwnerEnumeration(address,ui items {'넣음': 16, '다름': 1} outcome=same (ref normal) post=None 
+[20] W3b ERC721Enumerable._addTokenToOwnerEnumeration(address,ui items {'못 넣음': 17} outcome=same (ref normal) post=True 
+[21] W1  GovernorAlpha.propose(address[],uint256[],string[],byte items {'넣음': 20} outcome=same (ref revert) post=True 
+[21] W2  GovernorAlpha.propose(address[],uint256[],string[],byte items {'넣음': 19, '다름': 1} outcome=same (ref revert) post=None 
+[21] W3b GovernorAlpha.propose(address[],uint256[],string[],byte items {'못 넣음': 20} outcome=same (ref revert) post=True 
+[22] W1  GovernorAlpha.queue(uint256)#B0                         items {'넣음': 16} outcome=same (ref revert) post=True 
+[22] W2  GovernorAlpha.queue(uint256)#B0                         items {'넣음': 15, '다름': 1} outcome=same (ref revert) post=None 
+[22] W3b GovernorAlpha.queue(uint256)#B0                         items {'못 넣음': 16} outcome=same (ref revert) post=True 
+[23] W1  GovernorBravoDelegate.propose(address[],uint256[],strin items {'넣음': 22} outcome=same (ref revert) post=True 
+[23] W2  GovernorBravoDelegate.propose(address[],uint256[],strin items {'넣음': 21, '다름': 1} outcome=same (ref revert) post=None 
+[23] W3b GovernorBravoDelegate.propose(address[],uint256[],strin items {'못 넣음': 22} outcome=same (ref revert) post=True 
+[24] W1  Payment.approve(address,address,uint256)#B0             items {'넣음': 17} outcome=same (ref normal) post=True 
+[24] W2  Payment.approve(address,address,uint256)#B0             items {'넣음': 16, '다름': 1} outcome=same (ref normal) post=None 
+[24] W3b Payment.approve(address,address,uint256)#B0             items {'못 넣음': 17} outcome=same (ref normal) post=True 
+done 193.3s
+
+# 도구 × 입력 종류
+W1  block.basefee    {'넣음': 25}
+W1  block.coinbase   {'넣음': 25}
+W1  block.gaslimit   {'넣음': 25}
+W1  block.number     {'넣음': 25}
+W1  block.prevrandao {'넣음': 25}
+W1  block.timestamp  {'넣음': 25}
+W1  cg2_mock         {'넣음': 51}
+W1  chainid          {'넣음': 25}
+W1  env_mock         {'넣음': 23}
+W1  immutable        {'넣음': 4}
+W1  msg_value        {'넣음': 25}
+W1  nonce            {'넣음': 27}
+W1  other_balance    {'넣음': 4}
+W1  other_code       {'넣음': 2}
+W1  sender_balance   {'넣음': 24}
+W1  storage          {'넣음': 128}
+W1  target_balance   {'넣음': 25}
+W1  target_code      {'넣음': 21}
+W1  tx.gasprice      {'넣음': 25}
+W1  tx.origin        {'넣음': 25}
+W2  block.basefee    {'넣음': 25}
+W2  block.coinbase   {'넣음': 25}
+W2  block.gaslimit   {'넣음': 25}
+W2  block.number     {'넣음': 25}
+W2  block.prevrandao {'다름': 25}
+W2  block.timestamp  {'넣음': 25}
+W2  cg2_mock         {'넣음': 51}
+W2  chainid          {'넣음': 25}
+W2  env_mock         {'넣음': 23}
+W2  immutable        {'넣음': 4}
+W2  msg_value        {'넣음': 25}
+W2  nonce            {'넣음': 27}
+W2  other_balance    {'넣음': 4}
+W2  other_code       {'넣음': 2}
+W2  sender_balance   {'넣음': 24}
+W2  storage          {'넣음': 128}
+W2  target_balance   {'넣음': 25}
+W2  target_code      {'넣음': 21}
+W2  tx.gasprice      {'넣음': 25}
+W2  tx.origin        {'넣음': 25}
+W3b block.basefee    {'못 넣음': 25}
+W3b block.coinbase   {'못 넣음': 25}
+W3b block.gaslimit   {'못 넣음': 25}
+W3b block.number     {'못 넣음': 25}
+W3b block.prevrandao {'못 넣음': 25}
+W3b block.timestamp  {'못 넣음': 25}
+W3b cg2_mock         {'못 넣음': 51}
+W3b chainid          {'못 넣음': 25}
+W3b env_mock         {'못 넣음': 23}
+W3b immutable        {'못 넣음': 4}
+W3b msg_value        {'못 넣음': 25}
+W3b nonce            {'못 넣음': 27}
+W3b other_balance    {'못 넣음': 4}
+W3b other_code       {'못 넣음': 2}
+W3b sender_balance   {'못 넣음': 24}
+W3b storage          {'못 넣음': 128}
+W3b target_balance   {'못 넣음': 25}
+W3b target_code      {'못 넣음': 21}
+W3b tx.gasprice      {'못 넣음': 25}
+W3b tx.origin        {'못 넣음': 25}
+
+# 도구별 결과 대조
+W1  {'outcome=same': 25, 'post_same=True': 25}
+W2  {'outcome=same': 25, 'post_same=None': 25}
+W3b {'outcome=same': 25, 'post_same=True': 25}
+
+# 프로젝트 단위 1 회 준비(A_proj)
+W1  projects=22 total={'project_create': 22, 'solc_pin': 22, 'remappings': 23, 'lib_precompile': 2, 'dep_install': 22, 'test_file': 22} = target_build {'project_create': 22, 'solc_pin': 22, 'remappings': 1, 'lib_precompile': 2} + additional {'dep_install': 22, 'remappings': 22, 'test_file': 22}
+W2  projects=22 total={'project_create': 22, 'solc_pin': 22, 'remappings': 1, 'lib_precompile': 2, 'target_build_by_harness': 22} = target_build {'project_create': 22, 'solc_pin': 22, 'remappings': 1, 'lib_precompile': 2} + additional {'target_build_by_harness': 22}
+W3b projects=22 total={'project_create': 22, 'solc_pin': 22, 'remappings': 1, 'lib_precompile': 2, 'script': 22} = target_build {'project_create': 22, 'solc_pin': 22, 'remappings': 1, 'lib_precompile': 2} + additional {'script': 22}
+
+# 도구 × 케이스 묶음(completeness · eth_transfer · 생성 상한 kind) 결과 대조
+W1  full|-|cap=none                          {'outcome=same': 8, 'post_same=True': 8}
+W1  partial|-|cap=none                       {'outcome=same': 12, 'post_same=True': 12}
+W1  unsupported|-|cap=none                   {'outcome=same': 2, 'post_same=True': 2}
+W1  unsupported|eth|cap=none                 {'outcome=same': 3, 'post_same=True': 3}
+W2  full|-|cap=none                          {'outcome=same': 8, 'post_same=None': 8}
+W2  partial|-|cap=none                       {'outcome=same': 12, 'post_same=None': 12}
+W2  unsupported|-|cap=none                   {'outcome=same': 2, 'post_same=None': 2}
+W2  unsupported|eth|cap=none                 {'outcome=same': 3, 'post_same=None': 3}
+W3b full|-|cap=none                          {'outcome=same': 8, 'post_same=True': 8}
+W3b partial|-|cap=none                       {'outcome=same': 12, 'post_same=True': 12}
+W3b unsupported|-|cap=none                   {'outcome=same': 2, 'post_same=True': 2}
+W3b unsupported|eth|cap=none                 {'outcome=same': 3, 'post_same=True': 3}
+exit 0

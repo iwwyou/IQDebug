@@ -1,0 +1,36 @@
+b1 100 b2 100 only b1 set() only b2 set()
+== Payment.approve fields ['completeness', 'context', 'externals', 'iqdebug', 'unsupported_detail', 'unsupported_reason', 'unsupported_reasons', 'yul_static'] n 17
+     completeness : partial -> unsupported
+     context.address(this).balance : None -> 20
+     externals[IBEP20(token).allowance()].value : 20 -> 30
+     externals[token.allowance()].value : 20 -> 30
+     iqdebug.IBEP20(token).allowance().hi : 20 -> 30
+     iqdebug.IBEP20(token).allowance().lo : 20 -> 30
+     iqdebug.address(this).balance.hi : None -> 20
+     iqdebug.address(this).balance.lo : None -> 20
+     iqdebug.address(this).balance.t : None -> interval
+     iqdebug.token.allowance().hi : 20 -> 30
+     iqdebug.token.allowance().lo : 20 -> 30
+     unsupported_detail : None -> static:state_op
+     unsupported_reason : None -> yul
+     unsupported_reasons[0] : None -> yul
+     yul_static[0][0] : None -> state_op
+     yul_static[0][1] : None -> mload
+     yul_static[0][2] : None -> verifyCallResult
+== RewardsManager.rescueTokens fields ['context', 'iqdebug', 'yul_static'] n 7
+     context.address(this).balance : None -> 40
+     iqdebug.address(this).balance.hi : None -> 40
+     iqdebug.address(this).balance.lo : None -> 40
+     iqdebug.address(this).balance.t : None -> interval
+     yul_static[0][0] : None -> state_op
+     yul_static[0][1] : None -> mload
+     yul_static[0][2] : None -> _verifyCallResult
+== VotingPower._stake fields ['context', 'iqdebug', 'yul_static'] n 7
+     context.address(this).balance : None -> 30
+     iqdebug.address(this).balance.hi : None -> 30
+     iqdebug.address(this).balance.lo : None -> 30
+     iqdebug.address(this).balance.t : None -> interval
+     yul_static[2][0] : None -> state_op
+     yul_static[2][1] : None -> mload
+     yul_static[2][2] : None -> _verifyCallResult
+top-level fields changed (cases) Counter({'context': 3, 'iqdebug': 3, 'yul_static': 3, 'completeness': 1, 'externals': 1, 'unsupported_detail': 1, 'unsupported_reason': 1, 'unsupported_reasons': 1})

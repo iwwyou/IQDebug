@@ -1,0 +1,61 @@
+
+=== simple-stmt delete (delete L6) ===
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   8 │ return         │ {'b': '[1,6]'}
+==========================
+
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   7 │ return         │ {'b': '[1,6]'}
+==========================
+
+   delete:  nodes=11 b=['[1,6]', '[1,6]', '[1,6]', '[1,6]', '[1,6]', '[1,6]', '⊥', '⊥']
+   reduced: nodes=11 b=['[1,6]', '[1,6]', '[1,6]', '[1,6]', '[1,6]', '[1,6]', '⊥', '⊥']
+  OK  simple-stmt delete: b-fingerprint 등가 
+  OK  simple-stmt delete: node 수 등가 (11 vs 11)
+
+=== if-block delete (delete L4) ===
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   8 │ return         │ {'b': '[1,6]'}
+==========================
+
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   4 │ return         │ {'b': '[1,6]'}
+==========================
+
+   delete:  nodes=6 b=['[1,6]', '[1,6]', '[1,6]']
+   reduced: nodes=6 b=['[1,6]', '[1,6]', '[1,6]']
+  OK  if-block delete: b-fingerprint 등가 
+  OK  if-block delete: node 수 등가 (6 vs 6)
+
+=== while-block delete (delete L4) ===
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[0,0]'}
+   7 │ return         │ {'b': '[0,0]'}
+==========================
+
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[0,0]'}
+   4 │ return         │ {'b': '[0,0]'}
+==========================
+
+   delete:  nodes=6 b=['[0,0]', '[0,0]', '[0,0]']
+   reduced: nodes=6 b=['[0,0]', '[0,0]', '[0,0]']
+  OK  while-block delete: b-fingerprint 등가 
+  OK  while-block delete: node 수 등가 (6 vs 6)
+
+=== delete smoke (Phase 3a: 재해석 없음) ===
+  OK  delete 무예외 
+
+=== RESULT: 7 passed, 0 failed ===
+
+--- stderr ---

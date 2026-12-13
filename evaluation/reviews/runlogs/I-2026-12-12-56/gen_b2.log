@@ -1,0 +1,51 @@
+  25/75 (367s)
+  50/75 (462s)
+  75/75 (606s)
+{
+ "generator": "d2-b.2",
+ "mode": "boundary",
+ "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873",
+ "generated": "2026-12-12T13:10:43",
+ "scope": "pilot_defs.txt",
+ "irel": false,
+ "functions": 100,
+ "stage": {
+  "ok": 100
+ },
+ "cases": 100,
+ "invalid_cases": 0,
+ "kinds": {
+  "B0": 100
+ },
+ "cases_per_function": {
+  "1": 100
+ },
+ "with_direct_comparison": 0,
+ "ast_not_found": 0,
+ "slot_check_ast_only": 0,
+ "const_diff_functions": 23,
+ "completeness": {
+  "full": 58,
+  "partial": 24,
+  "unsupported": 18
+ },
+ "unsupported_reason": {
+  "yul": 12,
+  "library_storage_param": 6
+ },
+ "unsupported_yul_detail": {
+  "control": 2,
+  "pointer": 5,
+  "state_op": 5
+ },
+ "engine_check": {
+  "ok": 87,
+  "yul_unsupported": 13
+ },
+ "unfilled_by": {
+  "tool": 76,
+  "generator": 87,
+  "unknown": 0
+ }
+}
+출력: evaluation\Dataset\cases_b (이전 폴더는 이번 결과로 통째로 바뀌었다 — `_export` 는 export_cases_csv.py 로 다시 만든다)

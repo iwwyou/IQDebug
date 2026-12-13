@@ -1,0 +1,12 @@
+cases: manifest d2-a.16, 182 케이스, manifest 밖 파일 0 개 무시
+[6] CToken.seizeInternal(address,address,address,uint256)#C0   BAD H1_build:abstract_unimplemented | None  @None:None  E1=None E2=None stmts=None miss=0 mocks=0
+[6] CToken.seizeInternal(address,address,address,uint256)#C3   BAD H1_build:abstract_unimplemented | None  @None:None  E1=None E2=None stmts=None miss=0 mocks=0
+[8] Comptroller.getAccountLiquidity(address)#C0                OK   | normal  @None:None  E1=True E2=True stmts=11 miss=0 mocks=1
+[13] CompoundLens.getCompBalanceMetadata(contract Comp,address) OK   | normal  @None:None  E1=True E2=True stmts=1 miss=0 mocks=1
+[27] AniaLottery.getUserTicketValue(address)#C0                 OK   | normal  @None:None  E1=True E2=True stmts=5 miss=0 mocks=1
+[53] Pool.getUserAccountData(address)#C0                        OK   | normal  @None:None  E1=True E2=True stmts=75 miss=0 mocks=5
+[54] Pool.setUserUseReserveAsCollateral(address,bool)#C0        OK   | revert 2 @protocol/libraries/logic/ValidationLogic.sol:448 target_on_env_value E1=True E2=True stmts=26 miss=0 mocks=3
+[67] Keep3rV2OracleFactory.work()#C0                            OK   | revert  @Keep3rV2OracleFactory.sol:294 target_on_env_value E1=True E2=True stmts=13 miss=0 mocks=4
+[94] GovernorAlpha.queue(uint256)#C0                            OK   | revert GovernorAlpha: proposal can on @GovernorAlpha.sol:186 target E1=True E2=False stmts=5 miss=0 mocks=0
+[94] GovernorAlpha.queue(uint256)#C2a                           OK   | revert GovernorAlpha: invalid proposa @GovernorAlpha.sol:236 target E1=True E2=False stmts=2 miss=0 mocks=0
+done 45.3s → C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\a16_changed_check.jsonl

@@ -1,0 +1,4 @@
+run: steps 12458/12458 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=2 ops={'SLOAD': 8, 'EXTCODESIZE': 7, 'CALL': 6, 'SSTORE': 174, 'STATICCALL': 4, 'DELEGATECALL': 1, 'REVERT': 2, 'CREATE': 1, 'CREATE2': 1}
+failTop: steps 415/415 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=2 ops={'SLOAD': 1, 'EXTCODESIZE': 1, 'CALL': 1, 'SSTORE': 2, 'REVERT': 1}
+run_lowgas: steps 10791/10791 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} max_depth=2 ops={'SLOAD': 7, 'EXTCODESIZE': 4, 'CALL': 3, 'SSTORE': 171, 'STATICCALL': 2, 'DELEGATECALL': 1, 'REVERT': 3, 'CREATE': 1}
+written C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\proj_probe_syn.json

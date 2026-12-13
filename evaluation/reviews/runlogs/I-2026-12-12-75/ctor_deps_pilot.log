@@ -1,0 +1,58 @@
+{
+ "version": "ctor-deps-2",
+ "script_sha256": "d38d69bbd3d9aa51e245c3e1a211c4113df3777f8013c40832c3917905692dd2",
+ "norm_sources_manifest_sha256": "8e54ebe75d1547ace581a2a65d29b8198ddf353cbd4cc4da04cabc252e657d5c",
+ "solc": {
+  "0.8.11": 1,
+  "0.8.38": 53,
+  "0.8.6": 2,
+  "0.8.4": 4,
+  "0.8.9": 2,
+  "0.8.7": 6,
+  "0.8.10": 2,
+  "0.8.2": 1,
+  "0.8.13": 4
+ },
+ "solc_dir": "C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\IQDebug\\evaluation\\solc",
+ "scope": "evaluation/Dataset/pilot_defs.txt",
+ "targets": 75,
+ "functions": 100,
+ "compile_failed_targets": [],
+ "status": {
+  "ok": 100
+ },
+ "deploy": {
+  "harness_subcontract": 28,
+  "contract": 56,
+  "library": 16
+ },
+ "functions_with_deps": 12,
+ "functions_with_receivers": 12,
+ "receivers_total": 17,
+ "functions_with_new_contract": 0,
+ "functions_by_kind": {
+  "msg_sender": 5,
+  "arg_or_state": 5,
+  "computed": 2,
+  "constant_addr": 0,
+  "self": 0,
+  "other": 0,
+  "lowlevel": 3,
+  "new_contract": 0,
+  "yul_call": 0
+ },
+ "sites_by_kind": {
+  "msg_sender": 5,
+  "arg_or_state": 6,
+  "computed": 9,
+  "constant_addr": 0,
+  "self": 0,
+  "other": 0,
+  "lowlevel": 5,
+  "new_contract": 0,
+  "yul_call": 0
+ },
+ "functions_with_library_link": 0,
+ "deploy_contracts_with_deps": 8,
+ "sec": 23.0
+}

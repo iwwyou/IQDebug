@@ -1,0 +1,33 @@
+== Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol BSB_StakingSmartStakers updateAccount
+  slot holders._inner._indexes[bytes32(uint(uint160(account)))] interval {'requiresIndex': False, 'entryKey': None, 'varMode': True, 'wholeMapping': None}
+  audit {"kind": "via_call", "fn": "getPendingRewards", "text": "holders.contains()", "detail": null}
+  audit {"kind": "via_call", "fn": "getOnlyPendingRewards", "text": "holders.contains()", "detail": null}
+  audit {"kind": "slot", "fn": "_contains", "text": "set._indexes[value]", "detail": "holders._inner._indexes[bytes32(uint(uint160(account)))]"}
+== Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol BSB_StakingSmartStakers claimDivs
+  slot holders._inner._indexes[bytes32(uint(uint160(msg.sender)))] interval {'requiresIndex': False, 'entryKey': None, 'varMode': True, 'wholeMapping': None}
+  audit {"kind": "via_call", "fn": "claimDivs", "text": "holders.contains()", "detail": null}
+  audit {"kind": "slot", "fn": "_contains", "text": "set._indexes[value]", "detail": "holders._inner._indexes[bytes32(uint(uint160(msg.sender)))]"}
+  audit {"kind": "via_call", "fn": "getPendingRewards", "text": "holders.contains()", "detail": null}
+  audit {"kind": "via_call", "fn": "getOnlyPendingRewards", "text": "holders.contains()", "detail": null}
+== Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol BSB_StakingSoftStakers updateAccount
+  slot holders._inner._indexes[bytes32(uint(uint160(account)))] interval {'requiresIndex': False, 'entryKey': None, 'varMode': True, 'wholeMapping': None}
+  audit {"kind": "via_call", "fn": "getPendingRewards", "text": "holders.contains()", "detail": null}
+  audit {"kind": "via_call", "fn": "getOnlyPendingRewards", "text": "holders.contains()", "detail": null}
+  audit {"kind": "slot", "fn": "_contains", "text": "set._indexes[value]", "detail": "holders._inner._indexes[bytes32(uint(uint160(account)))]"}
+== Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol BSB_StakingSoftStakers claimDivs
+  slot holders._inner._indexes[bytes32(uint(uint160(msg.sender)))] interval {'requiresIndex': False, 'entryKey': None, 'varMode': True, 'wholeMapping': None}
+  audit {"kind": "via_call", "fn": "claimDivs", "text": "holders.contains()", "detail": null}
+  audit {"kind": "slot", "fn": "_contains", "text": "set._indexes[value]", "detail": "holders._inner._indexes[bytes32(uint(uint160(msg.sender)))]"}
+  audit {"kind": "via_call", "fn": "getPendingRewards", "text": "holders.contains()", "detail": null}
+  audit {"kind": "via_call", "fn": "getOnlyPendingRewards", "text": "holders.contains()", "detail": null}
+== Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol BSB_StakingStrongStakers updateAccount
+  slot holders._inner._indexes[bytes32(uint(uint160(account)))] interval {'requiresIndex': False, 'entryKey': None, 'varMode': True, 'wholeMapping': None}
+  audit {"kind": "via_call", "fn": "getPendingRewards", "text": "holders.contains()", "detail": null}
+  audit {"kind": "via_call", "fn": "getOnlyPendingRewards", "text": "holders.contains()", "detail": null}
+  audit {"kind": "slot", "fn": "_contains", "text": "set._indexes[value]", "detail": "holders._inner._indexes[bytes32(uint(uint160(account)))]"}
+== Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol BSB_StakingStrongStakers claimDivs
+  slot holders._inner._indexes[bytes32(uint(uint160(msg.sender)))] interval {'requiresIndex': False, 'entryKey': None, 'varMode': True, 'wholeMapping': None}
+  audit {"kind": "via_call", "fn": "claimDivs", "text": "holders.contains()", "detail": null}
+  audit {"kind": "slot", "fn": "_contains", "text": "set._indexes[value]", "detail": "holders._inner._indexes[bytes32(uint(uint160(msg.sender)))]"}
+  audit {"kind": "via_call", "fn": "getPendingRewards", "text": "holders.contains()", "detail": null}
+  audit {"kind": "via_call", "fn": "getOnlyPendingRewards", "text": "holders.contains()", "detail": null}

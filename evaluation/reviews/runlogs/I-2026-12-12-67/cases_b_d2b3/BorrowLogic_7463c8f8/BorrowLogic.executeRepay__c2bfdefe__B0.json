@@ -1,0 +1,928 @@
+{
+ "case_id": "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/BorrowLogic.sol|BorrowLogic|4621:3025:19",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/BorrowLogic.sol",
+ "file": "norm_sources/BorrowLogic_7463c8f8/protocol/libraries/logic/BorrowLogic.sol",
+ "contract": "BorrowLogic",
+ "function": "executeRepay",
+ "sig": "executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)",
+ "tier": "T2",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "reserves",
+   "type": "mapping(address => struct DataTypes.ReserveData)"
+  },
+  {
+   "name": "reservesList",
+   "type": "mapping(uint256 => address)"
+  },
+  {
+   "name": "reserve",
+   "type": "struct DataTypes.ReserveData",
+   "fields": [
+    {
+     "path": "reserve.configuration.data",
+     "slot": "reserve.configuration.data",
+     "value": 10
+    },
+    {
+     "path": "reserve.liquidityIndex",
+     "slot": "reserve.liquidityIndex",
+     "value": 20
+    },
+    {
+     "path": "reserve.currentLiquidityRate",
+     "slot": "reserve.currentLiquidityRate",
+     "value": 30
+    },
+    {
+     "path": "reserve.variableBorrowIndex",
+     "slot": "reserve.variableBorrowIndex",
+     "value": 40
+    },
+    {
+     "path": "reserve.currentVariableBorrowRate",
+     "slot": "reserve.currentVariableBorrowRate",
+     "value": 50
+    },
+    {
+     "path": "reserve.currentStableBorrowRate",
+     "slot": "reserve.currentStableBorrowRate",
+     "value": 60
+    },
+    {
+     "path": "reserve.lastUpdateTimestamp",
+     "slot": "reserve.lastUpdateTimestamp",
+     "value": 70
+    },
+    {
+     "path": "reserve.aTokenAddress",
+     "slot": "reserve.aTokenAddress",
+     "value": "a1"
+    },
+    {
+     "path": "reserve.stableDebtTokenAddress",
+     "slot": "reserve.stableDebtTokenAddress",
+     "value": "a2"
+    },
+    {
+     "path": "reserve.variableDebtTokenAddress",
+     "slot": "reserve.variableDebtTokenAddress",
+     "value": "a3"
+    },
+    {
+     "path": "reserve.interestRateStrategyAddress",
+     "slot": "reserve.interestRateStrategyAddress",
+     "value": "a4"
+    },
+    {
+     "path": "reserve.id",
+     "slot": "reserve.id",
+     "value": 80
+    },
+    {
+     "path": "reserve.accruedToTreasury",
+     "slot": "reserve.accruedToTreasury",
+     "value": 90
+    },
+    {
+     "path": "reserve.unbacked",
+     "slot": "reserve.unbacked",
+     "value": 100
+    },
+    {
+     "path": "reserve.isolationModeTotalDebt",
+     "slot": "reserve.isolationModeTotalDebt",
+     "value": 110
+    }
+   ]
+  },
+  {
+   "name": "userConfig",
+   "type": "struct DataTypes.UserConfigurationMap",
+   "fields": [
+    {
+     "path": "userConfig.data",
+     "slot": "userConfig.data",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "name": "params",
+   "type": "struct DataTypes.ExecuteRepayParams",
+   "fields": [
+    {
+     "path": "params.asset",
+     "slot": "params.asset",
+     "value": "a5"
+    },
+    {
+     "path": "params.amount",
+     "slot": "params.amount",
+     "value": 1
+    },
+    {
+     "path": "params.rateMode",
+     "slot": "params.rateMode",
+     "value": 120
+    },
+    {
+     "path": "params.onBehalfOf",
+     "slot": "params.onBehalfOf",
+     "value": "a6"
+    },
+    {
+     "path": "params.useATokens",
+     "slot": "params.useATokens",
+     "value": true
+    }
+   ]
+  }
+ ],
+ "state": [],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IERC20(reserve.stableDebtTokenAddress).balanceOf()",
+   "value": 130,
+   "call": {
+    "receiver": "IERC20(reserve.stableDebtTokenAddress)",
+    "receiver_address": "a2",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IERC20(reserve.variableDebtTokenAddress).balanceOf()",
+   "value": 140,
+   "call": {
+    "receiver": "IERC20(reserve.variableDebtTokenAddress)",
+    "receiver_address": "a3",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[0]",
+   "value": 150,
+   "call": {
+    "receiver": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress)",
+    "receiver_address": "a4",
+    "function": "calculateInterestRates",
+    "returns": "[0]",
+    "args": "any",
+    "selectors": [
+     [
+      "calculateInterestRates((uint256,uint256,uint256,uint256,uint256,uint256,uint256,address,address))",
+      "0xa5898709"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[1]",
+   "value": 160,
+   "call": {
+    "receiver": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress)",
+    "receiver_address": "a4",
+    "function": "calculateInterestRates",
+    "returns": "[1]",
+    "args": "any",
+    "selectors": [
+     [
+      "calculateInterestRates((uint256,uint256,uint256,uint256,uint256,uint256,uint256,address,address))",
+      "0xa5898709"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[2]",
+   "value": 170,
+   "call": {
+    "receiver": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress)",
+    "receiver_address": "a4",
+    "function": "calculateInterestRates",
+    "returns": "[2]",
+    "args": "any",
+    "selectors": [
+     [
+      "calculateInterestRates((uint256,uint256,uint256,uint256,uint256,uint256,uint256,address,address))",
+      "0xa5898709"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IScaledBalanceToken(reserveCache.variableDebtTokenAddress).getPreviousIndex()",
+   "value": 180,
+   "call": {
+    "receiver": "IScaledBalanceToken(reserveCache.variableDebtTokenAddress)",
+    "receiver_address": "a3",
+    "function": "getPreviousIndex",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getPreviousIndex(address)",
+      "0xe0753986"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]",
+   "value": 190,
+   "call": {
+    "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+    "receiver_address": "a2",
+    "function": "getSupplyData",
+    "returns": "[0]",
+    "args": "any",
+    "selectors": [
+     [
+      "getSupplyData()",
+      "0x79774338"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]",
+   "value": 200,
+   "call": {
+    "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+    "receiver_address": "a2",
+    "function": "getSupplyData",
+    "returns": "[1]",
+    "args": "any",
+    "selectors": [
+     [
+      "getSupplyData()",
+      "0x79774338"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]",
+   "value": 210,
+   "call": {
+    "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+    "receiver_address": "a2",
+    "function": "getSupplyData",
+    "returns": "[2]",
+    "args": "any",
+    "selectors": [
+     [
+      "getSupplyData()",
+      "0x79774338"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]",
+   "value": 220,
+   "call": {
+    "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+    "receiver_address": "a2",
+    "function": "getSupplyData",
+    "returns": "[3]",
+    "args": "any",
+    "selectors": [
+     [
+      "getSupplyData()",
+      "0x79774338"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getUserLastUpdated()",
+   "value": 230,
+   "call": {
+    "receiver": "IStableDebtToken(reserveCache.stableDebtTokenAddress)",
+    "receiver_address": "a2",
+    "function": "getUserLastUpdated",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getUserLastUpdated(address)",
+      "0x79ce6b8c"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()",
+   "value": 240,
+   "call": {
+    "receiver": "IVariableDebtToken(reserveCache.variableDebtTokenAddress)",
+    "receiver_address": "a3",
+    "function": "scaledTotalSupply",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "scaledTotalSupply()",
+      "0xb1bf962d"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "reserves",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "reservesList",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "reserve",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "userConfig",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "reserves[isolationModeCollateralAddress].isolationModeTotalDebt",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "IStableDebtToken(reserveCache.stableDebtTokenAddress).burn()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  },
+  {
+   "slot": "IVariableDebtToken(reserveCache.variableDebtTokenAddress).burn()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  },
+  {
+   "slot": "extcodehash() in isContract",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "address(token).call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "reserve.currentStableBorrowRate",
+    "center": 60,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "reserve.unbacked",
+    "center": 100,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "reserve.isolationModeTotalDebt",
+    "center": 110,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "params.rateMode",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "reserve.configuration.data",
+    "kind": "data"
+   },
+   {
+    "slot": "reserve.liquidityIndex",
+    "kind": "data"
+   },
+   {
+    "slot": "reserve.currentLiquidityRate",
+    "kind": "data"
+   },
+   {
+    "slot": "reserve.variableBorrowIndex",
+    "kind": "data"
+   },
+   {
+    "slot": "reserve.currentVariableBorrowRate",
+    "kind": "data"
+   },
+   {
+    "slot": "reserve.lastUpdateTimestamp",
+    "kind": "data"
+   },
+   {
+    "slot": "reserve.id",
+    "kind": "control"
+   },
+   {
+    "slot": "reserve.accruedToTreasury",
+    "kind": "data"
+   },
+   {
+    "slot": "userConfig.data",
+    "kind": "control"
+   },
+   {
+    "slot": "params.amount",
+    "kind": "data"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "reserve.configuration.data": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "reserve.liquidityIndex": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "reserve.currentLiquidityRate": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "reserve.variableBorrowIndex": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "reserve.currentVariableBorrowRate": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "reserve.currentStableBorrowRate": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "reserve.lastUpdateTimestamp": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "reserve.aTokenAddress": {
+   "t": "address",
+   "id": 65537
+  },
+  "reserve.stableDebtTokenAddress": {
+   "t": "address",
+   "id": 65538
+  },
+  "reserve.variableDebtTokenAddress": {
+   "t": "address",
+   "id": 65539
+  },
+  "reserve.interestRateStrategyAddress": {
+   "t": "address",
+   "id": 65540
+  },
+  "reserve.id": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "reserve.accruedToTreasury": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "reserve.unbacked": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "reserve.isolationModeTotalDebt": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "userConfig.data": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  },
+  "params.asset": {
+   "t": "address",
+   "id": 65541
+  },
+  "params.amount": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "params.rateMode": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "params.onBehalfOf": {
+   "t": "address",
+   "id": 65542
+  },
+  "params.useATokens": {
+   "t": "bool",
+   "v": "true"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "IERC20(reserve.stableDebtTokenAddress).balanceOf()": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "IERC20(reserve.variableDebtTokenAddress).balanceOf()": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[0]": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[1]": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[2]": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "IScaledBalanceToken(reserveCache.variableDebtTokenAddress).getPreviousIndex()": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  },
+  "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]": {
+   "t": "interval",
+   "lo": "200",
+   "hi": "200"
+  },
+  "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]": {
+   "t": "interval",
+   "lo": "210",
+   "hi": "210"
+  },
+  "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]": {
+   "t": "interval",
+   "lo": "220",
+   "hi": "220"
+  },
+  "IStableDebtToken(reserveCache.stableDebtTokenAddress).getUserLastUpdated()": {
+   "t": "interval",
+   "lo": "230",
+   "hi": "230"
+  },
+  "IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()": {
+   "t": "interval",
+   "lo": "240",
+   "hi": "240"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.3",
+  "centers": {
+   "params.amount": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "protocol/libraries/logic/ValidationLogic.sol",
+     "line": 314,
+     "src": "protocol/libraries/logic/ValidationLogic.sol:9522:49"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 57,
+  "unmatched_why": {
+   "not_direct": 56,
+   "written_before": 1
+  },
+  "early_return": 11,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {
+   "userConfig.data": 3
+  },
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "reserves.isolationModeTotalDebt": "data",
+   "userConfig.data": "control",
+   "reserve.aTokenAddress": "data",
+   "reserve.configuration": "data",
+   "reserve.lastUpdateTimestamp": "data",
+   "reserve.variableBorrowIndex": "data",
+   "reserve.accruedToTreasury": "data",
+   "reserve.currentLiquidityRate": "data",
+   "reserve.currentVariableBorrowRate": "data",
+   "reserves.configuration.data": "data",
+   "reserve.id": "control",
+   "reservesList": "data",
+   "reserve.variableDebtTokenAddress": "data",
+   "reserve.configuration.data": "data",
+   "block.timestamp": "data",
+   "reserve.liquidityIndex": "data",
+   "reserve.stableDebtTokenAddress": "data",
+   "params.amount": "data"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.3",
+  "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+  "slot_fingerprint": "72b69ebfd6eecb25",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/Address.sol": "886579f9ce72347f46bc579bf1bd75f2c3eb48d37fbffcfe496aec48594afaa8",
+   "dependencies/openzeppelin/contracts/IERC20.sol": "1b9820035a12433bf4017f61cc2334b70bdd014531fe766e6cb0119b95055560",
+   "dependencies/openzeppelin/contracts/SafeERC20.sol": "983d4da42252f28eb6b5637c2f850344e03ca90e87a1f2e16436fb490f9d9034",
+   "interfaces/IAToken.sol": "50af9b73e695344f484d98c057200442b63b4a2a6c9166a6898491c63f18b722",
+   "interfaces/IAaveIncentivesController.sol": "3b1a51277db39c9ea06f26c34ecf3ca10973cceefb5600e22ba4aa12553cf1a9",
+   "interfaces/IInitializableAToken.sol": "4f24c9778a8ab1832152ef2a49846465b2bf0a14281d7dd66b302703b36a99e7",
+   "interfaces/IInitializableDebtToken.sol": "3c1d68bd93eae7eeb4a344999ff5cefd786bc7d1cda7ee37593c64412921e39c",
+   "interfaces/IPool.sol": "cc2cdedb6eb492b35b107d4c5b14ddcc7c2fb82bffe76fd7360d5a0e404faa1a",
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "interfaces/IPriceOracleGetter.sol": "b8a0367b078e985410e66c5d933b849f5cb350153f5146bfeea83ee29a7b52ba",
+   "interfaces/IPriceOracleSentinel.sol": "8783a15902c3e838653bcca41d1b2476245b632c0f55c392c51a4ba64bc96bf6",
+   "interfaces/IReserveInterestRateStrategy.sol": "601c09f171e6085a2069a11f960cf71a7522dd2d672b885a6cd6743b35b13cfa",
+   "interfaces/IScaledBalanceToken.sol": "c5b0445cb6f106c2c03b4a8e8e292e8326cd4ae603baef4e21b4b54b9b3b8516",
+   "interfaces/IStableDebtToken.sol": "9d06fe105275b8d14f23064c5fac0cd9564e9fbc88117525085b2212d9582ddb",
+   "interfaces/IVariableDebtToken.sol": "f59ef2c34469ba2032311ab54f257e444545d0b30bec8de02fe3eb23eb5f44d2",
+   "protocol/libraries/configuration/ReserveConfiguration.sol": "9307783604992a1542d1cc4641715007b60d41e36b571234f8d82dbc8edaa791",
+   "protocol/libraries/configuration/UserConfiguration.sol": "50cd3687d61ade10985cc12148be6a7f586ab08b929f44622a9118337e78263b",
+   "protocol/libraries/helpers/Errors.sol": "1b1ba088575def727262153781db09b51ec677437364e5d222f54f11b502cf61",
+   "protocol/libraries/helpers/Helpers.sol": "9a76aff19f732d7bd38c90f5de5101f6aedb9129eb79930beb552cba0ff4d6d7",
+   "protocol/libraries/logic/BorrowLogic.sol": "fe94a739e6d5c2d02e9827c4559e8b8e2483dbb62b95088a494b5568db836a8c",
+   "protocol/libraries/logic/GenericLogic.sol": "dbb200a08bcc504e7bfa11458863f8dbb3e885672057c37515802c4ea8925328",
+   "protocol/libraries/logic/ReserveLogic.sol": "40c7ac8fc7e31cbb01b3e4d1e8ce6c40f533e4c541484a8d31e7a7fdc82bdb6a",
+   "protocol/libraries/logic/ValidationLogic.sol": "78fe9c3abfb085b94ede062ca8e0c8f8e005b524a172eefb658f6c82bd9c6d58",
+   "protocol/libraries/math/MathUtils.sol": "a3f3137a8b7ee7333d3489ef5ed60cd683713b7d5eee1b39df335851fc8f82f2",
+   "protocol/libraries/math/PercentageMath.sol": "a9ff9261d883d17f07c94965899c58becdcb2e13777f7dad56683c6c3dce0840",
+   "protocol/libraries/math/WadRayMath.sol": "205b358f0e0f96c7fc68a0c388c94867a6ccf07c64e10aeb6ab08b0dad0b414d",
+   "protocol/libraries/types/DataTypes.sol": "c5a8dea40e64cb08105c8c4fe039c43b3f68d444e34df415f491f191daae84f1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "library_storage_param"
+ ],
+ "unsupported_reason": "library_storage_param"
+}

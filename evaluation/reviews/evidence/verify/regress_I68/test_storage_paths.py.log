@@ -1,0 +1,37 @@
+PASS keccak256('')
+PASS keccak256 vs cast (len 3)
+PASS keccak256 vs cast (len 135)
+PASS keccak256 vs cast (len 136)
+PASS keccak256 vs cast (len 137)
+PASS keccak256 vs cast (len 300)
+PASS compile layout
+PASS value type slot/offset
+PASS packed address after uint8
+PASS mapping address key
+PASS matches cast index (address key)
+PASS matches cast index (bytes32 key, right-padded)
+PASS nested mapping + struct member offset
+PASS dynamic array inside struct in mapping
+PASS static array element
+PASS packed dynamic array (uint64, 4 per slot)
+PASS dynamic array itself = length slot
+PASS struct member
+PASS unresolved bal[self]
+PASS unresolved named[abc]
+PASS unresolved cfg.nope
+PASS unresolved ghost
+PASS compile unit
+PASS immutable code refs (own + inherited)
+PASS selectors of all overloads
+PASS compile unit (no-ref immutables)
+PASS abstract / internal-only: no code refs
+PASS immutable decls by AST (own + inherited)
+PASS annotate: no-ref immutable → code_refs null + declared_in, not unresolved
+PASS array_index: dynamic array under mapping
+PASS array_index: packed elements (uint64, 4 per slot)
+PASS array_index: static array base = own slot
+PASS array_index: none for mapping-only path
+
+0 failed
+
+--- stderr ---

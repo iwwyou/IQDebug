@@ -1,0 +1,5 @@
+CheckDot.burn(uint256)#B0 old 0xa15bb661 new 0x700b6a60 row diffs after addr swap: [] plan diffs: ['/exec_env/block.number', '/latest_block/number']
+DepositSecurityModule._addGuardian(addre old 0xb19b36b1 new 0x700b6a60 row diffs after addr swap: [] plan diffs: ['/exec_env/block.number', '/latest_block/number', '/prestate/0x700b6a60ce7eaaea56f065753d8dcb9653dbad35/code']
+ERC20.decreaseAllowance(address,uint256) old 0xa15bb661 new 0x700b6a60 row diffs after addr swap: [] plan diffs: ['/exec_env/block.number', '/latest_block/number']
+TokenVault._sendETHOrWETH(address,uint25 old 0xa15bb661 new 0x700b6a60 row diffs after addr swap: [] plan diffs: ['/exec_env/block.number', '/latest_block/number']
+ModuleGlobals._setTreasury(address)#B0 old 0xa15bb661 new 0x700b6a60 row diffs after addr swap: [] plan diffs: ['/exec_env/block.number', '/latest_block/number']

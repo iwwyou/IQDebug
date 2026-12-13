@@ -1,0 +1,103 @@
+{
+ "case_id": "PrismProxy_d6d2540b::PrismProxy.proxyAdmin()#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/PrismProxy.sol|PrismProxy|3111:132:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/PrismProxy.sol",
+ "file": "norm_sources/PrismProxy_d6d2540b/PrismProxy.sol",
+ "contract": "PrismProxy",
+ "function": "proxyAdmin",
+ "sig": "proxyAdmin()",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "proxyStorage: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `PrismProxy.proxyStorage line 46`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {},
+ "base_point": {
+  "version": "d2-b.2",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {}
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": [
+   "proxyStorage: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `PrismProxy.proxyStorage line 46`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.2",
+  "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873",
+  "slot_fingerprint": "da39a3ee5e6b4b0d",
+  "source_sha256": {
+   "PrismProxy.sol": "c62c7b86db081489e3c0fdfa1b2ab8f588b1cfcf0b72e84fd82c22da7b5d7ef5"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "pointer",
+  "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `PrismProxy.proxyStorage line 46` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가"
+ },
+ "unsupported_reason": "yul",
+ "unsupported_detail": "pointer"
+}

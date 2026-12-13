@@ -1,0 +1,320 @@
+cases b2 100 b3 100
+generator: "d2-b.3"
+generated: "2026-12-12T20:04:56"
+functions: 100
+stage: {"ok": 100}
+cases: 100
+invalid_cases: 0
+completeness: {"full": 49, "partial": 26, "unsupported": 25}
+unsupported_reason: {"yul": 13, "eth_transfer": 6, "library_storage_param": 6}
+unsupported_yul_detail: {"control": 2, "pointer": 5, "state_op": 5, "static:control,state_op,unparsed": 1}
+engine_check: {"ok": 87, "yul_unsupported": 13}
+unfilled_by: {"tool": 113, "generator": 64, "unknown": 0}
+func_timeout_s: 1200
+target_timeout_s: 1800
+evaluate_time_s: {"n": 100, "max": 148.554, "p50": 0.055, "p90": 0.391, "mean": 1.707, "over_60s": 1, "at_or_over_limit": 0}
+generation_cap_cases: {}
+completeness_engine_checked: {"full": 49, "partial": 26, "unsupported": 25}
+completeness_generation_cap: {}
+functions_without_case: []
+
+[2] 빈칸 사유(code) 분포 — 케이스 수 / 행 수(write_only 제외·포함)
+  contract_receiver_return     rows b2  12 → b3  12 · b3 cases 6
+  dynamic_bytes                rows b2  42 → b3  30 · b3 cases 11
+  engine_rejected              rows b2   1 → b3   1 · b3 cases 1
+  entry_index_written          rows b2   2 → b3   2 · b3 cases 2
+  gasleft                      rows b2   0 → b3   1 · b3 cases 1
+  ireturn_varying_args         rows b2  11 → b3  11 · b3 cases 4
+  local_index                  rows b2  50 → b3  50 · b3 cases 11
+  loop_cap                     rows b2  20 → b3   0 · b3 cases 0
+  lowlevel_result              rows b2   0 → b3  15 · b3 cases 14
+  nonview_return               rows b2   0 → b3  10 · b3 cases 9
+  storage_ref_no_location      rows b2  10 → b3  10 · b3 cases 6
+  whole_mapping                rows b2  15 → b3  12 · b3 cases 8
+  yul_world_read               rows b2   0 → b3  23 · b3 cases 9
+  write_only rows: 1
+
+[2] 케이스별 변화(completeness·새 사유)
+  Address.functionDelegateCall: unsupported→unsupported (yul→yul) +['lowlevel_result', 'yul_world_read'] -[]
+      yul_world_read extcodesize() in isContract
+      lowlevel_result target.delegatecall
+  Address.sendValue: full→unsupported (None→eth_transfer) +['lowlevel_result'] -[]
+      lowlevel_result recipient.call
+  AniaLottery.withdraw: full→unsupported (None→eth_transfer) +[] -[]
+  ArthPoolRouter.mintFractionalARTHAndStakeWithETH: full→unsupported (None→eth_transfer) +['nonview_return'] -[]
+      nonview_return pool.mintFractionalARTH()
+  BSB_StakingSmartStakers.claimDivs: partial→partial (None→None) +['nonview_return'] -['whole_mapping']
+      nonview_return Token(tokenDepositAddress).transfer()
+  BSB_StakingSmartStakers.getRewardsLeft: partial→partial (None→None) +[] -['whole_mapping']
+  BSB_StakingStrongStakers.updateAccount: partial→partial (None→None) +['nonview_return'] -['whole_mapping']
+      nonview_return Token(tokenDepositAddress).transfer()
+  BorrowLogic.executeRepay: unsupported→unsupported (library_storage_param→library_storage_param) +['lowlevel_result', 'nonview_return', 'yul_world_read'] -[]
+      nonview_return IStableDebtToken(reserveCache.stableDebtTokenAddress).burn()
+      nonview_return IVariableDebtToken(reserveCache.variableDebtTokenAddress).burn()
+      yul_world_read extcodehash() in isContract
+      lowlevel_result address(token).call
+  CErc20Delegator.approve: unsupported→unsupported (yul→yul) +['lowlevel_result', 'yul_world_read'] -[]
+      lowlevel_result callee.delegatecall
+      yul_world_read returndatasize() in delegateTo
+  CErc20Delegator.redeem: unsupported→unsupported (yul→yul) +['lowlevel_result', 'yul_world_read'] -[]
+      lowlevel_result callee.delegatecall
+      yul_world_read returndatasize() in delegateTo
+  Consideration.fulfillAdvancedOrder: partial→unsupported (None→yul) +['lowlevel_result', 'yul_world_read'] -[]
+      lowlevel_result target.staticcall
+      yul_world_read returndatasize() in _revertWithReasonIfOneIsReturned
+      yul_world_read returndatasize() in _assertIsValidOrderStaticcallSuccess
+      yul_world_read returndatasize() in _verifySignatureViaERC1271
+      yul_world_read gas() in _transferEth
+  ConsiderationInternal._transfer: unsupported→unsupported (yul→yul) +['lowlevel_result', 'nonview_return', 'yul_world_read'] -[]
+      yul_world_read gas() in _transferEth
+      yul_world_read returndatasize() in _revertWithReasonIfOneIsReturned
+      yul_world_read returndatasize() in _performDirectERC20Transfer
+      yul_world_read extcodesize() in _performDirectERC20Transfer
+      yul_world_read gas() in _performDirectERC20Transfer
+      nonview_return _LEGACY_TOKEN_TRANSFER_PROXY.transferFrom()
+      yul_world_read returndatasize() in _transferERC721
+      yul_world_read gas() in _transferERC721
+      yul_world_read extcodesize() in _transferERC721
+      lowlevel_result proxy.call
+      yul_world_read returndatasize() in _assertContractIsDeployed
+      yul_world_read returndatasize() in _transferERC1155
+      yul_world_read gas() in _transferERC1155
+      yul_world_read extcodesize() in _transferERC1155
+  ERC721Enumerable._removeTokenFromOwnerEnumeration: partial→full (None→None) +[] -[]
+      local_index _ownedTokensIndex[lastTokenId] (write_only)
+  Keep3rV2OracleFactory.work: partial→partial (None→None) +['gasleft', 'nonview_return'] -[]
+      gasleft gasleft()
+      nonview_return KP3R.keepers()
+  Payment.approve: full→partial (None→None) +['lowlevel_result', 'yul_world_read'] -[]
+      yul_world_read extcodesize() in isContract
+      lowlevel_result target.call
+  Pool.getUserAccountData: partial→partial (None→None) +[] -['loop_cap']
+  Pool.setUserUseReserveAsCollateral: partial→partial (None→None) +[] -['loop_cap']
+  PrimitiveEngine.allocate: partial→partial (None→None) +['lowlevel_result'] -[]
+      lowlevel_result risky.staticcall
+      lowlevel_result stable.staticcall
+  PrimitiveEngine.balanceRisky: full→partial (None→None) +['lowlevel_result'] -[]
+      lowlevel_result risky.staticcall
+  PrimitiveEngine.withdraw: full→partial (None→None) +['lowlevel_result'] -[]
+      lowlevel_result address(token).call
+  RewardsManager.rescueTokens: unsupported→unsupported (yul→yul) +['lowlevel_result', 'yul_world_read'] -[]
+      yul_world_read extcodesize() in isContract
+      lowlevel_result target.call
+  SpaceMonkey.transferToAddressETH: full→unsupported (None→eth_transfer) +[] -[]
+  Staking.unstake: full→unsupported (None→eth_transfer) +[] -[]
+  TokenVault._sendETHOrWETH: full→unsupported (None→eth_transfer) +['lowlevel_result'] -[]
+      lowlevel_result who.call
+  Tranche.prefundedDeposit: full→partial (None→None) +['nonview_return'] -[]
+      nonview_return position.prefundedDeposit()
+  VotingEscrow.withdraw: partial→partial (None→None) +['nonview_return'] -[]
+      nonview_return amptToken.transfer()
+  VotingPower._stake: unsupported→unsupported (yul→yul) +['lowlevel_result', 'yul_world_read'] -[]
+      yul_world_read extcodesize() in isContract
+      lowlevel_result target.call
+  ve.merge: partial→partial (None→None) +['nonview_return'] -[]
+      nonview_return IERC20(token).transferFrom()
+
+[3] Yul 정적 판정 — 엔진·AST 대조(함수 행)
+  CErc20Delegator.redeem engine_fns ['delegateTo'] ast_fns ['delegateTo']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'control': 1}
+      ast kinds {'control': 1, 'terminate': 1}
+  CErc20Delegator.approve engine_fns ['delegateTo'] ast_fns ['delegateTo']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'control': 1}
+      ast kinds {'control': 1, 'terminate': 1}
+  Payment.approve engine_fns [] ast_fns ['verifyCallResult']
+      ast_only_fns ['verifyCallResult'] engine_only_fns []
+      engine kinds {}
+      ast kinds {'state_op': 1, 'terminate': 1}
+  History.find engine_fns ['_getMapping', '_loadAndUnpack', '_loadBounds'] ast_fns ['_getMapping', '_loadAndUnpack', '_loadBounds']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'pointer': 3}
+      ast kinds {'pointer': 1, 'state_op': 2}
+  History._clear engine_fns ['_clear'] ast_fns ['_clear']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'pointer': 1, 'unparsed': 1}
+      ast kinds {'control': 1, 'state_op': 1}
+  LockingVault.withdraw engine_fns ['_getMapping', '_loadAndUnpack', '_loadBounds', '_setBounds', 'load', 'mappingAddressToPackedAddressUint', 'mappingAddressToUnit256ArrayPtr', 'push'] ast_fns ['_getMapping', '_loadAndUnpack', '_loadBounds', '_setBounds', 'mappingAddressToPackedAddressUint', 'mappingAddressToUnit256ArrayPtr', 'push']
+      ast_only_fns [] engine_only_fns ['load']
+      engine kinds {'pointer': 8}
+      ast kinds {'pointer': 3, 'state_op': 4}
+  VestingVault.getGrant engine_fns ['mappingAddressToGrantPtr'] ast_fns ['mappingAddressToGrantPtr']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'pointer': 1}
+      ast kinds {'pointer': 1}
+  Address.functionDelegateCall engine_fns ['_verifyCallResult'] ast_fns ['_verifyCallResult']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'state_op': 1}
+      ast kinds {'state_op': 1, 'terminate': 1}
+  RewardsManager.rescueTokens engine_fns [] ast_fns ['_verifyCallResult']
+      ast_only_fns ['_verifyCallResult'] engine_only_fns []
+      engine kinds {}
+      ast kinds {'state_op': 1, 'terminate': 1}
+  VotingPower._stake engine_fns ['checkpointStorage', 'stakeStorage'] ast_fns ['_verifyCallResult', 'checkpointStorage', 'stakeStorage']
+      ast_only_fns ['_verifyCallResult'] engine_only_fns []
+      engine kinds {'pointer': 2}
+      ast kinds {'state_op': 1, 'terminate': 1, 'pointer': 2}
+  VotingPower._writeCheckpoint engine_fns ['checkpointStorage'] ast_fns ['checkpointStorage']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'pointer': 1}
+      ast kinds {'pointer': 1}
+  PrismProxy.proxyAdmin engine_fns ['proxyStorage'] ast_fns ['proxyStorage']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'pointer': 1}
+      ast kinds {'pointer': 1}
+  Consideration.fulfillAdvancedOrder engine_fns ['_applyFractionsAndTransferEach', '_assertIsValidOrderStaticcallSuccess', '_efficientHash', '_getOrderHash', '_hashDigest', '_revertWithReasonIfOneIsReturned', '_transferEth', '_verifySignature', '_verifySignatureViaERC1271'] ast_fns ['_applyFractionsAndTransferEach', '_assertIsValidOrderStaticcallSuccess', '_efficientHash', '_getOrderHash', '_hashDigest', '_revertWithReasonIfOneIsReturned', '_transferEth', '_verifySignature', '_verifySignatureViaERC1271']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'state_op': 8, 'control': 3, 'unparsed': 2}
+      ast kinds {'state_op': 13, 'control': 4, 'terminate': 1}
+  ConsiderationInternal._transfer engine_fns ['_performDirectERC20Transfer', '_revertWithReasonIfOneIsReturned', '_transferERC1155', '_transferERC721', '_transferEth'] ast_fns ['_performDirectERC20Transfer', '_revertWithReasonIfOneIsReturned', '_transferERC1155', '_transferERC721', '_transferEth']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'control': 6, 'state_op': 10}
+      ast kinds {'control': 4, 'state_op': 14, 'terminate': 4}
+  ConsiderationPure._verifyProof engine_fns ['_efficientHash'] ast_fns ['_efficientHash']
+      ast_only_fns [] engine_only_fns []
+      engine kinds {'state_op': 1}
+      ast kinds {'state_op': 1}
+  static-yul unsupported cases: ['Consideration.fulfillAdvancedOrder']
+
+[4] getter 펼치기 — 펼친 원자에서 온 기준점(centers.getter)과 iqdebug 변화
+  AOC_BEP.transferFrom getter centers ['_paused']
+      iqdebug changed ['_paused']
+  AccessControl.renounceRole getter centers ['account']
+      iqdebug changed ['account']
+  AccessControlEnumerable.grantRole getter centers ['_roleMembers[role]._inner._indexes[bytes32(uint256(uint160(account)))]']
+      iqdebug changed ['_roleMembers[role]._inner._indexes[bytes32(uint256(uint160(account)))]']
+  ArthPool.toggleCollateralPrice getter centers ['_roles[_COLLATERAL_PRICE_PAUSER].members[msg.sender]']
+      iqdebug changed []
+  BSB_StakingSmartStakers.claimDivs getter centers ['holders._inner._indexes[bytes32(uint(uint160(msg.sender)))]']
+      iqdebug changed ['firstTime[msg.sender]', 'holders._inner._indexes[bytes32(uint(uint160(msg.sender)))]', 'holders._inner._values[0]', 'holders._inner._values[1]', 'holders._inner._values[2]', 'rewardEnded[msg.sender]', 'totalEarnedTokens[msg.sender]', 'unclaimed[msg.sender]']
+  BSB_StakingStrongStakers.updateAccount getter centers ['holders._inner._indexes[bytes32(uint(uint160(account)))]']
+      iqdebug changed ['firstTime[account]', 'holders._inner._indexes[bytes32(uint(uint160(account)))]', 'holders._inner._values[0]', 'holders._inner._values[1]', 'holders._inner._values[2]', 'lastClaimedTime[account]', 'rewardEnded[account]', 'totalEarnedTokens[account]', 'unclaimed[account]']
+  ComptrollerG7._setCompSpeed getter centers ['admin']
+      iqdebug changed ['admin', 'compBorrowState[address(cToken)].block', 'compBorrowState[address(cToken)].index', 'compSpeeds[address(cToken)]', 'compSupplyState[address(cToken)].block', 'compSupplyState[address(cToken)].index']
+  DepositSecurityModule._addGuardian getter centers ['guardianIndicesOneBased[addr]']
+      iqdebug changed ['guardianIndicesOneBased[addr]']
+  ERC721._transfer getter centers ['from']
+      iqdebug changed ['from']
+  GovernorAlpha.propose getter centers ['comp.getPriorVotes()']
+      iqdebug changed ['comp', 'comp.getPriorVotes()', 'latestProposalIds[msg.sender]', 'proposalCount', 'proposals[latestProposalIds[msg.sender]].againstVotes', 'proposals[latestProposalIds[msg.sender]].endBlock', 'proposals[latestProposalIds[msg.sender]].eta', 'proposals[latestProposalIds[msg.sender]].forVotes', 'proposals[latestProposalIds[msg.sender]].startBlock', 'targets[1]', 'targets[2]', 'timelock']
+  GovernorAlpha.propose getter centers ['tribe.getPriorVotes()']
+      iqdebug changed ['latestProposalIds[msg.sender]', 'latestProposalIds[proposals[proposalCount].proposer]', 'proposalCount', 'proposals[latestProposalIds[msg.sender]].againstVotes', 'proposals[latestProposalIds[msg.sender]].endBlock', 'proposals[latestProposalIds[msg.sender]].eta', 'proposals[latestProposalIds[msg.sender]].forVotes', 'proposals[latestProposalIds[msg.sender]].startBlock', 'proposals[proposalCount].endBlock', 'proposals[proposalCount].id', 'proposals[proposalCount].proposer', 'proposals[proposalCount].startBlock']
+
+[4b] ⑶ 입구 실패 7 후보
+  AOC_BEP.transferFrom getter_centers ['_paused'] sender sender
+  AOC_BEP.updateUserInfo getter_centers [] sender sender
+  ComptrollerG7.redeemVerify getter_centers [] sender sender
+  ComptrollerG7._setCompSpeed getter_centers ['admin'] sender sender
+  AccessControl.renounceRole getter_centers ['account'] sender sender
+  ERC721._transfer getter_centers ['from'] sender sender
+  GovernorAlpha.propose getter_centers ['comp.getPriorVotes()'] sender sender
+  GovernorAlpha.propose getter_centers ['tribe.getPriorVotes()'] sender sender
+  GovernorAlpha.queue getter_centers [] sender sender
+
+[5] FeeRegistry·Staking.unstake·propose 길이
+  FeeRegistry.setFees sender sender→lit1 array_len {}
+      msg.sender {'t': 'address', 'id': 512734310028589554019061953599573913846944268299}  addresses[sender] {'hex': '0x59cfcd384746ec3035299d90782be065e466800b', 'id': 512734310028589554019061953599573913846944268299}
+  GovernorAlpha.propose sender sender→sender array_len {'calldatas': 1, 'signatures': 1, 'targets': 1, 'values': 1}
+      targets elements 3→1
+      values elements 3→1
+  GovernorAlpha.propose sender sender→sender array_len {'calldatas': 1, 'signatures': 1, 'targets': 1, 'values': 1}
+      targets elements 3→1
+      values elements 3→1
+  GovernorAlpha.queue sender sender→sender array_len {}
+  GovernorBravoDelegate.propose sender sender→sender array_len {'calldatas': 1, 'signatures': 1, 'targets': 1, 'values': 1}
+      targets elements 3→1
+      values elements 3→1
+  Staking.stake sender sender→sender array_len {}
+  Staking.unstake sender sender→sender array_len {'_validators': 5}
+      _validators elements 3→5
+
+[6] context address(this).balance
+  Address.sendValue balance 20 value 0
+  AniaLottery.withdraw balance 10 value 0
+  value_transfer_balance cases(27-46 으로 없어져야 함): []
+
+[7] eth_transfer (27-46)
+  Address.sendValue unsupported reasons ['eth_transfer'] ← b2 full/None
+      call_value  recipient.call{value: amount}
+  AniaLottery.withdraw unsupported reasons ['eth_transfer'] ← b2 full/None
+      transfer  address(msg.sender).transfer(address(this).balance)
+  ArthPoolRouter.mintFractionalARTHAndStakeWithETH unsupported reasons ['eth_transfer'] ← b2 full/None
+      opt_value  weth.deposit{value: msg.value}
+  Consideration.fulfillAdvancedOrder unsupported reasons ['yul', 'eth_transfer'] ← b2 partial/None
+      yul_call  call(…, value) in _transferEth
+  ConsiderationInternal._transfer unsupported reasons ['yul', 'eth_transfer'] ← b2 unsupported/yul
+      yul_call  call(…, value) in _transferEth
+  SpaceMonkey.transferToAddressETH unsupported reasons ['eth_transfer'] ← b2 full/None
+      transfer  recipient.transfer(amount)
+  Staking.unstake unsupported reasons ['eth_transfer'] ← b2 full/None
+      transfer  address(delegator).transfer(amount)
+  TokenVault._sendETHOrWETH unsupported reasons ['eth_transfer'] ← b2 full/None
+      call_value  who.call{value: amount}
+      opt_value  IWETH(weth).deposit{value: amount}
+
+[8] 상한 표시 케이스(27-47)
+
+[9] 함수별 evaluate 시간 상위 10 (rows time_s)
+    148.55 s  ve.merge
+      5.17 s  Payments.activePaymentBalances
+      4.81 s  Pool.getUserAccountData
+      2.20 s  Comptroller.getAccountLiquidity
+      0.76 s  Consideration.fulfillAdvancedOrder
+      0.58 s  BSB_StakingSmartStakers.claimDivs
+      0.47 s  AOC_BEP.transferFrom
+      0.43 s  Keep3rV2OracleFactory.work
+      0.42 s  BSB_StakingStrongStakers.updateAccount
+      0.39 s  ComptrollerG7._setCompSpeed
+
+[10] iqdebug·completeness·engine_check 가 d2-b.2 와 다른 함수
+  AOC_BEP.transferFrom comp partial→partial engine ok→ok iqdebug_keys 1 ['_paused']
+  AccessControl.renounceRole comp full→full engine ok→ok iqdebug_keys 1 ['account']
+  AccessControlEnumerable.grantRole comp full→full engine ok→ok iqdebug_keys 1 ['_roleMembers[role]._inner._indexes[bytes32(uint256(uint160(account)))]']
+  Address.sendValue comp full→unsupported engine ok→ok iqdebug_keys 0 []
+  AniaLottery.withdraw comp full→unsupported engine ok→ok iqdebug_keys 0 []
+  ArthPoolRouter.mintFractionalARTHAndStakeWithETH comp full→unsupported engine ok→ok iqdebug_keys 1 ['amountToSell']
+  BSB_StakingSmartStakers.claimDivs comp partial→partial engine ok→ok iqdebug_keys 8 ['firstTime[msg.sender]', 'holders._inner._indexes[bytes32(uint(uint160(msg.sender)))]', 'holders._inner._values[0]', 'holders._inner._values[1]', 'holders._inner._values[2]', 'rewardEnded[msg.sender]']
+  BSB_StakingSmartStakers.getRewardsLeft comp partial→partial engine ok→ok iqdebug_keys 1 ['extraAPY']
+  BSB_StakingStrongStakers.updateAccount comp partial→partial engine ok→ok iqdebug_keys 9 ['firstTime[account]', 'holders._inner._indexes[bytes32(uint(uint160(account)))]', 'holders._inner._values[0]', 'holders._inner._values[1]', 'holders._inner._values[2]', 'lastClaimedTime[account]']
+  BorrowLogic.executeRepay comp unsupported→unsupported engine ok→ok iqdebug_keys 14 ['IERC20(reserve.stableDebtTokenAddress).balanceOf()', 'IERC20(reserve.variableDebtTokenAddress).balanceOf()', 'IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[0]', 'IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[1]', 'IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[2]', 'IScaledBalanceToken(reserveCache.variableDebtTokenAddress).getPreviousIndex()']
+  ComptrollerG7._setCompSpeed comp partial→partial engine ok→ok iqdebug_keys 6 ['admin', 'compBorrowState[address(cToken)].block', 'compBorrowState[address(cToken)].index', 'compSpeeds[address(cToken)]', 'compSupplyState[address(cToken)].block', 'compSupplyState[address(cToken)].index']
+  Consideration.fulfillAdvancedOrder comp partial→unsupported engine ok→ok iqdebug_keys 1 ['_nonces[advancedOrder.parameters.offerer]']
+  DepositSecurityModule._addGuardian comp full→full engine ok→ok iqdebug_keys 1 ['guardianIndicesOneBased[addr]']
+  ERC721._transfer comp full→full engine ok→ok iqdebug_keys 1 ['from']
+  ERC721Enumerable._removeTokenFromOwnerEnumeration comp partial→full engine ok→ok iqdebug_keys 0 []
+  FeeRegistry.setFees comp full→full engine ok→ok iqdebug_keys 1 ['msg.sender']
+  GovernorAlpha.propose comp partial→partial engine ok→ok iqdebug_keys 15 ['comp', 'comp.getPriorVotes()', 'latestProposalIds[msg.sender]', 'proposalCount', 'proposals[latestProposalIds[msg.sender]].againstVotes', 'proposals[latestProposalIds[msg.sender]].endBlock']
+  GovernorAlpha.propose comp partial→partial engine ok→ok iqdebug_keys 26 ['latestProposalIds[msg.sender]', 'latestProposalIds[proposals[proposalCount].proposer]', 'proposalCount', 'proposals[latestProposalIds[msg.sender]].againstVotes', 'proposals[latestProposalIds[msg.sender]].endBlock', 'proposals[latestProposalIds[msg.sender]].eta']
+  GovernorAlpha.queue comp partial→partial engine ok→ok iqdebug_keys 11 ['proposalCount', 'proposals[proposalId].againstVotes', 'proposals[proposalId].endBlock', 'proposals[proposalId].eta', 'proposals[proposalId].forVotes', 'proposals[proposalId].startBlock']
+  GovernorBravoDelegate.propose comp partial→partial engine ok→ok iqdebug_keys 18 ['comp', 'comp.getPriorVotes()', 'latestProposalIds[msg.sender]', 'proposalCount', 'proposalThreshold', 'proposals[latestProposalIds[msg.sender]].againstVotes']
+  Payment.approve comp full→partial engine ok→ok iqdebug_keys 0 []
+  Pool.getUserAccountData comp partial→partial engine ok→ok iqdebug_keys 82 ['_eModeCategories[_usersEModeCategory[user]].liquidationThreshold', '_eModeCategories[_usersEModeCategory[user]].ltv', '_reservesCount', '_reservesList[3]', '_reservesList[4]', '_reservesList[5]']
+  Pool.setUserUseReserveAsCollateral comp partial→partial engine ok→ok iqdebug_keys 99 ['IERC20(reserveCache.aTokenAddress).balanceOf()', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]', 'IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()']
+  PoolConfigurator.setSupplyCap comp full→full engine ok→ok iqdebug_keys 1 ['_pool.getConfiguration().data']
+  PrimitiveEngine.allocate comp partial→partial engine ok→ok iqdebug_keys 11 ['calibrations[poolId].maturity', 'liquidity[recipient][poolId]', 'margins[msg.sender].balanceRisky', 'margins[msg.sender].balanceStable', 'reserves[poolId].blockTimestamp', 'reserves[poolId].cumulativeLiquidity']
+  PrimitiveEngine.balanceRisky comp full→partial engine ok→ok iqdebug_keys 0 []
+  PrimitiveEngine.withdraw comp full→partial engine ok→ok iqdebug_keys 2 ['margins[msg.sender].balanceRisky', 'margins[msg.sender].balanceStable']
+  SpaceMonkey.transferToAddressETH comp full→unsupported engine ok→ok iqdebug_keys 0 []
+  Staking.unstake comp full→unsupported engine ok→ok iqdebug_keys 2 ['_validators[3]', '_validators[4]']
+  StakingRewardsDualV2.setRewardRates comp full→full engine ok→ok iqdebug_keys 4 ['_arthController.getGlobalCollateralRatio()', '_stakingTokenBoostedSupply', 'rewardsToken0.balanceOf()', 'rewardsToken1.balanceOf()']
+  Strings.toHexString comp full→full engine ok→ok iqdebug_keys 1 ['length']
+  SushiToken.delegateBySig comp partial→partial engine ok→ok iqdebug_keys 1 ['block.chainid']
+  TokenVault._sendETHOrWETH comp full→unsupported engine ok→ok iqdebug_keys 0 []
+  Tranche.prefundedDeposit comp full→partial engine ok→ok iqdebug_keys 0 []
+  Tribe.transferFrom comp full→full engine ok→ok iqdebug_keys 9 ['allowances[src][msg.sender]', 'balances[dst]', 'balances[src]', 'checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].fromBlock', 'checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].votes', 'checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].fromBlock']
+  UniswapPairOracle.consult comp full→full engine ok→ok iqdebug_keys 5 ['CONSULT_LENIENCY', 'PERIOD', 'blockTimestampLast', 'price0Average._x', 'price1Average._x']
+  Units.scalefromX64 comp full→full engine ok→ok iqdebug_keys 1 ['factor']
+  UserConfiguration.getIsolationModeState comp unsupported→unsupported engine ok→ok iqdebug_keys 1 ['self.data']
+  VotingEscrow.withdraw comp partial→partial engine ok→ok iqdebug_keys 6 ['_lockedBalances[msg.sender].amount', '_lockedBalances[msg.sender].end', '_operationBalances[msg.sender].amount', '_operationBalances[msg.sender].end', 'slopeChanges[_operationBalances[msg.sender].end]', 'userPointEpoch[msg.sender]']
+  VotingPower._writeCheckpoint comp unsupported→unsupported engine yul_unsupported→yul_unsupported iqdebug_keys 2 ['newVotes', 'oldVotes']
+  ve._transferFrom comp full→full engine ok→ok iqdebug_keys 5 ['ownerToNFTokenCount[_from]', 'ownerToNFTokenCount[_to]', 'ownerToNFTokenIdList[_from][ownerToNFTokenCount[_from] - 1]', 'ownership_change[_tokenId]', 'tokenToOwnerIndex[_tokenId]']
+  ve.merge comp partial→partial engine ok→ok iqdebug_keys 11 ['epoch', 'locked[_from].amount', 'locked[_from].end', 'locked[_to].amount', 'locked[_to].end', 'ownerToNFTokenCount[msg.sender]']
+  바뀐 함수 수: 42 / 100
+
+[11] D2-44·45 영향 파일럿 함수
+  ve.merge comp partial→partial engine_check {'status': 'ok', 'rejected_to_unfilled': 0}→{'status': 'ok', 'rejected_to_unfilled': 0} iqdebug 변화 11 evaluate [148.554]
+  Comptroller.getAccountLiquidity comp partial→partial engine_check {'status': 'ok', 'rejected_to_unfilled': 0}→{'status': 'ok', 'rejected_to_unfilled': 0} iqdebug 변화 0 evaluate [2.201]
+  ComptrollerG7._setCompSpeed comp partial→partial engine_check {'status': 'ok', 'rejected_to_unfilled': 0}→{'status': 'ok', 'rejected_to_unfilled': 0} iqdebug 변화 6 evaluate [0.391]
+  UniswapPairOracle.consult comp full→full engine_check {'status': 'ok', 'rejected_to_unfilled': 0}→{'status': 'ok', 'rejected_to_unfilled': 0} iqdebug 변화 5 evaluate [0.056]
+  Payments.activePaymentBalances comp partial→partial engine_check {'status': 'ok', 'rejected_to_unfilled': 0}→{'status': 'ok', 'rejected_to_unfilled': 0} iqdebug 변화 0 evaluate [5.17]

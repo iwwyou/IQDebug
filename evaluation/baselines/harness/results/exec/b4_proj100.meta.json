@@ -1,0 +1,22 @@
+{
+ "started": "2026-12-13T00:44:39",
+ "argv": [
+  "--first",
+  "100",
+  "--cases",
+  "../../Dataset/cases_b",
+  "--out",
+  "b4_proj100"
+ ],
+ "harness_version": {
+  "case_v2.py": "267d855f9bc2",
+  "exec_record.py": "5506c702172c",
+  "run_exec_v2.py": "37cd36ef25df",
+  "common.py": "50096fa4d71f"
+ },
+ "cases_dir": "cases_b",
+ "generator": "d2-b.4",
+ "manifest_sha256": "213cf7a86ccdd99a194e5bc9ec561f44de93189f152a87fa50fabf62fef76683",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0"
+}

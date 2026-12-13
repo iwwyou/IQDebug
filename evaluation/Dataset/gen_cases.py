@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import collections
 import contextlib
+import copy
 import io
 import json
 import os
@@ -33,8 +34,9 @@ import f0_measure as F                    # noqa: E402
 import make_cases as MC                   # noqa: E402
 import storage_paths as SP                # noqa: E402
 import ast_conds as AC                    # noqa: E402
+import base_point as BP                   # noqa: E402
 
-VERSION = "d2-a.16"   # d2-a.2 (2026-12-10): constant 값 = solc AST(contract_constants), string 키 slot
+VERSION = "d2-a.17"   # d2-a.2 (2026-12-10): constant 값 = solc AST(contract_constants), string 키 slot
 #                      d2-a.3 (2026-12-10): engine_error 케이스 completeness = unsupported
 #                      d2-a.4 (2026-12-10): 키 식 바꿔 쓰기(엔진 entryKey·동등 라벨 칸) — 중첩 칸 경로 index 받기, `칸 ± 상수` 키 계산
 #                      d2-a.5 (2026-12-10): 반복 index 칸(엔진 loopIndex) — 반복 머리대로 구체 키를 만들어 채운다
@@ -51,7 +53,12 @@ VERSION = "d2-a.16"   # d2-a.2 (2026-12-10): constant 값 = solc AST(contract_co
 #                        외부 반환은 수신자 주소·함수·반환 접근이 같을 때만 같은 칸, 같은 구체 키는 값 하나(EnumerableMap baseline·IQDebug 값 불일치 수정)
 #                      d2-a.16 (2026-12-12, LOG_impl I-48 — DECISIONS 27-34·27-35): 인자가 달라질 수 있는 IReturn 칸은 비운다(ireturn_varying_args, ⊤),
 #                        컨트랙트 타입 수신자 외부 호출은 빈칸 행(contract_receiver_return) — AST(ast_conds.Walk) 로 정한다
+#                      d2-a.17 (2026-12-12, LOG_impl I-51·I-52 — DECISIONS 27-34·27-37): 컨트랙트 수신자 public getter 도 빈칸 행, 반복마다 바뀌는 수신자의
+#                        IReturn 칸 비우기, 수신자 주소 풀기(memory struct 필드 복사 따라가기·상수 주소 리터럴 별칭)
 OUT = DS / "cases_v2"
+# (2026-12-12 사용자 결정, DECISIONS 27-31·27-38 — LOG_impl I-54) 경계 중심 정본 케이스 생성(--boundary): B0 하나, 출력 cases_b
+OUT_B = DS / "cases_b"
+BOUNDARY = os.environ.get("IQDEBUG_GEN_MODE") == "boundary"
 PY = sys.executable
 C2_MAX = 2
 SENDER_GLOBALS = ("msg.sender", "tx.origin")
@@ -186,6 +193,11 @@ def slot_check(slots, walk):
 
 
 # ── 작업자(타깃 하나 = 하위 프로세스) ──────────────────────────────────────
+def _rule_a(ia):
+    """(I-71, VERIFY_I-2026-12-12-70) 케이스의 rule_a — 키·목록을 정렬해 쓴다(엔진 쪽 set 순회 순서가 해시 시드를 따라 케이스 바이트가 흔들리지 않게, 값 불변)."""
+    return {"index_vars": dict(sorted(ia["vars"].items())), "unknown": sorted(ia["unknown"])}
+
+
 def _ast_for(target, man):
     u = SP.unit_of(target)
     if u.out is None:
@@ -227,14 +239,25 @@ def worker(target, commit, irel):
         row = {"target": target, "id": tid, "definition_id": f["definition_id"], "contract": f["contract"],
                "name": f["name"], "sig": f["sig"], "tier": f["tier"], "stage": None}
         cur["row"], cur["t0"] = row, time.time()
+        # (2026-12-12, DECISIONS 27-47) 함수 시작 표시 — 타깃 상한(--timeout)에 걸렸을 때 부모가 그때 돌던 함수를 알아 건너뛰고 남은 함수로 잇는다
+        print(json.dumps({"start": {"definition_id": f["definition_id"], "contract": f["contract"], "name": f["name"],
+                                    "sig": f["sig"]}}, ensure_ascii=False), flush=True)
+        # (2026-12-12 사용자 결정, 시간 지표 취합) 함수별 단계 시간(초) — analyze(소스 로드·폐포)·structure(입력 슬롯)·
+        #   build(케이스 만들기)·evaluate(추상해석, 입력 거부로 다시 돌면 회마다). 시간 상한을 넘은 함수는 부모의 func_timeout 행이 기록한다.
+        tm = row["time_s"] = {}
+        _pc = time.perf_counter
         try:
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 row["stage"] = "analyze"
+                _t0 = _pc()
                 s = engine_api.EngineSession(str(root), tuple(info["exclude"]))
                 s.analyze_source(source)
+                tm["analyze"] = round(_pc() - _t0, 3)
                 row["stage"] = "structure"
+                _t0 = _pc()
                 s.set_target_param_types([F.engine_param_type(p["type"]) for p in f["params"]])
                 st = s.structure(contract=f["contract"], func=f["name"])
+                tm["structure"] = round(_pc() - _t0, 3)
             res = s.target_resolution() or {}
             row["resolution"] = res.get("selected_by")
             if not st.cfg.nodes or res.get("selected_by") not in MC._RESOLVE_OK:
@@ -250,6 +273,8 @@ def worker(target, commit, irel):
             row["stage"] = "build"
             # (2026-12-10, DECISIONS 27-15 경계) constant 값 = solc AST 초기식(ast_conds.contract_constants) — 엔진 평가값은 대조로만 남긴다
             consts = AC.contract_constants(ast, walk.tc) if walk is not None else {}
+            # (2026-12-13 사용자 결정 — 기준 실행이 생성자를 건너뛴다, LOG_impl I-75) 값이 소스로 정해지는 immutable(상수식·address(this))
+            imm_fixed = AC.fixed_immutables(ast, walk.tc) if walk is not None else []
             eng = MC._constants(s, f["contract"])
             row["const_diff"] = {k: [eng.get(k), consts.get(k)] for k in sorted(set(eng) | set(consts))
                                  if str(eng.get(k)).lower() != str(consts.get(k)).lower()}
@@ -258,23 +283,51 @@ def worker(target, commit, irel):
                   # (2026-12-12, DECISIONS 27-34·27-35) AST 로 정한 외부 호출 정보 — 인자가 달라지는 IReturn 칸은 비우고, 컨트랙트 타입 수신자 호출은 빈칸 행
                   "ireturn_varying": walk.varying_iface_keys() if walk is not None else set(),
                   "contract_calls": walk.contract_calls if walk is not None else [],
-                  "iface_args": walk.iface_args() if walk is not None else {}}
-            cases, stats = build_cases(f, st.debug_slots, kw, walk, irel)
+                  "iface_args": walk.iface_args() if walk is not None else {},
+                  "recv_resolved": walk.recv_resolved() if walk is not None else {},
+                  # (2026-12-12, DECISIONS 27-40) 입력 밖 값 읽기·value 전송·쓰기 전용 경로·memory 복사 키 풀이
+                  "env_reads": walk.env_reads if walk is not None else [],
+                  "value_transfers": walk.value_transfers if walk is not None else [],
+                  "write_paths": (walk.pure_write_paths, walk.read_paths) if walk is not None else (set(), set()),
+                  "key_resolved": walk.key_resolved if walk is not None else {},
+                  # (2026-12-13, LOG_impl I-75) `immutable x = address(this)` 칸의 값 = self
+                  "self_immutables": {x["name"] for x in imm_fixed if x["init"] == "self"}}
+            # (2026-12-12, DECISIONS 27-41) 정적 Yul unsupported — 엔진 footprint 표식(판정은 YulEval 과 같은 표). AST 쪽은 대조용
+            ys_engine = s.yul_static()
+            ys_ast = walk.yul_ast if walk is not None else []
+            row["yul_static"] = {"engine": ys_engine, "ast": ys_ast,
+                                 "ast_only_fns": sorted({x["fn"] for x in ys_ast} - {x["fn"] for x in ys_engine}),
+                                 "engine_only_fns": sorted({x["fn"] for x in ys_engine} - {x["fn"] for x in ys_ast})}
+            _t0 = _pc()
+            if BOUNDARY:
+                bbody, binvalid = BP.build_case(f, st.debug_slots, kw, walk)
+                cases, stats = [("B0", bbody, None)], {"comparisons": len(walk.comparisons) if walk is not None else None,
+                                                        "direct": None, "indirect": None}
+            else:
+                binvalid = None
+                cases, stats = build_cases(f, st.debug_slots, kw, walk, irel)
+            tm["build"] = round(_pc() - _t0, 3)
             row.update({"comparisons": stats["comparisons"], "direct": stats["direct"], "indirect": stats["indirect"],
                         "slot_check": slot_check(st.debug_slots, walk), "kinds": [k for k, _b, _v in cases]})
             for kind, body, variant in cases:
-                body["rule_a"] = {"index_vars": ia["vars"], "unknown": ia["unknown"]}
+                body["rule_a"] = _rule_a(ia)
                 case = {"case_id": "%s::%s.%s#%s" % (tid, f["contract"], f["sig"], kind), "case_kind": kind[:2],
                         **({"variant": variant} if variant else {}),
                         "definition_id": f["definition_id"], "target": target,
                         "file": "norm_sources/%s/%s" % (man.get("id", tid), man.get("entry", os.path.basename(target))),
                         "contract": f["contract"], "function": f["name"], "sig": f["sig"], "tier": f["tier"],
                         "visibility": f["visibility"], "mutability": f["mutability"], **body,
-                        "completeness": "full" if not body["unfilled"] else "partial",
+                        "completeness": "full" if not [u for u in body["unfilled"] if not u.get("write_only")] else "partial",
                         "observe": {"exit": ["ret", "state"]},
-                        "generator": {"version": VERSION, "engine_commit": commit,
+                        "generator": {"version": (BP.VERSION if BOUNDARY else VERSION), "engine_commit": commit,
                                       "slot_fingerprint": MC._fingerprint(st.debug_slots),
                                       "source_sha256": (man.get("sha256") or {})}}
+                # (I-75) 생성자를 건너뛰면 배포 코드의 immutable 은 케이스가 준 값만 갖는다 — 값이 소스로 정해지는 immutable 중 입력 칸(state 줄)이
+                #   아닌 것을 `immutable_fixed` 로 싣는다(IQDebug 입력 아님: 상수식은 엔진 constant, self 는 칸이 생기면 state 줄로 간다)
+                _in_state = {r.get("path") for r in case.get("state") or []}
+                _fx = [dict(x) for x in imm_fixed if x["name"] not in _in_state]
+                if _fx:
+                    case["immutable_fixed"] = _fx
                 bsum = SP.annotate_case(case)
                 case["baseline"] = {"storage_resolved": bsum["resolved"], "immutable_code_refs": bsum["immutable"],
                                     "immutable_harness": bsum["immutable_harness"],
@@ -286,8 +339,76 @@ def worker(target, commit, irel):
                 #   (2026-12-07) 엔진이 이 함수를 분석하지 못하거나(미지원 인라인 어셈블리 등 — 예외) 입력 거부가 아닌 오류 진단을 내도
                 #   케이스는 버리지 않는다 — 도구 결과로 케이스를 거르지 않는다(27-14). 상태만 `engine_check` 에 남긴다.
                 def _eval():
-                    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                        return s.evaluate(case["iqdebug"], contract=f["contract"], func=f["name"])
+                    _e0 = _pc()
+                    if os.environ.get("IQDEBUG_GEN_TEST_EVAL_SLEEP") and \
+                            os.environ.get("IQDEBUG_GEN_TEST_EVAL_SLEEP_FN", f["name"]) == f["name"]:
+                        # 회귀 테스트 전용(temp/test_gen_cap.py) — 이 함수의 evaluate 중에 시간 상한이 걸리게 한다
+                        time.sleep(float(os.environ["IQDEBUG_GEN_TEST_EVAL_SLEEP"]))
+                    try:
+                        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                            return s.evaluate(case["iqdebug"], contract=f["contract"], func=f["name"])
+                    finally:
+                        tm.setdefault("evaluate", []).append(round(_pc() - _e0, 3))
+                def _finish(case):
+                    """엔진 확인 결과(case['engine_check'])로 completeness·사유·빈칸 표시를 정하고 (crow, valid) 를 돌려준다."""
+                    # (2026-12-10) 엔진이 evaluate 에서 예외로 멈춘 케이스는 슬롯 집합이 엔진이 실제로 읽는 칸을 다 말해 준다는 근거가 없다
+                    #   (예: 인라인 어셈블리 `x.slot := …` 로 고른 칸) — full/partial 판정 대상이 아니다(DECISIONS 27-17).
+                    # (2026-12-11, DECISIONS 27-20) storage 참조 파라미터를 받는 라이브러리 함수는 가리키는 위치가 정해지지 않은
+                    #   호출자의 storage 라 실행 전 상태가 입력만으로 정해지지 않는다 — 도구가 호출 문맥 없는 storage 참조를
+                    #   모델링하지 않으므로 unsupported. 판정은 엔진 결과가 아니라 정본 태그(타입 AST)로 한다(27-14 와 충돌 없음).
+                    #   재현: count_library_storage_param.py (110 함수).
+                    st_ = case["engine_check"]["status"]
+                    # (2026-12-12, DECISIONS 27-41) 폐포(엔진 footprint)에 해석기가 거부할 Yul 이 있으면 B0 경로가 닿지 않아도 unsupported(yul)
+                    yul_static = BOUNDARY and bool(ys_engine)
+                    # (2026-12-12 사용자 결정, DECISIONS 27-46 — C8 대체) 폐포에 ETH 를 보내는 코드가 있으면 unsupported(eth_transfer) — B0 경로와 무관.
+                    #   우선순위 library_storage_param > yul > eth_transfer > engine_error, 겹치는 사유는 unsupported_reasons 목록에 모두
+                    eth = BOUNDARY and walk is not None and bool(walk.value_transfers)
+                    reasons = [r for r, on in (("library_storage_param", f["contract_kind"] == "library" and f["requires_storage_binding"]),
+                                               ("yul", st_ == "yul_unsupported" or yul_static),
+                                               ("eth_transfer", eth),
+                                               ("engine_error", st_ == "engine_error")) if on]
+                    unsup = reasons[0] if reasons else None
+                    _counted = [u for u in case["unfilled"] if not u.get("write_only")]   # (27-40 (라)) 쓰기 전용 행은 세지 않는다
+                    case["completeness"] = ("unsupported" if unsup else "full" if not _counted else "partial")
+                    if yul_static:
+                        case["yul_static"] = sorted({(x["kind"], x["what"], x["fn"]) for x in ys_engine})
+                    if reasons:
+                        case["unsupported_reasons"] = reasons
+                    if eth:
+                        case["eth_transfer"] = sorted({(x["kind"], x["text"]) for x in walk.value_transfers})
+                    if unsup:
+                        case["unsupported_reason"] = unsup
+                        # (d2-a.10) detail 은 고른 사유에 딸린 값 — 사유가 yul 일 때만 그 kind. 사유가 겹치면(예: library_storage_param 이면서
+                        #   엔진도 Yul 로 멈춤) Yul 종류는 engine_check.kind 에만 남는다(CASE_SCHEMA d2-a.10, VERIFY_I-2026-12-11-06 §2)
+                        if unsup == "yul":
+                            case["unsupported_detail"] = (case["engine_check"].get("kind") if st_ == "yul_unsupported"
+                                                          else "static:" + ",".join(sorted({x["kind"] for x in ys_engine})))
+                    MC.annotate_unfilled(case)                # (d2-a.6) 빈 칸마다 code·by(tool | generator)
+                    valid = binvalid is None
+                    if not valid:
+                        case["invalid_reason"] = binvalid             # (27-33) 사유 없는 same_cell — 생성기 결함 신호
+                    crow = {"case_id": case["case_id"], "kind": kind, "engine_check": case["engine_check"]["status"],
+                            "completeness": case["completeness"], "unsupported_reason": case.get("unsupported_reason"),
+                            "unsupported_detail": case.get("unsupported_detail"),
+                            "unfilled": len(case["unfilled"]),
+                            "unfilled_tool": sum(1 for u in case["unfilled"] if u.get("by") == "tool"),
+                            "unfilled_generator": sum(1 for u in case["unfilled"] if u.get("by") == "generator"),
+                            "unfilled_unknown": sum(1 for u in case["unfilled"] if u.get("by") is None),
+                            "baseline_ready": case["baseline"]["ready"],
+                            "evaluate_s": round(sum(tm.get("evaluate") or []), 3),
+                            **({"criterion_b_violations": len(case["range"].get("criterion_b", {}).get("violations") or []),
+                                "early_return": case["base_point"]["early_return"],
+                                "base_conflicts": len(case["base_point"]["conflicts"]),
+                                "invalid_reason": case.get("invalid_reason")} if BOUNDARY else {})}
+                    return crow, valid
+                fname = str(MC._case_file(tid, f).with_suffix("")).replace("\\", "/") + "__%s.json" % kind
+                # (2026-12-12 사용자 결정, DECISIONS 27-47) 생성 중 시간·메모리 상한에 걸려도 케이스를 버리지 않는다. B0 값은 evaluate 전에
+                #   정적으로 다 정해지므로(base_point·빈칸 행) evaluate 앞에서 그 케이스를 "pending" 으로 먼저 내보낸다. 이 함수가 상한에 걸리면
+                #   부모(main)가 pending 케이스에 generation_cap 표시를 붙여 쓴다(엔진 입력 확인 — 키 거부 → 빈칸 — 을 거치지 않은 값).
+                pend = copy.deepcopy(case)
+                pend["engine_check"] = {"status": "pending"}
+                pcrow, pvalid = _finish(pend)
+                print(json.dumps({"pending": {"case": pend, "crow": pcrow, "valid": pvalid, "file": fname}}, ensure_ascii=False), flush=True)
                 try:
                     ev = _eval()
                     errs = [d for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
@@ -305,36 +426,8 @@ def worker(target, commit, irel):
                     case["engine_check"] = ({"status": "yul_unsupported", "kind": yu.kind, "first": F.short_exc(e)[:200]}
                                             if yu is not None else
                                             {"status": "engine_error", "first": F.short_exc(e)[:200]})
-                # (2026-12-10) 엔진이 evaluate 에서 예외로 멈춘 케이스는 슬롯 집합이 엔진이 실제로 읽는 칸을 다 말해 준다는 근거가 없다
-                #   (예: 인라인 어셈블리 `x.slot := …` 로 고른 칸) — full/partial 판정 대상이 아니다(DECISIONS 27-17).
-                # (2026-12-11, DECISIONS 27-20) storage 참조 파라미터를 받는 라이브러리 함수는 가리키는 위치가 정해지지 않은
-                #   호출자의 storage 라 실행 전 상태가 입력만으로 정해지지 않는다 — 도구가 호출 문맥 없는 storage 참조를
-                #   모델링하지 않으므로 unsupported. 판정은 엔진 결과가 아니라 정본 태그(타입 AST)로 한다(27-14 와 충돌 없음).
-                #   재현: count_library_storage_param.py (110 함수).
-                st_ = case["engine_check"]["status"]
-                unsup = ("library_storage_param" if f["contract_kind"] == "library" and f["requires_storage_binding"] else
-                         "yul" if st_ == "yul_unsupported" else
-                         "engine_error" if st_ == "engine_error" else None)
-                case["completeness"] = ("unsupported" if unsup else "full" if not case["unfilled"] else "partial")
-                if unsup:
-                    case["unsupported_reason"] = unsup
-                    # (d2-a.10) detail 은 고른 사유에 딸린 값 — 사유가 yul 일 때만 그 kind. 사유가 겹치면(예: library_storage_param 이면서
-                    #   엔진도 Yul 로 멈춤) Yul 종류는 engine_check.kind 에만 남는다(CASE_SCHEMA d2-a.10, VERIFY_I-2026-12-11-06 §2)
-                    if unsup == "yul":
-                        case["unsupported_detail"] = case["engine_check"]["kind"]
-                MC.annotate_unfilled(case)                # (d2-a.6) 빈 칸마다 code·by(tool | generator)
-                valid = True
-                crow = {"case_id": case["case_id"], "kind": kind, "engine_check": case["engine_check"]["status"],
-                        "completeness": case["completeness"], "unsupported_reason": case.get("unsupported_reason"),
-                        "unsupported_detail": case.get("unsupported_detail"),
-                        "unfilled": len(case["unfilled"]),
-                        "unfilled_tool": sum(1 for u in case["unfilled"] if u.get("by") == "tool"),
-                        "unfilled_generator": sum(1 for u in case["unfilled"] if u.get("by") == "generator"),
-                        "unfilled_unknown": sum(1 for u in case["unfilled"] if u.get("by") is None),
-                        "baseline_ready": case["baseline"]["ready"]}
-                print(json.dumps({"case": case, "crow": crow, "valid": valid,
-                                  "file": str(MC._case_file(tid, f).with_suffix("")).replace("\\", "/") + "__%s.json" % kind},
-                                 ensure_ascii=False), flush=True)
+                crow, valid = _finish(case)
+                print(json.dumps({"case": case, "crow": crow, "valid": valid, "file": fname}, ensure_ascii=False), flush=True)
             row["stage"] = "ok"
             print(json.dumps({"row": row}, ensure_ascii=False), flush=True)
         except Exception as e:                                            # noqa: BLE001
@@ -343,12 +436,23 @@ def worker(target, commit, irel):
     return 0
 
 
+# (2026-12-12 사용자 결정 "생성 상한은 넉넉히", 값은 구현 세션 — DECISIONS 27-48) 생성 상한은 측정 상한(C-20, 30/60 s)과 따로 둔다.
+#   함수 상한 1200 s: B0 생성은 함수당 evaluate 1 회(입력 거부가 있으면 1 회 더, 최대 2 회). 관측 최대 함수 ve.merge 의 evaluate 는
+#     265–325 s(I-64·I-66) → 2 회 + 분석 약 660 s 의 약 1.8 배. 환경변수 IQDEBUG_GEN_FUNC_TIMEOUT 가 있으면 그 값.
+#   타깃 회차 상한 1800 s: 함수 상한 + 600 s — 함수 감시가 먼저 걸리게. 회차 상한에 걸려도 그때 돌던 함수만 target_timeout 으로
+#     표시하고 남은 함수로 다시 돈다(27-47) — 회차 상한은 함수 수와 무관하다. 회차 수 상한 200(타깃당 선정 함수 최대 44, 회차마다
+#     함수 하나 이상 끝나거나 표시된다).
+GEN_FUNC_TIMEOUT_S = 1200
+GEN_TARGET_TIMEOUT_S = 1800
+GEN_MAX_ROUNDS = 200
+
+
 def run_one(target, timeout, commit, irel, defs):
     """타깃 하나 = 하위 프로세스. 함수 하나가 메모리·시간 상한을 넘으면 그 함수만 빼고 이어 간다(make_cases.run_one 과 같은 정책)."""
     args = [PY, __file__, "--worker", target, "--commit", commit] + (["--irel"] if irel else [])
     items, done, status = [], set(), 0
-    for _round in range(50):
-        before = len(done)
+    for _round in range(GEN_MAX_ROUNDS):
+        before, started = len(done), None
         env = {**os.environ, "PYTHONIOENCODING": "utf-8", "IQDEBUG_GEN_SKIP": "\x1f".join(sorted(done)),
                "IQDEBUG_GEN_DEFS": "\x1f".join(sorted(defs or ()))}
         try:
@@ -367,8 +471,17 @@ def run_one(target, timeout, commit, irel, defs):
             items.append(it)
             if "row" in it:
                 done.add(it["row"]["definition_id"])
+            if "start" in it:
+                started = it["start"]
             cap = it.get("memory_cap") or it.get("func_timeout") or cap
         if status == "timeout" and cap is None:
+            # (2026-12-12, DECISIONS 27-47) 타깃 상한 — 그때 돌던 함수(마지막 start 중 끝나지 않은 것)를 target_timeout 으로 적고 건너뛴 뒤
+            #   남은 함수로 잇는다. 예전엔 진전이 없으면(첫 함수가 상한에 걸림) 여기서 멈춰 뒤 함수들이 시작도 못 해 케이스가 없었다.
+            if started is not None and started["definition_id"] not in done:
+                items.append({"target_timeout": {**started, "limit_s": timeout}})
+                done.add(started["definition_id"])
+                status = 0
+                continue
             if len(done) > before:
                 status = 0
                 continue
@@ -388,11 +501,19 @@ def main():
     ap.add_argument("--ids", help="타깃 id(deps id) 목록 파일")
     ap.add_argument("--defs", help="definition_id 목록 파일(시범 표본) — 그 함수들만")
     ap.add_argument("--every", type=int, default=1)
-    ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--timeout", type=int, default=GEN_TARGET_TIMEOUT_S, help="타깃 한 회차(하위 프로세스 한 번) 상한(초)")
     ap.add_argument("--irel", action="store_true", help="정수 관계 변형(CR) 켜기 — 시범 기준 27-15 (ㄷ)")
     ap.add_argument("--out", default=None, help="출력 폴더(기본 cases_v2). 범위를 좁힌 실행(--only·--ids·--defs·--every)은 반드시 명시")
+    ap.add_argument("--boundary", action="store_true", help="경계 중심 정본 케이스(B0, DECISIONS 27-31·27-38) — 기본 출력 cases_b")
     ap.add_argument("--force-replace", action="store_true", help="성공 함수 수가 0 이거나 이전 판보다 줄어도 출력 폴더를 바꿔치기한다")
     a = ap.parse_args()
+    if a.boundary:
+        os.environ["IQDEBUG_GEN_MODE"] = "boundary"          # 하위 작업자(run_one 의 env)로 전해진다
+        global BOUNDARY
+        BOUNDARY = True
+    # (27-48) 함수 상한 기본값 — 하위 작업자(run_one 의 env)는 이 환경변수로 make_cases.FUNC_TIMEOUT_S 를 읽는다
+    os.environ.setdefault("IQDEBUG_GEN_FUNC_TIMEOUT", str(GEN_FUNC_TIMEOUT_S))
+    MC.FUNC_TIMEOUT_S = int(os.environ["IQDEBUG_GEN_FUNC_TIMEOUT"])
     if a.worker:
         return worker(a.worker, a.commit, a.irel)
     # (d2-a.10, VERIFY_I-2026-12-11-07 위험 ①) 출력 폴더는 통째로 이번 실행 결과로 바뀐다 — 범위를 좁힌 실행이 기본 폴더를
@@ -400,7 +521,7 @@ def main():
     scoped = bool(a.only or a.ids or a.defs or a.every != 1)
     if a.out is None and scoped:
         ap.error("범위를 좁힌 실행(--only·--ids·--defs·--every)은 --out 을 명시해야 한다 — 출력 폴더 전체가 이 실행 결과로 바뀐다")
-    final = pathlib.Path(a.out or OUT)
+    final = pathlib.Path(a.out or (OUT_B if BOUNDARY else OUT))
     _preflight()
     # (d2-a.10, 위험 ②) 임시 폴더에 다 쓴 뒤 끝까지 성공했을 때만 바꿔치기한다 — 중간에 멈추면 기존 폴더는 그대로이고,
     #   이전 판 파일이 남을 수도 없다(I-07 의 _remove_stale 를 대신한다).
@@ -421,16 +542,33 @@ def main():
     (out / "_validate").mkdir(parents=True, exist_ok=True)
     commit = MC._engine_commit()
     manifest, invalid, rows, crows = {}, {}, [], []
+    case_defs = set()                           # 케이스(정상·_invalid·상한 표시 포함)가 있는 definition_id
     t0 = time.time()
     for n, r in enumerate(files, 1):            # 직렬(엔진 작업 — 병렬 금지)
         target, status, items = run_one(r["target"], a.timeout, commit, a.irel, defs)
         seen = set()
-        caps = {it[k].get("definition_id"): (k, it[k]) for it in items for k in ("memory_cap", "func_timeout") if k in it}
+        caps = {it[k].get("definition_id"): (k, it[k]) for it in items for k in ("memory_cap", "func_timeout", "target_timeout") if k in it}
+        # (2026-12-12 사용자 결정, DECISIONS 27-47) 상한에 걸린 함수도 케이스를 쓴다 — 최종 케이스가 없는 pending 케이스에
+        #   generation_cap 표시를 붙여 최종 케이스로 바꾼다. 값은 evaluate 전에 정적으로 정한 그대로이고 엔진 입력 확인은 거치지 않았다.
+        final_ids = {it["case"]["case_id"] for it in items if "case" in it}
+        orphans = {it["pending"]["case"]["case_id"]: it["pending"] for it in items          # 재시도 회차마다 같은 pending 이 다시 나올 수 있다
+                   if "pending" in it and it["pending"]["case"]["case_id"] not in final_ids}
+        for pd in orphans.values():
+            ck, cinfo = caps.get(pd["case"]["definition_id"]) or (("timeout" if status == "timeout" else "worker_error"), {})
+            mark = {"kind": ck, "stage": cinfo.get("stage"), "limit": cinfo.get("limit_s") or cinfo.get("cap_mb")
+                    or (a.timeout if ck == "timeout" else None), "measured": cinfo.get("sec") or cinfo.get("mb"),
+                    "filled_by": "static_before_evaluate", "engine_checked": False}
+            pd["case"]["engine_check"] = {"status": ck}
+            pd["case"]["generation_cap"] = mark
+            pd["crow"].update({"engine_check": ck, "generation_cap": ck, "evaluate_s": None})
+            items.append({"case": pd["case"], "crow": pd["crow"], "valid": pd["valid"], "file": pd["file"]})
+            final_ids.add(pd["case"]["case_id"])
         for it in items:
             if "row" in it:
                 rows.append(it["row"])
                 seen.add(it["row"]["definition_id"])
             if "case" in it:
+                case_defs.add(it["case"]["definition_id"])
                 crows.append(it["crow"])
                 sub = out if it.get("valid", True) else out / "_invalid"
                 p = sub / it["file"]
@@ -449,9 +587,11 @@ def main():
     (out / "_validate" / "cases.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in crows), encoding="utf-8")
     C = collections.Counter
     ok = [x for x in rows if x["stage"] == "ok"]
-    summary = {"generator": VERSION, "engine_commit": commit, "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    summary = {"generator": (BP.VERSION if BOUNDARY else VERSION), "mode": ("boundary" if BOUNDARY else "c0c2c3"), "engine_commit": commit, "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
                "scope": a.only or (os.path.basename(a.defs) if a.defs else None) or (os.path.basename(a.ids) if a.ids else None) or "every %d" % a.every, "irel": a.irel,
                "functions": len(rows), "stage": dict(C(x["stage"] for x in rows)),
+               # (I-64) 함수 시간 상한·타깃 상한도 판 기록에 남긴다(상한을 바꾸면 생성기 설정 변경)
+               "func_timeout_s": MC.FUNC_TIMEOUT_S, "target_timeout_s": a.timeout,
                "cases": len(manifest), "invalid_cases": len(invalid), "kinds": dict(C(c["kind"][:2] for c in crows)),
                "cases_per_function": dict(C(len(x.get("kinds") or []) for x in ok)),
                "with_direct_comparison": sum(1 for x in ok if x.get("direct")),
@@ -465,6 +605,23 @@ def main():
                "unfilled_by": {"tool": sum(c.get("unfilled_tool", 0) for c in crows),
                                "generator": sum(c.get("unfilled_generator", 0) for c in crows),
                                "unknown": sum(c.get("unfilled_unknown", 0) for c in crows)}}
+    # (2026-12-12 사용자 결정, 시간 지표 취합) 함수별 evaluate 시간의 꼬리 지표 — 원시값은 _validate/rows.jsonl 의 time_s.
+    #   시간 상한을 넘은 함수(func_timeout·timeout)는 값이 없으므로 "상한 이상" 수로 따로 센다.
+    ev = sorted(sum((x.get("time_s") or {}).get("evaluate") or []) for x in rows if (x.get("time_s") or {}).get("evaluate"))
+    summary["evaluate_time_s"] = {"n": len(ev), "max": ev[-1] if ev else None,
+                                  "p50": ev[(len(ev) - 1) // 2] if ev else None,
+                                  "p90": ev[min(len(ev) - 1, int(0.9 * len(ev)))] if ev else None,
+                                  "mean": round(sum(ev) / len(ev), 3) if ev else None,
+                                  "over_60s": sum(1 for v in ev if v > 60),
+                                  "at_or_over_limit": sum(1 for x in rows if x["stage"] in ("func_timeout", "target_timeout", "timeout"))}
+    # (2026-12-12 사용자 결정, DECISIONS 27-47) 상한 표시 케이스 수(값의 질이 다를 수 있어 따로 센다)와 케이스 없는 함수 수(0 이어야 한다 —
+    #   0 이 아니면 생성기 결함, 묶음 멈춤 규칙의 "새 결함 유형")
+    summary["generation_cap_cases"] = dict(C(c["generation_cap"] for c in crows if c.get("generation_cap")))
+    # (VERIFY_I-2026-12-12-66 §2(1)) 상한 표시 케이스의 completeness 는 엔진 입력 확인(키 거부 → 빈칸)을 거치지 않은 정적 판정이다 —
+    #   판정 점검·논문 집계에서 섞이지 않게 따로 센다. `completeness` 는 예전대로 전체.
+    summary["completeness_engine_checked"] = dict(C(c["completeness"] for c in crows if not c.get("generation_cap")))
+    summary["completeness_generation_cap"] = dict(C(c["completeness"] for c in crows if c.get("generation_cap")))
+    summary["functions_without_case"] = sorted(x["definition_id"] for x in rows if x["definition_id"] not in case_defs)
     (out / "manifest.json").write_text(json.dumps({"summary": summary, "cases": manifest, "invalid": invalid},
                                                   ensure_ascii=False, indent=1), encoding="utf-8")
     refuse = _swap_guard(final, rows, summary)

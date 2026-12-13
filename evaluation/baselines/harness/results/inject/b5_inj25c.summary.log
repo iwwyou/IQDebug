@@ -1,0 +1,279 @@
+# 1. 표본 25 (eligible 99), 판 {'case_v2.py': '4e3db9b3f3f6', 'exec_record.py': 'bdc656238324', 'run_exec_v2.py': 'f28de96a2a3c', 'common.py': '50096fa4d71f', 'inject_v2.py': 'e8df1cb87b95', 'run_inject_v2.py': 'c1514524bdb6'}
+  [0] AOC_BEP_5f9c6dc0::AOC_BEP.updateUserInfo(address,uint256,uint256)#B0  group=full|-|cap=none
+  [1] BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0  group=unsupported|-|cap=none
+  [2] Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#B0  group=partial|-|cap=none
+  [3] Address_e3215d42::Address.sendValue(address payable,uint256)#B0  group=unsupported|eth|cap=none
+  [4] BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.updateAccount(address,bool,bool)#B0  group=partial|-|cap=none
+  [5] Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0  group=unsupported|eth|cap=none
+  [6] Staking_ee890a71::Staking.stake(address)#B0  group=full|-|cap=none
+  [7] UniswapPairOracle_438dc37b::UniswapPairOracle.consult(address,uint256)#B0  group=full|-|cap=none
+  [8] GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0  group=partial|-|cap=none
+  [9] IncentivizedERC20_6e26a343::IncentivizedERC20.transferFrom(address,address,uint256)#B0  group=full|-|cap=none
+  [10] Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#B0  group=partial|-|cap=none
+  [11] Pool_ed7a711b::Pool.getUserAccountData(address)#B0  group=partial|-|cap=none
+  [12] Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#B0  group=partial|-|cap=none
+  [13] AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0  group=partial|-|cap=none
+  [14] AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0  group=full|-|cap=none
+  [15] AniaLottery_2f084b1e::AniaLottery.withdraw()#B0  group=unsupported|eth|cap=none
+  [16] BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()#B0  group=partial|-|cap=none
+  [17] ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#B0  group=partial|-|cap=none
+  [18] DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0  group=full|-|cap=none
+  [19] ERC721Enumerable_60ece1e3::ERC721Enumerable._removeTokenFromOwnerEnumeration(address,uint256)#B0  group=full|-|cap=none
+  [20] ERC721Enumerable_b7fa0b84::ERC721Enumerable._addTokenToOwnerEnumeration(address,uint256)#B0  group=full|-|cap=none
+  [21] GovernorAlpha_d86ca7f9::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0  group=partial|-|cap=none
+  [22] GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0  group=partial|-|cap=none
+  [23] GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0  group=partial|-|cap=none
+  [24] Payment_5f352aea::Payment.approve(address,address,uint256)#B0  group=unsupported|-|cap=none
+  덮은 표지: cg2_mock, cg2_tuple, chainid_read, completeness:full, completeness:partial, completeness:unsupported, context, env_mock, immutable, inherit_harness, msg_value, other_code, private, storage, storage_array_length, storage_mapping_or_array, storage_mapping_struct, storage_struct, target_balance, target_balance_read
+
+# 2. 도구별 행 분포
+  W1 (25 행)
+    setup          {'"OK"': 25}
+    setup_stage    {'null': 25}
+    cause          {'null': 25}
+    manual_check   {'false': 25}
+    dep_mode       {'"none"': 10, '"mocked"': 15}
+    termination    {'"return"': 18, '"revert"': 7}
+    goal_reached   {'true': 25}
+  W2 (25 행)
+    setup          {'"OK"': 25}
+    setup_stage    {'null': 25}
+    cause          {'null': 25}
+    manual_check   {'false': 25}
+    dep_mode       {'"none"': 10, '"mocked"': 15}
+    termination    {'"return"': 18, '"revert"': 7}
+    goal_reached   {'true': 25}
+  W3b (25 행)
+    setup          {'"OK"': 25}
+    setup_stage    {'null': 25}
+    cause          {'null': 25}
+    manual_check   {'false': 25}
+    dep_mode       {'"none"': 10, '"mocked"': 15}
+    termination    {'"return"': 18, '"revert"': 7}
+    goal_reached   {'true': 25}
+
+# 3. B.1 수치 — 워크플로 층(prep)
+  W1
+    A_access.entry_artifact                    n=25 sum=25 min=1 med=1 max=1
+    A_access.harness_contract                  n=25 sum=10 min=0 med=0 max=1
+    A_access.public_entry                      n=25 sum=0 min=0 med=0 max=0
+    A_code_harness                             n=25 sum=50 min=1 med=2 max=6
+    A_env.code_set                             n=25 sum=50 min=1 med=2 max=6
+    A_env.env_emitted                          n=25 sum=302 min=11 med=12 max=17
+    A_env.env_emitted_detail.balance_set       n=25 sum=77 min=2 med=3 max=8
+    A_env.env_emitted_detail.context_actions   n=25 sum=225 min=9 med=9 max=9
+    A_env.env_required                         n=25 sum=24 min=0 med=1 max=3
+    A_env.node_start                           n=25 sum=0 min=0 med=0 max=0
+    A_env.nonce_set                            n=25 sum=27 min=1 med=1 max=2
+    A_slot_harness.other                       n=25 sum=51 min=0 med=0 max=12
+    A_slot_harness.target                      n=25 sum=128 min=0 med=5 max=17
+    A_slot_harness.total                       n=25 sum=179 min=0 med=5 max=21
+    A_slot_tool                                n=25 sum=0 min=0 med=0 max=0
+    E_src                                      n=25 sum=0 min=0 med=0 max=0
+    F_cli                                      {'null': 25}
+    L_add                                      n=25 sum=1354 min=52 med=54 max=64
+    cause                                      {'null': 25}
+    dep_mode                                   {'"none"': 10, '"mocked"': 15}
+    env_mismatch_unread                        {'[]': 25}
+    goal_reached                               {'true': 25}
+    manual_check                               {'false': 25}
+    setup                                      {'"OK"': 25}
+    setup_stage                                {'null': 25}
+    termination                                {'"return"': 18, '"revert"': 7}
+  W2
+    A_access.entry_artifact                    n=25 sum=0 min=0 med=0 max=0
+    A_access.harness_contract                  n=25 sum=10 min=0 med=0 max=1
+    A_access.public_entry                      n=25 sum=0 min=0 med=0 max=0
+    A_code_harness                             n=25 sum=50 min=1 med=2 max=6
+    A_env.code_set                             n=25 sum=50 min=1 med=2 max=6
+    A_env.env_emitted                          n=25 sum=277 min=10 med=11 max=16
+    A_env.env_emitted_detail.balance_set       n=25 sum=77 min=2 med=3 max=8
+    A_env.env_emitted_detail.context_actions   n=25 sum=200 min=8 med=8 max=8
+    A_env.env_required                         n=25 sum=24 min=0 med=1 max=3
+    A_env.node_start                           n=25 sum=25 min=1 med=1 max=1
+    A_env.nonce_set                            n=25 sum=27 min=1 med=1 max=2
+    A_slot_harness.other                       n=25 sum=51 min=0 med=0 max=12
+    A_slot_harness.target                      n=25 sum=128 min=0 med=5 max=17
+    A_slot_harness.total                       n=25 sum=179 min=0 med=5 max=21
+    A_slot_tool                                n=25 sum=0 min=0 med=0 max=0
+    E_src                                      n=25 sum=0 min=0 med=0 max=0
+    F_cli.commands                             n=25 sum=383 min=7 med=13 max=39
+    F_cli.slot_args                            n=25 sum=179 min=0 med=5 max=21
+    L_add                                      n=25 sum=0 min=0 med=0 max=0
+    cause                                      {'null': 25}
+    dep_mode                                   {'"none"': 10, '"mocked"': 15}
+    env_mismatch_unread                        {'["block.prevrandao"]': 25}
+    goal_reached                               {'true': 25}
+    manual_check                               {'false': 25}
+    setup                                      {'"OK"': 25}
+    setup_stage                                {'null': 25}
+    termination                                {'"return"': 18, '"revert"': 7}
+  W3b
+    A_access.entry_artifact                    n=25 sum=25 min=1 med=1 max=1
+    A_access.harness_contract                  n=25 sum=10 min=0 med=0 max=1
+    A_access.public_entry                      n=25 sum=0 min=0 med=0 max=0
+    A_code_harness                             n=25 sum=50 min=1 med=2 max=6
+    A_env.code_set                             n=25 sum=50 min=1 med=2 max=6
+    A_env.env_emitted                          n=25 sum=327 min=12 med=13 max=18
+    A_env.env_emitted_detail.balance_set       n=25 sum=77 min=2 med=3 max=8
+    A_env.env_emitted_detail.context_actions   n=25 sum=250 min=10 med=10 max=10
+    A_env.env_required                         n=25 sum=24 min=0 med=1 max=3
+    A_env.node_start                           n=25 sum=25 min=1 med=1 max=1
+    A_env.nonce_set                            n=25 sum=27 min=1 med=1 max=2
+    A_slot_harness.other                       n=25 sum=51 min=0 med=0 max=12
+    A_slot_harness.target                      n=25 sum=128 min=0 med=5 max=17
+    A_slot_harness.total                       n=25 sum=179 min=0 med=5 max=21
+    A_slot_tool                                n=25 sum=0 min=0 med=0 max=0
+    E_src                                      n=25 sum=0 min=0 med=0 max=0
+    F_cli                                      {'null': 25}
+    L_add                                      n=25 sum=100 min=4 med=4 max=4
+    cause                                      {'null': 25}
+    dep_mode                                   {'"none"': 10, '"mocked"': 15}
+    env_mismatch_unread                        {'[]': 25}
+    goal_reached                               {'true': 25}
+    manual_check                               {'false': 25}
+    setup                                      {'"OK"': 25}
+    setup_stage                                {'null': 25}
+    termination                                {'"return"': 18, '"revert"': 7}
+  기준 층(prep_base, 도구와 무관 — W1 행 기준)
+    A_access.exposed_call                      n=25 sum=8 min=0 med=0 max=1
+    A_access.harness_contract                  n=25 sum=10 min=0 med=0 max=1
+    A_access.public_entry                      n=25 sum=0 min=0 med=0 max=0
+    A_code_harness                             n=25 sum=66 min=1 med=2 max=11
+    A_env.code_set                             n=25 sum=66 min=1 med=2 max=11
+    A_env.ctor_dep_config_required             n=25 sum=2 min=0 med=0 max=2
+    A_env.immutable_fixed_patch                n=25 sum=2 min=0 med=0 max=1
+    A_env.immutable_patch                      n=25 sum=10 min=0 med=0 max=8
+    A_env.library_deploy                       n=25 sum=13 min=0 med=0 max=6
+    A_env.mock_rounds                          n=25 sum=36 min=1 med=1 max=5
+    A_env.node_start                           n=25 sum=25 min=1 med=1 max=1
+    A_env.runtime_link_refs                    n=25 sum=37 min=0 med=0 max=18
+    A_env.storage_words                        n=25 sum=277 min=0 med=8 max=39
+    A_env.target_balance                       n=25 sum=3 min=0 med=0 max=1
+    A_env.target_nonce                         n=25 sum=25 min=1 med=1 max=1
+    C_slot.dynamic                             n= 7 sum=40 min=4 med=4 max=10
+    C_slot.mapping                             n=20 sum=232 min=1 med=8 max=50
+    C_slot.nested_mapping                      n= 5 sum=8 min=1 med=1 max=3
+    C_slot.packed                              n= 9 sum=62 min=1 med=2 max=28
+    C_slot.rows                                n=25 sum=293 min=0 med=8 max=52
+    C_slot.simple                              n=16 sum=45 min=1 med=2 max=7
+    C_slot.struct                              n=15 sum=176 min=1 med=7 max=46
+    E_src.private_patch_lines                  n=25 sum=3 min=0 med=0 max=1
+    R_dep.cg2_receivers                        n=25 sum=18 min=0 med=0 max=4
+    R_dep.ctor.deploy                          {'"harness_subcontract"': 8, '"library"': 2, '"contract"': 15}
+    R_dep.ctor.deploy_contract                 {'"AOC_BEP"': 2, 'null': 2, '"Comptroller"': 1, '"BSB_StakingStrongStakers"': 1, '"Consideration"': 1, '"Staking"': 1, '"UniswapPairOracle"': 1, '"GovernorAlpha"': 3, '"IncentivizedERC20"': 1, '"Keep3rV2OracleFactory"': 1, '"Pool"': 2, '"AccessControlEnumerable"': 1, '"AniaLottery"': 1, '"BSB_StakingSmartStakers"': 1, '"ComptrollerG7"': 1, '"DepositSecurityModule"': 1, '"ERC721Enumerable"': 2, '"GovernorBravoDelegate"': 1, '"Payment"': 1}
+    R_dep.ctor.deps                            n=25 sum=6 min=0 med=0 max=6
+    R_dep.ctor.in_branch_sites                 n=25 sum=0 min=0 med=0 max=0
+    R_dep.ctor.in_try_sites                    n=25 sum=0 min=0 med=0 max=0
+    R_dep.ctor.kinds.arg_or_state              n= 1 sum=1 min=1 med=1 max=1
+    R_dep.ctor.kinds.computed                  n= 1 sum=5 min=5 med=5 max=5
+    R_dep.ctor.library_link                    n=25 sum=0 min=0 med=0 max=0
+    R_dep.ctor.receivers                       n=25 sum=2 min=0 med=0 max=2
+    R_dep.ctor.receivers_list                  {'[]': 24, '[{"root": "param:factory", "kind": "arg_or_state", "sites": ': 1}
+    R_dep.ctor.status                          {'"ok"': 25}
+    R_dep.env_mocks                            n=25 sum=10 min=0 med=0 max=3
+    R_dep.libraries                            n=25 sum=13 min=0 med=0 max=6
+    R_dep.total_runtime                        n=25 sum=41 min=0 med=1 max=10
+    R_env.context                              n=25 sum=24 min=0 med=1 max=3
+    R_env.total                                n=25 sum=24 min=0 med=1 max=3
+    R_input.params                             n=25 sum=57 min=0 med=2 max=5
+    R_input.sender                             n=25 sum=25 min=1 med=1 max=1
+    R_input.total                              n=25 sum=83 min=1 med=3 max=6
+    R_input.value                              n=25 sum=1 min=0 med=0 max=1
+    R_state.immutable_rows                     n=25 sum=10 min=0 med=0 max=8
+    R_state.storage_ref_fields                 n=25 sum=110 min=0 med=0 max=71
+    R_state.storage_rows                       n=25 sum=293 min=0 med=8 max=52
+    R_state.total                              n=25 sum=413 min=0 med=9 max=81
+    layer                                      {'"base"': 25}
+
+# 4. 항목 상태 (도구 × 종류)
+  W1: block.basefee {'넣음': 25}; block.coinbase {'넣음': 25}; block.gaslimit {'넣음': 25}; block.number {'넣음': 25}; block.prevrandao {'넣음': 25}; block.timestamp {'넣음': 25}; cg2_mock {'넣음': 51}; chainid {'넣음': 25}; env_mock {'넣음': 23}; immutable {'넣음': 4}; msg_value {'넣음': 25}; nonce {'넣음': 27}; other_balance {'넣음': 4}; other_code {'넣음': 2}; sender_balance {'넣음': 24}; storage {'넣음': 128}; target_balance {'넣음': 25}; target_code {'넣음': 21}; tx.gasprice {'넣음': 25}; tx.origin {'넣음': 25}
+  W2: block.basefee {'넣음': 25}; block.coinbase {'넣음': 25}; block.gaslimit {'넣음': 25}; block.number {'넣음': 25}; block.prevrandao {'다름': 25}; block.timestamp {'넣음': 25}; cg2_mock {'넣음': 51}; chainid {'넣음': 25}; env_mock {'넣음': 23}; immutable {'넣음': 4}; msg_value {'넣음': 25}; nonce {'넣음': 27}; other_balance {'넣음': 4}; other_code {'넣음': 2}; sender_balance {'넣음': 24}; storage {'넣음': 128}; target_balance {'넣음': 25}; target_code {'넣음': 21}; tx.gasprice {'넣음': 25}; tx.origin {'넣음': 25}
+    '넣음' 아님: block.prevrandao 다름 × 25 → TOOL_NO_MEANS 항목
+  W3b: block.basefee {'넣음': 25}; block.coinbase {'넣음': 25}; block.gaslimit {'넣음': 25}; block.number {'넣음': 25}; block.prevrandao {'넣음': 25}; block.timestamp {'넣음': 25}; cg2_mock {'넣음': 51}; chainid {'넣음': 25}; env_mock {'넣음': 23}; immutable {'넣음': 4}; msg_value {'넣음': 25}; nonce {'넣음': 27}; other_balance {'넣음': 4}; other_code {'넣음': 2}; sender_balance {'넣음': 24}; storage {'넣음': 128}; target_balance {'넣음': 25}; target_code {'넣음': 21}; tx.gasprice {'넣음': 25}; tx.origin {'넣음': 25}
+
+# 5. 결과 대조와 A_proj
+  W1 {'outcome=same|post_same=True': 25}
+  W2 {'outcome=same|post_same=None': 25}
+  W3b {'outcome=same|post_same=True': 25}
+  A_proj W1: projects=22 target_build={'project_create': 22, 'solc_pin': 22, 'remappings': 1, 'lib_precompile': 2} additional={'dep_install': 22, 'remappings': 22, 'test_file': 22} total={'project_create': 22, 'solc_pin': 22, 'remappings': 23, 'lib_precompile': 2, 'dep_install': 22, 'test_file': 22}
+  A_proj W2: projects=22 target_build={'project_create': 22, 'solc_pin': 22, 'remappings': 1, 'lib_precompile': 2} additional={'target_build_by_harness': 22} total={'project_create': 22, 'solc_pin': 22, 'remappings': 1, 'lib_precompile': 2, 'target_build_by_harness': 22}
+  A_proj W3b: projects=22 target_build={'project_create': 22, 'solc_pin': 22, 'remappings': 1, 'lib_precompile': 2} additional={'script': 22} total={'project_create': 22, 'solc_pin': 22, 'remappings': 1, 'lib_precompile': 2, 'script': 22}
+
+# 6. b5_inj25c 대 b5_inj25b (같은 (케이스, 도구) 행)
+  W1 AOC_BEP.updateUserInfo(address,uint256,uint256)#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 AOC_BEP.updateUserInfo(address,uint256,uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b AOC_BEP.updateUserInfo(address,uint256,uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 BorrowLogic.executeRepay(mapping(address => struct prep 다른 잎 ['env_mismatch_unread']
+  W2 BorrowLogic.executeRepay(mapping(address => struct prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b BorrowLogic.executeRepay(mapping(address => struct prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 Comptroller.getAccountLiquidity(address)#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 Comptroller.getAccountLiquidity(address)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b Comptroller.getAccountLiquidity(address)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 Address.sendValue(address payable,uint256)#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 Address.sendValue(address payable,uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b Address.sendValue(address payable,uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 BSB_StakingStrongStakers.updateAccount(address,boo prep 다른 잎 ['env_mismatch_unread']
+  W2 BSB_StakingStrongStakers.updateAccount(address,boo prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b BSB_StakingStrongStakers.updateAccount(address,boo prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 Consideration.fulfillAdvancedOrder(struct Advanced prep 다른 잎 ['env_mismatch_unread']
+  W2 Consideration.fulfillAdvancedOrder(struct Advanced prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b Consideration.fulfillAdvancedOrder(struct Advanced prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 Staking.stake(address)#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 Staking.stake(address)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b Staking.stake(address)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 UniswapPairOracle.consult(address,uint256)#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 UniswapPairOracle.consult(address,uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b UniswapPairOracle.consult(address,uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 GovernorAlpha.propose(address[],uint256[],string[] prep 다른 잎 ['env_mismatch_unread']
+  W2 GovernorAlpha.propose(address[],uint256[],string[] prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b GovernorAlpha.propose(address[],uint256[],string[] prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 IncentivizedERC20.transferFrom(address,address,uin prep 다른 잎 ['env_mismatch_unread']
+  W2 IncentivizedERC20.transferFrom(address,address,uin prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b IncentivizedERC20.transferFrom(address,address,uin prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 Keep3rV2OracleFactory.work()#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 Keep3rV2OracleFactory.work()#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b Keep3rV2OracleFactory.work()#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 Pool.getUserAccountData(address)#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 Pool.getUserAccountData(address)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b Pool.getUserAccountData(address)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 Pool.setUserUseReserveAsCollateral(address,bool)#B prep 다른 잎 ['env_mismatch_unread']
+  W2 Pool.setUserUseReserveAsCollateral(address,bool)#B prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b Pool.setUserUseReserveAsCollateral(address,bool)#B prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 AOC_BEP.transferFrom(address,address,uint256)#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 AOC_BEP.transferFrom(address,address,uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b AOC_BEP.transferFrom(address,address,uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 AccessControlEnumerable.grantRole(bytes32,address) prep 다른 잎 ['env_mismatch_unread']
+  W2 AccessControlEnumerable.grantRole(bytes32,address) prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b AccessControlEnumerable.grantRole(bytes32,address) prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 AniaLottery.withdraw()#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 AniaLottery.withdraw()#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b AniaLottery.withdraw()#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 BSB_StakingSmartStakers.claimDivs()#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 BSB_StakingSmartStakers.claimDivs()#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b BSB_StakingSmartStakers.claimDivs()#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 ComptrollerG7._setCompSpeed(contract CToken,uint25 prep 다른 잎 ['env_mismatch_unread']
+  W2 ComptrollerG7._setCompSpeed(contract CToken,uint25 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b ComptrollerG7._setCompSpeed(contract CToken,uint25 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 DepositSecurityModule._addGuardian(address)#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 DepositSecurityModule._addGuardian(address)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b DepositSecurityModule._addGuardian(address)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 ERC721Enumerable._removeTokenFromOwnerEnumeration( prep 다른 잎 ['env_mismatch_unread']
+  W2 ERC721Enumerable._removeTokenFromOwnerEnumeration( prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b ERC721Enumerable._removeTokenFromOwnerEnumeration( prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 ERC721Enumerable._addTokenToOwnerEnumeration(addre prep 다른 잎 ['env_mismatch_unread']
+  W2 ERC721Enumerable._addTokenToOwnerEnumeration(addre prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b ERC721Enumerable._addTokenToOwnerEnumeration(addre prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 GovernorAlpha.propose(address[],uint256[],string[] prep 다른 잎 ['env_mismatch_unread']
+  W2 GovernorAlpha.propose(address[],uint256[],string[] prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b GovernorAlpha.propose(address[],uint256[],string[] prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 GovernorAlpha.queue(uint256)#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 GovernorAlpha.queue(uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b GovernorAlpha.queue(uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 GovernorBravoDelegate.propose(address[],uint256[], prep 다른 잎 ['env_mismatch_unread']
+  W2 GovernorBravoDelegate.propose(address[],uint256[], prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b GovernorBravoDelegate.propose(address[],uint256[], prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W1 Payment.approve(address,address,uint256)#B0 prep 다른 잎 ['env_mismatch_unread']
+  W2 Payment.approve(address,address,uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  W3b Payment.approve(address,address,uint256)#B0 prep 다른 잎 ['env_mismatch_unread', 'setup', 'cause']
+  차이 수: {('W1', 'prep'): 25, ('W2', 'prep'): 25, ('W3b', 'items'): 25, ('W3b', 'prep'): 25}

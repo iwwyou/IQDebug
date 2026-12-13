@@ -1,0 +1,65 @@
+AOC_BEP_5f9c6dc0 | AOC_BEP.initialize() | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:227
+AaveProtocolDataProvider_bf88b1b0 | AaveProtocolDataProvider.getAllReservesTokens() | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:405
+ArthPoolInvestorForV2_6f02898f | ArthPoolInvestorForV2.mintRedeemPart1(uint256) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:156
+ArthPool_bebc77b4 | ArthPool.getCollateralGMUBalance() | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:206
+BorrowLogic_7463c8f8 | BorrowLogic.executeBorrow(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteBorrowParams) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:220, temp/test_index_deps.py:222
+BridgeLogic_b7dd98b9 | BridgeLogic.mintUnbacked(struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,address,uint256,address,uint16) | temp/test_dataset_regressions.py CASES (logic/BridgeLogic.sol, mintUnbacked) — F0 워커로 그 함수만 돌리는 회귀 시험 / 기록에 함수 이름으로 나옴: evaluation/DECISIONS.md:298, evaluation/KNOWN_ISSUES.md:617
+CDaiDelegate_e70ffc25 | CDaiDelegate.accrueInterest() | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:401
+CToken_1ad2fa00 | CToken.initialize(contract ComptrollerInterface,contract InterestRateModel,uint256,string,string,uint8) | 기록에 함수 이름으로 나옴: evaluation/DECISIONS.md:140
+CompoundLens_abf584a1 | CompoundLens.getGovBravoProposals(contract GovernorBravoInterface,uint256[]) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:398
+ComptrollerG7_94a080c0 | ComptrollerG7.borrowAllowed(address,address,uint256) | 기록에 함수 이름으로 나옴: evaluation/DECISIONS.md:84, evaluation/INPUT_KEY_MODEL_DESIGN.md:304
+Comptroller_7c2ded7e | Comptroller.updateCompSupplyIndex(address) | 기록에 함수 이름으로 나옴: Interpreter/Engine.py:2200, temp/test_block_scope_join.py:3
+ConsiderationInternal_1aec7f11 | ConsiderationInternal._performFinalChecksAndExecuteOrders(struct AdvancedOrder[],struct Execution[]) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:442, evaluation/KNOWN_ISSUES.md:474
+ConsiderationPure_ff30358e | ConsiderationPure._applyCriteriaResolvers(struct AdvancedOrder[],struct CriteriaResolver[]) | temp/test_dataset_regressions.py CASES (contracts/lib/ConsiderationPure.sol, _applyCriteriaResolvers) — F0 워커로 그 함수만 돌리는 회귀 시험
+ConsiderationPure_ff30358e | ConsiderationPure._convertOrdersToAdvanced(struct Order[]) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:398
+Controller_5e5fc878 | Controller.lendAllowed(address,address,uint256) | 기록에 함수 이름으로 나옴: Interpreter/Semantics/Evaluation.py:2271
+ERC1155_04877cd1 | ERC1155._doSafeTransferAcceptanceCheck(address,address,address,uint256,uint256,bytes) | 기록에 함수 이름으로 나옴: Interpreter/Engine.py:2257, evaluation/KNOWN_ISSUES.md:302
+ERC721_fefff26c | ERC721._burn(uint256) | evaluation/KNOWN_ISSUES.md:158 (frax ERC721 `_burn`), :159
+ERC721_fefff26c | ERC721._transfer(address,address,uint256) | evaluation/KNOWN_ISSUES.md:158 "frax ERC721 `transferFrom`·`_transfer`·`_burn`" (단위 = frax ERC721.sol)
+ERC721_fefff26c | ERC721.ownerOf(uint256) | 기록에 함수 이름으로 나옴: Interpreter/Semantics/Evaluation.py:2267, evaluation/INPUT_KEY_MODEL_DESIGN.md:319, evaluation/KNOWN_ISSUES.md:157, evaluation/KNOWN_ISSUES.md:485
+ERC721_fefff26c | ERC721.tokenByIndex(uint256) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:153
+ERC721_fefff26c | ERC721.tokenOfOwnerByIndex(address,uint256) | evaluation/KNOWN_ISSUES.md:153 "frax ERC721 `tokenByIndex`·`tokenOfOwnerByIndex` 통과"
+ERC721_fefff26c | ERC721.transferFrom(address,address,uint256) | 기록에 "frax" 단서와 함께 나옴: evaluation/KNOWN_ISSUES.md:158
+EnumerableMap_0fe8f604 | EnumerableMap._remove(struct EnumerableMap.Map,bytes32) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:244
+FullMath_3af4673b | FullMath.mulDivRoundingUp(uint256,uint256,uint256) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:213
+FundsReceiver_22aff7d7 | FundsReceiver.drain() | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:144
+GenericLogic_9e5b23cc | GenericLogic.calculateUserAccountData(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.CalculateUserAccountDataParams) | 기록에 함수 이름으로 나옴: evaluation/SLOT_COVERAGE_DEFINITION.md:151, evaluation/reviews/LOG_impl.md:701
+Harvester_eccaaf3f | VaultHarvester.getHarvestTransaction(uint256,bytes) | temp/test_dataset_regressions.py CASES (contracts/Harvester.sol, getHarvestTransaction) — F0 워커로 그 함수만 돌리는 회귀 시험
+History_920c9ccf | History.load(string) | 기록에 함수 이름으로 나옴: evaluation/Dataset/ast_conds.py:562, evaluation/reviews/LOG_impl.md:1519
+IncentiveController_473f4e73 | IncentiveController.updateOracle() | 기록에 함수 이름으로 나옴: evaluation/DECISIONS.md:291, evaluation/KNOWN_ISSUES.md:645
+Lender_82be97a5 | Lendable.redeemInternal(address,uint256,uint256) | temp/test_dataset_regressions.py CASES (protocol/contracts/Liquidity/Lender.sol, redeemInternal) — F0 워커로 그 함수만 돌리는 회귀 시험
+Margin_2942150b | Margin.withdraw(mapping(address => struct Margin.Data),uint256,uint256) | 기록에 함수 이름으로 나옴: evaluation/SLOT_COVERAGE_DEFINITION.md:147, evaluation/reviews/LOG_impl.md:595
+MinHeap_a68afdba | MinHeap.addToHeap(struct MinHeap.MinHeapData,uint64) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:217
+MinHeap_a68afdba | MinHeap.popFromHeap(struct MinHeap.MinHeapData) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:218
+MinHeap_a68afdba | MinHeap.removeExpiryFromHeap(struct MinHeap.MinHeapData,uint64) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:402
+Multicall_9da7b2b0 | Multicall.multicall(bytes[]) | evaluation/KNOWN_ISSUES.md:404 "`Multicall.multicall`(두 판, …)" — 두 판 모두
+Multicall_c590747b | Multicall.multicall(bytes[]) | evaluation/KNOWN_ISSUES.md:404 "`Multicall.multicall`(두 판, …)" — 두 판 모두
+OracleAbstract_797f360d | OracleAbstract.readLower() | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:211
+Oracle_dc3883e7 | Oracle.softenQuorum(uint8,uint64) | 기록에 함수 이름으로 나옴: Interpreter/Semantics/Storage.py:270
+Payments_cdfa9f0b | Payments.claimableBalance(uint256) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:355
+PoolConfigurator_4832e4e1 | PoolConfigurator.initReserves(struct ConfiguratorInputTypes.InitReserveInput[]) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:209
+PoolToken_b7250af8 | PoolToken.withdraw(uint256) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:144
+Pool_8f87b735 | Pool.closeCreditLine(uint256) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:146
+Pool_8f87b735 | Pool.unlockAsset(uint256) | 기록에 함수 이름으로 나옴: Interpreter/Engine.py:397, evaluation/KNOWN_ISSUES.md:135, evaluation/KNOWN_ISSUES.md:382, temp/test_engine_gaps.py:363
+Pool_ed7a711b | Pool.flashLoan(address,address[],uint256[],uint256[],address,bytes,uint16) | 기록에 함수 이름으로 나옴: evaluation/reviews/LOG_impl.md:1403
+Pool_ed7a711b | Pool.mintUnbacked(address,uint256,address,uint16) | temp/test_dataset_regressions.py CASES (contracts/protocol/pool/Pool.sol, mintUnbacked) — F0 워커로 그 함수만 돌리는 회귀 시험
+PrimitiveEngine_58facc56 | PrimitiveEngine.swap(address,bytes32,bool,uint256,bool,bool,bytes) | 기록에 함수 이름으로 나옴: evaluation/Dataset/CASE_SCHEMA.md:287, evaluation/KNOWN_ISSUES.md:413
+StableDebtToken_6105c060 | StableDebtToken.burn(address,uint256) | temp/test_dataset_regressions.py CASES (StableDebtToken.sol, burn() — F0 워커로 그 함수만 돌리는 회귀 시험
+StableDebtToken_6105c060 | StableDebtToken.mint(address,address,uint256,uint256) | temp/test_dataset_regressions.py CASES (StableDebtToken.sol, mint() — F0 워커로 그 함수만 돌리는 회귀 시험 / 기록에 함수 이름으로 나옴: evaluation/DECISIONS.md:293, evaluation/KNOWN_ISSUES.md:626
+StakefishERC20Wrapper_132a7e40 | StakefishERC20Wrapper.mintTo(address,uint256) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:102
+StakingRewards_4ae532aa | StakingRewards._stake(address,uint256) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:322
+StringHelpers_5cb89c4e | StringHelpers.indexOf(string,string) | 기록에 함수 이름으로 나옴: Interpreter/Semantics/Refine.py:167
+StringHelpers_5cb89c4e | StringHelpers.parseAddr(string) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:398
+StringHelpers_5cb89c4e | StringHelpers.strConcat(string,string,string,string,string) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:404
+TemplateUtils_09daa2b8 | TemplateUtils.getTemplates(bytes32[]) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:404
+Tribe_8282a333 | Tribe._moveDelegates(address,address,uint96) | 기록에 함수 이름으로 나옴: evaluation/KEY_REWRITE_DESIGN.md:116
+UniswapV2Pair_3506098a | UniswapV2Pair.burn(address) | 기록에 함수 이름으로 나옴: evaluation/DECISIONS.md:349
+UserConfiguration_61db21ab | UserConfiguration._getFirstAssetAsCollateralId(struct DataTypes.UserConfigurationMap) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:221
+VVET9_334e6a15 | VVET9.transfer(address,uint256) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:225
+VariableDebtToken_60935858 | VariableDebtToken.initialize(address,contract IAaveIncentivesController,uint8,string,string,bytes) | 기록에 함수 이름으로 나옴: evaluation/Dataset/CASE_SCHEMA.md:287, evaluation/KNOWN_ISSUES.md:102, evaluation/KNOWN_ISSUES.md:413
+VestingVault_02b48c03 | VestingVault.claim() | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:436
+Vesting_37804481 | Vesting._claim(uint256) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:422
+VotingEscrow_02ba21bc | VotingEscrow._delegate(address,address) | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:610
+deposit_contract_bf910ab7 | DepositContract.get_deposit_root() | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:405
+draft-EIP712_e5acb14d | EIP712._domainSeparatorV4() | 기록에 함수 이름으로 나옴: evaluation/KNOWN_ISSUES.md:668
+mynft_f11b0ff6 | TestNFT.burn(uint256,uint256,bytes) | 기록에 함수 이름으로 나옴: evaluation/DECISIONS.md:301, evaluation/KNOWN_ISSUES.md:492

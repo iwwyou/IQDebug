@@ -1,0 +1,14 @@
+[Yul 미지원 = YulUnsupported(kind)]
+  ok  arith: 해석되는 Yul(add) 은 예외 없음
+  ok  memOp: YulUnsupported(kind=state_op)
+  ok  memOp: ValueError 하위 클래스(기존 처리 유지)
+  ok  ctrl: YulUnsupported(kind=control)
+  ok  ctrl: ValueError 하위 클래스(기존 처리 유지)
+  ok  slotPtr: YulUnsupported(kind=pointer)
+  ok  slotPtr: ValueError 하위 클래스(기존 처리 유지)
+  ok  term: YulUnsupported(kind=terminate)
+  ok  term: ValueError 하위 클래스(기존 처리 유지)
+
+PASSED
+
+--- stderr ---

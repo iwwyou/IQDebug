@@ -1,0 +1,4 @@
+# 수정 전(I-68 진단 시점, deps 지문 f4261f34…) footprint_trace.py "Payment.sol|Payment|663:289:6" 의 콘솔 출력을 옮겨 적은 것.
+# (그때는 파일로 남기지 않았다 — deps 를 새 엔진 지문으로 다시 빌드한 뒤라 수정 전 코드로 다시 돌릴 수 없다)
+== Payment approve footprint: ['?.setAdmin', '?.onlyOwner', '?.owner', '?._msgSender', '?.approve', '?.safeApprove', '?.safeIncreaseAllowance', '?._callOptionalReturn']
+   yul_static: []

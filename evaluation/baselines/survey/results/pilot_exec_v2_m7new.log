@@ -1,0 +1,51 @@
+{"source": "exec_v2", "selected": 2653, "scanned": 995, "locate_errors": 0, "targets_without_build": 340, "function_not_found": 0, "engine_needed": ["정적 Yul 미지원 kind", "옮길 수 없는 키", "library storage 바인딩(F0 requires_storage_binding 으로 셀 수 있음)"], "not_found_sample": [], "locate_error_sample": [], "missing_build_sample": ["ABDKMath64x64_c191f644", "ABDKMath64x64_f7d63bf3", "ACLManager_0402c14f", "AMPTChild_10491ce7", "AMPTChild_506988c1", "AMPT_34a137ee", "AOC_ERC20_c66d7ee9", "ARTHXTaxController_1e0e2274", "ARTHX_05f1d579", "AToken_c4caaada", "AaveOracle_7cdb95cd", "AaveProtocolDataProvider_bf88b1b0", "AccessControlEnumerable_a9f1e7cc", "AccessControl_0d23b5eb", "AccessControl_1777da33", "AccessControl_3a459df9", "AccessControl_3bbcd2d5", "AccessControl_6fc33656", "Address_0190b642", "Address_07e397b6"]}
+A10_this_balance_read      모집단    42  파일럿   5  {'-': 42}
+A11_yul_unsupported_kind   모집단   186  파일럿  15  {'state_op': 115, 'terminate': 114, 'control': 84, 'call': 20, 'pointer': 62}
+A12_yul_env_global         모집단     8  파일럿   1  {'callvalue': 1, 'chainid': 7}
+A13_yul_outside_value      모집단   127  파일럿   9  {'extcodesize': 65, 'extcodehash': 2, 'returndatasize': 70, 'top:caller': 15, 'gas': 19, 'top:address': 1}
+A14_builtin_env_read       모집단    22  파일럿   4  {'block.chainid': 15, 'blockhash': 1, 'gasleft': 2, 'tx.origin': 4}
+A15_crypto_precision       모집단    28  파일럿   2  {'keccak256': 4, 'ecrecover:via_local': 23, 'keccak256:via_local': 1}
+A16_guard_via_call_straight 모집단   191  파일럿  23  {'paused': 9, 'owner': 10, '_msgSender': 17, 'hasRole': 15, '_contains': 5, '_checkOpenProject': 3}
+A17_guard_via_call_branched 모집단   116  파일럿  10  {'isContract': 49, '_checkProjectExistById': 4, '_checkUserExistInProject': 3, '_checkUserIsProjectWinner': 1, 'getUserTicketValue': 1, 'getRewardsLeft': 2}
+A18_modifier_guard         모집단   162  파일럿  14  {'initializer': 3, 'whenNotPaused': 7, 'onlyOwner': 41, 'onlyAdmin': 7, 'onlyByOwnerOrGovernance': 26, 'onlyCustodian': 1}
+A19_sender_vs_constant     모집단   165  파일럿  13  {'other': 144, 'other:require_ne': 21, 'constant': 1, 'immutable': 1}
+A1_ext_iface_view_used     모집단   203  파일럿  18  {'-': 203}
+A20_length_vs_constant     모집단   102  파일럿  14  {'dynamic_bytes': 89, 'dynamic_array': 18}
+A21_length_arity           모집단    10  파일럿   5  {'-': 10}
+A22_state_invariant        모집단   107  파일럿   8  {'b_sub_assign': 15, 'a_slot_param_arith': 1, 'a_slot_vs_slot': 37, 'b_safemath_sub': 50, 'b_sub': 30}
+A23_payable_value_check    모집단    24  파일럿   4  {'payable': 17, 'nonpayable_msg_value_read': 7, 'payable_check': 3}
+A24_cmp_input_vs_input     모집단   185  파일럿  22  {'-': 185}
+A25_cmp_input_vs_context   모집단    82  파일럿   9  {'-': 82}
+A26_loop_storage_index     모집단   139  파일럿   9  {'-': 139}
+A27_loop_bound_input       모집단   137  파일럿  10  {'-': 137}
+A28_memory_copy_key        모집단    14  파일럿   1  {'resolvable': 3, 'unresolvable': 11}
+A29_key_written_before     모집단   241  파일럿  25  {'-': 241}
+A2_ext_contract_receiver   모집단   128  파일럿   6  {'contract': 45, 'abstract': 93}
+A30_library_storage_param  모집단    21  파일럿   6  {'-': 21}
+A31_storage_ref_passing    모집단    83  파일럿  11  {'-': 83}
+A32_dynamic_bytes_input    모집단    71  파일럿   9  {'param': 54, 'state': 18}
+A33_write_only_access      모집단   103  파일럿  12  {'-': 103}
+A34_try_catch              모집단     8  파일럿   0  {'-': 8}
+A35_new_contract           모집단     1  파일럿   0  {'yul:create2': 1}
+A36_this_call              모집단     0  파일럿   0  {}
+A37_unbounded_loop         모집단   182  파일럿  15  {'for_nonconst_bound': 156, 'WhileStatement': 26}
+A3_ext_nonview_used        모집단   104  파일럿  10  {'interface': 81, 'contract': 25}
+A4_ext_varying_args        모집단    53  파일럿   4  {'different_args': 21, 'loop_arg': 34}
+A5_ext_varying_receiver    모집단    35  파일럿   4  {'-': 35}
+A6_ext_receiver_indirect   모집단    33  파일럿   3  {'local_memory': 6, 'local_storage': 20, 'call_result': 12}
+A7_ext_tuple_return        모집단    65  파일럿   5  {'-': 65}
+A8_lowlevel_result_used    모집단   127  파일럿  14  {'call': 66, 'staticcall': 36, 'delegatecall': 30}
+A9_value_transfer          모집단    35  파일럿   8  {'transfer': 5, 'call_value': 10, 'opt_value': 10, 'yul_call': 14}
+B10_env_reads              모집단   348  파일럿  37  {'block.timestamp': 191, 'balance(this)': 42, 'block.number': 174, 'balance(addr)': 2, 'block.chainid': 15, 'yul:gas': 19}
+B11_lowlevel               모집단   139  파일럿  17  {'transfer': 5, 'call': 66, 'staticcall': 36, 'delegatecall': 30, 'yul:call': 19, 'yul:create2': 1}
+B1_ctor_ext_call           모집단   142  파일럿  12  {'state_var': 60, 'local': 61, 'ctor_param': 8, 'msg.sender': 13}
+B2_ctor_guard              모집단    66  파일럿   4  {'True': 66}
+B3_ctor_params             모집단   473  파일럿  42  {'string_bytes': 117, 'value': 189, 'address': 426}
+B4_abstract                모집단    88  파일럿   9  {'True': 88}
+B4b_library                모집단    68  파일럿  16  {'True': 68}
+B5_visibility              모집단   334  파일럿  38  {'internal': 285, 'private': 49}
+B6_storage_ref_param       모집단    24  파일럿   6  {'True': 24}
+B7_external_library        모집단    26  파일럿   1  {'True': 26}
+B7c_contract_needs_link    모집단    88  파일럿   5  {'True': 88}
+B8_reads_immutable         모집단    98  파일럿  11  {'True': 98}
+B9_code_size               모집단   300  파일럿  24  {'25103': 16, '30301': 25, '29550': 4, '37215': 43, '37610': 44, '39057': 11}

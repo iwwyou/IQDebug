@@ -1,0 +1,11 @@
+{
+ "limit_gb": 4.0,
+ "killed": true,
+ "wall_s": 304.386,
+ "peak_ws_by_proc": {
+  "python:24744": 3571048448,
+  "anvil:20344": 1562775552
+ },
+ "peak_ws_sum": 4310835200,
+ "last_stage": "rpc:structLog"
+}

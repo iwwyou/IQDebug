@@ -1,0 +1,55 @@
+{
+ "traces": 230,
+ "peak_ws_sum_gib": 2.95,
+ "l1_compared": 230,
+ "l1_step_diff_traces": [],
+ "l1_top_diff_traces": [],
+ "proj_error_n": 0,
+ "proj_error": [],
+ "l15": {
+  "same": 230
+ },
+ "l15_diff_traces": [],
+ "struct_error": [],
+ "over30": [],
+ "proj_sec_rpc_max": 8.257,
+ "struct_sec_rpc_max": 3.339,
+ "proj_bytes_max": 10943310,
+ "struct_bytes_max": 191639897,
+ "features": {
+  "traces_with_op": {
+   "SLOAD": 202,
+   "SSTORE": 111,
+   "DELEGATECALL": 7,
+   "REVERT": 55,
+   "STATICCALL": 32,
+   "CALL": 42,
+   "EXTCODESIZE": 40
+  },
+  "functions_with_op": {
+   "SLOAD": 69,
+   "SSTORE": 36,
+   "DELEGATECALL": 5,
+   "REVERT": 37,
+   "STATICCALL": 18,
+   "CALL": 12,
+   "EXTCODESIZE": 12
+  },
+  "abnormal_halt_traces": {
+   "SLOAD": 2,
+   "SWAP2": 2
+  },
+  "max_depth_traces": {
+   "1": 177,
+   "2": 51,
+   "3": 2
+  },
+  "zero_ops": [
+   "CALLCODE",
+   "CREATE",
+   "CREATE2",
+   "INVALID",
+   "SELFDESTRUCT"
+  ]
+ }
+}

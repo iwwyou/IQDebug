@@ -1,0 +1,136 @@
+{
+ "case_id": "RBAC_c76c0309::RBAC.hasRole(address,string)#B0",
+ "case_kind": "B0",
+ "definition_id": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607|Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/RBAC.sol|RBAC|431:151:0",
+ "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/RBAC.sol",
+ "file": "norm_sources/RBAC_c76c0309/RBAC.sol",
+ "contract": "RBAC",
+ "function": "hasRole",
+ "sig": "hasRole(address,string)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_operator",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "_role",
+   "type": "string"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "_role",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "roles[_role].bearer[_operator]",
+   "reason": "엔진이 입력을 거부(index_var_range): 디버그 입력 `roles[_role]`: 인덱스 `_role` 가 값 하나로 정해지지 않는다(symbol__role) — 인덱스 변수는 값 하나로 입력하거나 구체 키를 쓴다",
+   "code": "engine_rejected",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_operator": {
+   "t": "address",
+   "id": 65537
+  }
+ },
+ "base_point": {
+  "version": "d2-b.4",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_operator": "direct",
+   "_role": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.4",
+  "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+  "slot_fingerprint": "cfb4a4788f8c2678",
+  "source_sha256": {
+   "RBAC.sol": "039c2dcce877c014480268fef6bc3407fa95252e7b17153ee6ba0120e22caf3e",
+   "Roles.sol": "cd345b2f79accec6b684ae5dbe80bde0c48efc3c11431baea22fecaf7ad3a57d"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 1,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": false
+ },
+ "rejected_to_unfilled": [
+  "roles[_role].bearer[_operator]"
+ ],
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 1
+ }
+}

@@ -1228,14 +1228,19 @@ class Update :
                 return l.bottom(getattr(l, "type_length", 256))
             return fn(l, r)
 
+        def _chk(a):
+            return {"checked": not self.an.engine._unchecked} \
+                if isinstance(a, (IntegerInterval, UnsignedIntegerInterval)) else {}
+
         # 2) 연산자 → 동작 매핑 ―――――――――――――――――――――――――――――――
         mapping = {
-            '+=': lambda l, r: _arith_safe(l, r, lambda a, b: a.add(b)),
+            # (2026-12-12 사용자 승인, DECISIONS D2-45) `unchecked` 밖은 checked — 넘는 경로 revert(`++`·`--` 도 이 길로 온다)
+            '+=': lambda l, r: _arith_safe(l, r, lambda a, b: a.add(b, **_chk(a))),
             # (Phase 2) unchecked 블록에서는 unsigned 뺄셈이 wrap 한다
             '-=': lambda l, r: _arith_safe(l, r, lambda a, b: (
                 a.subtract(b, wrapping=self.an.engine._unchecked)
-                if isinstance(a, UnsignedIntegerInterval) else a.subtract(b))),
-            '*=': lambda l, r: _arith_safe(l, r, lambda a, b: a.multiply(b)),
+                if isinstance(a, UnsignedIntegerInterval) else a.subtract(b, **_chk(a)))),
+            '*=': lambda l, r: _arith_safe(l, r, lambda a, b: a.multiply(b, **_chk(a))),
             '/=': lambda l, r: _arith_safe(l, r, lambda a, b: a.divide(b)),
             '%=': lambda l, r: _arith_safe(l, r, lambda a, b: a.modulo(b)),
             '|=': lambda l, r: _arith_safe(l, r, lambda a, b: a.bitwise('|', b)),

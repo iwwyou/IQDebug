@@ -1,0 +1,31 @@
+  1/1 (302s)
+{
+ "generator": "d2-b.3",
+ "mode": "boundary",
+ "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+ "generated": "2026-12-12T14:58:56",
+ "scope": "merge_def.txt",
+ "irel": false,
+ "functions": 1,
+ "stage": {
+  "func_timeout": 1
+ },
+ "cases": 0,
+ "invalid_cases": 0,
+ "kinds": {},
+ "cases_per_function": {},
+ "with_direct_comparison": 0,
+ "ast_not_found": 0,
+ "slot_check_ast_only": 0,
+ "const_diff_functions": 0,
+ "completeness": {},
+ "unsupported_reason": {},
+ "unsupported_yul_detail": {},
+ "engine_check": {},
+ "unfilled_by": {
+  "tool": 0,
+  "generator": 0,
+  "unknown": 0
+ }
+}
+바꿔치기를 멈췄다: 성공 함수 0 / 1 — 새 결과는 C:\Users\isjeon\AppData\Local\Temp\claude\s\148714511552\scratchpad\merge_only.building 에만 있다(덮으려면 --force-replace)

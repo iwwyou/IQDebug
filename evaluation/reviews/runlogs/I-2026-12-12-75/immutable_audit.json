@@ -1,0 +1,1610 @@
+{
+ "summary": {
+  "functions_with_immutables": 25,
+  "functions_read_missing": [],
+  "by_init_read_incase": {
+   "const_expr|read=False|in_case=False": 2,
+   "ctor|read=False|in_case=False": 69,
+   "ctor|read=False|in_case=True": 8,
+   "ctor|read=True|in_case=True": 25,
+   "self|read=False|in_case=False": 2
+  }
+ },
+ "functions": [
+  {
+   "case": "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0",
+   "contract": "AOC_BEP",
+   "function": "transferFrom",
+   "completeness": "partial",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "__self",
+     "declared_in": "UUPSUpgradeable",
+     "type": "address",
+     "init": "self",
+     "ctor_rhs": null,
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": "address(this)"
+    }
+   ]
+  },
+  {
+   "case": "AOC_BEP_5f9c6dc0::AOC_BEP.updateUserInfo(address,uint256,uint256)#B0",
+   "contract": "AOC_BEP",
+   "function": "updateUserInfo",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "__self",
+     "declared_in": "UUPSUpgradeable",
+     "type": "address",
+     "init": "self",
+     "ctor_rhs": null,
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": "address(this)"
+    }
+   ]
+  },
+  {
+   "case": "ArthLendingAMO_f944e9ba::ArthLendingAMO.fnxInputCFNXForUnwinding()#B0",
+   "contract": "ArthLendingAMO",
+   "function": "fnxInputCFNXForUnwinding",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "missing_decimals",
+     "declared_in": "ArthLendingAMO",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "ArthPool_bebc77b4::ArthPool.toggleCollateralPrice(uint256)#B0",
+   "contract": "ArthPool",
+   "function": "toggleCollateralPrice",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "_missingDeciamls",
+     "declared_in": "ArthPool",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "ConsiderationInternalView_2843b878::ConsiderationInternalView._domainSeparator()#B0",
+   "contract": "ConsiderationInternalView",
+   "function": "_domainSeparator",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "_NAME_HASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_VERSION_HASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_EIP_712_DOMAIN_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_OFFER_ITEM_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_CONSIDERATION_ITEM_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_ORDER_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_CHAIN_ID",
+     "declared_in": "ConsiderationBase",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "other"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_DOMAIN_SEPARATOR",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_LEGACY_PROXY_REGISTRY",
+     "declared_in": "ConsiderationBase",
+     "type": "contract ProxyRegistryInterface",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_LEGACY_TOKEN_TRANSFER_PROXY",
+     "declared_in": "ConsiderationBase",
+     "type": "contract TokenTransferProxyInterface",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_REQUIRED_PROXY_IMPLEMENTATION",
+     "declared_in": "ConsiderationBase",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)#B0",
+   "contract": "ConsiderationInternal",
+   "function": "_transfer",
+   "completeness": "unsupported",
+   "unsupported_reason": "yul",
+   "immutables": [
+    {
+     "name": "_NAME_HASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_VERSION_HASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_EIP_712_DOMAIN_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_OFFER_ITEM_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_CONSIDERATION_ITEM_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_ORDER_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_CHAIN_ID",
+     "declared_in": "ConsiderationBase",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "other"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_DOMAIN_SEPARATOR",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_LEGACY_PROXY_REGISTRY",
+     "declared_in": "ConsiderationBase",
+     "type": "contract ProxyRegistryInterface",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_LEGACY_TOKEN_TRANSFER_PROXY",
+     "declared_in": "ConsiderationBase",
+     "type": "contract TokenTransferProxyInterface",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_REQUIRED_PROXY_IMPLEMENTATION",
+     "declared_in": "ConsiderationBase",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "ConsiderationPure_ff30358e::ConsiderationPure._verifyProof(uint256,uint256,bytes32[])#B0",
+   "contract": "ConsiderationPure",
+   "function": "_verifyProof",
+   "completeness": "unsupported",
+   "unsupported_reason": "yul",
+   "immutables": [
+    {
+     "name": "_NAME_HASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_VERSION_HASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_EIP_712_DOMAIN_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_OFFER_ITEM_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_CONSIDERATION_ITEM_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_ORDER_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_CHAIN_ID",
+     "declared_in": "ConsiderationBase",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "other"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_DOMAIN_SEPARATOR",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_LEGACY_PROXY_REGISTRY",
+     "declared_in": "ConsiderationBase",
+     "type": "contract ProxyRegistryInterface",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_LEGACY_TOKEN_TRANSFER_PROXY",
+     "declared_in": "ConsiderationBase",
+     "type": "contract TokenTransferProxyInterface",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_REQUIRED_PROXY_IMPLEMENTATION",
+     "declared_in": "ConsiderationBase",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "Consideration_5c49ff12::Consideration.DOMAIN_SEPARATOR()#B0",
+   "contract": "Consideration",
+   "function": "DOMAIN_SEPARATOR",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "_NAME_HASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_VERSION_HASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_EIP_712_DOMAIN_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_OFFER_ITEM_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_CONSIDERATION_ITEM_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_ORDER_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_CHAIN_ID",
+     "declared_in": "ConsiderationBase",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "other"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_DOMAIN_SEPARATOR",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_LEGACY_PROXY_REGISTRY",
+     "declared_in": "ConsiderationBase",
+     "type": "contract ProxyRegistryInterface",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_LEGACY_TOKEN_TRANSFER_PROXY",
+     "declared_in": "ConsiderationBase",
+     "type": "contract TokenTransferProxyInterface",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_REQUIRED_PROXY_IMPLEMENTATION",
+     "declared_in": "ConsiderationBase",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0",
+   "contract": "Consideration",
+   "function": "fulfillAdvancedOrder",
+   "completeness": "unsupported",
+   "unsupported_reason": "yul",
+   "immutables": [
+    {
+     "name": "_NAME_HASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_VERSION_HASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_EIP_712_DOMAIN_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_OFFER_ITEM_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_CONSIDERATION_ITEM_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_ORDER_TYPEHASH",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_CHAIN_ID",
+     "declared_in": "ConsiderationBase",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "other"
+     ],
+     "read": false,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_DOMAIN_SEPARATOR",
+     "declared_in": "ConsiderationBase",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_LEGACY_PROXY_REGISTRY",
+     "declared_in": "ConsiderationBase",
+     "type": "contract ProxyRegistryInterface",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_LEGACY_TOKEN_TRANSFER_PROXY",
+     "declared_in": "ConsiderationBase",
+     "type": "contract TokenTransferProxyInterface",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_REQUIRED_PROXY_IMPLEMENTATION",
+     "declared_in": "ConsiderationBase",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0",
+   "contract": "DepositSecurityModule",
+   "function": "_addGuardian",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "ATTEST_MESSAGE_PREFIX",
+     "declared_in": "DepositSecurityModule",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "PAUSE_MESSAGE_PREFIX",
+     "declared_in": "DepositSecurityModule",
+     "type": "bytes32",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "LIDO",
+     "declared_in": "DepositSecurityModule",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "DEPOSIT_CONTRACT",
+     "declared_in": "DepositSecurityModule",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "LockingVault_320db71b::LockingVault.withdraw(uint256)#B0",
+   "contract": "LockingVault",
+   "function": "withdraw",
+   "completeness": "unsupported",
+   "unsupported_reason": "yul",
+   "immutables": [
+    {
+     "name": "token",
+     "declared_in": "LockingVault",
+     "type": "contract IERC20",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "staleBlockLag",
+     "declared_in": "LockingVault",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "Payment_5f352aea::Payment.approve(address,address,uint256)#B0",
+   "contract": "Payment",
+   "function": "approve",
+   "completeness": "unsupported",
+   "unsupported_reason": "yul",
+   "immutables": [
+    {
+     "name": "WBNB_ADDRESS",
+     "declared_in": "Payment",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "PrimitiveEngine_58facc56::PrimitiveEngine._updateLastTimestamp(bytes32)#B0",
+   "contract": "PrimitiveEngine",
+   "function": "_updateLastTimestamp",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "MIN_LIQUIDITY",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "factory",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "risky",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "stable",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "scaleFactorRisky",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "scaleFactorStable",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "PrimitiveEngine_58facc56::PrimitiveEngine.allocate(bytes32,address,uint256,uint256,bool,bytes)#B0",
+   "contract": "PrimitiveEngine",
+   "function": "allocate",
+   "completeness": "partial",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "MIN_LIQUIDITY",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "factory",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "risky",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "stable",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "scaleFactorRisky",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "scaleFactorStable",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "PrimitiveEngine_58facc56::PrimitiveEngine.balanceRisky()#B0",
+   "contract": "PrimitiveEngine",
+   "function": "balanceRisky",
+   "completeness": "partial",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "MIN_LIQUIDITY",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "factory",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "risky",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "stable",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "scaleFactorRisky",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "scaleFactorStable",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "PrimitiveEngine_58facc56::PrimitiveEngine.withdraw(address,uint256,uint256)#B0",
+   "contract": "PrimitiveEngine",
+   "function": "withdraw",
+   "completeness": "partial",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "MIN_LIQUIDITY",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "factory",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "risky",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "stable",
+     "declared_in": "PrimitiveEngine",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "scaleFactorRisky",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "scaleFactorStable",
+     "declared_in": "PrimitiveEngine",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "SpaceMonkey_84e54382::SpaceMonkey._getRValues(uint256,uint256,uint256,uint256)#B0",
+   "contract": "SpaceMonkey",
+   "function": "_getRValues",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "deadAddress",
+     "declared_in": "SpaceMonkeyStorage",
+     "type": "address",
+     "init": "const_expr",
+     "ctor_rhs": null,
+     "read": false,
+     "in_case": false,
+     "value": 57005,
+     "init_text": "0x000000000000000000000000000000000000dEaD"
+    }
+   ]
+  },
+  {
+   "case": "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)#B0",
+   "contract": "SpaceMonkey",
+   "function": "transferToAddressETH",
+   "completeness": "unsupported",
+   "unsupported_reason": "eth_transfer",
+   "immutables": [
+    {
+     "name": "deadAddress",
+     "declared_in": "SpaceMonkeyStorage",
+     "type": "address",
+     "init": "const_expr",
+     "ctor_rhs": null,
+     "read": false,
+     "in_case": false,
+     "value": 57005,
+     "init_text": "0x000000000000000000000000000000000000dEaD"
+    }
+   ]
+  },
+  {
+   "case": "Tranche_873582d5::Tranche.prefundedDeposit(address)#B0",
+   "contract": "Tranche",
+   "function": "prefundedDeposit",
+   "completeness": "partial",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "interestToken",
+     "declared_in": "Tranche",
+     "type": "contract IInterestToken",
+     "init": "ctor",
+     "ctor_rhs": [
+      "state_or_local"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "position",
+     "declared_in": "Tranche",
+     "type": "contract IWrappedPosition",
+     "init": "ctor",
+     "ctor_rhs": [
+      "state_or_local"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "underlying",
+     "declared_in": "Tranche",
+     "type": "contract IERC20",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "_underlyingDecimals",
+     "declared_in": "Tranche",
+     "type": "uint8",
+     "init": "ctor",
+     "ctor_rhs": [
+      "state_or_local"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "unlockTimestamp",
+     "declared_in": "Tranche",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "state_or_local"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "UniswapPairOracle_438dc37b::UniswapPairOracle.consult(address,uint256)#B0",
+   "contract": "UniswapPairOracle",
+   "function": "consult",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "pair",
+     "declared_in": "UniswapPairOracle",
+     "type": "contract IUniswapV2Pair",
+     "init": "ctor",
+     "ctor_rhs": [
+      "state_or_local"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "token0",
+     "declared_in": "UniswapPairOracle",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "token1",
+     "declared_in": "UniswapPairOracle",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "computed"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "VestingVault_02b48c03::VestingVault.getGrant(address)#B0",
+   "contract": "VestingVault",
+   "function": "getGrant",
+   "completeness": "unsupported",
+   "unsupported_reason": "yul",
+   "immutables": [
+    {
+     "name": "token",
+     "declared_in": "VestingVault",
+     "type": "contract IERC20",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    },
+    {
+     "name": "staleBlockLag",
+     "declared_in": "VestingVault",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "WhitePaperInterestRateModel_ae4ffd88::WhitePaperInterestRateModel.utilizationRate(uint256,uint256)#B0",
+   "contract": "WhitePaperInterestRateModel",
+   "function": "utilizationRate",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "blocksPerYear",
+     "declared_in": "WhitePaperInterestRateModel",
+     "type": "uint256",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "ve_82ab93af::ve._mint(address,uint256)#B0",
+   "contract": "ve",
+   "function": "_mint",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "token",
+     "declared_in": "ve",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "ve_82ab93af::ve._transferFrom(address,address,uint256,address)#B0",
+   "contract": "ve",
+   "function": "_transferFrom",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "token",
+     "declared_in": "ve",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": false,
+     "in_case": false,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  },
+  {
+   "case": "ve_82ab93af::ve.merge(uint256,uint256)#B0",
+   "contract": "ve",
+   "function": "merge",
+   "completeness": "partial",
+   "unsupported_reason": null,
+   "immutables": [
+    {
+     "name": "token",
+     "declared_in": "ve",
+     "type": "address",
+     "init": "ctor",
+     "ctor_rhs": [
+      "param"
+     ],
+     "read": true,
+     "in_case": true,
+     "value": null,
+     "init_text": null
+    }
+   ]
+  }
+ ]
+}

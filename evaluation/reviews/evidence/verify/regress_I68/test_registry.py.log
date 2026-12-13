@@ -1,0 +1,41 @@
+=== T1. 순환 빌드 + 부모 누락 ===
+  OK  IA·IB Complete (타입 순환) {'C': 'Pending', 'IA': 'Complete', 'IB': 'Complete'}
+  OK  C Pending (부모 P 없음) {'C': 'Pending', 'IA': 'Complete', 'IB': 'Complete'}
+  OK  C 미해석에 P ['P', 'S']
+
+=== T2. R4 부모 추가 → 자식만 다시 분석, struct 상속(A-2) ===
+  OK  다시 분석 = {P, C} ['C', 'P']
+  OK  C Complete {'C': 'Complete', 'IA': 'Complete', 'IB': 'Complete', 'P': 'Complete'}
+
+=== T3. 로드: 선언당 객체 하나 ===
+  OK  C.parent_cfgs['P'] is P 
+  OK  IA ↔ IB 객체 연결 
+  OK  C 가 부모 struct S 를 가져옴(owner=P) {'S': 'P'}
+  OK  from_dependency 표시 
+
+=== T4. 타깃 단위 대체 ===
+  OK  타깃 C → 의존 폐포 {P} 만 ['P']
+  OK  C 는 로드되지 않음 
+  OK  선언 집합이 다르면 오류 타깃 선언 집합 ['C', 'Other'] 이 단위 C 의 선언 집합 ['C'] 과 다르다 (contract
+
+=== T5. R4 교체(부모 struct 제거) → 자식 Pending, 무관 단위는 그대로 ===
+  OK  다시 분석 = {P, C} ['C', 'P']
+  OK  C Pending, 미해석 S {'S': ["L4 ctx=stateVariableDeclaration: Type 'S' is not defined as struct, enum, or type alias in contract 'C'."]}
+
+=== T6. R5 게이트 ===
+  OK  Complete 폐포는 통과 
+  OK  Pending 의존(C) → 거부 의존성 1개 단위가 Complete 가 아니라 분석할 수 없다 (build_004): C = Pending (['S'])
+
+=== T7. R4 삭제 ===
+  OK  P 사라짐, C 미해석에 P {'P': ["L3 ctx=contract: 'C is P': 부모 'P' 의 선언을 찾지 못함"], 'S': ["L4 ctx=stateVariableDeclaration: Type 'S' is not defined as struct, enum, or type alias in contract 'C'."]}
+  OK  IA·IB 는 다시 분석 안 함 ['C', 'D']
+
+=== T8. 같은 이름을 두 단위가 선언 → 둘 다 Invalid ===
+  OK  IA·IA2 Invalid Invalid Invalid
+
+=== T9. 같은 파일 안 뒤쪽 최상위 선언 → Complete (2026-11-25 선언 선등록, Analyzer/Declarations.py) ===
+  OK  F = Complete Complete []
+
+=== RESULT: 20 passed, 0 failed ===
+
+--- stderr ---

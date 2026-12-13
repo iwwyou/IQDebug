@@ -1,0 +1,51 @@
+[1] 렉싱: 코드에서는 Identifier, intent 에서는 키워드
+  ok  코드 array
+  ok  intent array
+  ok  코드 not
+  ok  intent not
+  ok  코드 Entry
+  ok  intent Entry
+  ok  코드 floor
+  ok  intent floor
+  ok  코드 any
+  ok  intent any
+  ok  코드 Before
+  ok  intent Before
+  ok  긴 이름 arrayAddress·EntryCount 는 코드에서 Identifier
+  ok  기본값은 코드 모드
+[2] 전체 소스 문법 검사(incremental.syntax_valid)
+  ok  array 변수
+  ok  not 함수
+  ok  struct Entry
+  ok  floor·any·changed 이름
+[3] 어노테이션: 기존 대안 보존 + 같은 이름 허용
+  ok  @Param array = array [1, 2]
+  ok  @StateVar Entry = [0, 10]
+  ok  @Post Entry(Exit) == 3
+  ok  @During x(Before) < x(After)
+  ok  @During f.arg[0] == 10
+  ok  @Post x not in [0, 10]
+  ok  @Param flag = any
+  ok  @Post x == floor(y, 2)
+  ok  @Post x == ceil(y, 2)
+  ok  @Post x == PercentOf(y, 5)
+  ok  @Post changed(x, true)
+  ok  @Post floor == 3
+  ok  @Post not == 3
+  ok  @Post s.array.length > 0
+  ok  @During require feasible
+  ok  @Param xs = arrayAddress [1, 2]
+  ok  @Param a = symbolicAddress 3
+  ok  @GlobalVar msg.sender = symbolicAddress 1
+  ok  @Post returnExpression == 3
+  ok  @IReturn feed.floor() = [1,1]
+  ok  오류 유지: @During require  feasible
+  ok  오류 유지: @Param x = array [1,]
+[4] 엔드투엔드: intent 단어와 같은 이름의 파라미터·상태변수에 값을 넣는다
+  ok  진단 없음
+  ok  입력 오류 없음
+  ok  EXIT total = [4,5]
+  ok  @Post 가 키워드 이름을 참조 (만족 / 위반)
+실패 0
+
+--- stderr ---

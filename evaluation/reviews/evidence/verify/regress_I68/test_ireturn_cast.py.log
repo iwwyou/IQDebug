@@ -1,0 +1,13 @@
+PASS IReturn slots
+PASS no selector slot
+PASS IF(a).get() = 7
+PASS IF(b).get() not given -> top
+PASS IF(feeds[t]).get() -> top
+PASS no diagnostics
+PASS expression-cast key IF(feeds[t]).get() = 7
+PASS no contract-cast slot
+PASS contract-cast key rejected by API
+PASS contract-cast input rejected (Pattern B)
+10 passed, 0 failed
+
+--- stderr ---

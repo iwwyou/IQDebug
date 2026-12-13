@@ -1,0 +1,13 @@
+PASS bytes memory b[1] read is ⊤
+PASS bytes32 h[3] read is ⊤
+PASS bytes element write (local alias) evaluates, r ⊤
+PASS bytes element write (callee param) evaluates, r ⊤
+PASS Strings.toString-like function evaluates
+PASS this.g(x): callee write does not reach caller x
+PASS this.g(x) return is a copy (a.v = 5 keeps x.v)
+PASS I20-8 struct member add: incremental == fresh
+PASS I16 dropped slot: incremental == fresh
+
+ALL PASS
+
+--- stderr ---

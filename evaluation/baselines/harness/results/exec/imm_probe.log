@@ -1,0 +1,42 @@
+{
+ "T": "0xA15BB66138824a1c7167f5E85b957d04Dd34E468",
+ "B": "0x700b6A60ce7EaaEA56F065753d8dcB9653dbAD35",
+ "exit": {
+  "kind": "normal",
+  "return_data": "0x0000000000000000000000000000000000000000000000000000000000000007"
+ },
+ "return": "0x0000000000000000000000000000000000000000000000000000000000000007",
+ "unprovided": [
+  {
+   "name": "a",
+   "declared_in": "T",
+   "refs": [
+    200,
+    378
+   ],
+   "read": true
+  },
+  {
+   "name": "c",
+   "declared_in": "T",
+   "refs": [
+    462
+   ],
+   "read": false
+  }
+ ],
+ "target_push32_pcs": [
+  236,
+  377
+ ],
+ "B_imm_pcs": [
+  105,
+  142
+ ],
+ "B_pcs_in_target_set": [],
+ "expect": {
+  "a": true,
+  "c": false
+ },
+ "pass": true
+}

@@ -1,0 +1,11 @@
+cases: manifest d2-b.4, 100 케이스, manifest 밖 파일 0 개 무시
+meta: {"started": "2026-12-13T00:04:29", "argv": ["--first", "3", "--only", "results/exec/merge_only.txt", "--cases", "../../Dataset/cases_b", "--out", "proj_probe_merge_run"], "harness_version": {"case_v2.py": "0074ee11bf37", "exec_record.py": "1ae8c5b30077", "run_exec_v2.py": "37cd36ef25df", "common.py": "50096fa4d71f"}, "cases_dir": "cases_b", "generator": "d2-b.4", "manifest_sha256": "213cf7a86ccdd99a194e5bc9ec561f44de93189f152a87fa50fabf62fef76683", "forge": "forge Version: 1.9.0", "anvil": "anvil Version: 1.9.0"}
+rep 0: proj {'bytes': 11778713, 'sec_rpc': 3.651, 'sec_parse': 0.653} | struct {'bytes': 187192265, 'sec_rpc': 1.558, 'sec_parse': 3.242} | steps 507080/507080 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True}
+rep 1: proj {'bytes': 11778713, 'sec_rpc': 3.603, 'sec_parse': 0.471} | struct {'bytes': 187192265, 'sec_rpc': 1.651, 'sec_parse': 2.812} | steps 507080/507080 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True}
+rep 2: proj {'bytes': 11778713, 'sec_rpc': 3.602, 'sec_parse': 0.505} | struct {'bytes': 187192265, 'sec_rpc': 1.414, 'sec_parse': 2.831} | steps 507080/507080 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True}
+rep 3: proj {'bytes': 11778713, 'sec_rpc': 3.624, 'sec_parse': 0.49} | struct {'bytes': 187192265, 'sec_rpc': 1.43, 'sec_parse': 2.814} | steps 507080/507080 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True}
+rep 4: proj {'bytes': 11778713, 'sec_rpc': 3.643, 'sec_parse': 0.425} | struct {'bytes': 187192265, 'sec_rpc': 1.433, 'sec_parse': 3.415} | steps 507080/507080 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True}
+rep 5: proj {'bytes': 11778713, 'sec_rpc': 8.664, 'sec_parse': 1.059} | struct {'bytes': 187192265, 'sec_rpc': 3.304, 'sec_parse': 3.47} | steps 507080/507080 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True}
+lowgas 8312867: steps 253121/253121 diffs=0 top_eq={'gas': True, 'failed': True, 'ret': True} failed=True
+written C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\proj_probe_merge.json
+exit=0

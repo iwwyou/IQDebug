@@ -1,0 +1,58 @@
+[callee 지역변수 → 동등 라벨 칸]
+  ok  칸 list[to][count[to]] 이 생긴다
+  ok  mapping 전체 칸 list 는 없다
+  ok  실행: list[to][count[to]]=0 이 callee 의 list[to][c] 접근에 쓰인다 → normal_exit_may_reach
+  ok  실행: list[to][count[to]]=9 이 callee 의 list[to][c] 접근에 쓰인다 → normal_exit_unreachable
+  ok  callee 안에서 먼저 쓰이면(count[to] += 1) 바꾸지 않는다 — 전체 칸 list 유지
+  ok  호출 쪽에서 먼저 쓰이면(count[to] = 5 뒤 호출) 바꾸지 않는다 — 전체 칸 list 유지
+[타깃 지역변수 → entryKey]
+  ok  칸 list[to][c] 의 entryKey = list[to][count[to]]
+  ok  실행: entryKey 로 넣은 값 0 이 쓰인다 → normal_exit_may_reach
+  ok  실행: entryKey 로 넣은 값 9 이 쓰인다 → normal_exit_unreachable
+  ok  먼저 쓰이면(count[to]++) entryKey 없음
+[대상 아님]
+  ok  루프 index(다시 쓰임) m[i] 는 entryKey 없음
+[반복 index — 머리를 구문으로 읽은 loopIndex (§2)]
+  ok  levels[i].start: loopIndex = i 1..4(<=), step 1
+  ok  실행: levels[1..3] 을 넣으면 ts=25 → 3 번에서 멈춰 require(l == 3) 통과 → normal_exit_may_reach
+  ok  실행: ts=5 → 1 번 → require 실패 → normal_exit_unreachable
+  ok  feeds[pairs[i]]: 끝 값 = pairs.length(진입 시점 식)
+  ok  반복 안에서 끝 값이 바뀌면(pairs.push) loopIndex 없음
+  ok  callee 반복 + 지역 memory 복사(ps = pairs, p = ps[i]) → 칸 feeds[pairs[i]], 끝 값 pairs.length
+  ok  초기값 없는 반복 변수(uint i;) + callee 인자로 넘긴 반복 원소 → amt[…] 칸 loopIndex init 0, 끝 값 ids[r].length
+  ok  callee storage 포인터(Pay storage p = pays[id]) + 반복 인자 → pays[ids[r][i]].start, loopIndex
+  ok  기반 이름 호출 B.bal(to)(require 가드 뒤 return) 도 펼친다 → entryKey list[to][cnt[to]]
+[I33 — 옮길 수 없는 접근이 남은 뿌리는 구체 키 칸이 있어도 전체 칸을 남긴다]
+  ok  burn: bals[address(0)] 칸과 함께 전체 칸 bals 가 있다(owner = ownerOf(t) 는 옮길 수 없다)
+  ok  writeOnly: 옮길 수 없는 접근이 순수 대입(bals[owner] = 0)뿐이면 전체 칸 bals 없음
+  ok  writeOnly2: callee 가 옮길 수 없는 키로 쓰기만 하면 bals 칸 자체가 없다
+  ok  calleeLocal: 모든 접근을 옮겼으면 전체 칸 list 없음(그대로)
+[I35 — 괄호로 감싼 접근 (m[a])[b]]
+  ok  칸 ops[o][sp] 가 있고 ops[o](값이 mapping) 칸은 없다
+  ok  실행: ops[o][sp]=false 이 (ops[o])[sp] 읽기에 쓰인다 → normal_exit_unreachable
+  ok  실행: ops[o][sp]=true 이 (ops[o])[sp] 읽기에 쓰인다 → normal_exit_may_reach
+[Tribe — 키 단위 먼저 쓰임: B 쪽 읽기는 앞에서 numCp[A] 를 썼어도 A ≠ B 면 진입 시점 키]
+  ok  B 쪽 칸 cps[dels[dst]][numCp[dels[dst]] - 1].votes 이 있고 distinctFrom = [numCp[dels[dst]], numCp[dels[src]]]
+  ok  A 쪽 칸은 조건 없음(앞에 쓰기 없음)
+  ok  전체 칸 cps 없음(모든 읽기를 옮겼다)
+[일반 규칙 — (가) enum 형변환·(나) 구조체 생성·배열 리터럴 투영]
+  ok  구조체 생성 인자 L.Params(u, 3, userCat[u]) 의 params.cat → 칸 cats[userCat[u]]
+  ok  이름 붙은 구조체 생성 L.Params({cat: userCat[u], …}) → 칸 cats[userCat[u]]
+  ok  enum 형변환 St(w)(w = v) → 칸 bySt[St(v)]
+  ok  한정 enum 형변환 L.Mode(w) → 칸 byMode[L.Mode(v)]
+  ok  배열 리터럴 [a, b, 7] 의 ks[1] → 칸 xs[b]
+[while · 구조체 멤버 반복 변수(vars.i) · 반복 안 멤버 대입(vars.cur = list[vars.i]) — Pool 모양]
+  ok  list2[vars.i]: loopIndex init 0 · step 1 · 끝 값 cnt2
+  ok  data2[vars.cur] → 칸 data2[list2[vars.i]] (반복 안 대입 따라가기), loopIndex
+  ok  전체 칸 data2·list2 없음
+  ok  struct 멤버 통째 c.cfg → 멤버 칸 res3[list3[vars.i]].cfg.data 가 형제 칸(.rate)과 같은 loopIndex
+  ok  vars.i 가 든 칸은 모두 loopIndex 가 있다(생성기가 자리표시자 키를 그대로 넘기지 않게)
+  ok  같은 이름 i 의 뒤 반복은 앞 반복 머리에 영향 없음 — xs[i] loopIndex 있음
+  ok  for i += 2 도 받는다 — 키는 1 씩(step 1)
+[키 안 함수 호출 — 기존 entryKey 에 먼저 쓰임 판정]
+  ok  grant: entryKey = members[admin[r]][msg.sender]
+  ok  grantStale: admin[r] 를 먼저 쓰면 entryKey 없음
+
+PASSED
+
+--- stderr ---

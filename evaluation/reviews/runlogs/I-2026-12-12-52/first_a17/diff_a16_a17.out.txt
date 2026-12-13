@@ -1,0 +1,57 @@
+cases a10 182 a11 182 | only a10 0 only a11 0
+completeness 전이:
+   full -> full : 106
+   full -> partial : 4
+   partial -> partial : 45
+   unsupported -> unsupported : 27
+바뀐 함수 5, 바뀐 케이스 8
+
+## CompoundLens.getCompBalanceMetadata
+  - CompoundLens_abf584a1::CompoundLens.getCompBalanceMetadata(contract Comp,address)#C0  completeness partial -> partial  engine_check ok -> ok
+      unfilled +: [('comp.delegates()', 'contract_receiver_return')]
+
+## ComptrollerG7._setCompSpeed
+  - ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#C0  completeness full -> partial  engine_check ok -> ok
+      unfilled +: [('CToken(cToken).totalBorrows()', 'contract_receiver_return'), ('CToken(cToken).totalSupply()', 'contract_receiver_return'), ('cToken.borrowIndex()', 'contract_receiver_return')]
+  - ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#C2a  completeness full -> partial  engine_check ok -> ok
+      unfilled +: [('CToken(cToken).totalBorrows()', 'contract_receiver_return'), ('CToken(cToken).totalSupply()', 'contract_receiver_return'), ('cToken.borrowIndex()', 'contract_receiver_return')]
+  - ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#C2b  completeness full -> partial  engine_check ok -> ok
+      unfilled +: [('CToken(cToken).totalBorrows()', 'contract_receiver_return'), ('CToken(cToken).totalSupply()', 'contract_receiver_return'), ('cToken.borrowIndex()', 'contract_receiver_return')]
+
+## Pool.getUserAccountData
+  - Pool_ed7a711b::Pool.getUserAccountData(address)#C0  completeness partial -> partial  engine_check ok -> ok
+      state -a10: {('_reserves[a5].configuration.data', 'val'): 90, ('_reserves[a6].configuration.data', 'val'): 100, ('_reserves[a7].configuration.data', 'val'): 110, ('_reserves[a8].configuration.data', 'val'): 120, ('_reserves[a9].configuration.data', 'val'): 130, ('_reserves[a10].configuration.data', 'val'): 140, ('_reserves[a11].configuration.data', 'val'): 150, ('_reserves[a12].configuration.data', 'val'): 160} …
+      state +a11: {('_reserves[a5].configuration.data', 'val'): 60, ('_reserves[a6].configuration.data', 'val'): 70, ('_reserves[a7].configuration.data', 'val'): 80, ('_reserves[a8].configuration.data', 'val'): 90, ('_reserves[a9].configuration.data', 'val'): 100, ('_reserves[a10].configuration.data', 'val'): 110, ('_reserves[a11].configuration.data', 'val'): 120, ('_reserves[a12].configuration.data', 'val'): 130} …
+      unfilled +: [('IERC20(currentReserve.stableDebtTokenAddress).balanceOf()', 'ireturn_varying_args'), ('IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()', 'ireturn_varying_args'), ('IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()', 'ireturn_varying_args')]
+      iq keys -: ['IERC20(currentReserve.stableDebtTokenAddress).balanceOf()', 'IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()', 'IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()'] 
+
+## Pool.setUserUseReserveAsCollateral
+  - Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#C0  completeness partial -> partial  engine_check ok -> ok
+      state -a10: {('_reserves[a9].configuration.data', 'val'): 260, ('_reserves[a10].configuration.data', 'val'): 270, ('_reserves[a11].configuration.data', 'val'): 280, ('_reserves[a12].configuration.data', 'val'): 290, ('_reserves[a13].configuration.data', 'val'): 300, ('_reserves[a14].configuration.data', 'val'): 310, ('_reserves[a15].configuration.data', 'val'): 320, ('_reserves[a16].configuration.data', 'val'): 330} …
+      state +a11: {('_reserves[a9].configuration.data', 'val'): 230, ('_reserves[a10].configuration.data', 'val'): 240, ('_reserves[a11].configuration.data', 'val'): 250, ('_reserves[a12].configuration.data', 'val'): 260, ('_reserves[a13].configuration.data', 'val'): 270, ('_reserves[a14].configuration.data', 'val'): 280, ('_reserves[a15].configuration.data', 'val'): 290, ('_reserves[a16].configuration.data', 'val'): 300} …
+      unfilled +: [('IERC20(currentReserve.stableDebtTokenAddress).balanceOf()', 'ireturn_varying_args'), ('IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()', 'ireturn_varying_args'), ('IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()', 'ireturn_varying_args')]
+      iq keys -: ['IERC20(currentReserve.stableDebtTokenAddress).balanceOf()', 'IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()', 'IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()'] 
+
+## RewardsManager.rescueTokens
+  - RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#C0  completeness full -> partial  engine_check ok -> ok
+      unfilled +: [('token.allowance()', 'ireturn_varying_args'), ('token.balanceOf()', 'ireturn_varying_args')]
+      iq keys -: ['token.allowance()', 'token.balanceOf()'] 
+  - RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#C3  completeness unsupported -> unsupported  engine_check yul_unsupported -> yul_unsupported
+      unfilled +: [('token.allowance()', 'ireturn_varying_args'), ('token.balanceOf()', 'ireturn_varying_args')]
+      iq keys -: ['token.allowance()', 'token.balanceOf()'] 
+
+[JSON 전체 비교(generator 제외)] 바뀐 케이스 14
+  - BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#C0 : baseline, externals
+  - BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#C2a : baseline, externals
+  - BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#C2b : baseline, externals
+  - BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#C3 : baseline, externals
+  - CompoundLens_abf584a1::CompoundLens.getCompBalanceMetadata(contract Comp,address)#C0 : unfilled
+  - ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#C0 : completeness, unfilled
+  - ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#C2a : completeness, unfilled
+  - ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#C2b : completeness, unfilled
+  - ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#C0 : addresses, baseline, externals
+  - Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#C0 : addresses, baseline, externals
+  - Pool_ed7a711b::Pool.getUserAccountData(address)#C0 : baseline, externals, iqdebug, range, state, unfilled
+  - Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#C0 : baseline, externals, iqdebug, range, state, unfilled
+  - RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#C0 : baseline, completeness, externals, iqdebug, unfilled
+  - RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#C3 : baseline, externals, iqdebug, unfilled

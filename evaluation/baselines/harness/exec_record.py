@@ -87,6 +87,7 @@ def build_dir(d):
                     "creation": a.get("bytecode", {}).get("object", ""), "abi": a.get("abi", []),
                     "immutable_refs": a["deployedBytecode"].get("immutableReferences"),
                     "link_refs": a.get("bytecode", {}).get("linkReferences") or {},
+                    "deployed_link_refs": a.get("deployedBytecode", {}).get("linkReferences") or {},
                     "storage_layout": a.get("storageLayout")}
     missing = [p for p in asts if p not in srcs]
     if missing:
@@ -312,8 +313,12 @@ def deploy(anvil, b, art_key, ctor_hex=""):
     return rc["contractAddress"], None
 
 
+CTX_TARGET_BALANCE = "address(this).balance"   # 블록 값이 아니다 — case_v2 가 대상 주소 잔고로 놓는다(C7)
+
+
 def block_overrides(context):
-    """케이스 context → debug_traceCall blockOverrides. chainid 는 덮어쓸 수 없어 anvil 을 --chain-id 로 띄운다(Anvil(chain_id=…))."""
+    """케이스 context → debug_traceCall blockOverrides. chainid 는 덮어쓸 수 없어 anvil 을 --chain-id 로 띄운다(Anvil(chain_id=…)).
+    대상 잔고(CTX_TARGET_BALANCE)는 case_v2 가 anvil_setBalance 로 놓으므로 여기서 건너뛴다."""
     m = {"block.timestamp": "time", "block.number": "number", "block.coinbase": "coinbase",
          "block.gaslimit": "gasLimit", "block.basefee": "baseFee", "block.difficulty": "difficulty",
          "block.prevrandao": "random"}
@@ -321,16 +326,53 @@ def block_overrides(context):
     for k, v in (context or {}).items():
         if k in m:
             ov[m[k]] = v if isinstance(v, str) else hex(int(v))
-        elif k != "block.chainid":
+        elif k not in ("block.chainid", CTX_TARGET_BALANCE, "msg.value"):   # msg.value = 케이스 `value` 로 보낸다(case_v2)
             unsupported.append(k)
     return ov, unsupported
 
 
+# 투영 추적기(B-3′, B-2026-12-13-88, 사용자 결정 2026-12-13 "응 제안한대로 해줘", 검증 세션 전달 — VERIFY_B-2026-12-13-86 §5).
+# structLog(stack 켬)는 ve.merge 한 번에 응답 187 MB·anvil 최고 1.5 GiB·python 1.6 GiB 라 (가) 실행이 메모리 부족으로 죽었다(B-83).
+# anvil JS 추적기가 analyze_trace 가 읽는 것만 넘긴다: step 마다 [pc, op 이름, depth, stack 아래→위 16 진(0x 없음)].
+# stack 개수 = min(필요, 실제 길이) — SLOAD·EXTCODESIZE 1, SSTORE 2, CALL·CALLCODE·DELEGATECALL·STATICCALL 3,
+# 직전 step 의 op 가 SLOAD·EXTCODESIZE 면 최소 1(읽은 값·코드 크기 = 다음 step 꼭대기, analyze_trace pending 해소).
+# anvil 은 REVERT step 을 step() 이 아니라 fault() 로만 부르므로 fault() 도 같은 기록을 남긴다(B-86 탐침에서 발견).
+# 코드 주소는 넘기지 않는다 — contract.getAddress() 는 DELEGATECALL 에서 문맥 주소라, analyze_trace 처럼 CALL 류 stack 으로 정한다.
+# 같은 tx 에서 structLog 와 step 마다 같음을 확인: 합성 3 실행·ve.merge 6 회·가스 소진 1 회 차이 0(B-86), 그림자 100(B-88 뒤).
+PROJ_TRACER = """{out: [], prev: "",
+ need: {SLOAD: 1, EXTCODESIZE: 1, SSTORE: 2, CALL: 3, CALLCODE: 3, DELEGATECALL: 3, STATICCALL: 3},
+ step: function(log, db) { this.rec(log); },
+ fault: function(log, db) { this.rec(log); },
+ rec: function(log) {
+   var op = log.op.toString();
+   var n = this.need.hasOwnProperty(op) ? this.need[op] : 0;
+   if ((this.prev == "SLOAD" || this.prev == "EXTCODESIZE") && n < 1) n = 1;
+   var len = log.stack.length();
+   if (n > len) n = len;
+   var st = [];
+   for (var i = n - 1; i >= 0; i--) st.push(log.stack.peek(i).toString(16));
+   this.out.push([log.getPC(), op, log.getDepth(), st]);
+   this.prev = op;
+ },
+ result: function(ctx, db) {
+   return {gasUsed: ctx.gasUsed, error: (ctx.error === undefined || ctx.error === null) ? null : String(ctx.error),
+           output: ctx.output ? toHex(ctx.output) : "0x", steps: this.out};
+ }}"""
+
+
 def trace_call(anvil, tx, overrides=None):
-    opt = {"disableStorage": True, "enableMemory": False, "disableStack": False, "enableReturnData": False}
+    """같은 호출을 투영 추적기로 추적해 structLog 꼴 dict 로 돌려준다(analyze_trace·run_exec_synth 는 그대로).
+    gas = gasUsed, failed = 추적기 error 가 있음, returnValue = output, structLogs = [{pc, op, depth, stack}] (stack 은 투영한 것만)."""
+    opt = {"tracer": PROJ_TRACER}
     if overrides:
         opt["blockOverrides"] = overrides
-    return C.rpc(anvil.url, "debug_traceCall", [tx, "latest", opt])
+    return proj_to_struct(C.rpc(anvil.url, "debug_traceCall", [tx, "latest", opt]))
+
+
+def proj_to_struct(res):
+    """PROJ_TRACER 결과 → structLog 꼴 dict. trace_call 과 그림자 대조(shadow_run, L1.5)가 같은 변환을 쓴다(VERIFY_B-2026-12-13-88 §4)."""
+    logs = [{"pc": s[0], "op": s[1], "depth": s[2], "stack": ["0x" + x for x in s[3]]} for s in res["steps"]]
+    return {"gas": res["gasUsed"], "failed": res["error"] is not None, "returnValue": res["output"], "structLogs": logs}
 
 
 def trace_logs(anvil, tx, overrides=None):
@@ -385,6 +427,13 @@ def analyze_trace(tr, b, idx, cmap, anvil, target_addr, case_slots, target_fd, m
     sloads, written, sstores = [], set(), []
     codeless_calls, reverts, env_calls = [], [], []
     pending_sload = pending_xcs = None
+    # opcode 집계(B-2026-12-12-49, 사용자 결정 2026-12-12): 실행 중인 코드 주소로 나눈다 — target(대상 주소 코드),
+    # mock(하네스가 놓은 mock), other(라이브러리·실제 코드가 있는 다른 주소·CREATE 중 코드). CALL·CALLCODE 는 value ≠ 0 을 따로 센다.
+    tgt_l = target_addr.lower()
+    opcount = {"target": {}, "mock": {}, "other": {}}
+    # (B-2026-12-13-103) 대상 주소 코드에서 실행한 PUSH32 의 pc — immutable 자리(immutableReferences start − 1)를 읽었는지
+    #   case_v2 가 판정한다. 다른 주소(라이브러리·mock·CREATE 중 코드)의 같은 pc 는 넣지 않는다.
+    push32_tgt = set()
     for k, lg in enumerate(logs):
         depth = lg["depth"]
         # 깊이 변화: 호출 진입 / 복귀
@@ -410,6 +459,14 @@ def analyze_trace(tr, b, idx, cmap, anvil, target_addr, case_slots, target_fd, m
                 codeless_calls.append({"to": pending_xcs[1], "stmt": pending_xcs[2], "via": "EXTCODESIZE", "step": k})
             pending_xcs = None
         op, pc = lg["op"], lg["pc"]
+        if op == "PUSH32" and fr["code"] == tgt_l:
+            push32_tgt.add(pc)
+        grp = opcount["target" if fr["code"] == tgt_l else "mock" if fr["code"] in mock_addrs else "other"]
+        grp[op] = grp.get(op, 0) + 1
+        if op in ("CALL", "CALLCODE"):
+            st0 = lg.get("stack", [])
+            if len(st0) >= 3 and _word(st0[-3]) != 0:
+                grp[op + "_value"] = grp.get(op + "_value", 0) + 1
         # 문장 대응
         node = None
         jtype = "-"
@@ -470,7 +527,7 @@ def analyze_trace(tr, b, idx, cmap, anvil, target_addr, case_slots, target_fd, m
     # 종료 양상
     failed = tr.get("failed", False)
     rv = (tr.get("returnValue") or "").lower().removeprefix("0x")
-    rec = {"n_steps": len(logs)}
+    rec = {"n_steps": len(logs), "opcodes": opcount, "_target_push32_pcs": sorted(push32_tgt)}
     if not failed:
         rec["exit"] = {"kind": "normal", "return_data": "0x" + rv}
     else:

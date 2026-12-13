@@ -1,0 +1,26 @@
+  ok  savedRebind.total: forge 10 ∈ 엔진 (10, 20)
+  ok  savedRebind.total: 구간 (10, 20) 그대로(정밀도 변화 감지)
+  ok  twoCalls.total: forge 10 ∈ 엔진 (10, 10)
+  ok  twoCalls.total: 정확
+  ok  twoCalls.total2: forge 7 ∈ 엔진 (7, 7)
+  ok  twoCalls.total2: 정확
+  ok  weakWrite.total: forge 10 ∈ 엔진 (7, 10)
+  ok  weakWrite.total: 구간 (7, 10) 그대로(정밀도 변화 감지)
+  ok  weakWrite.total2: forge 7 ∈ 엔진 (7, 20)
+  ok  weakWrite.total2: 구간 (7, 20) 그대로(정밀도 변화 감지)
+  ok  plainAlias.total: forge 10 ∈ 엔진 (10, 10)
+  ok  plainAlias.total: 정확
+  ok  plainAlias.total2: forge 7 ∈ 엔진 (7, 7)
+  ok  plainAlias.total2: 정확
+  ok  writeThroughSaved.total: forge 99 ∈ 엔진 (10, 99)
+  ok  writeThroughSaved.total: 구간 (10, 99) 그대로(정밀도 변화 감지)
+  ok  writeThroughSaved.total2: forge 20 ∈ 엔진 (20, 99)
+  ok  writeThroughSaved.total2: 구간 (20, 99) 그대로(정밀도 변화 감지)
+  ok  indexChanges.total: forge 5 ∈ 엔진 (5, 5)
+  ok  indexChanges.total: 정확
+  ok  indexChanges.total2: forge 20 ∈ 엔진 (20, 20)
+  ok  indexChanges.total2: 정확
+
+PASSED
+
+--- stderr ---

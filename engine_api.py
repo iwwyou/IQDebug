@@ -1517,9 +1517,64 @@ def _is_address_this(b) -> bool:
         getattr(args[0], "identifier", None) == "this"
 
 
+def yul_builtin_kind(name: str) -> Optional[str]:
+    """(2026-12-12 사용자 결정, DECISIONS 27-41·27-42) Yul builtin 이름 → 해석기(YulEvaluator.builtin)가 그 이름을 만나면 내는 결과의 종류.
+    "global" = 전역값으로 읽음(`_ENV_GLOBALS`), None = 해석함(산술·`_VALUE_TOP`·`_NO_EFFECT`), 그 밖은 YulUnsupported kind
+    (state_op | terminate | control). YulEval 의 표와 `_op_*` 를 그대로 가져다 같은 순서로 판정한다 — 어긋나면 회귀
+    `temp/test_yul_static.py` 가 실제 builtin() 결과와 대조해 실패한다."""
+    from Interpreter.Semantics import YulEval as _Y
+    if name in ("return", "stop", "selfdestruct", "tstore", "revert", "invalid"):
+        return "state_op" if name == "tstore" else "terminate"
+    if name in _Y._ENV_GLOBALS:
+        return "global"
+    if name in _Y._MEMORY_STORAGE:
+        return "state_op"
+    if getattr(_Y.YulEvaluator, "_op_%s" % name, None) is not None or name in _Y._VALUE_TOP or name in _Y._NO_EFFECT:
+        return None
+    return "control"
+
+
+def _yul_footprint_items(f):
+    """함수 f 의 CFG 에서 Yul 항목 [(kind, 이름)] — 미지원 표식(`YulUnsupportedStatement`, kind 는 visitor 가 정함)과 builtin 호출
+    (`YulBuiltinContext`) 을 yul_builtin_kind 로 분류. 전역값 builtin 은 ("global", 전역 이름)."""
+    from Interpreter.Semantics import YulEval as _Y
+    out, seen = [], set()
+
+    def walk(x, depth=0):
+        if x is None or depth > 40 or id(x) in seen:
+            return
+        if isinstance(x, (list, tuple)):
+            for y in x:
+                walk(y, depth + 1)
+            return
+        if not hasattr(x, "__dict__"):
+            return
+        seen.add(id(x))
+        ctx = getattr(x, "context", None)
+        if ctx == "YulUnsupportedStatement":
+            out.append((getattr(x, "yul_unsupported_kind", None) or "control", str(getattr(x, "identifier", ""))))
+        elif ctx == "YulBuiltinContext":
+            nm = getattr(x, "identifier", None)
+            k = yul_builtin_kind(nm)
+            if k == "global":
+                out.append(("global", _Y._ENV_GLOBALS[nm]))
+            elif k is not None:
+                out.append((k, nm))
+        for v in vars(x).values():
+            if isinstance(v, (list, tuple)) or hasattr(v, "__dict__"):
+                walk(v, depth + 1)
+
+    gr = getattr(f, "graph", None)
+    for n in (gr.nodes() if gr is not None else []):
+        for st in getattr(n, "statements", None) or []:
+            walk(st)
+    return out
+
+
 def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                         interface_names=None, contract_cfgs=None, an=None, intent_texts=(),
-                        conditions_out: Optional[list] = None, audit_out: Optional[list] = None) -> list[DebugSlot]:
+                        conditions_out: Optional[list] = None, audit_out: Optional[list] = None,
+                        yul_out: Optional[list] = None) -> list[DebugSlot]:
     """구조적 debug 슬롯 도출(값 이전). 디버그 입력 = **타깃 함수 진입 시점**의 값이므로, 이 함수가 실행 중 읽을 수 있는
     모든 것 — 타깃 본문 + (2026-10-23) 내부 호출·modifier·라이브러리·super/this 로 이어지는 함수들(footprint) — 을 본다.
       Param     = 파라미터(스칼라) · 복합 파라미터의 접근 경로(`accepted.valuation`, `self.balances[account]`)
@@ -2837,6 +2892,13 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             for side in _ap_side_exprs(e):
                 scan(side, frame)
             return
+        # (2026-12-12, LOG_impl I-64 — VERIFY_R-03 §2 BSB) 맨 상태변수 이름이 위치로만 쓰이면(`holders.contains(x)` 의 using-for 수신자,
+        #   `_f(holders)` 의 storage 인자) 읽는 것이 없다 — callee 쪽 접근이 위치를 거쳐 번역된다. 예전엔 scan 으로 넘겨 상태변수 식별자
+        #   규칙이 뿌리 전체 칸(`holders._inner._indexes` 등)을 만들어, 키 칸이 있어도 채울 수 없는 전체 칸이 남았다.
+        #   지역 포인터·파라미터 이름은 그대로 scan 한다(I-29 — 옮길 수 없는 위치에 묶인 포인터를 다시 넘기면 뿌리 전체 칸).
+        if _ap_is_ident(e) and str(e.identifier) in statevars and root_class(str(e.identifier), frame) in ("StateVar", "IReturn") \
+                and str(e.identifier) not in frame["sub"] and str(e.identifier) not in frame["locs"]:
+            return
         scan(e, frame)
 
     def _is_storage_composite(t):
@@ -2988,8 +3050,14 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                 L = evaluator.linearize(contract_cfgs[bname])
                 out += [(fs_[0], None) for fs_ in evaluator._functions_named(L, member).values()]
             elif ccf is not None:
-                using = [l for ls in (getattr(ccf, "using_libraries", {}) or {}).values() for l in ls]
-                using += list(getattr(ccf, "using_all_libraries", []) or [])
+                # (2026-12-12, VERIFY_I-2026-12-12-67 결함 1 — LOG_impl I-68) using-for 범위 = 실행 중인 함수의 소속(Solidity: using 은
+                #   선언된 컨트랙트·라이브러리 안에서만 유효, 해석기 `Evaluation._executing_contract_cfg` 와 같다). 라이브러리 본문이면 그
+                #   라이브러리의 using — 예전엔 늘 타깃 컨트랙트의 using 을 봐서 SafeBEP20 안의 `address(token).functionCall(..)`
+                #   (`using Address for address` 는 SafeBEP20 의 선언)을 따라가지 못해 footprint 가 끊겼다(Payment.approve 의
+                #   `verifyCallResult` Yul 이 정적 판정에서 빠짐).
+                scope = frame["lib"] if frame["lib"] is not None else ccf
+                using = [l for ls in (getattr(scope, "using_libraries", {}) or {}).values() for l in ls]
+                using += list(getattr(scope, "using_all_libraries", []) or [])
                 if frame["lib"] is not None:
                     using.append(frame["lib"])
                 seen = set()
@@ -3953,9 +4021,19 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
     frame_depth = [0]
     cond_start = len(conditions_out) if conditions_out is not None else 0
     enqueue(fcfg, {p: (p, "Param") for p in params}, lib_of(fcfg), 0)
+    _yul_seen: set = set()
     while queue:
         f, frame, depth = queue.pop(0)
         frame_depth[0] = depth
+        if id(f) not in _yul_seen:
+            # (2026-12-12 사용자 결정, DECISIONS 27-41·27-42 — LOG_impl I-61) footprint 함수의 Yul: 해석기가 거부할 종류(정적 unsupported)와
+            #   전역값 builtin(chainid 등 — GlobalVar 칸). 판정은 YulEval 과 같은 표·순서(yul_builtin_kind)로 한다.
+            _yul_seen.add(id(f))
+            for _kind, _name in _yul_footprint_items(f):
+                if _kind == "global":
+                    globals_used.add(_name)
+                elif yul_out is not None:
+                    yul_out.append({"fn": getattr(f, "function_name", None) or getattr(f, "name", None), "kind": _kind, "what": _name})
         for n in f.graph.nodes():
             scan_node(n, frame, f)
             if conditions_out is not None:
@@ -4118,6 +4196,11 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         #   "옮길 수 없는 접근이 있다" 는 표시다(생성기는 채우지 못해 partial). 예전엔 구체 키 칸(죽은 코드의 것이라도)이 생기면 사라졌다.
         if name in compound_roots and name not in untranslatable_roots and not isinstance(var, StructVariable) and \
                 getattr(getattr(var, "typeInfo", None), "typeCategory", None) in ("mapping", "array"):
+            continue
+        # (2026-12-12, LOG_impl I-64 — VERIFY_R-03 §2 BSB) struct 뿌리도 같다: 번역된 멤버 접근 칸이 있고, 옮길 수 없는 접근이 없고, 통째로
+        #   읽지도 않으면(scalars 아님) 본문 글자 참조만으로 모든 멤버 전체 칸을 내지 않는다. 예전엔 타깃 본문의 `holders.contains(x)`
+        #   글자 때문에 `holders._inner._indexes`·`_values` 전체 칸이 생겼다(키 칸은 따로 있음 — 채울 수 없는 칸으로 partial).
+        if isinstance(var, StructVariable) and name in compound_roots and name not in untranslatable_roots and name not in scalars:
             continue
         if not (name in scalars or (func_src and _referenced(name, func_src))):
             continue
@@ -4797,11 +4880,13 @@ class EngineSession:
                              if lo_ln <= r.get("startLine", -1) <= hi_ln)
         self._entry_conditions = []
         self._slot_audit = []                   # (2026-12-11, I-31) 칸 덮기 감사 — slot_audit()
+        self._yul_static = []                   # (2026-12-12, DECISIONS 27-41) footprint 의 해석기 거부 Yul — yul_static()
         slots = _derive_debug_slots(fcfg, ccf, func_src, func or "",
                                     interface_names=getattr(self._ca, "interface_names", None),
                                     contract_cfgs=getattr(self._ca, "contract_cfgs", None), an=self._ca,
                                     intent_texts=[getattr(i, "text", "") for i in (getattr(self, "_intents", None) or [])],
-                                    conditions_out=self._entry_conditions, audit_out=self._slot_audit)
+                                    conditions_out=self._entry_conditions, audit_out=self._slot_audit,
+                                    yul_out=self._yul_static)
         # (2026-12-01) 배열 전체 슬롯에 원소 입력 정보 — match_slot 이 `key[0]`·`key[1].a` 를 원소 슬롯으로 받는다
         self._whole_types = {}
         self._root_types = {}
@@ -4844,6 +4929,17 @@ class EngineSession:
         self._slots = {s.key: s for s in slots}
         self._slot_locals = _declared_locals(fcfg) - set(getattr(fcfg, "parameters", []) or [])
         return Structure(scope=self._scope, cfg=cfg, debug_slots=slots, diagnostics=diags)
+
+    def yul_static(self) -> list:
+        """(2026-12-12 사용자 결정, DECISIONS 27-41) 마지막 structure() 의 footprint(칸 도출이 따라간 callee, 깊이 ≤ 6)에서 해석기가
+        거부할 Yul 항목 [{fn, kind, what}] — 같은 (fn, kind, what) 은 한 번. 비어 있지 않으면 그 함수는 정적으로 unsupported(yul)."""
+        seen, out = set(), []
+        for r in getattr(self, "_yul_static", None) or []:
+            k = (r["fn"], r["kind"], r["what"])
+            if k not in seen:
+                seen.add(k)
+                out.append(dict(r))
+        return out
 
     def slot_audit(self) -> list:
         """(2026-12-11 사용자 승인, LOG_impl I-31 — evaluation/SLOT_COVERAGE_DEFINITION.md §4) 마지막 structure() 의 칸 덮기 감사 기록.
@@ -4921,7 +5017,7 @@ class EngineSession:
         full = prev_full if prev_full is not None else run(True, True)
         direct = run(False, False) if (full and kinds) else set()
         data = run(True, False) if (full and kinds) else set()
-        for nm in full:
+        for nm in sorted(full):                 # (I-71) 키 순서 = 이름순 — set 순회(해시 시드)를 따르지 않게(케이스 바이트 재현)
             self._index_vars[nm] = ("index" if not kinds else
                                     "direct" if nm in direct else ("data" if nm in data else "control"))
         self._index_kinds = kinds

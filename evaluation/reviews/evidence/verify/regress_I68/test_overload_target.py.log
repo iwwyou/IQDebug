@@ -1,0 +1,31 @@
+1) 타입 정규화
+  [OK ] uint -> uint256: 'uint256'
+  [OK ] user: 접두어 제거: 'IERC20'
+  [OK ] data location 제거: 'uint256[]'
+  [OK ] 시그니처: '(uint256,address)'
+
+2) param_types 로 overload 지정
+  [OK ] 선택 방식: 'param_types'
+  [OK ] 후보 수: 2
+  [OK ] Param 슬롯: ['a']
+  [OK ] 선택 방식(2): 'param_types'
+  [OK ] Param 슬롯(2): ['a', 'who']
+
+3) 어휘가 달라도 맞춘다 (uint == uint256, user: 접두어)
+  [OK ] 정규화 매칭: 'param_types'
+  [OK ] Param 슬롯(3): ['a']
+
+4) 지정하지 않으면 모호함이 기록된다
+  [OK ] 선택 방식(미지정): 'first_registered_ambiguous'
+
+5) overload 가 아닌 함수는 그대로 (회귀)
+  [OK ] 선택 방식(단일): 'unique'
+  [OK ] Param 슬롯(단일): ['x']
+  [OK ] 단일 + param_types: 'unique'
+
+6) 맞는 overload 가 없으면 오류
+  [OK ] ValueError 발생: True
+
+모두 통과
+
+--- stderr ---

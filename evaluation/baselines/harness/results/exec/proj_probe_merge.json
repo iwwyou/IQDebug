@@ -1,0 +1,412 @@
+{
+ "mode": "merge",
+ "limit_gib": 4.0,
+ "reps": [
+  {
+   "rep": 0,
+   "warmup": true,
+   "proj_io": {
+    "bytes": 11778713,
+    "sec_rpc": 3.651,
+    "sec_parse": 0.653
+   },
+   "proj_py_ws_after_parse": 185294848,
+   "struct_io": {
+    "bytes": 187192265,
+    "sec_rpc": 1.558,
+    "sec_parse": 3.242
+   },
+   "struct_py_ws_after_parse": 1749024768,
+   "cmp": {
+    "steps_struct": 507080,
+    "steps_proj": 507080,
+    "step_diffs": 0,
+    "fault_steps": 0,
+    "fault_ops": [],
+    "first_diffs": [],
+    "max_depth": 1,
+    "top": {
+     "struct_gas": 16625735,
+     "proj_gasUsed": 16625735,
+     "struct_failed": false,
+     "proj_error": null,
+     "struct_ret": "0x",
+     "proj_out": "0x"
+    },
+    "top_eq": {
+     "gas": true,
+     "failed": true,
+     "ret": true
+    },
+    "ops_of_interest": {
+     "SLOAD": 1581,
+     "SSTORE": 2072
+    }
+   }
+  },
+  {
+   "rep": 1,
+   "warmup": false,
+   "proj_io": {
+    "bytes": 11778713,
+    "sec_rpc": 3.603,
+    "sec_parse": 0.471
+   },
+   "proj_py_ws_after_parse": 187940864,
+   "struct_io": {
+    "bytes": 187192265,
+    "sec_rpc": 1.651,
+    "sec_parse": 2.812
+   },
+   "struct_py_ws_after_parse": 1748987904,
+   "cmp": {
+    "steps_struct": 507080,
+    "steps_proj": 507080,
+    "step_diffs": 0,
+    "fault_steps": 0,
+    "fault_ops": [],
+    "first_diffs": [],
+    "max_depth": 1,
+    "top": {
+     "struct_gas": 16625735,
+     "proj_gasUsed": 16625735,
+     "struct_failed": false,
+     "proj_error": null,
+     "struct_ret": "0x",
+     "proj_out": "0x"
+    },
+    "top_eq": {
+     "gas": true,
+     "failed": true,
+     "ret": true
+    },
+    "ops_of_interest": {
+     "SLOAD": 1581,
+     "SSTORE": 2072
+    }
+   }
+  },
+  {
+   "rep": 2,
+   "warmup": false,
+   "proj_io": {
+    "bytes": 11778713,
+    "sec_rpc": 3.602,
+    "sec_parse": 0.505
+   },
+   "proj_py_ws_after_parse": 187953152,
+   "struct_io": {
+    "bytes": 187192265,
+    "sec_rpc": 1.414,
+    "sec_parse": 2.831
+   },
+   "struct_py_ws_after_parse": 1749008384,
+   "cmp": {
+    "steps_struct": 507080,
+    "steps_proj": 507080,
+    "step_diffs": 0,
+    "fault_steps": 0,
+    "fault_ops": [],
+    "first_diffs": [],
+    "max_depth": 1,
+    "top": {
+     "struct_gas": 16625735,
+     "proj_gasUsed": 16625735,
+     "struct_failed": false,
+     "proj_error": null,
+     "struct_ret": "0x",
+     "proj_out": "0x"
+    },
+    "top_eq": {
+     "gas": true,
+     "failed": true,
+     "ret": true
+    },
+    "ops_of_interest": {
+     "SLOAD": 1581,
+     "SSTORE": 2072
+    }
+   }
+  },
+  {
+   "rep": 3,
+   "warmup": false,
+   "proj_io": {
+    "bytes": 11778713,
+    "sec_rpc": 3.624,
+    "sec_parse": 0.49
+   },
+   "proj_py_ws_after_parse": 188018688,
+   "struct_io": {
+    "bytes": 187192265,
+    "sec_rpc": 1.43,
+    "sec_parse": 2.814
+   },
+   "struct_py_ws_after_parse": 1749012480,
+   "cmp": {
+    "steps_struct": 507080,
+    "steps_proj": 507080,
+    "step_diffs": 0,
+    "fault_steps": 0,
+    "fault_ops": [],
+    "first_diffs": [],
+    "max_depth": 1,
+    "top": {
+     "struct_gas": 16625735,
+     "proj_gasUsed": 16625735,
+     "struct_failed": false,
+     "proj_error": null,
+     "struct_ret": "0x",
+     "proj_out": "0x"
+    },
+    "top_eq": {
+     "gas": true,
+     "failed": true,
+     "ret": true
+    },
+    "ops_of_interest": {
+     "SLOAD": 1581,
+     "SSTORE": 2072
+    }
+   }
+  },
+  {
+   "rep": 4,
+   "warmup": false,
+   "proj_io": {
+    "bytes": 11778713,
+    "sec_rpc": 3.643,
+    "sec_parse": 0.425
+   },
+   "proj_py_ws_after_parse": 188067840,
+   "struct_io": {
+    "bytes": 187192265,
+    "sec_rpc": 1.433,
+    "sec_parse": 3.415
+   },
+   "struct_py_ws_after_parse": 1749102592,
+   "cmp": {
+    "steps_struct": 507080,
+    "steps_proj": 507080,
+    "step_diffs": 0,
+    "fault_steps": 0,
+    "fault_ops": [],
+    "first_diffs": [],
+    "max_depth": 1,
+    "top": {
+     "struct_gas": 16625735,
+     "proj_gasUsed": 16625735,
+     "struct_failed": false,
+     "proj_error": null,
+     "struct_ret": "0x",
+     "proj_out": "0x"
+    },
+    "top_eq": {
+     "gas": true,
+     "failed": true,
+     "ret": true
+    },
+    "ops_of_interest": {
+     "SLOAD": 1581,
+     "SSTORE": 2072
+    }
+   }
+  },
+  {
+   "rep": 5,
+   "warmup": false,
+   "proj_io": {
+    "bytes": 11778713,
+    "sec_rpc": 8.664,
+    "sec_parse": 1.059
+   },
+   "proj_py_ws_after_parse": 188014592,
+   "struct_io": {
+    "bytes": 187192265,
+    "sec_rpc": 3.304,
+    "sec_parse": 3.47
+   },
+   "struct_py_ws_after_parse": 1749061632,
+   "cmp": {
+    "steps_struct": 507080,
+    "steps_proj": 507080,
+    "step_diffs": 0,
+    "fault_steps": 0,
+    "fault_ops": [],
+    "first_diffs": [],
+    "max_depth": 1,
+    "top": {
+     "struct_gas": 16625735,
+     "proj_gasUsed": 16625735,
+     "struct_failed": false,
+     "proj_error": null,
+     "struct_ret": "0x",
+     "proj_out": "0x"
+    },
+    "top_eq": {
+     "gas": true,
+     "failed": true,
+     "ret": true
+    },
+    "ops_of_interest": {
+     "SLOAD": 1581,
+     "SSTORE": 2072
+    }
+   }
+  }
+ ],
+ "lowgas": {
+  "steps_struct": 253121,
+  "steps_proj": 253121,
+  "step_diffs": 0,
+  "fault_steps": 0,
+  "fault_ops": [],
+  "first_diffs": [],
+  "max_depth": 1,
+  "top": {
+   "struct_gas": 8312867,
+   "proj_gasUsed": 8312867,
+   "struct_failed": true,
+   "proj_error": "execution halted: OutOfGas(Basic)",
+   "struct_ret": "0x",
+   "proj_out": "0x"
+  },
+  "top_eq": {
+   "gas": true,
+   "failed": true,
+   "ret": true
+  },
+  "ops_of_interest": {
+   "SLOAD": 789,
+   "SSTORE": 1032
+  },
+  "gas_limit": 8312867,
+  "proj_io": {
+   "bytes": 5879377,
+   "sec_rpc": 4.524,
+   "sec_parse": 0.205
+  },
+  "struct_io": {
+   "bytes": 84802721,
+   "sec_rpc": 1.365,
+   "sec_parse": 1.899
+  }
+ },
+ "tx_keys": [
+  "data",
+  "from",
+  "gas",
+  "gasPrice",
+  "to",
+  "value"
+ ],
+ "block_overrides": {
+  "time": "0x6553f100",
+  "number": "0x112a880"
+ },
+ "note": "기준 trace 에서 측정 후 멈춤(섭동 안 돎)",
+ "wall_s": 86.1,
+ "peak_sum_sampled": 2378960896,
+ "peaks_by_stage": {
+  "start": {
+   "python": 40333312,
+   "anvil": 21311488,
+   "sum": 61644800
+  },
+  "proj#0": {
+   "python": 51474432,
+   "anvil": 587198464,
+   "sum": 627494912
+  },
+  "struct#0": {
+   "python": 219189248,
+   "anvil": 1308856320,
+   "sum": 1494159360
+  },
+  "compare#0": {
+   "python": 2123415552,
+   "anvil": 225193984,
+   "sum": 2348609536
+  },
+  "proj#1": {
+   "python": 104820736,
+   "anvil": 603901952,
+   "sum": 708722688
+  },
+  "struct#1": {
+   "python": 211501056,
+   "anvil": 1416704000,
+   "sum": 1604648960
+  },
+  "compare#1": {
+   "python": 2123378688,
+   "anvil": 238764032,
+   "sum": 2362142720
+  },
+  "proj#2": {
+   "python": 116359168,
+   "anvil": 593481728,
+   "sum": 709840896
+  },
+  "struct#2": {
+   "python": 2123399168,
+   "anvil": 1567305728,
+   "sum": 2378960896
+  },
+  "compare#2": {
+   "python": 1888010240,
+   "anvil": 255561728,
+   "sum": 2143571968
+  },
+  "proj#3": {
+   "python": 124755968,
+   "anvil": 560693248,
+   "sum": 685449216
+  },
+  "struct#3": {
+   "python": 562409472,
+   "anvil": 1509453824,
+   "sum": 1697472512
+  },
+  "compare#3": {
+   "python": 1887952896,
+   "anvil": 261836800,
+   "sum": 2149789696
+  },
+  "proj#4": {
+   "python": 128966656,
+   "anvil": 543199232,
+   "sum": 672165888
+  },
+  "struct#4": {
+   "python": 188071936,
+   "anvil": 1513897984,
+   "sum": 1701969920
+  },
+  "compare#4": {
+   "python": 1888055296,
+   "anvil": 283082752,
+   "sum": 2171138048
+  },
+  "proj#5": {
+   "python": 138395648,
+   "anvil": 623902720,
+   "sum": 762241024
+  },
+  "struct#5": {
+   "python": 188018688,
+   "anvil": 1597198336,
+   "sum": 1785217024
+  },
+  "compare#5": {
+   "python": 1887956992,
+   "anvil": 280150016,
+   "sum": 2168107008
+  },
+  "lowgas": {
+   "python": 878268416,
+   "anvil": 773402624,
+   "sum": 1505161216
+  }
+ }
+}

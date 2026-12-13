@@ -1,0 +1,70 @@
+
+=== simple modify (value) ===
+  OK  simple modify (value): update ok {'ok': True, 'diagnostics': []}
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   4 │ assignment     │ {'b': '[6,11]'}
+   5 │ return         │ {'b': '[6,11]'}
+==========================
+
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   4 │ assignment     │ {'b': '[6,11]'}
+   5 │ return         │ {'b': '[6,11]'}
+==========================
+
+   update: nodes=7 b=['[1,6]', '[6,11]', '[6,11]', '[6,11]']
+   fresh : nodes=7 b=['[1,6]', '[6,11]', '[6,11]', '[6,11]']
+  OK  simple modify (value): b-fingerprint 등가 
+  OK  simple modify (value): node 수 등가 (7 vs 7)
+
+=== add statement ===
+  OK  add statement: update ok {'ok': True, 'diagnostics': []}
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   4 │ assignment     │ {'b': '[3,8]'}
+   5 │ assignment     │ {'b': '[6,16]'}
+   6 │ return         │ {'b': '[6,16]'}
+==========================
+
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   4 │ assignment     │ {'b': '[3,8]'}
+   5 │ assignment     │ {'b': '[6,16]'}
+   6 │ return         │ {'b': '[6,16]'}
+==========================
+
+   update: nodes=8 b=['[1,6]', '[3,8]', '[6,16]', '[6,16]', '[6,16]']
+   fresh : nodes=8 b=['[1,6]', '[3,8]', '[6,16]', '[6,16]', '[6,16]']
+  OK  add statement: b-fingerprint 등가 
+  OK  add statement: node 수 등가 (8 vs 8)
+
+=== delete statement ===
+  OK  delete statement: update ok {'ok': True, 'diagnostics': []}
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   4 │ return         │ {'b': '[1,6]'}
+==========================
+
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   4 │ return         │ {'b': '[1,6]'}
+==========================
+
+   update: nodes=6 b=['[1,6]', '[1,6]', '[1,6]']
+   fresh : nodes=6 b=['[1,6]', '[1,6]', '[1,6]']
+  OK  delete statement: b-fingerprint 등가 
+  OK  delete statement: node 수 등가 (6 vs 6)
+
+=== invalid reject ===
+  OK  invalid → ok=False [{'line': 4, 'column': 8, 'message': "extraneous input 'else
+
+=== RESULT: 10 passed, 0 failed ===
+
+--- stderr ---

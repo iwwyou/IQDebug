@@ -1,0 +1,138 @@
+{
+ "mode": "syn",
+ "solc": "solc-0.8.38.exe",
+ "runs": {
+  "run": {
+   "steps_struct": 12458,
+   "steps_proj": 12458,
+   "step_diffs": 0,
+   "fault_steps": 2,
+   "fault_ops": [
+    "REVERT@2"
+   ],
+   "first_diffs": [],
+   "max_depth": 2,
+   "top": {
+    "struct_gas": 583026,
+    "proj_gasUsed": 583026,
+    "struct_failed": false,
+    "proj_error": null,
+    "struct_ret": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "proj_out": "0x0000000000000000000000000000000000000000000000000000000000000009"
+   },
+   "top_eq": {
+    "gas": true,
+    "failed": true,
+    "ret": true
+   },
+   "ops_of_interest": {
+    "SLOAD": 8,
+    "EXTCODESIZE": 7,
+    "CALL": 6,
+    "SSTORE": 174,
+    "STATICCALL": 4,
+    "DELEGATECALL": 1,
+    "REVERT": 2,
+    "CREATE": 1,
+    "CREATE2": 1
+   },
+   "proj_io": {
+    "bytes": 263057,
+    "sec_rpc": 0.112,
+    "sec_parse": 0.005
+   },
+   "struct_io": {
+    "bytes": 2044752,
+    "sec_rpc": 0.027,
+    "sec_parse": 0.019
+   }
+  },
+  "failTop": {
+   "steps_struct": 415,
+   "steps_proj": 415,
+   "step_diffs": 0,
+   "fault_steps": 1,
+   "fault_ops": [
+    "REVERT@1"
+   ],
+   "first_diffs": [],
+   "max_depth": 2,
+   "top": {
+    "struct_gas": 71448,
+    "proj_gasUsed": 71448,
+    "struct_failed": true,
+    "proj_error": "execution reverted",
+    "struct_ret": "0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003746f700000000000000000000000000000000000000000000000000000000000",
+    "proj_out": "0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003746f700000000000000000000000000000000000000000000000000000000000"
+   },
+   "top_eq": {
+    "gas": true,
+    "failed": true,
+    "ret": true
+   },
+   "ops_of_interest": {
+    "SLOAD": 1,
+    "EXTCODESIZE": 1,
+    "CALL": 1,
+    "SSTORE": 2,
+    "REVERT": 1
+   },
+   "proj_io": {
+    "bytes": 9275,
+    "sec_rpc": 0.02,
+    "sec_parse": 0.0
+   },
+   "struct_io": {
+    "bytes": 66130,
+    "sec_rpc": 0.027,
+    "sec_parse": 0.001
+   }
+  },
+  "run_lowgas": {
+   "steps_struct": 10791,
+   "steps_proj": 10791,
+   "step_diffs": 0,
+   "fault_steps": 3,
+   "fault_ops": [
+    "REVERT@1",
+    "REVERT@2"
+   ],
+   "first_diffs": [],
+   "max_depth": 2,
+   "top": {
+    "struct_gas": 149987,
+    "proj_gasUsed": 149987,
+    "struct_failed": true,
+    "proj_error": "execution reverted",
+    "struct_ret": "0x",
+    "proj_out": "0x"
+   },
+   "top_eq": {
+    "gas": true,
+    "failed": true,
+    "ret": true
+   },
+   "ops_of_interest": {
+    "SLOAD": 7,
+    "EXTCODESIZE": 4,
+    "CALL": 3,
+    "SSTORE": 171,
+    "STATICCALL": 2,
+    "DELEGATECALL": 1,
+    "REVERT": 3,
+    "CREATE": 1
+   },
+   "proj_io": {
+    "bytes": 226801,
+    "sec_rpc": 0.095,
+    "sec_parse": 0.003
+   },
+   "struct_io": {
+    "bytes": 1498635,
+    "sec_rpc": 0.027,
+    "sec_parse": 0.014
+   }
+  }
+ },
+ "peaks_by_stage": {}
+}

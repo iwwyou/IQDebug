@@ -1,0 +1,12 @@
+  ok  조건 수집
+  ok  x > 0: 참 갈래는 revert 할 수도(안쪽 if)
+  ok  x > 0: 참 갈래가 반드시 revert 는 아니다
+  ok  x > 0: 거짓 갈래는 revert 아님
+  ok  w == 7: 참 갈래는 반드시 revert
+  ok  w == 7: 거짓 갈래는 revert 아님
+  ok  y > 5: else 갈래는 반드시 revert
+  ok  y > 5: 참 갈래는 revert 아님
+
+PASSED
+
+--- stderr ---

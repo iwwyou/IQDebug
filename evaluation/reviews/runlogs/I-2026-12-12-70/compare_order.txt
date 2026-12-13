@@ -1,0 +1,1 @@
+index_vars>=2 파일 40 바이트 다른 파일 28 모두 index_vars>=2 안 True index_vars 정렬 뒤 같음 28 unknown>=2 파일 6

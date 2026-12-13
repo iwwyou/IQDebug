@@ -1,0 +1,62 @@
+{
+ "version": "ctor-deps-2",
+ "script_sha256": "d38d69bbd3d9aa51e245c3e1a211c4113df3777f8013c40832c3917905692dd2",
+ "norm_sources_manifest_sha256": "8e54ebe75d1547ace581a2a65d29b8198ddf353cbd4cc4da04cabc252e657d5c",
+ "solc": {
+  "0.8.38": 268,
+  "0.8.10": 17,
+  "0.8.11": 3,
+  "0.8.12": 1,
+  "0.8.6": 14,
+  "0.8.4": 34,
+  "0.8.9": 16,
+  "0.8.0": 8,
+  "0.8.7": 37,
+  "0.8.3": 4,
+  "0.8.5": 1,
+  "0.8.2": 8,
+  "0.8.13": 4
+ },
+ "solc_dir": "C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\IQDebug\\evaluation\\solc",
+ "scope": "all",
+ "targets": 415,
+ "functions": 2653,
+ "compile_failed_targets": [],
+ "status": {
+  "ok": 2653
+ },
+ "deploy": {
+  "library": 449,
+  "harness_subcontract": 779,
+  "contract": 1425
+ },
+ "functions_with_deps": 356,
+ "functions_with_receivers": 313,
+ "receivers_total": 415,
+ "functions_with_new_contract": 43,
+ "functions_by_kind": {
+  "msg_sender": 25,
+  "arg_or_state": 245,
+  "computed": 24,
+  "constant_addr": 0,
+  "self": 0,
+  "other": 0,
+  "lowlevel": 61,
+  "new_contract": 43,
+  "yul_call": 0
+ },
+ "sites_by_kind": {
+  "msg_sender": 25,
+  "arg_or_state": 332,
+  "computed": 64,
+  "constant_addr": 0,
+  "self": 0,
+  "other": 0,
+  "lowlevel": 97,
+  "new_contract": 43,
+  "yul_call": 0
+ },
+ "functions_with_library_link": 7,
+ "deploy_contracts_with_deps": 35,
+ "sec": 81.5
+}

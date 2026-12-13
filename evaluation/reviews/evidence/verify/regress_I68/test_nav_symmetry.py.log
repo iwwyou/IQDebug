@@ -1,0 +1,36 @@
+  straight line            OK
+  if/else                  OK
+  if/else-if/else          OK
+  if, no else              OK
+  nested if                OK
+  require as branch tail   OK
+  while                    OK
+  while + break            OK
+  while + continue         OK
+  while(true) + break      OK
+  while + require          OK
+  for                      OK
+  nested loops             OK
+  return in loop body      OK
+  return after loop        OK
+  loop inside if           OK
+  loop in if in loop       OK
+  while after loop in loop OK
+  one-line empty if        OK
+  one-line empty else-if   OK
+  one-line empty while     OK
+  do-while in loop         OK
+  try/catch                OK
+  try/catch typed          OK
+  try/catch 2 clauses      OK
+  try/catch 3 clauses      OK
+  try/catch, empty catch body OK
+  try/catch inside if      OK
+  try/catch inside loop    OK
+  catch body has if        OK
+  one-line empty catch     OK
+  catch body returns       OK
+
+PASSED - 32 cases, S1/S2/S3/S4 all green
+
+--- stderr ---

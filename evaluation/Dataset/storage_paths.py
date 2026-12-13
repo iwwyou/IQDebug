@@ -344,6 +344,15 @@ def annotate_case(case: dict) -> dict:
             holder["storage_unresolved"] = why
     for st in case.get("state") or []:
         one(st, "path")
+    # (2026-12-13, LOG_impl I-75) 값이 소스로 정해지는 immutable(입력 칸 아님) — state 줄과 같은 방식으로 배포 코드 위치를 붙인다
+    for fx in case.get("immutable_fixed") or []:
+        nm = fx.get("name")
+        if nm in imm:
+            fx["code_refs"] = imm[nm]
+        else:
+            fx["code_refs"] = None
+            fx["code_refs_missing"] = ("대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — "
+                                       "하네스 컴파일의 immutableReferences 에서 이름으로 찾는다")
     for p in case.get("params") or []:
         if "location_path" in p:
             one(p, "location_path")

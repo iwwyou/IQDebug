@@ -1,0 +1,166 @@
+{
+ "source": "exec_v2",
+ "selected": 2653,
+ "scanned": 995,
+ "locate_errors": 0,
+ "targets_without_build": 340,
+ "function_not_found": 0,
+ "shapes": {
+  "B10_env_reads": {
+   "definition": "대상 함수 폐포가 실행 환경 값을 읽음(block.*·tx.gasprice·tx.origin·now·blockhash·gasleft·.balance·Yul 대응 builtin). 하위 표지 = 읽는 값",
+   "population": 348,
+   "pilot_covered": 37,
+   "sub": {
+    "block.timestamp": 191,
+    "balance(this)": 42,
+    "block.number": 174,
+    "balance(addr)": 2,
+    "block.chainid": 15,
+    "yul:gas": 19,
+    "blockhash": 1,
+    "yul:chainid": 7,
+    "gasleft": 2,
+    "tx.origin": 4
+   }
+  },
+  "B11_lowlevel": {
+   "definition": "대상 함수 폐포에 저수준 호출·생성이 있음(.call·.delegatecall·.staticcall·.send·.transfer·new C·Yul call 류·create 류). 하위 표지 = 종류",
+   "population": 139,
+   "pilot_covered": 17,
+   "sub": {
+    "transfer": 5,
+    "call": 66,
+    "staticcall": 36,
+    "delegatecall": 30,
+    "yul:call": 19,
+    "yul:create2": 1
+   }
+  },
+  "B1_ctor_ext_call": {
+   "definition": "대상 컨트랙트 배포 때 실행되는 코드(선형화된 모든 생성자·그 modifier·내부 호출·상태변수 초기식)에 외부 호출이 있음. 하위 표지: 수신자 msg.sender / 생성자 인자 / 상수·리터럴 / 그 밖",
+   "population": 142,
+   "pilot_covered": 12,
+   "sub": {
+    "state_var": 60,
+    "local": 61,
+    "ctor_param": 8,
+    "msg.sender": 13
+   }
+  },
+  "B2_ctor_guard": {
+   "definition": "그 배포 코드의 require·revert·assert(조건식)가 생성자 인자나 msg.sender 를 읽음",
+   "population": 66,
+   "pilot_covered": 4,
+   "sub": {
+    "True": 66
+   }
+  },
+  "B3_ctor_params": {
+   "definition": "대상 컨트랙트(선형화 중 가장 파생된 생성자)의 인자 개수·타입 꼴(address·배열·struct·string/bytes·정수)",
+   "population": 473,
+   "pilot_covered": 42,
+   "sub": {
+    "string_bytes": 117,
+    "value": 189,
+    "address": 426
+   }
+  },
+  "B4_abstract": {
+   "definition": "대상 컨트랙트가 abstract 이거나 구현 없는 함수가 남음(fullyImplemented=false), 또는 interface",
+   "population": 88,
+   "pilot_covered": 9,
+   "sub": {
+    "True": 88
+   }
+  },
+  "B5_visibility": {
+   "definition": "대상 함수 가시성 internal / private (상속 하네스·private 패치가 필요한 꼴)",
+   "population": 334,
+   "pilot_covered": 38,
+   "sub": {
+    "internal": 285,
+    "private": 49
+   }
+  },
+  "B6_storage_ref_param": {
+   "definition": "대상 함수 파라미터에 storage 참조가 있음",
+   "population": 24,
+   "pilot_covered": 6,
+   "sub": {
+    "True": 24
+   }
+  },
+  "B7_external_library": {
+   "definition": "대상 함수 폐포가 public·external 라이브러리 함수를 부름(링크·DELEGATECALL). 컨트랙트 수준(배포에 링크가 필요)은 B7c",
+   "population": 26,
+   "pilot_covered": 1,
+   "sub": {
+    "True": 26
+   }
+  },
+  "B7c_contract_needs_link": {
+   "definition": "(B7c) 컨트랙트 바이트코드에 링크 자리(linkReferences)가 있음",
+   "population": 88,
+   "pilot_covered": 5,
+   "sub": {
+    "True": 88
+   }
+  },
+  "B8_reads_immutable": {
+   "definition": "대상 함수 폐포가 immutable 상태변수를 읽음",
+   "population": 98,
+   "pilot_covered": 11,
+   "sub": {
+    "True": 98
+   }
+  },
+  "B9_code_size": {
+   "definition": "대상 컨트랙트 런타임 코드가 EIP-170 한도(24,576 B, optimizer off 빌드)를 넘음",
+   "population": 300,
+   "pilot_covered": 24,
+   "sub": {
+    "25103": 16,
+    "30301": 25,
+    "29550": 4,
+    "37215": 43,
+    "37610": 44,
+    "39057": 11,
+    "28830": 12,
+    "25378": 35,
+    "34671": 28,
+    "26097": 13,
+    "35239": 32,
+    "25892": 37
+   }
+  }
+ },
+ "engine_needed": [
+  "정적 Yul 미지원 kind",
+  "옮길 수 없는 키",
+  "library storage 바인딩(F0 requires_storage_binding 으로 셀 수 있음)"
+ ],
+ "not_found_sample": [],
+ "locate_error_sample": [],
+ "missing_build_sample": [
+  "ABDKMath64x64_c191f644",
+  "ABDKMath64x64_f7d63bf3",
+  "ACLManager_0402c14f",
+  "AMPTChild_10491ce7",
+  "AMPTChild_506988c1",
+  "AMPT_34a137ee",
+  "AOC_ERC20_c66d7ee9",
+  "ARTHXTaxController_1e0e2274",
+  "ARTHX_05f1d579",
+  "AToken_c4caaada",
+  "AaveOracle_7cdb95cd",
+  "AaveProtocolDataProvider_bf88b1b0",
+  "AccessControlEnumerable_a9f1e7cc",
+  "AccessControl_0d23b5eb",
+  "AccessControl_1777da33",
+  "AccessControl_3a459df9",
+  "AccessControl_3bbcd2d5",
+  "AccessControl_6fc33656",
+  "Address_0190b642",
+  "Address_07e397b6"
+ ]
+}

@@ -1,0 +1,58 @@
+ok   상한 없음: 두 함수 케이스
+ok   상한 없음: generation_cap 없음
+FAIL 상한: 두 함수 모두 케이스  ['transferFrom']
+FAIL 상한: functions_without_case = []  None
+FAIL 상한: generation_cap_cases = {func_timeout: 1}  None
+FAIL 상한 케이스 표시 kind  {}
+FAIL 상한 케이스 표시 filled_by  {}
+FAIL 상한 케이스 표시 limit  {}
+FAIL 상한 케이스 engine_check  None
+ok   상한 함수 row stage
+FAIL 상한 케이스 값 = 상한 없는 케이스 값  
+ok   다른 함수: 표시 없음·ok
+FAIL 요약 evaluate_time_s 기록  None
+FAIL row time_s 기록  [None, None]
+  1/1 (45s)
+{
+ "generator": "d2-b.3",
+ "mode": "boundary",
+ "engine_commit": "",
+ "generated": "2026-12-12T19:39:54",
+ "scope": "defs.txt",
+ "irel": false,
+ "functions": 2,
+ "stage": {
+  "timeout": 2
+ },
+ "func_timeout_s": 600,
+ "target_timeout_s": 45,
+ "cases": 0,
+ "invalid_cases": 0,
+ "kinds": {},
+ "cases_per_function": {},
+ "with_direct_comparison": 0,
+ "ast_not_found": 0,
+ "slot_check_ast_only": 0,
+ "const_diff_functions": 0,
+ "completeness": {},
+ "unsupported_reason": {},
+ "unsupported_yul_detail": {},
+ "engine_check": {},
+ "unfilled_by": {
+  "tool": 0,
+  "generator": 0,
+  "unknown": 0
+ }
+}
+바꿔치기를 멈췄다: 성공 함수 0 / 2 — 새 결과는 C:\Users\isjeon\AppData\Local\Temp\gen_cap_fvihyjru\target.building 에만 있다(덮으려면 --force-replace)
+ 
+Traceback (most recent call last):
+  File "C:\Users\isjeon\AppData\Local\Temp\claude\s\148714511552\scratchpad\gencap_before\temp\test_gen_cap.py", line 81, in <module>
+    s2, c2, r2 = run(tmp / "target", True, fn="transferFrom", func_timeout="600", target_timeout=45)
+  File "C:\Users\isjeon\AppData\Local\Temp\claude\s\148714511552\scratchpad\gencap_before\temp\test_gen_cap.py", line 40, in run
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+  File "C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\isjeon\\AppData\\Local\\Temp\\gen_cap_fvihyjru\\target\\manifest.json'

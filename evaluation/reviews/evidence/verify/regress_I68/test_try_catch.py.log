@@ -1,0 +1,102 @@
+=== T1. 다중 catch — 조건 체인 ===
+  OK  진단 없음 []
+  OK  try 의 condition_expr 는 None (술어가 아니다) None
+  OK  try 가 호출을 statement 로 들고 있다 ['variableDeclaration']
+  OK  try true 후속 1개 
+  OK  try false 후속 = 첫 catch cond 하나 ['catch_cond_16']
+  OK  catch1 --false--> catch2 (체인) ['catch_cond_19']
+  OK  마지막 catch 에는 false 간선이 없다 (맞는 절이 없으면 예외가 전파된다) []
+  OK  try 본문이 try_true 뒤 
+
+=======  ANALYSIS  =======
+  12 │ varDeclaration │ {'out': '[0,0]'}
+  13 │ varDeclaration │ {'v': '[0,115792089237316195423570985008687907853269984665640564039457584007913129639935]'}
+  14 │ assignment     │ {'out': '[0,115792089237316195423570985008687907853269984665640564039457584007913129639935]'}
+  15 │ assignment     │ {'last': '[1,1]'}
+  17 │ assignment     │ {'fails': '[4,4]'}
+  18 │ assignment     │ {'out': '[7,7]'}
+  20 │ assignment     │ {'out': '[9,9]'}
+  22 │ return         │ {'out': '[0,115792089237316195423570985008687907853269984665640564039457584007913129639935]'}
+==========================
+
+  OK  catch Error 경로: fails=4, out=7 L18 fails=[4,4] out=[7,7]
+  OK  catch (bytes) 경로: fails=3, out=9 L20 fails=[3,3] out=[9,9]
+  OK  join: last=[0,1], fails=[3,4] {'r': 'address(⊤)', 'a': '[1,1]', 'last': '[0,1]', 'fails': '[3,4]', 'block.basefee': '[0,115792089237316195423570985008
+  OK  체인의 join 들이 닫는 `}`(L21) 로 모인다 ['catch_join_16', 'catch_join_19', 'try_join_13']
+
+=== T2. if 안의 try/catch 뒤 else ===
+  OK  진단 없음 []
+  OK  바깥 else 가 if_condition_11 의 False 분기 
+
+=======  ANALYSIS  =======
+  22 │ return         │ {'1': '[1,1]'}
+==========================
+
+  OK  a=0 → try 분기 도달 불가(⊥) {'r': 'address(⊥)', 'a': '⊥', 'last': '⊥', 'block.basefee': '⊥', 'block.blobbase
+
+=== T3. 루프 안 try/catch — h:return 1 → catch 분기가 죽어서는 안 된다 ===
+
+=======  ANALYSIS  =======
+  11 │ varDeclaration │ {'s': '[0,0]'}
+  12 │ loopDelta      │ {'s': '[0,99]'}
+  19 │ assignment     │ {'total': '[3,99]'}
+==========================
+
+  OK  try 본문은 살아 있다 (s=[1,3]) [1,3]
+  OK  catch 본문이 ⊥ 가 아니다 L16 OUT s=[99,99]
+  OK  catch 본문: s=[99,99] L16 OUT s=[99,99]
+  OK  루프 뒤: s 가 catch 경로를 포함 = [3,99] L19 IN s=[3,99]
+
+=== T4. 루프 안 try/catch — h:return 0 → try 분기가 죽어서는 안 된다 ===
+
+=======  ANALYSIS  =======
+  11 │ varDeclaration │ {'s': '[0,0]'}
+  12 │ loopDelta      │ {'s': '[0,99]'}
+  19 │ assignment     │ {'total': '[3,99]'}
+==========================
+
+  OK  catch 본문은 살아 있다 (s=[99,99]) [99,99]
+  OK  try 본문이 ⊥ 가 아니다 L14 OUT s=[1,3]
+  OK  try 본문: s=[1,3] L14 OUT s=[1,3]
+
+=== T5. 루프 밖 try/catch (대조군 — 지금도 맞아야 한다) ===
+
+=======  ANALYSIS  =======
+  11 │ varDeclaration │ {'s': '[0,0]'}
+  12 │ varDeclaration │ {'r': '[1,1]'}
+  13 │ assignment     │ {'s': '[1,1]'}
+  15 │ assignment     │ {'s': '[99,99]'}
+  17 │ assignment     │ {'total': '[1,99]'}
+==========================
+
+  OK  try 본문: s=[1,1] [1,1]
+  OK  catch 본문: s=[99,99] [99,99]
+  OK  try/catch 뒤: 두 분기 join = [1,99] L17 IN s=[1,99]
+
+=== T6. `try ... returns (r)` 반환값 바인딩 ===
+
+=======  ANALYSIS  =======
+  11 │ varDeclaration │ {'s': '[0,0]'}
+  12 │ varDeclaration │ {'r': '[1,11]'}
+  13 │ assignment     │ {'s': '[1,11]'}
+  15 │ assignment     │ {'s': '[99,99]'}
+  17 │ assignment     │ {'total': '[1,99]'}
+==========================
+
+  OK  try 본문에서 r = [1,11] L13 IN r=[1,11]
+  OK  s = r → s = [1,11] L13 OUT s=[1,11]
+  OK  try/catch 뒤: s = [1,99] L17 IN s=[1,99]
+
+=== T7. `returns` 변수의 스코프 (try 성공 블록 한정) ===
+  OK  try 앞(L11)에 r 이 없다 L11 IN r=None
+  OK  try/catch 뒤(L17)에 r 이 없다 L17 IN r=None
+
+=== T8. `try new C(...)` 는 명시적으로 거부한다 (지원 범위 밖) ===
+  OK  try new 거부 (SourceError) line 7: 지원하지 않는 구문 — `try new C(...)`(컨트랙트 생성 try) 는 지원하지 않는다: `try new T() returns (T c) {`
+  OK  오탐 없음: 문자열 안 
+  OK  오탐 없음: 라인 주석 안 
+  OK  오탐 없음: `new` 단독 
+
+=== RESULT: 34 passed, 0 failed ===
+
+--- stderr ---

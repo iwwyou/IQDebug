@@ -1,0 +1,24 @@
+{
+ "started": "2026-12-13T00:04:29",
+ "argv": [
+  "--first",
+  "3",
+  "--only",
+  "results/exec/merge_only.txt",
+  "--cases",
+  "../../Dataset/cases_b",
+  "--out",
+  "proj_probe_merge_run"
+ ],
+ "harness_version": {
+  "case_v2.py": "0074ee11bf37",
+  "exec_record.py": "1ae8c5b30077",
+  "run_exec_v2.py": "37cd36ef25df",
+  "common.py": "50096fa4d71f"
+ },
+ "cases_dir": "cases_b",
+ "generator": "d2-b.4",
+ "manifest_sha256": "213cf7a86ccdd99a194e5bc9ec561f44de93189f152a87fa50fabf62fef76683",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0"
+}

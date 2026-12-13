@@ -1,0 +1,40 @@
+[1] 증분 update ≡ 새 analyze (EXIT 값·분기 라벨·sink 도달)
+  ok  마지막 문장 삭제
+  ok  가운데 문장 삭제
+  ok  if 뒤 마지막 문장 삭제
+  ok  I1 원래 사례(앞 추가 + 뒤 삭제)
+  ok  마지막 if 블록 통째 삭제
+  ok  마지막 if-else 블록 통째 삭제
+  ok  마지막 while 통째 삭제
+  ok  마지막 for 통째 삭제
+  ok  if 본문의 마지막 문장 삭제
+  ok  while 본문의 마지막 문장 삭제
+  ok  while 뒤 마지막 문장 삭제
+  ok  안쪽 while 이 바깥 본문의 마지막 — 삭제
+  ok  while 본문 안 if 블록 삭제
+  ok  while 본문 안 가운데 if 블록 삭제
+  ok  while 본문 안 return 이 든 if 삭제
+  ok  while 본문 안 require 가 든 if 삭제
+  ok  if 벗기기
+  ok  if 감싸기
+  ok  while 감싸기
+  ok  while 벗기기
+  ok  중첩 if 를 감싼 바깥 if 벗기기
+  ok  두 문장 중 하나만 감싸기
+  ok  else 삭제·본문은 if 뒤로
+  ok  else 추가·기존 문장을 else 안으로
+  ok  else 절 삭제
+  ok  else-if 절 삭제(뒤 else 유지)
+  ok  마지막 else-if 절 삭제
+  ok  헤더 조건만 수정(본문 유지)
+  ok  마지막 require 삭제(ERROR 간선 제거)
+  ok  첫 require 삭제(ERROR 간선 제거)
+  ok  마지막 assert 삭제
+  ok  require 뒤 마지막 문장 삭제(ERROR 간선 보존)
+  ok  루프 본문 마지막 require 삭제
+[2] 삭제 구간 계산 — break/continue 가 든 블록 (update 는 break/continue 편집을 미지원으로 거부하므로 빌더 직접 호출)
+  ok  루프 안 continue·return 이 든 if 삭제
+  ok  break 가 든 while 통째 삭제
+실패 0
+
+--- stderr ---

@@ -1,0 +1,18 @@
+cases 100 invalid 0
+criterion B checked 30 violations 0
+moved [('ve.merge', {'_to': {'from': 1, 'to': 2, 'because': ['idToApprovals[1]', 'idToOwner[1]', 'locked[1].amount', 'locked[1].end', 'user_point_epoch[1]']}})]
+moved_for_distinct []
+same_cell reasons {'external_effect_unmodeled': 1}
+fixed kinds {'control': 46, 'direct': 15, 'data': 69, 'array_index': 3, 'mapping_key': 6, 'loop_bound': 1}
+reinstantiate rows 8 [('ERC721Enumerable._removeTokenFromOwnerEnumeration', '_ownedTokens[a1][49]'), ('ERC721Enumerable._addTokenToOwnerEnumeration', '_ownedTokens[a1][40]'), ('Pool.getUserAccountData', '_eModeCategories[30].priceSource'), ('Pool.getUserAccountData', '_eModeCategories[30].ltv'), ('Pool.getUserAccountData', '_eModeCategories[30].liquidationThreshold'), ('Pool.setUserUseReserveAsCollateral', '_eModeCategories[20].priceSource'), ('Pool.setUserUseReserveAsCollateral', '_eModeCategories[20].ltv'), ('Pool.setUserUseReserveAsCollateral', '_eModeCategories[20].liquidationThreshold')]
+k-dist {0: 33, 1: 16, 2: 15, 3: 10, 4: 7, 5: 2, 6: 2, 7: 5, 8: 1, 9: 1, 12: 2, 13: 1, 14: 1, 15: 2, 51: 1, 60: 1}
+centers functions 38 early_return 91 conflicts 8
+msg.value nonzero [('Staking.stake', 2000000000000000000000000)]
+--- b1 -> b2 changes
+== ERC721Enumerable._removeTokenFromOwnerEnumeration newly fixed ['_balances[from]']
+== ERC721Enumerable._addTokenToOwnerEnumeration newly fixed ['_balances[to]']
+== EnumerableMap._get newly fixed ['map._indexes[key]']
+== Pool.getUserAccountData newly fixed ['_reservesCount', '_usersEModeCategory[user]']
+== Pool.setUserUseReserveAsCollateral newly fixed ['_reservesCount', '_usersEModeCategory[msg.sender]']
+== Strings.toHexString newly fixed ['length']
+== ve.merge newly fixed ['user_point_epoch[_from]', 'user_point_epoch[_to]']; invalid True -> False; iqdebug changed ['_to', 'idToApprovals[_to]', 'idToOwner[_to]', 'locked[_to].amount', 'locked[_to].end', 'user_point_epoch[_to]']

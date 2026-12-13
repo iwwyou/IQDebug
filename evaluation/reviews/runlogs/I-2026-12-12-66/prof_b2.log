@@ -1,0 +1,94 @@
+input b2 keys 25
+evaluate 525.5s
+result sha256 defff3842f678e9cc802bfec6e1c1c25a75a6ba1ca0666f021463b7dd7d15aad len 3865306
+         640005215 function calls (603624009 primitive calls) in 525.237 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1133 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000  525.478  525.478 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\engine_api.py:5386(evaluate)
+        1    0.000    0.000  525.406  525.406 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\engine_api.py:4734(_interpret)
+        1    0.000    0.000  525.372  525.372 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Analyzer\DebugUnitAnalyzer.py:35(flush)
+        1    0.000    0.000  525.204  525.204 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Analyzer\ContractAnalyzer.py:2809(flush_reinterpret_target)
+        1    0.000    0.000  525.204  525.204 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:1705(interpret_function_cfg_for_debug)
+     16/1    0.029    0.002  525.195  525.195 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:2173(_run_worklist)
+     19/8    0.000    0.000  525.117   65.640 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Semantics\Evaluation.py:3537(evaluate_function_call_context)
+     15/7    0.000    0.000  525.117   75.017 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Semantics\Evaluation.py:3833(_resolve_and_call_internal)
+     15/7    0.001    0.000  525.115   75.016 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:1411(invoke_callee)
+     15/7    0.024    0.002  525.114   75.016 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:1495(interpret_function_cfg)
+     15/7    0.005    0.000  525.103   75.015 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:1546(_interpret_callee_body)
+  8368/28    0.062    0.000  525.058   18.752 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:61(update_statement_with_variables)
+  8368/28    0.032    0.000  525.053   18.752 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:150(_dispatch_statement)
+      7/3    0.000    0.000  525.046  175.015 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:506(_interpret_func_call)
+        2    0.011    0.005  522.038  261.019 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:778(fixpoint)
+        2    6.481    3.241  522.028  261.014 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:787(_fixpoint_impl)
+    45836    5.658    0.000  288.099    0.006 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:511(_merge_by_mode)
+4339220/140315   16.220    0.000  254.860    0.002 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:247(copy_variables)
+18567624/9764780   70.180    0.000  248.089    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:153(copy_single_variable)
+    38654    0.081    0.000  239.057    0.006 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:145(<lambda>)
+    18044    1.533    0.000  164.493    0.009 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:661(transfer_function)
+10528903/3195493   50.318    0.000  155.851    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:361(_merge_values)
+ 18336260   61.215    0.000  104.684    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:227(_copy_value)
+     6740    0.179    0.000   89.661    0.013 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:378(_interpret_assignment)
+19212/12034    0.833    0.000   83.676    0.007 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Semantics\Update.py:129(update_left_var)
+3921905/637633    6.181    0.000   61.963    0.000 {built-in method builtins.any}
+16744043/9148968   30.760    0.000   60.368    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:489(is_bottom_var)
+    20625    0.179    0.000   58.580    0.003 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:833(_edge_flow_from_node_out)
+  5839762   20.282    0.000   58.436    0.000 C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\copy.py:66(copy)
+   100985    0.199    0.000   56.334    0.001 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:506(is_bottom_env)
+  7529851    4.205    0.000   54.048    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:509(<genexpr>)
+236367184   37.917    0.000   37.917    0.000 {built-in method builtins.isinstance}
+ 11597796   12.279    0.000   33.868    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Interval.py:54(copy)
+  2384814    6.768    0.000   30.050    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Variable.py:368(__init__)
+5841366/5840571   12.047    0.000   24.066    0.000 C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\copy.py:259(_reconstruct)
+1180200/37627    5.160    0.000   24.027    0.001 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:290(variables_equal)
+4877542/2567021   11.140    0.000   21.922    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:310(_single_equal)
+  4472576    5.818    0.000   20.782    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Variable.py:8(__init__)
+5127712/4313670    2.313    0.000   19.790    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:502(<genexpr>)
+  6145376    3.004    0.000   17.609    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:500(<genexpr>)
+  9785696   12.747    0.000   17.146    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Interval.py:584(__init__)
+4514092/4472922   11.473    0.000   15.079    0.000 C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\copy.py:128(deepcopy)
+  2459973    4.055    0.000   13.082    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:209(_copy_indexed_state)
+  2343253    6.023    0.000   12.263    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Interval.py:659(join)
+    23699    0.740    0.000   12.110    0.001 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:2558(_is_bottom_env)
+
+
+         640005215 function calls (603624009 primitive calls) in 525.237 seconds
+
+   Ordered by: internal time
+   List reduced from 1133 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+18567624/9764780   70.180    0.000  248.089    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:153(copy_single_variable)
+ 18336260   61.215    0.000  104.684    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:227(_copy_value)
+10528903/3195493   50.318    0.000  155.851    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:361(_merge_values)
+236367184   37.917    0.000   37.917    0.000 {built-in method builtins.isinstance}
+16744043/9148968   30.760    0.000   60.368    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:489(is_bottom_var)
+  5839762   20.282    0.000   58.436    0.000 C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\copy.py:66(copy)
+4339220/140315   16.220    0.000  254.860    0.002 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:247(copy_variables)
+  9785696   12.747    0.000   17.146    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Interval.py:584(__init__)
+ 11597796   12.279    0.000   33.868    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Interval.py:54(copy)
+5841366/5840571   12.047    0.000   24.066    0.000 C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\copy.py:259(_reconstruct)
+ 34398987   11.540    0.000   11.540    0.000 {built-in method builtins.getattr}
+4514092/4472922   11.473    0.000   15.079    0.000 C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\copy.py:128(deepcopy)
+4877542/2567021   11.140    0.000   21.922    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:310(_single_equal)
+  3263303    8.950    0.000   10.320    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Variable.py:639(_init_indexed_storage)
+ 15803164    7.175    0.000    7.175    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Interval.py:9(__init__)
+  2384814    6.768    0.000   30.050    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Variable.py:368(__init__)
+ 26046003    6.518    0.000    6.518    0.000 {built-in method builtins.hasattr}
+        2    6.481    3.241  522.028  261.014 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py:787(_fixpoint_impl)
+  4641585    6.403    0.000    8.534    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Interval.py:111(__init__)
+3921905/637633    6.181    0.000   61.963    0.000 {built-in method builtins.any}
+  2343253    6.023    0.000   12.263    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Interval.py:659(join)
+  4472576    5.818    0.000   20.782    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Variable.py:8(__init__)
+    45836    5.658    0.000  288.099    0.006 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:511(_merge_by_mode)
+  8816331    5.478    0.000    5.478    0.000 {method 'items' of 'dict' objects}
+ 20202814    5.196    0.000    5.196    0.000 {built-in method __new__ of type object at 0x00007FFD20C9C920}
+1180200/37627    5.160    0.000   24.027    0.001 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:290(variables_equal)
+  5841366    4.756    0.000    4.756    0.000 {method '__reduce_ex__' of 'object' objects}
+ 17592484    4.297    0.000    4.297    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Domain\Interval.py:14(is_bottom)
+  7529851    4.205    0.000   54.048    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:509(<genexpr>)
+  2459973    4.055    0.000   13.082    0.000 C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Utils\Helper.py:209(_copy_indexed_state)
+
+

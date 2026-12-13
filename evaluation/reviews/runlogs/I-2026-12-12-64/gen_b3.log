@@ -1,0 +1,53 @@
+  25/75 (454s)
+  50/75 (540s)
+  75/75 (634s)
+{
+ "generator": "d2-b.3",
+ "mode": "boundary",
+ "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+ "generated": "2026-12-12T14:53:35",
+ "scope": "pilot_defs.txt",
+ "irel": false,
+ "functions": 100,
+ "stage": {
+  "ok": 99,
+  "func_timeout": 1
+ },
+ "cases": 99,
+ "invalid_cases": 0,
+ "kinds": {
+  "B0": 99
+ },
+ "cases_per_function": {
+  "1": 99
+ },
+ "with_direct_comparison": 0,
+ "ast_not_found": 0,
+ "slot_check_ast_only": 0,
+ "const_diff_functions": 22,
+ "completeness": {
+  "full": 50,
+  "unsupported": 19,
+  "partial": 30
+ },
+ "unsupported_reason": {
+  "yul": 13,
+  "library_storage_param": 6
+ },
+ "unsupported_yul_detail": {
+  "control": 2,
+  "pointer": 5,
+  "state_op": 5,
+  "static:control,state_op,unparsed": 1
+ },
+ "engine_check": {
+  "ok": 86,
+  "yul_unsupported": 13
+ },
+ "unfilled_by": {
+  "tool": 119,
+  "generator": 61,
+  "unknown": 0
+ }
+}
+바꿔치기를 멈췄다: 성공 함수가 이전 판(d2-b.2)보다 줄었다: 100 → 99 — 새 결과는 evaluation\Dataset\cases_b.building 에만 있다(덮으려면 --force-replace)

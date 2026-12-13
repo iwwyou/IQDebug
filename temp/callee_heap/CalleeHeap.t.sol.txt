@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+import "forge-std/Test.sol";
+import "../src/CalleeHeap.sol";
+
+contract CalleeHeapTest is Test {
+    CalleeHeap c;
+    function setUp() public {
+        c = new CalleeHeap();
+        vm.warp(1700000000);
+        vm.roll(18000000);
+        vm.store(address(c), keccak256(abi.encode(uint256(1), uint256(0))), bytes32(uint256(100)));
+        vm.store(address(c), keccak256(abi.encode(uint256(2), uint256(0))), bytes32(uint256(120)));
+    }
+    function test_twice() public {
+        c.twice(1, 2);
+        (uint x1, uint y1) = c.hist(1, 101);
+        (uint x2, uint y2) = c.hist(2, 121);
+        console.log("twice", x1, y1);
+        console.log("twice2", x2, y2);
+    }
+    function test_misc() public view {
+        (uint ra, uint rb) = c.useRet(1, 2);
+        console.log("useRet", ra, rb);
+        console.log("fillTwice", c.fillTwice(5, 7));
+        (uint r, uint s) = c.setInner(9);
+        console.log("setInner", r, s);
+        (uint len, uint first) = c.setArr(3);
+        console.log("setArr", len, first);
+        console.log("addLoop", c.addLoop(40));
+        console.log("uadd", c.uadd(type(uint256).max));
+        console.log("add8 250", c.add8(250));
+        console.log("mul8 100", c.mul8(100));
+        console.log("mul8 127", c.mul8(127));
+        console.logInt(c.ssub(-127));
+        console.logInt(c.sadd(27));
+    }
+    function test_reverts() public {
+        vm.expectRevert(); c.add8(255);
+        vm.expectRevert(); c.ssub(-128);
+        vm.expectRevert(); c.mul8(128);
+        vm.expectRevert(); c.sadd(28);
+    }
+}

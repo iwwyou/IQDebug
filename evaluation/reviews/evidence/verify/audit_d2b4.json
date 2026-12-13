@@ -1,0 +1,5795 @@
+[
+ {
+  "fn": "AOC_BEP.transferFrom",
+  "file": "AOC_BEP_5f9c6dc0\\AOC_BEP.transferFrom__f0cb3589__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "AOC_BEP.transferFrom",
+   "PausableUpgradeable.whenNotPaused",
+   "PausableUpgradeable.paused",
+   "AOC_BEP._transfer",
+   "DateTimeLibrary.timestampToDate",
+   "DateTimeLibrary._daysToDate",
+   "AOC_BEP.updateUserInfo",
+   "ContextUpgradeable._msgSender",
+   "AOC_BEP._approve"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "entry_index_written",
+    "levels",
+    "진입 시점 키의 index 가 접근 전에 쓰였을 수 있다 — 진입 칸이 그 접근을 덮지 않는다(DECISIONS 27-22)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "AOC_BEP.updateUserInfo",
+  "file": "AOC_BEP_5f9c6dc0\\AOC_BEP.updateUserInfo__2bb76c95__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "AOC_BEP.updateUserInfo"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "AccessControlEnumerable.grantRole",
+  "file": "AccessControlEnumerable_25235206\\AccessControlEnumerable.grantRole__2e2cc4eb__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "AccessControlEnumerable.grantRole",
+   "AccessControl.grantRole",
+   "AccessControl.hasRole",
+   "AccessControl.getRoleAdmin",
+   "Context._msgSender",
+   "AccessControl._grantRole",
+   "EnumerableSet.add",
+   "EnumerableSet._add",
+   "EnumerableSet._contains"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "AccessControl.renounceRole",
+  "file": "AccessControl_c7635bbf\\AccessControl.renounceRole__68a91aca__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "AccessControl.renounceRole",
+   "Context._msgSender",
+   "AccessControl._revokeRole",
+   "AccessControl.hasRole"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Address.functionDelegateCall",
+  "file": "Address_1a2a96fd\\Address.functionDelegateCall__7679677d__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "state_op",
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Address.functionDelegateCall",
+   "Address.isContract",
+   "Address._verifyCallResult"
+  ],
+  "hits": [
+   [
+    "ASM",
+    "assembly {             size := extcodesize(account)         "
+   ],
+   [
+    "LOWLEVEL",
+    "target.delegatecall(data)"
+   ],
+   [
+    "ASM",
+    "assembly {                     let returndata_size := mload("
+   ]
+  ],
+  "where": [
+   [
+    "Address.isContract",
+    1
+   ],
+   [
+    "Address.functionDelegateCall",
+    0
+   ],
+   [
+    "Address._verifyCallResult",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "dynamic_bytes",
+    "data",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "errorMessage",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "yul_world_read",
+    "extcodesize() in isContract",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "lowlevel_result",
+    "target.delegatecall",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "Address.sendValue",
+  "file": "Address_e3215d42\\Address.sendValue__53e361e2__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "eth_transfer",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Address.sendValue"
+  ],
+  "hits": [
+   [
+    "BAL",
+    "address(this).balance"
+   ],
+   [
+    "LOWLEVEL",
+    "recipient.call{value: amount}(\"\")"
+   ]
+  ],
+  "where": [
+   [
+    "Address.sendValue",
+    0
+   ],
+   [
+    "Address.sendValue",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "lowlevel_result",
+    "recipient.call",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "AgriUTToken._transfer",
+  "file": "AgriUTToken_efcf52be\\AgriUTToken._transfer__2696903d__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "AgriUTToken._transfer"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "AgriUTToken.burnFrom",
+  "file": "AgriUTToken_efcf52be\\AgriUTToken.burnFrom__5b1f79c2__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "AgriUTToken.burnFrom",
+   "AgriUTToken.allowance",
+   "AgriUTToken._approve",
+   "AgriUTToken._burn"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "AniaLottery.getUserTicketValue",
+  "file": "AniaLottery_2f084b1e\\AniaLottery.getUserTicketValue__1bee8097__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "AniaLottery.getUserTicketValue"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "contract",
+     "contract": "AniaStake",
+     "fn": "hasStakeWithRewards",
+     "mut": "view",
+     "used": true,
+     "recv": "tokenStaking",
+     "text": "tokenStaking.hasStakeWithRewards(_address)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "AniaLottery.getUserTicketValue",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "contract_receiver_return",
+    "tokenStaking.hasStakeWithRewards()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, AniaStake.hasStakeWithRewards view)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "AniaLottery.withdraw",
+  "file": "AniaLottery_2f084b1e\\AniaLottery.withdraw__042e5e8d__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "eth_transfer",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "AniaLottery.withdraw",
+   "AniaLottery.onlyOwner"
+  ],
+  "hits": [
+   [
+    "LOWLEVEL",
+    "payable (msg.sender).transfer(address(this).balance)"
+   ],
+   [
+    "BAL",
+    "address(this).balance"
+   ]
+  ],
+  "where": [
+   [
+    "AniaLottery.withdraw",
+    0
+   ],
+   [
+    "AniaLottery.withdraw",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ArthController.setETHGMUOracle",
+  "file": "ArthController_a496844e\\ArthController.setETHGMUOracle__74ef12e8__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ArthController.setETHGMUOracle",
+   "ArthController.onlyByOwnerOrGovernance"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IChainlinkOracle",
+     "fn": "getDecimals",
+     "mut": "view",
+     "used": true,
+     "recv": "_ETHGMUPricer",
+     "text": "_ETHGMUPricer.getDecimals()"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "ArthController.setETHGMUOracle",
+    0
+   ]
+  ],
+  "ext_slots": [
+   "_ETHGMUPricer.getDecimals()"
+  ],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ArthLendingAMO.fnxInputCFNXForUnwinding",
+  "file": "ArthLendingAMO_f944e9ba\\ArthLendingAMO.fnxInputCFNXForUnwinding__be075915__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ArthLendingAMO.fnxInputCFNXForUnwinding",
+   "ArthLendingAMO.onlyByOwnerOrGovernance"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "CFNX",
+     "text": "CFNX.balanceOf(address(this))"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "approve",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "CFNX",
+     "text": "CFNX.approve(address(fnxTokenConverter), cfnx_amount)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IFNX_TokenConverter",
+     "fn": "inputCfnxForInstallmentPay",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "fnxTokenConverter",
+     "text": "fnxTokenConverter.inputCfnxForInstallmentPay(cfnx_amount)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "ArthLendingAMO.fnxInputCFNXForUnwinding",
+    0
+   ],
+   [
+    "ArthLendingAMO.fnxInputCFNXForUnwinding",
+    0
+   ],
+   [
+    "ArthLendingAMO.fnxInputCFNXForUnwinding",
+    0
+   ]
+  ],
+  "ext_slots": [
+   "CFNX.balanceOf()"
+  ],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ArthPoolRouter.mintFractionalARTHAndStakeWithETH",
+  "file": "ArthPoolRouter_cc6088ae\\ArthPoolRouter.mintFractionalARTHAndStakeWithETH__02edcd6a__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "eth_transfer",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ArthPoolRouter.mintFractionalARTHAndStakeWithETH",
+   "ArthPoolRouter._mintFractionalARTHAndStake",
+   "ArthPoolRouter._swapForARTHX"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IWETH",
+     "fn": "deposit",
+     "mut": "payable",
+     "used": false,
+     "recv": "weth",
+     "text": "weth.deposit{value: msg.value}()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "transferFrom",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "collateral",
+     "text": "collateral.transferFrom(msg.sender, address(this), amount)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "transferFrom",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "arthx",
+     "text": "arthx.transferFrom(msg.sender, address(this), arthxAmount)"
+    }
+   ],
+   [
+    "NEW",
+    "new address[]"
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "transferFrom",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "tokenToSell",
+     "text": "tokenToSell.transferFrom(msg.sender, address(this), amountToSell)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IUniswapV2Router01",
+     "fn": "swapExactTokensForTokens",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "router",
+     "text": "router.swapExactTokensForTokens(\n            amountToSell,\n            minAmount"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IARTHPool",
+     "fn": "mintFractionalARTH",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "pool",
+     "text": "pool.mintFractionalARTH(amount, arthxAmount, arthOutMin)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "approve",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "arth",
+     "text": "arth.approve(address(stakingPool), uint256(arthOut))"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IStakingRewards",
+     "fn": "stakeFor",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "stakingPool",
+     "text": "stakingPool.stakeFor(msg.sender, arthOut)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IStakingRewards",
+     "fn": "stakeLockedFor",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "stakingPool",
+     "text": "stakingPool.stakeLockedFor(msg.sender, arthOut, secs)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "ArthPoolRouter.mintFractionalARTHAndStakeWithETH",
+    0
+   ],
+   [
+    "ArthPoolRouter._mintFractionalARTHAndStake",
+    1
+   ],
+   [
+    "ArthPoolRouter._mintFractionalARTHAndStake",
+    1
+   ],
+   [
+    "ArthPoolRouter._swapForARTHX",
+    2
+   ],
+   [
+    "ArthPoolRouter._swapForARTHX",
+    2
+   ],
+   [
+    "ArthPoolRouter._swapForARTHX",
+    2
+   ],
+   [
+    "ArthPoolRouter._mintFractionalARTHAndStake",
+    1
+   ],
+   [
+    "ArthPoolRouter._mintFractionalARTHAndStake",
+    1
+   ],
+   [
+    "ArthPoolRouter._mintFractionalARTHAndStake",
+    1
+   ],
+   [
+    "ArthPoolRouter._mintFractionalARTHAndStake",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "nonview_return",
+    "pool.mintFractionalARTH()",
+    "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "ArthPool.toggleCollateralPrice",
+  "file": "ArthPool_bebc77b4\\ArthPool.toggleCollateralPrice__771f59dd__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ArthPool.toggleCollateralPrice",
+   "AccessControl.hasRole"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "BSB_StakingSmartStakers.claimDivs",
+  "file": "BSB_StakingSmartStakers_c1079bac\\BSB_StakingSmartStakers.claimDivs__98d79431__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "BSB_StakingSmartStakers.claimDivs",
+   "EnumerableSet.contains",
+   "EnumerableSet._contains",
+   "SafeMath.sub",
+   "BSB_StakingSmartStakers.updateAccount",
+   "BSB_StakingSmartStakers.getPendingRewards",
+   "BSB_StakingSmartStakers.getAPY",
+   "SafeMath.add",
+   "SafeMath.div",
+   "SafeMath.mul",
+   "BSB_StakingSmartStakers.getOnlyPendingRewards"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "Token",
+     "fn": "transfer",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "Token(tokenDepositAddress)",
+     "text": "Token(tokenDepositAddress).transfer(account, toSend)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "Token",
+     "fn": "transfer",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "Token(tokenDepositAddress)",
+     "text": "Token(tokenDepositAddress).transfer(account, toSend)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "BSB_StakingSmartStakers.updateAccount",
+    1
+   ],
+   [
+    "BSB_StakingSmartStakers.updateAccount",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "nonview_return",
+    "Token(tokenDepositAddress).transfer()",
+    "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "BSB_StakingSmartStakers.getRewardsLeft",
+  "file": "BSB_StakingSmartStakers_c1079bac\\BSB_StakingSmartStakers.getRewardsLeft__a9b5aa50__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "BSB_StakingSmartStakers.getRewardsLeft",
+   "SafeMath.add",
+   "BSB_StakingSmartStakers.getPendingRewards",
+   "EnumerableSet.contains",
+   "EnumerableSet._contains",
+   "SafeMath.sub",
+   "BSB_StakingSmartStakers.getAPY",
+   "SafeMath.div",
+   "SafeMath.mul",
+   "EnumerableSet.at",
+   "EnumerableSet._at",
+   "EnumerableSet.length",
+   "EnumerableSet._length"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "local_index",
+    "depositedTokens[holders.at(i)]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "unclaimed[holders.at(i)]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "lastClaimedTime[holders.at(i)]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "rewardEnded[holders.at(i)]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "firstTime[holders.at(i)]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "alreadyProgUnstaked[holders.at(i)]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "holders._inner._indexes[bytes32(uint(uint160(holders.at(i))))]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "BSB_StakingStrongStakers.updateAccount",
+  "file": "BSB_StakingStrongStakers_afdcd890\\BSB_StakingStrongStakers.updateAccount__b33eea3a__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "BSB_StakingStrongStakers.updateAccount",
+   "BSB_StakingStrongStakers.getPendingRewards",
+   "EnumerableSet.contains",
+   "EnumerableSet._contains",
+   "SafeMath.sub",
+   "BSB_StakingStrongStakers.getAPY",
+   "SafeMath.add",
+   "SafeMath.div",
+   "SafeMath.mul",
+   "BSB_StakingStrongStakers.getOnlyPendingRewards"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "Token",
+     "fn": "transfer",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "Token(tokenDepositAddress)",
+     "text": "Token(tokenDepositAddress).transfer(account, toSend)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "Token",
+     "fn": "transfer",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "Token(tokenDepositAddress)",
+     "text": "Token(tokenDepositAddress).transfer(account, toSend)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "BSB_StakingStrongStakers.updateAccount",
+    0
+   ],
+   [
+    "BSB_StakingStrongStakers.updateAccount",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "nonview_return",
+    "Token(tokenDepositAddress).transfer()",
+    "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "BorrowLogic.executeRepay",
+  "file": "BorrowLogic_7463c8f8\\BorrowLogic.executeRepay__c2bfdefe__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "library_storage_param",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": true,
+  "funcs": [
+   "BorrowLogic.executeRepay",
+   "ReserveLogic.cache",
+   "ReserveConfiguration.getReserveFactor",
+   "Helpers.getUserCurrentDebt",
+   "ReserveLogic.updateState",
+   "ReserveLogic._updateIndexes",
+   "MathUtils.calculateLinearInterest",
+   "WadRayMath.rayMul",
+   "Helpers.castUint128",
+   "MathUtils.calculateCompoundedInterest",
+   "MathUtils.calculateCompoundedInterest",
+   "ReserveLogic._accrueToTreasury",
+   "PercentageMath.percentMul",
+   "WadRayMath.rayDiv",
+   "ValidationLogic.validateRepay",
+   "ReserveConfiguration.getFlags",
+   "ReserveLogic.updateInterestRates",
+   "ReserveConfiguration.getUnbackedMintCap",
+   "UserConfiguration.setBorrowing",
+   "UserConfiguration.getIsolationModeState",
+   "UserConfiguration.isUsingAsCollateralAny",
+   "UserConfiguration.isUsingAsCollateralOne",
+   "UserConfiguration._getFirstAssetAsCollateralId",
+   "ReserveConfiguration.getDebtCeiling",
+   "ReserveConfiguration.getDecimals",
+   "SafeERC20.safeTransferFrom",
+   "SafeERC20.callOptionalReturn",
+   "Address.isContract"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IScaledBalanceToken",
+     "fn": "scaledTotalSupply",
+     "mut": "view",
+     "used": true,
+     "recv": "IVariableDebtToken(\n      reserveCache.variableDeb",
+     "text": "IVariableDebtToken(\n      reserveCache.variableDebtTokenAddress\n    ).scaledTota"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IStableDebtToken",
+     "fn": "getSupplyData",
+     "mut": "view",
+     "used": true,
+     "recv": "IStableDebtToken(reserveCache.stableDebtTokenAddre",
+     "text": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "IERC20(reserve.stableDebtTokenAddress)",
+     "text": "IERC20(reserve.stableDebtTokenAddress).balanceOf(user)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "IERC20(reserve.variableDebtTokenAddress)",
+     "text": "IERC20(reserve.variableDebtTokenAddress).balanceOf(user)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IScaledBalanceToken",
+     "fn": "getPreviousIndex",
+     "mut": "view",
+     "used": true,
+     "recv": "IScaledBalanceToken(reserveCache.variableDebtToken",
+     "text": "IScaledBalanceToken(reserveCache.variableDebtTokenAddress)\n      .getPreviousInd"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IStableDebtToken",
+     "fn": "getUserLastUpdated",
+     "mut": "view",
+     "used": true,
+     "recv": "IStableDebtToken(reserveCache.stableDebtTokenAddre",
+     "text": "IStableDebtToken(reserveCache.stableDebtTokenAddress)\n      .getUserLastUpdated("
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IVariableDebtToken",
+     "fn": "burn",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "IVariableDebtToken(\n        reserveCache.variableD",
+     "text": "IVariableDebtToken(\n        reserveCache.variableDebtTokenAddress\n      ).burn(p"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IStableDebtToken",
+     "fn": "burn",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "IStableDebtToken(\n        reserveCache.stableDebtT",
+     "text": "IStableDebtToken(\n        reserveCache.stableDebtTokenAddress\n      ).burn(param"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IReserveInterestRateStrategy",
+     "fn": "calculateInterestRates",
+     "mut": "view",
+     "used": true,
+     "recv": "IReserveInterestRateStrategy(reserve.interestRateS",
+     "text": "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInter"
+    }
+   ],
+   [
+    "ASM",
+    "assembly {       codehash := extcodehash(account)     }"
+   ],
+   [
+    "LOWLEVEL",
+    "address(token).call(data)"
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IAToken",
+     "fn": "handleRepayment",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "IAToken(reserveCache.aTokenAddress)",
+     "text": "IAToken(reserveCache.aTokenAddress).handleRepayment(msg.sender, paybackAmount)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IAToken",
+     "fn": "burn",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "IAToken(reserveCache.aTokenAddress)",
+     "text": "IAToken(reserveCache.aTokenAddress).burn(\n        msg.sender,\n        reserveCac"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "ReserveLogic.cache",
+    1
+   ],
+   [
+    "ReserveLogic.cache",
+    1
+   ],
+   [
+    "Helpers.getUserCurrentDebt",
+    1
+   ],
+   [
+    "Helpers.getUserCurrentDebt",
+    1
+   ],
+   [
+    "ValidationLogic.validateRepay",
+    1
+   ],
+   [
+    "ValidationLogic.validateRepay",
+    1
+   ],
+   [
+    "BorrowLogic.executeRepay",
+    0
+   ],
+   [
+    "BorrowLogic.executeRepay",
+    0
+   ],
+   [
+    "ReserveLogic.updateInterestRates",
+    1
+   ],
+   [
+    "Address.isContract",
+    3
+   ],
+   [
+    "SafeERC20.callOptionalReturn",
+    2
+   ],
+   [
+    "BorrowLogic.executeRepay",
+    0
+   ],
+   [
+    "BorrowLogic.executeRepay",
+    0
+   ]
+  ],
+  "ext_slots": [
+   "IERC20(reserve.stableDebtTokenAddress).balanceOf()",
+   "IERC20(reserve.variableDebtTokenAddress).balanceOf()",
+   "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[0]",
+   "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[1]",
+   "IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[2]",
+   "IScaledBalanceToken(reserveCache.variableDebtTokenAddress).getPreviousIndex()",
+   "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]",
+   "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]",
+   "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]",
+   "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]",
+   "IStableDebtToken(reserveCache.stableDebtTokenAddress).getUserLastUpdated()",
+   "IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()"
+  ],
+  "unfilled": [
+   [
+    "storage_ref_no_location",
+    "reserves",
+    "storage 참조 파라미터의 후보 위치가 없다"
+   ],
+   [
+    "storage_ref_no_location",
+    "reservesList",
+    "storage 참조 파라미터의 후보 위치가 없다"
+   ],
+   [
+    "storage_ref_no_location",
+    "reserve",
+    "storage 참조 파라미터의 후보 위치가 없다"
+   ],
+   [
+    "storage_ref_no_location",
+    "userConfig",
+    "storage 참조 파라미터의 후보 위치가 없다"
+   ],
+   [
+    "local_index",
+    "reserves[isolationModeCollateralAddress].isolationModeTotalDebt",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "nonview_return",
+    "IStableDebtToken(reserveCache.stableDebtTokenAddress).burn()",
+    "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)"
+   ],
+   [
+    "nonview_return",
+    "IVariableDebtToken(reserveCache.variableDebtTokenAddress).burn()",
+    "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "extcodehash() in isContract",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "lowlevel_result",
+    "address(token).call",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "CErc20Delegator.approve",
+  "file": "CErc20Delegator_b72f0db4\\CErc20Delegator.approve__49b85078__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateTo line 424` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "CErc20Delegator.approve",
+   "CErc20Delegator.delegateToImplementation",
+   "CErc20Delegator.delegateTo"
+  ],
+  "hits": [
+   [
+    "LOWLEVEL",
+    "callee.delegatecall(data)"
+   ],
+   [
+    "ASM",
+    "assembly {             if eq(success, 0) {                 r"
+   ]
+  ],
+  "where": [
+   [
+    "CErc20Delegator.delegateTo",
+    2
+   ],
+   [
+    "CErc20Delegator.delegateTo",
+    2
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "lowlevel_result",
+    "callee.delegatecall",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "returndatasize() in delegateTo",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "CErc20Delegator.redeem",
+  "file": "CErc20Delegator_b72f0db4\\CErc20Delegator.redeem__faf704c6__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateTo line 424` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "CErc20Delegator.redeem",
+   "CErc20Delegator.delegateToImplementation",
+   "CErc20Delegator.delegateTo"
+  ],
+  "hits": [
+   [
+    "LOWLEVEL",
+    "callee.delegatecall(data)"
+   ],
+   [
+    "ASM",
+    "assembly {             if eq(success, 0) {                 r"
+   ]
+  ],
+  "where": [
+   [
+    "CErc20Delegator.delegateTo",
+    2
+   ],
+   [
+    "CErc20Delegator.delegateTo",
+    2
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "lowlevel_result",
+    "callee.delegatecall",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "returndatasize() in delegateTo",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "CToken.seizeInternal",
+  "file": "CToken_1ad2fa00\\CToken.seizeInternal__86a188c6__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "CToken.seizeInternal",
+   "ExponentialNoError.mul_",
+   "ExponentialNoError.mul_",
+   "CToken.exchangeRateStoredInternal",
+   "CToken.getCashPrior",
+   "ExponentialNoError.mul_ScalarTruncate",
+   "ExponentialNoError.mul_",
+   "ExponentialNoError.truncate"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "abstract",
+     "contract": "ComptrollerInterface",
+     "fn": "seizeAllowed",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "comptroller",
+     "text": "comptroller.seizeAllowed(address(this), seizerToken, liquidator, borrower, seize"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "CToken.seizeInternal",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "contract_receiver_return",
+    "comptroller.seizeAllowed()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, ComptrollerInterface.seizeAllowed nonpayable)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "CheckDot.burn",
+  "file": "CheckDot_a3cd6969\\CheckDot.burn__e8beb870__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "CheckDot.burn",
+   "ERC20._burn",
+   "ERC20._beforeTokenTransfer"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "CompoundLens.getCompBalanceMetadata",
+  "file": "CompoundLens_abf584a1\\CompoundLens.getCompBalanceMetadata__fdb675e0__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "CompoundLens.getCompBalanceMetadata"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "contract",
+     "contract": "Comp",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "comp",
+     "text": "comp.balanceOf(account)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "contract",
+     "contract": "Comp",
+     "fn": "getCurrentVotes",
+     "mut": "view",
+     "used": true,
+     "recv": "comp",
+     "text": "comp.getCurrentVotes(account)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "contract",
+     "contract": "Comp",
+     "fn": "delegates",
+     "mut": "getter",
+     "used": true,
+     "recv": "comp",
+     "text": "comp.delegates(account)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "CompoundLens.getCompBalanceMetadata",
+    0
+   ],
+   [
+    "CompoundLens.getCompBalanceMetadata",
+    0
+   ],
+   [
+    "CompoundLens.getCompBalanceMetadata",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "contract_receiver_return",
+    "comp.balanceOf()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, Comp.balanceOf view)"
+   ],
+   [
+    "contract_receiver_return",
+    "comp.getCurrentVotes()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, Comp.getCurrentVotes view)"
+   ],
+   [
+    "contract_receiver_return",
+    "comp.delegates()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, Comp.delegates view(getter))"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "ComptrollerG7._setCompSpeed",
+  "file": "ComptrollerG7_94a080c0\\ComptrollerG7._setCompSpeed__d089ea59__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ComptrollerG7._setCompSpeed",
+   "ComptrollerG7.adminOrInitializing",
+   "ComptrollerG7.setCompSpeedInternal",
+   "ExponentialNoError.safe32",
+   "ComptrollerG7.getBlockNumber",
+   "ComptrollerG7.updateCompSupplyIndex",
+   "ExponentialNoError.sub_",
+   "ExponentialNoError.mul_",
+   "ExponentialNoError.fraction",
+   "ExponentialNoError.div_",
+   "ExponentialNoError.add_",
+   "ExponentialNoError.add_",
+   "ExponentialNoError.safe224",
+   "ComptrollerG7.updateCompBorrowIndex",
+   "ExponentialNoError.div_"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "contract",
+     "contract": "CTokenStorage",
+     "fn": "borrowIndex",
+     "mut": "getter",
+     "used": true,
+     "recv": "cToken",
+     "text": "cToken.borrowIndex()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "contract",
+     "contract": "CTokenStorage",
+     "fn": "totalSupply",
+     "mut": "getter",
+     "used": true,
+     "recv": "CToken(cToken)",
+     "text": "CToken(cToken).totalSupply()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "contract",
+     "contract": "CTokenStorage",
+     "fn": "totalBorrows",
+     "mut": "getter",
+     "used": true,
+     "recv": "CToken(cToken)",
+     "text": "CToken(cToken).totalBorrows()"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "ComptrollerG7.setCompSpeedInternal",
+    1
+   ],
+   [
+    "ComptrollerG7.updateCompSupplyIndex",
+    2
+   ],
+   [
+    "ComptrollerG7.updateCompBorrowIndex",
+    2
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "contract_receiver_return",
+    "cToken.borrowIndex()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, CTokenStorage.borrowIndex view(getter))"
+   ],
+   [
+    "contract_receiver_return",
+    "CToken(cToken).totalSupply()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, CTokenStorage.totalSupply view(getter))"
+   ],
+   [
+    "contract_receiver_return",
+    "CToken(cToken).totalBorrows()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, CTokenStorage.totalBorrows view(getter))"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "ComptrollerG7.redeemVerify",
+  "file": "ComptrollerG7_94a080c0\\ComptrollerG7.redeemVerify__26a52cbf__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ComptrollerG7.redeemVerify"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Comptroller.getAccountLiquidity",
+  "file": "Comptroller_7c2ded7e\\Comptroller.getAccountLiquidity__0fada8d7__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Comptroller.getAccountLiquidity",
+   "Comptroller.getHypotheticalAccountLiquidityInternal",
+   "ExponentialNoError.mul_",
+   "ExponentialNoError.mul_",
+   "ExponentialNoError.mul_ScalarTruncateAddUInt",
+   "ExponentialNoError.mul_",
+   "ExponentialNoError.add_",
+   "ExponentialNoError.truncate"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "abstract",
+     "contract": "CToken",
+     "fn": "getAccountSnapshot",
+     "mut": "view",
+     "used": true,
+     "recv": "asset",
+     "text": "asset.getAccountSnapshot(account)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "abstract",
+     "contract": "PriceOracle",
+     "fn": "getUnderlyingPrice",
+     "mut": "view",
+     "used": true,
+     "recv": "oracle",
+     "text": "oracle.getUnderlyingPrice(asset)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "Comptroller.getHypotheticalAccountLiquidityInternal",
+    1
+   ],
+   [
+    "Comptroller.getHypotheticalAccountLiquidityInternal",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "contract_receiver_return",
+    "asset.getAccountSnapshot()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, CToken.getAccountSnapshot view)"
+   ],
+   [
+    "contract_receiver_return",
+    "oracle.getUnderlyingPrice()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, PriceOracle.getUnderlyingPrice view)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "Comptroller.liquidateBorrowVerify",
+  "file": "Comptroller_7c2ded7e\\Comptroller.liquidateBorrowVerify__1aec2c07__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Comptroller.liquidateBorrowVerify"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ConsiderationInternalView._domainSeparator",
+  "file": "ConsiderationInternalView_2843b878\\ConsiderationInternalView._domainSeparator__a9ae97e9__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ConsiderationInternalView._domainSeparator",
+   "ConsiderationBase._deriveDomainSeparator"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ConsiderationInternal._transfer",
+  "file": "ConsiderationInternal_1aec7f11\\ConsiderationInternal._transfer__bb4752fe__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "state_op",
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `call` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ConsiderationInternal._transfer",
+   "ConsiderationInternal._transferERC1155",
+   "ConsiderationPure._assertNonZeroAmount",
+   "ConsiderationInternal._callProxy",
+   "ConsiderationInternalView._assertValidTokenTransfer",
+   "ConsiderationPure._revertWithReasonIfOneIsReturned",
+   "ConsiderationInternalView._assertContractIsDeployed",
+   "ConsiderationInternal._transferERC721",
+   "ConsiderationInternal._transferERC20",
+   "ConsiderationInternal._performDirectERC20Transfer",
+   "ConsiderationInternal._transferEth"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "ProxyRegistryInterface",
+     "fn": "proxies",
+     "mut": "view",
+     "used": true,
+     "recv": "_LEGACY_PROXY_REGISTRY",
+     "text": "_LEGACY_PROXY_REGISTRY.proxies(proxyOwner)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "ProxyInterface",
+     "fn": "implementation",
+     "mut": "view",
+     "used": true,
+     "recv": "ProxyInterface(proxy)",
+     "text": "ProxyInterface(proxy).implementation()"
+    }
+   ],
+   [
+    "LOWLEVEL",
+    "proxy.call(\n            abi.encodeWithSelector(\n                ProxyI"
+   ],
+   [
+    "ASM",
+    "assembly {              if returndatasize() {               "
+   ],
+   [
+    "ASM",
+    "assembly {             returnDataSize := returndatasize()   "
+   ],
+   [
+    "BAL",
+    "account.code"
+   ],
+   [
+    "ASM",
+    "assembly {                  if iszero(extcodesize(token)) { "
+   ],
+   [
+    "ASM",
+    "assembly {                  if iszero(extcodesize(token)) { "
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "TokenTransferProxyInterface",
+     "fn": "transferFrom",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "_LEGACY_TOKEN_TRANSFER_PROXY",
+     "text": "_LEGACY_TOKEN_TRANSFER_PROXY.transferFrom(\n                token,\n              "
+    }
+   ],
+   [
+    "ASM",
+    "assembly {              let memPointer := mload(FreeMemoryPo"
+   ],
+   [
+    "ASM",
+    "assembly {              success := call(gas(), to, amount, 0"
+   ]
+  ],
+  "where": [
+   [
+    "ConsiderationInternal._callProxy",
+    2
+   ],
+   [
+    "ConsiderationInternal._callProxy",
+    2
+   ],
+   [
+    "ConsiderationInternal._callProxy",
+    2
+   ],
+   [
+    "ConsiderationPure._revertWithReasonIfOneIsReturned",
+    3
+   ],
+   [
+    "ConsiderationInternalView._assertContractIsDeployed",
+    3
+   ],
+   [
+    "ConsiderationInternalView._assertContractIsDeployed",
+    3
+   ],
+   [
+    "ConsiderationInternal._transferERC1155",
+    1
+   ],
+   [
+    "ConsiderationInternal._transferERC721",
+    1
+   ],
+   [
+    "ConsiderationInternal._transferERC20",
+    1
+   ],
+   [
+    "ConsiderationInternal._performDirectERC20Transfer",
+    2
+   ],
+   [
+    "ConsiderationInternal._transferEth",
+    1
+   ]
+  ],
+  "ext_slots": [
+   "ProxyInterface(proxy).implementation()",
+   "_LEGACY_PROXY_REGISTRY.proxies()"
+  ],
+  "unfilled": [
+   [
+    "yul_world_read",
+    "gas() in _transferEth",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "returndatasize() in _revertWithReasonIfOneIsReturned",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "returndatasize() in _performDirectERC20Transfer",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "extcodesize() in _performDirectERC20Transfer",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "gas() in _performDirectERC20Transfer",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "nonview_return",
+    "_LEGACY_TOKEN_TRANSFER_PROXY.transferFrom()",
+    "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "returndatasize() in _transferERC721",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "gas() in _transferERC721",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "extcodesize() in _transferERC721",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "lowlevel_result",
+    "proxy.call",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "returndatasize() in _assertContractIsDeployed",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "returndatasize() in _transferERC1155",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "gas() in _transferERC1155",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "extcodesize() in _transferERC1155",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "ConsiderationPure._verifyProof",
+  "file": "ConsiderationPure_ff30358e\\ConsiderationPure._verifyProof__e2cdbf28__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "state_op",
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mstore` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ConsiderationPure._verifyProof",
+   "ConsiderationPure._efficientHash"
+  ],
+  "hits": [
+   [
+    "ASM",
+    "assembly {             mstore(0x00, a)             mstore(0x"
+   ]
+  ],
+  "where": [
+   [
+    "ConsiderationPure._efficientHash",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Consideration.DOMAIN_SEPARATOR",
+  "file": "Consideration_5c49ff12\\Consideration.DOMAIN_SEPARATOR__13559ed9__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Consideration.DOMAIN_SEPARATOR",
+   "ConsiderationInternalView._domainSeparator",
+   "ConsiderationBase._deriveDomainSeparator"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Consideration.fulfillAdvancedOrder",
+  "file": "Consideration_5c49ff12\\Consideration.fulfillAdvancedOrder__1d953124__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Consideration.fulfillAdvancedOrder",
+   "ConsiderationInternal._validateAndFulfillAdvancedOrder",
+   "ConsiderationInternal._setReentrancyGuard",
+   "ConsiderationInternalView._assertNonReentrant",
+   "ConsiderationInternal._validateOrderAndUpdateStatus",
+   "ConsiderationInternalView._verifyTime",
+   "ConsiderationPure._doesNotSupportPartialFills",
+   "ConsiderationInternalView._assertConsiderationLengthAndGetNoncedOrderHash",
+   "ConsiderationPure._assertConsiderationLengthIsNotLessThanOriginalConsiderationLength",
+   "ConsiderationInternalView._getOrderHash",
+   "ConsiderationInternalView._assertRestrictedAdvancedOrderValidity",
+   "ConsiderationInternalView._staticcall",
+   "ConsiderationPure._assertIsValidOrderStaticcallSuccess",
+   "ConsiderationPure._revertWithReasonIfOneIsReturned",
+   "ConsiderationPure._verifyOrderStatus",
+   "ConsiderationInternalView._verifySignature",
+   "ConsiderationPure._hashDigest",
+   "ConsiderationInternalView._domainSeparator",
+   "ConsiderationBase._deriveDomainSeparator",
+   "ConsiderationInternalView._verifySignatureViaERC1271",
+   "ConsiderationPure._applyCriteriaResolvers",
+   "ConsiderationPure._isItemWithCriteria",
+   "ConsiderationPure._verifyProof",
+   "ConsiderationPure._efficientHash",
+   "ConsiderationInternal._applyFractionsAndTransferEach",
+   "ConsiderationPure._applyFraction",
+   "ConsiderationPure._locateCurrentAmount",
+   "ConsiderationPure._getFraction",
+   "ConsiderationInternal._transferEth",
+   "ConsiderationPure._assertNonZeroAmount",
+   "ConsiderationInternal._emitOrderFulfilledEvent"
+  ],
+  "hits": [
+   [
+    "ASM",
+    "assembly {              isFullOrder := iszero(and(orderType,"
+   ],
+   [
+    "ASM",
+    "assembly {              let hashArrPtr := mload(FreeMemoryPo"
+   ],
+   [
+    "ASM",
+    "assembly {              let hashArrPtr := mload(FreeMemoryPo"
+   ],
+   [
+    "ASM",
+    "assembly {             let typeHashPtr := sub(orderParameter"
+   ],
+   [
+    "LOWLEVEL",
+    "target.staticcall(callData)"
+   ],
+   [
+    "ASM",
+    "assembly {              if returndatasize() {               "
+   ],
+   [
+    "ASM",
+    "assembly {              if eq(returndatasize(), 0x20) {     "
+   ],
+   [
+    "ASM",
+    "assembly {              mstore(                 0x00,       "
+   ],
+   [
+    "ASM",
+    "assembly {              if eq(returndatasize(), 0x20) {     "
+   ],
+   [
+    "ASM",
+    "assembly {                 r := mload(add(signature, 0x20)) "
+   ],
+   [
+    "ASM",
+    "assembly {                  r := mload(add(signature, 0x20))"
+   ],
+   [
+    "BUILTIN",
+    "ecrecover"
+   ],
+   [
+    "NEW",
+    "new AdvancedOrder[]"
+   ],
+   [
+    "ASM",
+    "assembly {                         newItemType := sub(3, eq("
+   ],
+   [
+    "ASM",
+    "assembly {                         newItemType := sub(3, eq("
+   ],
+   [
+    "ASM",
+    "assembly {             withCriteria := gt(itemType, 3)      "
+   ],
+   [
+    "ASM",
+    "assembly {             mstore(0x00, a)             mstore(0x"
+   ],
+   [
+    "ASM",
+    "assembly {                  _transferOfferItem := _transferR"
+   ],
+   [
+    "ASM",
+    "assembly {                 newAmount := div(totalBeforeDivis"
+   ],
+   [
+    "ASM",
+    "assembly {             newValue := div(valueTimesNumerator, "
+   ],
+   [
+    "ASM",
+    "assembly {                      mstore(add(offerItem, 0x60),"
+   ],
+   [
+    "FNPTR",
+    "_transferOfferItem(\n                    offerItem,\n         "
+   ],
+   [
+    "ASM",
+    "assembly {                  _transferConsiderationItem := _t"
+   ],
+   [
+    "ASM",
+    "assembly {                      mstore(add(considerationItem"
+   ],
+   [
+    "FNPTR",
+    "_transferConsiderationItem(\n                    consideratio"
+   ],
+   [
+    "ASM",
+    "assembly {              success := call(gas(), to, amount, 0"
+   ],
+   [
+    "ASM",
+    "assembly {             spentItems := offer         }"
+   ],
+   [
+    "ASM",
+    "assembly {             receivedItems := consideration       "
+   ]
+  ],
+  "where": [
+   [
+    "ConsiderationPure._doesNotSupportPartialFills",
+    3
+   ],
+   [
+    "ConsiderationInternalView._getOrderHash",
+    4
+   ],
+   [
+    "ConsiderationInternalView._getOrderHash",
+    4
+   ],
+   [
+    "ConsiderationInternalView._getOrderHash",
+    4
+   ],
+   [
+    "ConsiderationInternalView._staticcall",
+    4
+   ],
+   [
+    "ConsiderationPure._revertWithReasonIfOneIsReturned",
+    5
+   ],
+   [
+    "ConsiderationPure._assertIsValidOrderStaticcallSuccess",
+    4
+   ],
+   [
+    "ConsiderationPure._hashDigest",
+    4
+   ],
+   [
+    "ConsiderationInternalView._verifySignatureViaERC1271",
+    4
+   ],
+   [
+    "ConsiderationInternalView._verifySignature",
+    3
+   ],
+   [
+    "ConsiderationInternalView._verifySignature",
+    3
+   ],
+   [
+    "ConsiderationInternalView._verifySignature",
+    3
+   ],
+   [
+    "ConsiderationInternal._validateAndFulfillAdvancedOrder",
+    1
+   ],
+   [
+    "ConsiderationPure._applyCriteriaResolvers",
+    2
+   ],
+   [
+    "ConsiderationPure._applyCriteriaResolvers",
+    2
+   ],
+   [
+    "ConsiderationPure._isItemWithCriteria",
+    3
+   ],
+   [
+    "ConsiderationPure._efficientHash",
+    4
+   ],
+   [
+    "ConsiderationInternal._applyFractionsAndTransferEach",
+    2
+   ],
+   [
+    "ConsiderationPure._locateCurrentAmount",
+    4
+   ],
+   [
+    "ConsiderationPure._getFraction",
+    4
+   ],
+   [
+    "ConsiderationInternal._applyFractionsAndTransferEach",
+    2
+   ],
+   [
+    "ConsiderationInternal._applyFractionsAndTransferEach",
+    2
+   ],
+   [
+    "ConsiderationInternal._applyFractionsAndTransferEach",
+    2
+   ],
+   [
+    "ConsiderationInternal._applyFractionsAndTransferEach",
+    2
+   ],
+   [
+    "ConsiderationInternal._applyFractionsAndTransferEach",
+    2
+   ],
+   [
+    "ConsiderationInternal._transferEth",
+    3
+   ],
+   [
+    "ConsiderationInternal._emitOrderFulfilledEvent",
+    2
+   ],
+   [
+    "ConsiderationInternal._emitOrderFulfilledEvent",
+    2
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "dynamic_bytes",
+    "advancedOrder.signature",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "advancedOrder.extraData",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "whole_mapping",
+    "_orderStatus",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "lowlevel_result",
+    "target.staticcall",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "returndatasize() in _revertWithReasonIfOneIsReturned",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "returndatasize() in _assertIsValidOrderStaticcallSuccess",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "returndatasize() in _verifySignatureViaERC1271",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "gas() in _transferEth",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "Counters.decrement",
+  "file": "Counters_e3aad770\\Counters.decrement__6dec4b8e__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "library_storage_param",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": true,
+  "funcs": [
+   "Counters.decrement"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "storage_ref_no_location",
+    "counter",
+    "storage 참조 파라미터의 후보 위치가 없다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "DepositSecurityModule._addGuardian",
+  "file": "DepositSecurityModule_22b6e88d\\DepositSecurityModule._addGuardian__d2453854__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "DepositSecurityModule._addGuardian",
+   "DepositSecurityModule._isGuardian"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ERC1155.balanceOfBatch",
+  "file": "ERC1155_04877cd1\\ERC1155.balanceOfBatch__f8f7fd84__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ERC1155.balanceOfBatch",
+   "ERC1155.balanceOf"
+  ],
+  "hits": [
+   [
+    "NEW",
+    "new uint256[]"
+   ]
+  ],
+  "where": [
+   [
+    "ERC1155.balanceOfBatch",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ERC1155.setApprovalForAll",
+  "file": "ERC1155_04877cd1\\ERC1155.setApprovalForAll__d04aebd8__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ERC1155.setApprovalForAll",
+   "Context._msgSender"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ERC165Storage.supportsInterface",
+  "file": "ERC165Storage_6cedb99a\\ERC165Storage.supportsInterface__b523256d__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ERC165Storage.supportsInterface",
+   "ERC165.supportsInterface"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ERC20.decreaseAllowance",
+  "file": "ERC20_31260819\\ERC20.decreaseAllowance__d1fadc56__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ERC20.decreaseAllowance",
+   "Context._msgSender",
+   "ERC20._approve"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ERC20.transfer",
+  "file": "ERC20_a06bd273\\ERC20.transfer__82feb867__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ERC20.transfer",
+   "ERC20._transfer",
+   "ERC20._beforeTokenTransfer",
+   "ERC20._afterTokenTransfer",
+   "Context._msgSender"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ERC20.transfer",
+  "file": "ERC20_cf5813ae\\ERC20.transfer__82feb867__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ERC20.transfer",
+   "ERC20._transfer",
+   "ERC20._beforeTokenTransfer",
+   "ERC20._afterTokenTransfer",
+   "Context._msgSender"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ERC721Enumerable._removeTokenFromOwnerEnumeration",
+  "file": "ERC721Enumerable_60ece1e3\\ERC721Enumerable._removeTokenFromOwnerEnumeration__a72e7445__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ERC721Enumerable._removeTokenFromOwnerEnumeration",
+   "ERC721.balanceOf"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "local_index",
+    "_ownedTokensIndex[lastTokenId]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "ERC721Enumerable.tokenOfOwnerByIndex",
+  "file": "ERC721Enumerable_981f93fe\\ERC721Enumerable.tokenOfOwnerByIndex__28f6678b__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ERC721Enumerable.tokenOfOwnerByIndex",
+   "ERC721.balanceOf"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ERC721Enumerable._addTokenToOwnerEnumeration",
+  "file": "ERC721Enumerable_b7fa0b84\\ERC721Enumerable._addTokenToOwnerEnumeration__ff652236__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ERC721Enumerable._addTokenToOwnerEnumeration",
+   "ERC721.balanceOf"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "TokenVault._sendETHOrWETH",
+  "file": "ERC721TokenVault_a6ab271f\\TokenVault._sendETHOrWETH__e3fcea14__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "eth_transfer",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "TokenVault._sendETHOrWETH"
+  ],
+  "hits": [
+   [
+    "LOWLEVEL",
+    "who.call{ value: amount }(\"\")"
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IWETH",
+     "fn": "deposit",
+     "mut": "payable",
+     "used": false,
+     "recv": "IWETH(weth)",
+     "text": "IWETH(weth).deposit{value: amount}()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IWETH",
+     "fn": "transfer",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "IWETH(weth)",
+     "text": "IWETH(weth).transfer(who, IWETH(weth).balanceOf(address(this)))"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IWETH",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "IWETH(weth)",
+     "text": "IWETH(weth).balanceOf(address(this))"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "TokenVault._sendETHOrWETH",
+    0
+   ],
+   [
+    "TokenVault._sendETHOrWETH",
+    0
+   ],
+   [
+    "TokenVault._sendETHOrWETH",
+    0
+   ],
+   [
+    "TokenVault._sendETHOrWETH",
+    0
+   ]
+  ],
+  "ext_slots": [
+   "IWETH(weth).balanceOf()"
+  ],
+  "unfilled": [
+   [
+    "lowlevel_result",
+    "who.call",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "ERC721._transfer",
+  "file": "ERC721_be8d6992\\ERC721._transfer__2696903d__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ERC721._transfer",
+   "ERC721.ownerOf",
+   "ERC721._approve"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "EnumerableMap._get",
+  "file": "EnumerableMap_0fe8f604\\EnumerableMap._get__38b50b5e__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "library_storage_param",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": true,
+  "funcs": [
+   "EnumerableMap._get"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "storage_ref_no_location",
+    "map",
+    "storage 참조 파라미터의 후보 위치가 없다"
+   ],
+   [
+    "whole_mapping",
+    "map._indexes",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "dynamic_bytes",
+    "errorMessage",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "Equation.fx",
+  "file": "Equation_d77b0bab\\Equation.fx__4eff8a9f__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Equation.fx",
+   "Equation.sqrt"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "FeeRegistry.setFees",
+  "file": "FeeRegistry_43411ba1\\FeeRegistry.setFees__cff3b046__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "FeeRegistry.setFees",
+   "FeeRegistry.onlyOwner"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "GovernorAlpha.propose",
+  "file": "GovernorAlpha_d86ca7f9\\GovernorAlpha.propose__37074b47__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "GovernorAlpha.propose",
+   "GovernorAlpha.sub256",
+   "GovernorAlpha.proposalThreshold",
+   "GovernorAlpha.proposalMaxOperations",
+   "GovernorAlpha.state",
+   "GovernorAlpha.quorumVotes",
+   "GovernorAlpha.add256",
+   "GovernorAlpha.votingDelay",
+   "GovernorAlpha.votingPeriod"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "CompInterface",
+     "fn": "getPriorVotes",
+     "mut": "view",
+     "used": true,
+     "recv": "comp",
+     "text": "comp.getPriorVotes(msg.sender, sub256(block.number, 1))"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "TimelockInterface",
+     "fn": "GRACE_PERIOD",
+     "mut": "view",
+     "used": true,
+     "recv": "timelock",
+     "text": "timelock.GRACE_PERIOD()"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "GovernorAlpha.propose",
+    0
+   ],
+   [
+    "GovernorAlpha.state",
+    1
+   ]
+  ],
+  "ext_slots": [
+   "comp.getPriorVotes()",
+   "timelock.GRACE_PERIOD()"
+  ],
+  "unfilled": [
+   [
+    "dynamic_bytes",
+    "signatures[0]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "calldatas[0]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "description",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].id",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].proposer",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].eta",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].targets",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].values",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].signatures",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].calldatas",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].startBlock",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].endBlock",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].forVotes",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].againstVotes",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].canceled",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[proposalId].executed",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "latestProposalIds[proposals[proposalId].proposer]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "GovernorAlpha.propose",
+  "file": "GovernorAlpha_ee535697\\GovernorAlpha.propose__37074b47__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "GovernorAlpha.propose",
+   "GovernorAlpha.sub256",
+   "GovernorAlpha.proposalThreshold",
+   "GovernorAlpha.proposalMaxOperations",
+   "GovernorAlpha.state",
+   "GovernorAlpha.quorumVotes",
+   "GovernorAlpha.add256",
+   "GovernorAlpha.votingDelay",
+   "GovernorAlpha.votingPeriod"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "TribeInterface",
+     "fn": "getPriorVotes",
+     "mut": "view",
+     "used": true,
+     "recv": "tribe",
+     "text": "tribe.getPriorVotes(msg.sender, sub256(block.number, 1))"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "TimelockInterface",
+     "fn": "GRACE_PERIOD",
+     "mut": "view",
+     "used": true,
+     "recv": "timelock",
+     "text": "timelock.GRACE_PERIOD()"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "GovernorAlpha.propose",
+    0
+   ],
+   [
+    "GovernorAlpha.state",
+    1
+   ]
+  ],
+  "ext_slots": [
+   "timelock.GRACE_PERIOD()",
+   "tribe.getPriorVotes()"
+  ],
+  "unfilled": [
+   [
+    "dynamic_bytes",
+    "signatures[0]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "calldatas[0]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "description",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "entry_index_written",
+    "proposals",
+    "진입 시점 키의 index 가 접근 전에 쓰였을 수 있다 — 진입 칸이 그 접근을 덮지 않는다(DECISIONS 27-22)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalCount].signatures[0]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalCount].signatures[1]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalCount].signatures[2]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalCount].calldatas[0]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalCount].calldatas[1]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalCount].calldatas[2]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "GovernorAlpha.queue",
+  "file": "GovernorAlpha_ee535697\\GovernorAlpha.queue__f997813c__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "GovernorAlpha.queue",
+   "GovernorAlpha.state",
+   "GovernorAlpha.quorumVotes",
+   "GovernorAlpha.add256",
+   "GovernorAlpha._queueOrRevert"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "TimelockInterface",
+     "fn": "GRACE_PERIOD",
+     "mut": "view",
+     "used": true,
+     "recv": "timelock",
+     "text": "timelock.GRACE_PERIOD()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "TimelockInterface",
+     "fn": "delay",
+     "mut": "view",
+     "used": true,
+     "recv": "timelock",
+     "text": "timelock.delay()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "TimelockInterface",
+     "fn": "queuedTransactions",
+     "mut": "view",
+     "used": true,
+     "recv": "timelock",
+     "text": "timelock.queuedTransactions(keccak256(abi.encode(target, value, signature, data,"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "TimelockInterface",
+     "fn": "queueTransaction",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "timelock",
+     "text": "timelock.queueTransaction(target, value, signature, data, eta)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "GovernorAlpha.state",
+    1
+   ],
+   [
+    "GovernorAlpha.queue",
+    0
+   ],
+   [
+    "GovernorAlpha._queueOrRevert",
+    1
+   ],
+   [
+    "GovernorAlpha._queueOrRevert",
+    1
+   ]
+  ],
+  "ext_slots": [
+   "timelock.GRACE_PERIOD()",
+   "timelock.delay()"
+  ],
+  "unfilled": [
+   [
+    "dynamic_bytes",
+    "proposals[proposalId].signatures[0]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalId].signatures[1]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalId].signatures[2]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalId].calldatas[0]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalId].calldatas[1]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "proposals[proposalId].calldatas[2]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "ireturn_varying_args",
+    "timelock.queuedTransactions()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "GovernorBravoDelegate.propose",
+  "file": "GovernorBravoDelegate_a9457620\\GovernorBravoDelegate.propose__37074b47__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "GovernorBravoDelegate.propose",
+   "GovernorBravoDelegate.sub256",
+   "GovernorBravoDelegate.state",
+   "GovernorBravoDelegate.add256"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "CompInterface",
+     "fn": "getPriorVotes",
+     "mut": "view",
+     "used": true,
+     "recv": "comp",
+     "text": "comp.getPriorVotes(msg.sender, sub256(block.number, 1))"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "TimelockInterface",
+     "fn": "GRACE_PERIOD",
+     "mut": "view",
+     "used": true,
+     "recv": "timelock",
+     "text": "timelock.GRACE_PERIOD()"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "GovernorBravoDelegate.propose",
+    0
+   ],
+   [
+    "GovernorBravoDelegate.state",
+    1
+   ]
+  ],
+  "ext_slots": [
+   "comp.getPriorVotes()",
+   "timelock.GRACE_PERIOD()"
+  ],
+  "unfilled": [
+   [
+    "dynamic_bytes",
+    "signatures[0]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "calldatas[0]",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "dynamic_bytes",
+    "description",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].id",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].proposer",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].eta",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].targets",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].values",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].signatures",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].calldatas",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].startBlock",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].endBlock",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].forVotes",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].againstVotes",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].abstainVotes",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].canceled",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "proposals[newProposalID].executed",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "latestProposalIds[proposals[newProposalID].proposer]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "History._clear",
+  "file": "History_920c9ccf\\History._clear__c9e47645__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "library_storage_param",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "pointer",
+   "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._clear line 289` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하"
+  },
+  "lib_storage_param_ast": true,
+  "funcs": [
+   "History._clear"
+  ],
+  "hits": [
+   [
+    "ASM",
+    "assembly {               let dataLocation := add(data.slot, "
+   ]
+  ],
+  "where": [
+   [
+    "History._clear",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "storage_ref_no_location",
+    "data",
+    "storage 참조 파라미터의 후보 위치가 없다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "History.find",
+  "file": "History_920c9ccf\\History.find__e6003530__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "pointer",
+   "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._getMapping line 62` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sou"
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "History.find",
+   "History._getMapping",
+   "History._loadBounds",
+   "History._find",
+   "History._loadAndUnpack"
+  ],
+  "hits": [
+   [
+    "ASM",
+    "assembly {             storageData.slot := pointer         }"
+   ],
+   [
+    "ASM",
+    "assembly {             packedData := sload(data.slot)       "
+   ],
+   [
+    "ASM",
+    "assembly {             loaded := sload(add(add(data.slot, 1)"
+   ]
+  ],
+  "where": [
+   [
+    "History._getMapping",
+    1
+   ],
+   [
+    "History._loadBounds",
+    1
+   ],
+   [
+    "History._loadAndUnpack",
+    2
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "dynamic_bytes",
+    "wrapper.name",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "IncentivizedERC20.transferFrom",
+  "file": "IncentivizedERC20_6e26a343\\IncentivizedERC20.transferFrom__f0cb3589__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "IncentivizedERC20.transferFrom",
+   "Helpers.castUint128",
+   "IncentivizedERC20._approve",
+   "Context._msgSender",
+   "IncentivizedERC20._transfer"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IAaveIncentivesController",
+     "fn": "handleAction",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "incentivesControllerLocal",
+     "text": "incentivesControllerLocal.handleAction(sender, currentTotalSupply, oldSenderBala"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IAaveIncentivesController",
+     "fn": "handleAction",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "incentivesControllerLocal",
+     "text": "incentivesControllerLocal.handleAction(recipient, currentTotalSupply, oldRecipie"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "IncentivizedERC20._transfer",
+    1
+   ],
+   [
+    "IncentivizedERC20._transfer",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Keep3rV2OracleFactory.pairForUni",
+  "file": "Keep3rV2OracleFactory_b597777e\\Keep3rV2OracleFactory.pairForUni__f0d7bd55__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Keep3rV2OracleFactory.pairForUni"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Keep3rV2OracleFactory.work",
+  "file": "Keep3rV2OracleFactory_b597777e\\Keep3rV2OracleFactory.work__bc03d1d8__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Keep3rV2OracleFactory.work",
+   "Keep3rV2OracleFactory.upkeep",
+   "Keep3rV2OracleFactory.workable"
+  ],
+  "hits": [
+   [
+    "BUILTIN",
+    "gasleft"
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IKeep3rV1",
+     "fn": "keepers",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "KP3R",
+     "text": "KP3R.keepers(msg.sender)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IKeep3rV1Helper",
+     "fn": "getQuoteLimit",
+     "mut": "view",
+     "used": true,
+     "recv": "KP3R.KPRH()",
+     "text": "KP3R.KPRH().getQuoteLimit(_gasUsed - gasleft())"
+    }
+   ],
+   [
+    "BUILTIN",
+    "gasleft"
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IKeep3rV1",
+     "fn": "KPRH",
+     "mut": "view",
+     "used": true,
+     "recv": "KP3R",
+     "text": "KP3R.KPRH()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IKeep3rV1",
+     "fn": "receipt",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "KP3R",
+     "text": "KP3R.receipt(address(KP3R), msg.sender, _received)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "contract",
+     "contract": "Keep3rV2Oracle",
+     "fn": "updateable",
+     "mut": "view",
+     "used": true,
+     "recv": "feeds[_pairs[i]]",
+     "text": "feeds[_pairs[i]].updateable()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "contract",
+     "contract": "Keep3rV2Oracle",
+     "fn": "update",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "feeds[_pairs[i]]",
+     "text": "feeds[_pairs[i]].update()"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "Keep3rV2OracleFactory.upkeep",
+    1
+   ],
+   [
+    "Keep3rV2OracleFactory.upkeep",
+    1
+   ],
+   [
+    "Keep3rV2OracleFactory.upkeep",
+    1
+   ],
+   [
+    "Keep3rV2OracleFactory.upkeep",
+    1
+   ],
+   [
+    "Keep3rV2OracleFactory.upkeep",
+    1
+   ],
+   [
+    "Keep3rV2OracleFactory.upkeep",
+    1
+   ],
+   [
+    "Keep3rV2OracleFactory.workable",
+    1
+   ],
+   [
+    "Keep3rV2OracleFactory.work",
+    0
+   ]
+  ],
+  "ext_slots": [
+   "IKeep3rV1Helper().getQuoteLimit()",
+   "KP3R.KPRH()"
+  ],
+  "unfilled": [
+   [
+    "contract_receiver_return",
+    "feeds[_pairs[i]].updateable()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, Keep3rV2Oracle.updateable view)"
+   ],
+   [
+    "contract_receiver_return",
+    "feeds[_pairs[i]].update()",
+    "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, Keep3rV2Oracle.update nonpayable)"
+   ],
+   [
+    "gasleft",
+    "gasleft()",
+    "gasleft() — 실행 환경 값이라 입력 칸이 없다(⊤)"
+   ],
+   [
+    "nonview_return",
+    "KP3R.keepers()",
+    "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "LockingVault.withdraw",
+  "file": "LockingVault_320db71b\\LockingVault.withdraw__12df3f4f__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "pointer",
+   "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.mappingAddressToPackedAddressUint line 151` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계"
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "LockingVault.withdraw",
+   "LockingVault._deposits",
+   "Storage.mappingAddressToPackedAddressUint",
+   "LockingVault._votingPower",
+   "History.load",
+   "Storage.mappingAddressToUnit256ArrayPtr",
+   "History.loadTop",
+   "History._getMapping",
+   "History._loadBounds",
+   "History._loadAndUnpack",
+   "History.push",
+   "History._setBounds"
+  ],
+  "hits": [
+   [
+    "ASM",
+    "assembly {             data.slot := offset         }"
+   ],
+   [
+    "ASM",
+    "assembly {             data.slot := offset         }"
+   ],
+   [
+    "ASM",
+    "assembly {             pointer := storageData.slot         }"
+   ],
+   [
+    "ASM",
+    "assembly {             storageData.slot := pointer         }"
+   ],
+   [
+    "ASM",
+    "assembly {             packedData := sload(data.slot)       "
+   ],
+   [
+    "ASM",
+    "assembly {             loaded := sload(add(add(data.slot, 1)"
+   ],
+   [
+    "ASM",
+    "assembly {              sstore(                 add(        "
+   ],
+   [
+    "ASM",
+    "assembly {              let clearedLength := and(           "
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "transfer",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "token",
+     "text": "token.transfer(msg.sender, amount)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "Storage.mappingAddressToPackedAddressUint",
+    2
+   ],
+   [
+    "Storage.mappingAddressToUnit256ArrayPtr",
+    3
+   ],
+   [
+    "History.load",
+    2
+   ],
+   [
+    "History._getMapping",
+    2
+   ],
+   [
+    "History._loadBounds",
+    2
+   ],
+   [
+    "History._loadAndUnpack",
+    2
+   ],
+   [
+    "History.push",
+    1
+   ],
+   [
+    "History._setBounds",
+    2
+   ],
+   [
+    "LockingVault.withdraw",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Math.average",
+  "file": "Math_cec30782\\Math.average__e143c011__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Math.average"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ModuleGlobals._setTreasury",
+  "file": "ModuleGlobals_fc62139a\\ModuleGlobals._setTreasury__94e8e346__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ModuleGlobals._setTreasury"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Payment.approve",
+  "file": "Payment_5f352aea\\Payment.approve__4deccd6b__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Payment.approve",
+   "SafeBEP20.safeApprove",
+   "SafeBEP20._callOptionalReturn",
+   "Address.functionCall",
+   "Address.functionCallWithValue",
+   "Address.isContract",
+   "Address.verifyCallResult",
+   "SafeBEP20.safeIncreaseAllowance"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IBEP20",
+     "fn": "allowance",
+     "mut": "view",
+     "used": true,
+     "recv": "IBEP20(token)",
+     "text": "IBEP20(token).allowance(address(this), addressToApprove)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IBEP20",
+     "fn": "allowance",
+     "mut": "view",
+     "used": true,
+     "recv": "token",
+     "text": "token.allowance(address(this), spender)"
+    }
+   ],
+   [
+    "BAL",
+    "address(this).balance"
+   ],
+   [
+    "ASM",
+    "assembly { \t\t\tsize := extcodesize(account) \t\t}"
+   ],
+   [
+    "LOWLEVEL",
+    "target.call{ value: value }(data)"
+   ],
+   [
+    "ASM",
+    "assembly { \t\t\t\t\tlet returndata_size := mload(returndata) \t\t\t"
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IBEP20",
+     "fn": "allowance",
+     "mut": "view",
+     "used": true,
+     "recv": "token",
+     "text": "token.allowance(address(this), spender)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "Payment.approve",
+    0
+   ],
+   [
+    "SafeBEP20.safeApprove",
+    1
+   ],
+   [
+    "Address.functionCallWithValue",
+    4
+   ],
+   [
+    "Address.isContract",
+    5
+   ],
+   [
+    "Address.functionCallWithValue",
+    4
+   ],
+   [
+    "Address.verifyCallResult",
+    5
+   ],
+   [
+    "SafeBEP20.safeIncreaseAllowance",
+    1
+   ]
+  ],
+  "ext_slots": [
+   "IBEP20(token).allowance()",
+   "token.allowance()"
+  ],
+  "unfilled": [
+   [
+    "yul_world_read",
+    "extcodesize() in isContract",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "lowlevel_result",
+    "target.call",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "Payments.activePaymentBalances",
+  "file": "Payments_cdfa9f0b\\Payments.activePaymentBalances__9aca29ef__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Payments.activePaymentBalances",
+   "Payments.claimableBalance",
+   "Payments.paymentBalance"
+  ],
+  "hits": [
+   [
+    "NEW",
+    "new PaymentBalance[]"
+   ]
+  ],
+  "where": [
+   [
+    "Payments.activePaymentBalances",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "local_index",
+    "tokenPayments[receiverPaymentIds[i]].token",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "tokenPayments[receiverPaymentIds[i]].receiver",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "tokenPayments[receiverPaymentIds[i]].payer",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "PoolConfigurator.disableBorrowingOnReserve",
+  "file": "PoolConfigurator_4832e4e1\\PoolConfigurator.disableBorrowingOnReserve__92dac93a__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "PoolConfigurator.disableBorrowingOnReserve",
+   "PoolConfigurator.onlyRiskOrPoolAdmins",
+   "PoolConfigurator._onlyRiskOrPoolAdmins",
+   "ReserveConfiguration.setBorrowingEnabled"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPoolAddressesProvider",
+     "fn": "getACLManager",
+     "mut": "view",
+     "used": true,
+     "recv": "_addressesProvider",
+     "text": "_addressesProvider.getACLManager()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IACLManager",
+     "fn": "isRiskAdmin",
+     "mut": "view",
+     "used": true,
+     "recv": "aclManager",
+     "text": "aclManager.isRiskAdmin(msg.sender)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IACLManager",
+     "fn": "isPoolAdmin",
+     "mut": "view",
+     "used": true,
+     "recv": "aclManager",
+     "text": "aclManager.isPoolAdmin(msg.sender)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPool",
+     "fn": "getConfiguration",
+     "mut": "view",
+     "used": true,
+     "recv": "_pool",
+     "text": "_pool.getConfiguration(asset)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPool",
+     "fn": "setConfiguration",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "_pool",
+     "text": "_pool.setConfiguration(asset, currentConfig.data)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "PoolConfigurator._onlyRiskOrPoolAdmins",
+    2
+   ],
+   [
+    "PoolConfigurator._onlyRiskOrPoolAdmins",
+    2
+   ],
+   [
+    "PoolConfigurator._onlyRiskOrPoolAdmins",
+    2
+   ],
+   [
+    "PoolConfigurator.disableBorrowingOnReserve",
+    0
+   ],
+   [
+    "PoolConfigurator.disableBorrowingOnReserve",
+    0
+   ]
+  ],
+  "ext_slots": [
+   "_addressesProvider.getACLManager()",
+   "_pool.getConfiguration().data",
+   "aclManager.isPoolAdmin()",
+   "aclManager.isRiskAdmin()"
+  ],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "PoolConfigurator.setSupplyCap",
+  "file": "PoolConfigurator_4832e4e1\\PoolConfigurator.setSupplyCap__09cc33c0__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "PoolConfigurator.setSupplyCap",
+   "PoolConfigurator.onlyRiskOrPoolAdmins",
+   "PoolConfigurator._onlyRiskOrPoolAdmins",
+   "ReserveConfiguration.setSupplyCap"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPoolAddressesProvider",
+     "fn": "getACLManager",
+     "mut": "view",
+     "used": true,
+     "recv": "_addressesProvider",
+     "text": "_addressesProvider.getACLManager()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IACLManager",
+     "fn": "isRiskAdmin",
+     "mut": "view",
+     "used": true,
+     "recv": "aclManager",
+     "text": "aclManager.isRiskAdmin(msg.sender)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IACLManager",
+     "fn": "isPoolAdmin",
+     "mut": "view",
+     "used": true,
+     "recv": "aclManager",
+     "text": "aclManager.isPoolAdmin(msg.sender)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPool",
+     "fn": "getConfiguration",
+     "mut": "view",
+     "used": true,
+     "recv": "_pool",
+     "text": "_pool.getConfiguration(asset)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPool",
+     "fn": "setConfiguration",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "_pool",
+     "text": "_pool.setConfiguration(asset, currentConfig.data)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "PoolConfigurator._onlyRiskOrPoolAdmins",
+    2
+   ],
+   [
+    "PoolConfigurator._onlyRiskOrPoolAdmins",
+    2
+   ],
+   [
+    "PoolConfigurator._onlyRiskOrPoolAdmins",
+    2
+   ],
+   [
+    "PoolConfigurator.setSupplyCap",
+    0
+   ],
+   [
+    "PoolConfigurator.setSupplyCap",
+    0
+   ]
+  ],
+  "ext_slots": [
+   "_addressesProvider.getACLManager()",
+   "_pool.getConfiguration().data",
+   "aclManager.isPoolAdmin()",
+   "aclManager.isRiskAdmin()"
+  ],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Pool.getUserAccountData",
+  "file": "Pool_ed7a711b\\Pool.getUserAccountData__e115044f__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Pool.getUserAccountData",
+   "GenericLogic.calculateUserAccountData",
+   "UserConfiguration.isEmpty",
+   "UserConfiguration.isUsingAsCollateralOrBorrowing",
+   "ReserveConfiguration.getParams",
+   "UserConfiguration.isUsingAsCollateral",
+   "ReserveLogic.getNormalizedIncome",
+   "WadRayMath.rayMul",
+   "MathUtils.calculateLinearInterest",
+   "UserConfiguration.isBorrowing",
+   "ReserveLogic.getNormalizedDebt",
+   "MathUtils.calculateCompoundedInterest",
+   "MathUtils.calculateCompoundedInterest",
+   "WadRayMath.wadDiv",
+   "PercentageMath.percentMul",
+   "GenericLogic.calculateAvailableBorrows"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPriceOracleGetter",
+     "fn": "getAssetPrice",
+     "mut": "view",
+     "used": true,
+     "recv": "IPriceOracleGetter(params.oracle)",
+     "text": "IPriceOracleGetter(params.oracle).getAssetPrice(\n          vars.eModePriceSource"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPriceOracleGetter",
+     "fn": "getAssetPrice",
+     "mut": "view",
+     "used": true,
+     "recv": "IPriceOracleGetter(params.oracle)",
+     "text": "IPriceOracleGetter(params.oracle).getAssetPrice(vars.currentReserveAddress)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IScaledBalanceToken",
+     "fn": "scaledBalanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "IScaledBalanceToken(currentReserve.aTokenAddress)",
+     "text": "IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf(\n          par"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "IERC20(currentReserve.stableDebtTokenAddress)",
+     "text": "IERC20(currentReserve.stableDebtTokenAddress).balanceOf(params.user)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IScaledBalanceToken",
+     "fn": "scaledBalanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "IScaledBalanceToken(currentReserve.variableDebtTok",
+     "text": "IScaledBalanceToken(currentReserve.variableDebtTokenAddress)\n          .scaledBa"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPoolAddressesProvider",
+     "fn": "getPriceOracle",
+     "mut": "view",
+     "used": true,
+     "recv": "_addressesProvider",
+     "text": "_addressesProvider.getPriceOracle()"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "GenericLogic.calculateUserAccountData",
+    1
+   ],
+   [
+    "GenericLogic.calculateUserAccountData",
+    1
+   ],
+   [
+    "GenericLogic.calculateUserAccountData",
+    1
+   ],
+   [
+    "GenericLogic.calculateUserAccountData",
+    1
+   ],
+   [
+    "GenericLogic.calculateUserAccountData",
+    1
+   ],
+   [
+    "Pool.getUserAccountData",
+    0
+   ]
+  ],
+  "ext_slots": [
+   "_addressesProvider.getPriceOracle()"
+  ],
+  "unfilled": [
+   [
+    "whole_mapping",
+    "_reserves",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "ireturn_varying_args",
+    "IERC20(currentReserve.stableDebtTokenAddress).balanceOf()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ],
+   [
+    "ireturn_varying_args",
+    "IPriceOracleGetter(params.oracle).getAssetPrice()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ],
+   [
+    "ireturn_varying_args",
+    "IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ],
+   [
+    "ireturn_varying_args",
+    "IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "Pool.setUserUseReserveAsCollateral",
+  "file": "Pool_ed7a711b\\Pool.setUserUseReserveAsCollateral__714cfa7d__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Pool.setUserUseReserveAsCollateral",
+   "SupplyLogic.executeUseReserveAsCollateral",
+   "ReserveLogic.cache",
+   "ReserveConfiguration.getReserveFactor",
+   "ValidationLogic.validateSetUseReserveAsCollateral",
+   "ReserveConfiguration.getFlags",
+   "UserConfiguration.setUsingAsCollateral",
+   "ValidationLogic.validateHFAndLtv",
+   "ValidationLogic.validateHealthFactor",
+   "GenericLogic.calculateUserAccountData",
+   "UserConfiguration.isEmpty",
+   "UserConfiguration.isUsingAsCollateralOrBorrowing",
+   "ReserveConfiguration.getParams",
+   "UserConfiguration.isUsingAsCollateral",
+   "ReserveLogic.getNormalizedIncome",
+   "WadRayMath.rayMul",
+   "MathUtils.calculateLinearInterest",
+   "UserConfiguration.isBorrowing",
+   "ReserveLogic.getNormalizedDebt",
+   "MathUtils.calculateCompoundedInterest",
+   "MathUtils.calculateCompoundedInterest",
+   "WadRayMath.wadDiv",
+   "PercentageMath.percentMul",
+   "ReserveConfiguration.getLtv",
+   "UserConfiguration.getIsolationModeState",
+   "UserConfiguration.isUsingAsCollateralAny",
+   "UserConfiguration.isUsingAsCollateralOne",
+   "UserConfiguration._getFirstAssetAsCollateralId",
+   "ReserveConfiguration.getDebtCeiling"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IScaledBalanceToken",
+     "fn": "scaledTotalSupply",
+     "mut": "view",
+     "used": true,
+     "recv": "IVariableDebtToken(\n      reserveCache.variableDeb",
+     "text": "IVariableDebtToken(\n      reserveCache.variableDebtTokenAddress\n    ).scaledTota"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IStableDebtToken",
+     "fn": "getSupplyData",
+     "mut": "view",
+     "used": true,
+     "recv": "IStableDebtToken(reserveCache.stableDebtTokenAddre",
+     "text": "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "IERC20(reserveCache.aTokenAddress)",
+     "text": "IERC20(reserveCache.aTokenAddress).balanceOf(msg.sender)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPriceOracleGetter",
+     "fn": "getAssetPrice",
+     "mut": "view",
+     "used": true,
+     "recv": "IPriceOracleGetter(params.oracle)",
+     "text": "IPriceOracleGetter(params.oracle).getAssetPrice(\n          vars.eModePriceSource"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPriceOracleGetter",
+     "fn": "getAssetPrice",
+     "mut": "view",
+     "used": true,
+     "recv": "IPriceOracleGetter(params.oracle)",
+     "text": "IPriceOracleGetter(params.oracle).getAssetPrice(vars.currentReserveAddress)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IScaledBalanceToken",
+     "fn": "scaledBalanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "IScaledBalanceToken(currentReserve.aTokenAddress)",
+     "text": "IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf(\n          par"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "IERC20(currentReserve.stableDebtTokenAddress)",
+     "text": "IERC20(currentReserve.stableDebtTokenAddress).balanceOf(params.user)"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IScaledBalanceToken",
+     "fn": "scaledBalanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "IScaledBalanceToken(currentReserve.variableDebtTok",
+     "text": "IScaledBalanceToken(currentReserve.variableDebtTokenAddress)\n          .scaledBa"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPoolAddressesProvider",
+     "fn": "getPriceOracle",
+     "mut": "view",
+     "used": true,
+     "recv": "_addressesProvider",
+     "text": "_addressesProvider.getPriceOracle()"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "ReserveLogic.cache",
+    2
+   ],
+   [
+    "ReserveLogic.cache",
+    2
+   ],
+   [
+    "SupplyLogic.executeUseReserveAsCollateral",
+    1
+   ],
+   [
+    "GenericLogic.calculateUserAccountData",
+    4
+   ],
+   [
+    "GenericLogic.calculateUserAccountData",
+    4
+   ],
+   [
+    "GenericLogic.calculateUserAccountData",
+    4
+   ],
+   [
+    "GenericLogic.calculateUserAccountData",
+    4
+   ],
+   [
+    "GenericLogic.calculateUserAccountData",
+    4
+   ],
+   [
+    "Pool.setUserUseReserveAsCollateral",
+    0
+   ]
+  ],
+  "ext_slots": [
+   "IERC20(reserveCache.aTokenAddress).balanceOf()",
+   "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]",
+   "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]",
+   "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]",
+   "IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]",
+   "IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()",
+   "_addressesProvider.getPriceOracle()"
+  ],
+  "unfilled": [
+   [
+    "whole_mapping",
+    "_reserves",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "whole_mapping",
+    "_reservesList",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "ireturn_varying_args",
+    "IERC20(currentReserve.stableDebtTokenAddress).balanceOf()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ],
+   [
+    "ireturn_varying_args",
+    "IPriceOracleGetter(params.oracle).getAssetPrice()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ],
+   [
+    "ireturn_varying_args",
+    "IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ],
+   [
+    "ireturn_varying_args",
+    "IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "PrimitiveEngine._updateLastTimestamp",
+  "file": "PrimitiveEngine_58facc56\\PrimitiveEngine._updateLastTimestamp__24fd5bea__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "PrimitiveEngine._updateLastTimestamp",
+   "PrimitiveEngine._blockTimestamp"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "PrimitiveEngine.allocate",
+  "file": "PrimitiveEngine_58facc56\\PrimitiveEngine.allocate__ec4e8860__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "PrimitiveEngine.allocate",
+   "PrimitiveEngine.lock",
+   "PrimitiveEngine._blockTimestamp",
+   "Reserve.allocate",
+   "Reserve.update",
+   "SafeCast.toUint128",
+   "PrimitiveEngine.balanceRisky",
+   "PrimitiveEngine.balanceStable",
+   "PrimitiveEngine.checkRiskyBalance",
+   "PrimitiveEngine.checkStableBalance",
+   "Margin.withdraw"
+  ],
+  "hits": [
+   [
+    "LOWLEVEL",
+    "risky.staticcall(\n            abi.encodeWithSelector(IERC20.balanceOf."
+   ],
+   [
+    "LOWLEVEL",
+    "stable.staticcall(\n            abi.encodeWithSelector(IERC20.balanceOf"
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IPrimitiveLiquidityCallback",
+     "fn": "allocateCallback",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "IPrimitiveLiquidityCallback(msg.sender)",
+     "text": "IPrimitiveLiquidityCallback(msg.sender).allocateCallback(delRisky, delStable, da"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "PrimitiveEngine.balanceRisky",
+    1
+   ],
+   [
+    "PrimitiveEngine.balanceStable",
+    1
+   ],
+   [
+    "PrimitiveEngine.allocate",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "dynamic_bytes",
+    "data",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "lowlevel_result",
+    "risky.staticcall",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "lowlevel_result",
+    "stable.staticcall",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "PrimitiveEngine.balanceRisky",
+  "file": "PrimitiveEngine_58facc56\\PrimitiveEngine.balanceRisky__2158768a__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "PrimitiveEngine.balanceRisky"
+  ],
+  "hits": [
+   [
+    "LOWLEVEL",
+    "risky.staticcall(\n            abi.encodeWithSelector(IERC20.balanceOf."
+   ]
+  ],
+  "where": [
+   [
+    "PrimitiveEngine.balanceRisky",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "lowlevel_result",
+    "risky.staticcall",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "PrimitiveEngine.withdraw",
+  "file": "PrimitiveEngine_58facc56\\PrimitiveEngine.withdraw__9636b4f2__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "PrimitiveEngine.withdraw",
+   "PrimitiveEngine.lock",
+   "Margin.withdraw",
+   "SafeCast.toUint128",
+   "Transfers.safeTransfer"
+  ],
+  "hits": [
+   [
+    "LOWLEVEL",
+    "address(token).call(\n            abi.encodeWithSelector(token.transfer"
+   ]
+  ],
+  "where": [
+   [
+    "Transfers.safeTransfer",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "lowlevel_result",
+    "address(token).call",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "PrismProxy.proxyAdmin",
+  "file": "PrismProxy_d6d2540b\\PrismProxy.proxyAdmin__98361e5d__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "pointer",
+   "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `PrismProxy.proxyStorage line 46` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가"
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "PrismProxy.proxyAdmin",
+   "PrismProxy.proxyStorage"
+  ],
+  "hits": [
+   [
+    "ASM",
+    "assembly {             ps.slot := position         }"
+   ]
+  ],
+  "where": [
+   [
+    "PrismProxy.proxyStorage",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "RBAC.hasRole",
+  "file": "RBAC_c76c0309\\RBAC.hasRole__1e0b8e13__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 1
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "RBAC.hasRole",
+   "Roles.has"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "dynamic_bytes",
+    "_role",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "engine_rejected",
+    "roles[_role].bearer[_operator]",
+    "엔진이 입력을 거부(index_var_range): 디버그 입력 `roles[_role]`: 인덱스 `_role` 가 값 하나로 정해지지 않는다(symbol__role) — 인덱스 변수는 값 하나로 입력하거나 구체 키를 쓴다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "RewardsManager.rescueTokens",
+  "file": "RewardsManager_5daae4e9\\RewardsManager.rescueTokens__b1c638f7__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "state_op",
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "RewardsManager.rescueTokens",
+   "RewardsManager.onlyOwner",
+   "SafeERC20.safeTransferFrom",
+   "SafeERC20._callOptionalReturn",
+   "Address.functionCall",
+   "Address.functionCallWithValue",
+   "Address.isContract",
+   "Address._verifyCallResult"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "token",
+     "text": "token.balanceOf(address(this))"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "allowance",
+     "mut": "view",
+     "used": true,
+     "recv": "token",
+     "text": "token.allowance(address(this), receiver)"
+    }
+   ],
+   [
+    "BAL",
+    "address(this).balance"
+   ],
+   [
+    "ASM",
+    "assembly {             size := extcodesize(account)         "
+   ],
+   [
+    "LOWLEVEL",
+    "target.call{value: value}(data)"
+   ],
+   [
+    "ASM",
+    "assembly {                     let returndata_size := mload("
+   ]
+  ],
+  "where": [
+   [
+    "RewardsManager.rescueTokens",
+    0
+   ],
+   [
+    "RewardsManager.rescueTokens",
+    0
+   ],
+   [
+    "Address.functionCallWithValue",
+    4
+   ],
+   [
+    "Address.isContract",
+    5
+   ],
+   [
+    "Address.functionCallWithValue",
+    4
+   ],
+   [
+    "Address._verifyCallResult",
+    5
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "ireturn_varying_args",
+    "token.allowance()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ],
+   [
+    "ireturn_varying_args",
+    "token.balanceOf()",
+    "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"
+   ],
+   [
+    "yul_world_read",
+    "extcodesize() in isContract",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "lowlevel_result",
+    "target.call",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "SafeToken.myBalance",
+  "file": "SafeToken_622bb2b7\\SafeToken.myBalance__da7ac5d1__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "SafeToken.myBalance"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "ERC20Interface",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "ERC20Interface(token)",
+     "text": "ERC20Interface(token).balanceOf(address(this))"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "SafeToken.myBalance",
+    0
+   ]
+  ],
+  "ext_slots": [
+   "ERC20Interface(token).balanceOf()"
+  ],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "SpaceMonkey._getRValues",
+  "file": "SpaceMonkey_84e54382\\SpaceMonkey._getRValues__521fcb64__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "SpaceMonkey._getRValues"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "SpaceMonkey.transferToAddressETH",
+  "file": "SpaceMonkey_84e54382\\SpaceMonkey.transferToAddressETH__edb8f5cb__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "eth_transfer",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "SpaceMonkey.transferToAddressETH"
+  ],
+  "hits": [
+   [
+    "LOWLEVEL",
+    "recipient.transfer(amount)"
+   ]
+  ],
+  "where": [
+   [
+    "SpaceMonkey.transferToAddressETH",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "StakingRewardsDualV2.removeMigrator",
+  "file": "StakingRewardsDualV2_91973e0e\\StakingRewardsDualV2.removeMigrator__19132bb3__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "StakingRewardsDualV2.removeMigrator",
+   "StakingRewardsDualV2.onlyByOwnerOrGovernance"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "StakingRewardsDualV2.setRewardRates",
+  "file": "StakingRewardsDualV2_91973e0e\\StakingRewardsDualV2.setRewardRates__55aad2a1__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "StakingRewardsDualV2.setRewardRates",
+   "StakingRewardsDualV2.onlyByOwnerOrGovernance",
+   "StakingRewardsDualV2.sync",
+   "StakingRewardsDualV2.rewardPerToken",
+   "SafeMath.add",
+   "SafeMath.div",
+   "SafeMath.mul",
+   "StakingRewardsDualV2.crBoostMultiplier",
+   "SafeMath.sub",
+   "StakingRewardsDualV2.lastTimeRewardApplicable",
+   "Math.min",
+   "StakingRewardsDualV2._retroCatchUp"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IARTHController",
+     "fn": "getGlobalCollateralRatio",
+     "mut": "view",
+     "used": true,
+     "recv": "_arthController",
+     "text": "_arthController.getGlobalCollateralRatio()"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "rewardsToken0",
+     "text": "rewardsToken0.balanceOf(address(this))"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "balanceOf",
+     "mut": "view",
+     "used": true,
+     "recv": "rewardsToken1",
+     "text": "rewardsToken1.balanceOf(address(this))"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "StakingRewardsDualV2.crBoostMultiplier",
+    3
+   ],
+   [
+    "StakingRewardsDualV2._retroCatchUp",
+    2
+   ],
+   [
+    "StakingRewardsDualV2._retroCatchUp",
+    2
+   ]
+  ],
+  "ext_slots": [
+   "_arthController.getGlobalCollateralRatio()",
+   "rewardsToken0.balanceOf()",
+   "rewardsToken1.balanceOf()"
+  ],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Staking.stake",
+  "file": "Staking_ee890a71\\Staking.stake__b50056be__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Staking.stake",
+   "Staking._stake"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Staking.unstake",
+  "file": "Staking_ee890a71\\Staking.unstake__18207cdf__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "eth_transfer",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Staking.unstake",
+   "Staking.onlyStaker",
+   "Staking._unstake",
+   "Staking._deleteFromValidators"
+  ],
+  "hits": [
+   [
+    "LOWLEVEL",
+    "payable(delegator).transfer(amount)"
+   ]
+  ],
+  "where": [
+   [
+    "Staking._unstake",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Strings.toHexString",
+  "file": "Strings_523af327\\Strings.toHexString__f971f33e__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Strings.toHexString"
+  ],
+  "hits": [
+   [
+    "NEW",
+    "new bytes"
+   ]
+  ],
+  "where": [
+   [
+    "Strings.toHexString",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "SushiToken.delegateBySig",
+  "file": "SushiToken_7d9b9f28\\SushiToken.delegateBySig__57af7152__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "SushiToken.delegateBySig",
+   "ERC20.name",
+   "SushiToken.getChainId",
+   "SushiToken._delegate",
+   "ERC20.balanceOf",
+   "SushiToken._moveDelegates",
+   "SafeMath.sub",
+   "SushiToken._writeCheckpoint",
+   "SushiToken.safe32",
+   "SafeMath.add"
+  ],
+  "hits": [
+   [
+    "ASM",
+    "assembly {             chainId := chainid()         }"
+   ],
+   [
+    "BUILTIN",
+    "ecrecover"
+   ]
+  ],
+  "where": [
+   [
+    "SushiToken.getChainId",
+    1
+   ],
+   [
+    "SushiToken.delegateBySig",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "whole_mapping",
+    "checkpoints",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "whole_mapping",
+    "numCheckpoints",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "dynamic_bytes",
+    "_name",
+    "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)"
+   ],
+   [
+    "local_index",
+    "nonces[signatory]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "_delegates[signatory]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "_balances[signatory]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "Tranche.prefundedDeposit",
+  "file": "Tranche_873582d5\\Tranche.prefundedDeposit__59cb1bf1__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Tranche.prefundedDeposit",
+   "ERC20._mint"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IWrappedPosition",
+     "fn": "prefundedDeposit",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "position",
+     "text": "position.prefundedDeposit(address(this))"
+    }
+   ],
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IInterestToken",
+     "fn": "mint",
+     "mut": "nonpayable",
+     "used": false,
+     "recv": "interestToken",
+     "text": "interestToken.mint(_destination, usedUnderlying)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "Tranche.prefundedDeposit",
+    0
+   ],
+   [
+    "Tranche.prefundedDeposit",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "nonview_return",
+    "position.prefundedDeposit()",
+    "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "Tribe.transferFrom",
+  "file": "Tribe_8282a333\\Tribe.transferFrom__f0cb3589__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Tribe.transferFrom",
+   "Tribe.safe96",
+   "Tribe.sub96",
+   "Tribe._transferTokens",
+   "Tribe.add96",
+   "Tribe._moveDelegates",
+   "Tribe._writeCheckpoint",
+   "Tribe.safe32"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "UniswapPairOracle.consult",
+  "file": "UniswapPairOracle_438dc37b\\UniswapPairOracle.consult__ad8648fc__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "UniswapPairOracle.consult",
+   "UniswapV2OracleLibrary.currentBlockTimestamp",
+   "FixedPoint.decode144",
+   "FixedPoint.mul"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Units.scalefromX64",
+  "file": "Units_c789c362\\Units.scalefromX64__50809d97__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Units.scalefromX64",
+   "ABDKMath64x64.mulu"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "UserConfiguration.getIsolationModeState",
+  "file": "UserConfiguration_61db21ab\\UserConfiguration.getIsolationModeState__b6249eb8__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "library_storage_param",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": true,
+  "funcs": [
+   "UserConfiguration.getIsolationModeState",
+   "UserConfiguration.isUsingAsCollateralAny",
+   "UserConfiguration.isUsingAsCollateralOne",
+   "UserConfiguration._getFirstAssetAsCollateralId",
+   "ReserveConfiguration.getDebtCeiling"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "storage_ref_no_location",
+    "reservesData",
+    "storage 참조 파라미터의 후보 위치가 없다"
+   ],
+   [
+    "storage_ref_no_location",
+    "reservesList",
+    "storage 참조 파라미터의 후보 위치가 없다"
+   ],
+   [
+    "local_index",
+    "reservesList[assetId]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "reservesData[assetAddress].configuration.data",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "VestingVault.getGrant",
+  "file": "VestingVault_02b48c03\\VestingVault.getGrant__3ba76ee2__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "pointer",
+   "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VestingVaultStorage.mappingAddressToGrantPtr line 43` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 "
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "VestingVault.getGrant",
+   "VestingVault._grants",
+   "VestingVaultStorage.mappingAddressToGrantPtr"
+  ],
+  "hits": [
+   [
+    "ASM",
+    "assembly {             data.slot := offset         }"
+   ]
+  ],
+  "where": [
+   [
+    "VestingVaultStorage.mappingAddressToGrantPtr",
+    2
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "VotingEscrow.withdraw",
+  "file": "VotingEscrow_02ba21bc\\VotingEscrow.withdraw__042e5e8d__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "VotingEscrow.withdraw",
+   "ReentrancyGuard.nonReentrant",
+   "VotingEscrow.getBlockTimestamp",
+   "VotingEscrow._checkpoint",
+   "VotingEscrow.getBlockNumber"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20Base",
+     "fn": "transfer",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "amptToken",
+     "text": "amptToken.transfer(msg.sender, value)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "VotingEscrow.withdraw",
+    0
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "whole_mapping",
+    "pointHistory",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "whole_mapping",
+    "slopeChanges",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "local_index",
+    "slopeChanges[_oldOperationLocked.end]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "nonview_return",
+    "amptToken.transfer()",
+    "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "VotingPower._stake",
+  "file": "VotingPower_075486e9\\VotingPower._stake__d366231c__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "state_op",
+   "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "VotingPower._stake",
+   "SafeERC20.safeTransferFrom",
+   "SafeERC20._callOptionalReturn",
+   "Address.functionCall",
+   "Address.functionCallWithValue",
+   "Address.isContract",
+   "Address._verifyCallResult",
+   "VotingPowerStorage.stakeStorage",
+   "VotingPower._increaseVotingPower",
+   "VotingPowerStorage.checkpointStorage",
+   "VotingPower._writeCheckpoint",
+   "VotingPower._safe32"
+  ],
+  "hits": [
+   [
+    "BAL",
+    "address(this).balance"
+   ],
+   [
+    "ASM",
+    "assembly {             size := extcodesize(account)         "
+   ],
+   [
+    "LOWLEVEL",
+    "target.call{value: value}(data)"
+   ],
+   [
+    "ASM",
+    "assembly {                     let returndata_size := mload("
+   ],
+   [
+    "ASM",
+    "assembly {             ss.slot := position         }"
+   ],
+   [
+    "ASM",
+    "assembly {             cs.slot := position         }"
+   ]
+  ],
+  "where": [
+   [
+    "Address.functionCallWithValue",
+    4
+   ],
+   [
+    "Address.isContract",
+    5
+   ],
+   [
+    "Address.functionCallWithValue",
+    4
+   ],
+   [
+    "Address._verifyCallResult",
+    5
+   ],
+   [
+    "VotingPowerStorage.stakeStorage",
+    1
+   ],
+   [
+    "VotingPowerStorage.checkpointStorage",
+    2
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "yul_world_read",
+    "extcodesize() in isContract",
+    "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)"
+   ],
+   [
+    "lowlevel_result",
+    "target.call",
+    "저수준 호출 결과 — 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "VotingPower._writeCheckpoint",
+  "file": "VotingPower_075486e9\\VotingPower._writeCheckpoint__1ec8c406__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "yul",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "pointer",
+   "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VotingPowerStorage.checkpointStorage line 76` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 "
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "VotingPower._writeCheckpoint",
+   "VotingPower._safe32",
+   "VotingPowerStorage.checkpointStorage"
+  ],
+  "hits": [
+   [
+    "ASM",
+    "assembly {             cs.slot := position         }"
+   ]
+  ],
+  "where": [
+   [
+    "VotingPowerStorage.checkpointStorage",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "WadRayMath.rayToWad",
+  "file": "WadRayMath_53d63c2f\\WadRayMath.rayToWad__c9a68961__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "WadRayMath.rayToWad"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "WadRayMath.wadMul",
+  "file": "WadRayMath_53d63c2f\\WadRayMath.wadMul__74786531__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "WadRayMath.wadMul"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "WadRayMath.wadToRay",
+  "file": "WadRayMath_53d63c2f\\WadRayMath.wadToRay__d629d75a__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "WadRayMath.wadToRay"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "WhitePaperInterestRateModel.utilizationRate",
+  "file": "WhitePaperInterestRateModel_ae4ffd88\\WhitePaperInterestRateModel.utilizationRate__48f40f10__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "WhitePaperInterestRateModel.utilizationRate"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "Whitelist.addAddressToWhitelist",
+  "file": "Whitelist_a5be8b47\\Whitelist.addAddressToWhitelist__221dd50f__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "Whitelist.addAddressToWhitelist",
+   "Ownable.onlyOwner",
+   "RBAC.addRole",
+   "Roles.add"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "WithdrawalLocks.unlock",
+  "file": "WithdrawalLocks_75ed0bcc\\WithdrawalLocks.unlock__277b47a8__B0.json",
+  "completeness": "unsupported",
+  "unsupported_reason": "library_storage_param",
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": true,
+  "funcs": [
+   "WithdrawalLocks.unlock"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "storage_ref_no_location",
+    "_lock",
+    "storage 참조 파라미터의 후보 위치가 없다"
+   ],
+   [
+    "whole_mapping",
+    "_lock.withdrawals",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "local_index",
+    "_lock.withdrawals[withdrawalLockID].amount",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "local_index",
+    "_lock.withdrawals[withdrawalLockID].account",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ]
+  ],
+  "iq_tops": []
+ },
+ {
+  "fn": "ve._mint",
+  "file": "ve_82ab93af\\ve._mint__453c55ab__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ve._mint",
+   "ve._addTokenTo",
+   "ve._addTokenToOwnerList",
+   "ve._balance"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ve._transferFrom",
+  "file": "ve_82ab93af\\ve._transferFrom__28a26d57__B0.json",
+  "completeness": "full",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ve._transferFrom",
+   "ve._isApprovedOrOwner",
+   "ve._clearApproval",
+   "ve._removeTokenFrom",
+   "ve._removeTokenFromOwnerList",
+   "ve._balance",
+   "ve._addTokenTo",
+   "ve._addTokenToOwnerList"
+  ],
+  "hits": [],
+  "where": [],
+  "ext_slots": [],
+  "unfilled": [],
+  "iq_tops": []
+ },
+ {
+  "fn": "ve.merge",
+  "file": "ve_82ab93af\\ve.merge__a9aae6b8__B0.json",
+  "completeness": "partial",
+  "unsupported_reason": null,
+  "engine_check": {
+   "status": "ok",
+   "rejected_to_unfilled": 0
+  },
+  "lib_storage_param_ast": false,
+  "funcs": [
+   "ve.merge",
+   "ve._isApprovedOrOwner",
+   "ve._checkpoint",
+   "ve._burn",
+   "ve.ownerOf",
+   "ve.approve",
+   "ve._removeTokenFrom",
+   "ve._removeTokenFromOwnerList",
+   "ve._balance",
+   "ve._deposit_for"
+  ],
+  "hits": [
+   [
+    "EXT",
+    {
+     "kind": "interface",
+     "contract": "IERC20",
+     "fn": "transferFrom",
+     "mut": "nonpayable",
+     "used": true,
+     "recv": "IERC20(token)",
+     "text": "IERC20(token).transferFrom(from, address(this), _value)"
+    }
+   ]
+  ],
+  "where": [
+   [
+    "ve._deposit_for",
+    1
+   ]
+  ],
+  "ext_slots": [],
+  "unfilled": [
+   [
+    "whole_mapping",
+    "point_history",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "whole_mapping",
+    "slope_changes",
+    "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다"
+   ],
+   [
+    "local_index",
+    "slope_changes[_locked0.end]",
+    "index 가 함수 지역변수라 진입 시점 값이 없다"
+   ],
+   [
+    "nonview_return",
+    "IERC20(token).transferFrom()",
+    "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)"
+   ]
+  ],
+  "iq_tops": []
+ }
+]

@@ -1,0 +1,26 @@
+  OK  analyze: slots 존재 
+  OK  update ok 
+  OK  structure 후 cfg nodes>0 
+
+=======  ANALYSIS  =======
+   3 │ varDeclaration │ {'b': '[1,6]'}
+   4 │ assignment     │ {'b': '[6,11]'}
+   5 │ return         │ {'b': '[6,11]'}
+==========================
+
+  OK  evaluate: b=[6,11] 반영(수정값) ['[1,6]', '[6,11]']
+[INTENT SUCCESS] Line 3: b > 0  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [1, 6]
+  Intent   = [0, 0]
+  Risk: Type 1 (safe)
+  OK  verify: 결과 1개 Satisfied
+  OK  verify: b>0 Satisfied Satisfied
+[INTENT VIOLATION] Line 3: b > 100  →  violated (risk=10.0)  [risk=10.0]
+  Analysis = [1, 6]
+  Intent   = [100, 100]
+  Risk: Type 3 (both-side)
+  OK  verify: b>100 Violated/Warning Violated
+
+=== RESULT: 7 passed, 0 failed ===
+
+--- stderr ---

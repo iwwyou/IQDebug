@@ -1,0 +1,27 @@
+PASS empty body with modifier
+PASS new C(..) gives fresh address ⊤
+PASS library-qualified enum cast
+PASS empty virtual tuple return is zero
+PASS .selector / interfaceId / .address evaluate
+PASS named-return external call is ⊤ (not None)
+PASS try/catch inside if terminates
+PASS refinement skips unresolved base
+PASS dead branch does not pollute join
+PASS both branches live still joined
+PASS new struct array elements are zero
+PASS abi.decode struct type
+PASS abi.decode dynamic array in tuple
+PASS ref write seen through s[x]
+PASS s[x] write seen through ref
+PASS ref of ref keeps same cell
+PASS same-cell relation broken when x may change
+PASS same-cell relation broken on rebind
+PASS immutable kept across unknown internal call
+PASS constant-initialized immutable is fixed
+PASS loop that always reverts gives unreachable exit
+PASS assignment from always-reverting callee
+PASS whole-array slot element inputs
+
+ALL PASS
+
+--- stderr ---

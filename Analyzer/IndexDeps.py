@@ -879,8 +879,11 @@ class IndexDepAnalyzer:
             elif bname in self.libs:
                 out += [(g, None) for g in (self.libs[bname].functions.get(member) or {}).values()]
             elif self.ccf is not None:
-                using = [l for ls in (getattr(self.ccf, "using_libraries", {}) or {}).values() for l in ls]
-                using += list(getattr(self.ccf, "using_all_libraries", []) or [])
+                # (2026-12-12, LOG_impl I-68) using-for 범위 = 실행 중인 함수의 소속 — 라이브러리 본문이면 그 라이브러리의 using
+                #   (해석기 `Evaluation._executing_contract_cfg`, 칸 도출 engine_api.candidates 와 같은 규칙)
+                scope = lib if lib is not None else self.ccf
+                using = [l for ls in (getattr(scope, "using_libraries", {}) or {}).values() for l in ls]
+                using += list(getattr(scope, "using_all_libraries", []) or [])
                 if lib is not None:
                     using.append(lib)
                 seen = set()

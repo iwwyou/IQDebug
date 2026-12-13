@@ -1,0 +1,8 @@
+test_gen_cases rc=0 fail_lines=0
+test_dataset_regressions rc=0 fail_lines=0
+test_storage_paths rc=0 fail_lines=0
+test_gen_cap rc=0 fail_lines=0
+test_yul_static rc=0 fail_lines=0
+test_input_model rc=0 fail_lines=0
+test_ast_constants rc=0 fail_lines=0
+test_slot_audit rc=0 fail_lines=0

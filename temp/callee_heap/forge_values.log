@@ -1,0 +1,25 @@
+No files changed, compilation skipped
+
+Ran 3 tests for test/CalleeHeap.t.sol:CalleeHeapTest
+[PASS] test_misc() (gas: 109725)
+Logs:
+  useRet 1 2
+  fillTwice 7
+  setInner 9 10
+  setArr 3 5
+  addLoop 43
+  uadd 0
+  add8 250 251
+  mul8 100 200
+  mul8 127 254
+  -128
+  127
+
+[PASS] test_reverts() (gas: 39667)
+[PASS] test_twice() (gas: 152386)
+Logs:
+  twice 1700000000 18000000
+  twice2 1700000000 18000000
+
+
+Ran 1 test suite in 13.10ms (11.85ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)

@@ -1,0 +1,12 @@
+cases 100 invalid 1
+INVALID ve merge same_cell_unexplained [{'slot': 'locked[_to].amount', 'same_cell_as': 'locked[_from].amount', 'path': 'locked[1].amount', 'reason': None}, {'slot': 'locked[_to].end', 'same_cell_as': 'locked[_from].end', 'path': 'locked[1].end', 'reason': None}, {'slot': 'idToOwner[_to]', 'same_cell_as': 'idToOwner[_from]', 'path': 'idToOwner[1]', 'reason': None}]
+criterion B checked 30 violations 0
+functions with >=1 base-point center 38 / 100
+centers by (has_op, branch) {(False, 'check'): 6, (True, 'check'): 27, (True, 'plain'): 10, (True, 'return'): 7, (True, 'revert'): 8}
+early_return total 91 functions with early return 24
+conflicts 8
+unmatched why {'not_direct': 591, 'slot_vs_slot': 23, 'context_fixed': 11, 'written_before': 18}
+same_cell reasons {'external_effect_unmodeled': 1, None: 5}
+functions with range vars 69 k-dist {0: 31, 1: 17, 2: 14, 3: 11, 4: 8, 5: 2, 6: 2, 7: 5, 8: 1, 9: 1, 12: 2, 13: 1, 14: 1, 15: 2, 53: 1, 62: 1}
+fixed kinds {'control': 46, 'direct': 15, 'data': 69}
+msg.value nonzero [('Staking.stake', 2000000000000000000000000)] value==context True

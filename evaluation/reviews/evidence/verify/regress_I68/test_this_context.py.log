@@ -1,0 +1,8 @@
+  ok  this 프레임: msg.sender == address(this) 통과
+  ok  복귀 후 호출자 msg.sender 복원
+  ok  this 프레임: msg.value = 0
+  ok  this 프레임: 호출자가 owner 여도 this 는 owner 가 아님 → revert
+  ok  내부 호출은 호출자 msg.sender 공유
+실패 0
+
+--- stderr ---

@@ -1,0 +1,928 @@
+{
+ "W1": {
+  "projects": 22,
+  "target_build": {
+   "project_create": 22,
+   "solc_pin": 22,
+   "remappings": 1,
+   "lib_precompile": 2
+  },
+  "additional": {
+   "dep_install": 22,
+   "remappings": 22,
+   "test_file": 22
+  },
+  "total": {
+   "project_create": 22,
+   "solc_pin": 22,
+   "remappings": 23,
+   "lib_precompile": 2,
+   "dep_install": 22,
+   "test_file": 22
+  },
+  "by_project": {
+   "AOC_BEP_5f9c6dc0": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 1,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "AccessControlEnumerable_25235206": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "Address_e3215d42": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "AniaLottery_2f084b1e": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "BSB_StakingSmartStakers_c1079bac": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "BSB_StakingStrongStakers_afdcd890": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "BorrowLogic_7463c8f8": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 1
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "ComptrollerG7_94a080c0": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "Comptroller_7c2ded7e": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "Consideration_5c49ff12": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "DepositSecurityModule_22b6e88d": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "ERC721Enumerable_60ece1e3": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "ERC721Enumerable_b7fa0b84": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "GovernorAlpha_d86ca7f9": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "GovernorAlpha_ee535697": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "GovernorBravoDelegate_a9457620": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "IncentivizedERC20_6e26a343": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "Keep3rV2OracleFactory_b597777e": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "Payment_5f352aea": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "Pool_ed7a711b": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 1
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "Staking_ee890a71": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   },
+   "UniswapPairOracle_438dc37b": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "dep_install": 1,
+     "remappings": 1,
+     "test_file": 1
+    }
+   }
+  }
+ },
+ "W2": {
+  "projects": 22,
+  "target_build": {
+   "project_create": 22,
+   "solc_pin": 22,
+   "remappings": 1,
+   "lib_precompile": 2
+  },
+  "additional": {
+   "target_build_by_harness": 22
+  },
+  "total": {
+   "project_create": 22,
+   "solc_pin": 22,
+   "remappings": 1,
+   "lib_precompile": 2,
+   "target_build_by_harness": 22
+  },
+  "by_project": {
+   "AOC_BEP_5f9c6dc0": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 1,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "AccessControlEnumerable_25235206": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "Address_e3215d42": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "AniaLottery_2f084b1e": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "BSB_StakingSmartStakers_c1079bac": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "BSB_StakingStrongStakers_afdcd890": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "BorrowLogic_7463c8f8": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 1
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "ComptrollerG7_94a080c0": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "Comptroller_7c2ded7e": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "Consideration_5c49ff12": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "DepositSecurityModule_22b6e88d": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "ERC721Enumerable_60ece1e3": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "ERC721Enumerable_b7fa0b84": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "GovernorAlpha_d86ca7f9": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "GovernorAlpha_ee535697": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "GovernorBravoDelegate_a9457620": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "IncentivizedERC20_6e26a343": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "Keep3rV2OracleFactory_b597777e": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "Payment_5f352aea": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "Pool_ed7a711b": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 1
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "Staking_ee890a71": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   },
+   "UniswapPairOracle_438dc37b": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "target_build_by_harness": 1
+    }
+   }
+  }
+ },
+ "W3b": {
+  "projects": 22,
+  "target_build": {
+   "project_create": 22,
+   "solc_pin": 22,
+   "remappings": 1,
+   "lib_precompile": 2
+  },
+  "additional": {
+   "script": 22
+  },
+  "total": {
+   "project_create": 22,
+   "solc_pin": 22,
+   "remappings": 1,
+   "lib_precompile": 2,
+   "script": 22
+  },
+  "by_project": {
+   "AOC_BEP_5f9c6dc0": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 1,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "AccessControlEnumerable_25235206": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "Address_e3215d42": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "AniaLottery_2f084b1e": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "BSB_StakingSmartStakers_c1079bac": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "BSB_StakingStrongStakers_afdcd890": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "BorrowLogic_7463c8f8": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 1
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "ComptrollerG7_94a080c0": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "Comptroller_7c2ded7e": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "Consideration_5c49ff12": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "DepositSecurityModule_22b6e88d": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "ERC721Enumerable_60ece1e3": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "ERC721Enumerable_b7fa0b84": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "GovernorAlpha_d86ca7f9": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "GovernorAlpha_ee535697": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "GovernorBravoDelegate_a9457620": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "IncentivizedERC20_6e26a343": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "Keep3rV2OracleFactory_b597777e": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "Payment_5f352aea": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "Pool_ed7a711b": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 1
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "Staking_ee890a71": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   },
+   "UniswapPairOracle_438dc37b": {
+    "target_build": {
+     "project_create": 1,
+     "solc_pin": 1,
+     "remappings": 0,
+     "lib_precompile": 0
+    },
+    "additional": {
+     "script": 1
+    }
+   }
+  }
+ },
+ "facts": {
+  "AOC_BEP_5f9c6dc0": {
+   "remappings": 1,
+   "libraries": 0
+  },
+  "BorrowLogic_7463c8f8": {
+   "remappings": 0,
+   "libraries": 1
+  },
+  "Comptroller_7c2ded7e": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "Address_e3215d42": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "BSB_StakingStrongStakers_afdcd890": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "Consideration_5c49ff12": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "Staking_ee890a71": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "UniswapPairOracle_438dc37b": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "GovernorAlpha_ee535697": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "IncentivizedERC20_6e26a343": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "Keep3rV2OracleFactory_b597777e": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "Pool_ed7a711b": {
+   "remappings": 0,
+   "libraries": 6
+  },
+  "AccessControlEnumerable_25235206": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "AniaLottery_2f084b1e": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "BSB_StakingSmartStakers_c1079bac": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "ComptrollerG7_94a080c0": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "DepositSecurityModule_22b6e88d": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "ERC721Enumerable_60ece1e3": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "ERC721Enumerable_b7fa0b84": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "GovernorAlpha_d86ca7f9": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "GovernorBravoDelegate_a9457620": {
+   "remappings": 0,
+   "libraries": 0
+  },
+  "Payment_5f352aea": {
+   "remappings": 0,
+   "libraries": 0
+  }
+ }
+}

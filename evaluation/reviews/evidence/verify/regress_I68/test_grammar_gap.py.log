@@ -1,0 +1,16 @@
+ok   구문 오류 → GrammarGapError — 1:9 mismatched input ';' expecting {'~', 'from', '(', 'error
+ok   문맥 `doubleIt(v) {` = simpleStatement — got simpleStatement
+ok   문맥 `doTransfer(a, b);` = simpleStatement — got simpleStatement
+ok   문맥 `format(x) {` = simpleStatement — got simpleStatement
+ok   문맥 `returnValue = 1;` = simpleStatement — got simpleStatement
+ok   문맥 `do {` = do_while — got do_while
+ok   문맥 `} while (k < 3);` = while — got while
+ok   문맥 `for (uint i = 0; i < n; i++) {` = for — got for
+ok   문맥 `{` = block — got block
+ok   문맥 `{` = block — got block
+ok   문맥 `if(x) {` = if — got if
+ok   문맥 `else if (y) {` = else_if — got else_if
+ok   단독 블록 두 개(같은 이름 x) — s = (4+1)*2 — [10,10]
+ALL PASS 0
+
+--- stderr ---

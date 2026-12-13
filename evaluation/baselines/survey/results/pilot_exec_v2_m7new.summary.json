@@ -1,0 +1,811 @@
+{
+ "source": "exec_v2",
+ "selected": 2653,
+ "scanned": 995,
+ "locate_errors": 0,
+ "targets_without_build": 340,
+ "function_not_found": 0,
+ "shapes": {
+  "A10_this_balance_read": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 42,
+   "pilot_covered": 5,
+   "sub": {
+    "-": 42
+   },
+   "by_min_depth": {
+    "0": 8,
+    "1": 2,
+    "4": 16,
+    "5": 16
+   }
+  },
+  "A11_yul_unsupported_kind": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 186,
+   "pilot_covered": 15,
+   "sub": {
+    "state_op": 115,
+    "terminate": 114,
+    "control": 84,
+    "call": 20,
+    "pointer": 62
+   },
+   "by_min_depth": {
+    "0": 29,
+    "1": 83,
+    "2": 47,
+    "5": 16,
+    "6": 11
+   }
+  },
+  "A12_yul_env_global": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 8,
+   "pilot_covered": 1,
+   "sub": {
+    "callvalue": 1,
+    "chainid": 7
+   },
+   "by_min_depth": {
+    "0": 1,
+    "1": 7
+   }
+  },
+  "A13_yul_outside_value": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 127,
+   "pilot_covered": 9,
+   "sub": {
+    "extcodesize": 65,
+    "extcodehash": 2,
+    "returndatasize": 70,
+    "top:caller": 15,
+    "gas": 19,
+    "top:address": 1
+   },
+   "by_min_depth": {
+    "0": 16,
+    "1": 37,
+    "2": 39,
+    "3": 1,
+    "5": 18,
+    "6": 16
+   }
+  },
+  "A14_builtin_env_read": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 22,
+   "pilot_covered": 4,
+   "sub": {
+    "block.chainid": 15,
+    "blockhash": 1,
+    "gasleft": 2,
+    "tx.origin": 4
+   },
+   "by_min_depth": {
+    "0": 8,
+    "1": 2,
+    "2": 3,
+    "3": 3,
+    "4": 6
+   }
+  },
+  "A15_crypto_precision": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 28,
+   "pilot_covered": 2,
+   "sub": {
+    "keccak256": 4,
+    "ecrecover:via_local": 23,
+    "keccak256:via_local": 1
+   },
+   "by_min_depth": {
+    "0": 9,
+    "1": 5,
+    "2": 7,
+    "3": 7
+   }
+  },
+  "A16_guard_via_call_straight": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 191,
+   "pilot_covered": 23,
+   "sub": {
+    "paused": 9,
+    "owner": 10,
+    "_msgSender": 17,
+    "hasRole": 15,
+    "_contains": 5,
+    "_checkOpenProject": 3,
+    "add": 16,
+    "sub": 29,
+    "contains": 20,
+    "div": 30,
+    "mul": 24,
+    "isUsingAsCollateralAny": 3,
+    "isUsingAsCollateralOne": 3,
+    "getEModeCategory": 1,
+    "getLtv": 2,
+    "isEmpty": 2,
+    "getBlockNumber": 21,
+    "compareStrings": 4,
+    "lessThanExp": 2,
+    "adminOrInitializing": 6,
+    "isDeprecated": 1,
+    "_isGuardian": 5,
+    "isApprovedForAll": 2,
+    "balanceOf": 3,
+    "totalSupply": 3,
+    "_exists": 4,
+    "_isApprovedOrOwner": 10,
+    "ownerOf": 2,
+    "proposalThreshold": 4,
+    "proposalMaxOperations": 2,
+    "quorumVotes": 16,
+    "add256": 25,
+    "getDebtCeiling": 1,
+    "getLiquidationThreshold": 1,
+    "getActive": 1,
+    "has": 1,
+    "getBlockTimestamp": 4
+   },
+   "by_min_depth": {
+    "0": 125,
+    "1": 43,
+    "2": 14,
+    "4": 9
+   }
+  },
+  "A17_guard_via_call_branched": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 116,
+   "pilot_covered": 10,
+   "sub": {
+    "isContract": 49,
+    "_checkProjectExistById": 4,
+    "_checkUserExistInProject": 3,
+    "_checkUserIsProjectWinner": 1,
+    "getUserTicketValue": 1,
+    "getRewardsLeft": 2,
+    "updateAccount": 2,
+    "getMaxAmountWithdrawable": 4,
+    "getPendingRewards": 2,
+    "isUsingAsCollateral": 3,
+    "isUsingAsCollateralOrBorrowing": 2,
+    "isBorrowing": 2,
+    "percentMul": 2,
+    "accrueInterest": 4,
+    "getCashPrior": 7,
+    "_verifyTime": 8,
+    "_doesNotSupportPartialFills": 8,
+    "_verifyOrderStatus": 8,
+    "_isItemWithCriteria": 8,
+    "state": 17,
+    "workable": 1,
+    "balanceOf": 3,
+    "claimableBalance": 6,
+    "isConstructor": 1,
+    "migratorApprovedForStaker": 4,
+    "_isContract": 2
+   },
+   "by_min_depth": {
+    "0": 56,
+    "1": 24,
+    "2": 6,
+    "4": 16,
+    "5": 14
+   }
+  },
+  "A18_modifier_guard": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 162,
+   "pilot_covered": 14,
+   "sub": {
+    "initializer": 3,
+    "whenNotPaused": 7,
+    "onlyOwner": 41,
+    "onlyAdmin": 7,
+    "onlyByOwnerOrGovernance": 26,
+    "onlyCustodian": 1,
+    "onlyAMOS": 2,
+    "notMintPaused": 3,
+    "notRedeemPaused": 3,
+    "nonReentrant": 40,
+    "isTransfer": 1,
+    "factory": 1,
+    "keeper": 3,
+    "upkeep": 2,
+    "onlyGov": 4,
+    "lock": 7,
+    "onlyOwnerOrMaster": 1,
+    "isMigrating": 4,
+    "updateReward": 5,
+    "notWithdrawalsPaused": 2,
+    "notRewardsCollectionPaused": 1,
+    "onlyStaker": 1,
+    "onlyAllowed": 4,
+    "nonreentrant": 6
+   },
+   "by_min_depth": {
+    "0": 162
+   }
+  },
+  "A19_sender_vs_constant": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 165,
+   "pilot_covered": 13,
+   "sub": {
+    "other": 144,
+    "other:require_ne": 21,
+    "constant": 1,
+    "immutable": 1
+   },
+   "by_min_depth": {
+    "0": 147,
+    "1": 10,
+    "2": 3,
+    "3": 5
+   }
+  },
+  "A1_ext_iface_view_used": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 203,
+   "pilot_covered": 18,
+   "sub": {
+    "-": 203
+   },
+   "by_min_depth": {
+    "0": 125,
+    "1": 51,
+    "2": 13,
+    "3": 2,
+    "4": 12
+   }
+  },
+  "A20_length_vs_constant": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 102,
+   "pilot_covered": 14,
+   "sub": {
+    "dynamic_bytes": 89,
+    "dynamic_array": 18
+   },
+   "by_min_depth": {
+    "0": 20,
+    "1": 29,
+    "2": 33,
+    "3": 20
+   }
+  },
+  "A21_length_arity": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 10,
+   "pilot_covered": 5,
+   "sub": {
+    "-": 10
+   },
+   "by_min_depth": {
+    "0": 10
+   }
+  },
+  "A22_state_invariant": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 107,
+   "pilot_covered": 8,
+   "sub": {
+    "b_sub_assign": 15,
+    "a_slot_param_arith": 1,
+    "a_slot_vs_slot": 37,
+    "b_safemath_sub": 50,
+    "b_sub": 30
+   },
+   "by_min_depth": {
+    "0": 62,
+    "1": 20,
+    "2": 15,
+    "3": 7,
+    "5": 3
+   }
+  },
+  "A23_payable_value_check": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 24,
+   "pilot_covered": 4,
+   "sub": {
+    "payable": 17,
+    "nonpayable_msg_value_read": 7,
+    "payable_check": 3
+   },
+   "by_min_depth": {
+    "0": 21,
+    "1": 3
+   }
+  },
+  "A24_cmp_input_vs_input": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 185,
+   "pilot_covered": 22,
+   "sub": {
+    "-": 185
+   },
+   "by_min_depth": {
+    "0": 147,
+    "1": 25,
+    "2": 7,
+    "3": 3,
+    "4": 3
+   }
+  },
+  "A25_cmp_input_vs_context": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 82,
+   "pilot_covered": 9,
+   "sub": {
+    "-": 82
+   },
+   "by_min_depth": {
+    "0": 43,
+    "1": 21,
+    "2": 9,
+    "3": 9
+   }
+  },
+  "A26_loop_storage_index": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 139,
+   "pilot_covered": 9,
+   "sub": {
+    "-": 139
+   },
+   "by_min_depth": {
+    "0": 62,
+    "1": 33,
+    "2": 27,
+    "3": 11,
+    "4": 2,
+    "5": 1,
+    "6": 3
+   }
+  },
+  "A27_loop_bound_input": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 137,
+   "pilot_covered": 10,
+   "sub": {
+    "-": 137
+   },
+   "by_min_depth": {
+    "0": 77,
+    "1": 27,
+    "2": 16,
+    "3": 11,
+    "4": 2,
+    "5": 1,
+    "6": 3
+   }
+  },
+  "A28_memory_copy_key": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 14,
+   "pilot_covered": 1,
+   "sub": {
+    "resolvable": 3,
+    "unresolvable": 11
+   },
+   "by_min_depth": {
+    "0": 4,
+    "1": 4,
+    "2": 6
+   }
+  },
+  "A29_key_written_before": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 241,
+   "pilot_covered": 25,
+   "sub": {
+    "-": 241
+   },
+   "by_min_depth": {
+    "0": 110,
+    "1": 83,
+    "2": 33,
+    "3": 13,
+    "4": 2
+   }
+  },
+  "A2_ext_contract_receiver": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 128,
+   "pilot_covered": 6,
+   "sub": {
+    "contract": 45,
+    "abstract": 93
+   },
+   "by_min_depth": {
+    "0": 78,
+    "1": 45,
+    "2": 5
+   }
+  },
+  "A30_library_storage_param": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 21,
+   "pilot_covered": 6,
+   "sub": {
+    "-": 21
+   },
+   "by_min_depth": {
+    "0": 21
+   }
+  },
+  "A31_storage_ref_passing": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 83,
+   "pilot_covered": 11,
+   "sub": {
+    "-": 83
+   },
+   "by_min_depth": {
+    "0": 32,
+    "1": 47,
+    "2": 4
+   }
+  },
+  "A32_dynamic_bytes_input": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 71,
+   "pilot_covered": 9,
+   "sub": {
+    "param": 54,
+    "state": 18
+   },
+   "by_min_depth": {
+    "0": 64,
+    "1": 6,
+    "2": 1
+   }
+  },
+  "A33_write_only_access": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 103,
+   "pilot_covered": 12,
+   "sub": {
+    "-": 103
+   },
+   "by_min_depth": {
+    "0": 103
+   }
+  },
+  "A34_try_catch": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 8,
+   "pilot_covered": 0,
+   "sub": {
+    "-": 8
+   },
+   "by_min_depth": {
+    "0": 3,
+    "1": 5
+   }
+  },
+  "A35_new_contract": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 1,
+   "pilot_covered": 0,
+   "sub": {
+    "yul:create2": 1
+   },
+   "by_min_depth": {
+    "0": 1
+   }
+  },
+  "A36_this_call": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 0,
+   "pilot_covered": 0,
+   "sub": {},
+   "by_min_depth": {}
+  },
+  "A37_unbounded_loop": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 182,
+   "pilot_covered": 15,
+   "sub": {
+    "for_nonconst_bound": 156,
+    "WhileStatement": 26
+   },
+   "by_min_depth": {
+    "0": 108,
+    "1": 36,
+    "2": 21,
+    "3": 11,
+    "4": 2,
+    "5": 1,
+    "6": 3
+   }
+  },
+  "A3_ext_nonview_used": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 104,
+   "pilot_covered": 10,
+   "sub": {
+    "interface": 81,
+    "contract": 25
+   },
+   "by_min_depth": {
+    "0": 55,
+    "1": 38,
+    "2": 6,
+    "3": 2,
+    "4": 3
+   }
+  },
+  "A4_ext_varying_args": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 53,
+   "pilot_covered": 4,
+   "sub": {
+    "different_args": 21,
+    "loop_arg": 34
+   },
+   "by_min_depth": {
+    "0": 28,
+    "1": 13,
+    "2": 12
+   }
+  },
+  "A5_ext_varying_receiver": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 35,
+   "pilot_covered": 4,
+   "sub": {
+    "-": 35
+   },
+   "by_min_depth": {
+    "0": 12,
+    "1": 12,
+    "2": 11
+   }
+  },
+  "A6_ext_receiver_indirect": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 33,
+   "pilot_covered": 3,
+   "sub": {
+    "local_memory": 6,
+    "local_storage": 20,
+    "call_result": 12
+   },
+   "by_min_depth": {
+    "0": 20,
+    "1": 13
+   }
+  },
+  "A7_ext_tuple_return": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 65,
+   "pilot_covered": 5,
+   "sub": {
+    "-": 65
+   },
+   "by_min_depth": {
+    "0": 42,
+    "1": 17,
+    "2": 6
+   }
+  },
+  "A8_lowlevel_result_used": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 127,
+   "pilot_covered": 14,
+   "sub": {
+    "call": 66,
+    "staticcall": 36,
+    "delegatecall": 30
+   },
+   "by_min_depth": {
+    "0": 20,
+    "1": 28,
+    "2": 38,
+    "3": 7,
+    "4": 18,
+    "5": 16
+   }
+  },
+  "A9_value_transfer": {
+   "definition": "VERIFY_R-2026-12-12-04 / SHAPE_DEFINITIONS_GENERATOR.md 정의 — shapes_a.py 참조",
+   "population": 35,
+   "pilot_covered": 8,
+   "sub": {
+    "transfer": 5,
+    "call_value": 10,
+    "opt_value": 10,
+    "yul_call": 14
+   },
+   "by_min_depth": {
+    "0": 17,
+    "1": 8,
+    "2": 5,
+    "3": 5
+   }
+  },
+  "B10_env_reads": {
+   "definition": "대상 함수 폐포가 실행 환경 값을 읽음(block.*·tx.gasprice·tx.origin·now·blockhash·gasleft·.balance·Yul 대응 builtin). 하위 표지 = 읽는 값",
+   "population": 348,
+   "pilot_covered": 37,
+   "sub": {
+    "block.timestamp": 191,
+    "balance(this)": 42,
+    "block.number": 174,
+    "balance(addr)": 2,
+    "block.chainid": 15,
+    "yul:gas": 19,
+    "blockhash": 1,
+    "yul:chainid": 7,
+    "gasleft": 2,
+    "tx.origin": 4
+   },
+   "by_min_depth": {}
+  },
+  "B11_lowlevel": {
+   "definition": "대상 함수 폐포에 저수준 호출·생성이 있음(.call·.delegatecall·.staticcall·.send·.transfer·new C·Yul call 류·create 류). 하위 표지 = 종류",
+   "population": 139,
+   "pilot_covered": 17,
+   "sub": {
+    "transfer": 5,
+    "call": 66,
+    "staticcall": 36,
+    "delegatecall": 30,
+    "yul:call": 19,
+    "yul:create2": 1
+   },
+   "by_min_depth": {}
+  },
+  "B1_ctor_ext_call": {
+   "definition": "대상 컨트랙트 배포 때 실행되는 코드(선형화된 모든 생성자·그 modifier·내부 호출·상태변수 초기식)에 외부 호출이 있음. 하위 표지: 수신자 msg.sender / 생성자 인자 / 상수·리터럴 / 그 밖",
+   "population": 142,
+   "pilot_covered": 12,
+   "sub": {
+    "state_var": 60,
+    "local": 61,
+    "ctor_param": 8,
+    "msg.sender": 13
+   },
+   "by_min_depth": {}
+  },
+  "B2_ctor_guard": {
+   "definition": "그 배포 코드의 require·revert·assert(조건식)가 생성자 인자나 msg.sender 를 읽음",
+   "population": 66,
+   "pilot_covered": 4,
+   "sub": {
+    "True": 66
+   },
+   "by_min_depth": {}
+  },
+  "B3_ctor_params": {
+   "definition": "대상 컨트랙트(선형화 중 가장 파생된 생성자)의 인자 개수·타입 꼴(address·배열·struct·string/bytes·정수)",
+   "population": 473,
+   "pilot_covered": 42,
+   "sub": {
+    "string_bytes": 117,
+    "value": 189,
+    "address": 426
+   },
+   "by_min_depth": {}
+  },
+  "B4_abstract": {
+   "definition": "대상 컨트랙트가 abstract 이거나 구현 없는 함수가 남음(fullyImplemented=false), 또는 interface",
+   "population": 88,
+   "pilot_covered": 9,
+   "sub": {
+    "True": 88
+   },
+   "by_min_depth": {}
+  },
+  "B4b_library": {
+   "definition": "대상 컨트랙트가 library (호출 하네스가 필요한 꼴)",
+   "population": 68,
+   "pilot_covered": 16,
+   "sub": {
+    "True": 68
+   },
+   "by_min_depth": {}
+  },
+  "B5_visibility": {
+   "definition": "대상 함수 가시성 internal / private (상속 하네스·private 패치가 필요한 꼴)",
+   "population": 334,
+   "pilot_covered": 38,
+   "sub": {
+    "internal": 285,
+    "private": 49
+   },
+   "by_min_depth": {}
+  },
+  "B6_storage_ref_param": {
+   "definition": "대상 함수 파라미터에 storage 참조가 있음",
+   "population": 24,
+   "pilot_covered": 6,
+   "sub": {
+    "True": 24
+   },
+   "by_min_depth": {}
+  },
+  "B7_external_library": {
+   "definition": "대상 함수 폐포가 public·external 라이브러리 함수를 부름(링크·DELEGATECALL). 컨트랙트 수준(배포에 링크가 필요)은 B7c",
+   "population": 26,
+   "pilot_covered": 1,
+   "sub": {
+    "True": 26
+   },
+   "by_min_depth": {}
+  },
+  "B7c_contract_needs_link": {
+   "definition": "(B7c) 컨트랙트 바이트코드에 링크 자리(linkReferences)가 있음",
+   "population": 88,
+   "pilot_covered": 5,
+   "sub": {
+    "True": 88
+   },
+   "by_min_depth": {}
+  },
+  "B8_reads_immutable": {
+   "definition": "대상 함수 폐포가 immutable 상태변수를 읽음",
+   "population": 98,
+   "pilot_covered": 11,
+   "sub": {
+    "True": 98
+   },
+   "by_min_depth": {}
+  },
+  "B9_code_size": {
+   "definition": "대상 컨트랙트 런타임 코드가 EIP-170 한도(24,576 B, optimizer off 빌드)를 넘음",
+   "population": 300,
+   "pilot_covered": 24,
+   "sub": {
+    "25103": 16,
+    "30301": 25,
+    "29550": 4,
+    "37215": 43,
+    "37610": 44,
+    "39057": 11,
+    "28830": 12,
+    "25378": 35,
+    "34671": 28,
+    "26097": 13,
+    "35239": 32,
+    "25892": 37
+   },
+   "by_min_depth": {}
+  }
+ },
+ "engine_needed": [
+  "정적 Yul 미지원 kind",
+  "옮길 수 없는 키",
+  "library storage 바인딩(F0 requires_storage_binding 으로 셀 수 있음)"
+ ],
+ "not_found_sample": [],
+ "locate_error_sample": [],
+ "missing_build_sample": [
+  "ABDKMath64x64_c191f644",
+  "ABDKMath64x64_f7d63bf3",
+  "ACLManager_0402c14f",
+  "AMPTChild_10491ce7",
+  "AMPTChild_506988c1",
+  "AMPT_34a137ee",
+  "AOC_ERC20_c66d7ee9",
+  "ARTHXTaxController_1e0e2274",
+  "ARTHX_05f1d579",
+  "AToken_c4caaada",
+  "AaveOracle_7cdb95cd",
+  "AaveProtocolDataProvider_bf88b1b0",
+  "AccessControlEnumerable_a9f1e7cc",
+  "AccessControl_0d23b5eb",
+  "AccessControl_1777da33",
+  "AccessControl_3a459df9",
+  "AccessControl_3bbcd2d5",
+  "AccessControl_6fc33656",
+  "Address_0190b642",
+  "Address_07e397b6"
+ ]
+}

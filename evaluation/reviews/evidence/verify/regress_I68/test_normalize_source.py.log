@@ -1,0 +1,59 @@
+[1] 무중괄호 → 중괄호 버전과 동치
+  ok  같은 줄 if
+  ok  다음 줄 if
+  ok  다음 줄 if/else
+  ok  한 줄 if/else
+  ok  if 같은 줄 + else 다음 줄
+  ok  다음 줄 for
+  ok  다음 줄 while
+  ok  중첩
+  ok  dangling else
+  ok  for 안 if
+  ok  else 줄바꿈 if
+  ok  여러 줄 본문
+  ok  헤더-본문 사이 주석
+  ok  본문 return
+  ok  중괄호 then, 무중괄호 else
+  ok  else if 무중괄호
+[1b] 한 줄 블록 → 펼친 버전과 동치 (2026-11-13)
+  ok  한 줄 if 블록
+  ok  한 줄 if/else 블록
+  ok  한 줄 unchecked
+  ok  한 줄 다중 문장
+  ok  한 줄 for 블록
+  ok  닫는 괄호 앞 문장
+  ok  중첩 한 줄
+  ok  무중괄호 + 한 줄 블록
+  ok  한 줄 함수 슬라이스 통과
+  ok  한 줄 함수 멱등
+  ok  한 줄 enum/struct 슬라이스 통과
+  ok  한 줄 enum/struct 멱등
+  ok  한 줄 modifier·try·assembly 슬라이스 통과
+  ok  한 줄 modifier·try·assembly 멱등
+  ok  호출 옵션·명명 인자 유지
+  ok  Yul 문장 둘은 펼치지 않음
+[2] 주석·문자열·체인
+  ok  문자열 안 //
+  ok  꼬리 주석 제거
+  ok  블록 주석 줄 보존
+  ok  문자열 안 키워드 무시
+  ok  주석 안 키워드 무시
+  ok  do-while 꼬리 제외
+  ok  else if 의 else 는 감싸지 않음
+  ok  assembly 제외
+  ok  멤버 이름 .if 제외
+[3] 줄 대응·멱등
+  ok  줄 대응
+  ok  멱등 전체
+[4] 게이트: 합친 문장
+  ok  다음 줄 if
+  ok  다음 줄 for
+  ok  다음 줄 else
+  ok  중첩 헤더
+  ok  여러 줄 호출 허용
+  ok  여러 줄 조건 허용
+  ok  여러 줄 for 허용
+  ok  여러 줄 require 허용
+실패 0
+
+--- stderr ---

@@ -993,3 +993,1069 @@ I-2026-12-11-01 ~ 06 은 로그 체계(2026-12-11 도입) 이전 작업을 소�
      - Pool.setUserUseReserveAsCollateral 를 놓쳐서 다시 생성한다.
    - (d) AST 대조(`evidence/I-48_match_ireturn.py`, 첫 a16 C0 기준, EXT_DEPTH 뒤): IReturn 키 60 중 AST 와 못 맞춘 것 1(Keep3r `IKeep3rV1Helper().getQuoteLimit()` — 엔진 키의 수신자가 비어 있음, 호출 지점 하나라 값 하나 유지). 인자가 달라지는 칸 3(setUser·getUserAccountData `getAssetPrice`, GovernorAlpha `queuedTransactions`).
 4. 상태: 진행 중. a16 재생성·비교·CASE_SCHEMA d2-a.16 은 다음 항목에 적고, 그때 검증을 요청한다. 이 판은 생성기 최종 후보가 아니다(최종은 경계 중심 d2-b).
+
+## I-2026-12-12-49 — d2-a.16 재생성·a15 비교(I-48 이어서) — 검증 요청
+
+1. 무엇을: 생성물과 기록만 바꿨다. 코드 변경은 I-48 이후 없다.
+   - d2-a.16 재생성(`runlogs/I-2026-12-12-48/gen_a16.log`, 2026-12-12T06:22:49).
+   - CSV 재생성.
+   - 비교 `evidence/diff_a15_a16.out.txt`·`diff_a15_a16_external.txt`.
+   - CASE_SCHEMA d2-a.16.
+2. 왜: I-48 의 마지막 코드(EXT_DEPTH 6)로 생성한 판이다. 첫 a16 은 `second_run/` 에 보관했다.
+3. 검증할 주장
+   - (a) 집계: 100 함수 182 케이스, full 110 · partial 45 · unsupported 27 · engine_check ok 165·yul_unsupported 17 · unfilled_by tool 125·generator 168. 해시 `1fbaa40e99d7cbbcd835e74dad9ff7c66b74917ed112d182fe9941ddb55a0a9d`(183 파일, CSV 재생성 뒤). CSV unfilled 293·cases 182.
+   - (b) a15 사본(scratch, 해시 `9cf41dd2…` 확인) ↔ a16: completeness full→partial 6, 그 밖의 전이 0, 바뀐 케이스 10. 케이스별 내역은 CASE_SCHEMA d2-a.16·`diff_a15_a16_external.txt` 에 있다.
+     - contract_receiver_return 6 케이스: AniaLottery C0, CToken.seizeInternal C0·C3, CompoundLens C0, Comptroller C0, Keep3r C0.
+     - ireturn_varying_args 4 케이스: GovernorAlpha.queue C0·C2a, Pool.getUserAccountData C0, Pool.setUserUseReserveAsCollateral C0.
+   - (c) **"CG2 값 → 기본 mock" 열거(baseline B-17·B-26 요청)**
+     - GovernorAlpha.queue C0·C2a: `timelock.queuedTransactions()`(a15 값 True).
+     - Pool.getUserAccountData C0: `IPriceOracleGetter(params.oracle).getAssetPrice()`(a15 값 70).
+     - Pool.setUserUseReserveAsCollateral C0: 같은 칸(a15 값 190).
+     - Pool 두 케이스는 그 뒤 외부 반환 값 번호가 하나씩 밀렸다(값 규칙 C0 의 일련번호).
+   - (d) value 없는 externals 행 0(비운 칸은 externals 에서 빠지고 unfilled 에만 있다). same_cell 7 행(a15 와 같음, C3 5·Payment 2 — Payment 는 두 칸의 인자 꼴이 같아 칸 묶음 사이 판정에서도 값 하나).
+   - (e) 회귀 53 통과(I-48 (b), 코드 변경 없음).
+4. 상태: 검증 대기. **이 판은 생성기 최종 후보가 아니다.** 최종 후보는 경계 중심 생성기 d2-b(DECISIONS 27-31–27-33, 구현 착수 전 — 사용자 승인 대기)다. 남은 결정은 d2-b 형식(case_kind B0·파일 꼬리 `__B0`, 두 세션 의견)과 외부 반환 same_cell 사유 이름이다.
+
+## I-2026-12-12-50 — 검증 회신 반영(I-48·I-49)
+
+1. 무엇을: 이 로그만 바꿨다. 코드·데이터 변경은 없다.
+2. 왜: 검증 세션 회신(2026-12-12, VERIFY_I-2026-12-12-48.md).
+3. 번호별 상태
+   - I-2026-12-12-48 → **검증됨**((a)·(b)·(c)). (a)는 흉내 실행이라는 한계를 달았다 — 다음부터 고치기 전에 사본을 떠 둔다. (d)는 대조 스크립트를 돌리지 않았다(판단 보류).
+   - I-2026-12-12-49 → **검증됨**((a)–(e)). slot_fingerprint 변화 0.
+   - 새로 찾은 것(사용자 결정·승인 대기)
+     - (가) 추상 컨트랙트. 코드는 contract 면 본문 유무와 무관하게 `contract_receiver_return` 으로 센다(ComptrollerInterface·PriceOracle 같은 `abstract contract`). 27-34 문안은 "본문 있는 contract" 라 어긋난다. 사용자의 "인터페이스 컨트랙트" 가 interface 키워드만인지, 본문 없는 추상 컨트랙트도 포함인지 확인이 필요하다. 지금 코드는 엔진(⊤)과 일관된다.
+     - (나) public getter 누락. 컨트랙트 타입 수신자로 public 상태변수 getter 를 부르면(`pair.token0()`, referencedDeclaration = VariableDeclaration) 기록되지 않는다. 칸도 빈칸 행도 없는 full 이 남을 수 있다(I-46 과 같은 과대 보고).
+     - (다) 엔진 IReturn 키 `IKeep3rV1Helper().getQuoteLimit()` 는 캐스트 인자가 빠진 원문이다. 다른 주소를 같은 인터페이스로 캐스트한 두 호출이 겹칠 수 있다(지금 영향 없음). KNOWN_ISSUES 에 적으라는 권고다.
+4. 상태: 기록. (가)는 사용자 결정, (나)는 수정 승인, (다)는 KNOWN_ISSUES 기록 승인 대기다.
+
+## I-2026-12-12-51 — public getter 누락 수정(VERIFY_I-48 (나))·KNOWN_ISSUES I41·27-34 문안(abstract = contract) — 검증 요청
+
+1. 무엇을(생성기·문서, 코어 아님)
+   - `evaluation/Dataset/ast_conds.py` `_note_external`: 컨트랙트 타입 수신자로 부르는 public 상태변수 getter(referencedDeclaration = public 상태변수 VariableDeclaration)도 `contract_calls` 에 넣는다(mutability `view(getter)`). interface 수신자의 getter 선언은 FunctionDefinition 이라 그대로다.
+   - 회귀 `temp/test_gen_cases.py` viaGetter(`k.s()`).
+   - KNOWN_ISSUES I41(IReturn 키가 캐스트 수신자의 인자를 버림, VERIFY_I-48 (다)).
+   - DECISIONS 27-34 문안: interface 가 아닌 contract(본문 없는 abstract 포함)와 public getter. abstract 에 대한 사용자 결정 원문을 넣었다.
+   - 고치기 전 사본: `runlogs/I-2026-12-12-51/before/`(ast_conds.py·make_cases.py·gen_cases.py·test_gen_cases.py — 이번에는 사본을 떴다, VERIFY_I-48 (a) 권고).
+2. 왜
+   - getter: 27-34 구현의 결함 수정(VERIFY_I-48 (나)). 사용자 기준(2026-12-12 "어지간한건 바로 구현")에 따라 바로 고쳤다.
+   - abstract: 사용자 결정(2026-12-12 "abstract contract도 인터페이스로 보지마 only interface contract만 ireturn으로"). 코드는 이미 그렇게 동작했고, 문안만 맞췄다.
+3. 검증할 주장
+   - (a) 고치기 전 실패: `runlogs/I-2026-12-12-51/before_fix_test_gen_cases.log` — viaGetter 1 FAIL(빈칸 없음 `{}`).
+   - (b) 회귀 `runlogs/I-2026-12-12-51/summary.txt`: 53 개 모두 rc=0·fail_lines=0.
+   - (c) 시범 영향(AST 집계 `count_getter.py`·`count_getter.out.txt`): 2 함수.
+     - ComptrollerG7._setCompSpeed: `cToken.borrowIndex()`·`CToken(cToken).totalSupply()`·`totalBorrows()` — CTokenStorage 의 public getter.
+     - CompoundLens.getCompBalanceMetadata: `comp.delegates()`.
+     - **d2-a.16 케이스는 아직 이 수정을 반영하지 않았다** — ComptrollerG7 이 full 로 남아 있다. 재생성은 사용자 결정 대기 중인 외부 반환 71 행 처리(B-29)와 묶어 d2-a.17 에서 한다.
+4. 상태: 검증 대기. 생성기 최종 후보 아님.
+
+## I-2026-12-12-52 — 하네스가 놓지 못하는 외부 반환 칸(27-37)·생성기 d2-a.17 — 검증 요청
+
+1. 무엇을(생성기·문서, 코어·engine_api 변경 없음)
+   - `evaluation/Dataset/ast_conds.py`(Walk)
+     - `_note_external`: 수신자 식이 반복 안에서 쓰이는 이름을 쓰면 반복마다 바뀌는 칸(27-37 (1)). 인자 꼴 첫 원소에 수신자(푼 꼴 또는 원문)를 넣고, 푼 수신자를 `recv` 로 남긴다.
+     - `_post`·`_copy_ret`·`_local_decl`·`_render_alias`: 지역 memory struct 필드 ← 식 대입을 기억하고, 그 변수를 돌려준 호출의 결과를 받은 지역 변수로 옮긴다. 지역 storage 포인터 초기화식을 따라간다(다시 묶이면 버린다). 이것으로 수신자를 진입 이름 식으로 푼다(27-37 (2)).
+     - `_descend` 가 callee 반환 변수를 기록한다. `recv_resolved()` 를 더했다.
+   - `evaluation/Dataset/make_cases.py`
+     - `_call_info` 가 수신자를 못 풀면 AST 가 푼 꼴(하나일 때)로 다시 푼다.
+     - `_recv_alias`: 상수 주소는 리터럴 별칭.
+     - `_blank_cross_slot_varying` 은 인자 꼴에서 수신자를 빼고 비교한다.
+   - `evaluation/Dataset/gen_cases.py`: kw `recv_resolved`, `VERSION = "d2-a.17"`.
+   - 회귀 `temp/test_gen_cases.py`: EXT_SRC 에 cacheAlias·ptrAlias·constRecv·recvLoop.
+   - 문서: DECISIONS 27-37(새), CASE_SCHEMA d2-a.17, CLAUDE.md 문구.
+   - 고치기 전 사본: `runlogs/I-2026-12-12-52/before/`(첫 수정 전), `before2/`(지역 storage 포인터 수정 전).
+2. 왜: 사용자 결정(2026-12-12 "다로 하자" + 문안 확인: (1) ⊤, (2) 생성기가 수신자 주소를 푼다, (3)(4) 하네스·못 하면 명시적 실패).
+   - 구현 세션이 덧붙였던 "못 푼 (2) 행은 ⊤" 는 채택되지 않았다. 그래서 풀지 못한 행은 값을 둔 채 하네스 몫으로 남긴다.
+   - 지역 storage 포인터 따라가기는 첫 a17 에서 Pool.setUserUseReserveAsCollateral 의 `reserveCache.*` 6 행이 풀리지 않은 것을 보고 같은 결정 범위에서 더했다.
+3. 검증할 주장
+   - (a) 고치기 전 실패
+     - `before_fix_test_gen_cases.log`(before/ 사본 + recv_resolved 빈 값): cacheAlias·constRecv·recvLoop 3 FAIL.
+     - `before2_fix_test_gen_cases.log`(before2/ 의 ast_conds): ptrAlias 1 FAIL.
+   - (b) 회귀 `runlogs/I-2026-12-12-52/summary.txt`: 53 개 모두 rc=0·fail_lines=0. 마지막 수정 뒤의 실행이고, 첫 실행은 `first_regress/` 에 있다(53 통과).
+   - (c) d2-a.17(`gen_a17.log`, 2026-12-12T06:57:16): full 106 · partial 49 · unsupported 27 · engine_check ok 165·yul_unsupported 17 · unfilled_by tool 145·generator 168. 해시 `e114e660670ddbff4d738cbe62de384c2a9eda94862973c85917cf85aa1d5616`(183 파일, CSV 재생성 뒤). CSV unfilled 313·cases 182. 첫 a17(지역 storage 포인터 전)은 `first_a17/` 에 있다.
+   - (d) a16 사본(scratch, 해시 `1fbaa40e…` 확인) ↔ a17(`evidence/diff_a16_a17.out.txt`·`diff_a16_a17_external.txt`)
+     - completeness full→partial 4: ComptrollerG7._setCompSpeed C0·C2a·C2b(getter), RewardsManager.rescueTokens C0(반복 수신자 `token`).
+     - 반복 수신자 비움: Pool 두 C0 의 `currentReserve.*` 3 칸씩, RewardsManager C0·C3 의 `token.*` 2 칸씩.
+     - 수신자 풀림: BorrowLogic 4 케이스의 `reserveCache.*` 7 행씩(a2·a3), Pool.setUser C0 의 `reserveCache.*` 6 행(a3·a4·a5), Keep3r `KP3R.KPRH()`(lit1), TokenVault `IWETH(weth).balanceOf()`(lit1).
+   - (e) 하네스가 mock 을 못 놓는 행 71 → 45. 남은 것은 returns_member 35(`calculateInterestRates()[i]` 12, `getSupplyData()[i]` 20, `getConfiguration().data` 3)와 no_receiver 10(`aclManager` 6, `ProxyInterface(proxy)` 3, `IKeep3rV1Helper()` 1)이다. 모두 27-37 (3)(4)(하네스)와 I41 이다.
+   - (f) 덧붙임: I-51 → **검증됨**(VERIFY_I-2026-12-12-51, 2026-12-12).
+4. 상태: 검증 대기. 생성기 최종 후보가 아니다(최종은 경계 중심 d2-b, 착수 전).
+
+## I-2026-12-12-53 — 검증 회신 반영(I-52)
+
+1. 무엇을: 이 로그만 바꿨다. 코드·데이터 변경은 없다.
+2. 왜: 검증 세션 회신(2026-12-12, VERIFY_I-2026-12-12-52.md).
+3. 번호별 상태
+   - I-2026-12-12-52 → **검증됨**((a)–(f)).
+     - 덧붙임: 바뀐 케이스는 14 다(로그의 비교 스크립트 머리 "바뀐 케이스 8" 은 상태·빈칸 기준이고, JSON 전체 기준으로는 14 다).
+     - 풀린 수신자를 케이스 값과 대조해 모두 맞았다. KP3R·weth 의 lit1 은 소스 상수와 같다.
+     - 하네스 `_addr_int` 가 lit* 별칭을 풀므로 하네스 수정은 필요 없다.
+4. 상태: 기록. 다음은 경계 중심 생성기 d2-b(형식 B0 — 사용자 확인 대기).
+
+## I-2026-12-12-54 — 경계 중심 생성기 d2-b.1 코드 작성(엔진 미실행) — 진행 중
+
+1. 무엇을(생성기·문서, 코어·engine_api 변경 없음). 고치기 전 사본: `runlogs/I-2026-12-12-54/before/`.
+   - `evaluation/Dataset/ast_conds.py`(Walk)
+     - `checks`: require/assert·IfStatement(참 갈래 꼴 `_if_branch` — revert | return | plain)·삼항·반복 조건을, 그 앞에서 쓰인 이름(`written`)과 함께 기록한다.
+     - `array_index_keys`(배열 index 로 쓰인 칸), `_written`(대입·증감·delete 의 뿌리).
+   - `evaluation/Dataset/base_point.py`(새)
+     - 기준점 계획 `plan`(극성 따라 원자 나누기, 정수 경계 옆, 검사가 강제한 주소 같음, bool·payable msg.value 통과 쪽, 조기 return 회피, 조건 앞 쓰기는 제외).
+     - `finish`: 폭 `bounds`(w 1–5, [v−w, v+w] 밀기), 폭 0 고정 loop_bound·array_index, 판단 기준 B `criterion_b`, same_cell 사유 guard_equal·external_effect_unmodeled(그 밖은 `invalid_reason = same_cell_unexplained` → `_invalid`).
+     - `build_case`.
+   - `evaluation/Dataset/gen_cases.py`: `--boundary`(env `IQDEBUG_GEN_MODE=boundary` 로 작업자에 전달), B0 하나, 출력 `cases_b`, 생성기 판 `d2-b.1`, summary `mode`, crow 에 criterion_b·early_return·base_conflicts·invalid_reason.
+   - 회귀 `temp/test_gen_cases.py` `boundary_part`(BP_SRC: f·g·h·cap·wb) — 아직 돌리지 않았다.
+   - `.gitignore`: cases_b·cases_b.building·cases_b.old.
+   - DECISIONS 27-38(형식·폴더·순서).
+2. 왜: 사용자 결정(2026-12-12 "응 그렇게 진행해줘" — d2-b 코드 작성은 지금, 엔진을 쓰는 회귀·시범 생성은 baseline 의 현재 실행이 끝난 뒤, 형식 B0·cases_b). 규칙은 DECISIONS 27-31–27-33·27-36–27-38 이다.
+3. 상태: 진행 중. baseline 의 현재 실행이 끝나면 다음을 하고 "d2-b.1 = 생성기 최종 후보" 로 검증을 요청한다.
+   - 회귀 53(+boundary_part).
+   - 시범 생성 `gen_cases.py --boundary --defs pilot_defs.txt --out evaluation/Dataset/cases_b`.
+   - 집계(판단 기준 B 위반·unexplained same_cell·early_return·충돌).
+   - 메모·CASE_SCHEMA 기록.
+
+## I-2026-12-12-55 — d2-b.1 첫 실행: 회귀·시범 생성(cases_b) — 검증 요청(최종 후보는 보류: 사용자 결정 대기 1)
+
+1. 무엇을: I-54 코드를 처음 돌렸다. 고친 것은 테스트 소스 하나다(`temp/test_gen_cases.py` BP_SRC 의 중괄호 없는 if 본문을 블록으로 — 소스 분할기 입력 전제). 생성기 코드는 I-54 그대로다.
+2. 왜: baseline 실행 종료 알림(검증 세션 2026-12-12) 뒤, I-54 의 순서대로.
+3. 검증할 주장
+   - (a) `runlogs/I-2026-12-12-54/first_test_gen_cases.log`: boundary_part 포함 PASSED(첫 실행). 회귀 `runlogs/I-2026-12-12-54/summary.txt`: 53 개 모두 rc=0·fail_lines=0.
+   - (b) 시범 생성 `gen_b1.log`(`gen_cases.py --boundary --defs pilot_defs.txt --out evaluation/Dataset/cases_b`, 2026-12-12T07:25:54)
+     - 100 함수 ok, B0 100(유효 99, `_invalid` 1).
+     - full 58 · partial 24 · unsupported 18(yul 12, library_storage_param 6) · engine_check ok 87·yul_unsupported 13 · unfilled_by tool 76·generator 87.
+     - 판 내용 해시 0505d6a0298926b6b500ba3dcae96cc6fb0d28ad1d40fdb5615b648b5b1f294e(101 파일, `evidence/cases_digest.py`).
+   - (c) 집계 `runlogs/I-2026-12-12-54/b1_stats.txt`
+     - 판단 기준 B 검사 30·위반 0.
+     - 기준점이 정해진 함수 38/100. 출처: check 33·revert 8·return 7·plain 10, bool·주소 6 포함.
+     - 조기 return 91 회/24 함수. 기준점 충돌 8.
+     - 정하지 않은 원자 643(not_direct 591·slot_vs_slot 23·context_fixed 11·written_before 18).
+     - same_cell 사유 external_effect_unmodeled 1, 사유 없음 5(모두 ve.merge).
+     - 범위 정수가 있는 함수 69(k 분포는 파일). 폭 0 고정 사유는 규칙 A 의 control 46·direct 15·data 69. loop_bound·array_index 로 새로 고정된 칸은 0 이다 — 반복 상한이 이미 규칙 A(control)로 고정돼 있었다.
+     - msg.value ≠ 0 은 Staking.stake 1 이고, value = context 이다.
+   - (d) **`_invalid` 1 = ve.merge**: `_from`·`_to` 가 같은 callee `_checkpoint` 의 `if (_tokenId != 0)`(plain if, 참 쪽)을 각자 지나 둘 다 1 → `locked[_from]`·`locked[_to]`·`idToOwner[...]` 가 같은 칸(사유 없음). `require(_from != _to)`(칸 대 칸, 정하지 않음)도 깨진다.
+4. 상태: 검증 대기(코드·생성물). **생성기 최종 후보는 보류한다.** ve.merge 처리 — 27-33 (가)(값을 바꿔 겹침 제거)와 27-32 (나)(판단 기준 B)의 충돌 — 가 사용자 결정 대기다. 결정 뒤 d2-b.2 를 "생성기 최종 후보" 로 낸다.
+
+## I-2026-12-12-56 — d2-b.2: 기준점 겹침 옮기기(27-39)·폭 0 고정 누락 수정(VERIFY_I-54)·reinstantiate 재계산 — 검증 요청: **d2-b.2 = 생성기 최종 후보**
+
+1. 무엇을(생성기·문서, 코어·engine_api 변경 없음). 고치기 전 사본: `runlogs/I-2026-12-12-56/before/`(base_point·test, 첫 수정 전), `before2/`(ast_conds, 호출 반환·대입 왼쪽 index 전), `before3/`(base_point, reinstantiate 재계산 전).
+   - `evaluation/Dataset/base_point.py`(VERSION d2-b.2)
+     - `build_case` 가 사유 없는 같은 칸이 생기면 `_pick_move` 로 index 출처 중 기준점이 정한 정수 칸(나중에 정해진 것부터)을 같은 비교를 만족하는 다음 값(`_next_value`)으로 옮겨 다시 만든다(최대 8 번, 27-39). 기록은 `base_point.moved`, 범위 변수면 `criterion_b.moved_for_distinct`.
+     - `finish` 가 walk.fixed_keys 를 폭 0 고정에 더한다. 고정을 옮긴 뒤 reinstantiate 를 남은 범위 변수로 다시 정한다.
+   - `evaluation/Dataset/ast_conds.py`(Walk)
+     - `_note_index`(배열 index·정수 mapping 키, 읽기와 대입 왼쪽 모두)·반복 조건 → `_fix_reads` → `_entry_reads`. 지역 변수 값 별칭 `_val_alias`, 내부 호출 반환식 `_call_ret`, struct 생성식 필드 `_struct_field`, 파라미터 치환, memory 필드 별칭을 따라 진입 칸을 모아 `fixed_keys`(loop_bound | array_index | mapping_key).
+     - `_descend` 가 callee 반환식을 기록하고, `_render_alias` 가 struct 생성식·지역 값 별칭을 따라간다.
+   - 회귀 `temp/test_gen_cases.py` boundary_part
+     - 새 사례: mg(겹침 옮기기), loopStruct·arrExpr·mkey·addTok·remTok(폭 0 고정, reinstantiate 없음).
+     - mg 의 둘째 단언은 "옮긴 칸은 기준 B 위반이 아님(범위 변수면 moved_for_distinct, 아니면 폭 0 고정)" 으로 바꿨다 — 정수 mapping 키라 고정되기 때문.
+   - 문서: DECISIONS 27-39, CASE_SCHEMA d2-b.2(형식 정의 포함), 메모 §9 구현 상태, CLAUDE.md 문구.
+2. 왜
+   - 사용자 결정(2026-12-12 "A로 하자" — 27-39).
+   - 폭 0 고정 누락·reinstantiate 는 결정 27-31 (다)·B.1-6 구현의 결함 수정이다(VERIFY_I-2026-12-12-54 지적, 사용자 기준 "어지간한건 바로 구현"). 정수 mapping 키를 AST 로 함께 고정하는 것은 새 결정이 아니라 B.1-6(인덱스 변수 폭 0)을 생성기가 함께 지키는 것이다. 엔진 규칙 A 결손(`_usersEModeCategory`) 자체는 엔진 쪽 문제로 남는다.
+3. 검증할 주장
+   - (a) 고치기 전 실패
+     - `before_fix_test_gen_cases.log`(before/): mg 2·loopStruct·arrExpr·mkey 5 FAIL.
+     - `before2_fix_test_gen_cases.log`(before2/): addTok·remTok 2 FAIL.
+     - `before3_fix_test_gen_cases.log`(before3/): mkey·addTok·remTok 의 reinstantiate 단언 3 FAIL.
+     - 고친 뒤 `after_test_gen_cases.log` PASSED.
+   - (b) 회귀 `runlogs/I-2026-12-12-56/summary.txt`: 53 개 모두 rc=0·fail_lines=0. 마지막 수정(reinstantiate) 뒤의 실행이고, 재부팅 전에 끝났다. 앞 실행은 `first_b2/`·`second_b2/` 에 있고 모두 53 통과다.
+   - (c) 생성 `gen_b2.log`(2026-12-12T13:10:43, 재부팅 뒤 다시 돌림 — 끊긴 실행은 `gen_b2_interrupted.log`)
+     - 100 함수 ok, B0 100(유효 100·_invalid 0), full 58 · partial 24 · unsupported 18 · engine_check ok 87·yul_unsupported 13 · unfilled_by tool 76·generator 87.
+     - 해시 `ee0dc317e52658291e1489101da451d11306016d38ec09fc99470ec98f42de97`(101 파일). `cases_b.building` 은 남아 있지 않다(한 판).
+     - 두 번째 판 생성에서 ve.merge 가 함수 시간 상한(300 s)을 넘었다(`second_b2/gen_b2_timeout.log`, 바꿔치기 안 됨). 혼자 돌리면 프로세스 전체 182 s 로 정상이었고, 같은 설정으로 다시 돌린 판은 정상이었다 — 엔진 시간 변동으로 보고 설정은 바꾸지 않았다.
+   - (d) 집계 `runlogs/I-2026-12-12-56/b2_stats.txt`(d2-b.1 사본 대비)
+     - 기준 B 30/0, moved 1(ve.merge `_to` 1→2 — 폭 0 고정 칸이라 moved_for_distinct 0).
+     - same_cell external_effect_unmodeled 1·사유 없음 0. **reinstantiate 0**(d2-b.1 8).
+     - 폭 0 고정 kind control 46·direct 15·data 69·array_index 3·mapping_key 6·loop_bound 1.
+     - 새로 고정된 칸: ERC721Enumerable `_balances[from]`·`_balances[to]`, Pool 두 함수의 `_reservesCount`·`_usersEModeCategory[user|msg.sender]`, EnumerableMap `map._indexes[key]`, Strings.toHexString `length`, ve.merge `user_point_epoch[_from|_to]`.
+     - 덧붙임: kind 는 먼저 발견된 경로로 붙어 `_reservesCount` 가 loop_bound 가 아니라 mapping_key 로 표시된다(고정 여부는 맞음).
+4. 상태: 검증 대기. **d2-b.2 = 생성기 최종 후보.**
+   - 생성기 값·형식에 영향을 줄 남은 사용자 결정은 없다.
+   - 진행 중 수정도 없다.
+   - 열린 엔진 쪽 항목(KNOWN_ISSUES I39·I40·I41, 규칙 A 결손 `_usersEModeCategory`)은 생성기 값을 바꾸지 않는다. 생성기는 AST 로 폭 0 을 함께 지킨다.
+   - 커밋은 사용자가 한다.
+
+## I-2026-12-12-57 — 검증 회신 반영(I-56: d2-b.2 생성기 최종 후보)
+
+1. 무엇을: 이 로그만 바꿨다. 코드·데이터 변경은 없다.
+2. 왜: 검증 세션 회신(2026-12-12, VERIFY_I-2026-12-12-56.md).
+3. 번호별 상태
+   - I-2026-12-12-56 → **검증됨**((a)–(d)).
+     - 검증 세션이 회귀 53/53 을 직접 돌렸다. 해시 ee0dc317…, bounds 1,850 개 정상(d2-b.1 대비 폭 0 으로 옮긴 10 칸만큼 감소).
+     - 기준 B 30/0 을 독립 재계산했다. reinstantiate 0.
+     - d2-b.1 대비 바뀐 함수는 7 개뿐이고, 새로 고정된 칸은 소스상 모두 index·반복 상한이다(지나친 고정 없음).
+     - 판정: 생성기 최종 후보로서 막는 결함 없음.
+   - 사소한 점(막지 않음): `range.index_fixed[].kind` 는 첫 경로 하나만 기록한다. kind 별 수를 논문 근거로 쓰려면 "첫 경로 기준" 이라고 밝히거나 kind 를 목록으로 기록하라는 권고다. 값은 바뀌지 않는다 — 다음 판을 낼 일이 생기면 목록 기록으로 바꾸고, 그 전에는 서술에서 "첫 경로 기준" 으로 밝힌다.
+4. 상태: 기록. "생성기 최종" 여부는 검증 세션이 사용자에게 확인 중이다(27-38 알림 규칙). 그 전까지 생성기·cases_b 는 건드리지 않는다.
+
+## I-2026-12-12-58 — d2-b.2 completeness 재점검(VERIFY_R-2026-12-12-03)에 대한 구현 세션 의견
+
+1. 무엇을: 이 로그만 썼다. 생성기·데이터·엔진 변경은 없다.
+2. 왜: 검증 세션의 의견 요청(2026-12-12). 사용자 원문 "너의 판단을 전해주고 대답은 각 세션에서 보고 종합적으로 판단해서 해볼게" — 결정 전까지 수정·재생성하지 않는다.
+3. 항목별 의견(구현 세션)
+   - **1. unsupported 18**: 이견 없다.
+   - **2. full 58 중 7 → partial(비-view 외부 반환·저수준 call 결과)**: 동의한다.
+     - 27-34 는 컨트랙트 수신자의 비-view 호출(seizeAllowed)을 이미 partial 로 만든다. 인터페이스 수신자의 같은 꼴(반환값을 쓰는 비-view 호출)만 full 인 것은 일관성이 없다.
+     - IQDebug 는 그 값을 ⊤ 로 두고 baseline 은 기본 mock·실제 호출 결과를 쓰므로 "같은 입력" 이 아니다. by tool 빈칸 코드(`nonview_return`·`lowlevel_result`)를 더하는 안에 찬성한다. 값은 바뀌지 않는다.
+     - 범위는 "결과를 쓰는 호출" 로 한다. 반환을 버리는 호출문은 입력에 영향이 없다 — AST 로 결과가 식의 값으로 흐르는지 판정한다.
+     - gasleft·chainid·ecrecover·staticcall 결과처럼 엔진이 ⊤ 로 두는데 구체 실행은 값을 갖는 읽기도 같은 원리라 사유에 넣는 데 동의한다. 다만 chainid 는 context 고정값(B.2-17)이면 입력이 같으므로 제외 여부를 확인해야 한다.
+   - **3. `address(this).balance` 같은 입력 위반**: 결함이 맞다.
+     - 생성기가 iqdebug 의 그 칸 값을 하네스가 읽는 곳에도 실어야 한다. 안: `context["address(this).balance"]`(iqdebug 키와 같은 이름). 하네스는 대상 주소에 setBalance 한다. 형식은 baseline 과 맞춘다.
+     - 잔고 칸 없이 `.transfer(amount)` 하는 꼴(Staking.unstake·SpaceMonkey)은 두 겹의 문제다. (가) 입력 칸이 없다. (나) 엔진이 잔고 부족 revert 를 모델링하지 않는 것으로 보인다(엔진은 성공, 구체 실행은 실패).
+     - (나)는 엔진 의미론(코어)이라 따로 정해야 한다. 그래서 지금은 by tool 빈칸 행(예: `value_transfer_balance`)으로 partial 표시하기를 권한다. 엔진이 value 전송이 있으면 balance 칸을 도출하고 잔고 부족을 revert 로 모델링하는 것은 코어 수정 결정으로 따로 올린다.
+   - **4(a). 쓰기만 하는 칸의 빈칸 행**: 동의한다. 감사의 `write_no_read` 와 같은 원리다(값을 읽지 않으면 입력이 아니다). 다만 "쓰기만" 판정은 칸 도출 쪽(engine_api 의 순수 대입 왼쪽 `pure_lhs`)이 가진 정보라, 칸에 표시를 받아 생성기가 그 행을 completeness 에서 빼는 방식을 권한다(행은 `write_only` 로 남겨 보고).
+   - **4(b). `holders._inner._indexes` whole_mapping**: 칸 도출 번역 결손일 가능성에 동의한다. 진단은 엔진 실행이 필요하므로 결정 뒤 실행 시간을 받아 하겠다. 결손이면 사유를 tool 로 바꾸고 원인을 KNOWN_ISSUES 에 올린다.
+   - **4(c). memory 복사를 거친 진입 값 키**: "지역변수" 사유 문구가 틀린 데 동의한다. 27-37 (2)의 AST 별칭(memory struct 필드·지역 값·callee 반환)을 키 index 에도 써서 구체 키로 채우는 안에 찬성한다. 단 채운 키를 엔진이 받는지(match_slot·entryKey)를 회귀로 확인해야 하고, 못 받으면 사유를 tool 쪽 정확한 문구로 바꾼다.
+   - **4(d). `_reservesCount` 고정값 10 → loop_cap 20 행**: 동의한다. 반복 상한으로 폭 0 고정된 칸이 직접 비교로 기준점이 정해지지 않았으면 대체값을 배열 원소 수(ARRAY_LEN 3)로 두기를 권한다. 그래야 펼친 반복 키 수와 배열 길이가 맞고 상한(8)을 넘지 않는다.
+   - **5. engine_check 는 B0 한 점뿐**: "범위 실행의 Yul 정지를 따로 센다" 쪽을 권한다. 범위 실행 자체가 IQDebug 를 w 마다 돌리므로 그 결과로 (함수, w) 단위 unsupported 를 기록하면 되고, 생성기에서 w 마다 엔진을 돌리는 비용을 피한다. 덧붙여 생성기는 AST 폐포에 Yul 이 있는지(`yul_in_closure`)를 정적 표시로 남겨 보고에 쓰자.
+   - **6. modifier·직선 getter 펼치기(AOC_BEP `whenNotPaused` → `paused()`)**: 원칙상 찬성한다 — "검사 통과 쪽" 규칙(27-31)을 getter 를 거친 같은 검사에도 적용하는 것이다. 구현은 이미 있는 호출 반환식 따라가기(`_call_ret`, I-56)로 `!paused()` 를 `!_paused` 로 풀 수 있다(본문이 return 하나인 internal view 만). baseline 의 B0 100 실행에서 입구 실패 수를 먼저 보자는 검증 세션 권고에도 동의한다. 수가 작아도 규칙의 일관성 때문에 넣는 편을 권한다.
+4. 상태: 기록(의견). 사용자 결정 대기. 결정 전에는 생성기·cases_b 를 건드리지 않는다.
+
+## I-2026-12-12-59 — VERIFY_R-03 이견(2 번 범위)에 대한 회신과 chainid 확인
+
+1. 무엇을: 이 로그만 썼다. 엔진 코드와 cases_b 를 읽기만 했고 실행·수정은 없다.
+2. 왜: 검증 세션 이견(2026-12-12) — ecrecover 는 빼고, gasleft 는 넣고, chainid 는 엔진이 context 값을 읽으면 뺀다. 엔진이 assembly `chainid()` 를 context 값으로 읽는지 확인해 달라는 요청이다.
+3. 의견·확인
+   - ecrecover: 검증 세션 판단에 동의해 I-58 의 내 의견을 고친다. 인자만으로 정해지는 순수 함수라 입력 완전성이 아니라 정밀도 문제다(keccak256 과 같은 부류). completeness 사유에 넣지 않는다.
+   - gasleft: 넣는다(입력 밖 실행 환경) — 같은 의견.
+   - chainid 확인(코드)
+     - 엔진은 Yul `chainid()` 를 `block.chainid` 전역 값으로 읽는다(`Interpreter/Semantics/YulEval.py` `_ENV_GLOBALS`, 없으면 ⊤).
+     - Solidity `block.chainid` 를 쓰는 Consideration 3 케이스(_domainSeparator·DOMAIN_SEPARATOR·fulfillAdvancedOrder)는 `iqdebug["block.chainid"]` = 1 = `context["block.chainid"]` 라 같은 입력이다 → 사유에서 빼는 것이 맞다.
+     - **SushiToken.delegateBySig 는 `block.chainid` 입력 칸이 없다**(iqdebug·context 모두 없음, 빈칸 행도 없음) — Yul `chainid()` 로만 읽는 꼴로 보인다(소스 확인은 다음 실행 때). 그러면 엔진은 ⊤, 하네스는 anvil chainid 로 실행해 같은 입력이 아니다. 칸 도출이 Yul 안의 환경 읽기(`_ENV_GLOBALS`)를 칸으로 내지 않는 결손으로 보인다(engine_api, 코어 아님).
+     - 권고: 칸 도출이 Yul 의 `_ENV_GLOBALS` 읽기도 GlobalVar 칸으로 내게 하면 생성기가 context 값을 넣어 같은 입력이 된다. 그 전까지는 빈칸 사유가 맞다. 이것도 사용자 결정에 함께 올려 달라.
+4. 상태: 기록(의견). 사용자 결정 대기.
+
+## I-2026-12-12-60 — VERIFY_R-03 사용자 결정 전달 수신, 11·12 의견, Yul 환경 읽기 시범 확인
+
+1. 무엇을: 이 로그만 썼다. 시범 AST(호출 폐포, 생성기와 같은 순회)를 읽기만 했고 엔진 실행·코드 수정은 없다.
+2. 왜: 검증 세션의 사용자 결정 전달(2026-12-12)과 의견 요청. 전달된 결정은 이 세션에서 사용자에게 다시 확인한 뒤 DECISIONS 에 적고 구현한다(인계 규칙).
+3. Yul 환경 읽기 시범 확인(E11)
+   - 시범 100 함수의 폐포에 Yul 환경·세계 읽기가 있는 함수는 10 이다.
+     - extcodesize·extcodehash(`isContract`): Address.functionDelegateCall, BorrowLogic.executeRepay, Payment.approve, RewardsManager.rescueTokens, VotingPower._stake.
+     - returndatasize: CErc20Delegator.approve·redeem(`delegateTo`), Consideration·ConsiderationInternal.
+     - gas: Consideration·ConsiderationInternal.
+     - chainid: SushiToken.delegateBySig(`getChainId`).
+     - caller: Consideration.fulfillAdvancedOrder 하나.
+   - **caller·address·selfbalance 를 기존 입력에 이어야 하는 사례는 시범에 사실상 없다.** caller 는 fulfillAdvancedOrder 하나인데, D9 가 채택되면 그 함수는 mload 등으로 unsupported 다. address·selfbalance 는 0 이다. → YulEval(코어) 수정은 KNOWN_ISSUES 로 미루기를 권한다.
+4. 의견
+   - **11(D9: 폐포에 엔진이 못 푸는 Yul 이 있으면 정적 unsupported)**: 동의한다.
+     - 범위 실행 도중 멈추는 일을 없애고, completeness 의 다른 판정과 같은 정적 기준이다.
+     - 대가는 과대 판정이다. 닿지 않는 갈래의 Yul 때문에 함수 전체가 빠질 수 있다. 수를 따로 보고한다(파일럿 2 건).
+     - **한 곳에서 정하는 방법 제안**: AST 가 아니라 엔진이 이미 만든 표식을 쓴다. Yul 방문기가 미지원 Yul 문장을 CFG 에 `YulUnsupportedStatement`(kind = state_op·pointer·control)로 표시하고, 해석기는 그 표식을 만나면 `YulUnsupported(kind)` 로 멈춘다(27-21). 그러니 칸 도출(engine_api)이 타깃의 footprint(엔진이 실제로 따라가는 callee 집합, 깊이 6)를 돌며 이 표식을 모아 `structure` 결과로 내면, 판정 집합이 해석기가 거부하는 집합과 정의상 같다. 감사 `yul_slot_fn` 이 이미 pointer kind 를 이렇게 찾는다.
+     - 생성기는 그 목록으로 `unsupported_reason = yul_static`(kind 목록)을 단다. AST 폐포 스크립트는 대조용(엔진 footprint 와 AST 폐포의 차이 보고)으로만 둔다.
+   - **12("assembly 안의 전역값도 unsupported?")**: 검증 세션 의견에 동의한다 — unsupported 가 아니다.
+     - 엔진은 chainid 등을 정확히 해석한다. 빠진 것은 입력 칸 도출이고 고칠 수 있다(E11 대로 GlobalVar 칸).
+     - unsupported 를 "엔진이 sound 한 결과를 못 내는 종류"(27-21)로 지켜야 도구 한계 수치가 부풀지 않는다.
+     - 다만 extcodesize·returndatasize·gas 처럼 엔진이 ⊤ 로 두는 외부 세계 읽기는 빈칸 사유(partial)다. unsupported 와 섞지 않는다.
+5. 상태: 기록. 전달된 결정은 이 세션에서 사용자 확인 대기다. 엔진 실행은 실행 순서 (1)(baseline) 완료 알림을 기다린다.
+
+## I-2026-12-12-61 — DECISIONS 27-40–27-42(VERIFY_R-03 결정) 코드 준비: 생성기 d2-b.3·엔진 칸 도출(Yul 정적 판정·전역값 칸) — 진행 중(엔진 미실행)
+
+1. 무엇을(코어 아님 — engine_api 는 ENGINE_DIRS 밖, deps 재빌드 없음). 고치기 전 사본: `runlogs/I-2026-12-12-61/before/`.
+   - `engine_api.py`
+     - `yul_builtin_kind(name)`: YulEval 의 표(`_ENV_GLOBALS`·`_MEMORY_STORAGE`·`_VALUE_TOP`·`_NO_EFFECT`)와 `YulEvaluator._op_*` 를 그대로 가져와 `builtin()` 과 같은 순서로 판정한다(한 곳).
+     - `_yul_footprint_items(f)`: CFG 의 `YulUnsupportedStatement` 표식(kind 는 visitor)과 `YulBuiltinContext` 를 분류한다.
+     - `_derive_debug_slots(yul_out=…)`: footprint 루프에서 함수마다 한 번 모은다. 전역값 builtin 은 `globals_used` 에 넣어 GlobalVar 칸을 낸다(27-42). 거부 종류는 `EngineSession.yul_static()` 으로 낸다(27-41).
+   - `evaluation/Dataset/ast_conds.py`(Walk)
+     - `env_reads`(nonview_return·lowlevel_result·gasleft·yul_world_read), `value_transfers`, `pure_write_paths`·`read_paths`, `key_resolved`(memory 복사 키 — 뿌리가 이미 쓰였으면 풀지 않음), `yul_ast`(엔진 대조용).
+     - `fixed_keys` 를 사유 목록으로 바꿨다(VERIFY_I-56 권고).
+   - `evaluation/Dataset/make_cases.py`(Builder)
+     - 새 빈칸 사유: nonview_return·lowlevel_result·gasleft·yul_world_read·value_transfer_balance(by tool), local_copy_index(generator).
+     - 쓰기 전용 행에 `write_only`.
+     - memory 복사 키를 `entry_keyed` 로 채운다(mapping·requiresIndex 갈래).
+     - `presets`(미리 정한 값), `context["address(this).balance"]`.
+   - `evaluation/Dataset/base_point.py`(VERSION d2-b.3)
+     - 기준점(정수·bool)과 반복 상한 값 3 을 presets 로 넣어 다시 만든다 — 반복 키 펼치기가 그 값을 따른다. 주소는 별칭 번호가 밀리므로 assign 뒤 override.
+     - index_fixed 에 `kinds` 목록.
+     - getter 펼치기(`IQDEBUG_BP_GETTER=1`, 기본 꺼짐 — D10 결정 대기).
+   - `evaluation/Dataset/gen_cases.py`
+     - kw 전달, 정적 Yul unsupported(`unsupported_detail = static:<kinds>`, `case.yul_static`).
+     - 함수 행에 `yul_static{engine, ast, ast_only_fns, engine_only_fns}`(엔진·AST 대조 — 검증 세션 요청).
+     - completeness 에서 write_only 행을 뺀다.
+   - 회귀
+     - 새 `temp/test_yul_static.py`: 판정 한 곳 ≡ YulEvaluator.builtin(모든 builtin 이름), footprint 정적 수집(mload·`.slot`·산술), chainid → block.chainid 칸·엔진이 입력을 받는다.
+     - `temp/test_gen_cases.py` boundary_part 에 nv·ll·gl·wonly·bal·mcopy·g(값 3·kinds).
+   - 문서: DECISIONS 27-40·27-41·27-42, KNOWN_ISSUES I42(Yul caller·address·selfbalance)·I43(value 전송 잔고 부족 revert).
+2. 왜: 사용자 결정(2026-12-12, VERIFY_R-2026-12-12-03, 검증 세션 전달 + 이 세션 "모두 제안한대로 해줘"). 실행 순서(검증 세션 알림)에 따라 엔진을 쓰는 회귀·BSB 진단·d2-b.3 생성은 baseline ⑴–⑷ 뒤에 한다.
+3. 상태: 진행 중(코드·회귀 사례 작성, 엔진 미실행). 남은 것:
+   - baseline 형식 항목(⑷) 반영.
+   - D10 결정(getter 펼치기 켤지).
+   - BSB `holders._inner._indexes` 진단.
+   - 회귀 54(53 + test_yul_static)·d2-b.3 생성·AST/엔진 Yul 대조 보고.
+   - footprint 깊이 상한(engine_api `depth > 6`)이 해석기가 실제로 들어가는 범위보다 얕으면 놓치는 Yul 이 생길 수 있다 — 대조 보고에서 원인과 함께 확인한다.
+
+## I-2026-12-12-62 — 실행 순서 확정(검증 세션 전달)
+
+1. 무엇을: 이 로그만 썼다.
+2. 왜: 사용자 결정(2026-12-12 "제안한대로 해줘", 검증 세션 전달).
+3. 내용
+   - 순서: baseline ⑶(B0 100 기준 실행) → 사용자 D10(getter 펼치기) 결정 → 검증 세션 알림 → 구현 세션 BSB 진단 → 회귀 54 → d2-b.3 생성 → 검증 → baseline ⑷(d2-b.3 케이스로 워크플로별 주입 확인) → 형식 변경 항목이 있으면 d2-b.4.
+   - 구현 세션이 엔진을 돌리는 동안 baseline 은 ⑷ 코드만 쓰고 하네스는 실행하지 않는다.
+   - **d2-b.3 은 생성기 최종 후보로 표시하지 않는다 — "d2-b.3(⑷ 대기)" 로 적는다.** "생성기 최종" 은 ⑷ 가 끝난 뒤 사용자 확인으로 정한다.
+4. 상태: 기록. ⑶ 결과와 D10 결정을 기다린다.
+
+## I-2026-12-12-63 — VERIFY_B-38 결정(DECISIONS 27-43) 코드 준비·대상 잔고 의미 확인 — 진행 중(엔진 미실행)
+
+1. 무엇을(생성기·문서, 코어·engine_api 변경 없음). 고치기 전 사본: `runlogs/I-2026-12-12-63/before/`.
+   - `base_point.py` `plan`
+     - (가) 검사가 msg.sender 와 상수 주소의 같음을 요구하면 msg.sender 를 그 리터럴 별칭으로. `finish` 가 케이스 `sender` 를 그 별칭으로 바꾼다.
+     - (나) 동적 배열 칸의 `.length` 대 상수 → 통과 쪽 경계 옆 원소 수(`array_len`, 8 을 넘으면 8 + `length_capped`), Builder `array_len` 이 `_fill_array` 원소 수를 정한다. `base_point.array_len` 에 기록한다.
+   - `ast_conds.py` `_note_lowlevel`: 고수준 외부 호출의 value 옵션도 value 전송(다).
+   - `make_cases.py` Builder `array_len`.
+   - 회귀 boundary_part: feeOnly·lenChk·dep.
+   - 문서: DECISIONS 27-43, KNOWN_ISSUES I44(규칙 밖 실패 두 꼴).
+2. 왜: 사용자 결정(2026-12-12 "2. 응 제안한대로 해주고 3. 제안한대로 해주고 4. 제안한대로해줘", VERIFY_B-2026-12-12-38, 검증 세션 전달 — 2026-12-12 사용자 기준에 따라 재확인 없이 진행). D10(getter 펼치기)은 결정 전.
+3. 확인·집계
+   - 대상 잔고 의미: IQDebug 의 `address(this).balance` 입력은 함수 안에서 읽는 값으로 해석된다. 엔진은 입력값을 그대로 읽고 msg.value 를 더하지 않는다(`Interpreter/Semantics/Evaluation.py` `_get_address_this_balance`). 하네스가 배포 주소에 B − value 를 놓고 value 를 보내면 함수 안 잔고가 B 로 같다.
+   - 길이 대 상수 직접 비교(시범 AST, 검사·if): 8 건 4 함수.
+     - GovernorAlpha.propose `targets.length != 0` ×2, GovernorBravoDelegate.propose `!= 0`·`<= 10`, Staking.unstake `_validators.length > 4`.
+     - Consideration.fulfillAdvancedOrder 의 `signature.length == 64|65`·`extraData.length == 0` 은 동적 bytes(배열 칸 아님)라 대상 밖이고, 27-41 로 unsupported 예정이다.
+   - immutable 상수 주소는 AST 로 값을 모르므로 (가)의 대상이 아니다(unmatched).
+4. 상태: 진행 중(엔진 미실행). D10 결정 뒤 BSB 진단 → 회귀 54 → d2-b.3(⑷ 대기) 생성.
+
+## I-2026-12-12-64 — BSB 진단·수정(engine_api), 회귀 54, d2-b.3 첫 생성(ve.merge 함수 상한으로 바꿔치기 멈춤)
+
+1. 무엇을
+   - BSB 진단(실행 순서 I-62 의 구현 1 단계)
+     - 증상: BSB 6 함수에 `holders._inner._indexes`·`_values` 칸이 통째로(키 없이) 나온다.
+     - 원인은 `engine_api.py`(코어 아님) 두 결함이다. 고치기 전 사본은 `runlogs/I-2026-12-12-64/before/engine_api.py`.
+       - (i) using-for 수신자 `holders` 가 `scan_location` 에서 `scan()` 으로 넘어가 상태변수 스칼라 규칙(통째 칸)을 탔다.
+       - (ii) struct 뿌리의 본문 텍스트 참조 대체(claimDivs 본문 글자)로 통째 칸이 나왔다.
+     - 수정
+       - `scan_location`: 위치로만 쓰인 맨 상태변수 식별자(StateVar·IReturn 뿌리이고 지역 대체·위치 이름이 아님)는 값으로 훑지 않는다.
+       - 상태변수 칸 만들기: struct 뿌리가 복합 뿌리이고 번역 불가 뿌리·스칼라가 아니면 텍스트 참조 검사 전에 건너뛴다.
+     - 결과: `diag_bsb_before.log` → `diag_bsb_after.log`. BSB 6 함수에는 키 칸만 남는다.
+   - 파일럿 100 칸 키 비교(`slot_keys.py`, `slot_keys_before/after.jsonl`, `slot_keys_diff.txt`)
+     - 바뀐 함수는 3 개이고, 모두 읽지 않는 통째 칸이 빠진 것이다.
+       - BSB_StakingSmartStakers.claimDivs: −`_indexes`·−`_values`
+       - getRewardsLeft: −`_indexes` 만(`at(i)` 가 `_values` 를 읽어 남는다)
+       - BSB_StakingStrongStakers.updateAccount: −둘 다
+     - 첫 실행은 definition_id 를 공백으로 잘라 49 행만 나왔다(id 에 공백이 있다). 그 결과는 `first_run_split_bug/` 에 둔다.
+   - I-61·I-63 코드(Yul 정적 판정·전역값 칸·길이 기준점·sender 별칭·arity 묶음)와 getter 펼치기 켬(DECISIONS 27-44)을 처음 실행했다.
+   - 문서: DECISIONS 27-44·27-45, CASE_SCHEMA d2-b.3 항목, `evaluation/Dataset/SHAPE_DEFINITIONS_GENERATOR.md`(M1–M10).
+2. 회귀 54 (I-33 목록 53 + test_yul_static) — `summary.txt` 전부 통과
+   - 수정 전 로그
+     - `before_fix_test_gen_cases.log`: Walk 에 `env_reads` 가 없어 멈춘다.
+     - `before_fix_test_yul_static.log`: chainid 칸이 없어 실패한다.
+   - 첫 실행은 test_gen_cases FAIL 3 이었다(`test_gen_cases_first.log`).
+     - lenChk·arity: 배열 칸이 `placed` 에 없었다. plan 이 `builder.slots` 의 배열 칸(valueKind array)을 더하도록 고쳤다.
+     - arity: `_members` 가 union-find 값 쪽을 빠뜨렸다. 고쳤다.
+     - wonly: 시험 꼴 `wo[k+1] = 5` 가 엔진 entryKey `wo[k + 1]` 로 풀려 쓰기 전용 경우가 아니었다. 생성기 결함이 아니라 시험 꼴 문제다.
+       - 그래서 꼴을 `uint256 t = k; if (k > 5) { t = k + 1; } z = wo[k]; wo[t] = 5;` 로 바꿨다(정의가 둘이라 키가 풀리지 않는다).
+   - 다시 실행: 통과(`test_gen_cases_second.log`).
+3. d2-b.3 첫 생성(I-61·63·64 반영, ETH 규칙 전) — `gen_b3.log`
+   - 99 ok, 1 func_timeout(ve.merge `19028:707:0`, 300 s).
+   - 바꿔치기 멈춤("성공 함수가 이전 판보다 줄었다: 100 → 99").
+   - `cases_b` 는 d2-b.2 그대로다(hash ee0dc317e52658291e1489101da451d11306016d38ec09fc99470ec98f42de97, 사본 `cases_b_d2b2/`). `cases_b.building` 은 낡은 결과다.
+   - ve.merge 시간(`time_merge*.py/.log`)
+     - analyze+structure 5.0 s, build 0.5 s.
+     - evaluate: b2 입력 306.1 s, b3 입력 324.9 s, I-61 전 엔진 299.8 s, 한가한 기계 293.5 s.
+     - 입력 때문이 아니라 원래 300 s 안팎이다. 진단은 I-66.
+4. 상태: 코드·회귀 완료. d2-b.3 생성은 I-66(ve.merge 진단·D2-44·45) 뒤에 한다. 검증 요청은 I-66 과 함께 보낸다.
+
+## I-2026-12-12-65 — ETH 송금 함수 unsupported(eth_transfer) — DECISIONS 27-46
+
+1. 무엇을(생성기·문서, 엔진 변경 없음). 고치기 전 사본: `runlogs/I-2026-12-12-65/before/`.
+   - `ast_conds.py`: ETH 를 보내는 코드를 `value_transfers` 에 kind 와 함께 적는다. 값이 상수 0 이면 빼고(`_zero` = `const`), 외부 호출 기록 깊이는 6 이다.
+     - `transfer`·`send`: 인자가 0 이 아닐 때.
+     - `call_value`: 주소 수신자 `{value: v}`, v ≠ 0.
+     - `opt_value`: 고수준 외부 호출의 value 옵션 ≠ 0.
+     - `yul_call`: Yul `call`·`callcode` 의 세 번째 인자가 리터럴 0 이 아닐 때.
+     - `selfdestruct`: Solidity 와 Yul `selfdestruct`·`suicide`.
+   - `gen_cases.py`: 폐포에 ETH 송금이 있으면 B0 경로와 무관하게 unsupported(eth_transfer).
+     - 우선순위는 library_storage_param > yul > eth_transfer > engine_error 이다.
+     - 겹치는 사유는 `unsupported_reasons` 목록에 모두 넣고, `case.eth_transfer` 에 (kind, 식)을 적는다.
+   - `make_cases.py`: C8 `value_transfer_balance` 행을 없앴다(27-46 이 27-40 (아)·27-43 (다)를 대체).
+   - 회귀 `temp/test_gen_cases.py` boundary_part 에 다음을 넣었다.
+     - _sendV·zeroSend·nzSend·yulSend·yulZero·kill
+     - ll·dep 의 value_transfers kind 검사
+     - `bal()` 은 이름이 겹쳐 `selfBal` 로 바꿨다.
+   - 문서: DECISIONS 27-46, KNOWN_ISSUES I43 → "한계(논문 범위 밖, unsupported eth_transfer)", SHAPE_DEFINITIONS_GENERATOR M7 다시 씀(sub 이름·0 제외).
+2. 왜: 사용자 결정 2026-12-12 — "나는 이번 논문에서는 eth 송금 수신 모델링 안해서 그부분은 한계점으로 적을거야." · "응 ETH 송금 함수는 unsupported로 바꾸고 두 세션에 전달해줘"(검증 세션 전달).
+3. 확인: 회귀는 I-66 회귀에서 함께 돌린다(`runlogs/I-2026-12-12-66/regress/test_gen_cases.log`).
+4. 사용자 결정 대기: `new C{value: v}()` 를 eth_transfer 에 넣을지. 데이터셋에는 0 건이다.
+
+## I-2026-12-12-66 — ve.merge 시간 진단, 값 버그 둘 수정(D2-44·45, 코어), 생성기 상한 처리(27-47·27-48·27-49)
+
+runlogs: `evaluation/reviews/runlogs/I-2026-12-12-66/`. 고치기 전 사본: `before/`(Interval·Engine·Evaluation·Update·Storage·gen_cases·DECISIONS·KNOWN_ISSUES). Storage 는 사본만 두고 고치지 않았다.
+
+1. 진단(엔진 코어를 고치지 않고 바깥에서 감싸 잼 — `diag_merge.py`)
+   - 루프별 기록(`fixpoints_*.json`, 방문 원시값 `visits_*.jsonl`)
+     - 두 루프는 `_checkpoint` 의 `for (uint i = 0; i < 255; ++i)` 이다. merge 가 직접 한 번, `_deposit_for` 를 거쳐 한 번 부른다.
+     - 조건식 지연 d = 255. 노드 35 개, widening 방문은 노드당 255–260 회(합 8,927–9,057), W_MAX 강제 widening 없음, narrowing 30.
+   - 시간
+     - 수정 전 b2 입력: 루프 126.1 s + 137.5 s, 루프 밖 1.7 s.
+     - 방문당 transfer 시간은 32 방문 묶음마다 일정하다(순번이 늘어도 늘지 않는다). 환경 크기도 그대로다.
+   - cProfile(b2, 프로파일 오버헤드 포함 525 s; 원시 파일 `merge_b2.prof`, 요약 `prof_b2.log`)
+     - transfer 18,044 회에 `copy_variables` 140,315 회 — 노드 방문마다 환경 전체 깊은 복사 약 7.8 회.
+     - 누적 비율: `copy_variables` 255 s(48 %), `_merge_by_mode` 288 s(복사 포함, join), `is_bottom_env` 56 s(11 %), `variables_equal` 24 s.
+   - 분류: (iii) 섞임.
+     - 반복 수는 설계상 지연(i, 사용자 기준 도구 특성)이다.
+     - 방문당 비용은 환경 전체 복사라는 구현 방식(ii)이고, 모든 루프에 공통이다.
+     - 복사를 줄여도 추정 2–3 배라 30 s 기준에는 못 든다.
+     - 사용자 결정 C-22: 일단 설계상 비용으로 둔다.
+   - (4) 0.08 s 기준 — 엔진 오해석이 아니라 F0 입력 때문이다.
+     - F0 측정은 규칙 A 인덱스 변수 칸에 0 을 넣는다. 그러면 `_from = _to = 0` 이라 `require(_from != _to)` 에서 revert 한다.
+     - 지금 엔진으로 F0 순서 그대로 돌리면 0.14 s, ⊥ 노드 14/20 이다(`f0_exact.py/.log`).
+     - 12월 5일 커밋 b40c323 을 스크래치에 풀어 이 타깃만 deps 빌드 후 돌리면 114 s, 루프 8,927 방문(`old_engine_b40c323_f0.log`). 그 사이 ⊥ 를 없앤 엔진 변경은 없다.
+     - ⚠ 앞서 검증 세션에 보낸 "지금 엔진 F0 기본 입력 285.8 s" 는 틀렸다. 진단 스크립트가 `index_vars_info()` 를 빠뜨려 인덱스 변수까지 전 범위를 넣은 실행이었다(`diag_f0_before.log`).
+   - (5) 다른 느린 함수(기존 자료만)
+     - F0 기록 2,362 ok 중 partial_bottom_nodes > 0 이 260 개(evaluate p99 34.0 s), 나머지 2,102 개(p99 12.5 s).
+     - F0 는 인덱스 변수 0 때문에 진입 검사에서 끝나는 함수가 섞여 있어 케이스 입력의 시간 추정으로 쓰기 어렵다.
+     - 같은 원인(지연 × 환경 복사)이 Pool.flashLoan(F0 289 s) 등에 해당하는지는 전수 점검(27-45 (아))의 함수별 time_s 로 본다. 대량 실행은 하지 않았다.
+2. 값 버그 둘 — 축소 재현(`repro/Repro.sol`, `run_repro.py`, `trace_twice.py`, `trace_loop.py`)과 forge 실측(`temp/callee_heap/forge_values.log`)으로 확정. 둘 다 건전성은 유지되고 정밀도만 잃었다.
+   - (a) D2-44. ve.merge 두 번째 `_checkpoint` 의 `user_point_history[2][121].ts/.blk` 가 [0, v] 였다(forge = v).
+     - 원인 위치: `Engine._interpret_callee_body` 의 heap 되쓰기가 callee 출구의 heap 객체를 전부 호출자에 넘겼다.
+     - 그래서 같은 callee 를 다시 부르면 같은 할당 지점(`Point memory u_new`)에 이전 객체가 남아 `alloc` 이 다중 객체로 표시했다. 이후 필드 쓰기는 weak 가 되어 0 ⊔ v.
+     - 수정: 복귀할 때 (i) 호출 전부터 있던 heap 객체와 (ii) 반환값·(i) 에서 memory 포인터로 닿는 객체만 넘긴다(`_heap_live_keys`). 반환값은 되쓰기 전에 구해 둔다.
+   - (b) D2-45. 루프 뒤 `epoch` 가 [0, max] 였다(forge 46, 축소 재현).
+     - 원인 위치: `Domain/Interval` 의 `add`·`multiply`(·signed `subtract`)가 넘치면 TOP(`_fit_*`) 이었다. unsigned `subtract` 만 checked 였다.
+     - 수정: `checked` 인자(기본 False = 예전 동작)를 두고, 식 평가 `+ - *`(Evaluation)와 복합 대입 `+= -= *=`(Update, `++`·`--` 포함)에서만 `checked = not _unchecked` 로 부른다.
+     - checked 이면 결과 = 실제 결과 구간 ∩ 타입 범위이고, 전부 넘으면 ⊥ 다.
+     - 건드리지 않은 것: `unchecked` 안, `**`·단항 `-`·`int.min / −1`·시프트·형변환, addmod/mulmod 중간값, Yul.
+   - 사용자 승인: "응 두 가지 다 고쳐줘"(2026-12-12, 이 창).
+   - 영향(정적, 엔진 없이 solc AST — `count_repeat_alloc.py`, `count_repeat_alloc.jsonl`)
+     - 할당 함수를 호출 트리에서 두 번 이상 부르는 함수: 2,653 중 114.
+     - 파일럿 5(`pilot_defs_affected.txt`): ve.merge, Comptroller.getAccountLiquidity(`mul_` 등 `Exp memory` 반환 함수 반복), ComptrollerG7._setCompSpeed, UniswapPairOracle.consult, Payments.activePaymentBalances.
+3. ve.merge 수정 전후(`compare_results.py` → `compare_b2.txt`; 결과 `result_b2_before.json` / `result_b2.json`)
+   - 같은 것: 호출 경로로 짝지은 callee CFG 13 개, diagnostics, top_vars 내용.
+   - 타깃 출구에서 바뀐 것은 세 칸뿐이다: `epoch` [0, max] → [40, max], `user_point_history[2][121].ts` [0, 1700000000] → 1700000000, `.blk` [0, 18000000] → 18000000.
+   - 안쪽 변화는 모두 (a)(b) 에서 나온다.
+     - `t_i`·`last_checkpoint` 하한 604800(checked `+= WEEK`).
+     - 두 번째 `_checkpoint` 의 `if (_epoch > 0)` 거짓 갈래가 ⊥ 가 됐다(`_epoch` ≥ 40). 그래서 합류 뒤 `point_history[_epoch].*` 선택자 칸이 남는다 — 수정 전에는 거짓 갈래(`_epoch` = 0)와 합쳐 빠졌다.
+     - memory 포인터가 후보 둘(A|B)에서 하나로 줄었다(이전 호출 객체가 사라짐). heap 내부 이름 차이는 따로 셌다.
+   - 시간: b2 입력 evaluate 265.3 s → 104.1 s(루프 48.2 s + 55.2 s, 방문 수 같음). 죽은 heap 객체가 빠져 방문마다 복사하는 환경이 작아졌다. 30 s 기준은 여전히 넘는다.
+4. 생성기(`gen_cases.py`)
+   - 27-47 상한 걸린 함수도 케이스
+     - evaluate 직전 `pending` 케이스를 내보내고, 상한에 걸리면 부모가 `generation_cap` 표시를 붙여 쓴다.
+     - 함수 `start` 줄을 남겨, 타깃 회차 상한에 걸리면 그 함수를 `target_timeout` 으로 표시하고 남은 함수로 잇는다(baseline B-71 지적).
+     - 요약에 `generation_cap_cases`·`functions_without_case` 를 넣는다.
+   - 27-48 상한 값: 함수 1200 s, 회차 1800 s, 회차 수 200(근거는 DECISIONS).
+   - 27-49 함수별 `time_s` 와 요약 `evaluate_time_s`.
+   - 테스트 전용 환경변수 `IQDEBUG_GEN_TEST_EVAL_SLEEP(_FN)` 은 설정되지 않으면 아무 일도 하지 않는다(`if os.environ.get(...)` 한 곳).
+5. 회귀 — `run_regress.sh`(deps 재빌드 → 테스트), `regress/summary.txt`
+   - deps 재빌드: `build_deps.py --jobs 1` rc 0, 415 타깃.
+     - 빌드 지문 = 회귀 시점 엔진 지문 f4261f34…(415/415 일치, `check_fingerprint.log`).
+     - 첫 빌드는 도중에 엔진 파일 주석(결정 번호)을 고쳐 멈췄다. 제가 띄운 프로세스만 종료했다.
+     - 그때 Git Bash `sed -i` 가 CRLF 였던 Interval·Evaluation·Update 를 LF 로 바꿔 CRLF 로 되돌렸다(diff 는 고친 줄만).
+   - 실행 목록: I-33 목록 53 + test_yul_static + test_callee_heap + test_gen_cap = 56. 결과: 56/56 rc 0, FAIL 0.
+     - test_callee_heap 은 뒤에 setArr(검증 세션 요청 — callee 가 호출자 객체 필드에 `new` 배열)을 더해 단독으로 다시 돌렸다. 24 항목 ALL PASS(`regress/test_callee_heap.log`).
+   - 수정 전 로그
+     - `before_fix_test_callee_heap.log`: 수정 전 엔진 사본, FAIL 10 = 노린 항목만. setArr·useRet·fillTwice·setInner 는 전후 모두 통과.
+     - `before_fix_test_gen_cap.log`: 수정 전 gen_cases + 테스트 훅만 더한 사본. 상한 함수 케이스 없음, 타깃 상한에서 성공 0 으로 멈춤.
+6. 문서
+   - DECISIONS: 27-47·27-48·27-49, 27-45 (아), C-20·21·22, D2-44·45.
+   - KNOWN_ISSUES: I45(루프 방문마다 환경 전체 복사, F0 0.08 s 해석 정정).
+7. 상태: 구현·회귀 완료, 검증 요청. 다음은 d2-b.3 생성(검증 세션 조율, 생성 상한 27-48 기본값)이다.
+
+## I-2026-12-12-67 — d2-b.3 생성(⑷ 대기), VERIFY_I-66 요청 처리
+
+runlogs: `evaluation/reviews/runlogs/I-2026-12-12-67/`.
+
+1. VERIFY_I-2026-12-12-66 §2 처리
+   - (1) manifest 요약에 `completeness_engine_checked`(상한 표시 없음)·`completeness_generation_cap` 을 더했다(`gen_cases.py`).
+     - test_gen_cap 에 분리 집계 단언을 넣어 다시 돌렸다: 21 ALL PASS(`runlogs/I-2026-12-12-66/regress/test_gen_cap_r2.log`).
+   - (2) Yul `create`·`create2` value: 선정 타깃 컴파일 단위 전체에서 호출 7 건, value 인자는 모두 리터럴 0 이고 0 이 아닌 곳은 0 건이다. 27-46 에 넣지 않고 기록만 한다(`runlogs/I-2026-12-12-66/count_yul_create_value.py/.log`).
+   - (3) `Engine.py` 의 `return _ret` 주석 "(27-48)" → D2-44 는 **미룸**.
+     - 엔진 파일을 고치면 지문이 바뀌어 deps 를 다시 빌드해야 한다.
+     - 다음 엔진 수정 때 함께 고친다.
+2. 생성: `gen_cases.py --boundary --defs evaluation/Dataset/pilot_defs.txt --out evaluation/Dataset/cases_b` — 27-48 기본 상한(함수 1200 s, 회차 1800 s), 로그 `gen_b3.log`.
+   - 지난 첫 시도의 `cases_b.building` 은 `runlogs/I-2026-12-12-64/cases_b3_first_attempt/` 로 옮겼다.
+   - 판 해시(`evidence/cases_digest.py`): 101 파일, 3830a3e1631af006b90601ae94660b3e3ebeffeed41d5dcb1b8b89b3d034046d. 이전 d2-b.2 는 ee0dc317… 이다.
+   - `_export` 를 다시 만든 뒤에도 해시는 같다. deps 엔진 지문은 f4261f34… 이다.
+   - 요약
+     - stage ok 100, 케이스 100, invalid 0.
+     - completeness: full 49 / partial 26 / unsupported 25(yul 13·eth_transfer 6·library_storage_param 6). 상한 표시 0 이라 `completeness_engine_checked` 와 같다.
+     - engine_check: ok 87 / yul_unsupported 13. 빈칸 사유는 tool 113 / generator 64.
+     - `evaluate_time_s`: n 100, max 148.6 s(ve.merge), p50 0.055, p90 0.391, mean 1.71, over_60s 1, at_or_over_limit 0.
+     - `generation_cap_cases` {} · `functions_without_case` [].
+3. d2-b.2 대비(`b3_stats.py` → `b3_stats.log`) — 바뀐 함수 42 / 100
+   - [2] 빈칸 사유
+     - 새 tool 사유: lowlevel_result 15 행·nonview_return 10·yul_world_read 23·gasleft 1.
+     - 없어진 것: loop_cap 20 행(반복 상한 값 3), whole_mapping 15 → 12(BSB 3 함수, I-64), dynamic_bytes 42 → 30.
+     - write_only 1 행(ERC721Enumerable._removeTokenFromOwnerEnumeration partial → full).
+   - completeness 가 바뀐 함수
+     - eth_transfer 로 unsupported 7: Address.sendValue, AniaLottery.withdraw, ArthPoolRouter.mintFractionalARTHAndStakeWithETH, SpaceMonkey.transferToAddressETH, Staking.unstake, TokenVault._sendETHOrWETH, Consideration.fulfillAdvancedOrder(yul + eth_transfer, 정적 Yul).
+     - 새 빈칸 사유로 full → partial 4: Payment.approve, PrimitiveEngine.balanceRisky·withdraw, Tranche.prefundedDeposit. partial → full 1: ERC721Enumerable._removeTokenFromOwnerEnumeration(write_only).
+   - [3] Yul 엔진·AST 대조
+     - 정적 Yul unsupported 는 Consideration.fulfillAdvancedOrder 1.
+     - ast_only_fns: Payment.approve·RewardsManager.rescueTokens·VotingPower._stake 의 `verifyCallResult`/`_verifyCallResult`(terminate·state_op 꼴 — B0 경로가 닿지 않아 엔진 footprint 에 없음).
+     - engine_only_fns: LockingVault.withdraw `load`.
+   - [4] getter 펼치기 기준점: AOC_BEP.transferFrom `_paused`, AccessControl.renounceRole `account`, ComptrollerG7._setCompSpeed `admin`, ERC721._transfer `from`, GovernorAlpha.propose ×2(`comp.getPriorVotes()`·`tribe.getPriorVotes()`) 등 ⑶ 후보.
+   - [5] 기준점
+     - FeeRegistry.setFees sender → 상수 주소 별칭 lit1.
+     - GovernorAlpha/Bravo.propose 배열 원소 3 → 1(`array_len` 1, `!= 0`).
+     - Staking.unstake `_validators` 3 → 5(`> 4`, eth_transfer 로 unsupported).
+   - 값 번호 밀림(의미 변화 아님): Units.scalefromX64·Tribe.transferFrom·UniswapPairOracle.consult·ve._transferFrom·GovernorAlpha.queue·StakingRewardsDualV2.setRewardRates·PoolConfigurator.setSupplyCap 등.
+     - 칸 구성은 같고 값이 −10 씩 당겨졌다.
+     - 기준점 값을 미리 정하는 칸(`amountIn` = 0, `proposalId` = 1 등)이 d2-b.3 에서 서로 다른 값 번호를 더 이상 소모하지 않는다(I-63 presets).
+     - Strings.toHexString `length` 20 → 3 은 반복 상한 값.
+   - [6] context `address(this).balance`: Address.sendValue 20, AniaLottery.withdraw 10. 둘 다 eth_transfer 로 unsupported 이고, `value_transfer_balance` 케이스는 0.
+   - [11] D2-44·45 영향 파일럿 5: 다섯 다 engine_check ok(rejected 0) 전후 같음, completeness 같음.
+     - ve.merge: iqdebug 11 칸이 값 번호 밀림, evaluate 148.6 s.
+     - Comptroller.getAccountLiquidity 0 칸, 2.2 s.
+     - ComptrollerG7._setCompSpeed 6 칸(getter `admin`).
+     - UniswapPairOracle.consult 5 칸(번호 밀림).
+     - Payments.activePaymentBalances 0 칸, 5.2 s.
+     - 케이스 값은 생성기가 정하므로 D2-44·45 는 engine_check 를 거쳐서만 닿는다. 엔진 출력의 변화는 baseline ⑷ 대조에서 드러난다.
+4. 문서: CASE_SCHEMA d2-b.3 (11)(상한 필드·시간 필드·이번 생성 기록).
+5. 상태: 생성 완료, 검증 요청. 표기는 "d2-b.3(⑷ 대기)" 이고, 생성기 최종은 확인 묶음 뒤다(27-45 (마)).
+
+## I-2026-12-12-68 — VERIFY_I-67 결함 1: 칸 도출·규칙 A 의 using-for 범위, AST `.slot` 읽기 판정, 생성기 판 d2-b.4
+
+runlogs: `evaluation/reviews/runlogs/I-2026-12-12-68/`. 고치기 전 사본: `before/`(engine_api·IndexDeps·ast_conds·Engine·base_point·test_yul_static·CASE_SCHEMA).
+
+1. 결함 1(Payment.approve 가 partial, 27-41 대로면 unsupported(yul)) 원인 — I-67 의 설명("B0 경로가 닿지 않아 footprint 에 없음")은 틀렸다.
+   - footprint 는 칸 도출 큐가 정적으로 따라간 callee 이고 B0 와 무관하다.
+   - 끊긴 곳: SafeBEP20 `_callOptionalReturn` 안의 `address(token).functionCall(data, "…")`.
+     - `using Address for address` 는 SafeBEP20 의 선언인데, 칸 도출 `engine_api.candidates` 는 늘 타깃 컨트랙트(Payment)의 using 만 봤다.
+     - 해석기는 실행 중인 함수 소속의 using 을 본다(`Evaluation._executing_contract_cfg`, Solidity 규칙).
+   - 수정(코어 밖): using-for 후보의 범위 = 실행 중인 함수의 소속 — 라이브러리 본문이면 그 라이브러리의 using(+ 자신).
+     - `engine_api.py` `candidates`.
+     - `Analyzer/IndexDeps.py`(규칙 A, 같은 패턴).
+     - IndexDeps 는 Analyzer/ 라 엔진 지문이 바뀌어 deps 를 다시 빌드했다.
+   - footprint(`footprint_trace.py`)
+     - 수정 전(`footprint_before.log`, 진단 때 콘솔 출력을 옮김): approve·safeApprove·safeIncreaseAllowance·_callOptionalReturn 에서 멈춤, yul_static [].
+     - 수정 후(`footprint_after.log`): …·functionCall·functionCallWithValue·isContract·verifyCallResult, yul_static [(verifyCallResult, state_op)].
+2. 확인 요청(LockingVault `load`, engine_only) — Walk 가 callee 를 놓친 것이 아니다.
+   - `History.load` 의 `pointer := storageData.slot`(`.slot` 읽기)을 AST 쪽(대조용) `_note_yul` 은 대입 왼쪽만 pointer 로 셌다.
+   - 해석기는 읽기도 거부한다. `ast_conds._note_yul` 이 `YulIdentifier` 이름이 `.slot`·`.offset` 으로 끝나면(읽기·쓰기) pointer 로 센다.
+   - Walk 의 callee 해석은 그대로라 eth_transfer 등 Walk 기반 기록에는 영향이 없다.
+3. 미뤘던 `Interpreter/Engine.py` 주석 "(27-48)" → D2-44(VERIFY_I-66 §2(3))를 같은 재빌드에서 고쳤다.
+4. 회귀 — `run_all.sh`(deps 재빌드 → 회귀 → footprint → 지문 → 재생성), `regress/summary.txt`
+   - deps 재빌드 rc 0, 415/415 = 새 엔진 지문 46c58074…(`check_fingerprint.log`).
+   - 56/56 rc 0·FAIL 0(I-33 목록 53 + test_yul_static + test_callee_heap + test_gen_cap).
+   - test_yul_static 에 넣은 것: [using-for 범위] lib2(B0 가 안 가는 갈래 + 라이브러리 안의 `using L2 for address`), AST lib2, AST `.slot` 읽기·대입, 엔진 slotRead·_s.
+   - 수정 전 로그 `before_fix_test_yul_static.log`(수정 전 engine_api·IndexDeps·ast_conds 사본, 스크래치): FAIL 2 = 노린 항목만(엔진 lib2, AST `.slot` 읽기).
+5. 재생성(d2-b.4, `base_point.VERSION`) — `gen.log`, 비교 `compare_b3_b4.py` → `compare_b3_b4.txt`
+   - 100 ok, 케이스 100, generation_cap 0, functions_without_case [].
+   - completeness full 49 / partial 25 / unsupported 26(yul 14).
+   - d2-b.3 대비 바뀐 함수 6, 모두 두 원인이다.
+     - using-for 범위
+       - Payment.approve: partial → unsupported(yul, `static:state_op`). 새 칸 `address(this).balance`(functionCallWithValue 의 `require(address(this).balance >= value)`), 값 번호 밀림 2 칸(allowance 20→30).
+       - RewardsManager.rescueTokens·VotingPower._stake(이미 unsupported yul): 엔진 yul 에 `_verifyCallResult`, 새 칸 `address(this).balance`.
+     - AST `.slot` 읽기: History._clear·History.find·LockingVault.withdraw 의 AST 대조 pointer 만 늘었다.
+     - 남은 ast_only·engine_only 함수 0.
+   - 규칙 A(`rule_a`)가 바뀐 함수 0.
+   - 같은 입력: 새 `address(this).balance` 칸은 세 함수 모두 `context`(Payment 20, RewardsManager 40, VotingPower 30)에 실렸다(27-40 (사)). baseline 하네스가 대상 잔고를 놓아야 한다.
+   - 판 교체
+     - `cases_b` → d2-b.4(해시 de0e97fe69339092507a9a7b140eb51c2fc17882499e8d484a831be4a8c34859, `_export` 재생성 뒤에도 같음).
+     - d2-b.3 은 `runlogs/I-2026-12-12-67/cases_b_d2b3/`(3830a3e1…, 그대로).
+6. 칸 덮기 감사(파일럿 100) — `evidence/slot_audit_pilot_v6_I68.json`, 비교 `slot_audit_compare.txt`
+   - v6 대비 요약(records 종류별·dropped_records {}·functions_with_dropped 0·full 안 runtime_unsupported 1)이 같다.
+   - 칸 수가 바뀐 함수 7, 원인대로다.
+     - BSB 3(I-64 통째 칸 제거 — v6 는 I-64 전).
+     - SushiToken +1(I-61 chainid).
+     - Payment·RewardsManager·VotingPower +1(이번 잔고 칸).
+   - 감사의 `case_completeness` 는 `cases_v2`(C0 판)를 읽어 이번 판과 무관하다(차이 7, dropped 0 이라 판정 영향 없음).
+7. VERIFY_I-67 정정 4: I-67 §3 의 "값 −10" 은 14 함수에서 맞고, ve.merge 는 −20·−30 이다(supply 30→10 … idList 140→110). 번호 밀림이라는 설명은 같다.
+8. 문서: CASE_SCHEMA d2-b.4 항목(d2-b.3 은 "이전 판").
+9. 상태: 검증 요청. 판은 d2-b.4(⑷ 대기).
+
+## I-2026-12-12-69 — VERIFY_I-68 통과, d2-b.4 파일럿 판 확정, 엔진 실행 멈춤
+
+1. VERIFY_I-2026-12-12-68
+   - 모두 성립했고 VERIFY_I-67 결함 1 은 해소됐다.
+   - 검증 세션이 회귀 56/56 을 직접 돌렸고, 독립 AST 판정 점검에서 판정 변화는 Payment.approve → unsupported(yul) 하나다.
+   - 기록만 할 참고: 기반(부모) 컨트랙트 함수 본문은 여전히 타깃 컨트랙트의 using 을 본다. 해석기는 그 컨트랙트 자신의 using 을 본다. 과대 쪽이라 판정에는 안전하다.
+     - 고칠 일이 생기면 candidates·IndexDeps 의 `scope` 를 실행 중인 함수의 소속 컨트랙트로 넓힌다.
+2. 조율(검증 세션)
+   - d2-b.4(de0e97fe…)를 파일럿 판으로 받았다. baseline 이 (가) 기준 실행 100 → (나) 주입 → (다) 전체 AST·봉인 → (라) 전수 점검을 진행한다.
+   - 그동안 구현 세션은 엔진 실행을 하지 않는다(코드·문서 작업은 가능, 엔진 실행이 필요하면 먼저 알린다).
+
+## I-2026-12-12-70 — `new C{value: v}()` 를 eth_transfer 에 넣음(27-46 덧붙임) — 코드·문서 완료, 실행은 탐침 끝 뒤
+
+runlogs: `evaluation/reviews/runlogs/I-2026-12-12-70/` (고치기 전 사본 `before/`).
+
+1. 결정(검증 세션 전달): 사용자 원문 "1,2 모두 제안한대로 해줘"(검증 세션 창, 2026-12-12). 1 번 = `new C{value: v}()` 를 eth_transfer(unsupported)에 넣는다.
+   - 근거: 27-46 의 근거는 재진입이 아니라 잔고 부족 revert 를 빠뜨리는 것(I43)이다. 생성 + 전송도 내 잔고에서 v 가 나가고, 모자라면 생성이 실패해 revert 된다.
+   - 데이터셋 0 건(I-65 집계)이라 결과는 바뀌지 않고 정의만 맞춘다.
+2. 코드 — `evaluation/Dataset/ast_conds.py` `_note_lowlevel`
+   - value 옵션 추출을 MemberAccess 검사 앞으로 옮기고, 호출 식이 `NewExpression` 이면 value 가 상수 0 이 아닐 때 `_eth("new_value", "new C{value: v}", where)` 를 기록하고 끝낸다.
+   - `new C{salt: s, value: v}()` 는 옵션 이름 목록에서 value 를 찾으므로 같은 길을 탄다. salt 만 있는 꼴은 기록하지 않는다.
+   - 상수 0 판정은 다른 value 꼴과 같은 `_zero(val, subst)`(callee 파라미터는 호출 경로 인자로 치환)이다.
+   - 데이터셋은 0.8 전용(DATASET_SELECTION)이라 옛 문법 `new C.value(v)()` 는 다루지 않는다.
+   - `gen_cases` 는 kind 와 무관하게 `value_transfers` 가 비어 있지 않으면 eth_transfer 로 두므로 고치지 않았다.
+3. 회귀 — `temp/test_gen_cases.py` 에 `NEWV_SRC`(contract Kid payable 생성자, contract NK) 6 단언을 더했다(AST Walk 만, 엔진 없음).
+   - mk `new Kid{value: v}()` → new_value. mkSalt `{salt: s, value: v}` → new_value. mkZero `{value: 0}` → 없음.
+   - mkZeroVia(`_mk(0)`) → 없음. mkVia(`_mk(a)`) → new_value. mkSaltOnly `{salt: s}` → 없음.
+4. 문서
+   - DECISIONS 27-46 끝에 덧붙임(사용자 원문·출처).
+   - SHAPE_DEFINITIONS_GENERATOR M7: sub 표에 `new_value` 행, 경계 사례의 "정의 밖" 문장을 결정 내용으로 바꿈. Yul create/create2 value 는 넣지 않았다는 줄을 더함(I-67 집계 7 건 모두 0).
+   - CASE_SCHEMA d2-b.4 항목에 판 안 덧붙임, `base_point.py` VERSION 주석.
+5. 생성기 판 처리(제안)
+   - 판 이름은 **d2-b.4 그대로** 둔다. 케이스의 `base_point.version` 이 판 이름이라 이름을 올리면 내용이 0 건 변화여도 모든 케이스 해시가 바뀐다. 그러면 "같은 입력이면 같은 케이스" 증거를 낼 수 없다.
+   - 재생성에서 케이스 내용이 하나라도 바뀌면 d2-b.5 로 올린다.
+   - 코드 쪽 추적은 CASE_SCHEMA d2-b.4 항목의 "판 안 덧붙임" 과 이 항목으로 한다.
+6. 실행 대기(검증 세션의 "탐침 끝" 뒤, 직렬)
+   - (1) `count_new_value.py` — 선정 타깃 컴파일 단위 전체의 `new X{…}` 집계(solc AST, 엔진 없음).
+   - (2) 회귀 `test_gen_cases`·`test_yul_static`(ast_conds 를 쓴다).
+   - (3) 같은 입력(`--boundary --defs pilot_defs.txt`)으로 `cases_b_I70` 에 재생성하고 `compare_b4_b4r.py cases_b cases_b_I70` 으로 비교한다.
+     - 케이스 파일 해시(manifest 제외, manifest 에는 생성 시각·시간 필드가 있다).
+     - manifest 요약(시각·시간·커밋 제외).
+     - eth_transfer 판정·기록이 바뀐 케이스 수, new_value 기록 수.
+   - 상태: 코드·문서 완료. 실행 결과를 덧붙인 뒤 검증을 요청한다.
+7. 검증 세션 의견(판 이름 유지 동의, 조건 셋) 반영
+   - 동의 근거(검증 세션 확인): 케이스의 generator 필드는 {version, engine_commit, slot_fingerprint, source_sha256} 이고 생성기 코드 지문은 없다. 0 건 변화면 케이스 파일이 바이트 단위로 같아야 한다.
+   - (a) 같음의 증거 = **manifest.json 을 뺀 케이스 파일 전부의 바이트 같음**이다. `evidence/cases_digest.py` 는 manifest 를 포함하므로 이 비교에 쓰지 않는다(manifest 에는 생성 시각·시간 필드가 있다). `compare_b4_b4r.py` 가 파일별 바이트 비교와 manifest 를 뺀 해시를 찍는다.
+   - (b) 주장: "d2-b.4 는 ast_conds 두 상태(수정 전 sha256 245d3136…59e8 = `before/ast_conds.py`, 수정 후 5d9d55dc…5cb3)에서 같은 케이스를 낸다". 비교 결과는 `runlogs/I-2026-12-12-70/compare_b4_b4r.txt` 에 남긴다(실행 뒤). CASE_SCHEMA d2-b.4 항목에도 적었다.
+     - 수정 전 상태는 d2-b.4 생성(I-68, 2026-12-12T20:36) 이후 ast_conds 를 고친 일이 없다는 것(I-69 는 기록만)에 기댄다.
+   - (c) 정적 집계 범위를 넓혔다(`count_new_value.py` 다시 씀).
+     - 타깃마다 컴파일 단위의 모든 소스(solc sources = import 폐포 전체, 라이브러리·callee 파일 포함)에서 `new X(…)` 를 센다. Walk 가 닿는 범위의 상한이다.
+     - 옵션별로 나눈다: none / value / salt / salt+value.
+     - 자리(타깃별)와 고유 자리(파일 바이트 sha256 + 오프셋)를 둘 다 센다. value 가 붙은 꼴은 리터럴 0 인지 적는다.
+8. 실행 결과(검증 세션 "탐침 끝" 뒤 직렬, 2026-12-13) — **I-70 실행 끝**
+   - (1) `count_new_value.log`
+     - 415 타깃, 컴파일 단위 415.
+     - `new X(…)` 자리: 옵션 없음 257(고유 134), salt 5(고유 5), value 0, salt+value 0. 옵션 없음에는 배열 `new T[](n)` 도 들어 있다.
+     - value 가 붙은 자리 0 → 이번 덧붙임으로 판정이 바뀔 수 있는 함수는 데이터셋 전체에서 0 이다.
+   - (2) `regress/`: test_gen_cases ok 128·fail 0(새 단언 6 포함), test_yul_static ok 14·fail 0.
+   - (3) `gen.log`(rc 0, `cases_b_I70`), `compare_b4_b4r.txt`
+     - 파일 목록 같음(100). manifest 요약 차이(시각·시간·커밋 제외) 없음. cases·invalid 같음.
+     - eth_transfer 판정·기록이 바뀐 케이스 0, new_value 기록 0.
+     - **바이트 같음(조건 (a))은 성립하지 않는다: 100 중 28 파일이 다르다.**
+       - 다른 곳은 28 파일 모두 `rule_a.index_vars` 딕셔너리의 **키 순서**뿐이다. 값(JSON 로드 비교)은 100/100 같다.
+       - `rule_a.index_vars` 를 정렬해 같은 형식으로 덤프하면 28 모두 바이트가 같다(`compare_order.txt`).
+       - 다른 28 은 모두 index_vars 가 2 개 이상인 40 파일 안에 있다.
+       - engine_commit 은 두 쪽 모두 ce923f2…+dirty(HEAD 그대로)다.
+     - 원인(기존 결손, I-70 과 무관): `engine_api._mark_index_vars` 가 `for nm in full:`(문자열 set)로 `_index_vars` 를 채운다. set 순회 순서는 프로세스의 해시 시드(PYTHONHASHSEED 무작위)를 따르므로, 생성기 작업자 프로세스마다 키 순서가 달라진다.
+       - `index_vars_info()["unknown"]` 도 set 에서 온 list 다. 이번 파일럿에서 unknown 이 2 개 이상인 파일은 6 개이고, 이번 두 생성에서는 순서가 같았지만 같은 위험이 있다.
+       - test_determinism(D2-42)은 엔진 상태·작업량을 보고 케이스 바이트는 보지 않아서 이것을 잡지 못했다.
+     - 따라서 "d2-b.4 는 ast_conds 두 상태에서 같은 케이스를 낸다" 는 **값 수준에서 성립하고, 바이트 수준에서는 이 기존 순서 결손 때문에 성립하지 않는다.** d2-b.4 자체가 같은 코드로도 바이트 재현이 안 된다.
+   - 제안(검증 세션 판단 요청 — 파일럿 판 바이트가 바뀌므로 아직 고치지 않았다)
+     - (가) 생성기에서 정규화: `gen_cases.py` 가 `rule_a = {"index_vars": dict(sorted(…)), "unknown": sorted(…)}` 로 쓴다. engine_api 의 `_mark_index_vars`·`index_vars_info` 도 정렬한다(비코어, deps 지문 밖).
+     - (나) 확정 d2-b.4(`cases_b`)는 다시 생성하지 않는다. 그 두 필드만 제자리에서 정렬해 다시 쓰고, 다시 쓴 판과 정렬한 재생성(`cases_b_I70` 을 같은 방식으로)이 바이트 같음을 보인다. 값은 바뀌지 않는다.
+     - 판 이름은 (나)를 하면 케이스 바이트가 바뀌므로 d2-b.4 로 둘지 d2-b.4.1 로 할지 정해야 한다. 값 불변이라 d2-b.4 를 유지하되 해시를 새로 적는 쪽을 권한다.
+   - 상태: 검증 요청.
+
+
+## I-2026-12-12-71 — 케이스 바이트 정규화(rule_a 정렬, 27-50), cases_b 제자리 정렬, 재현 목록 운영(C-23)
+
+runlogs: `evaluation/reviews/runlogs/I-2026-12-12-71/` (고치기 전 사본 `before/`: engine_api.py·gen_cases.py·base_point.py·CASE_SCHEMA.md, 원래 d2-b.4 `before/cases_b_d2b4_orig/`).
+
+1. 근거
+   - VERIFY_I-2026-12-12-70 §3: (가)(나)를 결함 수정으로 진행하고, 판 이름은 d2-b.4 를 유지한다.
+   - 사용자 승인 "응 그렇게 진행해줘"(검증 세션 창, 2026-12-13).
+   - 결함: I-70 §8, `rule_a.index_vars` 키 순서가 해시 시드를 따른다.
+2. (가) 코드(비코어, deps 지문 밖)
+   - `engine_api._mark_index_vars`: `for nm in sorted(full):`. `index_vars_info()["vars"]` 키가 이름순이 된다. `_index_unknown` 은 원래 `sorted(unknown)` 이었고, 그래서 `_index_warning` 문구 순서도 이미 정해져 있다.
+   - `gen_cases.py`: 새 `_rule_a(ia)` 가 index_vars 키와 unknown 을 정렬해 케이스에 쓴다.
+   - 케이스에 들어가는 다른 set 유래 값 훑기
+     - gen_cases: const_diff·yul_static·ast_only/engine_only·eth_transfer·slot_check 는 원래 sorted 다.
+     - base_point
+       - guard_equal 은 원래 sorted 다.
+       - **`_pick_move` 후보(set → list, 같은 순위면 set 순서)와 `build_case` 의 `p0["loop_keys"]` 순회를 정렬했다.** 앞의 것은 같은 순위 후보가 있으면 옮길 칸 선택이 시드를 따를 수 있었다.
+       - 이번 파일럿 100 에서는 값 변화 0 이다(아래 4).
+     - make_cases·ast_conds: set 속성(fixed·write_paths·read_paths·_call_straight 등)은 소속 검사에만 쓰이고, 케이스로 나가는 목록은 sorted 이거나 AST 순서다(grep 훑기).
+     - 경험 증거: 해시 시드가 다른 세 생성(I-68 원 생성, I-70 재생성, 아래 시드 4242)에서 `rule_a.index_vars` 말고는 바이트 차이가 없었다.
+3. (나) 확정 d2-b.4 제자리 정렬 — `sort_rule_a_inplace.py`, `sort_cases_b.log`
+   - 먼저 100 파일 모두 "읽고 gen_cases 와 같은 방식으로 다시 쓴 바이트 = 원본" 을 확인했다(형식 재현 실패 0).
+   - 두 필드만 정렬해 29 파일을 다시 썼다. I-70 비교의 28 보다 하나 많은 것은 원 생성과 I-70 재생성의 순서가 우연히 같았지만 이름순은 아니었던 파일이 하나 있기 때문이다.
+   - 값 비교 `diff_cases.py before/cases_b_d2b4_orig cases_b -v`: 100/100, 바뀐 필드 0(`diff_cases_orig_sorted.txt`).
+   - manifest.json 은 그대로다. 파일 해시가 없어 바이트도 같다.
+   - 해시
+     - 새 cases_b, `cases_digest.py`(manifest 포함): e15281a09854fee7a92dc60ab45a5ae56b6c6096c60deef79645cb74e24bb609. 옛 값은 de0e97fe…
+     - manifest 를 뺀 케이스 파일 해시: d2c88039558722f23122a374e6e1a024a3413afe5ebe19d72a28ef73d2da6717.
+4. 바이트 재현 증거(주 증거)
+   - (가) 뒤 `PYTHONHASHSEED=4242`(작업자 프로세스도 이 값을 물려받는다)로 `cases_b_I70b` 를 다시 생성했다(`gen.log`, rc 0).
+   - `compare_sorted_b4_vs_I70b.txt`: manifest 를 뺀 케이스 파일 100/100 바이트 같음, 해시 d2c88039… 양쪽 같음. manifest 요약 차이(시각·시간·커밋 제외) 없음. eth_transfer 변화 0.
+   - `diff_cases_sorted_vs_I70b.txt`: 값 차이 0.
+   - 알릴 점: 재생성이 도는 중에 `gen_cases.py` 를 `_rule_a` 함수로 묶는 리팩터링(출력 같음)을 저장했다. 그 뒤에 뜬 작업자는 새 코드를 읽었다. 출력이 100/100 바이트 같으므로 결과에는 영향이 없다.
+5. 회귀 — `regress/summary.txt`
+   - test_gen_cases·test_determinism·test_index_deps·test_input_model·test_gen_cap·test_yul_static·test_dataset_regressions·test_entry_cell·test_key_rewrite 모두 rc 0, FAIL 줄 0.
+   - test_gen_cases 에 seed_part 를 더했다. index 변수 5 개 함수(SEED_SRC)의 B0 케이스 + rule_a 를 별도 프로세스에서 시드 1·2·3·4242 로 만들어 같은 바이트이고, index_vars 키는 이름순이다(4 ok).
+   - 고치기 전 실패 증거는 I-70 의 재생성 비교(28/100 바이트 다름, `runlogs/I-2026-12-12-70/compare_b4_b4r.txt`·`compare_order.txt`)다.
+6. 파일 해시(sha256 앞 12): engine_api.py e97bc80b1838 → ff524fd89041, gen_cases.py 9a4c4877e612 → b6d78c81078b, base_point.py f46fac1a8f53, temp/test_gen_cases.py 319f7af20d2f.
+7. 문서
+   - DECISIONS 27-50(바이트 정규화, 사용자 승인 원문)과 C-23(재현 목록 운영 + 범위 조정·보충, 사용자 원문 셋)을 넣었다.
+   - CASE_SCHEMA d2-b.4 항목에 바이트 정규화·옛/새 해시·비교 경로를 적었다.
+8. 재현 목록: 사용자 범위 조정("디벨롭 과정에서는 필요하면 하고 필요없으면 안해도 되고")에 따라 REPRO_impl.csv 는 이번에 만들지 않았다.
+   - 실험 완성 때 논문의 정의·수치·표가 기대는 구현 쪽 산출물 전부를 올린다: 데이터셋 선정, 케이스·판정 목록, 엔진 측정, 정적 집계, 회귀·사례, 의존성 빌드·엔진 지문, 칸 덮기 감사.
+9. 상태: 검증 요청. 정렬 끝 — baseline anvil 실행을 시작해도 된다.
+
+## I-2026-12-12-72 — VERIFY_I-71 통과, 판 해시 갱신 확정, 엔진 실행 멈춤
+
+1. VERIFY_I-2026-12-12-71
+   - 모두 성립했다. 검증 세션이 회귀 56/56 rc 0 을 다시 돌렸다(engine_api 가 바뀌어서).
+   - cases_b 와 cases_b_I70b 는 100/100 바이트 같다. base_point 의 두 곳은 순회만 정렬한 것이고, 파일럿 값 변화는 0 이다.
+2. 판: d2-b.4 이름 유지, 해시 e15281a09854fee7a92dc60ab45a5ae56b6c6096c60deef79645cb74e24bb609(cases_digest, manifest 포함)를 확정했다. 정렬 전 de0e97fe… 은 I-68 검증 값이다.
+3. 조율: baseline 이 anvil 실행(합성 → 투영 100 → 그림자 100 → l2)을 진행하는 동안 구현 세션은 엔진·생성기를 실행하지 않는다. 코드·문서 작업은 할 수 있다. 검증 세션이 끝을 알린다.
+
+## I-2026-12-12-73 — 기록: 섭동 상한 K = 31(C-24), 미결 F-23(케이스 상태의 도달 가능성)
+
+1. 검증 세션이 전달한 사용자 결정: "일단 그렇게 진행해줘. 논리는 고민해봐야겠다."(2026-12-13). 물은 질문은 "섭동 재실행 상한을 K=31 회로 고정하고 (가) 확정 실행을 진행할까요?" 였다.
+   - DECISIONS C-24 를 넣었다: K = 31, `PERTURB_TRACES_MAX`.
+     - 근거: 나머지 99 함수 합 약 341 s 를 ve.merge 누적 섭동 시간에 댔다(31 회째 335.6 s, 32 회째 345.8 s). 시간으로 한 번 정하고 횟수로 고정한다(27-50 결정성).
+     - 하네스 판이 바뀌면 같은 방법으로 다시 정한다.
+   - 대체 대상: 잠정 48 회·490 s 식은 DECISIONS 에 항목이 없었고 LOG_baseline 에만 있었다. 그래서 갱신하지 않고 새 항목에 "대체" 로 적었다.
+   - 하네스 코드(case_v2.py)는 baseline 몫이라 이 세션은 고치지 않았다.
+2. DECISIONS F-23(미결, 결정 아님): 케이스 상태가 실제 트랜잭션으로 도달 가능하지 않을 수 있다.
+   - 예: ve.merge 에서 epoch=20 인데 point_history[20] 이 빈칸이고, locked[1].end=40 이다.
+   - 이 때문에 255 주 반복의 최악 경로가 나온다.
+   - 선택지는 (a) 설계로 밝힘, (b) 위협 요인, (c) 생성기 일관성 규칙이고, 사용자가 고민 중이다.
+   - 구현 세션 의견(참고): (c)는 입력 모델 27-0("사용자가 칸 값을 정한다")을 생성기 쪽에서 좁히는 것이다. 규칙을 어디까지 둘지(같은 mapping 의 관련 칸, 시간 단위, 만료) 정의가 끝없이 커질 수 있다. 그래서 (a)+(b) 쪽이 비용이 작다. 결정은 사용자 몫이다.
+3. 엔진·생성기 실행 없음. 상태: 기록. baseline 이 하네스 판(K=31 + generation_cap 표시)을 고친 뒤 (가) 100 을 돈다.
+
+## I-2026-12-12-74 — F-23 에 baseline 사실·세션 의견 덧붙임, 엔진 실행 멈춤
+
+1. 검증 세션 요청으로 DECISIONS F-23 에 두 가지를 덧붙였다.
+   - baseline 사실 [1]–[5](LOG_baseline B-2026-12-13-99 §7): 하네스는 도달 가능성을 보지 않는다, 세 도구가 같은 가정을 물려받는다, 섭동이 비도달 상태를 더 만든다, 절대 시간의 대표성이 떨어진다(ve.merge 507k step), 의심 표지(0 값 읽기·상한까지 도는 루프)를 줄 수 있다.
+   - 선택지 (a)(b)(c)와 헷갈리지 않게 사실에는 번호를 붙였다.
+   - 구현 세션 의견((a)+(b) 쪽이 비용이 작다)은 "세션 의견(결정 아님)" 으로 따로 표시했다.
+2. 조율: baseline 이 (가) 100 확정 실행(새 하네스 판, K=31)을 시작했다. 끝났다는 알림이 올 때까지 엔진·생성기를 실행하지 않는다.
+
+## I-2026-12-12-75 — 생성자 외부 의존 집계(ctor_deps), immutable 공급(d2-b.5 코드), DECISIONS C-25–C-28·27-51
+
+runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/` (고치기 전 사본 `before/`: ast_conds·make_cases·gen_cases·storage_paths·base_point·CASE_SCHEMA·test_gen_cases).
+
+1. 근거(검증 세션 전달)
+   - 사용자 결정 원문: "응 그렇게 진행해줘 다만 너가 직접 진행하지 말고 구현 세션과 baseline 세션에게 각자의 맡는 역할을 배분에서 그 세션들에서 진행하게 하고 너는 그 프로세스에 대한 검증과 결과 자체에 대한 검증을 수행해줘".
+   - 보수적 비교, 생성자 건너뛰기, B.1 새 항목 셋을 확정했다.
+   - (a) 는 잠시 보류됐다가 풀렸다: "제안한대로 하자" · "아 알겠어 그렇게 해"(배분 C-28).
+2. (a) 생성자 외부 의존 정적 집계 — `evaluation/Dataset/ctor_deps.py`(새 파일, solc AST 만, 엔진 없음), 판 ctor-deps-2
+   - 배포 대상은 case_v2.harness_for 와 같은 분기다: 일반 계약은 `contract`, internal·abstract 는 `harness_subcontract`(`__H is C`, 폐포는 C 와 같다), `library` 는 생성자가 없다.
+   - 생성 폐포는 선형화의 기반부터 실제 배포 순서다: 상태변수 초기식(constant 제외) → 상속 지정자 인자 → 생성자 modifier·본문. 내부·super·기반 이름·using-for·라이브러리(internal·public)·`new X` 생성자를 재귀로 따라가고, 파라미터는 호출 지점 인자로 치환한다.
+   - 지점 kind: msg_sender / arg_or_state / computed / constant_addr / self / other / lowlevel / new_contract / yul_call.
+     - 지점마다 수신자 뿌리 `root` 를 남긴다: `param:`·`state:`(생성자 파라미터 대입이면 `<-param:`)·`msg.sender`·`computed:<식>`·`const:`.
+     - 함수마다 `receivers`(서로 다른 root 수 = R_dep), `receivers_list`, `new_contracts`, `library_link`, `in_try_sites`, `in_branch_sites` 를 낸다. 형식은 baseline B-103 요구대로다.
+   - 실행: 파일럿 `ctor_deps_pilot.log`(23 s), 전체 `ctor_deps_all.log`(81.5 s).
+   - 출력(sha256)
+     - `evidence/ctor_deps_pilot.json` d95c69ef4120…, `.csv` c5f8257cadec…
+     - `evidence/ctor_deps_all.json` 383fc459500e…, `.csv` 52b1a8738c64…
+     - 스크립트 d38d69bbd3d9…, norm_sources manifest 8e54ebe75d15…
+   - 전체 415 타깃·2,653 함수
+     - status ok 2,653, compile 실패 0. deploy: contract 1,425 · harness_subcontract 779 · library 449.
+     - 의존 ≥1 함수 356, 수신자 ≥1 함수 313, 수신자 합 415. 분포: 0 은 2,340, 1 은 223, 2 는 78, 3 은 12.
+     - new_contract 함수 43, library_link 함수 7, 의존이 있는 배포 계약 35.
+     - kind 별 함수: msg_sender 25, arg_or_state 245, computed 24, lowlevel 61, new_contract 43. other·self·yul_call·constant_addr 는 0 이다.
+   - 파일럿 100: 의존 ≥1 은 12 함수(배포 계약 8)다.
+     - 확인 기준: ctor_revert 9 모두 ≥1 이다.
+       - PrimitiveEngine 4 = msg_sender(`IPrimitiveFactory(msg.sender).args()`).
+       - Tranche = msg_sender + computed(`trancheFactory = ITrancheFactory(msg.sender)`, getData 결과).
+       - ArthPool·ArthLendingAMO = arg_or_state(`state:_COLLATERAL<-param:__collateralAddress`·`state:collateralToken<-param:_collateralAddress` 의 decimals()).
+       - UniswapPairOracle = param:factory(getPair) + computed(pairFor 결과 `_pair` 5 지점) → 수신자 2.
+       - RewardsManager = 수신자 1(`state:rewardToken<-param:_rewardToken`), 지점 2(SafeERC20 의 고수준 allowance + Address 저수준 call). baseline 기대값과 같다.
+     - 생성자가 통과한 90 중 의존 ≥1 은 3 함수다.
+       - CErc20Delegator.redeem·approve: 저수준 `callee.delegatecall(data)` 다. 결과를 assembly 로 검사하지만, 코드 없는 주소로의 delegatecall 은 성공(1)을 돌려줘 0·별칭·1 인자 모두 되돌려지지 않는다.
+       - TokenVault._sendETHOrWETH: `ISettings(settings).min/maxReserveFactor()` 2 지점이 in_branch 다. 생성자의 `_mint` → `_beforeTokenTransfer(address(0), …)` 에서 `_from != address(0)` 이 거짓이라 닿지 않는다.
+     - CToken.seizeInternal(abstract): deploy harness_subcontract, 의존 0. 하네스 H1 abstract_unimplemented 로 배포에 가지 않는다(baseline 이 따로 표시).
+   - 알려 둘 한계
+     - 같은 주소가 두 root 로 나뉠 수 있다. 예: CErc20Delegator 의 `param:implementation_` 과, `_setImplementation` 안에서 대입된 `state:implementation`. `<-param` 은 생성자 본문의 직접 대입만 본다. 그래서 receivers 는 이런 경우 과대다.
+     - 정적 집계라 분기가 실제로 닿는지는 보지 않는다(in_branch 표시로 남긴다).
+3. (b) immutable 공급 점검 — `immutable_audit.py` → `immutable_audit.json`(파일럿 100, solc AST)
+   - immutable 이 있는 함수는 25 개다. 갈래(init)·읽음(Walk.reads)·케이스 state 줄을 대조했다.
+     - ctor·읽음·케이스 있음 25. ctor·읽지 않음·케이스 있음 8. ctor·읽지 않음·없음 69. const_expr·읽지 않음·없음 2(SpaceMonkey deadAddress). self·읽지 않음·없음 2(AOC_BEP __self).
+     - **실행 경로가 읽는데 케이스에 없는 immutable 은 0 이다 — 생성기 결함은 정적으로 보이지 않는다.**
+   - baseline 13 행(런타임 코드에 있음)은 모두 "읽지 않음" 쪽이다.
+     - 예: ve._transferFrom·_mint 의 token, WhitePaper.utilizationRate 의 blocksPerYear. blocksPerYear 는 상수식이 아니라 생성자 인자 대입이다.
+     - "실제로 읽는가" 의 정답은 baseline trace(H3 `immutable_unprovided_read`)다. 교차 확인을 기다린다.
+   - IQDebug 쪽(엔진 `EnhancedSolidityVisitor` 387–396 확인)
+     - 상수식 immutable 은 constant 다(입력 아님).
+     - `address(this)` 등 상수식이 아닌 초기식이나 생성자 대입은 입력 칸이다(읽을 때).
+   - 그래도 생성자를 건너뛰면 남는 구멍이 있다: 값이 소스로 정해지는 immutable 은 엔진 입력 칸이 아니어서 케이스에 없고, 읽으면 하네스에서 0 이 된다. **생성기 수정(d2-b.5, 코드만·아직 생성 안 함)**:
+     - `ast_conds.fixed_immutables(ast, contract)`: 선형화의 immutable 중 선언 초기식이 있고 재대입(튜플 대입 포함)이 없는 것을 고른다. 상수식이면 `const_expr`(값 = contract_constants 계산), `address(this)` 면 `self` 다.
+     - `gen_cases`: 그중 케이스 state 줄이 아닌 것을 새 칸 `immutable_fixed[{name, declared_in, type, init, value, code_refs}]` 로 싣는다. `storage_paths.annotate_case` 가 state 줄과 같은 방식으로 code_refs(없으면 null + 사유)를 붙인다.
+     - `make_cases.Builder(self_immutables=…)`: `immutable x = address(this)` 가 입력 칸이면 값 = `self`(IQDebug id 1)다.
+     - `base_point.VERSION = "d2-b.5"`.
+     - 파일럿 예상 변화: immutable_fixed 가 AOC_BEP 2(__self = self)·SpaceMonkey 2(deadAddress = 상수값)에 붙는다. 입력 칸·값 변화는 0 으로 본다. 재생성으로 확인한다.
+   - 회귀: `test_gen_cases` immutable_part 6 단언을 더했다(fixed_immutables 갈래 3, self 칸 값, 상수식은 칸 아님). **아직 실행하지 않았다** — 엔진 실행 창이 필요하다.
+4. (c) DECISIONS
+   - C-25 보수적 비교, C-26 생성자 건너뛰기(모든 함수, immutable 처리), C-27 B.1 새 항목 셋, C-28 역할 배분(물은 질문·원문).
+   - 27-51 값이 소스로 정해지는 immutable(d2-b.5).
+   - EXPERIMENT_PLAN §0.6-2 는 baseline 이 고친다(C-26 에 적음).
+5. 실행 대기(검증 세션이 순서를 잡는다)
+   - 회귀: test_gen_cases(immutable_part 포함)·test_dataset_regressions 등 관련분.
+   - 파일럿 d2-b.5 재생성 + d2-b.4 대비 비교(diff_cases).
+6. 상태: (a) 검증 요청. (b)(c)는 코드·문서 완료, 실행 대기.
+
+## I-2026-12-12-76 — VERIFY_I-75 통과, 회귀·d2-b.5 파일럿 생성, 판 교체
+
+runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분).
+
+1. VERIFY_I-2026-12-12-75: 모두 성립했고, 실행 창이 열렸다.
+   - 남길 한계(검증 세션 요청): ctor_deps 의 수신자 root 가 같은 주소를 param/state 둘로 나눠 과대 계산한다(CErc20Delegator `param:implementation_`·`state:implementation`).
+   - "state←param" 합치기를 생성자 본문 직접 대입뿐 아니라 폐포의 모든 경로(내부 호출 안 대입 포함)에 일관되게 쓰면 줄어든다. 실험 완성 전 손볼 거리로 남긴다.
+2. 회귀 — `regress/summary.txt`: test_gen_cases·test_dataset_regressions·test_storage_paths·test_gen_cap·test_yul_static·test_input_model·test_ast_constants·test_slot_audit 모두 rc 0, FAIL 0.
+   - 새 immutable_part 6 ok.
+   - 고치기 전 판에는 `ast_conds.fixed_immutables`·`Builder(self_immutables)` 가 없다. 그래서 새 단언은 고치기 전 코드에서 실행조차 되지 않는다. 고치기 전 실패 로그는 따로 만들지 않았다.
+3. 생성: `gen_cases.py --boundary --defs pilot_defs.txt --out runlogs/I-2026-12-12-75/cases_b_new`(`gen.log`, rc 0, 100 함수).
+4. 비교 — `diff_cases_b4_b5.txt`(d2-b.4 e15281a0… 대 d2-b.5)
+   - 100/100 대응. 바뀐 케이스 4, 바뀐 최상위 필드는 `immutable_fixed` 하나뿐이다.
+     - AOC_BEP.transferFrom·updateUserInfo: `__self`(UUPSUpgradeable, init self, value "self", code_refs 4).
+     - SpaceMonkey._getRValues·transferToAddressETH: `deadAddress`(SpaceMonkeyStorage, const_expr, value 57005 = 0xdead, 소스와 같음, code_refs 12).
+   - 입력 칸·값·completeness 변화 0. manifest 요약은 generator d2-b.4 → d2-b.5 만 다르다(시각·시간·커밋 제외).
+   - completeness full 49 / partial 25 / unsupported 26(yul 14 · eth_transfer 6 · library_storage_param 6).
+5. 판 교체
+   - `evaluation/Dataset/cases_b` = d2-b.5. 해시는 cases_digest(manifest 포함) ecbc932327b1a5a0099f13ce9c05bd3ebaa90e0072b3ca8ebc84327a3922d275, manifest 를 뺀 케이스 파일 해시 6ec808053e2a22cee234a1a671a7fbf89344486e19174f99f3cd81c9f5cddb81.
+   - `_export` 를 다시 만들었다(cases.csv 100 줄, unfilled.csv 177 줄, `export.log`).
+   - d2-b.4(e15281a0…)는 `runlogs/I-2026-12-12-75/cases_b_d2b4/` 에 보관했다.
+6. 상태: 검증 요청. baseline 하네스가 `immutable_fixed` 를 읽어 (가) 입력으로 쓴다.
+
+## I-2026-12-12-77 — VERIFY_I-76 통과, d2-b.5 현행 판 확정, 엔진 실행 멈춤
+
+1. VERIFY_I-2026-12-12-76: 성립했다.
+   - 해시 ecbc9323…(d2-b.5), 보관본 e15281a0…(d2-b.4).
+   - diff_cases 결과는 4 케이스의 immutable_fixed 뿐이다.
+   - 검증 세션이 회귀 56/56 rc 0 을 다시 돌렸고, 판정 독립 감사가 d2-b.4 와 행 단위로 같다(49/25/26).
+2. 조율: baseline 이 anvil 실행(imm_probe → 90 행 대조 → (가))을 진행한다. 끝났다는 알림이 올 때까지 구현 세션은 엔진·생성기를 실행하지 않는다.
+
+## I-2026-12-12-78 — baseline (가) 확정 실행 끝, immutable 교차 확인 일치(메모)
+
+1. baseline (가) 확정 실행(b5_ga100c)이 끝났다(검증 세션 알림, anvil 0). 엔진·생성기 실행 금지가 풀렸다. 다음 baseline 실행((나) 주입)은 K 사용자 답 뒤에 하고, 검증 세션이 그 전에 알린다.
+2. immutable 교차 확인(VERIFY_B-2026-12-13-108 §2)
+   - 정적 판정(`runlogs/I-2026-12-12-75/immutable_audit.json`)과 하네스 trace 가 "읽는데 케이스에 없음 0" 에서 일치한다.
+   - 집합 차이 8 행 가운데 4 행은 immutable_fixed 패치다(의도).
+   - 나머지 4 행은 정의 차이다.
+     - 정적은 계약 계층에 **선언된** immutable 을 세고, 하네스는 배포 런타임 코드의 `immutableReferences` 에 **있는** 것만 센다.
+     - 해당: ConsiderationInternal._transfer·ConsiderationInternalView._domainSeparator·ConsiderationPure._verifyProof, Tranche `_underlyingDecimals`(생성자 전용).
+   - 메모(지금 고치지 않음): 정적 판정을 다시 쓸 때는 런타임 refs(`storage_paths.Unit.immutables`)로 거르면 두 쪽이 같은 집합을 낸다.
+
+## I-2026-12-13-79 — DECISIONS C-24(K=31) 덧붙임: d2-b.5 에서 다시 센 K=27, 31 고정 유지·변동 기록만
+
+1. 사용자 결정(검증 세션 전달): 질문 "K 는 31로 고정한 채 이 변동을 기록만 하고, 다음 단계인 (나) 주입 확인으로 넘어갈까요?" → 답 "응 그렇게 진행해줘".
+2. `evaluation/DECISIONS.md` C-24 줄 끝에 덧붙임(2026-12-13)을 넣었다. 다른 줄은 바꾸지 않았다.
+   - 내용: 생성자 건너뛰기 판(d2-b.5, b5_ga100c)에서 같은 공식으로 다시 세면 K=27(회당 평균 11.93 s), b4_ga100 에서는 31(10.0 s). 판정 꼴은 27–31 사이에서 같다. 31 고정 유지, 변동은 기록만.
+   - 출처: LOG_baseline B-2026-12-13-108 6, VERIFY_B-2026-12-13-108, 위 사용자 답.
+   - 수정 전 사본: `runlogs/I-2026-12-13-79/before/DECISIONS.md`(sha256 de423ec96a21…) → 수정 후 410b683e3af4…. CRLF 353 줄 유지, 달라진 줄은 C-24 한 줄(0 기준 225).
+3. 실행 정지: baseline (나) 주입 25×3 이 끝났다는 검증 세션 알림이 올 때까지 엔진·생성기·build_deps·회귀를 돌리지 않는다. 이번 항목은 문서 수정만이고 엔진을 돌리지 않았다.
+
+## I-2026-12-13-80 — I-79 검증 성립(회신 메시지가 기록), 실행 정지 계속
+
+1. 검증 세션 회신: I-79 성립. before/after sha256(de423ec96a21 → 410b683e3af4), CRLF 353 유지, 달라진 줄은 C-24 한 줄. 덧붙임 문구와 사용자 답·질문 원문이 전달 내용과 같다.
+2. 참고(고치지 않음): C-24 본문의 "하네스 판이 바뀌면 같은 방법으로 다시 정한다"와 덧붙임("다시 셌지만 31 유지")이 나란히 있어, 다음 판 변경 때 K 를 바꿀지는 문장만으로 정해지지 않는다. 이번 결정은 이번 판에 대한 것이다. 다음 판 변경 때는 검증 세션이 다시 세어 사용자에게 올린다.
+3. 실행 정지 계속: baseline (나) 주입 25×3 이 끝나 검증 세션이 해제를 알릴 때까지 엔진·생성기·build_deps·회귀를 돌리지 않는다.
+
+## I-2026-12-13-81 — F-23 해결 (a)+(b) 를 DECISIONS 에 반영(A.1-11·C-29·C-2/E-7 연결·F-23 닫음), C-24 덧붙임 셈법 문구 정정
+
+1. 사용자 결정(검증 세션 전달): F-23 선택지 (a) 설계로 밝힌다·(b) 위협 요인으로 적는다·(c) 생성기 일관성 규칙, 검증 세션 제안 "(a)+(b) 권장, (c) 는 피함" → 답(원문) "응 a+b로 할게". (c) 는 하지 않는다(생성기 변경 없음).
+2. `evaluation/DECISIONS.md` 수정(문서 작업, 엔진 실행 없음). 수정 전 사본은 `runlogs/I-2026-12-13-81/before/DECISIONS.md`(sha256 410b683e3af4…)이고, 수정 후는 e769321d8816… 이다. CRLF 353 → 355 줄(LF 단독 0). 달라진 곳은 여섯 군데다.
+   - (가) A.1 에 11 번을 새로 넣었다(0 기준 28 뒤). "케이스 상태는 사용자가 칸 값을 정한 가정 상태이며 트랜잭션 열로 도달 가능함을 요구하지 않는다." 근거로 baseline 사실 [1][2](LOG_baseline B-2026-12-13-99 §7)를 붙이고, (c) 를 하지 않는다는 것도 적었다.
+     - 놓은 자리: 전달문은 "입력 모델(27-0 계열)" 이었다. 그러나 27-0 은 "엔진이 키 단위로 거부한 입력 → unfilled" 라는 B.3 생성기 항목이다. 입력 모델 원칙은 A.1(1 "입력하지 않으면 ⊤"·3 "입력은 진입 시점 제약")이므로 A.1 끝에 넣었다. 검증 세션이 다른 자리를 원하면 옮긴다.
+   - (나) C 에 29 번을 새로 넣었다(C-28 뒤). 위협 요인을 공정성(같은 상태를 받음, [1][2])과 대표성(절대 비용이 합성 최악 경로에서 나옴, [3][4])으로 나눠 적었다. 대표 사례는 ve.merge(point_history[20] 빈칸 → 255 주 반복, 507k step, I45·C-22, locked[1].end=40)이고, 표지 [5] 는 판정이 아니라는 점도 적었다.
+   - (다) C-2 와 E-7 의 reachable-state 위협 요소 문장 끝에 "(케이스 상태의 도달 가능성은 A.1-11·C-29)" 연결을 더했다.
+   - (라) F-23 을 닫았다: 취소선 + "해결: (a)+(b), 사용자 확정 2026-12-13", 옮긴 곳 A.1-11·C-29. 미결 때 문구는 before/ 사본과 LOG_impl I-73·I-74 로 가리킨다.
+   - (마) 검증 세션 제안(사후 표지 [5] 로 함수 수 + 그 함수를 뺀 민감도, baseline 이 사후 집계 스크립트로 냄, B-2026-12-13-112)은 F-23 닫은 줄 안에 "검증 세션 제안 — 확정 결정 아님" 으로 따로 표시했다. 확정 절(A·C)에 넣지 않은 이유는 머리말 2("미결·보류·후보·제안은 싣지 않는다")다.
+   - (바) C-24 덧붙임(I-79) 문구를 정정했다. "같은 공식으로 다시 세면 K = 27" 이 baseline 기록과 어긋났다. B-108 6 의 27 은 "준비 + K × 회당 평균 ≤ 나머지 합" 으로 센 값이고, 31 은 B-99 에서 "섭동 누적 시간만" 으로 정했다. B-2026-12-13-111 3 도 "두 셈법이 다르다" 고 적었다.
+     - 정정 문구: "B-108 6 의 셈(준비 + K × 회당 평균 ≤ 나머지 합)으로 다시 세면 K = 27(회당 평균 11.93 s)이고, b4_ga100 의 회당 평균은 10.0 s 였다. 31 을 정할 때의 셈(섭동 누적 시간만, B-99)과는 셈법이 다르다(B-111 3)."
+     - "b4_ga100 에서는 31" 도 셈법이 다른 두 값을 나란히 놓은 것이라 뺐다. 사용자 결정(31 고정·변동 기록)은 그대로이고 사실 서술만 고쳤다.
+3. 실행 정지는 계속된다. baseline (나) 주입이 도는 중이다. 이번 항목은 문서만 고쳤다.
+
+## I-2026-12-13-82 — I-81 검증 성립(회신 메시지가 기록), C-24 는 사용자 답 대기·실행 정지 계속
+
+1. 검증 세션 회신: I-81 성립.
+   - 해시 410b683e3af4 → e769321d8816, CRLF 355 줄, 바뀐 곳 여섯 군데를 확인했다.
+   - A.1-11 자리는 맞다. 검증 세션이 "27-0 계열" 전달이 부정확했다고 인정했다.
+   - 제안을 F-23 줄 안에 둔 처리는 머리말 규칙에 맞다.
+2. C-24 정정도 맞다. 검증 세션이 결과 파일로 다시 셌다.
+   - 셈은 B-108 6 의 셈(준비 + K × 회당 평균 ≤ 나머지 합)으로 맞췄다.
+     - b4_ga100: ve.merge 324.55 s(섭동 310.71·준비 13.84·회당 10.02), 나머지 99 합 312.0 → K = 29.
+     - b5_ga100c: 같은 셈으로 K = 27.
+     - 같은 셈법에서 K 는 27–29 로 흔들린다. 31 은 다른 셈(섭동 누적만, B-99)에서 나온 값이다.
+   - K = 31 이면 ve.merge 한 함수가 나머지 99 합을 넘는다: b4 324.55 > 312.0, b5 385.97 > 338.8.
+   - 이 사실은 검증 세션이 사용자에게 보고한다. DECISIONS 에 더 적을지는 사용자 답이 오면 전달받는다. 그때까지 C-24 는 고치지 않는다.
+3. 실행 정지는 계속된다(baseline (나) 주입 중).
+
+## I-2026-12-13-83 — C-24 기준 문장 정정(준비 시간 뺀 섭동 시간 기준, 준비 넣으면 4–14 % 넘음), F-23 표지 집계 확정 → C-29 끝
+
+1. 사용자 결정(검증 세션 전달): 답(원문) "응 그냥 다 제안한대로 할게 논문에 자세히 설명안할수도 있을 것 같아. 어느정도만 해도 되지 않을까".
+   - 물은 질문: K 31 유지, 결정 문서의 K 기준 문장만 정정.
+   - 검증 세션 해석: "다 제안한대로" 에는 열려 있던 제안 둘(C-24 정정·F-23 표지 집계)이 들어간다. 이 해석은 사용자에게도 알렸다.
+   - 뒷부분("논문에 자세히 … 어느정도만")은 논문 서술 수준에 대한 생각이라 결정으로 적지 않았다. 출처 인용 옆에 그렇게 밝혔다.
+2. `evaluation/DECISIONS.md` 수정(문서만). 수정 전 사본은 `runlogs/I-2026-12-13-83/before/DECISIONS.md`(e769321d8816)이고, 수정 후는 8c2151cb96e5 이다. CRLF 355 줄 그대로(LF 단독 0). 달라진 줄은 C-24·C-29·F-23 세 줄이다.
+   - (가) C-24 본문 기준 문장 뒤에 사실을 붙였다.
+     - 31 은 준비 시간을 뺀 섭동 누적 시간으로 기준에 댄 값이다.
+     - 준비를 넣으면 K=31 에서 ve.merge 가 나머지 99 합을 넘는다: b4_ga100 324.55 s 대 312.0 s(약 4 %), b5_ga100c 385.97 s 대 338.8 s(약 14 %).
+     - 같은 셈이면 b4 는 K=29(준비 13.84 s·회당 10.02 s), b5 는 K=27 이다. 같은 셈법 안의 흔들림은 27–29 다.
+     - 숫자 출처: 결과 파일 b4_ga100.jsonl·b5_ga100c.jsonl 의 sec_function·out_of_case_perturb_stat(검증 세션 집계).
+     - 비율 검산: 324.55/312.0 = 1.040, 385.97/338.8 = 1.139.
+   - (나) C-24 "하네스 판이 바뀌면 같은 방법으로 다시 정한다" 에 취소선을 긋고 "(정정 2026-12-13: 이번 결정이 대신한다 — 다음 판 변경 때 다시 세어 사용자에게 올린다. EXPERIMENT_PLAN §0.6-7 과 같은 처리.)" 를 붙였다.
+   - (다) C-24 줄 끝에 "정정 출처"(사용자 원문·물은 질문·검증 세션 전달과 집계, I-81·I-83)를 더했다.
+     - "판정 꼴은 27–31 사이에서 같다" 와 I-79 덧붙임은 그대로 두었다. 덧붙임의 "b4 회당 10.0 s" 도 그대로이고, 검증 세션 집계로는 10.02 다.
+   - (라) C-29 끝(출처 앞)에 "규모는 숫자로 낸다(사용자 확정 2026-12-13)" 를 넣었다. 표지 [5] 로 함수 수를 세고, 그 함수들을 뺀 민감도를 함께 낸다. baseline 사후 집계 스크립트로 하고 하네스 판은 바꾸지 않는다(B-112). 표지는 도달 불가능의 증거가 아니라는 점도 적었다. 출처에 사용자 원문과 I-83 을 더했다.
+   - (마) F-23 줄의 "검증 세션 제안 — 확정 결정 아님" 부분을 "표지 집계: 검증 세션 제안 → 사용자 확정 2026-12-13(원문), C-29 끝으로 옮겼다" 로 바꿨다. 출처에 I-83 을 더했다.
+   - 작업 중 결함 하나를 고쳤다: 물은 질문 안의 안쪽 따옴표를 처음에 `\"` 로 적어 역슬래시가 문서에 들어갔다. 작은따옴표로 바꿔 역슬래시 0 개를 확인했다. 위 sha 는 고친 뒤의 값이다.
+3. 실행 정지는 계속된다(baseline (나) 주입 중). 이번 항목은 문서만 고쳤다.
+
+## I-2026-12-13-84 — I-83 검증 성립(회신 메시지가 기록), 실행 정지 계속
+
+1. 검증 세션 회신: I-83 성립.
+   - 해시 e769321d8816 → 8c2151cb96e5, CRLF 355 줄, LF 단독 0.
+   - 달라진 줄은 C-24·C-29·F-23 세 줄이고, 역슬래시는 없다.
+   - C-24 숫자가 검증 세션 집계와 같다.
+   - 옛 규칙 문장은 취소선과 대체 사유로 처리됐다. 사용자 원문 뒷부분은 결정으로 적지 않았다.
+   - C-29 의 "규모는 숫자로 낸다" 와 F-23 옮김 표시를 확인했다.
+2. I-79 덧붙임의 b4 회당 10.0 s(집계값 10.02 s)는 반올림 차이라 그대로 둔다(검증 세션 판단).
+3. 실행 정지는 계속된다. baseline (나) 주입이 끝나면 검증 세션이 알린다.
+
+## I-2026-12-13-85 — DECISIONS C-24 에 '섭동' 용어 풀이·쉬운 예시를 넣음(C-29 는 "(용어: C-24)")
+
+1. 사용자 요청(검증 세션 전달), 원문: "세션들끼리 주고받는 메시지는 안바꿔도 되는데 결정 문서에는 '섭동'을 유지 하더라도 '섭동'을 쓰는 제일 위에 정의나 내용 뭐 이해하기 쉬운 예시 그런걸 같이 기재해줘". 용어 '섭동' 과 세션 간 메시지는 바꾸지 않는다.
+2. `evaluation/DECISIONS.md` 수정(문서만).
+   - 수정 전 사본은 `runlogs/I-2026-12-13-85/before/DECISIONS.md`(8c2151cb96e5)이고, 수정 후는 e132b28eea20 이다.
+   - CRLF 355 줄 그대로이고 LF 단독 0, 역슬래시 0. 달라진 줄은 0 기준 226(C-24)·231(C-29) 두 줄이다. C 항목 번호는 바꾸지 않았다.
+   - (가) C-24 굵은 제목 바로 뒤에 "용어 풀이 — 섭동" 을 넣었다. 내용은 정의, (1) 바꿔 넣는 값, (2) 비교 대상, (3) 판정, (4) 묶음과 이분, (5) K, (6) 쓰임, 예시 둘, ve.merge 실제 사례, 출처다.
+   - (나) C-29 의 "섭동은 값을 바꿔 …" 을 "섭동(용어: C-24)은 …" 으로 바꿨다. '섭동' 이 나오는 줄은 이 두 줄뿐이다.
+3. 코드·결과 대조. 전달문 내용을 코드와 결과 파일로 확인했다.
+   - 대상 칸: `exec_record.py`(bdc656238324) 608 행 `target_not_in_case_unwritten` 은 대상 주소이고, `not in_case`·`not written_before`·`not by_env_code` 다.
+     - 전달문은 "실행 중에 쓰지도 않은" 이라고 했다. 실제 조건은 "그 읽기 전에 쓰지 않은" 이고, 환경 코드가 읽은 칸도 뺀다. 문구를 그에 맞췄다.
+   - 값: `case_v2.py`(4e3db9b3f3f6) 1000 행 `PERTURB_FILLS = (1, 0xab…ab, 2^256−1)` 이다.
+   - 비교 대상: `_outcome` 은 exit·panic_code·return_data·path_sig·statements(id, visits)·logs·sstores 다. 바꾼 칸 자신의 쓰기는 `_writes_same` 보존 비트 규칙을 따른다.
+   - 판정: 1129–1134 행에서 한 시도라도 다르면 True, 세 값을 다 보고 같으면 False, 나머지는 None("모름")이다.
+     - 1097–1098 행: 추적 오류도 same=False 라서 "영향 있음" 이 된다. 전달문에 없던 이 점을 덧붙였다.
+   - 묶음과 이분: 1105–1125 행. 이분의 한계(상쇄)는 docstring 1051 행에서 옮겼다.
+   - 쓰임: `perturb_out_of_case(` 를 부르는 곳은 `case_v2.py` 1336 행 하나뿐이다. inject_v2·run_inject_v2 에는 없다.
+     - 이를 근거로 "섭동은 기준 실행에서만 하고 도구 주입 실행에는 없다" 고 적었다. "정답지 보조 지표" 는 C-24 본문에 이미 있는 서술이다.
+   - ve.merge: `results/exec/b5_ga100c.jsonl` 에서 out_of_case_perturb_stat 이 n_slots 1027·traces 31·stopped_at_fill 0x1·undecided_slots 1018 이다. 칸별 effect 는 True 9·None 1018 이다.
+     - 검증 세션 기억값 1,018 과 같다. b4_ga100 도 1027·31·0x1·1018 로 같다.
+   - 예시 `fee = feeRate[user] * amount` 는 전달문의 제안 그대로인 설명용 가상 예다. 데이터셋 함수가 아니다.
+4. 실행 정지는 계속된다. 이번 항목은 문서만 고쳤고, 결과 파일은 읽기만 했다.
+
+## I-2026-12-13-86 — I-85 검증 성립(회신 메시지가 기록), 실행 정지 계속
+
+1. 검증 세션 회신: I-85 성립.
+   - 해시 8c2151cb96e5 → e132b28eea20 이다. CRLF 355, LF 단독 0, 역슬래시 0 이다.
+   - 달라진 줄은 226·231 둘이고, '섭동' 이 나오는 줄도 이 둘뿐이다.
+   - 대상 칸 조건을 고친 것은 맞다. exec_record 608–610 행의 `not in_case and not written_before and not by_env_code` 와 같다.
+   - 추적 오류를 "영향 있음" 으로 치는 것도 맞다. try_group 이 (False, ["trace_error"]) 를 돌려주고, 칸 하나까지 내려가면 True 다.
+   - 값 셋·비교 대상·이분·상쇄 한계·"모름" 이 docstring 과 같다.
+   - ve.merge 숫자는 True 9 / None 1018 이다. capped 는 n_slots 1027, traces 31, stopped_at_fill 0x1, undecided 1018 로 같다.
+   - C-29 에서 C-24 로 이어지는 연결도 확인했다.
+2. baseline 이 EXPERIMENT_PLAN §0.6-7 에도 같은 풀이를 넣는다. 두 문서의 뜻이 맞는지는 검증 세션이 그쪽을 검증할 때 대조한다.
+3. 실행 정지는 계속된다.
+
+## I-2026-12-13-87 — baseline (나) 주입 확정 실행 b5_inj25c 끝, 실행 정지 해제
+
+1. 검증 세션 알림: baseline (나) 주입 확정 실행 b5_inj25c 가 끝났다.
+   - 남은 anvil·forge 는 0 개다(검증 세션이 직접 확인).
+   - 남은 node 6 개는 어제 12:58 에 시작한 것이라 하네스와 무관하다.
+   - 엔진·생성기 실행 정지가 풀렸다.
+2. 다음 순서: (다) 전체 AST 빌드·조사 → 확인 묶음 봉인.
+   - baseline 의 다음 일은 F-23 표지 집계다. anvil 을 쓰지 않으므로 엔진 실행과 겹쳐도 된다.
+3. 지금 이 세션에 대기 중인 엔진 작업은 없다. 엔진 작업이 생기면 시작 전에 검증 세션에 알린다.
+
+## I-2026-12-13-88 — 사용자 결정 전달: (다) 진행은 검증 세션 제안대로, gas 기록 안 함, 구현 세션 몫 = 27-45 (사) 모양 판정 검토
+
+1. 사용자 원문(검증 세션 전달): "가스 사용량은 굳이 안해도 되지 않을까. 어짜피 opcode 수 잰대매 그리고 프로세스는 제안한대로 해줘".
+   - gas: baseline 주입 확인에서 gas 는 비교·기록하지 않는다. 기준 실행이 n_steps·opcodes 를 이미 기록한다.
+   - DECISIONS 결정 수준은 아니다. baseline LOG 에 사용자 확인으로 남긴다. 그래서 이 세션은 DECISIONS 를 고치지 않는다.
+2. 순서: baseline 이 F-23 표지 집계를 먼저 한 뒤 (다)를 한다. (다)는 선정 2,653 함수의 solc AST 정적 조사 → 확인 묶음 추출·봉인이고, 27-45 (가)(라)(사)(아)를 따른다.
+3. 구현 세션이 맡는 일(27-45 (사)).
+   - (a) baseline 이 구현한 생성기 관련 모양 판정이 `SHAPE_DEFINITIONS_GENERATOR.md` M1–M10 정의와 맞는지 검토한다. baseline 이 판정 코드와 정의 대응표를 보내면 검증 세션이 전달한다.
+   - (b) "엔진 필요" 로 표시된 모양이 나오면, 그 수를 셀 엔진 실행을 계획한다. 시작 전에 검증 세션에 알린다.
+   - 받는 것은 모양별 수와 정의뿐이다. 함수 목록·성공 목록·확인 묶음 목록은 받지 않고 보지도 않는다. 확인 묶음 목록은 생성기·하네스를 고정하기 전에는 해시만 공개된다.
+4. 상태: 대기. (다)는 anvil·엔진을 쓰지 않으므로, 이 세션의 엔진 작업은 미리 알리면 할 수 있다. 지금 대기 중인 엔진 작업은 없다.
+
+## I-2026-12-13-89 — 확인 묶음 제외 목록: 파일럿 밖에서 구현 세션이 개별로 본 함수 65(확실)·애매 24 키
+
+1. 요청(검증 세션, 27-45 (사)): 선정 2,653 가운데 파일럿 100 밖에 있으면서, 구현 세션이 개발 중에 케이스·결과·원문을 개별로 본 함수. 확실한 것만 넣고, 애매한 것은 따로 적는다.
+   - 같은 요청의 2번(F-23 M1 → C-29)은 검증 세션이 바로 취소했다("결정이 아니라 질문이었다"). 그때는 DECISIONS 를 아직 고치지 않아 되돌릴 것이 없었다. 확정된 결정은 I-90 에 반영했다.
+2. 산출물: `runlogs/I-2026-12-13-89/`. 읽기만 했다(엔진·생성기·anvil 실행 없음).
+   - `excluded_defs.txt` e9e06e52454e — definition_id 65 줄, 겹침 0.
+   - `excluded_reasons.txt` db11c05dee36 — 같은 순서로 단위 | 계약.sig | 이유(출처 파일:줄).
+   - `ambiguous.txt` 4c80e4c57034 — 24 키.
+   - `README.md` 3481cbc9a1cd — 방법과, 넣지 않은 무리 여섯 가지.
+   - `make_list.py` 642166751c21 — 규칙과 수동 표(NOT_SEEN·RESOLVE·MANUAL)를 담았다. `build_index.py`·`index.json`·`extract_mentions.py`·`mentions.json` 도 함께 둔다.
+3. 방법.
+   - 색인: 단위 id 는 build_deps.tid_of 로 만들었다. 케이스에서 읽은 단위와 어긋남은 0 이다.
+   - 읽은 기록: 141 파일. LOG_impl·KNOWN_ISSUES·DECISIONS·evaluation 문서·temp 시험·엔진 코드 주석이다.
+   - 언급 꼴: `계약.함수`, 계약 `함수`, 그리고 회귀 시험 test_dataset_regressions CASES 다. CASES 는 시험과 같은 해소 규칙으로 풀었고 7 개가 파일럿 밖이다. Counters.decrement 는 파일럿이다.
+   - 판정 규칙
+     - 선정 정의가 하나뿐이고 파일럿이 아니면 넣는다.
+     - 같은 이름의 파일럿 정의가 있으면 파일럿 쪽 언급으로 보고 뺀다. cases_v2·cases_b 가 파일럿 100 만 담는 것을 확인했다. 이렇게 뺀 14 키는 손으로 다시 봤다.
+     - frax ERC721(_transfer·_burn·tokenOfOwnerByIndex)과 Multicall 두 판은 기록이 판을 밝혀서 수동으로 넣었다.
+   - 애매로 보낸 것
+     - 무늬 예·callee 이름 목록·정적 집계 출력 이름(DECISIONS 148 의 storage 파라미터 7 함수 등).
+     - 같은 이름 정의가 여럿인데 어느 것인지 기록에 없는 것: claimComp 3판, claimAMPT, SafeERC20.safeApprove, ERC721._checkOnERC721Received 등.
+4. 목록 밖이지만 판단이 필요한 무리(README §넣지 않은 것).
+   - 계약 이름만 나온 F0 실패 분류: Controller·RewardsManager·Seaport 계열 등.
+   - frax ERC721 I19 의 9 건(어느 함수인지 기록에 없음).
+   - halmos 배치 373·27.
+   - 일괄 실행: F0·옛 cases·ctor_deps.
+   - 파일럿 75 단위의 파일럿 밖 형제 함수 895: 같은 원문 파일을 봤다.
+   - 대화 원문(transcript)은 읽지 않았다. 기록에 남지 않은 개별 조회는 빠졌을 수 있다.
+5. 확인 묶음 목록·시드는 받지 않았고 보지 않았다.
+
+## I-2026-12-13-90 — F-23 M1 대체 = (나) 무작위 표본 감사(사용자 확정)를 DECISIONS C-29 에 반영, 세부는 검증 세션 제안으로 F-23 에
+
+1. 사용자 결정(검증 세션 전달), 원문: "나로 하고 싶은데 그래야 어느정도 논리방어가 되지 않을까?"
+   - 검증 세션이 선택지 (가) M1 유지 · (나) 무작위 k 표본 감사 · (다) M1 빼고 M2 원인 확인만 의 영향을 설명했고, 사용자가 (나)를 골랐다.
+   - 배경: baseline 시험 집계 B-2026-12-13-121 에서 M1 이 잡은 9 함수가 모두 정상 기본값이라 정보가 없었다.
+2. `evaluation/DECISIONS.md` 수정(문서만).
+   - 수정 전 사본은 `runlogs/I-2026-12-13-90/before/DECISIONS.md`(e132b28eea20), 수정 후는 c3f3d35d903f 다.
+   - CRLF 355 줄 그대로, LF 단독 0, 역슬래시 0. 달라진 줄은 0 기준 231(C-29)·350(F-23)이다.
+   - (가) C-29 "규모는 숫자로 낸다" 뒤에 "정정(사용자 확정)" 을 넣었다.
+     - M1 을 빼고, 그 이유로 B-121 의 9 함수 정상 기본값을 적었다.
+     - 대신 무작위 표본을 "도달 가능 / 불가(모순 칸·이유) / 모름" 으로 판정해 비율과 구간을 낸다.
+     - M2 표지와 시간 민감도는 그대로 둔다.
+     - 세부는 F-23 에 있는 검증 세션 제안을 가리킨다.
+     - 출처에 사용자 원문·B-121·VERIFY_B-121·I-90 을 더했다.
+   - (나) F-23 닫은 줄에 "M1 대체 표본 감사의 세부 — 검증 세션 제안(확정 결정 아님)" 을 넣었다. 머리말 2 에 따라 확정 절에 넣지 않았다(지난번 처리와 같음).
+     - k = 30, 확인 묶음 실행 결과에서 시드를 고정해 뽑는다.
+     - 기준표는 판정 전에 고정한다.
+     - baseline 이 판정하고 검증 세션이 약 10 을 독립 판정한다.
+     - "모름" 도 그대로 보고한다.
+     - M2 표지 함수도 같은 기준표로 원인을 판정한다.
+3. 엔진 실행은 없다.
+
+## I-2026-12-13-91 — I-89·I-90 검증 성립(회신 메시지가 기록), 애매한 무리 판단은 검증 세션이 정함
+
+1. I-89 목록 확인(검증 세션)
+   - excluded_defs 65 줄이고 중복은 0 이다. 이유 65 줄과 순서가 맞는다.
+   - 모두 selected 안이고 파일럿 밖이다. 52 타깃에 걸친다.
+2. 애매한 무리 판단(검증 세션) — 이 세션 파일은 고치지 않는다.
+   - (1) 계약 이름만 나온 F0 실패 분류 등: 넣지 않는다. 함수 단위로 본 것이 아니다.
+   - (2) frax ERC721(ERC721_fefff26c): 선정 17 함수 전부를 보수적으로 뺀다. 목록에 6 개가 있고, 남은 11 개를 더 뺀다.
+     - 비용은 2,553 중 11 이다. cap 2 라서 확인 묶음에 들 수 있던 것도 최대 2 개였다.
+     - 이 11 개를 합치는 일은 baseline 이 규칙("이 타깃의 선정 함수 전부")으로 한다.
+   - (3) halmos 배치, (4) 일괄 실행: 넣지 않는다. 집계만 봤다.
+   - (5) 파일럿 타깃의 형제 함수 895: 빼지 않는다.
+     - 빼면 모집단이 35 % 줄고 데이터셋 구성이 바뀐다.
+     - 대신 확인 묶음을 연 뒤 "파일럿과 같은 타깃 / 다른 타깃" 으로 나눈 민감도를 함께 내자고 baseline 에 제안한다.
+   - (6) transcript 를 읽지 않은 한계: README 에 적힌 대로 둔다.
+3. I-90 성립: DECISIONS c3f3d35d903f, 달라진 줄 231·350. C-29 정정과 F-23 의 제안 표시가 전달 내용과 같다.
+4. 상태: 대기. 엔진 작업 없음.
+
+## I-2026-12-13-92 — baseline 정적 조사 모양 판정(shapes_a.py) 대 M1–M10 정의 검토, 생성기 Walk 의 public 라이브러리 답, 정의 문서 결함 4 곳 정정
+
+1. 요청(검증 세션, 27-45 (사))
+   - baseline 정적 전수 조사(B-2026-12-13-125)의 생성기 관련 모양 판정이 SHAPE_DEFINITIONS_GENERATOR M1–M10 과 맞는지 본다.
+   - 덧붙은 질문: 생성기 Walk 가 public·external 라이브러리 함수 본문을 걷는가.
+2. 읽은 것: `shapes_a.py` 20ef5cb78c3b, `shape_survey.py` 폐포 부분, `full_survey.summary.json` 44622beb3cdc(모양별 수만), 생성기 `ast_conds.py`·파일럿 `cases_b`.
+   - full_survey.jsonl 은 열지 않았다.
+   - 엔진 분석은 돌리지 않았다. 엔진 표 `engine_api.yul_builtin_kind` 를 builtin 이름으로만 조회했다.
+3. 결과 파일: `runlogs/I-2026-12-13-92/review_M1_M10.md`(2d613feca5ca). 요점은 아래와 같다.
+   - Walk 답: 걷는다.
+     - `ast_conds._callee` 165–199 의 라이브러리 갈래(175–177·188–192)에 visibility 검사가 없다. `_descend` 453 이 그 본문으로 들어간다.
+     - M7 기록(`_note_lowlevel`·`_note_yul`)은 걸은 본문 안에서 일어나므로, eth_transfer 폐포는 public 라이브러리 본문을 포함한다.
+     - 그래서 survey(`_callees` 291)도 public·external 라이브러리 본문을 넣어야 정의가 같아진다.
+   - M7: survey 가 Yul `selfdestruct` 를 A9 에 넣지 않는다. 생성기는 넣는다(554–555).
+     - Yul value 리터럴 0 판정 튜플은 생성기 552 행과 같다.
+     - 호출 지점 치환 0 값 제외(`_zero_value`, 모든 호출 지점 0 일 때만)는 생성기의 경로별 치환과 같은 결과다.
+     - 파일럿 대조: A9 8 = cases_b eth_transfer 기록 8.
+   - M4: `bytes[]`·`string[]`(동적 배열)과 `bytes32.length` 가 dynamic_bytes 로 오분류된다. X 출처(상태·경로·타깃 파라미터)를 거르지 않아 과대다. push/pop 을 앞서 한 경우는 따로 두지 않는다.
+   - M5: A·B 가 동적 배열인지 확인하지 않는다. `string[]` 별도 표시가 없다. `group_sizes` 가 노드 루프 안에서 덮어써진다(425·501 행).
+   - M2·M9: 진입 이름을 타깃 파라미터로만 본다. 그래서 깊이 ≥1 callee 파라미터 경우가 과소다(생성기는 치환한다).
+     - M2 는 storage 읽기 판정이 넓다(struct 생성식 등).
+     - M9 의 SafeMath `.sub` 는 0.8 제한·빼는 값 조건이 없고 `trySub` 까지 센다(과대).
+   - M8: A11 state_op 에 엔진이 해석하는 `log0–4`·`keccak256`·`calldataload` 가 들어 있어 과대다. 엔진 표에 없는 builtin 은 세지 않아 과소다.
+     - 파일럿 대조: A11 15 = cases_b yul_static 15.
+   - 일치: M1·M3·M6·M10, 그리고 공통 "검사" 정의.
+4. 엔진 필요(A11·A29·A31): 별도 엔진 실행은 권하지 않는다.
+   - 정확한 수는 생성기 실행이 함수마다 낸다. 확인 묶음 실행과 27-45 (3) 나머지 전수 점검을 봉인을 연 뒤 합치면 모집단 전체의 수가 된다.
+   - 지금 2,653 에 엔진을 돌리면 구현 세션이 확인 묶음 함수의 결과를 보게 된다(눈가림 충돌).
+   - 엔진 없이 좁힐 수 있는 것: A11 builtin 분류를 엔진 표로 바꾼다. library 바인딩은 `requires_storage_binding`(117)으로 센다.
+   - 그래도 봉인 전 수가 필요하면, 모양별 수만 쓰는 스크립트로 10 타깃 시간을 먼저 재고 알린 뒤 시작한다.
+5. 정의 문서 정정: `evaluation/Dataset/SHAPE_DEFINITIONS_GENERATOR.md`.
+   - 수정 전 사본은 `runlogs/I-2026-12-13-92/before/`(6582dc6cd025), 수정 후는 7c0cfd448f43 이다. CRLF 203 줄, LF 단독 0.
+   - (가) 공통 폐포: 라이브러리는 visibility 무관하게 따라감, 가상 함수 = 가장 파생된 구현, super 해소, `this.f()`·인터페이스는 따라가지 않음을 명시했다(코드 위치 포함).
+   - (나) M1 경계 "virtual 은 referencedDeclaration 기준" 이 코드(`_most_derived` 152)와 달라 고쳤다.
+   - (다) M1 경계 "`this.f()` 는 M6" 이 코드와 달라 고쳤다. 생성기는 this 를 따라가지도 외부 호출로 기록하지도 않는다(`_note_external` 589).
+   - (라) M8 "`.slot`/`.offset` 대입은 pointer" 를 "대입·읽기 모두"(I-68)로 고쳤다.
+   - 넷 다 정의를 바꾼 것이 아니라 생성기 코드에 문구를 맞춘 것이다.
+
+## I-2026-12-13-93 — I-92 검증 성립(회신 메시지가 기록), 엔진 실행 정지(baseline 생성 전수 점검 (라) 대기)
+
+1. 검증 세션 회신: I-92 성립.
+   - Walk 답(라이브러리 갈래에 visibility 검사 없음)이 검증 세션의 독립 폐포 정책과 같다. survey 쪽은 baseline 이 맞춘다.
+   - M7 Yul selfdestruct 누락과 M5 group_sizes 덮어쓰기를 확인했다.
+   - SHAPE_DEFINITIONS 6582dc6cd025 → 7c0cfd448f43 의 diff 는 세 곳이다(공통 폐포 1 줄 추가, M1 경계 2 줄 교체, M8 근사 1 줄 교체). 정의를 바꾸지 않고 문구를 코드에 맞춘 것이 맞다.
+2. 엔진 필요 모양: 지금 엔진을 돌리지 않는 데 검증 세션도 동의했다. 대체 방법(A11 → yul_builtin_kind 표, library 바인딩 → requires_storage_binding)은 검증 세션이 baseline 에 전한다.
+3. 실행 정지: 다음 엔진 실행은 baseline 의 생성 전수 점검 (라)다. 시작 시점은 사용자 답(커밋 여부)을 받은 뒤 검증 세션이 알린다. 그때까지 이 세션은 엔진을 돌리지 않는다.

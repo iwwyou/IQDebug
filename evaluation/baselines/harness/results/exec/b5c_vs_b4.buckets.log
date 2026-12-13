@@ -1,0 +1,3 @@
+{"totals": {"new_fields": 541, "immutables": 50, "coinbase": 90, "ctor_new": 297, "addr_rows": 53, "code_unprov": 1}, "unclassified_total": 0, "rows_with_unclassified": [], "only_new": [], "only_old": []}
+addr rows exec same: {'ERC20.decreaseAllowance(address,uint256)': True, 'DepositSecurityModule._addGuardian(addre': True, 'CheckDot.burn(uint256)#B0': True, 'TokenVault._sendETHOrWETH(address,uint25': True, 'ModuleGlobals._setTreasury(address)#B0': True}
+rows: 100 ctor_rows: 9 addr_rows: 5

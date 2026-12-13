@@ -1,0 +1,101 @@
+harness-unresolvable rows a16 71 -> a17 45 (returns_member 은 수신자가 풀려도 남는다)
+== BorrowLogic.executeRepay__c2bfdefe__C0.json unsupported -> unsupported
+   receiver_address None -> a3 : IScaledBalanceToken(reserveCache.variableDebtTokenAddress).getPreviousIndex()
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getUserLastUpdated()
+   receiver_address None -> a3 : IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()
+== BorrowLogic.executeRepay__c2bfdefe__C2a.json unsupported -> unsupported
+   receiver_address None -> a3 : IScaledBalanceToken(reserveCache.variableDebtTokenAddress).getPreviousIndex()
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getUserLastUpdated()
+   receiver_address None -> a3 : IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()
+== BorrowLogic.executeRepay__c2bfdefe__C2b.json unsupported -> unsupported
+   receiver_address None -> a3 : IScaledBalanceToken(reserveCache.variableDebtTokenAddress).getPreviousIndex()
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getUserLastUpdated()
+   receiver_address None -> a3 : IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()
+== BorrowLogic.executeRepay__c2bfdefe__C3.json unsupported -> unsupported
+   receiver_address None -> a3 : IScaledBalanceToken(reserveCache.variableDebtTokenAddress).getPreviousIndex()
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]
+   receiver_address None -> a2 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getUserLastUpdated()
+   receiver_address None -> a3 : IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()
+== CompoundLens.getCompBalanceMetadata__fdb675e0__C0.json partial -> partial
+   + unfilled contract_receiver_return comp.delegates()
+== ComptrollerG7._setCompSpeed__d089ea59__C0.json full -> partial
+   + unfilled contract_receiver_return CToken(cToken).totalBorrows()
+   + unfilled contract_receiver_return CToken(cToken).totalSupply()
+   + unfilled contract_receiver_return cToken.borrowIndex()
+== ComptrollerG7._setCompSpeed__d089ea59__C2a.json full -> partial
+   + unfilled contract_receiver_return CToken(cToken).totalBorrows()
+   + unfilled contract_receiver_return CToken(cToken).totalSupply()
+   + unfilled contract_receiver_return cToken.borrowIndex()
+== ComptrollerG7._setCompSpeed__d089ea59__C2b.json full -> partial
+   + unfilled contract_receiver_return CToken(cToken).totalBorrows()
+   + unfilled contract_receiver_return CToken(cToken).totalSupply()
+   + unfilled contract_receiver_return cToken.borrowIndex()
+== Keep3rV2OracleFactory.work__bc03d1d8__C0.json partial -> partial
+   receiver_address None -> lit1 : KP3R.KPRH()
+== Pool.getUserAccountData__e115044f__C0.json partial -> partial
+   + unfilled ireturn_varying_args IERC20(currentReserve.stableDebtTokenAddress).balanceOf()
+   + unfilled ireturn_varying_args IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()
+   + unfilled ireturn_varying_args IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()
+   CG2 값 -> 비움(⊤): IERC20(currentReserve.stableDebtTokenAddress).balanceOf()
+   CG2 값 -> 비움(⊤): IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()
+   CG2 값 -> 비움(⊤): IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()
+== Pool.setUserUseReserveAsCollateral__714cfa7d__C0.json partial -> partial
+   + unfilled ireturn_varying_args IERC20(currentReserve.stableDebtTokenAddress).balanceOf()
+   + unfilled ireturn_varying_args IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()
+   + unfilled ireturn_varying_args IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()
+   CG2 값 -> 비움(⊤): IERC20(currentReserve.stableDebtTokenAddress).balanceOf()
+   CG2 값 -> 비움(⊤): IScaledBalanceToken(currentReserve.aTokenAddress).scaledBalanceOf()
+   CG2 값 -> 비움(⊤): IScaledBalanceToken(currentReserve.variableDebtTokenAddress).scaledBalanceOf()
+   receiver_address None -> a3 : IERC20(reserveCache.aTokenAddress).balanceOf()
+   receiver_address None -> a4 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]
+   receiver_address None -> a4 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]
+   receiver_address None -> a4 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]
+   receiver_address None -> a4 : IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]
+   receiver_address None -> a5 : IVariableDebtToken(reserveCache.variableDebtTokenAddress).scaledTotalSupply()
+== RewardsManager.rescueTokens__b1c638f7__C0.json full -> partial
+   + unfilled ireturn_varying_args token.allowance()
+   + unfilled ireturn_varying_args token.balanceOf()
+   CG2 값 -> 비움(⊤): token.allowance()
+   CG2 값 -> 비움(⊤): token.balanceOf()
+== RewardsManager.rescueTokens__b1c638f7__C3.json unsupported -> unsupported
+   + unfilled ireturn_varying_args token.allowance()
+   + unfilled ireturn_varying_args token.balanceOf()
+   CG2 값 -> 비움(⊤): token.allowance()
+   CG2 값 -> 비움(⊤): token.balanceOf()
+== TokenVault._sendETHOrWETH__e3fcea14__C0.json full -> full
+   receiver_address None -> lit1 : IWETH(weth).balanceOf()
+남은 하네스 몫 행:
+  4 ('BorrowLogic.executeRepay', 'IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[0]', 'returns_member')
+  4 ('BorrowLogic.executeRepay', 'IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[1]', 'returns_member')
+  4 ('BorrowLogic.executeRepay', 'IReserveInterestRateStrategy(reserve.interestRateStrategyAddress).calculateInterestRates()[2]', 'returns_member')
+  4 ('BorrowLogic.executeRepay', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]', 'returns_member')
+  4 ('BorrowLogic.executeRepay', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]', 'returns_member')
+  4 ('BorrowLogic.executeRepay', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]', 'returns_member')
+  4 ('BorrowLogic.executeRepay', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]', 'returns_member')
+  3 ('ConsiderationInternal._transfer', 'ProxyInterface(proxy).implementation()', 'no_receiver')
+  1 ('Keep3rV2OracleFactory.work', 'IKeep3rV1Helper().getQuoteLimit()', 'no_receiver')
+  1 ('Pool.setUserUseReserveAsCollateral', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[0]', 'returns_member')
+  1 ('Pool.setUserUseReserveAsCollateral', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[1]', 'returns_member')
+  1 ('Pool.setUserUseReserveAsCollateral', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[2]', 'returns_member')
+  1 ('Pool.setUserUseReserveAsCollateral', 'IStableDebtToken(reserveCache.stableDebtTokenAddress).getSupplyData()[3]', 'returns_member')
+  1 ('PoolConfigurator.disableBorrowingOnReserve', '_pool.getConfiguration().data', 'returns_member')
+  1 ('PoolConfigurator.disableBorrowingOnReserve', 'aclManager.isPoolAdmin()', 'no_receiver')
+  1 ('PoolConfigurator.disableBorrowingOnReserve', 'aclManager.isRiskAdmin()', 'no_receiver')
+  2 ('PoolConfigurator.setSupplyCap', '_pool.getConfiguration().data', 'returns_member')
+  2 ('PoolConfigurator.setSupplyCap', 'aclManager.isPoolAdmin()', 'no_receiver')
+  2 ('PoolConfigurator.setSupplyCap', 'aclManager.isRiskAdmin()', 'no_receiver')

@@ -1,0 +1,4 @@
+cases: manifest d2-b.4, 100 케이스, manifest 밖 파일 0 개 무시
+meta: {"started": "2026-12-12T20:49:40", "argv": ["--first", "100", "--cases", "../../Dataset/cases_b", "--out", "pilot_v2_b4_ref"], "harness_version": {"case_v2.py": "0074ee11bf37", "exec_record.py": "1ae8c5b30077", "run_exec_v2.py": "37cd36ef25df", "common.py": "50096fa4d71f"}, "cases_dir": "cases_b", "generator": "d2-b.4", "manifest_sha256": "213cf7a86ccdd99a194e5bc9ec561f44de93189f152a87fa50fabf62fef76683", "forge": "forge Version: 1.9.0", "anvil": "anvil Version: 1.9.0"}
+[0] ve._transferFrom(address,address,uint256,address)#B0       OK   | normal  @None:None  E1=True E2=True stmts=36 miss=0 mocks=0
+[1] ve._mint(address,uint256)#B0                               OK   | normal  @None:None  E1=True E2=True stmts=13 miss=0 mocks=0

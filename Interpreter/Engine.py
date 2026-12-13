@@ -1655,12 +1655,23 @@ class Engine:
         #   되쓰기의 목적은 "callee 가 바꾼 storage 를 caller 에 반영" 이므로 지역변수는
         #   애초에 대상이 아니다. 필터가 없으면 callee 안에서 ⊥ 이 된 동명 지역변수가
         #   caller 를 오염시킨다(위 진입 쪽 주석의 `powu`/`abs` 사례).
+        _ret = self._extract_return_value(fcfg, return_values)
         if caller_env is not None and _exit_env is not None:
             # (2026-11-27, 4단계) memory heap 객체 — callee 가 바꾸거나 새로 만든 객체를 호출자도 본다(같은 memory)
+            # (2026-12-12 사용자 승인, DECISIONS D2-44) 단, callee 가 새로 만든 객체는 복귀 뒤 호출자가 닿을 수 있는 것만 넘긴다 —
+            #   반환값, 또는 호출 전부터 있던 객체(인자로 넘긴 memory 객체 등)에서 포인터를 따라 닿는 것. 닿지 않는 객체(callee 지역
+            #   memory 변수만 가리키던 것)는 복귀와 함께 죽는다. 예전엔 그것까지 넘겨서, 같은 callee 를 다시 부르면 같은 할당 지점에
+            #   이전 호출의 객체가 남아 있어 새 객체가 다중 객체(weak)가 됐다 — ve.merge 두 번째 `_checkpoint` 의 `u_new.ts = block.timestamp`
+            #   가 0 과 합쳐져 [0, ts] (forge 실측 ts, temp/test_callee_heap.py).
             _heap = self.an.storage.HEAP + self.an.storage.REF_SEP
+            _msuf = self.an.storage.REF_SEP + self.an.storage.MULTI
+            _pre = {k for k in caller_env if k.startswith(_heap) and not k.endswith(_msuf)}
+            _live = self._heap_live_keys([_ret, return_values] + [_exit_env[k] for k in _pre if k in _exit_env], _exit_env)
             for k, v in _exit_env.items():
                 if k.startswith(_heap):
-                    caller_env[k] = v
+                    _base = k[:-len(_msuf)] if k.endswith(_msuf) else k
+                    if _base in _pre or _base in _live:
+                        caller_env[k] = v
             _callee_params = set(getattr(fcfg, 'parameters', []))
             for k, v in _exit_env.items():
                 # (2026-12-03) 파라미터 이름이라도 함수 종료 때 되돌린 상태변수(파라미터에 가려졌던 것, `이름␟state`)면 되쓴다 — 거르는 것은
@@ -1694,8 +1705,40 @@ class Engine:
                                        or (not _exit_vars and not return_values)):
             self._set_bottom_env(caller_env)
 
-        # log_implicit=False → 기록 플래그·컨텍스트와 무관(return_vars / RETURN.return_vals 만 읽음)
-        return self._extract_return_value(fcfg, return_values)
+        # log_implicit=False → 기록 플래그·컨텍스트와 무관(return_vars / RETURN.return_vals 만 읽음). (D2-44) 되쓰기 전에 구해 둔 값.
+        return _ret
+
+    def _heap_live_keys(self, roots, env) -> set:
+        """(2026-12-12, DECISIONS D2-44) roots(값·리스트) 에서 memory 포인터를 따라 닿는 heap 객체 키(env 안의 것). 포인터 대상 식은
+        뿌리 이름(heap 키)까지 거슬러 그 객체 전체를 산 것으로 본다."""
+        st = self.an.storage
+        live, seen, stack = set(), set(), list(roots)
+        while stack:
+            v = stack.pop()
+            if v is None or id(v) in seen:
+                continue
+            seen.add(id(v))
+            if isinstance(v, (list, tuple)):
+                stack.extend(v)
+                continue
+            if st.is_memory_ref(v):
+                for t in (v.targets or []):
+                    for e in (getattr(t, "elements", None) or [t]):           # RefChoice = 후보 여럿
+                        while getattr(e, "base", None) is not None:
+                            e = e.base
+                        hk = getattr(e, "identifier", None)
+                        if hk and hk in env and hk not in live:
+                            live.add(hk)
+                            stack.append(env[hk])
+                continue
+            if isinstance(v, StructVariable):
+                stack.extend((v.members or {}).values())
+            elif isinstance(v, ArrayVariable):
+                stack.extend((v.elements or {}).values())
+                stack.extend((getattr(v, "sym_cells", None) or {}).values())
+                if getattr(v, "summary", None) is not None:
+                    stack.append(v.summary)
+        return live
 
     # =================================================================
     #  interpret_function_cfg_for_debug (Case A: debug batch flush용)

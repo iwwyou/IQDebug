@@ -1,0 +1,92 @@
+  OK  진단 없음 []
+  OK  L5 빈 줄 ''
+  OK  L7 빈 줄 ''
+  OK  L9 빈 줄 ''
+  OK  L12 빈 줄 ''
+  OK  L15 빈 줄 ''
+
+=======  ANALYSIS  =======
+   6 │ varDeclaration │ {'x': '[0,20]'}
+  10 │ assignment     │ {'x': '[1,1]'}
+  13 │ assignment     │ {'x': '[2,2]'}
+  16 │ return         │ {'x': '[1,2]'}
+==========================
+
+[INTENT SUCCESS] Line 5: a <= 20  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [0, 20]
+  Intent   = [20, 20]
+  Risk: Type 1 (safe)
+  OK  L5 함수 ENTRY: a <= 20 Satisfied VerdictItem(line=5, node='', type='during', status='Satisfied', risk=0.0, region=(5, 5), message='a <= 20  →  satisfied (risk=0.0) ', falseRegions=None)
+
+=======  ANALYSIS  =======
+   6 │ varDeclaration │ {'x': '[0,20]'}
+  10 │ assignment     │ {'x': '[1,1]'}
+  13 │ assignment     │ {'x': '[2,2]'}
+  16 │ return         │ {'x': '[1,2]'}
+==========================
+
+[INTENT SUCCESS] Line 7: x <= 20  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [0, 20]
+  Intent   = [20, 20]
+  Risk: Type 1 (safe)
+  OK  L7 선언 뒤: x <= 20 Satisfied (구간 도메인이라 x == a 는 증명 못 함) VerdictItem(line=7, node='', type='during', status='Satisfied', risk=0.0, region=(7, 7), message='x <= 20  →  satisfied (risk=0.0) ', falseRegions=None)
+[INTENT SUCCESS] Line 7: x <= 20  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [0, 20]
+  Intent   = [20, 20]
+  Risk: Type 1 (safe)
+
+=======  ANALYSIS  =======
+   6 │ varDeclaration │ {'x': '[0,20]'}
+  10 │ assignment     │ {'x': '[1,1]'}
+  13 │ assignment     │ {'x': '[2,2]'}
+  16 │ return         │ {'x': '[1,2]'}
+==========================
+
+[INTENT SUCCESS] Line 9: a > 10  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [11, 20]
+  Intent   = [10, 10]
+  Risk: Type 1 (safe)
+  OK  L9 if 참 분기 진입: a > 10 Satisfied (예전: if 조건 노드 = 분기 전 → Warning) VerdictItem(line=9, node='', type='during', status='Satisfied', risk=0.0, region=(9, 9), message='a > 10  →  satisfied (risk=0.0) ', falseRegions=None)
+
+=======  ANALYSIS  =======
+   6 │ varDeclaration │ {'x': '[0,20]'}
+  10 │ assignment     │ {'x': '[1,1]'}
+  13 │ assignment     │ {'x': '[2,2]'}
+  16 │ return         │ {'x': '[1,2]'}
+==========================
+
+[INTENT SUCCESS] Line 12: a <= 10  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [0, 10]
+  Intent   = [10, 10]
+  Risk: Type 1 (safe)
+  OK  L12 else 진입: a <= 10 Satisfied VerdictItem(line=12, node='', type='during', status='Satisfied', risk=0.0, region=(12, 12), message='a <= 10  →  satisfied (risk=0.0) ', falseRegions=None)
+
+=======  ANALYSIS  =======
+   6 │ varDeclaration │ {'x': '[0,20]'}
+  10 │ assignment     │ {'x': '[1,1]'}
+  13 │ assignment     │ {'x': '[2,2]'}
+  16 │ return         │ {'x': '[1,2]'}
+==========================
+
+[INTENT SUCCESS] Line 15: x <= 2  →  satisfied (risk=0.0)  [risk=0.0]
+  Analysis = [1, 2]
+  Intent   = [2, 2]
+  Risk: Type 1 (safe)
+  OK  L15 합류 뒤: x <= 2 Satisfied (x ∈ {1,2}) VerdictItem(line=15, node='', type='during', status='Satisfied', risk=0.0, region=(15, 15), message='x <= 2  →  satisfied (risk=0.0) ', falseRegions=None)
+
+=======  ANALYSIS  =======
+   6 │ varDeclaration │ {'x': '[0,20]'}
+  10 │ assignment     │ {'x': '[1,1]'}
+  13 │ assignment     │ {'x': '[2,2]'}
+  16 │ return         │ {'x': '[1,2]'}
+==========================
+
+[INTENT WARNING] Line 15: x == 1  →  warning (risk=8.3)  | violation lower=None upper=[2, 2] overlap=[1, 1] [risk=8.3]
+  Analysis = [1, 2]
+  Intent   = [1, 1]
+  Risk: Type 3 (both-side)
+  OK  L15 합류 뒤: x == 1 은 Satisfied 아님(두 분기 합쳐짐) VerdictItem(line=15, node='', type='during', status='Warning', risk=8.3, region=(15, 15), message='x == 1  →  warning (risk=8.3)  | violation lower=None upper=[2, 2] overlap=[1, 1]', falseRegions={'lowerViolation': None, 'upperViolation': ['2', '2'], 'overlapZone': ['1', '1']})
+
+=== RESULT: 12 passed, 0 failed ===
+
+--- stderr ---

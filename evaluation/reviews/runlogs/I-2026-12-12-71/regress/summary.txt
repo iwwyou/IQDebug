@@ -1,0 +1,9 @@
+test_gen_cases rc=0 fail_lines=0
+test_determinism rc=0 fail_lines=0
+test_index_deps rc=0 fail_lines=0
+test_input_model rc=0 fail_lines=0
+test_gen_cap rc=0 fail_lines=0
+test_yul_static rc=0 fail_lines=0
+test_dataset_regressions rc=0 fail_lines=0
+test_entry_cell rc=0 fail_lines=0
+test_key_rewrite rc=0 fail_lines=0

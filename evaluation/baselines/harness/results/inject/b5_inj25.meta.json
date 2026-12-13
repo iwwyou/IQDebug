@@ -1,0 +1,124 @@
+{
+ "started": "2026-12-13T10:39:20",
+ "argv": [
+  "--exec",
+  "b5_ga100c",
+  "--cases",
+  "../../Dataset/cases_b",
+  "--out",
+  "b5_inj25"
+ ],
+ "harness_version": {
+  "case_v2.py": "4e3db9b3f3f6",
+  "exec_record.py": "bdc656238324",
+  "run_exec_v2.py": "f28de96a2a3c",
+  "common.py": "50096fa4d71f",
+  "inject_v2.py": "128388b3a621",
+  "run_inject_v2.py": "c1514524bdb6"
+ },
+ "reference_exec": "b5_ga100c",
+ "reference_meta": {
+  "started": "2026-12-13T03:10:27",
+  "argv": [
+   "--first",
+   "100",
+   "--cases",
+   "../../Dataset/cases_b",
+   "--ctor-deps",
+   "../../reviews/evidence/ctor_deps_pilot.json",
+   "--out",
+   "b5_ga100c"
+  ],
+  "harness_version": {
+   "case_v2.py": "4e3db9b3f3f6",
+   "exec_record.py": "bdc656238324",
+   "run_exec_v2.py": "f28de96a2a3c",
+   "common.py": "50096fa4d71f"
+  },
+  "cases_dir": "cases_b",
+  "generator": "d2-b.5",
+  "manifest_sha256": "764064d947a0d0fae7807e2884e1bbaf1a6baf7fd9fc9a1157ad55ffc40b23bf",
+  "forge": "forge Version: 1.9.0",
+  "anvil": "anvil Version: 1.9.0",
+  "ctor_deps": {
+   "file": "../reviews/evidence/ctor_deps_pilot.json",
+   "sha256": "d95c69ef4120b3a0f0e8b6cebe127e1b978295d0a451b32fcadc1e8f33d2bfdf",
+   "version": "ctor-deps-2"
+  }
+ },
+ "generator": "d2-b.5",
+ "manifest_sha256": "764064d947a0d0fae7807e2884e1bbaf1a6baf7fd9fc9a1157ad55ffc40b23bf",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0",
+ "hardhat": "3.21.1",
+ "node": "v22.21.1",
+ "w1_solc": {
+  "version": "0.8.38",
+  "sha256": "3fb6699791d7"
+ },
+ "forge_std": {
+  "version": "1.16.2",
+  "sha256": "fab091741958"
+ },
+ "code_size_limit": {
+  "reference": "anvil --disable-code-size-limit (case_v2)",
+  "W1": "vm.etch 로 코드를 놓으므로 배포 한도 검사가 없다(배포 안 함)",
+  "W2": "anvil --disable-code-size-limit (inject_v2.w2)",
+  "W3b": "Hardhat allowUnlimitedContractSize: true, 코드는 hardhat_setCode 로 놓음(배포 안 함)"
+ },
+ "tools": [
+  "W1",
+  "W2",
+  "W3b"
+ ],
+ "chosen": [
+  "AOC_BEP_5f9c6dc0::AOC_BEP.updateUserInfo(address,uint256,uint256)#B0",
+  "BorrowLogic_7463c8f8::BorrowLogic.executeRepay(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteRepayParams)#B0",
+  "Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#B0",
+  "Address_e3215d42::Address.sendValue(address payable,uint256)#B0",
+  "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.updateAccount(address,bool,bool)#B0",
+  "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0",
+  "Staking_ee890a71::Staking.stake(address)#B0",
+  "UniswapPairOracle_438dc37b::UniswapPairOracle.consult(address,uint256)#B0",
+  "GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0",
+  "IncentivizedERC20_6e26a343::IncentivizedERC20.transferFrom(address,address,uint256)#B0",
+  "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#B0",
+  "Pool_ed7a711b::Pool.getUserAccountData(address)#B0",
+  "Pool_ed7a711b::Pool.setUserUseReserveAsCollateral(address,bool)#B0",
+  "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0",
+  "AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0",
+  "AniaLottery_2f084b1e::AniaLottery.withdraw()#B0",
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()#B0",
+  "ComptrollerG7_94a080c0::ComptrollerG7._setCompSpeed(contract CToken,uint256)#B0",
+  "DepositSecurityModule_22b6e88d::DepositSecurityModule._addGuardian(address)#B0",
+  "ERC721Enumerable_60ece1e3::ERC721Enumerable._removeTokenFromOwnerEnumeration(address,uint256)#B0",
+  "ERC721Enumerable_b7fa0b84::ERC721Enumerable._addTokenToOwnerEnumeration(address,uint256)#B0",
+  "GovernorAlpha_d86ca7f9::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0",
+  "GovernorAlpha_ee535697::GovernorAlpha.queue(uint256)#B0",
+  "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.propose(address[],uint256[],string[],bytes[],string)#B0",
+  "Payment_5f352aea::Payment.approve(address,address,uint256)#B0"
+ ],
+ "covered_features": [
+  "cg2_mock",
+  "cg2_tuple",
+  "chainid_read",
+  "completeness:full",
+  "completeness:partial",
+  "completeness:unsupported",
+  "context",
+  "env_mock",
+  "immutable",
+  "inherit_harness",
+  "msg_value",
+  "other_code",
+  "private",
+  "storage",
+  "storage_array_length",
+  "storage_mapping_or_array",
+  "storage_mapping_struct",
+  "storage_struct",
+  "target_balance",
+  "target_balance_read"
+ ],
+ "eligible_records": 99
+}

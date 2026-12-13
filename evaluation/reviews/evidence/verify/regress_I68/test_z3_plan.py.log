@@ -1,0 +1,63 @@
+[z3_plan 단위]
+  ok  z3 버전 고정
+  ok  리터럴 단위·지수
+  ok  || — 한쪽만 바꾼다(앞 키 유지 우선 → y 를 51)
+  ok  A && opaque 를 거짓으로 = ¬A 로 충분(이미 참이면 그대로)
+  ok  A && opaque 를 참으로 = 번역 불가
+  ok  타입 범위(uint8) 밖이면 unsat — 값을 지어내지 않는다
+  ok  x - y < 0 은 unsat(뺄셈 곁조건)
+  ok  guard 참: y <= x 이고 x - y > 10
+  ok  bool guard 를 거짓으로 = 불가능(값이 늘 참) — 곁조건이 거짓인 해를 쓰지 않는다
+  ok  주소 칸 == 40 자리 hex 리터럴 — 번역된다
+  ok  주소 칸 == 40 자리 hex 리터럴 — 그 주소로 맞춘다
+  ok  40 자리 hex 가 아닌 16 진 = 정수 그대로
+[Builder 끝까지 — 엔진 검증]
+  ok  f: 조건 트리가 넘어온다
+  ok  f: z3 가 값을 바꿨다
+  ok  f: paused == false → false
+  ok  f: done[msg.sender] == false → false
+  ok  f: guard == NOT_ENTERED(상수) → 1
+  ok  f: entered == notEntered(상태변수끼리)
+  ok  f: amount >= THRESHOLD
+  ok  f: expiry >= 문맥 block.timestamp(고정)
+  ok  f: modifier || — owner 나 timelock 이 sender
+  ok  f: 입력 오류 없음
+  ok  f: 정상 출구에 닿는다(first_failure 없음)
+  ok  g: a > 5 || b > 5 를 맞춘다
+  ok  g: 지역변수 조건은 untranslated
+  ok  g: 정상 출구에 닿는다
+[호출 펼치기 — callee 본문]
+  ok  claim: block.timestamp.sub(...) 가 guard 로 펼쳐진다(중첩 오버로드 sub → sub(.., msg))
+  ok  claim: z3 가 맞춘다
+  ok  claim: 정상 출구에 닿는다
+  ok  weird: 이름이 sub 여도 본문(a + b)대로 — a + 5 > 100 의 가장 가까운 해 96(빼기로 읽었으면 106)
+  ok  weird: 정상 출구
+  ok  branch: 갈래 있는 본문은 펼치지 않는다(opaque)
+[호출 쪽 인자 트리 · 본문 안 경로/전역]
+  ok  mint: hasRole 본문의 members[role][acc] → members[MINTER][msg.sender]
+  ok  mint: z3 번역 불가 없음
+  ok  mint: 정상 출구
+  ok  viaThis: this.mintExt() 안의 _msgSender{msg.sender} 는 옮기지 않는다(opaque)
+  ok  deposit: total.sub(claimed.sub(x)) 의 callee require(b <= a) — b = 호출 쪽 claimed.sub(x) 트리
+  ok  deposit: z3 번역 불가 없음
+  ok  deposit: 정상 출구
+[먼저 쓰인 상태변수 — 진입 값 조건에서 뺀다]
+  ok  mint: mintFresh 의 조건은 accrue 가 쓴 acc 뒤
+  ok  mint: accrue 의 조건은 쓰기 앞(acc 없음)
+  ok  mint: acc 를 block.number 로 바꾸지 않는다 — 그 조건은 written-before 로 untranslated
+  ok  mint: 정상 출구
+  ok  init: unsat 아님(acc == 0 과 acc == block.number 가 부딪히지 않는다)
+  ok  init: require(acc == 0) 은 진입 값 조건 그대로
+  ok  init: 정상 출구
+  ok  withdraw: 같은 문장의 쓰기는 그 안 sub 의 require 보다 뒤 — balances 없음
+  ok  withdraw: z3 번역 불가 없음
+  ok  withdraw: 정상 출구
+[주소 리터럴 — 40 자리 hex]
+  ok  f: 리터럴 주소 별칭이 생긴다(hex = 그 주소, id = 정수값)
+  ok  f: owner = 그 주소
+  ok  f: z3 번역 불가 없음
+  ok  f: 정상 출구
+
+PASSED
+
+--- stderr ---

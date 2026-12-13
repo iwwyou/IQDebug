@@ -94,6 +94,24 @@ def _fit_unsigned(lo: int, hi: int, w: int):
     return lo, hi
 
 
+def _checked_signed(lo: int, hi: int, w: int):
+    """(2026-12-12 사용자 승인, DECISIONS D2-45) checked 산술(0.8 기본, `unchecked` 밖): 범위를 넘는 경로는 revert 라 실행이
+    이어지는 값은 범위 안쪽뿐이다 → 표현 범위와의 교집합. 전부 넘으면 None(= ⊥, 이어지는 실행 없음). `_fit_signed`(넘으면 TOP)는
+    wrap 하는 문맥(unchecked)과 정밀 산술이 필요한 호출(addmod·mulmod 의 중간값)에 남긴다."""
+    b_lo, b_hi = -(1 << (w - 1)), (1 << (w - 1)) - 1
+    if hi < b_lo or lo > b_hi:
+        return None
+    return max(lo, b_lo), min(hi, b_hi)
+
+
+def _checked_unsigned(lo: int, hi: int, w: int):
+    """unsigned 판 `_checked_signed` (unsigned 뺄셈의 checked 규칙과 같다)."""
+    b_hi = (1 << w) - 1
+    if hi < 0 or lo > b_hi:
+        return None
+    return max(lo, 0), min(hi, b_hi)
+
+
 def _pow_fits(base: int, exp: int, w: int) -> bool:
     """pow(base, exp) 를 **실제로 계산해도 안전한가**를 비트수로 미리 판정.
 
@@ -286,21 +304,26 @@ class IntegerInterval(Interval):
         return IntegerInterval(new_min, self.max_value, self.type_length)
 
     # ---------- 산술 연산 ----------
-    def add(self, other):
+    # (2026-12-12 사용자 승인, DECISIONS D2-45) checked=True = Solidity checked 산술(넘는 경로 revert → 범위 교집합, 전부 넘으면 ⊥).
+    #   기본값 False 는 예전 그대로(넘으면 TOP) — unchecked 블록·addmod/mulmod 중간값 등 wrap/정밀 산술 호출용.
+    def _result(self, lo, hi, checked):
+        if checked:
+            r = _checked_signed(lo, hi, self.type_length)
+            return self.make_bottom() if r is None else IntegerInterval(r[0], r[1], self.type_length)
+        lo, hi = _fit_signed(lo, hi, self.type_length)
+        return IntegerInterval(lo, hi, self.type_length)
+
+    def add(self, other, checked: bool = False):
         def _impl(x, y):
-            lo, hi = _fit_signed(x.min_value + y.min_value,
-                                 x.max_value + y.max_value, self.type_length)
-            return IntegerInterval(lo, hi, self.type_length)
+            return self._result(x.min_value + y.min_value, x.max_value + y.max_value, checked)
         return Interval._bottom_propagate(self, other, _impl)
 
-    def subtract(self, other):
+    def subtract(self, other, checked: bool = False):
         def _impl(x, y):
-            lo, hi = _fit_signed(x.min_value - y.max_value,
-                                 x.max_value - y.min_value, self.type_length)
-            return IntegerInterval(lo, hi, self.type_length)
+            return self._result(x.min_value - y.max_value, x.max_value - y.min_value, checked)
         return Interval._bottom_propagate(self, other, _impl)
 
-    def multiply(self, other):
+    def multiply(self, other, checked: bool = False):
         def _mul(x, y):
             candidates = [
                 x.min_value * y.min_value,
@@ -308,8 +331,7 @@ class IntegerInterval(Interval):
                 x.max_value * y.min_value,
                 x.max_value * y.max_value,
             ]
-            lo, hi = _fit_signed(min(candidates), max(candidates), self.type_length)
-            return IntegerInterval(lo, hi, self.type_length)
+            return self._result(min(candidates), max(candidates), checked)
         return Interval._bottom_propagate(self, other, _mul)
 
     def divide(self, other: "IntegerInterval") -> "IntegerInterval":
@@ -746,17 +768,20 @@ class UnsignedIntegerInterval(Interval):
 
         return Interval._bottom_propagate(self, other, _impl)
 
-    def add(self, other: "UnsignedIntegerInterval") -> "UnsignedIntegerInterval":
+    def add(self, other: "UnsignedIntegerInterval", checked: bool = False) -> "UnsignedIntegerInterval":
+        """checked=True (2026-12-12 사용자 승인, DECISIONS D2-45): 넘는 경로는 revert → 범위 안쪽만, 전부 넘으면 ⊥ (뺄셈의 checked 규칙과 같다).
+        checked=False: 예전 그대로 — 넘으면 TOP(unchecked 에선 wrap 하므로 잘라 붙이면 작은 값을 놓친다, _fit_unsigned 주석)."""
         def _impl(a, b):
-            # 포화(clamp) 대신 TOP — unchecked 에선 wrap 하므로 경계로 잘라 붙이면
-            # 실제로 나올 수 있는 '작은 값' 을 놓친다(_fit_unsigned 주석 참조).
-            lo, hi = _fit_unsigned(a.min_value + b.min_value,
-                                   a.max_value + b.max_value, a.type_length)
+            lo, hi = a.min_value + b.min_value, a.max_value + b.max_value
+            if checked:
+                r = _checked_unsigned(lo, hi, a.type_length)
+                return a.make_bottom() if r is None else UnsignedIntegerInterval(r[0], r[1], a.type_length)
+            lo, hi = _fit_unsigned(lo, hi, a.type_length)
             return UnsignedIntegerInterval(lo, hi, a.type_length)
 
         return Interval._bottom_propagate(self, other, _impl)
 
-    def multiply(self, other: "UnsignedIntegerInterval") -> "UnsignedIntegerInterval":
+    def multiply(self, other: "UnsignedIntegerInterval", checked: bool = False) -> "UnsignedIntegerInterval":
         def _impl(a, b):
             vals = [
                 a.min_value * b.min_value,
@@ -767,6 +792,9 @@ class UnsignedIntegerInterval(Interval):
             # 예전엔 max 만 type_max 로 포화시키고 **min 은 그대로 뒀다** →
             # a.min*b.min 이 범위를 넘으면 [거대값, type_max] 라는 역전 구간이 나오고,
             # 그 값이 다음 연산의 피연산자가 되어 비트수가 계속 자랐다.
+            if checked:                                  # (D2-45) 넘는 곱은 revert
+                r = _checked_unsigned(min(vals), max(vals), a.type_length)
+                return a.make_bottom() if r is None else UnsignedIntegerInterval(r[0], r[1], a.type_length)
             lo, hi = _fit_unsigned(min(vals), max(vals), a.type_length)
             return UnsignedIntegerInterval(lo, hi, a.type_length)
 

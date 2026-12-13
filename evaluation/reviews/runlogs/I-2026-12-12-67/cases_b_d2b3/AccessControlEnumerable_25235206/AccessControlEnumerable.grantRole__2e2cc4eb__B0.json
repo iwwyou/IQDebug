@@ -1,0 +1,347 @@
+{
+ "case_id": "AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/util/AccessControlEnumerable.sol|AccessControlEnumerable|572:162:1",
+ "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/util/AccessControlEnumerable.sol",
+ "file": "norm_sources/AccessControlEnumerable_25235206/AccessControlEnumerable.sol",
+ "contract": "AccessControlEnumerable",
+ "function": "grantRole",
+ "sig": "grantRole(bytes32,address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "role",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "account",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values",
+   "length": 3,
+   "index_sources": [
+    "role"
+   ],
+   "storage": {
+    "slot": "0x5fe77fe1715fa199167260892560bdfea7e3beca6538b14e3cebe1c4589fdc43",
+    "offset": 0,
+    "type": "bytes32[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "_roles[0x1200000000000000000000000000000000000000000000000000000000000000].members[sender]",
+   "index_sources": [
+    "_roles[role].adminRole",
+    "msg.sender"
+   ],
+   "slot": "_roles[_roles[role].adminRole].members[msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0x279f776e48f233b98df107eaea9c2c4aa1ac11e19f15b3aa712fe7a177256724",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].adminRole",
+   "index_sources": [
+    "role"
+   ],
+   "slot": "_roles[role].adminRole",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014901",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].members[a1]",
+   "index_sources": [
+    "role",
+    "account"
+   ],
+   "slot": "_roles[role].members[account]",
+   "value": true,
+   "storage": {
+    "slot": "0xe086dc04f788b6575089416b81ed25cf526889ae11e04acd56570353d9610d95",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values[0]",
+   "index_sources": [
+    "role"
+   ],
+   "slot": "_roleMembers[role]._inner._values[0]",
+   "value": "0x1300000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0x1b366b7d514e2e83fef41c091915038443142897c0410d3403ebe86ad25bf536",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values[1]",
+   "index_sources": [
+    "role"
+   ],
+   "slot": "_roleMembers[role]._inner._values[1]",
+   "value": "0x1400000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0x1b366b7d514e2e83fef41c091915038443142897c0410d3403ebe86ad25bf537",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values[2]",
+   "index_sources": [
+    "role"
+   ],
+   "slot": "_roleMembers[role]._inner._values[2]",
+   "value": "0x1500000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0x1b366b7d514e2e83fef41c091915038443142897c0410d3403ebe86ad25bf538",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._indexes[0x0000000000000000000000000000000000000000000000000000000000010001]",
+   "index_sources": [
+    "role",
+    "account"
+   ],
+   "slot": "_roleMembers[role]._inner._indexes[bytes32(uint256(uint160(account)))]",
+   "value": 0,
+   "storage": {
+    "slot": "0xe794e7eb1e5844b7492b748a93155f44c891f8059f5ae5327549cf2e58926c31",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "_roles[getRoleAdmin(role)].members[_msgSender()]",
+   "entry_key": "_roles[_roles[role].adminRole].members[msg.sender]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "_roleMembers[role]._inner._indexes[bytes32(uint256(uint160(account)))]",
+    "center": 0,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "EnumerableSet.sol",
+      "line": 55,
+      "src": "EnumerableSet.sol:275:200"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "role": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "account": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_roles[_roles[role].adminRole].members[msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_roles[role].adminRole": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_roles[role].members[account]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_roleMembers[role]._inner._values[0]": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_roleMembers[role]._inner._values[1]": {
+   "t": "bytes",
+   "hex": "0x1400000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_roleMembers[role]._inner._values[2]": {
+   "t": "bytes",
+   "hex": "0x1500000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_roleMembers[role]._inner._indexes[bytes32(uint256(uint160(account)))]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.3",
+  "centers": {
+   "_roleMembers[role]._inner._indexes[bytes32(uint256(uint160(account)))]": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "EnumerableSet.sol",
+     "line": 55,
+     "src": "EnumerableSet.sol:275:200"
+    },
+    "getter": true,
+    "op": "!=",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "loop_bound_value": {},
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "account": "direct",
+   "_roles.adminRole": "direct",
+   "role": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.3",
+  "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+  "slot_fingerprint": "a665e1ab326384f6",
+  "source_sha256": {
+   "AccessControl.sol": "6010f8baac68687fb36c3c9f3c99c6046a501c93817a531fc23efb0b9cdebd7b",
+   "AccessControlEnumerable.sol": "36a7d8751331e46233ae4190bf79d50fc06843690968171b5b1300be03da0dae",
+   "Context.sol": "a9e089e52196ff12830e5fccd6f6ab4ccc64e87656c720b4d14dd54ef88b8cca",
+   "EnumerableSet.sol": "a7a5be980684eea8f3b6c332550d7b98844b5728d968fa0ee8c424e05b3bc7a7"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 8,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

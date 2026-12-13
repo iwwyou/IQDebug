@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-12-64\before_fix_run.py", line 18, in <module>
+    g["boundary_part"]()
+  File "test_gen_cases.py", line 697, in boundary_part
+    b, inv, errs = run("f", [{"name": "amount", "type": "uint256"}, {"name": "to", "type": "address"}])
+  File "test_gen_cases.py", line 685, in run
+    "recv_resolved": w.recv_resolved(), "env_reads": w.env_reads, "value_transfers": w.value_transfers,
+AttributeError: 'Walk' object has no attribute 'env_reads'
+[경계 중심 기준점 B0 — d2-b]
+crashed before/while running (고치기 전 코드에 새 기능이 없음)

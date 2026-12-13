@@ -1,0 +1,4 @@
+25 vs 25b W1/W2 필드 차이(harness_version·sec 제외): {}
+25b vs 25c W1/W2 필드 차이(harness_version·sec 제외): {('W1', 'prep.env_mismatch_unread'): 25, ('W2', 'prep.setup'): 25, ('W2', 'prep.cause'): 25, ('W2', 'prep.env_mismatch_unread'): 25}
+opcodes 없는 기준 행: ['CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0'] 표본 안: []
+25 표본 케이스 context 키: {'block.timestamp': 13, 'address(this).balance': 3, 'block.chainid': 1, 'msg.value': 2, 'block.number': 5} 합 24

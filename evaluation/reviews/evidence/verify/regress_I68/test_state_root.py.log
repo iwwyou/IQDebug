@@ -1,0 +1,7 @@
+ok   s1: r = [7,7] ∋ 7
+ok   s1: q = [7,7] ∋ 7
+ok   s3: r = [1,1] ∋ 1
+ok   s3: q = [9,9] ∋ 9
+ALL PASS 0
+
+--- stderr ---

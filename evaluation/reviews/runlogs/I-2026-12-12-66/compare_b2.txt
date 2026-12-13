@@ -1,0 +1,129 @@
+callee CFG(호출 경로): True 13 13 callees 원본 12 12
+top_vars False diagnostics True
+바뀐 (CFG, 변수) 수: 116  heap 내부 칸 차이: {'>989:ve._checkpoint#0': 5312, '>990:ve._burn#0': 208, '>990:ve._burn#0>1338:ve._isApprovedOrOwner#0': 182, '>990:ve._burn#0>1340:ve.ownerOf#0': 78, '>990:ve._burn#0>1343:ve.approve#0': 338, '>990:ve._burn#0>1345:ve._removeTokenFrom#0': 182, '>990:ve._burn#0>1345:ve._removeTokenFrom#0>592:ve._removeTokenFromOwnerList#0': 390, '>990:ve._burn#0>1345:ve._removeTokenFrom#0>592:ve._removeTokenFromOwnerList#0>546:ve._balance#0': 78, '>991:ve._deposit_for#0': 748, '>991:ve._deposit_for#0>941:ve._checkpoint#0': 6335}
+
+== 타깃 출구 상태 차이
+  epoch: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  user_point_history[2][121].blk: [0,18000000] → [18000000,18000000]
+  user_point_history[2][121].ts: [0,1700000000] → [1700000000,1700000000]
+
+== CFG 별 바뀐 변수(처음 노드의 값)
+  [<target>] epoch  4 노드  예: EXIT: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [<target>] user_point_history[2][121].blk  2 노드  예: EXIT: [0,18000000] → [18000000,18000000]
+  [<target>] user_point_history[2][121].ts  2 노드  예: EXIT: [0,1700000000] → [1700000000,1700000000]
+  [>989:ve._checkpoint#0] _epoch  68 노드  예: Assign_832: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>989:ve._checkpoint#0] epoch  32 노드  예: Assign_862: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>989:ve._checkpoint#0] initial_last_point  77 노드  예: Assign_821: → @heap24669851720 → → @heap2207bf01c00
+  [>989:ve._checkpoint#0] last_checkpoint  12 노드  예: Assign_849: [0,1700000000] → [604800,1700000000]
+  [>989:ve._checkpoint#0] last_point  83 노드  예: Assign_812: → @heap24669851720 → → @heap2207bf01c00
+  [>989:ve._checkpoint#0] new_locked  102 노드  예: Assign_800: → @heaparg:_checkpoint:new_locked@24669c58e20 → → @heaparg:_checkpoint:new_locked@2207c30d150
+  [>989:ve._checkpoint#0] old_locked  102 노드  예: Assign_800: → @heap24669c58640 → → @heap2207c30c970
+  [>989:ve._checkpoint#0] point_history[_epoch].ts  3 노드  예: Assign_857: [0,1700000000] → [604800,1700000000]
+  [>989:ve._checkpoint#0] t_i  27 노드  예: Assign_832: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [604800,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>989:ve._checkpoint#0] u_new  100 노드  예: Assign_800: → @heap24669850f70 → → @heap2207bf012a0
+  [>989:ve._checkpoint#0] u_old  101 노드  예: Assign_800: → @heap24669850c40 → → @heap2207bf00f40
+  [>990:ve._burn#0] epoch  8 노드  예: ENTRY: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>990:ve._burn#0>1338:ve._isApprovedOrOwner#0] epoch  7 노드  예: ENTRY: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>990:ve._burn#0>1340:ve.ownerOf#0] epoch  3 노드  예: ENTRY: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>990:ve._burn#0>1343:ve.approve#0] epoch  13 노드  예: Assign_738: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>990:ve._burn#0>1345:ve._removeTokenFrom#0] epoch  7 노드  예: Assign_590: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>990:ve._burn#0>1345:ve._removeTokenFrom#0>592:ve._removeTokenFromOwnerList#0] epoch  12 노드  예: Assign_559: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>990:ve._burn#0>1345:ve._removeTokenFrom#0>592:ve._removeTokenFromOwnerList#0>546:ve._balance#0] epoch  3 노드  예: ENTRY: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>991:ve._deposit_for#0] _locked  19 노드  예: Assign_927: → @heap24669c58760 → → @heap2207c30ca90
+  [>991:ve._deposit_for#0] epoch  20 노드  예: Assign_927: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>991:ve._deposit_for#0] locked_balance  20 노드  예: Assign_927: → @heap24669c58760 → → @heap2207c30ca90
+  [>991:ve._deposit_for#0] old_locked  16 노드  예: Assign_929: → @heap246698ed390 → → @heap2207bf996c0
+  [>991:ve._deposit_for#0] user_point_history[2][121].blk  8 노드  예: EXIT: [0,18000000] → [18000000,18000000]
+  [>991:ve._deposit_for#0] user_point_history[2][121].ts  8 노드  예: EXIT: [0,1700000000] → [1700000000,1700000000]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] ERC165_INTERFACE_ID  1 노드  예: if_false_811: BytesSet({0x01ffc9a7}, size=4) → BytesSet(⊥, size=4)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] ERC721_INTERFACE_ID  1 노드  예: if_false_811: BytesSet({0x80ac58cd}, size=4) → BytesSet(⊥, size=4)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] ERC721_METADATA_INTERFACE_ID  1 노드  예: if_false_811: BytesSet({0x5b5e139f}, size=4) → BytesSet(⊥, size=4)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] MAXTIME  1 노드  예: if_false_811: [126144000,126144000] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] MULTIPLIER  1 노드  예: if_false_811: [1000000000000000000,1000000000000000000] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] WEEK  1 노드  예: if_false_811: [604800,604800] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] _entered  1 노드  예: if_false_811: [2,2] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] _entered_state  1 노드  예: if_false_811: [0,255] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] _epoch  102 노드  예: Assign_800: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] _not_entered  1 노드  예: if_false_811: [1,1] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] _tokenId  1 노드  예: if_false_811: [2,2] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] attachments[1]  1 노드  예: if_false_811: [0,0] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] block.basefee  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] block.blobbasefee  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] block.chainid  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] block.coinbase  1 노드  예: if_false_811: address({0}) → address(⊥)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] block.difficulty  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] block.gaslimit  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] block.number  1 노드  예: if_false_811: [18000000,18000000] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] block.prevrandao  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] block.timestamp  1 노드  예: if_false_811: [1700000000,1700000000] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] decimals  1 노드  예: if_false_811: [18,18] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] epoch  107 노드  예: Assign_800: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [40,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] iMAXTIME  1 노드  예: if_false_811: [126144000,126144000] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] idToApprovals[1]  1 노드  예: if_false_811: address({0}) → address(⊥)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] idToApprovals[2]  1 노드  예: if_false_811: address({65541}) → address(⊥)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] idToOwner[1]  1 노드  예: if_false_811: address({0}) → address(⊥)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] idToOwner[2]  1 노드  예: if_false_811: address({65540}) → address(⊥)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] initial_last_point  77 노드  예: Assign_821: → @heap246697d42b0 | @heap24669851720 → → @heap2207bf01c00
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] last_checkpoint  12 노드  예: Assign_849: [0,1700000000] → [604800,1700000000]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] last_point  84 노드  예: Assign_812: → @heap24669851720 → → @heap2207bf01c00
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] locked[1].amount  1 노드  예: if_false_811: [0,0] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] locked[1].end  1 노드  예: if_false_811: [0,0] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] locked[2].amount  1 노드  예: if_false_811: [140,140] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] locked[2].end  1 노드  예: if_false_811: [90,90] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] msg.data  1 노드  예: if_false_811: symbol_msg.data → None
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] msg.sender  1 노드  예: if_false_811: address({1390849295786071768276380950238675083608645509734}) → address(⊥)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] msg.sig  1 노드  예: if_false_811: symbol_msg.sig → None
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] msg.value  1 노드  예: if_false_811: [0,0] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] name  1 노드  예: if_false_811: "veMULTI NFT" → None
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] new_dslope  1 노드  예: if_false_811: [-170141183460469231731687303715884105728,170141183460469231731687303715884105727] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] new_locked  107 노드  예: Assign_800: → @heap24669c58760 → → @heap2207c30ca90
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] old_dslope  1 노드  예: if_false_811: [-170141183460469231731687303715884105728,170141183460469231731687303715884105727] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] old_locked  107 노드  예: Assign_800: → @heap246698ed390 → → @heap2207bf996c0
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] ownerToNFTokenCount[AddressSet({1390849295786071768276380950238675083608645509734})]  1 노드  예: if_false_811: [109,109] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] ownerToNFTokenIdList[AddressSet({1390849295786071768276380950238675083608645509734})][109]  1 노드  예: if_false_811: [0,0] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] ownerToNFTokenIdList[AddressSet({1390849295786071768276380950238675083608645509734})][130]  1 노드  예: if_false_811: [140,140] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] ownerToOperators[AddressSet({1390849295786071768276380950238675083608645509734})][AddressSet({1390849295786071768276380950238675083608645509734})]  1 노드  예: if_false_811: [1,1] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] ownerToOperators[AddressSet({65540})][AddressSet({1390849295786071768276380950238675083608645509734})]  1 노드  예: if_false_811: [1,1] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[40].bias  1 노드  예: if_false_811: [-170141183460469231731687303715884105728,170141183460469231731687303715884105727] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[40].blk  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[40].slope  1 노드  예: if_false_811: [-170141183460469231731687303715884105728,170141183460469231731687303715884105727] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[40].ts  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[41].bias  1 노드  예: if_false_811: [-170141183460469231731687303715884105728,170141183460469231731687303715884105727] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[41].blk  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[41].slope  1 노드  예: if_false_811: [-170141183460469231731687303715884105728,170141183460469231731687303715884105727] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[41].ts  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[_epoch].bias  56 노드  예: Assign_821: None → [-170141183460469231731687303715884105728,170141183460469231731687303715884105727]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[_epoch].blk  37 노드  예: Assign_821: None → [0,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[_epoch].slope  56 노드  예: Assign_821: None → [-170141183460469231731687303715884105728,170141183460469231731687303715884105727]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] point_history[_epoch].ts  40 노드  예: Assign_821: None → [0,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] slope_changes[70]  1 노드  예: if_false_811: [-170141183460469231731687303715884105728,170141183460469231731687303715884105727] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] slope_changes[90]  1 노드  예: if_false_811: [-170141183460469231731687303715884105728,170141183460469231731687303715884105727] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] supply  1 노드  예: if_false_811: [90,90] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] symbol  1 노드  예: if_false_811: "veMULTI" → None
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] t_i  27 노드  예: Assign_832: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → [604800,115792089237316195423570985008687907853269984665640564039457584007913129639935]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] token  1 노드  예: if_false_811: address({65537}) → address(⊥)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] tokenId  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] tokenToOwnerIndex[140]  1 노드  예: if_false_811: [130,130] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] tokenToOwnerIndex[1]  1 노드  예: if_false_811: [0,0] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] tx.gasprice  1 노드  예: if_false_811: [0,115792089237316195423570985008687907853269984665640564039457584007913129639935] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] tx.origin  1 노드  예: if_false_811: address({100}) → address(⊥)
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] u_new  105 노드  예: Assign_800: → @heap24669850f70 → → @heap2207bf012a0
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] u_old  106 노드  예: Assign_800: → @heap24669850c40 → → @heap2207bf00f40
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_epoch[1]  1 노드  예: if_false_811: [101,101] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_epoch[2]  1 노드  예: if_false_811: [120,120] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_history[1][*].bias  1 노드  예: if_false_811: None → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_history[1][*].blk  1 노드  예: if_false_811: None → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_history[1][*].slope  1 노드  예: if_false_811: None → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_history[1][*].ts  1 노드  예: if_false_811: None → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_history[1][101].bias  1 노드  예: if_false_811: [0,0] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_history[1][101].blk  1 노드  예: if_false_811: [18000000,18000000] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_history[1][101].slope  1 노드  예: if_false_811: [0,0] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_history[1][101].ts  1 노드  예: if_false_811: [1700000000,1700000000] → ⊥
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_history[2][121].blk  3 노드  예: Assign_907: [0,18000000] → [18000000,18000000]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] user_point_history[2][121].ts  3 노드  예: Assign_907: [0,1700000000] → [1700000000,1700000000]
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] version  1 노드  예: if_false_811: "1.0.0" → None
+  [>991:ve._deposit_for#0>941:ve._checkpoint#0] voted[1]  1 노드  예: if_false_811: [0,0] → ⊥
+Traceback (most recent call last):
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-12-66\compare_results.py", line 58, in <module>
+    print("  [%s] %s  %d 노드  예: %s: %s → %s" % (cname, v, len(xs), k[0], vb, va))
+UnicodeEncodeError: 'cp949' codec can't encode character '\u22a4' in position 86: illegal multibyte sequence

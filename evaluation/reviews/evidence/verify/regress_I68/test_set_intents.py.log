@@ -1,0 +1,10 @@
+PASS analyze ok
+PASS cap not slot without intent
+PASS set_intents ok
+PASS cap slot after set_intents
+PASS cap removed
+PASS fresh analyze with intents has cap
+PASS update path keeps cap
+7 passed, 0 failed
+
+--- stderr ---

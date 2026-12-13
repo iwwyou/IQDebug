@@ -1,0 +1,24 @@
+{
+ "started": "2026-12-12T13:50:03",
+ "argv": [
+  "--first",
+  "100",
+  "--cases",
+  "evaluation/Dataset/cases_b",
+  "--only",
+  "C:/Users/isjeon/AppData/Local/Temp/claude/57b5c94f6628b7c7/c6717282-d0d8-425e-9840-bbd558bec488/scratchpad/b2_wo_merge_defs.txt",
+  "--out",
+  "pilot_v2_b2_wo_merge"
+ ],
+ "harness_version": {
+  "case_v2.py": "d9355a1b1c77",
+  "exec_record.py": "7c312f52d62a",
+  "run_exec_v2.py": "92b65aeace40",
+  "common.py": "d3d02a49f6e4"
+ },
+ "cases_dir": "cases_b",
+ "generator": "d2-b.2",
+ "manifest_sha256": "01810e911ecc1a1b78a8636c4c28df2a607f68242d3a9f6951f0020ac7dada22",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0"
+}

@@ -1,0 +1,6 @@
+input f0 keys 16
+evaluate 114.1s
+result sha256 5e7f777cce2397a1b9465d7bc69909f6d32423d24e731911c59538fbdfb6fc61 len 3931929
+{"id": 0, "head": "for_cond_829", "fn": "_checkpoint", "parent": null, "d": 255, "widen": 8927, "narrow": 30, "forced": false, "max_visit": 256, "t_widen": 12.57482140056527, "t_narrow": 0.06663419998221798, "time": 45.528009399997245}
+{"id": 1, "head": "for_cond_829", "fn": "_checkpoint", "parent": null, "d": 255, "widen": 8927, "narrow": 30, "forced": false, "max_visit": 256, "t_widen": 25.190115999976115, "t_narrow": 0.10155629999644589, "time": 67.751900999996}
+top-level fixpoint time 113.3s / evaluate 114.1s (outside loops 0.9s)

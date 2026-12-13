@@ -1,0 +1,73 @@
+  25/75 (419s)
+  50/75 (506s)
+  75/75 (597s)
+{
+ "generator": "d2-b.5",
+ "mode": "boundary",
+ "engine_commit": "ce923f23af348edeb269b759e6bee8e98970b873+dirty",
+ "generated": "2026-12-13T02:51:32",
+ "scope": "pilot_defs.txt",
+ "irel": false,
+ "functions": 100,
+ "stage": {
+  "ok": 100
+ },
+ "func_timeout_s": 1200,
+ "target_timeout_s": 1800,
+ "cases": 100,
+ "invalid_cases": 0,
+ "kinds": {
+  "B0": 100
+ },
+ "cases_per_function": {
+  "1": 100
+ },
+ "with_direct_comparison": 0,
+ "ast_not_found": 0,
+ "slot_check_ast_only": 0,
+ "const_diff_functions": 23,
+ "completeness": {
+  "full": 49,
+  "partial": 25,
+  "unsupported": 26
+ },
+ "unsupported_reason": {
+  "yul": 14,
+  "eth_transfer": 6,
+  "library_storage_param": 6
+ },
+ "unsupported_yul_detail": {
+  "control": 2,
+  "static:state_op": 1,
+  "pointer": 5,
+  "state_op": 5,
+  "static:control,state_op,unparsed": 1
+ },
+ "engine_check": {
+  "ok": 87,
+  "yul_unsupported": 13
+ },
+ "unfilled_by": {
+  "tool": 113,
+  "generator": 64,
+  "unknown": 0
+ },
+ "evaluate_time_s": {
+  "n": 100,
+  "max": 260.15,
+  "p50": 0.09,
+  "p90": 0.644,
+  "mean": 2.954,
+  "over_60s": 1,
+  "at_or_over_limit": 0
+ },
+ "generation_cap_cases": {},
+ "completeness_engine_checked": {
+  "full": 49,
+  "partial": 25,
+  "unsupported": 26
+ },
+ "completeness_generation_cap": {},
+ "functions_without_case": []
+}
+출력: evaluation\reviews\runlogs\I-2026-12-12-75\cases_b_new (이전 폴더는 이번 결과로 통째로 바뀌었다 — `_export` 는 export_cases_csv.py 로 다시 만든다)

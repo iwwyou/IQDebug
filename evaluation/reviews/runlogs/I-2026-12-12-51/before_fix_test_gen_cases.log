@@ -1,0 +1,76 @@
+[AST 순회]
+  ok  순서: modifier → 본문, 호출 자리에서 callee(override → super → 라이브러리)
+  ok  constant 변수 LIMIT = 1000
+  ok  단위 5 ether = int_const
+  ok  지역변수 t 는 칸이 아니다(None)
+  ok  using-for: SafeM.sub(total, amount) 의 b <= a → amount <= total(파라미터 치환)
+  ok  !paused 는 비교가 아니다(비교 목록에 없음)
+  ok  읽는 뿌리: owner·paused·balances·fee·total·amount·cap·msg.sender
+  ok  결정성: 같은 입력 → 같은 비교 목록
+  ok  위치: 파일·줄
+[C0·C2·C3·CR — 엔진 슬롯 위에서]
+  ok  케이스 종류: C0, C2a, C2b, C3, CR
+  ok  C0: 정수는 서로 다른 작은 값(경계 계획 없음)
+  ok  C0: boundary 블록 없음
+  ok  C2a = amount ← LIMIT(1000) (첫 직접 상수 비교)
+  ok  C2b = amount ← 1 (다음 비교의 c)
+  ok  C2 는 그 칸만 바꾼다
+  ok  C3: owner = msg.sender 와 같은 별칭(sender)
+  ok  C3: owner 가 키인 경로도 다시 풀린다(balances[msg.sender] 경로 불변, owner 칸 = sender)
+  ok  CR: balances[msg.sender] >= amount → amount = balances[msg.sender] 값
+  ok  비교 통계: 직접·간접
+  ok  완전성: AST 만 읽는 뿌리 없음
+  ok  C3: msg.sender 칸은 바꾸지 않는다
+  ok  결정성: 같은 입력 → 같은 케이스
+  ok  --irel 없으면 CR 없음
+  ok  C0: 엔진이 입력을 받는다(입력 오류 없음)
+  ok  C2a: 엔진이 입력을 받는다(입력 오류 없음)
+  ok  C2b: 엔진이 입력을 받는다(입력 오류 없음)
+  ok  C3: 엔진이 입력을 받는다(입력 오류 없음)
+  ok  CR: 엔진이 입력을 받는다(입력 오류 없음)
+[반복 자리표시자 키 — 케이스 키에 callee 지역 이름 없음·엔진이 입력을 받는다]
+  ok  케이스 키에 반복 자리표시자(vars.*)가 남지 않는다
+  ok  struct 멤버 통째로 넘긴 칸(.cfg.data)이 형제 칸(.rate)과 같은 반복 키 처리(빈칸 행·사유가 같다)
+  ok  C0: 엔진이 입력을 받는다(오류 없음)
+[같은 칸 겹침 원인 — 구체 키마다 다른 주소·키 경로 수용·외부 반환 수신자·같은 키 값 하나]
+  ok  pick: 배열 펼침 arr[0..] 의 주소가 서로 다르다(틀 단위 별칭 아님)
+  ok  pick: same_cell 없음
+  ok  loopSum: 반복 펼침 list[0..] 의 주소가 서로 다르다
+  ok  loopSum: 이미 채운 구체 키(list[0]) 경로를 받는다 — loop_key_not_case_slot 없음, bal[list[k]] 칸 채움
+  ok  loopSum: same_cell 없음
+  ok  loopSum C0: 엔진이 입력을 받는다(오류 없음)
+  ok  ext: 수신자가 다른 외부 반환(IT(ta)·IT(tb) balanceOf)은 다른 칸 — 값이 다르고 same_cell 없음
+  ok  EM._get: 같은 구체 키를 두 번 놓지 않는다 — 자기 자신과의 same_cell 없음
+  ok  EM._get: baseline 값(params.fields)과 IQDebug 입력 값이 같다(a14 는 0x12 대 0x18 로 달랐다)
+[외부 반환값 — 인자가 달라지는 IReturn 칸 비우기·컨트랙트 타입 수신자 빈칸 행]
+  ok  loopVary: 반복마다 바뀌는 인자(assets[i])의 IReturn 칸 oracle.price() 는 비운다(ireturn_varying_args), 입력에 없음
+  ok  loopVary: 엔진이 입력을 받는다
+  ok  loopSame: 반복 안이어도 인자가 없으면 값 하나(oracle.latest() 채움)
+  ok  twoArgs: 같은 칸을 서로 다른 인자(a·b)로 두 곳에서 부르면 비운다
+  ok  sameArgs: 같은 인자로 두 번 부르면 값 하나(채움)
+  ok  viaContract: 컨트랙트 타입 수신자 k.get() — IReturn 칸 없음, 빈칸 행 contract_receiver_return(케이스 partial)
+  ok  viaContract: 엔진이 입력을 받는다
+  FAIL viaGetter: 컨트랙트 타입 수신자의 public 상태변수 getter k.s() 도 빈칸 행 contract_receiver_return(VERIFY_I-48 (나))
+        (['k', 'z'], {})
+    crossArgs 칸: ['IO(address(oracle)).price()', 'a', 'b', 'oracle', 'oracle.price()', 'z'] 빈칸: {'IO(address(oracle)).price()': 'ireturn_varying_args', 'oracle.price()': 'ireturn_varying_args'} same_cell: None
+  ok  crossArgs: 원문이 다른 두 칸(oracle.price()·IO(address(oracle)).price())이 같은 수신자로 묶이고 인자가 다르면 둘 다 비운다(검증 세션 지적, 27-35)
+  ok  crossArgs: 엔진이 입력을 받는다
+  ok  crossSame: 같은 인자면 묶어 값 하나(same_cell 한 행)
+[빈 칸 code·by 분류]
+  ok  동적 bytes·string 은 IQDebug 입력 형 → ('dynamic_bytes', 'tool')
+  ok  storage 참조 파라미터의 후보 위치가 없다 → ('storage_ref_no_location', 'tool')
+  ok  엔진이 입력을 거부(index_var_range): 디 → ('engine_rejected', 'tool')
+  ok  location 값은 IQDebug 입력 형식이 없다 → ('no_input_format', 'tool')
+  ok  index 가 함수 지역변수라 진입 시점 값이 없다 → ('local_index', 'generator')
+  ok  index 에 함수 호출이 있어 진입 시점에 칸을 정할 → ('call_index', 'generator')
+  ok  index 가 반복 변수다 — 반복 값마다 구체 키로  → ('loop_index', 'generator')
+  ok  mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점 → ('whole_mapping', 'generator')
+  ok  반복 끝 값(n)을 이 케이스 입력으로 정할 수 없다 → ('loop_bound_unknown', 'generator')
+  ok  반복 키 12 개 중 앞 8 개만 채운다 → ('loop_cap', 'generator')
+  ok  반복 키의 index 가 이 케이스의 칸이 아니다 → ('loop_key_not_case_slot', 'generator')
+  ok  외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 —  → ('ireturn_varying_args', 'tool')
+  ok  컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태 → ('contract_receiver_return', 'tool')
+  ok  정적 배열 원소 10 개 중 앞 8 개만 채운다 → ('static_array_cap', 'generator')
+  ok  모르는 사유 → (unknown, None)
+
+FAILED - 1

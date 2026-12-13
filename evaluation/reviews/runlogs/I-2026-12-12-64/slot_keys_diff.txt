@@ -1,0 +1,10 @@
+rows before 100 after 100 errors 0 0
+== BSB_StakingSmartStakers.claimDivs
+   - StateVar|holders._inner._indexes|array
+   - StateVar|holders._inner._values|array
+== BSB_StakingSmartStakers.getRewardsLeft
+   - StateVar|holders._inner._indexes|array
+== BSB_StakingStrongStakers.updateAccount
+   - StateVar|holders._inner._indexes|array
+   - StateVar|holders._inner._values|array
+changed functions 3
