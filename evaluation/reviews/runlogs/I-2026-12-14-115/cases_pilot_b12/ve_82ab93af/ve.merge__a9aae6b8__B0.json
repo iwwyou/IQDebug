@@ -1,0 +1,840 @@
+{
+ "case_id": "ve_82ab93af::ve.merge(uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|19028:707:0",
+ "target": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol",
+ "file": "norm_sources/ve_82ab93af/ve.sol",
+ "contract": "ve",
+ "function": "merge",
+ "sig": "merge(uint256,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "_from",
+   "type": "uint256",
+   "value": 1
+  },
+  {
+   "name": "_to",
+   "type": "uint256",
+   "value": 2
+  }
+ ],
+ "state": [
+  {
+   "path": "token",
+   "slot": "token",
+   "value": "a1",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 4385
+     },
+     {
+      "length": 32,
+      "start": 9956
+     },
+     {
+      "length": 32,
+      "start": 15293
+     }
+    ],
+    "name": "token",
+    "declared_in": "ve"
+   }
+  },
+  {
+   "path": "supply",
+   "slot": "supply",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "epoch",
+   "slot": "epoch",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "attachments[1]",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "attachments[_from]",
+   "value": 0,
+   "storage": {
+    "slot": "0xad67d757c34507f157cacfa2e3153e9f260a2244f30428821be7be64587ac55f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "voted[1]",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "voted[_from]",
+   "value": false,
+   "storage": {
+    "slot": "0x92e85d02570a8092d09a6e3a57665bc3815a2699a4074001bf1ccabf660f5a36",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "locked[1].amount",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "locked[_from].amount",
+   "value": 20,
+   "storage": {
+    "slot": "0xcc69885fda6bcc1a4ace058b4a62bf5e179ea78fd58a1ccd71c22cc9b688792f",
+    "offset": 0,
+    "type": "int128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "locked[1].end",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "locked[_from].end",
+   "value": 30,
+   "storage": {
+    "slot": "0xcc69885fda6bcc1a4ace058b4a62bf5e179ea78fd58a1ccd71c22cc9b6887930",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "locked[2].amount",
+   "index_sources": [
+    "_to"
+   ],
+   "slot": "locked[_to].amount",
+   "value": 40,
+   "storage": {
+    "slot": "0xd9d16d34ffb15ba3a3d852f0d403e2ce1d691fb54de27ac87cd2f993f3ec330f",
+    "offset": 0,
+    "type": "int128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "locked[2].end",
+   "index_sources": [
+    "_to"
+   ],
+   "slot": "locked[_to].end",
+   "value": 50,
+   "storage": {
+    "slot": "0xd9d16d34ffb15ba3a3d852f0d403e2ce1d691fb54de27ac87cd2f993f3ec3310",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "idToOwner[1]",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "idToOwner[_from]",
+   "value": "sender",
+   "storage": {
+    "slot": "0xd421a5181c571bba3f01190c922c3b2a896fc1d84e86c9f17ac10e67ebef8b5c",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "idToApprovals[1]",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "idToApprovals[_from]",
+   "value": "a3",
+   "storage": {
+    "slot": "0xfd54ff1ed53f34a900b24c5ba64f85761163b5d82d98a47b9bd80e45466993c5",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "idToOwner[2]",
+   "index_sources": [
+    "_to"
+   ],
+   "slot": "idToOwner[_to]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x5d6016397a73f5e079297ac5a36fef17b4d9c3831618e63ab105738020ddd720",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "idToApprovals[2]",
+   "index_sources": [
+    "_to"
+   ],
+   "slot": "idToApprovals[_to]",
+   "value": "a5",
+   "storage": {
+    "slot": "0x10a81eed9d63d16face5e76357905348e6253d3394086026bb2bf2145d7cc249",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "user_point_epoch[1]",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "user_point_epoch[_from]",
+   "value": 60,
+   "storage": {
+    "slot": "0x3e5fec24aa4dc4e5aee2e025e51e1392c72a2500577559fae9665c6d52bd6a31",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "ownerToNFTokenCount[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "ownerToNFTokenCount[msg.sender]",
+   "value": 70,
+   "storage": {
+    "slot": "0x97de1e47b72f3681cfabddddef3e13a8b59ce5dd6ae1a2ee4cb8c1c9f590855c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "user_point_epoch[2]",
+   "index_sources": [
+    "_to"
+   ],
+   "slot": "user_point_epoch[_to]",
+   "value": 80,
+   "storage": {
+    "slot": "0x8819ef417987f8ae7a81f42cdfb18815282fe989326fbff903d13cf0e03ace29",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tokenToOwnerIndex[1]",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "tokenToOwnerIndex[_from]",
+   "value": 90,
+   "storage": {
+    "slot": "0x8c6065603763fec3f5742441d3833f3f43b982453612d76adb39a885e3006b5f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "ownerToOperators[sender][sender]",
+   "index_sources": [
+    "idToOwner[_from]",
+    "msg.sender"
+   ],
+   "slot": "ownerToOperators[idToOwner[_from]][msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0x563dec6517d4a84fe8cdbce2dfde82a2e4612d7691b6fd09020e2fe13d6a293c",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "ownerToOperators[a4][sender]",
+   "index_sources": [
+    "idToOwner[_to]",
+    "msg.sender"
+   ],
+   "slot": "ownerToOperators[idToOwner[_to]][msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0x36ab9c7ad7e602f3e62262ceaed3ff8ceebf5658fa966cae5b1ef5518eb9af80",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "ownerToNFTokenIdList[sender][69]",
+   "index_sources": [
+    "msg.sender",
+    "ownerToNFTokenCount[msg.sender]"
+   ],
+   "slot": "ownerToNFTokenIdList[msg.sender][ownerToNFTokenCount[msg.sender] - 1]",
+   "value": 100,
+   "storage": {
+    "slot": "0x6936488d682e6e9d8bcba3520db4f0cf2ea779f6754d400f2f248db6b3a0e176",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "point_history",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "slope_changes",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "slope_changes[_locked0.end]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "IERC20(token).transferFrom()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "supply",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "attachments[_from]",
+    "center": 0,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "ve.sol",
+      "line": 978,
+      "src": "ve.sol:19084:61"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "_from",
+    "kind": "direct"
+   },
+   {
+    "slot": "_to",
+    "kind": "direct"
+   },
+   {
+    "slot": "epoch",
+    "kind": "data"
+   },
+   {
+    "slot": "locked[_from].amount",
+    "kind": "data"
+   },
+   {
+    "slot": "locked[_from].end",
+    "kind": "data"
+   },
+   {
+    "slot": "locked[_to].amount",
+    "kind": "data"
+   },
+   {
+    "slot": "locked[_to].end",
+    "kind": "data"
+   },
+   {
+    "slot": "ownerToNFTokenCount[msg.sender]",
+    "kind": "data"
+   },
+   {
+    "slot": "tokenToOwnerIndex[_from]",
+    "kind": "data"
+   },
+   {
+    "slot": "ownerToNFTokenIdList[msg.sender][ownerToNFTokenCount[msg.sender] - 1]",
+    "kind": "data"
+   },
+   {
+    "slot": "user_point_epoch[_from]",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   },
+   {
+    "slot": "user_point_epoch[_to]",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_from": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "_to": {
+   "t": "interval",
+   "lo": "2",
+   "hi": "2"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "token": {
+   "t": "address",
+   "id": 65537
+  },
+  "supply": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "epoch": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "attachments[_from]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "voted[_from]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "locked[_from].amount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "locked[_from].end": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "locked[_to].amount": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "locked[_to].end": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "idToOwner[_from]": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "idToApprovals[_from]": {
+   "t": "address",
+   "id": 65539
+  },
+  "idToOwner[_to]": {
+   "t": "address",
+   "id": 65540
+  },
+  "idToApprovals[_to]": {
+   "t": "address",
+   "id": 65541
+  },
+  "user_point_epoch[_from]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "ownerToNFTokenCount[msg.sender]": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "user_point_epoch[_to]": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "tokenToOwnerIndex[_from]": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "ownerToOperators[idToOwner[_from]][msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "ownerToOperators[idToOwner[_to]][msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "ownerToNFTokenIdList[msg.sender][ownerToNFTokenCount[msg.sender] - 1]": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.12",
+  "centers": {
+   "attachments[_from]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ve.sol",
+     "line": 978,
+     "src": "ve.sol:19084:61"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   },
+   "voted[_from]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ve.sol",
+     "line": 978,
+     "src": "ve.sol:19084:61"
+    },
+    "truth": false
+   },
+   "_from": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "ve.sol",
+     "line": 785,
+     "src": "ve.sol:13564:841"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   },
+   "epoch": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "ve.sol",
+     "line": 811,
+     "src": "ve.sol:14517:75"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   },
+   "idToOwner[_from]": {
+    "kind": "assert",
+    "branch": "check",
+    "where": {
+     "file": "ve.sol",
+     "line": 588,
+     "src": "ve.sol:10039:36"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   },
+   "_to": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "ve.sol",
+     "line": 785,
+     "src": "ve.sol:13564:841"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 45,
+  "unmatched_why": {
+   "slot_vs_slot": 2,
+   "not_direct": 39,
+   "written_before": 4
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "idToOwner[_from]",
+   "msg.sender"
+  ],
+  "moved": {
+   "_to": {
+    "from": 1,
+    "to": 2,
+    "because": [
+     "idToApprovals[1]",
+     "idToOwner[1]",
+     "locked[1].amount",
+     "locked[1].end",
+     "user_point_epoch[1]"
+    ]
+   }
+  },
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 12,
+   "soft_sat": 12,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "ve.sol",
+      "line": 945,
+      "src": "ve.sol:18129:63"
+     }
+    }
+   ],
+   "arith": {
+    "total": 37,
+    "unresolved": 19,
+    "signed": 15
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_from": "direct",
+   "_to": "direct",
+   "block.number": "data",
+   "block.timestamp": "data",
+   "epoch": "data",
+   "idToOwner": "data",
+   "locked.amount": "data",
+   "locked.end": "data",
+   "msg.sender": "direct",
+   "ownerToNFTokenCount": "data",
+   "ownerToNFTokenIdList": "data",
+   "point_history.bias": "control",
+   "point_history.blk": "data",
+   "point_history.slope": "data",
+   "point_history.ts": "data",
+   "slope_changes": "data",
+   "tokenToOwnerIndex": "data"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.12",
+  "engine_commit": "6f78b170b22815ebe5eb50b0576fe19620e68806",
+  "slot_fingerprint": "741fac9e1c9ebde6",
+  "source_sha256": {
+   "ve.sol": "660862ddff279739f79521d81a50e8c2401471c066f2d185db24c30240fa5a65"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 19,
+  "immutable_code_refs": 1,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

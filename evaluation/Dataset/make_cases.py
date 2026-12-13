@@ -822,6 +822,14 @@ class Builder:
         if v is None:
             # (2026-12-12, DECISIONS 27-37 (2)) 수신자가 지역 memory struct 필드 등이라 못 풀면, AST 가 진입 이름 식으로 푼 꼴이 하나일 때 그것으로
             rs = self.recv_resolved.get(_call_site_text(key)) or set()
+            cst = _call_site_text(key)
+            if not rs and cst not in self.iface_args:
+                # (2026-12-14, LOG_impl I-115 (사)) 엔진 키는 안쪽 호출 인자를 뗀 꼴(`IPool().getReserveData()`)이라 AST 원문
+                #   (`IPool(ADDRESSES_PROVIDER.getPool()).getReserveData()`)과 글자가 다르다 — 원문이 그대로인 호출 지점이 없고, 인자를 뗀 꼴이
+                #   같은 호출 지점(풀었든 못 풀었든)이 꼭 하나이며 그것을 풀었으면 그 풀이를 쓴다
+                sk = _strip_args(cst)
+                cand = [t for t in self.iface_args if _strip_args(t) == sk]
+                rs = (self.recv_resolved.get(cand[0]) or set()) if len(cand) == 1 else set()
             if len(rs) == 1:
                 v = self._recv_alias(next(iter(rs)))
         return {"receiver": recv, "receiver_address": v, "function": fn,
@@ -835,6 +843,18 @@ class Builder:
         if isinstance(v, str) and re.fullmatch(r"\d+", v) and int(v) > 0:
             n = int(v)
             return self.id_alias.get(n) or self._literal_alias(n)
+        if v is None and "(" in text:
+            # (I-115 (사)) 수신자가 외부 반환 칸(그 struct 필드)으로 풀린 꼴 — 형변환을 벗기고 인자를 뗀 꼴이 이 케이스의 칸 하나와 맞으면 그 칸 값
+            t = text.replace(" ", "")
+            while True:
+                m = re.fullmatch(r"(?:address|payable|(?:[A-Za-z_$][\w$]*\.)?[A-Z][A-Za-z0-9_$]*)\((.+)\)", t)
+                if not m or m.group(1).count("(") != m.group(1).count(")"):
+                    break
+                t = m.group(1)
+            sk = _strip_args(t)
+            hits = [k for k in self.env if isinstance(k, str) and "(" in k and _strip_args(k) == sk]
+            if len(hits) == 1 and self.env[hits[0]] in self.addresses:
+                return self.env[hits[0]]
         return None
 
     def _iq_value_key(self, key):
@@ -918,6 +938,24 @@ class Builder:
             if key in range_keys:
                 rng.append({"slot": key, "center": val, "signed": bool(s.signed), "bits": s.bits or 256,
                             **({"boundary": self.plan.info[key]} if key in self.plan.info else {})})
+        # (2026-12-14, LOG_impl I-115 (사), 검증 세션 판정) 수신자 주소를 풀지 못한 외부 반환 행은 baseline 이 같은 함수·반환 접근의 다른 값 행과
+        #   길을 가를 수 없다(하네스 H2 cg2_receiver_ambiguous). 그런 묶음(같은 함수·반환 접근, 값이 둘 이상)의 주소 없는 행은 비운다(⊤, partial 로 드러남).
+        #   묶음에 행이 하나이거나 값이 모두 같으면 길이 정해지므로 남긴다.
+        grp = collections.defaultdict(list)
+        for x in externals:
+            ci = x.get("call") or {}
+            grp[(ci.get("function"), ci.get("returns"))].append(x)
+        drop = set()
+        for _g, xs in grp.items():
+            if len(xs) > 1 and any(not (x.get("call") or {}).get("receiver_address") for x in xs) \
+                    and len({json.dumps(x.get("value"), sort_keys=True, default=str) for x in xs}) > 1:
+                drop |= {x["slot"] for x in xs if not (x.get("call") or {}).get("receiver_address")}
+        if drop:
+            externals = [x for x in externals if x["slot"] not in drop]
+            rng = [r for r in rng if r["slot"] not in drop]
+            for k in sorted(drop):
+                self.iq.pop(k, None)
+                self.unfilled.append({"slot": k, "reason": "외부 반환 칸의 수신자 주소를 풀지 못해 같은 함수의 다른 값 칸과 baseline 길을 가를 수 없다 — 비운다(⊤)"})
         range_out = {"vars": rng, "index_fixed": index_fixed}
         if self.rule_a_unknown:
             # (설계 §15, 사용자 결정 2026-12-02) 규칙 A 분류가 완전하지 않은 함수는 범위 실험에서 뺀다 — 폭 0(w = 0) 케이스로만 쓴다
@@ -1156,10 +1194,28 @@ UNFILLED_CODES = (
     ("저수준 호출 결과", "lowlevel_result", "tool"),
     ("gasleft()", "gasleft", "tool"),
     ("Yul 입력 밖 세계 읽기", "yul_world_read", "tool"),
-    ("구현 없는 internal 함수 호출", "unimplemented_call", "tool"),                  # (2026-12-13, LOG_impl I-106, D2-37)
+    ("구현 없는 internal 함수 호출", "unimplemented_call", "tool"),
+    ("외부 반환 칸의 수신자 주소를 풀지 못해", "receiver_unresolved", "generator"),   # (2026-12-14, LOG_impl I-115 (사))                  # (2026-12-13, LOG_impl I-106, D2-37)
     ("잔고 칸 없이 value 를 보낸다", "value_transfer_balance", "tool"),
     ("index 가 memory 복사본 등 지역 값이라", "local_copy_index", "generator"),
 )
+
+
+def _strip_args(text):
+    """(I-115 (사)) 괄호 안 인자를 모두 뗀 꼴(`IPool(p.getPool()).f(a).x` → `IPool().f().x`) — 엔진 IReturn 키와 AST 원문을 맞출 때."""
+    out, depth = [], 0
+    for ch in (text or "").replace(" ", ""):
+        if ch == "(":
+            if depth == 0:
+                out.append("(")
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                out.append(")")
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out)
 
 
 def _call_site_text(key):

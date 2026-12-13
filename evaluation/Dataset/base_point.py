@@ -30,7 +30,10 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.11"  # d2-b.11 (2026-12-14 사용자 결정 "응 그렇게 고치고 자료흐름은 한계로 두자", LOG_impl I-110, DECISIONS 27-57): z3 단계 결함 수정 넷 —
+VERSION = "d2-b.12"  # d2-b.12 (2026-12-14, 검증 세션 시작 신호·사용자 결정 27-59 "좁게 고치고 나머지는 한계", LOG_impl I-115): 생성기 결함 수정 —
+#   (가) if-return 의 else 가 늘 revert 면 검사(check) (나) 키 안 직선 callee·`payable(x)` 이름을 엔진 키로 (다) 반복 시작 칸은 반복 상한이 아니다
+#   (라) enum 칸 같음 검사 (마) 동적 배열 원소 칸을 묶인 index 값으로 (바) this.f() 본문의 빈칸 사유 (사) 외부 반환을 거친 수신자 주소·못 풀면 길이 갈리지 않는 행은 비움.
+# d2-b.11 (2026-12-14 사용자 결정 "응 그렇게 고치고 자료흐름은 한계로 두자", LOG_impl I-110, DECISIONS 27-57): z3 단계 결함 수정 넷 —
 #   (가) `{ if (k) revert; … return x; }` 몸도 탈출 갈래(ast_conds._if_branch) (나) 정수 mapping 키로만 쓰이는 칸은 묶지 않는다
 #   (다) z3 번역은 검사 시점의 별칭 상태(z3_ast._at), storage 포인터 필드 쓰기는 값 별칭이 아니라 뿌리 쓰기 (라) 이름 있는 반환 변수 직선 대입 = 반환식.
 # d2-b.10 (2026-12-13 사용자 결정 "z3 단계 넣자 제안한 대로 진행해줘", LOG_impl I-106, DECISIONS 27-55): 기준점 뒤 AST 기반 z3 단계
@@ -125,7 +128,7 @@ def _root(key):
     return re.split(r"[\[.(]", key, 1)[0]
 
 
-def plan(builder, walk):
+def plan(builder, walk, concretize=True):
     """기준점 계획 → dict(overrides[(key, val, iq)], centers{key: 출처}, guard_keys, loop_keys, unmatched[], conflicts[], early_return)."""
     slots = {k: s for s, k, _v in builder.placed}
     # (I-64) 배열 칸은 원소 키로만 placed 에 들어간다 — 길이 기준점(27-43 (나))이 배열 칸 자체를 찾도록 받은 칸 목록에서 더한다
@@ -143,6 +146,12 @@ def plan(builder, walk):
 
     def val_of(k):
         return decided[k][0] if k in decided else builder.env.get(k)
+
+    idx_pin = index_pinned(walk) if concretize else set()      # p0(미리 정한 index 값을 넣기 전)에서는 원소 키를 풀지 않는다
+
+    def _cz(k):
+        # (I-115 (마)) 동적 배열 원소 칸 — index 가 묶인 칸이면 그 값으로 바꾼 키(`creditLines[loanId].isClosed` → `creditLines[0].isClosed`)
+        return Z3A.concrete_key(k, val_of, idx_pin, lambda x: x in slots)
 
     def decide(k, val, iq, src):
         if k in decided:
@@ -202,7 +211,7 @@ def plan(builder, walk):
                 R, Rs = _expand(walk, a.get("rightExpression") or {}, asub)
                 if L is not a.get("leftExpression") or R is not a.get("rightExpression"):
                     src["getter"] = True
-                lk, rk = _side(walk, L, Ls, ch), _side(walk, R, Rs, ch)
+                lk, rk = _cz(_side(walk, L, Ls, ch)), _cz(_side(walk, R, Rs, ch))
                 if (lk and walk.render(L, Ls) is None) or (rk and walk.render(R, Rs) is None):
                     src["via_local"] = True             # (I-103) 지역 값 별칭으로 푼 비교 쪽
                 lc, rc = walk.const(L, Ls), walk.const(R, Rs)
@@ -289,10 +298,20 @@ def plan(builder, walk):
                     if guard:
                         b = (c[1] if (o == "==") == truth else not c[1])
                         decide(k, b, {"t": "bool", "v": "true" if b else "false"}, {**src, "op": o, "truth": truth})
+                elif s.valueKind == "enum" and c[0] == "enum" and o in ("==", "!="):
+                    # (2026-12-14, LOG_impl I-115 (라), VERIFY t1b StakefishServicesContract.depositOnBehalfOf) enum 칸의 같음 검사 — 같음을 요구하면 그 멤버,
+                    #   다름을 요구하면 그 멤버가 아닌 첫 멤버. 검사(guard)일 때만(bool 과 같은 규칙)
+                    if guard:
+                        ms = list(getattr(s, "enumMembers", None) or [])
+                        v = c[2] if (o == "==") == truth else next((m for m in ms if m != c[2]), None)
+                        if v is None or v not in ms:
+                            unmatched.append({"slot": k, "why": "enum_member_unknown", "where": ch["where"]})
+                            continue
+                        decide(k, v, {"t": "enum", "v": v}, {**src, "op": o, "member": c[2], "truth": truth})
                 else:
                     unmatched.append({"slot": k, "why": "kind_" + str(s.valueKind), "where": ch["where"]})
             else:
-                k = _side(walk, a, asub, ch)
+                k = _cz(_side(walk, a, asub, ch))
                 if k is not None and walk.render(a, asub) is None:
                     src["via_local"] = True
                 if k in slots and slots[k].valueKind == "bool" and guard:
@@ -322,6 +341,15 @@ def _has_ctx(n, depth=0):
     if n.get("nodeType") == "Identifier" and n.get("name") == "now":
         return True
     return any(_has_ctx(v, depth + 1) for kk, v in n.items() if isinstance(v, (dict, list)) and kk != "typeDescriptions")
+
+
+def index_pinned(walk):
+    """(I-115 (마)) 값이 미리 정해져 기준점·z3 가 바꾸지 않는 index 칸 — 배열 index·반복 상한·길이(mapping 키로만 쓰이는 칸은 뺀다, I-110 (나))."""
+    if walk is None:
+        return set()
+    fk = getattr(walk, "fixed_keys", None) or {}
+    return {k for k, ks in fk.items() if set(ks if isinstance(ks, list) else [ks]) - {"mapping_key"}} \
+        | set(getattr(walk, "array_index_keys", None) or ()) | set(getattr(walk, "array_index_direct", None) or {})
 
 
 def _side(walk, n, sub, ch):
@@ -591,7 +619,7 @@ def build_case(f, slots, kw, walk):
     body, invalid = None, None
     b0 = MC.Builder(f, slots, conditions=None, **kw)
     b0.assign()
-    p0 = plan(b0, walk)
+    p0 = plan(b0, walk, concretize=False)
     # 주소는 별칭 번호가 Builder 마다 밀릴 수 있어 미리 넣지 않는다(assign 뒤 override) — 정수·bool 만 미리 정한다
     presets = {k: (v, iq) for k, v, iq in p0["overrides"] if iq.get("t") in ("interval", "bool")}
     slot_kind = {k: s.valueKind for s, k, _v in b0.placed}
@@ -628,7 +656,8 @@ def build_case(f, slots, kw, walk):
         b.assign()
         p = plan(b, walk)
         p["moved"] = moved
-        p["loop_preset"] = sorted(k for k in presets if k not in {x for x, _v, _i in p0["overrides"]})
+        # (I-115) 기록 정정: index·enum 0 규칙으로 넣은 칸(zeroed)은 반복 상한 값이 아니다 — 예전엔 loop_bound_value 에 3 으로 함께 적혔다(값은 0)
+        p["loop_preset"] = sorted(k for k in presets if k not in {x for x, _v, _i in p0["overrides"]} and k not in zeroed)
         for key, val, iq in p["overrides"]:
             if key in moved:
                 val = moved[key]["to"]

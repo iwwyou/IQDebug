@@ -2774,3 +2774,93 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
    - DECISIONS 두 줄(27-55 정적 출처, 27-59)이 VERIFY_I-112 4 와 맞다.
 2. **동결 유지**: baseline 의 tuning_v1b 실행(t1b)이 돌고 있다. 끝나고 검증까지 마친 뒤 검증 세션이 시작 신호를 보낸다. 그때까지 생성기·엔진 코드를 바꾸지 않는다.
    - 그 뒤 할 일은 d2-b.12(I-113 4.)다.
+
+
+## I-2026-12-14-115 — 생성기 d2-b.12(검증 세션 시작 신호, 27-59 사용자 결정 포함): 결함 수정 일곱, 회귀, t1b·파일럿 실측, 정적 꼴 수, DECISIONS 27-59 보충·27-60
+
+1. **범위**: 검증 세션 시작 신호(tuning_v1b·검증 끝, 커밋 6f78b17)의 (가)(나)(다)와 추가 범위(외부 반환을 거친 수신자 주소)다.
+   - (가) else 가 늘 revert 인 if-return.
+   - (나) 반복 시작 칸(27-59).
+   - (다) t1b 생성기 후보 4 건.
+   - 사용자 결정 27-59 원문: "좁게 고치고 나머지는 한계 (Recommended)".
+   - 사본: runlogs/I-2026-12-14-115/before/(ast_conds·base_point·z3_ast·gen_cases·make_cases·test_gen_cases·CASE_SCHEMA·DECISIONS·LOG_impl).
+2. **후보 원인 확인**(t1b 근거 evidence.json 9356c7afa728, 케이스 cases_tuning_v1b)
+   - Rewards.getTotalSupplyReward: Walk 가 `this.f()` 본문을 걷지 않아 그 안의 미구현 호출(getPoolInfo 등)이 빈칸으로 잡히지 않았다. 결함 → (바).
+   - SpaceMonkey.approve: 키 안의 `_msgSender()` 를 render 가 풀지 못했다. 또 `payable(x)` 형변환을 `address(x)` 로 적어 엔진 키 `_isBlacklisted[payable(msg.sender)]` 와 어긋났다. 결함 → (나).
+   - ERC721 safeTransferFrom 2·transferFrom 1: (나)로 앞 두 원자는 번역된다. 셋째 `isApprovedForAll` 이 whole_mapping 빈칸이라 opaque 이고, StrictPlan(27-55 (다))이 옮기지 않는다. 그래서 그대로이며, 사용자 결정으로 올렸다(아래 6).
+   - Borrowable.closeCreditLineInternal: `creditLines[loanId].isClosed` 는 칸이 아니다. 원소 칸은 `creditLines[0].isClosed` 다. 결함 → (마).
+   - Pool.redeem: 이 경로에 isClosed 검사가 없다. 멈춤 원인은 interestRateModel 외부 반환 쪽이다(검증 세션 동의).
+   - StakefishServicesContract.depositOnBehalfOf: enum 칸의 같음 검사를 기준점·z3 가 다루지 않았다. 결함 → (라).
+   - bool 기본값 true·enum 첫 멤버는 DECISIONS 14 규칙이다.
+3. **수정**(DECISIONS 27-60 (가)–(사))
+   - ast_conds.py 02ebb09758db → c2738e925feb
+     - `_if_branch`·`_body_exit`·`_always_revert`
+     - render 의 직선 callee 펼치기(`_rendering` 재귀 막이)·`_conv_name`
+     - Walk.const enum 멤버
+     - `_fix_reads`·`_entry_reads` 의 skip(반복 변수, 남는 칸이 없으면 빼지 않음)
+     - `_this_callee`·`_this_ctx`(검사·산술 안 모음)
+     - `_recv_via_return`
+   - base_point.py b31ab89c72c9 → ebd61e395e95
+     - VERSION d2-b.12
+     - `index_pinned`·`_cz`(plan(concretize), p0 은 끔)
+     - enum 같음 결정(중심 기록 `member`)
+     - loop_preset 에서 zeroed 빼기(기록 정정)
+   - z3_ast.py 6bb4119d03c8 → b4056ef1d148: `concrete_key`, Tr(concrete), run 이 묶인 칸 값으로 원소 키를 찾는다.
+   - make_cases.py 18dd67c97a8c → 26723f1e33b2
+     - `_strip_args`
+     - `_call_info` 대체 맞춤: 원문 호출 지점이 없고, 인자를 뗀 꼴이 같은 호출 지점이 하나일 때만.
+     - `_recv_alias` 의 IReturn 칸 맞춤
+     - emit 의 receiver_unresolved 비우기
+     - UNFILLED_CODES `receiver_unresolved`(generator)
+   - CASE_SCHEMA.md fde0c5e60abe → bf5b24b4a2ec(판 d2-b.12 머리말). gen_cases.py 는 그대로 3eea8b1f781a.
+4. **회귀**
+   - test_gen_cases(c7a52ca3ca62)는 ok 203 PASSED 다. 새로 넣은 것은 다음과 같다.
+     - (가) vcrLike·retElsePlain
+     - (다) removeAt·countDown
+     - (나) approveLike
+     - (라) depLike·notPost
+     - (마) closeLike
+     - (사) rdLike·ambLike
+     - (바) viaThisImpl(UNIMPL_SRC)
+   - 처음 판의 ambLike 음성이 느슨한 맞춤(인자를 뗀 `ITS()` 가 다른 호출 지점과 같아짐)을 잡아 좁혔다.
+   - test_gen_cap·test_key_rewrite·test_slot_audit·test_dataset_regressions 는 모두 rc=0, FAIL 0 이다(regress/summary.txt).
+5. **실측**(엔진 생성, 직렬)
+   - t1b 150: cases_t1b_b12 manifest e23190e32a7d, 옛 = cases_tuning_v1b. 바뀐 함수는 8 이다.
+     - (나) 3: SpaceMonkey.approve `_isBlacklisted` true→false, CEther.borrow accountBorrows 두 필드, AccessControl.grantRole 의 `_indexes[sender]` 10→1.
+     - (라) 1: Stakefish `_state` NotInitialized→PreDeposit.
+     - (마) 2: Borrowable `creditLines[0].isClosed` true→false·principal 30→0·borrower, RewardsManager.pendingRewardTokens `poolInfo[0]` 두 필드.
+     - (바) 1: Rewards.getTotalSupplyReward full→partial(unimplemented_call 3).
+     - (사) 1: Aave getReserveData 수신자 주소 19 행. 값은 그대로이고, getPool→a3, reserve 필드 셋→a4·a5·a6 이다.
+     - 값이 바뀐 칸은 모두 기준점 쪽이고, z3 changed 칸의 변화는 없다(CEther 는 옛·새 모두 z3 changed).
+     - 엔진 판정 변화는 0 이다.
+   - 파일럿 100: cases_pilot_b12 manifest 6fe70993cb4b, 옛 = Dataset/cases_b11. 바뀐 함수는 0 이다. 정적 꼴이 걸린 함수(enum 5·키 안 효과 5·(가) 1 등)도 값은 그대로다.
+   - 대상 13: cases_targets_new manifest a9fd930e6116, 최종 코드다.
+     - Address 4 는 success=true, ok 다(옛 yul_unsupported).
+     - OrderedCallbacksArray 는 `_atIndex`=0 이다(옛 3).
+     - 나머지는 t1b 와 같다.
+   - 비교: compare_gen.py → compare_gen.json 63441f1676f2.
+6. **정적 꼴 수**(AST 걸음, 옛 before/ast_conds.py 대 새, 2,653 함수, 엔진 없음, 40 타깃 묶음 하위 프로세스. 값이 아니다)
+   - 파일: scan_walk_diff.py·run_walk.py → walk_diff.json 8a55934b72a4.
+   - (가) return→check: 27 함수·27 검사. 이 중 기준점이 직접 정하는 꼴(원자 하나·칸 키)은 5 이고, 나머지는 z3 쪽이다.
+   - (나) 키 안(index)·payable 이름이 새로 풀린 함수: 192. 검사 원자 맨 위의 직선 callee 는 원래 기준점·z3 가 펼쳤으므로 새 효과가 아니다.
+   - (다) 반복 시작 칸이 빠진 함수: 7.
+   - (라) enum 같음 검사: 50.
+   - (마) 묶인 index 이름이 키에 있는 검사: 68.
+   - (바) this.f() 로 새 빈칸 사유: 2. Rewards 2 개이며, 둘 다 unimplemented_call 이다.
+   - (사) 수신자를 새로 푼 AST 호출 지점: 3. make_cases 쪽 인자 떼기 맞춤은 엔진 키가 있어야 해서 여기 들지 않는다.
+   - 곁효과: 외부 호출 인자 꼴(iface_args) 표기가 바뀐 함수 334 다. 반복·인자 차이로 비우는 칸 판정(varying_iface_keys)이 바뀐 함수는 0 이다. 폭 0 고정 칸 차이는 13 함수다.
+7. **판단 2 규모**(ERC721 꼴, 대안 A = 생성기 저장 빈칸을 baseline 값 0 으로 번역, 사용자 결정 대기 — d2-b.12 에는 넣지 않음)
+   - (ㄱ) `&&`·`||` 의 opaque 원자가 저장 경로(path_unresolved — whole_mapping 류 근사)뿐인 검사: 64 함수·71 검사(z3 번역 트리 기준, 2,653 정적 꼴).
+     - 이 중 t1b 7: ERC721 3·BSB StrongStakers 1·StakingRewardsDualV2 1·Aave Pool 1·StakefishERC721Wrapper 1.
+     - 파일럿 2: BSB SmartStakers 1·BorrowLogic 1.
+     - 근사의 한계: path_unresolved 에는 memory 경로도 섞일 수 있고, 생성기 빈칸 행인지는 칸 집합이 있어야 확정한다.
+   - (ㄴ) A 로 실제 값이 바뀌는 함수 수: 재지 않았다. A 를 실험 플래그로 넣어 위 t1b·파일럿 9 후보를 다시 만들면 셀 수 있다.
+   - (ㄷ) 남는 경우(opaque 가 외부·갈래 호출·지역 등): 92 함수·186 검사.
+   - 처음 셈(AST 맨 위 `||` 만)은 callee 반환식 안의 `||`(ERC721 `_isApprovedOrOwner`)를 놓쳐 9 함수였다. 그래서 z3 번역 트리 기준으로 다시 셌다.
+8. **DECISIONS**(6f5813cf6d9f → d315005074d9)
+   - 27-59 에 반복 시작 칸의 뜻 한 줄을 더했다(남는 칸이 없으면 상한으로 둠, 검증 세션 동의).
+   - 27-60(d2-b.12) 을 새로 적었다.
+9. **동결·다음**
+   - 생성기 변경은 이것으로 끝이고, 검증을 기다린다.
+   - 파일럿 100 은 값 변화가 0 이라, baseline 의 b11h2 대비 새 멈춤 확인 대상이 없다.
+   - t1b 는 baseline 이 새 판으로 다시 생성·실행한다.

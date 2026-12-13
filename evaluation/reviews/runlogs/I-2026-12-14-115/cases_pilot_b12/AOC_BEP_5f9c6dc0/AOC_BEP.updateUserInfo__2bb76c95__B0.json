@@ -1,0 +1,701 @@
+{
+ "case_id": "AOC_BEP_5f9c6dc0::AOC_BEP.updateUserInfo(address,uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605|Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605/contracts/AOC_BEP.sol|AOC_BEP|10087:552:11",
+ "target": "Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605/contracts/AOC_BEP.sol",
+ "file": "norm_sources/AOC_BEP_5f9c6dc0/AOC_BEP.sol",
+ "contract": "AOC_BEP",
+ "function": "updateUserInfo",
+ "sig": "updateUserInfo(address,uint256,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "account",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "year",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "month",
+   "type": "uint256",
+   "value": 20
+  }
+ ],
+ "state": [
+  {
+   "path": "userInfo[a1].balance",
+   "index_sources": [
+    "account"
+   ],
+   "slot": "userInfo[account].balance",
+   "value": 30,
+   "storage": {
+    "slot": "0xbe70621a4e7a7ccf8f0de7e2e5785b1303bb075ccbe292812e53fcd96e3fd6e0",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[a1]",
+   "index_sources": [
+    "account"
+   ],
+   "slot": "_balances[account]",
+   "value": 40,
+   "storage": {
+    "slot": "0xa5e01601571ddcce72b6527b508ba84bc4aad619b0476a710bf654f3d948f307",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "userInfo[a1].year",
+   "index_sources": [
+    "account"
+   ],
+   "slot": "userInfo[account].year",
+   "value": 50,
+   "storage": {
+    "slot": "0xbe70621a4e7a7ccf8f0de7e2e5785b1303bb075ccbe292812e53fcd96e3fd6e2",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "userInfo[a1].month",
+   "index_sources": [
+    "account"
+   ],
+   "slot": "userInfo[account].month",
+   "value": 60,
+   "storage": {
+    "slot": "0xbe70621a4e7a7ccf8f0de7e2e5785b1303bb075ccbe292812e53fcd96e3fd6e3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "userInfo[a1].level",
+   "index_sources": [
+    "account"
+   ],
+   "slot": "userInfo[account].level",
+   "value": 70,
+   "storage": {
+    "slot": "0xbe70621a4e7a7ccf8f0de7e2e5785b1303bb075ccbe292812e53fcd96e3fd6e1",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "levels[1].start",
+   "slot": "levels[1].start",
+   "value": 80,
+   "storage": {
+    "slot": "0x0f37cc93c7327dd0773c9bad1b9130cb34ac422da3ad8b8ae014d91283751870",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "levels[2].start",
+   "slot": "levels[2].start",
+   "value": 90,
+   "storage": {
+    "slot": "0x7d812dbdbe97598178d91fb116f92e9757cb257925e5a6804e75b5cd4b5303f4",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "levels[3].start",
+   "slot": "levels[3].start",
+   "value": 100,
+   "storage": {
+    "slot": "0x8c24b2f2456733a698ea27cb375437cf29c8448c5388b3ef85292e3b4287afa6",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "levels[4].start",
+   "slot": "levels[4].start",
+   "value": 110,
+   "storage": {
+    "slot": "0xf6033519b305ee1ee728a37642d969ce1334227d806e8ca95cd735892f101ba8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "levels[1].end",
+   "slot": "levels[1].end",
+   "value": 120,
+   "storage": {
+    "slot": "0x0f37cc93c7327dd0773c9bad1b9130cb34ac422da3ad8b8ae014d91283751871",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "levels[2].end",
+   "slot": "levels[2].end",
+   "value": 130,
+   "storage": {
+    "slot": "0x7d812dbdbe97598178d91fb116f92e9757cb257925e5a6804e75b5cd4b5303f5",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "levels[3].end",
+   "slot": "levels[3].end",
+   "value": 140,
+   "storage": {
+    "slot": "0x8c24b2f2456733a698ea27cb375437cf29c8448c5388b3ef85292e3b4287afa7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "levels[4].end",
+   "slot": "levels[4].end",
+   "value": 150,
+   "storage": {
+    "slot": "0xf6033519b305ee1ee728a37642d969ce1334227d806e8ca95cd735892f101ba9",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "levels[i].start",
+   "entry_key": "levels[1].start"
+  },
+  {
+   "slot": "levels[i].start",
+   "entry_key": "levels[2].start"
+  },
+  {
+   "slot": "levels[i].start",
+   "entry_key": "levels[3].start"
+  },
+  {
+   "slot": "levels[i].start",
+   "entry_key": "levels[4].start"
+  },
+  {
+   "slot": "levels[i].end",
+   "entry_key": "levels[1].end"
+  },
+  {
+   "slot": "levels[i].end",
+   "entry_key": "levels[2].end"
+  },
+  {
+   "slot": "levels[i].end",
+   "entry_key": "levels[3].end"
+  },
+  {
+   "slot": "levels[i].end",
+   "entry_key": "levels[4].end"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "year",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "month",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "userInfo[account].balance",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "_balances[account]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "userInfo[account].year",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "userInfo[account].month",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "userInfo[account].level",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "levels[1].start",
+    "kind": "control"
+   },
+   {
+    "slot": "levels[2].start",
+    "kind": "control"
+   },
+   {
+    "slot": "levels[3].start",
+    "kind": "control"
+   },
+   {
+    "slot": "levels[4].start",
+    "kind": "control"
+   },
+   {
+    "slot": "levels[1].end",
+    "kind": "control"
+   },
+   {
+    "slot": "levels[2].end",
+    "kind": "control"
+   },
+   {
+    "slot": "levels[3].end",
+    "kind": "control"
+   },
+   {
+    "slot": "levels[4].end",
+    "kind": "control"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "account": {
+   "t": "address",
+   "id": 65537
+  },
+  "year": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "month": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "userInfo[account].balance": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_balances[account]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "userInfo[account].year": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "userInfo[account].month": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "userInfo[account].level": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "levels[1].start": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "levels[2].start": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "levels[3].start": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "levels[4].start": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "levels[1].end": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "levels[2].end": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "levels[3].end": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "levels[4].end": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.12",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 3
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 1,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "account": "direct",
+   "block.timestamp": "control",
+   "levels.end": "control",
+   "levels.start": "control"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.12",
+  "engine_commit": "6f78b170b22815ebe5eb50b0576fe19620e68806",
+  "slot_fingerprint": "db312432a3c51a1a",
+  "source_sha256": {
+   "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol": "a0e7994ebb6e7616dfa892793e1439d3961963457c576c79d543440ae476ff53",
+   "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol": "70ce8282efdc36f819890176d3da5f11099730f82c148eca37b23e9a04dcbbf9",
+   "@openzeppelin/contracts-upgradeable/proxy/beacon/IBeaconUpgradeable.sol": "2a37553fd2a14ae7e4137a6fa1d4b4ebc34abedb2060b0736aa3b9f95d8599d0",
+   "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol": "f24a80a59632a00d5881a5b4ab295ef0f5cfa80de9087b03406e8289b3871184",
+   "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol": "ee54b3a3417170deeaf0aa89e40f523bd9776ac6b92c5543be1c875b5e187bc7",
+   "@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol": "43bbac9655d68d3602e27e2e748bd52280abee784389b4fc3cc6a4edec9de8ff",
+   "@openzeppelin/contracts-upgradeable/token/ERC20/IERC20Upgradeable.sol": "586ae6cc1fd5b938421783cfad710eacea05f9492b5adeafe6c1cc9497308179",
+   "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/IERC20MetadataUpgradeable.sol": "7965cb8f6a912a6dfb94f921eb40821ac7cb96a1d211efaf444e25df28bea82b",
+   "@openzeppelin/contracts-upgradeable/utils/AddressUpgradeable.sol": "06c55452c4e9ba3934b891f4ff76961f4ccbab73d39b37084d68c9548b8e1d36",
+   "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol": "53561e6f37a3ec62ef57f3ef2d1c31f0da9d022314f8154435367f96a6d255ca",
+   "@openzeppelin/contracts-upgradeable/utils/StorageSlotUpgradeable.sol": "df007aba0f2cd56a777467ff3e6a428fe25370d0a1f1c45f8c425693bdcef344",
+   "AOC_BEP.sol": "f2d0d75fea4a34d15f75b97060688ec764931eb28ebb2197ca69385f28d9ea25",
+   "library/DateTime.sol": "d1ff0c9a8a43196340e226b138811287240c0e22920bcef2cb5ce58e76c3ac01"
+  }
+ },
+ "immutable_fixed": [
+  {
+   "name": "__self",
+   "declared_in": "UUPSUpgradeable",
+   "type": "address",
+   "init": "self",
+   "value": "self",
+   "code_refs": [
+    {
+     "length": 32,
+     "start": 4602
+    },
+    {
+     "length": 32,
+     "start": 4745
+    },
+    {
+     "length": 32,
+     "start": 5597
+    },
+    {
+     "length": 32,
+     "start": 5740
+    }
+   ]
+  }
+ ],
+ "baseline": {
+  "storage_resolved": 13,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

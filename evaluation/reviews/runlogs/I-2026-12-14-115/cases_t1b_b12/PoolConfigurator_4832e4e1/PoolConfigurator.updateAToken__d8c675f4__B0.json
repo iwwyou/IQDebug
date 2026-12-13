@@ -1,0 +1,727 @@
+{
+ "case_id": "PoolConfigurator_4832e4e1::PoolConfigurator.updateAToken(struct ConfiguratorInputTypes.UpdateATokenInput)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol|PoolConfigurator|2834:180:23",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol",
+ "file": "norm_sources/PoolConfigurator_4832e4e1/protocol/pool/PoolConfigurator.sol",
+ "contract": "PoolConfigurator",
+ "function": "updateAToken",
+ "sig": "updateAToken(struct ConfiguratorInputTypes.UpdateATokenInput)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  },
+  "a8": {
+   "hex": "0x0000000000000000000000000000000000010008",
+   "id": 65544
+  },
+  "a9": {
+   "hex": "0x0000000000000000000000000000000000010009",
+   "id": 65545
+  },
+  "a10": {
+   "hex": "0x000000000000000000000000000000000001000a",
+   "id": 65546
+  },
+  "a11": {
+   "hex": "0x000000000000000000000000000000000001000b",
+   "id": 65547
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "input",
+   "type": "struct ConfiguratorInputTypes.UpdateATokenInput",
+   "fields": [
+    {
+     "path": "input.asset",
+     "slot": "input.asset",
+     "value": "a1"
+    },
+    {
+     "path": "input.treasury",
+     "slot": "input.treasury",
+     "value": "a2"
+    },
+    {
+     "path": "input.incentivesController",
+     "slot": "input.incentivesController",
+     "value": "a3"
+    },
+    {
+     "path": "input.implementation",
+     "slot": "input.implementation",
+     "value": "a4"
+    }
+   ]
+  }
+ ],
+ "state": [
+  {
+   "path": "_addressesProvider",
+   "slot": "_addressesProvider",
+   "value": "a5",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000034",
+    "offset": 0,
+    "type": "contract IPoolAddressesProvider",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_pool",
+   "slot": "_pool",
+   "value": "a6",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000035",
+    "offset": 0,
+    "type": "contract IPool",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_addressesProvider.getACLManager()",
+   "value": "a7",
+   "call": {
+    "receiver": "_addressesProvider",
+    "receiver_address": "a5",
+    "function": "getACLManager",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getACLManager()",
+      "0x707cd716"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "aclManager.isPoolAdmin()",
+   "value": true,
+   "call": {
+    "receiver": "aclManager",
+    "receiver_address": null,
+    "function": "isPoolAdmin",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "isPoolAdmin(address)",
+      "0x7be53ca1"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getConfiguration().data",
+   "value": 10,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getConfiguration",
+    "returns": ".data",
+    "args": "any",
+    "selectors": [
+     [
+      "getConfiguration(address)",
+      "0xc44b11f7"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().configuration.data",
+   "value": 20,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".configuration.data",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().liquidityIndex",
+   "value": 30,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".liquidityIndex",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().currentLiquidityRate",
+   "value": 40,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".currentLiquidityRate",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().variableBorrowIndex",
+   "value": 50,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".variableBorrowIndex",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().currentVariableBorrowRate",
+   "value": 60,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".currentVariableBorrowRate",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().currentStableBorrowRate",
+   "value": 70,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".currentStableBorrowRate",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().lastUpdateTimestamp",
+   "value": 80,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".lastUpdateTimestamp",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().aTokenAddress",
+   "value": "a8",
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".aTokenAddress",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().stableDebtTokenAddress",
+   "value": "a9",
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".stableDebtTokenAddress",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().variableDebtTokenAddress",
+   "value": "a10",
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".variableDebtTokenAddress",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().interestRateStrategyAddress",
+   "value": "a11",
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".interestRateStrategyAddress",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().id",
+   "value": 90,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".id",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().accruedToTreasury",
+   "value": 100,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".accruedToTreasury",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().unbacked",
+   "value": 110,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".unbacked",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "cachedPool.getReserveData().isolationModeTotalDebt",
+   "value": 120,
+   "call": {
+    "receiver": "cachedPool",
+    "receiver_address": "a6",
+    "function": "getReserveData",
+    "returns": ".isolationModeTotalDebt",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "input.name",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "input.symbol",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "input.params",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "proxy.upgradeToAndCall()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, BaseImmutableAdminUpgradeabilityProxy.upgradeToAndCall payable)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "input.asset": {
+   "t": "address",
+   "id": 65537
+  },
+  "input.treasury": {
+   "t": "address",
+   "id": 65538
+  },
+  "input.incentivesController": {
+   "t": "address",
+   "id": 65539
+  },
+  "input.implementation": {
+   "t": "address",
+   "id": 65540
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_addressesProvider": {
+   "t": "address",
+   "id": 65541
+  },
+  "_pool": {
+   "t": "address",
+   "id": 65542
+  },
+  "_addressesProvider.getACLManager()": {
+   "t": "address",
+   "id": 65543
+  },
+  "aclManager.isPoolAdmin()": {
+   "t": "bool",
+   "v": "true"
+  },
+  "cachedPool.getConfiguration().data": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "cachedPool.getReserveData().configuration.data": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "cachedPool.getReserveData().liquidityIndex": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "cachedPool.getReserveData().currentLiquidityRate": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "cachedPool.getReserveData().variableBorrowIndex": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "cachedPool.getReserveData().currentVariableBorrowRate": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "cachedPool.getReserveData().currentStableBorrowRate": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "cachedPool.getReserveData().lastUpdateTimestamp": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "cachedPool.getReserveData().aTokenAddress": {
+   "t": "address",
+   "id": 65544
+  },
+  "cachedPool.getReserveData().stableDebtTokenAddress": {
+   "t": "address",
+   "id": 65545
+  },
+  "cachedPool.getReserveData().variableDebtTokenAddress": {
+   "t": "address",
+   "id": 65546
+  },
+  "cachedPool.getReserveData().interestRateStrategyAddress": {
+   "t": "address",
+   "id": 65547
+  },
+  "cachedPool.getReserveData().id": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "cachedPool.getReserveData().accruedToTreasury": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "cachedPool.getReserveData().unbacked": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "cachedPool.getReserveData().isolationModeTotalDebt": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.12",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "protocol/pool/PoolConfigurator.sol",
+      "line": 426,
+      "src": "protocol/pool/PoolConfigurator.sol:13546:73"
+     }
+    }
+   ],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.12",
+  "engine_commit": "6f78b170b22815ebe5eb50b0576fe19620e68806",
+  "slot_fingerprint": "1347fe12944b9c70",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/Address.sol": "886579f9ce72347f46bc579bf1bd75f2c3eb48d37fbffcfe496aec48594afaa8",
+   "dependencies/openzeppelin/contracts/IERC20.sol": "1b9820035a12433bf4017f61cc2334b70bdd014531fe766e6cb0119b95055560",
+   "dependencies/openzeppelin/contracts/IERC20Detailed.sol": "04421bead76d2fa7676486a1c0f830d6c756156866c8fa0b6f5763362d672f53",
+   "dependencies/openzeppelin/upgradeability/BaseUpgradeabilityProxy.sol": "f28563682eb9db2efaef2befaa51301c28178c300fb0dcbf9fe643e7e6e77868",
+   "dependencies/openzeppelin/upgradeability/InitializableUpgradeabilityProxy.sol": "274b6f850e6e4c6c082e274dca113cfab0160c4f9647a39686fa2c04f1fe7069",
+   "dependencies/openzeppelin/upgradeability/Proxy.sol": "bf27c7a33cedf34bfb8f3b19e5a0d1f0618ca5ad6e08d82a59e5f18104757bfd",
+   "interfaces/IACLManager.sol": "6286b6a557e472a8d5bba5a6a87a6a3936394c4e5a689942099ed0b9bd08cd3c",
+   "interfaces/IAaveIncentivesController.sol": "3b1a51277db39c9ea06f26c34ecf3ca10973cceefb5600e22ba4aa12553cf1a9",
+   "interfaces/IInitializableAToken.sol": "4f24c9778a8ab1832152ef2a49846465b2bf0a14281d7dd66b302703b36a99e7",
+   "interfaces/IInitializableDebtToken.sol": "3c1d68bd93eae7eeb4a344999ff5cefd786bc7d1cda7ee37593c64412921e39c",
+   "interfaces/IPool.sol": "cc2cdedb6eb492b35b107d4c5b14ddcc7c2fb82bffe76fd7360d5a0e404faa1a",
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "interfaces/IPoolConfigurator.sol": "925230bbe46dda32356dcb9012f98febd9628fa491640c1b7dbbc9f2e02401db",
+   "interfaces/IPoolDataProvider.sol": "217d91f7224cb6c8d99a593e8a756a0335d89faab56dbadca6c20dc2d6a44fb3",
+   "protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol": "75f3682a0ef4ce84feee4b45fb6a3a06ae33be1bb9b4c6c384f39ad9c644fecc",
+   "protocol/libraries/aave-upgradeability/InitializableImmutableAdminUpgradeabilityProxy.sol": "d6326ba1d61c5c28cb5572c55f4b98e8e0f0b1d0bbab311a72a5d5089e424113",
+   "protocol/libraries/aave-upgradeability/VersionedInitializable.sol": "b0ebda76ab4591a277d8df1d3b70c490b3de20a348e20f1f84c0529cfcf1a0a3",
+   "protocol/libraries/configuration/ReserveConfiguration.sol": "9307783604992a1542d1cc4641715007b60d41e36b571234f8d82dbc8edaa791",
+   "protocol/libraries/helpers/Errors.sol": "1b1ba088575def727262153781db09b51ec677437364e5d222f54f11b502cf61",
+   "protocol/libraries/logic/ConfiguratorLogic.sol": "f5fd257333a7cead6691b081904de0cff6e849d663e1723c9430f06ccb373f4d",
+   "protocol/libraries/math/PercentageMath.sol": "a9ff9261d883d17f07c94965899c58becdcb2e13777f7dad56683c6c3dce0840",
+   "protocol/libraries/types/ConfiguratorInputTypes.sol": "869d36e7e40c0badb7404119dc2e608ab18b816037dbcf278abaf3e50e981207",
+   "protocol/libraries/types/DataTypes.sol": "c5a8dea40e64cb08105c8c4fe039c43b3f68d444e34df415f491f191daae84f1",
+   "protocol/pool/PoolConfigurator.sol": "572f2d4c547e0d8b0b8bf9d87c1e32373041ebd2510d44c7c10df88d69b2295b"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 1,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

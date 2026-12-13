@@ -4057,3 +4057,103 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - #23 StakefishServicesContract.depositOnBehalfOf(⑤): `require(_state == State.PreDeposit)`. 케이스는 _state = NotInitialized 다.
    - B-13 3 (라) 의 Rewards.getTotalSupplyReward(this. 를 거친 미구현 호출이 빈칸으로 잡히지 않음)와 B-13 3 의 하네스 2 종도 후보에 들어간다.
 7. 상태: 검증 요청(2·4–6). 새 결함 종류 판정과 B-10–12 검증 회신을 기다린다.
+
+## B-2026-12-14-15 — 검증 회신 기록: B-10–14 통과, t1b 연속 횟수 0, 다음 일
+
+1. 커밋 6f78b17 "261214 0354 push" 에 B-11·13 runlogs, t1b 요약·판정 파일, DECISIONS 가 들어갔다. tuning/cases_*/ 는 다시 만들면 같으므로 ignore 되었고, gen.log·defs 는 추적한다.
+2. 검증 확인 내용:
+   - run_exec_v2 diff 는 --sample·중복 검사·meta.sample 뿐이다.
+   - 케이스 150 은 generator 블록만 빼면 sweep_v2 와 다름 0 이다.
+   - t1b 분포는 직접 다시 세어 같다. labels_t1b_final 은 검증 판정과 27/27 같다.
+3. 판정 기준 문서화: stop_causes.py 머리말 분류표 아래에 "판정 기준 보충" (가)–(다)를 적는다. EXPERIMENT_PLAN 0.8-4 에는 그곳을 가리키는 한 줄만 둔다. TOOL_VERSION 은 그대로 둔다.
+4. 새 결함 종류 판정(27-45 (다)):
+   - 결함으로 확정: 하네스 H-a(return_word_index 가 AST 전체에서 selector 로 선언을 모음), H-b(감싸개의 struct calldata 파라미터), 생성기 Rewards(this. 경로 미구현 빈칸 누락 → completeness 오판).
+   - 원인 확인을 구현 세션에 맡김: SpaceMonkey(_msgSender() 키), Borrowable(동적 배열 원소 필드), Stakefish(enum 같음).
+   - 결함으로 세지 않음: PrimitiveFactory.deploy(튜플 지역 대입)는 27-58(일반 자료흐름 한계, 사용자 결정) 범위다.
+   - 결론: t1b 의 연속 횟수는 0 이다.
+5. 다음 일:
+   - (1) 문서화와 하네스 H-a·H-b 수정.
+   - (2) 하네스 회귀: 파일럿 b11 100 을 --no-perturb 로 다시 돌려 compare_runs 로 b11 과 비교해 바뀐 함수 0 을 확인한다. t1b 의 H-a·H-b 3 함수도 다시 돌린다. 시간을 재지 않으므로 구현 세션 엔진 작업과 겹쳐도 된다. anvil 실행은 한 번에 하나다.
+   - (3) 구현 세션 d2-b.12 와 새 하네스가 모두 끝나면 t1b 를 다시 생성·실행한다(수정 확인용, 묶음 수에 안 듦). 그 뒤 tuning_v2 를 뽑는다. 뽑는 명세는 생성 전에 검증 요청으로 보낸다(모집단 = 앞 모집단 − tuning_v1b, 시드 이름, 모양 채우기, 같은 타깃 2 함수 제한).
+6. 상태: 기록 항목.
+
+## B-2026-12-14-16 — 판정 기준 문서화, 하네스 H-a·H-b 수정, t1b 3 함수 재실행, 파일럿 회귀 시작
+
+1. 사본: runlogs/B-2026-12-14-16/before/ 에 stop_causes.py f87a50415173, case_v2.py bded6a525043, EXPERIMENT_PLAN.md 4e1f7c5a6655 를 두었다.
+2. stop_causes.py f87a50415173 → 030c6c91b565(CRLF 424). 머리말 분류표 아래에 "판정 기준 보충" (가)–(다)를 검증 문안대로 넣었다. 코드는 그대로이고 TOOL_VERSION 도 그대로다.
+3. EXPERIMENT_PLAN.md 4e1f7c5a6655 → 68f954338fd6(LF). 0.8-4 끝에 stop_causes.py 머리말을 가리키는 한 줄을 넣었다.
+4. case_v2.py bded6a525043 → 9040f2f4d13e(CRLF 1520, +13 줄 −1 줄).
+   - (H-a) return_word_index: 후보 FunctionDefinition 을, 외부 호출 지점(MemberAccess)의 referencedDeclaration 이 가리키는 것으로 줄인다. 가리키는 것이 하나도 없으면 줄이지 않는다. 그 경우에도 반환 꼴이 갈리면 전처럼 return_types_differ 로 멈춘다.
+   - (H-b) harness_for: 대상 파라미터의 storageLocation 이 calldata 면 감싸개 `__exposed` 도 calldata 로 받는다. 예전에는 _type_text 가 늘 memory 로 받았다.
+5. t1b H 실패 3 함수 재실행: `run_exec_v2.py --sample ../tuning/tuning_v1b.json --cases ../tuning/cases_tuning_v1b --first 150 --no-perturb --only runlogs/B-2026-12-14-16/only_t1b_hfail.txt --out t1b_hfix3`. exit 0, 17.7 s.
+   - ConsiderationInternal._prepareBasicFulfillmentFromCalldata(H-b): H1 통과 → revert @ConsiderationPure.sol:1397(cause target). H 단계 모두 ok.
+   - PoolConfigurator.updateAToken(H-a): H 단계 모두 ok → normal.
+   - AaveProtocolDataProvider.getReserveData(H-a): 반환 꼴 단계는 넘었다. 그다음 H2 cg2_receiver_ambiguous(same_selector_rows_differ)로 멈춘다.
+     - 원인: 케이스의 totalSupply() 행 셋(aToken·stableDebt·variableDebt, 값 10·20·30)이 모두 receiver_address null 이다. 수신자는 `IERC20Detailed(reserve.aTokenAddress)` 이고 reserve 는 IPool().getReserveData() 반환 struct 다. 그 필드 값은 케이스에 a4·a5·a6 으로 있다.
+     - 하네스는 실행 중 같은 selector 의 놓지 않은 행끼리 값이 다르면 어느 주소가 어느 행인지 모르므로 멈춘다(기존 규칙, F-21 계열).
+     - 수신자 주소 풀기(27-37)가 외부 반환 struct 필드를 거친 수신자를 풀지 못한 것으로 보인다. 하네스 결함이 아니라 생성기 쪽 후보다. 판정은 검증 세션이 한다.
+   - 산출물: results/exec/t1b_hfix3.jsonl 7d5b85a8e37d, .meta.json b7d2cd3b2033, only 목록 runlogs/B-2026-12-14-16/only_t1b_hfail.txt d390dc04e589.
+6. 파일럿 회귀: harness 폴더에서 `run_exec_v2.py --first 100 --cases ../../Dataset/cases_b11 --ctor-deps ../../reviews/evidence/ctor_deps_pilot.json --no-perturb --out b11h2_ga100`(b11_ga100 과 같은 인자, 하네스만 다름)을 백그라운드로 시작했다. 끝나면 compare_runs 로 b11_ga100 과 비교한다.
+7. 상태: 검증 요청(2–5). 회귀 결과는 다음 항목에 적는다.
+
+## B-2026-12-14-17 — 하네스 회귀: 파일럿 b11 100 을 새 하네스(case_v2 9040f2f4d13e)로, b11_ga100 과 바뀐 함수 0
+
+1. 실행(B-16 6): exit 0, done 351.3 s, 100 행. 끝난 뒤 anvil·forge 는 0 이다.
+   - 출력: results/exec/b11h2_ga100.jsonl 6559dade0761, .meta.json c8555b5c7706, .log 4c0763bb077e.
+2. 비교 `compare_runs.py b11h2_ga100 b11_ga100`(runlogs/B-2026-12-13-155/compare_runs.py 0f96e0b39d45), 출력 runlogs/B-2026-12-14-16/compare_b11h2_b11.json 702d9c1d2533:
+   - (ㄱ) 정상 → 멈춤 0, 통과. flip 0, only_in_one 0.
+   - 분포는 양쪽 모두 normal 84, revert 13, panic 0x11 3 이다.
+   - 입력이 같은 100 함수 모두 exit 꼴·path_sig 가 같다(mismatch 0).
+3. 추가 대조(인라인): H 단계 ok·reason, exit kind·panic_code·error_string·revert_location.id, path_sig, depth.distinct 를 묶어 100 함수 모두 같다(diff 0).
+4. 판단: H-a·H-b 수정은 파일럿 100 에 영향이 없다. 파일럿에는 같은 selector 의 다른 반환 꼴도, internal 대상의 calldata 파라미터도 없었다는 뜻이기도 하다. 회귀 범위는 그만큼이다.
+5. 상태: 검증 요청(B-15–17). B-16 5 의 AaveProtocolDataProvider 잔여(수신자 주소 빈칸 → cg2_receiver_ambiguous)를 생성기 쪽 후보로 판정해 달라고 요청한다.
+
+## B-2026-12-14-18 — tuning_v2 뽑기 명세(생성 전 검증 요청)
+
+1. 근거: B-15 5 (3). 뽑기는 명세 검증이 끝난 뒤에 한다. 목록은 아직 만들지 않았다.
+2. 명세:
+   - 이름 tuning_v2(--n 2, tag 없음). 시드 = int(sha256("IQDebug tuning_v2")[:8], 16). 모양별 Random(f"{seed}:{shape}"), 나머지 Random(f"{seed}:rest") 다(v1b 와 같은 규칙).
+   - 모집단 = sealed/sweep_defs_v1.txt − 파일럿 100(Dataset/pilot_sample.json) − tuning_v1b 150(--exclude tuning/tuning_v1b.json 7372f1a6fa8c) − exclude_confirm 76(--exclude-defs sealed/exclude_confirm.txt a4d17e8a55b8). 확인 묶음 목록은 열지 않는다. 제외 뒤 후보 수는 봉인 파일에만 남긴다.
+   - 크기 150. 같은 타깃(survey tid)은 묶음 안 최대 2 함수다.
+   - 모양 표지는 survey v3(full_survey_v3.jsonl 4010e89fab2b)다.
+3. 모양 채우기 — 정할 것이 하나 있다.
+   - draw_tuning.py(c778c457c599)는 덮음을 "파일럿 + 이번 묶음 안" 으로만 센다. 이전 튜닝 묶음은 모집단에서 빼기만 하고 덮음에 넣지 않는다.
+   - 27-45 (나)의 "그때까지 덮음 3 미만인 모양" 을 이전 묶음까지 센 것으로 읽으면, survey v3 의 52 표지 모두 파일럿 + tuning_v1b 덮음이 3 이상이다(v1b 가 채운 7 모양: A12·A15·A28·A34·A35·A36·B7 포함). 그러면 모양 채움 0, 무작위 150 이 된다.
+   - 파일럿만 세는 지금 코드대로면 위 7 모양을 다시 3 까지 채운다(묶음마다 같은 소수 모양을 되풀이한다).
+   - baseline 제안: 앞쪽(이전 튜닝 묶음도 덮음에 센다)이다. 이를 위해 draw_tuning.py 에 덮음 = 파일럿 + --exclude 묶음 + 이번 묶음으로 바꾸는 작은 수정이 필요하다. 출력 칸 pilot_covered 옆에 prior_batches_covered 를 둔다. 수정 전 before 사본을 두고, v1b 를 같은 인자로 다시 돌려 같은 목록이 나오는지 회귀를 확인한다(v1b 는 이전 묶음이 없으므로 같아야 한다).
+   - --shapes 는 지금처럼 v1b 의 7 모양을 넘긴다. 덮음이 이미 3 이상이면 need 0 으로 기록만 남는다.
+4. 생성·실행 순서: 구현 세션 d2-b.12 와 새 하네스(case_v2 9040f2f4d13e)가 정해진 뒤 진행한다. 먼저 t1b 를 다시 생성·실행하고(수정 확인용, 묶음 수에 안 듦), 그다음 tuning_v2 를 생성 → 실행 → 독립 판정한다.
+5. 상태: 검증 요청(명세 2·3 의 선택).
+
+## B-2026-12-14-19 — 검증 회신 기록(B-15–17 통과, B-18 동의·조건), H-a 한계, draw_tuning --prior-batch, v1b 회귀, tuning_v2 뽑음
+
+1. 검증 회신:
+   - B-15–17 통과. 해시와 diff 가 맞다. 회귀는 b11 과 b11h2 의 100 행을 H·exit·error_string·revert 자리·path_sig·depth·n_steps 로 묶어 비교해 다름 0 이다. t1b_hfix3 에서 두 함수가 풀린 것도 확인했다.
+   - AaveProtocolDataProvider 잔여는 생성기 결함(새 종류)으로 판정됐다. 27-37 의 수신자 풀기가 외부 반환값을 거친 수신자(getPool() 반환 a3, getReserveData() struct 필드 a4·a5·a6)를 다루지 않는다. 구현 세션 d2-b.12 범위에 넣는다. 하네스 규칙은 그대로 둔다.
+2. H-a 의 한계(검증 지적, 기록): case_v2.return_word_index 의 `called` 는 이 행의 호출 지점이 아니라 빌드 전체의 MemberAccess 가 가리키는 선언 모음이다.
+   - 같은 selector 의 두 선언이 모두 어디선가 호출되면 여전히 return_types_differ 로 멈춘다. 틀린 선언을 조용히 고르지는 않지만, 호출 지점별로 고르지 않는 거친 거름이다. 지금은 이대로 둔다.
+3. B-18 명세 동의. 조건이 하나 있다: 덮음에는 파일럿과 앞 튜닝 묶음만 센다. exclude_confirm 76 은 빼기만 하고 세지 않는다. 덮음용 인자는 --exclude 와 따로 둔다.
+4. draw_tuning.py c778c457c599 → 8983baa5960b(CRLF 145). 사본은 runlogs/B-2026-12-14-19/before/ 에 있다.
+   - `--prior-batch <json…>` 을 더했다. 그 functions 를 모집단에서 빼고, 모양마다 prior_batches_covered 로 덮음에 센다. need = max(0, 3 − pilot − prior − 이번 묶음 안)이고, final_cover 에도 더한다.
+   - 출력에는 prior_batches_covered = {파일: {sha256, n}} 와 rules.population·rules.cover 문구를 남긴다. --prior-batch 가 없으면 이 칸들을 두지 않는다. 그래서 v1b 출력이 바이트 단위로 그대로다.
+   - --exclude·--exclude-defs 는 빼기만 하고 덮음에 세지 않는다.
+5. v1b 회귀: v1b 와 같은 인자(--n 1, 7 모양, --exclude-defs exclude_confirm)에 꼬리만 b_regr 로 바꿔 다시 뽑았다.
+   - functions 목록이 같다. name 칸만 빼면 JSON 전체가 같다. name 문자열만 바꾸면 바이트도 7372f1a6fa8c 와 같다. 봉인 파일도 같다.
+   - 회귀 사본은 runlogs/B-2026-12-14-19/tuning_v1b_regr.json bc12158d97f2 로 옮겼다. 봉인 쪽 회귀 파일은 대조 뒤 지웠다.
+6. tuning_v2: `draw_tuning.py --n 2 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json --exclude-defs sealed/exclude_confirm.txt`.
+   - tuning/tuning_v2.json 880625fac3e7(sha256 880625fac3e7ae7ba90603945edb9ee6fb8aa5010749488bf90e1d9849a66833), sealed/tuning_v2.sealed.json b8c31b7d46c9(봉인, 제외 뒤 후보 수).
+   - seed 274619309 = int(sha256("IQDebug tuning_v2")[:8], 16). 모양 채움 0, 무작위 150 이다. 7 모양 모두 파일럿 + v1b 덮음이 3 이상이다(최종 덮음 A12 4, A15 12, A28 4, A34 7, A35 7, A36 3, B7 6).
+   - 점검: 150 함수. v1b·파일럿·exclude_confirm 과 겹침 0, 모두 sweep_defs_v1 안, 같은 타깃 최대 2 다.
+7. 다음: 생성은 d2-b.12 검증과 t1b 재확인 뒤에 한다.
+8. 상태: 검증 요청(4–6).
+
+## B-2026-12-14-20 — 검증 회신 기록: B-19 통과, 생성 대기
+
+1. 해시가 맞다: draw_tuning 8983baa5960b(before c778c457c599), tuning_v2.json 880625fac3e7, sealed/tuning_v2.sealed.json b8c31b7d46c9, v1b 회귀 사본 bc12158d97f2.
+2. diff 는 조건대로다. --exclude·--exclude-defs 는 덮음에 들지 않는다.
+3. 검증 세션의 직접 점검:
+   - seed 274619309 가 맞다. 150 함수에 중복이 없다.
+   - 파일럿·v1b·exclude_confirm·확인 묶음 150 과 겹침 0 이다. sweep_defs_v1 밖 0 이다.
+   - 같은 타깃 파일은 최대 2 함수(119 타깃)다. 7 모양은 need 0 이다.
+4. 다음: d2-b.12 검증과 t1b 재확인 뒤에 tuning_v2 를 생성한다. 그때까지 대기한다.
+5. 상태: 기록 항목.

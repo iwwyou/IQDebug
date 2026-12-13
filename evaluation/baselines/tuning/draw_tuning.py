@@ -40,6 +40,9 @@ def main():
     ap.add_argument("--shapes", nargs="+", required=True)
     ap.add_argument("--exclude", nargs="*", default=[], help="이전 튜닝 묶음 json(그 functions 를 뺀다)")
     ap.add_argument("--exclude-defs", nargs="*", default=[], help="definition_id 한 줄에 하나인 txt — 모집단에서 뺀다")
+    ap.add_argument("--prior-batch", nargs="*", default=[],
+                    help="(B-2026-12-14-19) 앞 튜닝 묶음 json — 모집단에서 빼고, 모양 덮음에 센다(파일럿과 함께). "
+                         "--exclude·--exclude-defs 는 빼기만 하고 덮음에 세지 않는다(exclude_confirm 등)")
     ap.add_argument("--tag", default="", help="출력 파일 이름 꼬리(예: b → tuning_v1b). 시드는 --n 으로만 정한다")
     a = ap.parse_args()
     f_pop = os.path.join(BASE, "sealed", "sweep_defs_v1.txt")
@@ -57,10 +60,15 @@ def main():
     exdefs = set()
     for fp in a.exclude_defs:
         exdefs |= {l.strip() for l in open(fp, encoding="utf-8") if l.strip()}
+    prior, prior_meta = set(), {}
+    for fp in a.prior_batch:
+        fs = json.load(open(fp, encoding="utf-8"))["functions"]
+        prior |= set(fs)
+        prior_meta[os.path.basename(fp)] = {"sha256": sha(fp), "n": len(fs)}
     missing = [d for d in pop if d not in rows]
     if missing:
         raise SystemExit(f"survey 에 없는 모집단 함수 {len(missing)}")
-    cand = [d for d in pop if d not in pilot and d not in prev and d not in exdefs]
+    cand = [d for d in pop if d not in pilot and d not in prev and d not in exdefs and d not in prior]
     seed = int(hashlib.sha256(f"IQDebug tuning_v{a.n}".encode()).hexdigest()[:8], 16)
     chosen, per_tid = [], {}
 
@@ -75,10 +83,11 @@ def main():
     for s in a.shapes:
         mem = [d for d in sorted(rows) if rows[d]["flags"].get(s)]
         pil = sum(d in pilot for d in mem)
+        pri = sum(d in prior for d in mem)          # 앞 튜닝 묶음이 덮은 수(B-2026-12-14-19)
         sc = sorted(d for d in cand if rows[d]["flags"].get(s))
         sealed_rep[s] = {"candidates": len(sc)}
         before = sum(bool(rows[d]["flags"].get(s)) for d in chosen)
-        need = max(0, TARGET_COVER - pil - before)
+        need = max(0, TARGET_COVER - pil - pri - before)
         rng = random.Random(f"{seed}:{s}")
         order = sc[:]
         rng.shuffle(order)
@@ -89,8 +98,11 @@ def main():
             if ok(d):
                 take(d)
                 got += 1
-        shape_rep.append({"shape": s, "survey_population": len(mem), "pilot_covered": pil, "already_in_batch": before,
-                          "need": need, "picked": got, "short": need - got})
+        row = {"shape": s, "survey_population": len(mem), "pilot_covered": pil}
+        if a.prior_batch:
+            row["prior_batches_covered"] = pri
+        row.update({"already_in_batch": before, "need": need, "picked": got, "short": need - got})
+        shape_rep.append(row)
     rest = sorted(d for d in cand if d not in chosen)
     rng = random.Random(f"{seed}:rest")
     rng.shuffle(rest)
@@ -102,7 +114,7 @@ def main():
             take(d)
     for x in shape_rep:   # 최종 묶음(나머지 무작위 포함) 기준 덮음도 남긴다
         x["final_in_batch"] = sum(bool(rows[d]["flags"].get(x["shape"])) for d in chosen)
-        x["final_cover"] = x["pilot_covered"] + x["final_in_batch"]
+        x["final_cover"] = x["pilot_covered"] + x.get("prior_batches_covered", 0) + x["final_in_batch"]
     funcs = sorted(chosen)
     name = f"tuning_v{a.n}{a.tag}"
     body = {"tuning": a.n, "name": name, "size": len(funcs), "n_shape_fill": n_shape, "n_random": len(funcs) - n_shape,
@@ -112,6 +124,12 @@ def main():
                               "Dataset/pilot_sample.json": sha(f_pil), "exclude": {os.path.basename(p): sha(p) for p in a.exclude},
                               "exclude_defs": {os.path.basename(p): sha(p) for p in a.exclude_defs}},
             "shapes": shape_rep, "max_per_tid_in_batch": max(per_tid.values()), "functions": funcs}
+    if a.prior_batch:   # (B-2026-12-14-19) 앞 묶음이 없으면 칸을 두지 않는다 — v1b 출력이 바이트 단위로 그대로다
+        body["rules"]["population"] = "sweep_defs_v1 − pilot − prior_batches − exclude − exclude_defs"
+        body["rules"]["cover"] = "pilot + prior_batches + 이번 묶음(exclude·exclude_defs 는 세지 않음)"
+        body["prior_batches_covered"] = prior_meta
+        body = {k: body[k] for k in ["tuning", "name", "size", "n_shape_fill", "n_random", "seed", "seed_rule", "rules",
+                                     "inputs_sha256", "prior_batches_covered", "shapes", "max_per_tid_in_batch", "functions"]}
     out = os.path.join(HERE, name + ".json")
     raw = json.dumps(body, ensure_ascii=False, indent=1).encode("utf-8")
     with open(out, "wb") as f:

@@ -1,0 +1,248 @@
+{
+ "case_id": "ERC1155_04877cd1::ERC1155._burn(address,uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155.sol|ERC1155|5821:593:0",
+ "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155.sol",
+ "file": "norm_sources/ERC1155_04877cd1/erc1155/ERC1155.sol",
+ "contract": "ERC1155",
+ "function": "_burn",
+ "sig": "_burn(address,uint256,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "account",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "id",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 20
+  }
+ ],
+ "state": [
+  {
+   "path": "_balances[10][a1]",
+   "index_sources": [
+    "id",
+    "account"
+   ],
+   "slot": "_balances[id][account]",
+   "value": 30,
+   "storage": {
+    "slot": "0xdac1a67ef4bbc42d907745d31421e078115b951e7d2e49351c80a11dc51f3562",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "amount",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_balances[id][account]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "id",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "account": {
+   "t": "address",
+   "id": 65537
+  },
+  "id": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_balances[id][account]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.12",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "slot_vs_slot": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "account": "direct",
+   "id": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.12",
+  "engine_commit": "6f78b170b22815ebe5eb50b0576fe19620e68806",
+  "slot_fingerprint": "9d8c18d88da7dceb",
+  "source_sha256": {
+   "erc1155/ERC1155.sol": "7baba8123becf6a93e63bf898468d2636c3ed56356a08f302ccc1a018ffb34d9",
+   "erc1155/IERC1155.sol": "34ba43350e6d27775ef299af5833e16dc8da4939ea3ae891179bb81eb3ed9933",
+   "erc1155/IERC1155MetadataURI.sol": "d475bcf2c6a5034bd6c7fff28e9d179bfabf6006ee10a7ad88a148292e84fbca",
+   "erc1155/IERC1155Receiver.sol": "faa42f8ee1d04ae6c4b86685a905861121003b3ce06bc5e6cea8bf539a211547",
+   "util/Address.sol": "d43a57c59d536306fefc833bcd7e40b368f566853b26a881065989abf15fe3e0",
+   "util/Context.sol": "a9e089e52196ff12830e5fccd6f6ab4ccc64e87656c720b4d14dd54ef88b8cca",
+   "util/ERC165.sol": "9824bfc444327bac3bc82b3c26180dc0169ee4b5f06b1a147a976bfb76d9e904",
+   "util/IERC165.sol": "c4ad10ab3ad50d1598b0905be08124c9dc7f7d0d0121622663b1b7bd6cd97ebf"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

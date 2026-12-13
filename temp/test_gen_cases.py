@@ -638,6 +638,12 @@ abstract contract AU {
         resU = this.extCash() + a;
     }
     function extCash() external view virtual returns (uint256);
+    function pubCash() public view returns (uint256) {
+        return _cash() + 1;
+    }
+    function viaThisImpl(uint256 a) external {
+        resU = this.pubCash() + a;
+    }
     function plain(uint256 a) external {
         resU = a;
     }
@@ -671,6 +677,10 @@ def unimpl_part():
         rows = [u for u in body["unfilled"] if u.get("code") == "unimplemented_call"]
         check("%s: 미구현 %s → 빈칸 사유 unimplemented_call(by tool), 쓰기 전용 아님" % (fn, name),
               [u["slot"] for u in rows] == [name] and rows[0]["by"] == "tool" and not rows[0].get("write_only"), body["unfilled"])
+    # (2026-12-14, LOG_impl I-115 (바), VERIFY t1b Rewards.getTotalSupplyReward) 구현 있는 this.f() 안의 미구현 호출도 빈칸 — 예전엔 본문을 걷지 않아 full
+    body = run("viaThisImpl", [{"name": "a", "type": "uint256"}])
+    rows = [u for u in body["unfilled"] if u.get("code") == "unimplemented_call"]
+    check("viaThisImpl: this.pubCash() 안의 미구현 _cash() → 빈칸 사유 unimplemented_call", [u["slot"] for u in rows] == ["_cash()"], body["unfilled"])
     body = run("plain", [{"name": "a", "type": "uint256"}])
     check("plain: 미구현 호출이 없으면 그 사유가 없다", not [u for u in body["unfilled"] if u.get("code") == "unimplemented_call"],
           body["unfilled"])
@@ -710,6 +720,19 @@ library SafeM {
         assert(b <= a);
         return a - b;
     }
+}
+struct RDT {
+    address tok;
+    uint256 idx;
+}
+interface IPT {
+    function rd(address a) external view returns (RDT memory);
+}
+interface IPV {
+    function getPool() external view returns (address);
+}
+interface ITS {
+    function totalSupply() external view returns (uint256);
 }
 contract BP {
     mapping(address => uint256) allowG;
@@ -1194,6 +1217,93 @@ contract BP {
         require(x < 10);
         z = x;
     }
+    function _vcr(bool ok, bytes memory rd) internal pure returns (bytes memory) {
+        if (ok) {
+            return rd;
+        } else {
+            if (rd.length > 0) {
+                assembly {
+                    let sz := mload(rd)
+                    revert(add(32, rd), sz)
+                }
+            } else {
+                revert("call failed");
+            }
+        }
+    }
+    function vcrLike(bool ok) external {
+        bytes memory rd;
+        _vcr(ok, rd);
+        resG = 26;
+    }
+    function retElsePlain(bool ok) external {
+        if (ok) {
+            return;
+        } else {
+            resG = 27;
+        }
+    }
+    address[] cbG;
+    address aG;
+    function removeAt(uint256 at) external {
+        uint256 n = cbG.length;
+        require(at < n, "r");
+        aG = cbG[at];
+        for (uint256 i = at; i < n - 1; i++) {
+            cbG[i] = cbG[i + 1];
+        }
+        cbG.pop();
+    }
+    function countDown(uint256 k) external {
+        uint256 j = k;
+        while (j > 0) {
+            j--;
+        }
+        resG = 28;
+    }
+    mapping(address => bool) blackG;
+    function _msgS() internal view returns (address payable) {
+        return payable(msg.sender);
+    }
+    function approveLike() external {
+        require(!blackG[_msgS()], "b");
+        resG = 29;
+    }
+    enum StG {
+        NotInit,
+        Pre,
+        Post
+    }
+    StG stG;
+    function depLike() external {
+        require(stG == StG.Pre, "s");
+        resG = 30;
+    }
+    function notPost() external {
+        require(stG != StG.NotInit, "n");
+        resG = 31;
+    }
+    struct LineG {
+        bool closed;
+        uint256 p;
+    }
+    LineG[] linesG;
+    function closeLike(uint256 id) external {
+        require(linesG[id].closed == false, "c");
+        resG = 32;
+    }
+    IPV provG;
+    function rdLike(address a) external {
+        RDT memory r = IPT(provG.getPool()).rd(a);
+        resG = uint112(ITS(r.tok).totalSupply() + ITS(address(provG)).totalSupply());
+    }
+    function ambLike(uint256 i) external {
+        address t = address(provG);
+        if (i > 3) {
+            t = msg.sender;
+        }
+        resG = uint112(ITS(t).totalSupply() + ITS(address(provG)).totalSupply());
+    }
 }
 """
 
@@ -1412,6 +1522,62 @@ def boundary_part():
     b, inv, errs = run("namedBranchy", [{"name": "f", "type": "bool"}])
     check("(라) 음성: 갈래 있는 이름 있는 반환(`if (f) t = 1; else t = …`)은 풀지 않는다 — maturityG 를 바꾸지 않는다",
           ival(b, "maturityG") != TS + 1 and not zr(b).get("changed"), (ival(b, "maturityG"), zr(b)))
+    # (2026-12-14, LOG_impl I-115 — d2-b.12) 생성기 결함 수정 — 양성·음성
+    bv = lambda b, k: (b["iqdebug"].get(k) or {}).get("v")
+    w_ = walk_of(BP_SRC, "BP", "vcrLike")
+    brs = [c["branch"] for c in w_.checks if c["kind"] == "IfStatement" and (c["cond"] or {}).get("name") == "ok"]
+    b, inv, errs = run("vcrLike", [{"name": "ok", "type": "bool"}])
+    check("(가) `if (ok) return …; else {늘 revert(assembly revert·revert(..))}` = 검사(check) — 통과 쪽 ok = true, z3 가 옮기지 않는다",
+          brs == ["check"] and bv(b, "ok") == "true" and not zr(b).get("changed") and not errs, (brs, bv(b, "ok"), zr(b), errs))
+    w_ = walk_of(BP_SRC, "BP", "retElsePlain")
+    brs = [c["branch"] for c in w_.checks if c["kind"] == "IfStatement"]
+    b, inv, errs = run("retElsePlain", [{"name": "ok", "type": "bool"}])
+    check("(가) 음성: else 가 revert 로 끝나지 않으면 그대로 if-return 회피(return) — ok = false",
+          brs == ["return"] and bv(b, "ok") == "false", (brs, bv(b, "ok")))
+    w_ = walk_of(BP_SRC, "BP", "removeAt")
+    b, inv, errs = run("removeAt", [U("at")])
+    check("(다) 반복 시작 칸(`for (i = at; i < n - 1; i++)` 의 at)은 반복 상한이 아니다 — loop_bound 없음, 배열 index 규칙으로 at = 0",
+          "loop_bound" not in (w_.fixed_keys.get("at") or []) and ival(b, "at") == 0 and "at" not in (b["base_point"].get("loop_bound_value") or {})
+          and not errs, (w_.fixed_keys.get("at"), ival(b, "at"), b["base_point"].get("loop_bound_value"), errs))
+    w_ = walk_of(BP_SRC, "BP", "countDown")
+    b, inv, errs = run("countDown", [U("k")])
+    check("(다) 음성: 반복 변수 초기값 말고 조건에 남는 칸이 없으면(`j = k; while (j > 0) j--;`) k 는 그대로 반복 상한(폭 0, 상한 값)",
+          "loop_bound" in (w_.fixed_keys.get("k") or []) and ival(b, "k") == BPm.LOOP_BOUND_VALUE, (w_.fixed_keys.get("k"), ival(b, "k")))
+    b, inv, errs = run("approveLike", [])
+    bk = [k for k in b["iqdebug"] if k.startswith("blackG[")]
+    check("(나) 키 안의 직선 callee(`blackG[_msgS()]`, 반환 `payable(msg.sender)`)를 엔진 키로 풀어 검사 통과 쪽 false",
+          bk == ["blackG[payable(msg.sender)]"] and bv(b, bk[0]) == "false" and not errs, (bk, [bv(b, k) for k in bk], errs))
+    b, inv, errs = run("depLike", [])
+    check("(라) enum 상태 변수 같음 검사(`stG == StG.Pre`) — stG = Pre",
+          bv(b, "stG") == "Pre" and b["base_point"]["centers"].get("stG", {}).get("member") == "Pre" and not errs,
+          (b["iqdebug"].get("stG"), b["base_point"]["centers"].get("stG"), errs))
+    b, inv, errs = run("notPost", [])
+    check("(라) enum 다름 검사(`stG != StG.NotInit`) — 그 멤버가 아닌 첫 멤버(Pre)",
+          bv(b, "stG") == "Pre", b["iqdebug"].get("stG"))
+    b, inv, errs = run("rdLike", [{"name": "a", "type": "address"}])
+    ex = {x["slot"]: x for x in b["externals"]}
+    ra = lambda k: ((ex.get(k) or {}).get("call") or {}).get("receiver_address")
+    tk = [k for k in ex if k.endswith(".totalSupply()")]
+    rdk = [k for k in ex if k.endswith(".rd().tok")]
+    check("(사) 외부 반환을 거친 수신자 — `IPT(provG.getPool()).rd(a)` 의 수신자 = getPool() 칸 값, `ITS(r.tok)` 의 수신자 = rd().tok 칸 값",
+          len(tk) == 2 and None not in [ra(k) for k in tk] and len({ra(k) for k in tk}) == 2 and rdk
+          and ra(rdk[0]) == (ex.get("provG.getPool()") or {}).get("value")
+          and ra("ITS(r.tok).totalSupply()") == (ex.get(rdk[0]) or {}).get("value") and not errs,
+          ({k: (x.get("value"), ra(k)) for k, x in ex.items()}, errs))
+    b, inv, errs = run("ambLike", [U("i")])
+    ex = {x["slot"]: x for x in b["externals"]}
+    rows = [u for u in b["unfilled"] if u.get("slot") == "ITS(t).totalSupply()"]
+    MC.annotate_unfilled(b)
+    check("(사) 음성: 수신자를 풀 수 없는 행(다시 쓰인 지역 t)이 같은 함수의 다른 값 행과 길을 가를 수 없으면 비운다(receiver_unresolved, ⊤)",
+          "ITS(t).totalSupply()" not in ex and "ITS(t).totalSupply()" not in b["iqdebug"]
+          and [u.get("code") for u in b["unfilled"] if u.get("slot") == "ITS(t).totalSupply()"] == ["receiver_unresolved"],
+          ({k: ra(k) for k in ex}, rows))
+    b, inv, errs = run("closeLike", [U("id")])
+    ek = [k for k in b["iqdebug"] if k.startswith("linesG[") and k.endswith(".closed")]
+    check("(마) 동적 배열 원소 필드(`linesG[id].closed == false`) — 묶인 index(id = 0)로 원소 칸 linesG[0].closed = false, 다른 원소는 그대로",
+          ival(b, "id") == 0 and bv(b, "linesG[0].closed") == "false" and "linesG[0].closed" in b["base_point"]["centers"]
+          and [k for k in ek if k != "linesG[0].closed" and bv(b, k) != "true"] == [] and not errs,
+          (ival(b, "id"), {k: bv(b, k) for k in ek}, errs))
     b1, _i, _e = run("claimLike", [])
     b2, _i, _e = run("claimLike", [])
     strip = lambda z: {k: v for k, v in z.items() if k != "ms"}

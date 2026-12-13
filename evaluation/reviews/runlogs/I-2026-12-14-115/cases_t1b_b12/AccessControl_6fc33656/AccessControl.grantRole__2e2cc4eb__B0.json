@@ -1,0 +1,397 @@
+{
+ "case_id": "AccessControl_6fc33656::AccessControl.grantRole(bytes32,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Governance/AccessControl.sol|AccessControl|1399:223:1",
+ "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Governance/AccessControl.sol",
+ "file": "norm_sources/AccessControl_6fc33656/Governance/AccessControl.sol",
+ "contract": "AccessControl",
+ "function": "grantRole",
+ "sig": "grantRole(bytes32,address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "role",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "account",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].members._inner._values",
+   "length": 3,
+   "index_sources": [
+    "role"
+   ],
+   "storage": {
+    "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014900",
+    "offset": 0,
+    "type": "bytes32[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].adminRole",
+   "index_sources": [
+    "role"
+   ],
+   "slot": "_roles[role].adminRole",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014902",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0x1200000000000000000000000000000000000000000000000000000000000000].members._inner._indexes[0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266]",
+   "index_sources": [
+    "_roles[role].adminRole",
+    "msg.sender"
+   ],
+   "slot": "_roles[_roles[role].adminRole].members._inner._indexes[bytes32(uint256(uint160(msg.sender)))]",
+   "value": 1,
+   "storage": {
+    "slot": "0x5d72727b69448c2c96dc381e9793b0c8f070dc6be1edb24f0e29a17020351240",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].members._inner._values[0]",
+   "index_sources": [
+    "role"
+   ],
+   "slot": "_roles[role].members._inner._values[0]",
+   "value": "0x1300000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf8c6b91e6fedb44a5c95275240740b96dd9c3ae83f639dfa391120150bbabf2e",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].members._inner._values[1]",
+   "index_sources": [
+    "role"
+   ],
+   "slot": "_roles[role].members._inner._values[1]",
+   "value": "0x1400000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf8c6b91e6fedb44a5c95275240740b96dd9c3ae83f639dfa391120150bbabf2f",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].members._inner._values[2]",
+   "index_sources": [
+    "role"
+   ],
+   "slot": "_roles[role].members._inner._values[2]",
+   "value": "0x1500000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf8c6b91e6fedb44a5c95275240740b96dd9c3ae83f639dfa391120150bbabf30",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].members._inner._indexes[0x0000000000000000000000000000000000000000000000000000000000010001]",
+   "index_sources": [
+    "role",
+    "account"
+   ],
+   "slot": "_roles[role].members._inner._indexes[bytes32(uint256(uint160(account)))]",
+   "value": 0,
+   "storage": {
+    "slot": "0x654949bd998e77e99a094c056868930f5e88a1cd33da542a83486cfb2f4f0df8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "_roles[_roles[role].adminRole].members._inner._indexes[bytes32(uint256(uint160(_msgSender())))]",
+   "entry_key": "_roles[_roles[role].adminRole].members._inner._indexes[bytes32(uint256(uint160(msg.sender)))]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "_roles[_roles[role].adminRole].members._inner._indexes[bytes32(uint256(uint160(msg.sender)))]",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Governance/AccessControl.sol",
+      "line": 136,
+      "src": "Governance/AccessControl.sol:1474:105"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_roles[role].members._inner._indexes[bytes32(uint256(uint160(account)))]",
+    "center": 0,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "Utils/EnumerableSet.sol",
+      "line": 55,
+      "src": "Utils/EnumerableSet.sol:275:200"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "role": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "account": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_roles[role].adminRole": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_roles[_roles[role].adminRole].members._inner._indexes[bytes32(uint256(uint160(msg.sender)))]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "_roles[role].members._inner._values[0]": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_roles[role].members._inner._values[1]": {
+   "t": "bytes",
+   "hex": "0x1400000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_roles[role].members._inner._values[2]": {
+   "t": "bytes",
+   "hex": "0x1500000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_roles[role].members._inner._indexes[bytes32(uint256(uint160(account)))]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.12",
+  "centers": {
+   "_roles[_roles[role].adminRole].members._inner._indexes[bytes32(uint256(uint160(msg.sender)))]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Governance/AccessControl.sol",
+     "line": 136,
+     "src": "Governance/AccessControl.sol:1474:105"
+    },
+    "getter": true,
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   },
+   "_roles[role].members._inner._indexes[bytes32(uint256(uint160(account)))]": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Utils/EnumerableSet.sol",
+     "line": 55,
+     "src": "Utils/EnumerableSet.sol:275:200"
+    },
+    "getter": true,
+    "op": "!=",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_roles.adminRole": "direct",
+   "account": "direct",
+   "msg.sender": "direct",
+   "role": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.12",
+  "engine_commit": "6f78b170b22815ebe5eb50b0576fe19620e68806",
+  "slot_fingerprint": "2507677d92a1b12d",
+  "source_sha256": {
+   "Common/Context.sol": "a9e089e52196ff12830e5fccd6f6ab4ccc64e87656c720b4d14dd54ef88b8cca",
+   "Governance/AccessControl.sol": "f7100dcee647c6b21df914f9785c5a854a3ffbf2b7e8388e9c71e2c898d49ca4",
+   "Utils/Address.sol": "d43a57c59d536306fefc833bcd7e40b368f566853b26a881065989abf15fe3e0",
+   "Utils/EnumerableSet.sol": "a7a5be980684eea8f3b6c332550d7b98844b5728d968fa0ee8c424e05b3bc7a7"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 7,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

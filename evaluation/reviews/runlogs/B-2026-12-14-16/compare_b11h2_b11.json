@@ -1,0 +1,31 @@
+{
+ "new": "b11h2_ga100",
+ "old": "b11_ga100",
+ "dist": {
+  "b11h2_ga100": {
+   "normal": 84,
+   "panic 0x11": 3,
+   "revert": 13
+  },
+  "b11_ga100": {
+   "normal": 84,
+   "panic 0x11": 3,
+   "revert": 13
+  }
+ },
+ "only_in_one": [],
+ "flip": [],
+ "inputs_same": {
+  "n": 100,
+  "exit_same": 100,
+  "path_sig_same": 100,
+  "mismatch": []
+ },
+ "inputs_differ": {
+  "n": 0,
+  "cases": []
+ },
+ "non_input_keys_changed": {},
+ "new_stops_from_normal": [],
+ "criterion_g_pass": true
+}

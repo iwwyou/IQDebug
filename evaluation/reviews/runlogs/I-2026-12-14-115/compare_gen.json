@@ -1,0 +1,462 @@
+[
+ {
+  "set": "t1b150",
+  "counts": {
+   "fn_by_b0": 3,
+   "fn_by_other": 4,
+   "fn_cause_unattributed": 3,
+   "fn_cause_나": 2,
+   "fn_cause_라": 1,
+   "fn_cause_마": 1,
+   "fn_cause_바": 1,
+   "fn_changed": 8,
+   "fn_completeness_changed": 1,
+   "fn_engine_check_changed": 0,
+   "fn_unfilled_changed": 1,
+   "fn_values_changed": 7,
+   "functions": 150
+  },
+  "rows": [
+   {
+    "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CEther.sol|CEther|980:129:0",
+    "fn": "CEther.borrow",
+    "diff": {
+     "S:accountBorrows[sender].interestIndex": [
+      80,
+      70
+     ],
+     "S:accountBorrows[sender].principal": [
+      70,
+      1
+     ]
+    },
+    "unfilled_added": [],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "unsupported",
+     "unsupported"
+    ],
+    "by": {
+     "other": 2
+    },
+    "causes": [
+     "나"
+    ],
+    "z3": [
+     "changed",
+     "changed"
+    ]
+   },
+   {
+    "definition_id": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa|Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol|SpaceMonkey|1837:162:2",
+    "fn": "SpaceMonkey.approve",
+    "diff": {
+     "S:_isBlacklisted[sender]": [
+      true,
+      false
+     ]
+    },
+    "unfilled_added": [],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "full",
+     "full"
+    ],
+    "by": {
+     "other": 1
+    },
+    "causes": [
+     "나"
+    ],
+    "z3": [
+     "kept",
+     "kept"
+    ]
+   },
+   {
+    "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/misc/AaveProtocolDataProvider.sol|AaveProtocolDataProvider|4798:1170:10",
+    "fn": "AaveProtocolDataProvider.getReserveData",
+    "diff": {
+     "E:IERC20Detailed(reserve.aTokenAddress).totalSupply()": [
+      [
+       10,
+       null
+      ],
+      [
+       10,
+       "a4"
+      ]
+     ],
+     "E:IERC20Detailed(reserve.stableDebtTokenAddress).totalSupply()": [
+      [
+       20,
+       null
+      ],
+      [
+       20,
+       "a5"
+      ]
+     ],
+     "E:IERC20Detailed(reserve.variableDebtTokenAddress).totalSupply()": [
+      [
+       30,
+       null
+      ],
+      [
+       30,
+       "a6"
+      ]
+     ],
+     "E:IPool().getReserveData().aTokenAddress": [
+      [
+       "a4",
+       null
+      ],
+      [
+       "a4",
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().accruedToTreasury": [
+      [
+       120,
+       null
+      ],
+      [
+       120,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().configuration.data": [
+      [
+       40,
+       null
+      ],
+      [
+       40,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().currentLiquidityRate": [
+      [
+       60,
+       null
+      ],
+      [
+       60,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().currentStableBorrowRate": [
+      [
+       90,
+       null
+      ],
+      [
+       90,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().currentVariableBorrowRate": [
+      [
+       80,
+       null
+      ],
+      [
+       80,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().id": [
+      [
+       110,
+       null
+      ],
+      [
+       110,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().interestRateStrategyAddress": [
+      [
+       "a7",
+       null
+      ],
+      [
+       "a7",
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().isolationModeTotalDebt": [
+      [
+       140,
+       null
+      ],
+      [
+       140,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().lastUpdateTimestamp": [
+      [
+       100,
+       null
+      ],
+      [
+       100,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().liquidityIndex": [
+      [
+       50,
+       null
+      ],
+      [
+       50,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().stableDebtTokenAddress": [
+      [
+       "a5",
+       null
+      ],
+      [
+       "a5",
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().unbacked": [
+      [
+       130,
+       null
+      ],
+      [
+       130,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().variableBorrowIndex": [
+      [
+       70,
+       null
+      ],
+      [
+       70,
+       "a3"
+      ]
+     ],
+     "E:IPool().getReserveData().variableDebtTokenAddress": [
+      [
+       "a6",
+       null
+      ],
+      [
+       "a6",
+       "a3"
+      ]
+     ],
+     "E:IStableDebtToken(reserve.stableDebtTokenAddress).getAverageStableRate()": [
+      [
+       150,
+       null
+      ],
+      [
+       150,
+       "a5"
+      ]
+     ]
+    },
+    "unfilled_added": [],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "full",
+     "full"
+    ],
+    "by": {
+     "other": 19
+    },
+    "causes": [],
+    "z3": [
+     "kept",
+     "kept"
+    ]
+   },
+   {
+    "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|1157:282:0",
+    "fn": "Rewards.getTotalSupplyReward",
+    "diff": {},
+    "unfilled_added": [
+     "unimplemented_call|getBlockNumber()",
+     "unimplemented_call|getPoolInfo()",
+     "unimplemented_call|getSupplierBalance()"
+    ],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "full",
+     "partial"
+    ],
+    "by": {},
+    "causes": [
+     "바"
+    ],
+    "z3": [
+     "kept",
+     "kept"
+    ]
+   },
+   {
+    "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|4661:479:0",
+    "fn": "Borrowable.closeCreditLineInternal",
+    "diff": {
+     "P:borrower": [
+      "a1",
+      "a2"
+     ],
+     "S:creditLines[0].isClosed": [
+      true,
+      false
+     ],
+     "S:creditLines[0].principal": [
+      30,
+      0
+     ]
+    },
+    "unfilled_added": [],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "partial",
+     "partial"
+    ],
+    "by": {
+     "b0": 3
+    },
+    "causes": [
+     "마"
+    ],
+    "z3": [
+     "kept",
+     "kept"
+    ]
+   },
+   {
+    "definition_id": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26|Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishServicesContract.sol|StakefishServicesContract|3792:291:0",
+    "fn": "StakefishServicesContract.depositOnBehalfOf",
+    "diff": {
+     "S:_state": [
+      "NotInitialized",
+      "PreDeposit"
+     ]
+    },
+    "unfilled_added": [],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "unsupported",
+     "unsupported"
+    ],
+    "by": {
+     "b0": 1
+    },
+    "causes": [
+     "라"
+    ],
+    "z3": [
+     "kept",
+     "kept"
+    ]
+   },
+   {
+    "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|5757:897:0",
+    "fn": "RewardsManager.pendingRewardTokens",
+    "diff": {
+     "S:poolInfo[0].lastRewardBlock": [
+      40,
+      17999999
+     ],
+     "S:poolInfo[0].totalStaked": [
+      90,
+      1
+     ]
+    },
+    "unfilled_added": [],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "full",
+     "full"
+    ],
+    "by": {
+     "b0": 2
+    },
+    "causes": [],
+    "z3": [
+     "kept",
+     "kept"
+    ]
+   },
+   {
+    "definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Governance/AccessControl.sol|AccessControl|1399:223:1",
+    "fn": "AccessControl.grantRole",
+    "diff": {
+     "S:_roles[0x1200000000000000000000000000000000000000000000000000000000000000].members._inner._indexes[0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266]": [
+      10,
+      1
+     ]
+    },
+    "unfilled_added": [],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "full",
+     "full"
+    ],
+    "by": {
+     "other": 1
+    },
+    "causes": [],
+    "z3": [
+     "kept",
+     "kept"
+    ]
+   }
+  ]
+ },
+ {
+  "set": "pilot100",
+  "counts": {
+   "functions": 100
+  },
+  "rows": []
+ }
+]

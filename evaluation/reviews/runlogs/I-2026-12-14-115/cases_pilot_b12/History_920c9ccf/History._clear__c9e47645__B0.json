@@ -1,0 +1,173 @@
+{
+ "case_id": "History_920c9ccf::History._clear(uint256,uint256,uint256[])#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90|Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/libraries/History.sol|History|4814:392:0",
+ "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/libraries/History.sol",
+ "file": "norm_sources/History_920c9ccf/History.sol",
+ "contract": "History",
+ "function": "_clear",
+ "sig": "_clear(uint256,uint256,uint256[])",
+ "tier": "T2",
+ "visibility": "private",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "oldMin",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "newMin",
+   "type": "uint256",
+   "value": 20
+  },
+  {
+   "name": "data",
+   "type": "uint256[]"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "data",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "_clear: 미지원 Yul `statement that does not parse on its own line` at `History._clear line 292`",
+   "_clear: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._clear line 289`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "oldMin": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "newMin": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.12",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": [
+   "_clear: 미지원 Yul `statement that does not parse on its own line` at `History._clear line 292`",
+   "_clear: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._clear line 289`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.12",
+  "engine_commit": "6f78b170b22815ebe5eb50b0576fe19620e68806",
+  "slot_fingerprint": "d99b89a0fe09bce5",
+  "source_sha256": {
+   "History.sol": "c6f49582797f8cf3909f57cb7e298a46bd175c5461466e9f01c8444491f76747",
+   "Storage.sol": "5a05525efbec1bcf45947e8a7cb9f0fe940f7ba90f1ad25d2229d85698eec623"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "pointer",
+  "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._clear line 289` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하"
+ },
+ "yul_static": [
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._clear line 289",
+   "_clear"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `History._clear line 292",
+   "_clear"
+  ]
+ ],
+ "unsupported_reasons": [
+  "library_storage_param",
+  "yul"
+ ],
+ "unsupported_reason": "library_storage_param"
+}

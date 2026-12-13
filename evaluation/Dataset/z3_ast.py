@@ -50,11 +50,36 @@ def _lit(n):
     return {"t": "lit", "v": str(n)}
 
 
-class Tr:
-    """식 → z3_plan 식 트리. is_var(key) = 변수(또는 묶인 칸)로 쓸 칸 키인가. fixed = 고정 라벨 집합(문맥 전역·msg.sender·this·배열 길이)."""
+_IDX = re.compile(r"\[([^\[\]]+)\]")
 
-    def __init__(self, walk, is_var, fixed):
+
+def concrete_key(k, val_of, names, ok):
+    """(2026-12-14, LOG_impl I-115 (마), VERIFY t1b Borrowable.closeCreditLineInternal) 칸 키 k 가 칸이 아니면, index 자리의 묶인 칸 이름
+    (names — 값이 미리 정해져 바뀌지 않는 칸)을 그 값으로 바꾼 키(`creditLines[loanId].isClosed` → `creditLines[0].isClosed`, 동적 배열 원소 칸)가
+    칸이면 그 키. 아니면 k 그대로."""
+    if k is None or ok(k):
+        return k
+    hit = []
+
+    def rep(m):
+        x = m.group(1)
+        if x in names:
+            v = val_of(x)
+            if isinstance(v, int) and not isinstance(v, bool):
+                hit.append(x)
+                return "[%d]" % v
+        return m.group(0)
+    k2 = _IDX.sub(rep, k)
+    return k2 if hit and ok(k2) else k
+
+
+class Tr:
+    """식 → z3_plan 식 트리. is_var(key) = 변수(또는 묶인 칸)로 쓸 칸 키인가. fixed = 고정 라벨 집합(문맥 전역·msg.sender·this·배열 길이).
+    concrete(key) = 칸이 아닌 키의 index 를 묶인 칸 값으로 바꾼 키(I-115 (마))."""
+
+    def __init__(self, walk, is_var, fixed, concrete=None):
         self.w, self.is_var, self.fixed = walk, is_var, fixed
+        self.concrete = concrete or (lambda k: k)
         self.types = {}                  # 칸 키 → AST 타입 문자열(정적 집계가 칸 집합 없이 변수 종류를 정할 때 쓴다)
 
     def tree(self, n, sub, snap, written, whys, depth=0):
@@ -156,6 +181,7 @@ class Tr:
     def _ref(self, k, snap, written, whys):
         if k in CTX or k in self.fixed:
             return {"t": "ref", "label": k}
+        k = self.concrete(k)
         if not self.is_var(k):
             whys.append("not_slot")
             return {"t": "opaque", "why": "not_slot"}
@@ -387,7 +413,9 @@ def run(b, walk, pinned, int_range):
             vars_[k] = {"kind": "bool", "pref": v}
         elif s.valueKind == "address" and isinstance(v, str) and v in b.addresses:
             vars_[k] = {"kind": "addr", "pref": b.addresses[v]["id"]}
-    tr = Tr(walk, lambda k: k in vars_, set(fixed))
+    _pin_vals = {k: b.env.get(k) for k in pinned}
+    tr = Tr(walk, lambda k: k in vars_, set(fixed),
+            concrete=lambda k: concrete_key(k, _pin_vals.get, _pin_vals, lambda x: x in vars_))
     zp, forms = build(walk, tr, vars_, fixed, sorted({a["id"] for a in b.addresses.values()}), rec)
     if os.environ.get("IQDEBUG_Z3_DEBUG"):                       # 진단용 — 부드러운 제약 목록을 파일에 덧붙인다(기본 꺼짐)
         with open(os.environ["IQDEBUG_Z3_DEBUG"], "a", encoding="utf-8") as fdbg:

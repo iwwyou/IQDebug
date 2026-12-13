@@ -276,7 +276,12 @@ def harness_for(idx, cdef, fd, solc, file_rel, payable):
     # 하네스가 `Lib.f(__s0, ...)` 를 부르면 solc 가 링크된 라이브러리로 DELEGATECALL 한다 — storage 는 하네스 것.
     lib_via_harness = kind == "library" and not internal and bool(srefs)
     svars = "".join(f"    {_storage_decl_type(params[i])} internal {v};\n" for i, v in srefs.items())
-    pdecl = ", ".join(f"{_type_text(p, True)} p{i}" for i, p in enumerate(params) if i not in srefs)
+    # (B-2026-12-14-16, H-b) 대상이 calldata 파라미터를 받으면 감싸개도 calldata 로 받아 그대로 넘긴다 —
+    #   memory 로 받으면 memory → calldata 암묵 변환이 없어 solc 9553 으로 빌드가 멈춘다(internal 대상, 예 ConsiderationInternal).
+    def _wrap_type(p):
+        t = _type_text(p, True)
+        return t[:-len(" memory")] + " calldata" if p.get("storageLocation") == "calldata" and t.endswith(" memory") else t
+    pdecl = ", ".join(f"{_wrap_type(p)} p{i}" for i, p in enumerate(params) if i not in srefs)
     pargs = ", ".join(srefs.get(i, f"p{i}") for i in range(len(params)))
     rdecl = f" returns ({', '.join(_type_text(r, False) for r in rets)})" if rets else ""
     name = cdef["name"]
@@ -802,6 +807,12 @@ def return_word_index(idx, selectors, returns):
            and (n.get("functionSelector") or "").lower() in sels]
     if not fds:
         raise Stage("H2_materialize", "cg2_return_layout", {"why": "no_function", "selectors": sorted(sels)})
+    # (B-2026-12-14-16, H-a) 다른 계약·인터페이스가 같은 selector 를 가질 수 있다(IPool·IPoolDataProvider 의 getReserveData
+    #   35ea6a75 — 반환 꼴이 다르다). 외부 호출 지점(MemberAccess)이 실제로 가리키는 선언 = 호출 수신자 타입의 함수만 후보로 둔다.
+    #   가리키는 선언이 하나도 없으면 후보를 줄이지 않는다(그때도 반환 꼴이 갈리면 아래에서 멈춘다).
+    called = {n.get("referencedDeclaration") for n in idx.by_id.values() if n.get("nodeType") == "MemberAccess"}
+    if any(fd["id"] in called for fd in fds):
+        fds = [fd for fd in fds if fd["id"] in called]
     outs = None
     for fd in fds:
         ps = [p["typeName"] for p in (fd.get("returnParameters") or {}).get("parameters", [])]
