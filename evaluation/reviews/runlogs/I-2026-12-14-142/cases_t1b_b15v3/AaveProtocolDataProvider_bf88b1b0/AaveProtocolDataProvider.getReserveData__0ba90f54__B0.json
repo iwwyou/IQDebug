@@ -1,0 +1,723 @@
+{
+ "case_id": "AaveProtocolDataProvider_bf88b1b0::AaveProtocolDataProvider.getReserveData(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/misc/AaveProtocolDataProvider.sol|AaveProtocolDataProvider|4798:1170:10",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/misc/AaveProtocolDataProvider.sol",
+ "file": "norm_sources/AaveProtocolDataProvider_bf88b1b0/misc/AaveProtocolDataProvider.sol",
+ "contract": "AaveProtocolDataProvider",
+ "function": "getReserveData",
+ "sig": "getReserveData(address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "asset",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "ADDRESSES_PROVIDER",
+   "slot": "ADDRESSES_PROVIDER",
+   "value": "a2",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 949
+     },
+     {
+      "length": 32,
+      "start": 988
+     },
+     {
+      "length": 32,
+      "start": 1316
+     },
+     {
+      "length": 32,
+      "start": 1615
+     },
+     {
+      "length": 32,
+      "start": 3007
+     },
+     {
+      "length": 32,
+      "start": 4061
+     },
+     {
+      "length": 32,
+      "start": 4372
+     },
+     {
+      "length": 32,
+      "start": 4695
+     },
+     {
+      "length": 32,
+      "start": 5073
+     },
+     {
+      "length": 32,
+      "start": 5388
+     },
+     {
+      "length": 32,
+      "start": 5826
+     },
+     {
+      "length": 32,
+      "start": 6142
+     },
+     {
+      "length": 32,
+      "start": 6452
+     },
+     {
+      "length": 32,
+      "start": 7648
+     },
+     {
+      "length": 32,
+      "start": 7976
+     },
+     {
+      "length": 32,
+      "start": 8308
+     }
+    ],
+    "name": "ADDRESSES_PROVIDER",
+    "declared_in": "AaveProtocolDataProvider"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "ADDRESSES_PROVIDER.getPool()",
+   "value": "a3",
+   "call": {
+    "receiver": "ADDRESSES_PROVIDER",
+    "receiver_address": "a2",
+    "function": "getPool",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getPool()",
+      "0x026b1d5f"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IERC20Detailed(reserve.aTokenAddress).totalSupply()",
+   "value": 10,
+   "call": {
+    "receiver": "IERC20Detailed(reserve.aTokenAddress)",
+    "receiver_address": "a4",
+    "function": "totalSupply",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "totalSupply()",
+      "0x18160ddd"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IERC20Detailed(reserve.stableDebtTokenAddress).totalSupply()",
+   "value": 20,
+   "call": {
+    "receiver": "IERC20Detailed(reserve.stableDebtTokenAddress)",
+    "receiver_address": "a5",
+    "function": "totalSupply",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "totalSupply()",
+      "0x18160ddd"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IERC20Detailed(reserve.variableDebtTokenAddress).totalSupply()",
+   "value": 30,
+   "call": {
+    "receiver": "IERC20Detailed(reserve.variableDebtTokenAddress)",
+    "receiver_address": "a6",
+    "function": "totalSupply",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "totalSupply()",
+      "0x18160ddd"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().configuration.data",
+   "value": 40,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".configuration.data",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().liquidityIndex",
+   "value": 50,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".liquidityIndex",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().currentLiquidityRate",
+   "value": 60,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".currentLiquidityRate",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().variableBorrowIndex",
+   "value": 70,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".variableBorrowIndex",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().currentVariableBorrowRate",
+   "value": 80,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".currentVariableBorrowRate",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().currentStableBorrowRate",
+   "value": 90,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".currentStableBorrowRate",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().lastUpdateTimestamp",
+   "value": 100,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".lastUpdateTimestamp",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().aTokenAddress",
+   "value": "a4",
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".aTokenAddress",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().stableDebtTokenAddress",
+   "value": "a5",
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".stableDebtTokenAddress",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().variableDebtTokenAddress",
+   "value": "a6",
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".variableDebtTokenAddress",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().interestRateStrategyAddress",
+   "value": "a7",
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".interestRateStrategyAddress",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().id",
+   "value": 110,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".id",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().accruedToTreasury",
+   "value": 120,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".accruedToTreasury",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().unbacked",
+   "value": 130,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".unbacked",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IPool().getReserveData().isolationModeTotalDebt",
+   "value": 140,
+   "call": {
+    "receiver": "IPool()",
+    "receiver_address": "a3",
+    "function": "getReserveData",
+    "returns": ".isolationModeTotalDebt",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserveData(address)",
+      "0x35ea6a75"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IStableDebtToken(reserve.stableDebtTokenAddress).getAverageStableRate()",
+   "value": 150,
+   "call": {
+    "receiver": "IStableDebtToken(reserve.stableDebtTokenAddress)",
+    "receiver_address": "a5",
+    "function": "getAverageStableRate",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getAverageStableRate()",
+      "0x90f6fcf2"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "asset": {
+   "t": "address",
+   "id": 65537
+  },
+  "ADDRESSES_PROVIDER": {
+   "t": "address",
+   "id": 65538
+  },
+  "ADDRESSES_PROVIDER.getPool()": {
+   "t": "address",
+   "id": 65539
+  },
+  "IERC20Detailed(reserve.aTokenAddress).totalSupply()": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "IERC20Detailed(reserve.stableDebtTokenAddress).totalSupply()": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "IERC20Detailed(reserve.variableDebtTokenAddress).totalSupply()": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "IPool().getReserveData().configuration.data": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "IPool().getReserveData().liquidityIndex": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "IPool().getReserveData().currentLiquidityRate": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "IPool().getReserveData().variableBorrowIndex": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "IPool().getReserveData().currentVariableBorrowRate": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "IPool().getReserveData().currentStableBorrowRate": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "IPool().getReserveData().lastUpdateTimestamp": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "IPool().getReserveData().aTokenAddress": {
+   "t": "address",
+   "id": 65540
+  },
+  "IPool().getReserveData().stableDebtTokenAddress": {
+   "t": "address",
+   "id": 65541
+  },
+  "IPool().getReserveData().variableDebtTokenAddress": {
+   "t": "address",
+   "id": 65542
+  },
+  "IPool().getReserveData().interestRateStrategyAddress": {
+   "t": "address",
+   "id": 65543
+  },
+  "IPool().getReserveData().id": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "IPool().getReserveData().accruedToTreasury": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "IPool().getReserveData().unbacked": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "IPool().getReserveData().isolationModeTotalDebt": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "IStableDebtToken(reserve.stableDebtTokenAddress).getAverageStableRate()": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.15",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.15",
+  "engine_commit": "b6760e27c4f4835db3933edb974064dea7e7e9d0",
+  "slot_fingerprint": "e5750694c723c905",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/IERC20.sol": "1b9820035a12433bf4017f61cc2334b70bdd014531fe766e6cb0119b95055560",
+   "dependencies/openzeppelin/contracts/IERC20Detailed.sol": "04421bead76d2fa7676486a1c0f830d6c756156866c8fa0b6f5763362d672f53",
+   "interfaces/IAaveIncentivesController.sol": "3b1a51277db39c9ea06f26c34ecf3ca10973cceefb5600e22ba4aa12553cf1a9",
+   "interfaces/IInitializableDebtToken.sol": "3c1d68bd93eae7eeb4a344999ff5cefd786bc7d1cda7ee37593c64412921e39c",
+   "interfaces/IPool.sol": "cc2cdedb6eb492b35b107d4c5b14ddcc7c2fb82bffe76fd7360d5a0e404faa1a",
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "interfaces/IPoolDataProvider.sol": "217d91f7224cb6c8d99a593e8a756a0335d89faab56dbadca6c20dc2d6a44fb3",
+   "interfaces/IScaledBalanceToken.sol": "c5b0445cb6f106c2c03b4a8e8e292e8326cd4ae603baef4e21b4b54b9b3b8516",
+   "interfaces/IStableDebtToken.sol": "9d06fe105275b8d14f23064c5fac0cd9564e9fbc88117525085b2212d9582ddb",
+   "interfaces/IVariableDebtToken.sol": "f59ef2c34469ba2032311ab54f257e444545d0b30bec8de02fe3eb23eb5f44d2",
+   "misc/AaveProtocolDataProvider.sol": "f365d892f7b9f776f76829fc0c38b7fccbbe86df2f80c480ff8d5b22b86142c4",
+   "protocol/libraries/configuration/ReserveConfiguration.sol": "9307783604992a1542d1cc4641715007b60d41e36b571234f8d82dbc8edaa791",
+   "protocol/libraries/configuration/UserConfiguration.sol": "50cd3687d61ade10985cc12148be6a7f586ab08b929f44622a9118337e78263b",
+   "protocol/libraries/helpers/Errors.sol": "1b1ba088575def727262153781db09b51ec677437364e5d222f54f11b502cf61",
+   "protocol/libraries/math/WadRayMath.sol": "205b358f0e0f96c7fc68a0c388c94867a6ccf07c64e10aeb6ab08b0dad0b414d",
+   "protocol/libraries/types/DataTypes.sol": "c5a8dea40e64cb08105c8c4fe039c43b3f68d444e34df415f491f191daae84f1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 1,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

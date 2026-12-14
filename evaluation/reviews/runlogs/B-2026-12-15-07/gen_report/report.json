@@ -1,0 +1,245 @@
+{
+ "population_label": "확인 묶음 제외 집합",
+ "run_meta": null,
+ "manifest_summary": {
+  "generator": "d2-b.14",
+  "mode": "boundary",
+  "engine_commit": "b6760e27c4f4835db3933edb974064dea7e7e9d0",
+  "generated": "2026-12-15T03:08:10",
+  "scope": "tuning_v4.defs.txt",
+  "irel": false,
+  "functions": 150,
+  "stage": {
+   "ok": 150
+  },
+  "func_timeout_s": 1200,
+  "target_timeout_s": 1800,
+  "cases": 150,
+  "invalid_cases": 0,
+  "kinds": {
+   "B0": 150
+  },
+  "cases_per_function": {
+   "1": 150
+  },
+  "with_direct_comparison": 0,
+  "ast_not_found": 0,
+  "slot_check_ast_only": 0,
+  "const_diff_functions": 31,
+  "completeness": {
+   "full": 77,
+   "partial": 49,
+   "unsupported": 24
+  },
+  "unsupported_reason": {
+   "yul": 15,
+   "eth_transfer": 1,
+   "library_storage_param": 8
+  },
+  "unsupported_yul_detail": {
+   "state_op": 9,
+   "control": 3,
+   "static:state_op": 1,
+   "pointer": 1,
+   "static:control,state_op,unparsed": 1
+  },
+  "engine_check": {
+   "ok": 137,
+   "yul_unsupported": 13
+  },
+  "unfilled_by": {
+   "tool": 170,
+   "generator": 69,
+   "unknown": 0
+  },
+  "evaluate_time_s": {
+   "n": 150,
+   "max": 92.384,
+   "p50": 0.104,
+   "p90": 1.046,
+   "mean": 2.121,
+   "over_60s": 3,
+   "at_or_over_limit": 0
+  },
+  "generation_cap_cases": {},
+  "completeness_engine_checked": {
+   "full": 77,
+   "partial": 49,
+   "unsupported": 24
+  },
+  "completeness_generation_cap": {},
+  "functions_without_case": []
+ },
+ "failed_rows": [],
+ "flagged_cases": [
+  {
+   "case_id": "ABDKMath64x64_c191f644::ABDKMath64x64.exp(int128)#B0",
+   "kind": "B0",
+   "engine_check": "ok",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "unsupported_detail": null,
+   "unfilled": 0,
+   "unfilled_tool": 0,
+   "unfilled_generator": 0,
+   "unfilled_unknown": 0,
+   "baseline_ready": true,
+   "evaluate_s": 0.335,
+   "criterion_b_violations": 0,
+   "early_return": 2,
+   "base_conflicts": 1,
+   "invalid_reason": null,
+   "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/ABDKMath64x64.sol|ABDKMath64x64|20309:317:0"
+  },
+  {
+   "case_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getClaimableAmount(address)#B0",
+   "kind": "B0",
+   "engine_check": "ok",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "unsupported_detail": null,
+   "unfilled": 0,
+   "unfilled_tool": 0,
+   "unfilled_generator": 0,
+   "unfilled_unknown": 0,
+   "baseline_ready": true,
+   "evaluate_s": 0.545,
+   "criterion_b_violations": 0,
+   "early_return": 2,
+   "base_conflicts": 4,
+   "invalid_reason": null,
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol|BSB_StakingSmartStakers|21054:1188:0"
+  },
+  {
+   "case_id": "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.withdraw2(uint256)#B0",
+   "kind": "B0",
+   "engine_check": "ok",
+   "completeness": "partial",
+   "unsupported_reason": null,
+   "unsupported_detail": null,
+   "unfilled": 1,
+   "unfilled_tool": 1,
+   "unfilled_generator": 0,
+   "unfilled_unknown": 0,
+   "baseline_ready": true,
+   "evaluate_s": 4.872,
+   "criterion_b_violations": 0,
+   "early_return": 7,
+   "base_conflicts": 4,
+   "invalid_reason": null,
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol|BSB_StakingStrongStakers|15746:1251:0"
+  },
+  {
+   "case_id": "ArthPool_bebc77b4::ArthPool.redeemFractionalARTH(uint256,uint256,uint256)#B0",
+   "kind": "B0",
+   "engine_check": "ok",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "unsupported_detail": null,
+   "unfilled": 0,
+   "unfilled_tool": 0,
+   "unfilled_generator": 0,
+   "unfilled_unknown": 0,
+   "baseline_ready": true,
+   "evaluate_s": 0.434,
+   "criterion_b_violations": 0,
+   "early_return": 1,
+   "base_conflicts": 1,
+   "invalid_reason": null,
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPool.sol|ArthPool|14598:2266:5"
+  },
+  {
+   "case_id": "Babylonian_3868e726::Babylonian.sqrt(uint256)#B0",
+   "kind": "B0",
+   "engine_check": "ok",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "unsupported_detail": null,
+   "unfilled": 0,
+   "unfilled_tool": 0,
+   "unfilled_generator": 0,
+   "unfilled_unknown": 0,
+   "baseline_ready": true,
+   "evaluate_s": 0.062,
+   "criterion_b_violations": 0,
+   "early_return": 0,
+   "base_conflicts": 1,
+   "invalid_reason": null,
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/Babylonian.sol|Babylonian|54:302:0"
+  },
+  {
+   "case_id": "MigratableFarmBSC_fe919443::MigratableFarmBSC.sync()#B0",
+   "kind": "B0",
+   "engine_check": "ok",
+   "completeness": "partial",
+   "unsupported_reason": null,
+   "unsupported_detail": null,
+   "unfilled": 2,
+   "unfilled_tool": 2,
+   "unfilled_generator": 0,
+   "unfilled_unknown": 0,
+   "baseline_ready": true,
+   "evaluate_s": 1.194,
+   "criterion_b_violations": 0,
+   "early_return": 15,
+   "base_conflicts": 1,
+   "invalid_reason": null,
+   "definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Staking/MigratableFarmBSC.sol|MigratableFarmBSC|15468:353:7"
+  }
+ ],
+ "case_files": [
+  "ABDKMath64x64_c191f644/ABDKMath64x64.exp__86b6c99a__B0.json",
+  "BSB_StakingSmartStakers_c1079bac/BSB_StakingSmartStakers.getClaimableAmount__2118b2f1__B0.json",
+  "BSB_StakingStrongStakers_afdcd890/BSB_StakingStrongStakers.withdraw2__a8f62303__B0.json",
+  "ArthPool_bebc77b4/ArthPool.redeemFractionalARTH__3fa043e6__B0.json",
+  "Babylonian_3868e726/Babylonian.sqrt__c3a53b09__B0.json",
+  "MigratableFarmBSC_fe919443/MigratableFarmBSC.sync__d3ec600f__B0.json"
+ ],
+ "evaluate_over_60s": [
+  {
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|19837:104:0",
+   "evaluate_sum_s": 85.777,
+   "evaluate_max_s": 85.777,
+   "evaluate_runs": 1,
+   "time_s": {
+    "analyze": 7.325,
+    "structure": 0.067,
+    "z3": 0.063,
+    "build": 0.066,
+    "evaluate": [
+     85.777
+    ]
+   }
+  },
+  {
+   "definition_id": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|21325:465:0",
+   "evaluate_sum_s": 92.384,
+   "evaluate_max_s": 92.384,
+   "evaluate_runs": 1,
+   "time_s": {
+    "analyze": 5.237,
+    "structure": 0.097,
+    "z3": 0.055,
+    "build": 0.059,
+    "evaluate": [
+     92.384
+    ]
+   }
+  },
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|9091:438:1",
+   "evaluate_sum_s": 73.897,
+   "evaluate_max_s": 73.897,
+   "evaluate_runs": 1,
+   "time_s": {
+    "analyze": 2.633,
+    "structure": 0.133,
+    "z3": 0.017,
+    "build": 0.021,
+    "evaluate": [
+     73.897
+    ]
+   }
+  }
+ ]
+}

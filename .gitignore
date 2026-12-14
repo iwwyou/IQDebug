@@ -80,6 +80,11 @@ evaluation/reviews/runlogs/**/parts/
 evaluation/reviews/runlogs/**/*.plans/
 evaluation/reviews/runlogs/**/first_run/cases_*/
 evaluation/reviews/runlogs/**/second_run/cases_*/
+#   같은 까닭: 생성기 d2-b.15 의 v2 코드(커밋 안 함, v3 로 대체)로 만든 중간 케이스(I-2026-12-14-142). 최종은 같은 폴더의 cases_*_b15v3 이고,
+#   v2 비교 출력(cmp_t1b.json·cmp_pilot.json)·생성 로그는 추적한다 (2026-12-15, 검증 세션)
+evaluation/reviews/runlogs/I-2026-12-14-142/cases_t1b_b15/
+evaluation/reviews/runlogs/I-2026-12-14-142/cases_pilot_b15/
+evaluation/reviews/runlogs/I-2026-12-14-142/cases_cerc20/
 
 # 확인 묶음 봉인 폴더 —확인 묶음 목록과 그 여집합을 드러내는 생성 전수 점검 출력(목록 파일·manifest·_validate)을 둔다.
 #   생성기·하네스 고정 전에는 구현 세션이 읽지 않는다(DECISIONS 27-45 (라)(사)). 내용은 LOG_baseline 의 sha256 으로 대조한다.

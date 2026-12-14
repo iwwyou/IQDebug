@@ -1,0 +1,278 @@
+{
+ "case_id": "ConsiderationInternalView_2843b878::ConsiderationInternalView._verifyTime(uint256,uint256,bool)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol|ConsiderationInternalView|1117:375:7",
+ "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol",
+ "file": "norm_sources/ConsiderationInternalView_2843b878/lib/ConsiderationInternalView.sol",
+ "contract": "ConsiderationInternalView",
+ "function": "_verifyTime",
+ "sig": "_verifyTime(uint256,uint256,bool)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "startTime",
+   "type": "uint256",
+   "value": 1700000000
+  },
+  {
+   "name": "endTime",
+   "type": "uint256",
+   "value": 1700000001
+  },
+  {
+   "name": "revertOnInvalid",
+   "type": "bool",
+   "value": false
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "startTime",
+    "center": 1700000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999999,
+      1700000001
+     ],
+     "2": [
+      1699999998,
+      1700000002
+     ],
+     "3": [
+      1699999997,
+      1700000003
+     ],
+     "4": [
+      1699999996,
+      1700000004
+     ],
+     "5": [
+      1699999995,
+      1700000005
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 1700000000,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "lib/ConsiderationInternalView.sol",
+      "line": 87,
+      "src": "lib/ConsiderationInternalView.sol:1272:190"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "endTime",
+    "center": 1700000001,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1700000000,
+      1700000002
+     ],
+     "2": [
+      1699999999,
+      1700000003
+     ],
+     "3": [
+      1699999998,
+      1700000004
+     ],
+     "4": [
+      1699999997,
+      1700000005
+     ],
+     "5": [
+      1699999996,
+      1700000006
+     ]
+    },
+    "boundary": {
+     "op": "<=",
+     "c": 1700000000,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "lib/ConsiderationInternalView.sol",
+      "line": 87,
+      "src": "lib/ConsiderationInternalView.sol:1272:190"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "startTime": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "endTime": {
+   "t": "interval",
+   "lo": "1700000001",
+   "hi": "1700000001"
+  },
+  "revertOnInvalid": {
+   "t": "bool",
+   "v": "false"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.15",
+  "centers": {
+   "startTime": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "lib/ConsiderationInternalView.sol",
+     "line": 87,
+     "src": "lib/ConsiderationInternalView.sol:1272:190"
+    },
+    "context_const": "block.timestamp",
+    "op": ">",
+    "c": 1700000000,
+    "truth": false
+   },
+   "endTime": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "lib/ConsiderationInternalView.sol",
+     "line": 87,
+     "src": "lib/ConsiderationInternalView.sol:1272:190"
+    },
+    "context_const": "block.timestamp",
+    "op": "<=",
+    "c": 1700000000,
+    "truth": false
+   },
+   "revertOnInvalid": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "lib/ConsiderationInternalView.sol",
+     "line": 89,
+     "src": "lib/ConsiderationInternalView.sol:1350:74"
+    },
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.15",
+  "engine_commit": "b6760e27c4f4835db3933edb974064dea7e7e9d0",
+  "slot_fingerprint": "db1f2d28bfe864e6",
+  "source_sha256": {
+   "interfaces/AbridgedProxyInterfaces.sol": "e35d0c1b7aff4c121975d2282a04ded61d2b4daf24f202af82441c0c5b3c2feb",
+   "interfaces/ConsiderationEventsAndErrors.sol": "887d51b3861d3db847e85a03aa2c54fb3c6ffdaa5a1b0f079650c3ae8902c85f",
+   "interfaces/EIP1271Interface.sol": "f1bbd574e9616ff3a8689f87827d91c408b3a1aa050879ec4f5f3775490db6b7",
+   "interfaces/ZoneInterface.sol": "6551c94577bb326e183350ef1d123cb80b88e6ced046cfba5e2ecf03141c9588",
+   "lib/ConsiderationBase.sol": "167dae4123bad1709e091225135dbe2b00f03cfebd55fb1f6bb238adb4c60f08",
+   "lib/ConsiderationConstants.sol": "511d698b612d838cb6355fdc4ce86ef70cf1d904feeab467f477fc9fe6e9ce0e",
+   "lib/ConsiderationEnums.sol": "50fd789f09899570584f759001ee8e320ff21fece2615a1771e17167eb11b399",
+   "lib/ConsiderationInternalView.sol": "adee50246d49dfb52ec5f692e2b122187229cfa06a80bd8130cbf2ff6f958885",
+   "lib/ConsiderationPure.sol": "6f29bb3fa0210bd0f66e9ffeb5a1195970db75fd64d9373849e2447f8bd77d1f",
+   "lib/ConsiderationStructs.sol": "325a3c9738da63f59ba3668b161b599905005be0b15291af9e8cb82ef065d671"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

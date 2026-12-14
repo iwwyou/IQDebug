@@ -325,7 +325,7 @@ class Builder:
     1 단계(`assign`)에서 슬롯마다 값을 정하고, 2 단계(`emit`)에서 그 값으로 baseline 경로를 해석한다(검토 라운드 10 — 순서 의존 제거)."""
 
     def __init__(self, f, slots, elem_slot=None, conditions=None, index_kind=None, rule_a_unknown=None, constants=None,
-                 ireturn_varying=None, contract_calls=None, iface_args=None, recv_resolved=None,
+                 ireturn_varying=None, contract_calls=None, iface_args=None, recv_resolved=None, recv_written=None,
                  env_reads=None, value_transfers=None, write_paths=None, key_resolved=None, presets=None, array_len=None,
                  self_immutables=None):
         from engine_api import _index_texts
@@ -368,6 +368,8 @@ class Builder:
         self.ireturn_varying = set(ireturn_varying or ())
         self.contract_calls = list(contract_calls or ())
         self.recv_resolved = dict(recv_resolved or {})
+        # (d2-b.15, DECISIONS 27-63) 수신자 뿌리 상태 변수가 호출 전에 다시 쓰인 IReturn 칸 키 → "alias" | "unres" — 진입 값으로 풀지 않는다
+        self.recv_written = dict(recv_written or {})
         # (2026-12-12, DECISIONS 27-40 — LOG_impl I-61) AST 로 정한 입력 밖 값 읽기·value 전송·쓰기 전용 경로·memory 복사 키 풀이, 미리 정한 값
         self.env_reads = list(env_reads or ())
         self.value_transfers = list(value_transfers or ())
@@ -819,6 +821,19 @@ class Builder:
         if sk is None:
             return {"function": None}
         recv, fn, acc = sk
+        cst0 = _call_site_text(key)
+        site = cst0
+        if cst0 not in self.iface_args:
+            cand0 = [t for t in self.iface_args if _strip_args(t) == _strip_args(cst0)]
+            site = cand0[0] if len(cand0) == 1 else None
+        wr = self.recv_written.get(site) if site is not None else None
+        if wr is not None:
+            # (d2-b.15, 27-63) 수신자 뿌리가 호출 전에 다시 쓰였다 — 모든 그런 지점이 같은 쓴 값으로 풀렸을 때만 그 주소, 아니면 주소 없음
+            #   (하네스가 실행 때 정한다 — 27-37: 못 푼 수신자 행을 ⊤ 로 비우지 않는다. 값이 다른 주소 없는 행끼리는 아래 receiver_unresolved 규칙)
+            rs = self.recv_resolved.get(site) or set()
+            v = self._recv_alias(next(iter(rs))) if wr == "alias" and len(rs) == 1 else None
+            return {"receiver": recv, "receiver_address": v, "function": fn,
+                    "returns": acc or None, "args": "any"}
         v = self._recv_alias(recv)
         if v is None:
             # (2026-12-12, DECISIONS 27-37 (2)) 수신자가 지역 memory struct 필드 등이라 못 풀면, AST 가 진입 이름 식으로 푼 꼴이 하나일 때 그것으로

@@ -1,0 +1,1398 @@
+{
+ "case_id": "GovernorAlpha_ee535697::GovernorAlpha.propose(address[],uint256[],string[],bytes[],string)#B0",
+ "case_kind": "B0",
+ "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|2323:1979:0",
+ "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol",
+ "file": "norm_sources/GovernorAlpha_ee535697/GovernorAlpha.sol",
+ "contract": "GovernorAlpha",
+ "function": "propose",
+ "sig": "propose(address[],uint256[],string[],bytes[],string)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "targets",
+   "type": "address[]",
+   "fields": [
+    {
+     "path": "targets",
+     "length": 1
+    },
+    {
+     "path": "targets[0]",
+     "slot": "targets[0]",
+     "value": "a1"
+    }
+   ]
+  },
+  {
+   "name": "values",
+   "type": "uint256[]",
+   "fields": [
+    {
+     "path": "values",
+     "length": 1
+    },
+    {
+     "path": "values[0]",
+     "slot": "values[0]",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "name": "signatures",
+   "type": "string[]",
+   "fields": [
+    {
+     "path": "signatures",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "calldatas",
+   "type": "bytes[]",
+   "fields": [
+    {
+     "path": "calldatas",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "description",
+   "type": "string"
+  }
+ ],
+ "state": [
+  {
+   "path": "proposals[20].targets",
+   "length": 3,
+   "index_sources": [
+    "proposalCount"
+   ],
+   "storage": {
+    "slot": "0xf7deed9399d719bf61dcb1322c056a03a885c275ab093673b0cc182b84bea064",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "proposals[20].values",
+   "length": 3,
+   "index_sources": [
+    "proposalCount"
+   ],
+   "storage": {
+    "slot": "0xf7deed9399d719bf61dcb1322c056a03a885c275ab093673b0cc182b84bea065",
+    "offset": 0,
+    "type": "uint256[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "proposals[20].signatures",
+   "length": 3,
+   "index_sources": [
+    "proposalCount"
+   ],
+   "storage": {
+    "slot": "0xf7deed9399d719bf61dcb1322c056a03a885c275ab093673b0cc182b84bea066",
+    "offset": 0,
+    "type": "string[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "proposals[20].calldatas",
+   "length": 3,
+   "index_sources": [
+    "proposalCount"
+   ],
+   "storage": {
+    "slot": "0xf7deed9399d719bf61dcb1322c056a03a885c275ab093673b0cc182b84bea067",
+    "offset": 0,
+    "type": "bytes[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "timelock",
+   "slot": "timelock",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "contract TimelockInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tribe",
+   "slot": "tribe",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "contract TribeInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposalCount",
+   "slot": "proposalCount",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "latestProposalIds[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "latestProposalIds[msg.sender]",
+   "value": 1,
+   "storage": {
+    "slot": "0xa216b631070bf6f9317435cc754a1c420aa67da33584785a0fc287e179d88794",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[20].id",
+   "index_sources": [
+    "proposalCount"
+   ],
+   "slot": "proposals[proposalCount].id",
+   "value": 30,
+   "storage": {
+    "slot": "0xf7deed9399d719bf61dcb1322c056a03a885c275ab093673b0cc182b84bea061",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[20].proposer",
+   "index_sources": [
+    "proposalCount"
+   ],
+   "slot": "proposals[proposalCount].proposer",
+   "value": "a4",
+   "storage": {
+    "slot": "0xf7deed9399d719bf61dcb1322c056a03a885c275ab093673b0cc182b84bea062",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[20].targets[0]",
+   "index_sources": [
+    "proposalCount"
+   ],
+   "slot": "proposals[proposalCount].targets[0]",
+   "value": "a5",
+   "storage": {
+    "slot": "0xf0249f97f7767e29908de75020918a56e757ac0edaa0dc8b1f1263ca9fc5b90e",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[20].targets[1]",
+   "index_sources": [
+    "proposalCount"
+   ],
+   "slot": "proposals[proposalCount].targets[1]",
+   "value": "a6",
+   "storage": {
+    "slot": "0xf0249f97f7767e29908de75020918a56e757ac0edaa0dc8b1f1263ca9fc5b90f",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[20].targets[2]",
+   "index_sources": [
+    "proposalCount"
+   ],
+   "slot": "proposals[proposalCount].targets[2]",
+   "value": "a7",
+   "storage": {
+    "slot": "0xf0249f97f7767e29908de75020918a56e757ac0edaa0dc8b1f1263ca9fc5b910",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[20].values[0]",
+   "index_sources": [
+    "proposalCount"
+   ],
+   "slot": "proposals[proposalCount].values[0]",
+   "value": 40,
+   "storage": {
+    "slot": "0xed7a6bf1dc372bada176d630d7d1287b4a180b13e63e36738377103beddac723",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[20].values[1]",
+   "index_sources": [
+    "proposalCount"
+   ],
+   "slot": "proposals[proposalCount].values[1]",
+   "value": 50,
+   "storage": {
+    "slot": "0xed7a6bf1dc372bada176d630d7d1287b4a180b13e63e36738377103beddac724",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[20].values[2]",
+   "index_sources": [
+    "proposalCount"
+   ],
+   "slot": "proposals[proposalCount].values[2]",
+   "value": 60,
+   "storage": {
+    "slot": "0xed7a6bf1dc372bada176d630d7d1287b4a180b13e63e36738377103beddac725",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[20].startBlock",
+   "index_sources": [
+    "proposalCount"
+   ],
+   "slot": "proposals[proposalCount].startBlock",
+   "value": 70,
+   "storage": {
+    "slot": "0xf7deed9399d719bf61dcb1322c056a03a885c275ab093673b0cc182b84bea068",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[20].endBlock",
+   "index_sources": [
+    "proposalCount"
+   ],
+   "slot": "proposals[proposalCount].endBlock",
+   "value": 80,
+   "storage": {
+    "slot": "0xf7deed9399d719bf61dcb1322c056a03a885c275ab093673b0cc182b84bea069",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "latestProposalIds[a4]",
+   "index_sources": [
+    "proposals[proposalCount].proposer"
+   ],
+   "slot": "latestProposalIds[proposals[proposalCount].proposer]",
+   "value": 90,
+   "storage": {
+    "slot": "0x4c88b8b661470e8146d973a3917ee0b560b4e5178aa7a77a94b85f5539f7beef",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[1].canceled",
+   "index_sources": [
+    "latestProposalIds[msg.sender]"
+   ],
+   "slot": "proposals[latestProposalIds[msg.sender]].canceled",
+   "value": true,
+   "storage": {
+    "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe10",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[1].startBlock",
+   "index_sources": [
+    "latestProposalIds[msg.sender]"
+   ],
+   "slot": "proposals[latestProposalIds[msg.sender]].startBlock",
+   "value": 100,
+   "storage": {
+    "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[1].endBlock",
+   "index_sources": [
+    "latestProposalIds[msg.sender]"
+   ],
+   "slot": "proposals[latestProposalIds[msg.sender]].endBlock",
+   "value": 110,
+   "storage": {
+    "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0d",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[1].forVotes",
+   "index_sources": [
+    "latestProposalIds[msg.sender]"
+   ],
+   "slot": "proposals[latestProposalIds[msg.sender]].forVotes",
+   "value": 120,
+   "storage": {
+    "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0e",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[1].againstVotes",
+   "index_sources": [
+    "latestProposalIds[msg.sender]"
+   ],
+   "slot": "proposals[latestProposalIds[msg.sender]].againstVotes",
+   "value": 130,
+   "storage": {
+    "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[1].eta",
+   "index_sources": [
+    "latestProposalIds[msg.sender]"
+   ],
+   "slot": "proposals[latestProposalIds[msg.sender]].eta",
+   "value": 140,
+   "storage": {
+    "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe07",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposals[1].executed",
+   "index_sources": [
+    "latestProposalIds[msg.sender]"
+   ],
+   "slot": "proposals[latestProposalIds[msg.sender]].executed",
+   "value": true,
+   "storage": {
+    "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe10",
+    "offset": 1,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "timelock.GRACE_PERIOD()",
+   "value": 150,
+   "call": {
+    "receiver": "timelock",
+    "receiver_address": "a2",
+    "function": "GRACE_PERIOD",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "GRACE_PERIOD()",
+      "0xc1a287e2"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "tribe.getPriorVotes()",
+   "value": 2500000000000000000000001,
+   "call": {
+    "receiver": "tribe",
+    "receiver_address": "a3",
+    "function": "getPriorVotes",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getPriorVotes(address,uint256)",
+      "0x782d6fe1"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "signatures[0]",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "calldatas[0]",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "description",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "proposals",
+   "reason": "진입 시점 키의 index 가 접근 전에 쓰였을 수 있다 — 진입 칸이 그 접근을 덮지 않는다(DECISIONS 27-22)",
+   "code": "entry_index_written",
+   "by": "generator"
+  },
+  {
+   "slot": "proposals[proposalCount].signatures[0]",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "proposals[proposalCount].signatures[1]",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "proposals[proposalCount].signatures[2]",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "proposals[proposalCount].calldatas[0]",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "proposals[proposalCount].calldatas[1]",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "proposals[proposalCount].calldatas[2]",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "proposals[latestProposalId].canceled",
+   "entry_key": "proposals[latestProposalIds[msg.sender]].canceled"
+  },
+  {
+   "slot": "proposals[latestProposalId].startBlock",
+   "entry_key": "proposals[latestProposalIds[msg.sender]].startBlock"
+  },
+  {
+   "slot": "proposals[latestProposalId].endBlock",
+   "entry_key": "proposals[latestProposalIds[msg.sender]].endBlock"
+  },
+  {
+   "slot": "proposals[latestProposalId].forVotes",
+   "entry_key": "proposals[latestProposalIds[msg.sender]].forVotes"
+  },
+  {
+   "slot": "proposals[latestProposalId].againstVotes",
+   "entry_key": "proposals[latestProposalIds[msg.sender]].againstVotes"
+  },
+  {
+   "slot": "proposals[latestProposalId].eta",
+   "entry_key": "proposals[latestProposalIds[msg.sender]].eta"
+  },
+  {
+   "slot": "proposals[latestProposalId].executed",
+   "entry_key": "proposals[latestProposalIds[msg.sender]].executed"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "values[0]",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalCount].values[0]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalCount].values[1]",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalCount].values[2]",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalCount].startBlock",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "proposals[proposalCount].endBlock",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "proposals[latestProposalIds[msg.sender]].startBlock",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "proposals[latestProposalIds[msg.sender]].endBlock",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "proposals[latestProposalIds[msg.sender]].forVotes",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "proposals[latestProposalIds[msg.sender]].againstVotes",
+    "center": 130,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "proposals[latestProposalIds[msg.sender]].eta",
+    "center": 140,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "proposalCount",
+    "kind": "direct"
+   },
+   {
+    "slot": "latestProposalIds[msg.sender]",
+    "kind": "data"
+   },
+   {
+    "slot": "proposals[proposalCount].id",
+    "kind": "data"
+   },
+   {
+    "slot": "latestProposalIds[proposals[proposalCount].proposer]",
+    "kind": "data"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "targets[0]": {
+   "t": "address",
+   "id": 65537
+  },
+  "values[0]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "timelock": {
+   "t": "address",
+   "id": 65538
+  },
+  "tribe": {
+   "t": "address",
+   "id": 65539
+  },
+  "proposalCount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "latestProposalIds[msg.sender]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "proposals[proposalCount].id": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "proposals[proposalCount].proposer": {
+   "t": "address",
+   "id": 65540
+  },
+  "proposals[proposalCount].targets[0]": {
+   "t": "address",
+   "id": 65541
+  },
+  "proposals[proposalCount].targets[1]": {
+   "t": "address",
+   "id": 65542
+  },
+  "proposals[proposalCount].targets[2]": {
+   "t": "address",
+   "id": 65543
+  },
+  "proposals[proposalCount].values[0]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "proposals[proposalCount].values[1]": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "proposals[proposalCount].values[2]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "proposals[proposalCount].startBlock": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "proposals[proposalCount].endBlock": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "latestProposalIds[proposals[proposalCount].proposer]": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "proposals[latestProposalIds[msg.sender]].canceled": {
+   "t": "bool",
+   "v": "true"
+  },
+  "proposals[latestProposalIds[msg.sender]].startBlock": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "proposals[latestProposalIds[msg.sender]].endBlock": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "proposals[latestProposalIds[msg.sender]].forVotes": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "proposals[latestProposalIds[msg.sender]].againstVotes": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "proposals[latestProposalIds[msg.sender]].eta": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "proposals[latestProposalIds[msg.sender]].executed": {
+   "t": "bool",
+   "v": "true"
+  },
+  "timelock.GRACE_PERIOD()": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "tribe.getPriorVotes()": {
+   "t": "interval",
+   "lo": "2500000000000000000000001",
+   "hi": "2500000000000000000000001"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.15",
+  "centers": {
+   "tribe.getPriorVotes()": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "GovernorAlpha.sol",
+     "line": 151,
+     "src": "GovernorAlpha.sol:2501:145"
+    },
+    "getter": true,
+    "op": ">",
+    "c": 2500000000000000000000000,
+    "truth": true
+   },
+   "calldatas.length": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "GovernorAlpha.sol",
+     "line": 153,
+     "src": "GovernorAlpha.sol:2846:67"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true,
+    "via_group": "targets"
+   },
+   "signatures.length": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "GovernorAlpha.sol",
+     "line": 153,
+     "src": "GovernorAlpha.sol:2846:67"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true,
+    "via_group": "targets"
+   },
+   "targets.length": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "GovernorAlpha.sol",
+     "line": 153,
+     "src": "GovernorAlpha.sol:2846:67"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   },
+   "values.length": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "GovernorAlpha.sol",
+     "line": 153,
+     "src": "GovernorAlpha.sol:2846:67"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true,
+    "via_group": "targets"
+   },
+   "latestProposalIds[msg.sender]": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "GovernorAlpha.sol",
+     "line": 157,
+     "src": "GovernorAlpha.sol:3082:432"
+    },
+    "via_local": true,
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 16,
+  "unmatched_why": {
+   "context_fixed": 1,
+   "not_direct": 15
+  },
+  "early_return": 7,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {
+   "calldatas": 1,
+   "signatures": 1,
+   "targets": 1,
+   "values": 1
+  },
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 238,
+      "src": "GovernorAlpha.sol:7257:773"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 240,
+      "src": "GovernorAlpha.sol:7340:690"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 242,
+      "src": "GovernorAlpha.sol:7440:590"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 244,
+      "src": "GovernorAlpha.sol:7537:493"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 246,
+      "src": "GovernorAlpha.sol:7682:348"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 248,
+      "src": "GovernorAlpha.sol:7766:264"
+     }
+    },
+    {
+     "why": [
+      "depth",
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 250,
+      "src": "GovernorAlpha.sol:7849:181"
+     }
+    },
+    {
+     "why": [
+      "depth",
+      "not_slot",
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 317,
+      "src": "GovernorAlpha.sol:10803:36"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 159,
+      "src": "GovernorAlpha.sol:3201:144"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 160,
+      "src": "GovernorAlpha.sol:3357:146"
+     }
+    },
+    {
+     "why": [
+      "depth",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 317,
+      "src": "GovernorAlpha.sol:10803:36"
+     }
+    },
+    {
+     "why": [
+      "depth",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 317,
+      "src": "GovernorAlpha.sol:10803:36"
+     }
+    }
+   ],
+   "arith": {
+    "total": 3,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "latestProposalIds": "data",
+   "msg.sender": "direct",
+   "proposalCount": "direct",
+   "proposals.id": "data",
+   "proposals.proposer": "data"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.15",
+  "engine_commit": "b6760e27c4f4835db3933edb974064dea7e7e9d0",
+  "slot_fingerprint": "c3ed00ddb14ac242",
+  "source_sha256": {
+   "GovernorAlpha.sol": "975f92b20e575093736427625cf85386df19ac42b07ea7d4bb1b76e79dd20f35"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 26,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

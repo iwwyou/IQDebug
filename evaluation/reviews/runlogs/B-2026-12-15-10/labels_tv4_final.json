@@ -1,0 +1,264 @@
+{
+ "tool": "stop-causes-4",
+ "run": "tv4",
+ "jsonl_sha256_12": "4e3dc658d22c",
+ "from": [
+  "baseline_labels_tv4.json",
+  "a963402f21c2"
+ ],
+ "n": 22,
+ "distribution": {
+  "normal": 112,
+  "①a": 4,
+  "①b": 7,
+  "②": 6,
+  "③": 3,
+  "⑥": 1,
+  "⑦": 10,
+  "⑧": 7
+ },
+ "labels": {
+  "ABDKMath64x64_c191f644::ABDKMath64x64.exp(int128)#B0": {
+   "class": "①b",
+   "why": "exp 의 require(x < 2^70) 는 기준점 x = 2^70 − 1 로 통과하고, exp_2(x·log2(e) >> 128) 에 넘긴 값(약 1.44·2^70)이 exp_2 의 같은 꼴 require(x < 2^70)에 걸린다. 고정소수점 수학 라이브러리 안의 범위 검사(넘침 막기) — SafeMath 류 함수 안 검사(tv3 #22 ABDKMath64x64.div 와 같은 판정, 피연산자는 파라미터 산술, 27-58 한계 범위)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ABDKMath64x64.sol:11454:33"
+   },
+   "src": "agree"
+  },
+  "ABDKMath64x64_f7d63bf3::ABDKMath64x64.inv(int128)#B0": {
+   "class": "①b",
+   "why": "inv 의 require(x != 0) 는 기준점 x = 1 로 통과하고, result = 2^128 / 1 이 require(result <= MAX_64x64) 에 걸린다. 고정소수점 수학 라이브러리의 넘침 범위 검사 — SafeMath 류 검사(위와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ABDKMath64x64.sol:5099:52"
+   },
+   "src": "agree"
+  },
+  "ACLManager_0402c14f::ACLManager.addPoolAdmin(address)#B0": {
+   "class": "⑧",
+   "why": "grantRole → onlyRole(getRoleAdmin(role)) → _checkRole: _roles[getRoleAdmin(POOL_ADMIN_ROLE)].members[msg.sender] 칸이 빈칸(call_index, 생성기 — 키가 저장값 getRoleAdmin 을 거침)이라 0 → missing role. 저장 칸 빈칸(판정 기준 보충 (다), tv3 #0 ACLManager.revokeRole 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "loc": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259"
+   },
+   "src": "agree"
+  },
+  "ACLManager_0402c14f::ACLManager.removeBridge(address)#B0": {
+   "class": "⑧",
+   "why": "revokeRole → onlyRole(getRoleAdmin(BRIDGE_ROLE)) → _checkRole: 같은 call_index 빈칸(생성기)이라 missing role. 저장 칸 빈칸(판정 기준 보충 (다), 위와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "loc": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259"
+   },
+   "src": "agree"
+  },
+  "AniaLottery_2f084b1e::AniaLottery.buy(uint256,uint256,address)#B0": {
+   "class": "②",
+   "why": "require(getUserTicketValue(msg.sender) == pay): getUserTicketValue 는 tokenStaking.hasStakeWithRewards() 반환(빈칸 contract_receiver_return, tool)을 tier 문턱과 비교해 ticket 값을 고른다. mock 반환이 userStake 를 정해 ticket 0 ≠ pay 1 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나))",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "You need to pay the exact tier value before claiming the reward",
+    "loc": "AniaLottery.sol:13143:113"
+   },
+   "src": "agree"
+  },
+  "ArthPool_bebc77b4::ArthPool.redeemFractionalARTH(uint256,uint256,uint256)#B0": {
+   "class": "①a",
+   "why": "require(collateralOutMin <= collateralAmount): collateralOutMin 20 은 파라미터, collateralAmount 는 arthAmount 1 과 케이스가 채운 외부 반환(가격·CR, 판정 기준 보충 (가))으로 계산한 값이다. 파라미터와 계산 값의 관계(ArthPool·Payments 판례와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Slippage limit reached [collateral]",
+    "loc": "Arth/Pools/ArthPool.sol:16241:118"
+   },
+   "src": "agree"
+  },
+  "CDaiDelegate_e70ffc25::CDaiDelegate._becomeImplementation(bytes)#B0": {
+   "class": "⑧",
+   "why": "abi.decode(data, (address, address)): data 가 빈칸(dynamic_bytes, tool)이라 길이 0 → decode revert — 파라미터 칸을 표현하지 못함(판정 기준 보충 (다))",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CDaiDelegate.sol:389:85"
+   },
+   "src": "agree"
+  },
+  "CToken_1ad2fa00::CToken.transferFrom(address,address,uint256)#B0": {
+   "class": "②",
+   "why": "comptroller.transferAllowed() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 ≠ 0 → TransferComptrollerRejection — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv3 #7 liquidateBorrowAllowed 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:1697:44"
+   },
+   "src": "agree"
+  },
+  "Comptroller_7c2ded7e::Comptroller._become(contract Unitroller)#B0": {
+   "class": "②",
+   "why": "require(msg.sender == unitroller.admin()): admin() 반환이 빈칸(contract_receiver_return, tool) → mock 반환이 sender 가 아님 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나))",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "only unitroller admin can change brains",
+    "loc": "Comptroller.sol:24584:84"
+   },
+   "src": "agree"
+  },
+  "ConsiderationInternal_1aec7f11::ConsiderationInternal._validateOrderAndUpdateStatus(struct AdvancedOrder,bool,bytes32[])#B0": {
+   "class": "①a",
+   "why": "numerator < denominator && _doesNotSupportPartialFills(FULL_OPEN) → PartialFillsNotEnabledForOrder. 통과하려면 numerator == denominator(앞 검사 numerator ≤ denominator 와 함께) — 두 입력의 관계(tv3 #11 같은 함수와 같은 판정). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternal.sol:14148:39"
+   },
+   "src": "agree"
+  },
+  "Consideration_5c49ff12::Consideration.matchAdvancedOrders(struct AdvancedOrder[],struct CriteriaResolver[],struct Fulfillment[])#B0": {
+   "class": "①a",
+   "why": "_verifyTime(startTime 10, endTime 20, revertOnInvalid true): block.timestamp 1700000000 이 [startTime, endTime) 밖이라 InvalidTime. 입력과 상수가 된 시각의 비교(반복 원소 advancedOrders[i] 안 필드라 기준점이 잡지 않음). 케이스 unsupported(yul·eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternalView.sol:1389:20"
+   },
+   "src": "agree"
+  },
+  "Consideration_5c49ff12::Consideration.validate(struct Order[])#B0": {
+   "class": "①a",
+   "why": "_assertConsiderationLengthIsNotLessThanOriginalConsiderationLength: consideration 길이 3 < totalOriginalConsiderationItems 40 → MissingOriginalConsiderationItems. 배열 길이 입력과 필드 입력의 관계. 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationPure.sol:28196:42"
+   },
+   "src": "agree"
+  },
+  "ERC1155PresetMinterPauser_20c1fd34::ERC1155PresetMinterPauser.mint(address,uint256,uint256,bytes)#B0": {
+   "class": "②",
+   "why": "_doSafeTransferAcceptanceCheck: to = a1 은 env mock(extcodesize 빈칸 yul_world_read), onERC1155Received 반환 빈칸(nonview_return) → mock 응답이 selector 가 아니라 revert — 수신자 동작(판정 기준 보충 (나), t1b ERC721.safeTransferFrom 과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "erc1155/ERC1155.sol:7763:475"
+   },
+   "src": "agree"
+  },
+  "ERC1155_04877cd1::ERC1155.safeTransferFrom(address,address,uint256,uint256,bytes)#B0": {
+   "class": "②",
+   "why": "_doSafeTransferAcceptanceCheck: to = a2 env mock, onERC1155Received 반환 빈칸(nonview_return) → mock 응답으로 revert — 수신자 동작(판정 기준 보충 (나), 위와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "erc1155/ERC1155.sol:7763:475"
+   },
+   "src": "agree"
+  },
+  "GovernorAlpha_d86ca7f9::GovernorAlpha.castVote(uint256,bool)#B0": {
+   "class": "③",
+   "why": "require(state(1) == Active): state() 가 갈래로 상태를 계산하고 기준점이 조기 return 들을 피해 endBlock 17999999 < block.number → Active 가 아님 — Governor state() 류(tv3 #14 GovernorAlpha._castVote 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha::_castVote: voting is closed",
+    "loc": "GovernorAlpha.sol:9241:96"
+   },
+   "src": "agree"
+  },
+  "MerkleDistributor_549ef288::MerkleDistributor.updateMerkleRoot(bytes32,string,uint256)#B0": {
+   "class": "⑧",
+   "why": "require(_updaterVotes[sender][21] == 0): 케이스가 그 칸에 0x13… 을 놓았다. 키 distributionNumber = distributionCount + 1 은 지역 값이라 생성기가 구체 키 [21] 칸은 만들었지만 그 검사를 기준점으로 맞추지 않음 — 생성기가 기준점을 잡지 않은 단일 입력 검사(tv3 #17 isUpgraded 와 같은 판정). 키 distributionNumber = distributionCount + 1 은 직선 자료흐름이라 27-58 기록된 한계다(VERIFY_B-2026-12-15-08 3)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "MerkleDistributor: Updater already submitted new root",
+    "loc": "MerkleDistributor.sol:4943:125"
+   },
+   "src": "agree"
+  },
+  "MigratableFarmBSC_fe919443::MigratableFarmBSC.sync()#B0": {
+   "class": "②",
+   "why": "retroCatchUp: rewardRate0·rewardsDuration·(n+1) <= balance0 실패. balance0 = rewardsToken0.balanceOf() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv3 #16 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Not enough FXS available for rewards!",
+    "loc": "Staking/MigratableFarmBSC.sol:14794:123"
+   },
+   "src": "agree"
+  },
+  "MixOracle_78f0475a::MixOracle.priceMax(string)#B0": {
+   "class": "⑧",
+   "why": "require(price >= minDrift): configs[keccak256(symbol)] 의 ethOracles·usdOracles 칸이 빈칸(call_index, 생성기 — symbol 도 dynamic_bytes 빈칸)이라 두 반복이 돌지 않아 price 0 < minDrift 20. price 가 비운 저장 칸에서 나온다 — 저장 칸 빈칸(판정 기준 보충 (다))",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Price below minDrift",
+    "loc": "oracle/MixOracle.sol:5383:50"
+   },
+   "src": "agree"
+  },
+  "Pool_ed7a711b::Pool.dropReserve(address)#B0": {
+   "class": "⑧",
+   "why": "validateDropReserve 의 require(IERC20(stableDebtTokenAddress).totalSupply() == 0): 케이스가 채운 외부 반환 130(판정 기준 보충 (가) — 입력)이 0 이 아니다. 생성기가 callee 안 외부 반환 같음 검사를 기준점으로 맞추지 않음 — 생성기가 기준점을 잡지 않은 단일 입력 검사(tv3 #17 과 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "89",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:18537:116"
+   },
+   "src": "agree"
+  },
+  "SupplyLogic_037c38b6::SupplyLogic.executeSupply(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteSupplyParams)#B0": {
+   "class": "③",
+   "why": "validateSupply 의 getFlags() 비트 풀기 결과 isActive = false(reserves[a1].configuration.data = 30) — 비트 묶음 설정 풀기(tv3 #20·#21 validateRepay·validateSwapRateMode 와 같은 꼴, 27-58 한계). 케이스 unsupported(library_storage_param)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:2492:46"
+   },
+   "src": "agree"
+  },
+  "Tribe_8282a333::Tribe._delegate(address,address)#B0": {
+   "class": "⑧",
+   "why": "_moveDelegates(srcRep = delegates[a1] = a3): numCheckpoints[currentDelegate] 가 빈칸(local_index, 생성기)이라 srcRep 쪽 0 → srcRepOld 0 → sub96(0, 10) 'vote amount underflows'. 저장 칸 빈칸(판정 기준 보충 (다), tv3 #9 Comp._delegate 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Tribe: vote amount underflows",
+    "loc": "Tribe.sol:10567:29"
+   },
+   "src": "agree"
+  },
+  "ValidationLogic_2b370493::ValidationLogic.validateWithdraw(struct DataTypes.ReserveCache,uint256,uint256)#B0": {
+   "class": "③",
+   "why": "getFlags() 비트 풀기 결과 isActive = false(reserveCache.reserveConfiguration.data 파라미터 필드) — 비트 묶음 설정 풀기(위와 같은 꼴, 27-58 한계)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:3289:46"
+   },
+   "src": "agree"
+  }
+ }
+}

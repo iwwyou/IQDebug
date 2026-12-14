@@ -1,0 +1,30 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-15-08/tv4_evidence/evidence.json sha256 acedf3b66e78",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-4)와 판정 기준 보충 (가)–(마). 케이스가 채운 외부 반환은 입력, 빈 외부 반환·컨트랙트 타입 수신자(contract_receiver_return)를 mock 기본값이 정한 것·수신자 동작(ETH·mock·코드 유무)은 ②, 저장·파라미터 빈칸이나 케이스가 표현 못 하는 칸은 ⑧. Governor state()·Aave getFlags 비트 풀기 같은 저장값 조합 함수는 ③. 고정소수점·SafeMath 류 라이브러리 안 범위 검사는 ①b(ReplicationMath·Tribe 선례). 기준점이 잡지 않은 단일 입력 검사는 ⑧ 로 두고 결함 여부를 따로 적는다. 판정 전에 baseline 판정 파일을 열지 않았다.",
+ "scope": "n_to_judge 22 (tv4, d2-b.14, jsonl 4e3dc658d22c)",
+ "labels": [
+  {"i": 0, "fn": "ABDKMath64x64.exp", "class": "①b", "why": "exp_2 의 require(x < 0x400000000000000000) — exp 가 넘긴 값 (x·log2e)>>128 이 2^70 이상. x 는 exp 첫 require(x < 2^70) 경계값 2^70−1 로 기준점이 잡음. 고정소수점 수학 라이브러리의 넘침 방지 검사(SafeMath 류, ReplicationMath 선례)"},
+  {"i": 1, "fn": "ABDKMath64x64.inv", "class": "①b", "why": "require(result >= MIN_64x64 && result <= MAX_64x64) — x = 1(기준점 x != 0 통과 쪽)이라 2^128/1 이 범위 밖. 고정소수점 라이브러리 범위 검사(SafeMath 류)"},
+  {"i": 2, "fn": "ACLManager.addPoolAdmin", "class": "⑧", "why": "onlyRole(getRoleAdmin(POOL_ADMIN_ROLE)) → _checkRole: _roles[getRoleAdmin(..)].members[_msgSender()] 빈칸(call_index, generator) — 케이스 빈칸(tv2 addFlashBorrower·tv3 removeFlashBorrower 와 같은 꼴)"},
+  {"i": 3, "fn": "ACLManager.removeBridge", "class": "⑧", "why": "onlyRole(getRoleAdmin(BRIDGE_ROLE)) → _checkRole 의 같은 빈칸(call_index, generator) — 2 와 같은 꼴"},
+  {"i": 4, "fn": "AniaLottery.buy", "class": "②", "why": "require(getUserTicketValue(msg.sender) == pay) — getUserTicketValue 는 tokenStaking.hasStakeWithRewards(컨트랙트 타입 수신자, contract_receiver_return by tool)의 mock 기본 반환 1 로 tier 를 정해 0 을 돌려줌. pay > 0 이라 mock 값이 바뀌지 않는 한 통과 불가"},
+  {"i": 5, "fn": "ArthPool.redeemFractionalARTH", "class": "①a", "why": "require(collateralOutMin <= collateralAmount) — 파라미터 20 대 arthAmount 1·외부 반환 칸(getARTHXPrice·getCRForRedeem·getPrice)·redemptionFee 로 계산한 값. 파라미터 대 여러 입력의 산술식(tv2 mintAlgorithmicARTH 선례)"},
+  {"i": 6, "fn": "CDaiDelegate._becomeImplementation", "class": "⑧", "why": "abi.decode(data, (address, address)) — data 가 빈칸(dynamic_bytes, by tool)이라 디코드 실패. 케이스가 표현 못 하는 칸(AMPTChild.deposit 선례)"},
+  {"i": 7, "fn": "CToken.transferFrom", "class": "②", "why": "transferTokens: comptroller.transferAllowed 반환 칸 없음(contract_receiver_return by tool) → mock 기본 반환 1 로 allowed != 0 → TransferComptrollerRejection(CToken.transfer 선례)"},
+  {"i": 8, "fn": "Comptroller._become", "class": "②", "why": "require(msg.sender == unitroller.admin()) — unitroller 는 컨트랙트 타입 수신자(contract_receiver_return by tool), mock 기본 반환이 정한 검사(PrismProxyImplementation.become 선례)"},
+  {"i": 9, "fn": "ConsiderationInternal._validateOrderAndUpdateStatus", "class": "①a", "why": "if (numerator < denominator && _doesNotSupportPartialFills(orderType)) revert PartialFillsNotEnabledForOrder — numerator 230 < denominator 240, orderType FULL_OPEN. 통과하려면 입력끼리 관계(numerator = denominator) 또는 orderType 값(tv3 _validateAndFulfillAdvancedOrder 선례). calldata 직접 읽기와 무관한 memory 필드 검사"},
+  {"i": 10, "fn": "Consideration.matchAdvancedOrders", "class": "①a", "why": "_verifyTime: startTime > block.timestamp || endTime <= block.timestamp → InvalidTime — advancedOrders[0] endTime 20 ≤ 1700000000. 입력 대 상수가 된 시각(tv3 fulfillAdvancedOrder 선례). 배열 원소 필드라 시각 규칙이 닿지 않은 것으로 보임 — 같은 꼴 선례와 같게 결함으로 세지 않음"},
+  {"i": 11, "fn": "Consideration.validate", "class": "①a", "why": "_assertConsiderationLengthIsNotLessThanOriginalConsiderationLength: consideration.length 3 < totalOriginalConsiderationItems 40 → MissingOriginalConsiderationItems. 입력끼리(배열 길이 대 필드) 관계"},
+  {"i": 12, "fn": "ERC1155PresetMinterPauser.mint", "class": "②", "why": "_doSafeTransferAcceptanceCheck: to(a1)에 놓인 mock 의 onERC1155Received(비-view 외부 호출, nonview_return by tool) 응답이 정한 revert(try 문 자리, 사유 없음) — 수신자 동작"},
+  {"i": 13, "fn": "ERC1155.safeTransferFrom", "class": "②", "why": "12 와 같은 꼴 — to(a2) mock 의 onERC1155Received 응답(nonview_return)이 정한 revert"},
+  {"i": 14, "fn": "GovernorAlpha.castVote", "class": "③", "why": "_castVote 의 require(state(proposalId) == Active) — Governor state() 저장값 조합(startBlock·endBlock 17999999 대 block.number 18000000). t1b·tv2·tv3 Governor 선례"},
+  {"i": 15, "fn": "MerkleDistributor.updateMerkleRoot", "class": "⑧", "why": "require(_updaterVotes[msg.sender][distributionNumber] == bytes32(0)) — 케이스 칸 _updaterVotes[sender][21] 이 0x13…(0 아님). 키(distributionNumber = distributionCount+1 = 21)는 풀렸으나 기준점(centers 에 없음)·z3 가 값을 0 쪽에 두지 않음. 기준점이 잡지 않은 단일 입력 검사 — 생성기 결함 후보(bytes32 == 0 검사·지역 값 키), 확인 거리"},
+  {"i": 16, "fn": "MigratableFarmBSC.sync", "class": "②", "why": "retroCatchUp 의 require(rewardRate0·rewardsDuration·(n+1) <= balance0) — balance0 = rewardsToken0.balanceOf 는 컨트랙트 타입 수신자(contract_receiver_return by tool), mock 기본 반환 1 < 10"},
+  {"i": 17, "fn": "MixOracle.priceMax", "class": "⑧", "why": "require(price >= minDrift) — price 는 configs[keccak256(symbol)].ethOracles·usdOracles 에서 오는데 그 칸이 빈칸(call_index, generator)이고 symbol 도 빈칸(dynamic_bytes) → price 0 < 20. 케이스 빈칸 때문에 멈춤"},
+  {"i": 18, "fn": "Pool.dropReserve", "class": "⑧", "why": "ValidationLogic.validateDropReserve 의 require(IERC20(reserve.stableDebtTokenAddress).totalSupply() == 0) — 케이스가 채운 외부 반환 칸 130(입력). 기준점이 잡지 않은 단일 입력 대 상수 검사 — 라이브러리 storage 포인터 경로라 기준점·z3 가 닿지 않음(27-58 z3 단계 한계 'storage 포인터 경로'), 새 결함 아님"},
+  {"i": 19, "fn": "SupplyLogic.executeSupply", "class": "③", "why": "validateSupply 의 require(isActive) — reserve configuration word 의 getFlags 비트 계산(Pool.setUserUseReserveAsCollateral·BorrowLogic.executeRepay 선례). 케이스 unsupported(library_storage_param)"},
+  {"i": 20, "fn": "Tribe._delegate", "class": "⑧", "why": "_moveDelegates 의 sub96(srcRepOld, amount) 'vote amount underflows' — srcRepNum = numCheckpoints[currentDelegate] 빈칸(local_index, generator)이라 0 → srcRepOld 0 < 10. 통과에 필요한 것은 빈칸 채우기(tv3 Comp._delegate 선례)"},
+  {"i": 21, "fn": "ValidationLogic.validateWithdraw", "class": "③", "why": "require(isActive) — reserveCache.reserveConfiguration 의 getFlags 비트 계산 결과(Aave getFlags 선례)"}
+ ]
+}

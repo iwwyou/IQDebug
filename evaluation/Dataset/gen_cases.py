@@ -285,6 +285,7 @@ def worker(target, commit, irel):
                   "contract_calls": walk.contract_calls if walk is not None else [],
                   "iface_args": walk.iface_args() if walk is not None else {},
                   "recv_resolved": walk.recv_resolved() if walk is not None else {},
+                  "recv_written": walk.recv_written() if walk is not None else {},      # (d2-b.15, 27-63)
                   # (2026-12-12, DECISIONS 27-40) 입력 밖 값 읽기·value 전송·쓰기 전용 경로·memory 복사 키 풀이
                   "env_reads": walk.env_reads if walk is not None else [],
                   "value_transfers": walk.value_transfers if walk is not None else [],

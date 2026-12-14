@@ -5005,3 +5005,108 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
 3. AniaLottery panic 0x32 @390 은 엔진 판단(배열 범위 밖)과 맞다는 검증 세션 확인. tv4 검증 요청 때 같이 본다.
 4. 다음: 검증 세션 시작 신호 → B-15-03 4 의 같은 명령으로 생성 → tv4 실행 → 판정 근거 파일. 그 전까지 엔진·anvil 없음.
 5. 상태: 기록 항목(신호 대기).
+
+## B-2026-12-15-06 — tv4 시작 신호(사용자 작업 끝), tuning_v4 생성 다시 시작
+
+1. 시작 신호(검증 세션, 새 주소): 사용자가 "하던 작업 끝났어" 라고 알렸다(02:5x). B-15-05 사용자 결정의 조건이 채워졌다. 공유 끝 02:5x(사용자 알림). 이 뒤의 tv4 시간 값에는 shared_measure 표시를 두지 않는다.
+2. 시작 전 확인(02:55)
+   - HEAD b6760e2("261215 0255 push"), 추적 파일 변경 0. 3d9ab37 과 엔진·evaluation/Dataset 경로 diff 0(엔진 코드는 D2-46 판 그대로).
+   - gen_sweep _git_check(b6760e27c4f4, 22 경로 dirty 0)·_deps_check(e32a4ad4ff28, 415) 통과.
+   - 여유 메모리 약 5.9 GB, python·anvil·forge·solc 0.
+   - 목록 tuning_v4.json 2b0fcc71a336·defs b4135a3b0208 이 B-2026-12-14-53 과 같다.
+3. 명령: B-15-03 4 와 같고 --commit 만 b6760e27c4f4835db3933edb974064dea7e7e9d0 이다(검증 세션 지시). 01:44 의 중단 산출물(gen.log 0 바이트·gen.start·.building)은 덮어쓴다. .building 은 생성기가 지운다.
+4. AniaLottery(tv2b14_ania)는 끝났고 다시 돌리지 않는다(b6760e2 에 커밋됨).
+5. 메모리 부족이 다시 나면 다시 시작하지 않고 바로 알린다.
+6. 상태: 기록 항목(생성 중).
+
+## B-2026-12-15-07 — tuning_v4 생성 끝남, tv4 실행 시작
+
+1. 생성(B-15-06 3): 02:56:00–03:08:10(116 타깃 730 s), exit 0. 공유 끝 뒤 측정이다. 메모리 부족 중단은 없었다.
+   - 출력: tuning/cases_tuning_v4(manifest b84b5562df33), 로그 cases_tuning_v4.gen.log 39acf5a35e18. generator d2-b.14, engine_commit b6760e2.
+   - 요약: 150 함수 stage ok 150, 케이스 150(B0), invalid 0, 상한 도달 0, 케이스 없는 함수 0.
+   - engine_check: ok 137, yul_unsupported 13.
+   - completeness: full 77, partial 49, unsupported 24(yul 15·eth_transfer 1·library_storage_param 8).
+   - 빈칸 by: tool 170, generator 69, unknown 0.
+   - evaluate: 최대 92.4 s, 60 s 넘는 함수 3(ve 19837:104:0 85.8 s, ve 21325:465:0 92.4 s, VotingEscrow 9091:438:1 73.9 s), 상한 닿음 0.
+2. 생성 보고: `gen_sweep.py report --out tuning/cases_tuning_v4 --dst ../reviews/runlogs/B-2026-12-15-07/gen_report` → evaluation/reviews/runlogs/B-2026-12-15-07/gen_report/report.json 2da801544da8.
+   - failed_rows 0. flagged 6 은 모두 base_conflicts 기록이다(criterion_b 위반 0, invalid 0): ABDKMath64x64.exp 1, BSB_StakingSmartStakers.getClaimableAmount 4, BSB_StakingStrongStakers.withdraw2 4, ArthPool.redeemFractionalARTH 1, Babylonian.sqrt 1, MigratableFarmBSC.sync 1. 실행 결과와 함께 본다.
+3. 실행: 생성이 끝나고 엔진 프로세스 0 을 확인한 뒤 harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v4.json --cases ../tuning/cases_tuning_v4 --first 150 --no-perturb --out tv4` 를 백그라운드로 시작했다. 로그 results/exec/tv4.log.
+   - 하네스 판: case_v2 a20436478afe, exec_record 5b94db100058, run_exec_v2 551b76eb9e10, stop_causes af530cf102d2(h7 판, b6760e2 에 커밋됨).
+4. 다음: 끝나면 근거 파일(stop_causes --evidence, stop-causes-4)을 만들고 판정 해시를 먼저 보낸다. 앞 묶음과 겹치는 함수가 없으므로 이어 쓸 판정은 없다.
+5. 상태: 기록 항목(실행 중).
+
+## B-2026-12-15-08 — tv4 실행 결과: 하네스 실패 10(새 결함 신호 2), 손 판정 22(판정 해시만) — 검증 요청
+
+1. 실행(B-15-07 3): 03:08:24–03:21:42, done 791.5 s, 종료 코드 0. 공유 끝 뒤 측정이다. 끝난 뒤 python·anvil·forge·solc 0.
+   - 출력: results/exec/tv4.jsonl 4e3dc658d22c, .meta.json b69470993a5a, .log 60a3baa80f58.
+   - 하네스 판 case_v2 a20436478afe·exec_record 5b94db100058·run_exec_v2 551b76eb9e10. generator d2-b.14, manifest b84b5562df33.
+2. 분포(150): normal 112, revert 22, panic 6, H 실패 10.
+   - panic 6 은 모두 cause target 이라 자동이다: 0x11 5(①b), 0x32 1(⑥).
+   - H 실패 중 기존 종류 8:
+     - H3 unimplemented_reached 7: CToken.accrueInterest, Rewards.claimAMPT, Borrowable.borrowInternal, Lendable.balanceOfUnderlying, WrappedPosition.prefundedDeposit·deposit·balanceOfUnderlying.
+     - H1 storage_ref_param_external 1: RewardsManager._deposit(struct storage 파라미터). 설계 때 정한 명시적 미지원.
+3. 새 결함 신호 2(H 실패라 판정 내용과 무관 — 지금 공개)
+   - (A) 하네스 결함: OracleAbstract.readQuoteLower, H1 harness_compile.
+     - 하네스가 만든 미구현 stub 이 `override(IOracle, OracleAbstract)` 를 적어 solc 오류 2353("Invalid contract specified in override list: IOracle")이 났다.
+     - 원인(case_v2._unimplemented_stubs): 같은 함수를 선언한 모든 기반을 override 목록에 넣는다. OracleAbstract.read·readQuote 는 IOracle 의 같은 함수를 이미 override 하는 미구현 선언이라, 목록에는 OracleAbstract 만 와야 한다. Solidity 는 다른 기반 선언이 이미 덮은 기반을 목록에 넣지 못하게 한다.
+     - 고칠 방향: 목록을 다른 선언의 baseFunctions(AST)에 들지 않는 선언의 소유 계약으로만 만든다. 한 개면 `override`, 여럿이면 `override(A, B)` 다.
+     - 영향: 지금까지 하네스 작업 폴더의 H.sol 중 여러 소유 계약 override 를 쓴 것은 이 함수 하나뿐이다(work/*/exec_v2/*/src/__harness__/H.sol 전부 확인). 그래서 고쳐도 지금까지 성공한 빌드는 바뀌지 않는다.
+   - (B) 생성기 결함(구현 세션 쪽): CErc20.initialize, H2 cg2_receiver_mismatch(판정 기준 보충 (마)를 넓힌 경보).
+     - 하네스 경보: CG2 행 `EIP20Interface(underlying).totalSupply()` 의 receiver_address 는 a4(0x…10004)인데, 실제 호출은 a1(0x…10001)로 갔다.
+     - 원인(케이스 원문): 대상 코드가 `underlying = underlying_;` 로 저장 칸을 먼저 쓰고 `EIP20Interface(underlying).totalSupply()` 를 부른다. 생성기는 수신자를 진입 시점 저장값(state underlying = a4)으로 풀었다. 호출 시점의 값은 파라미터 underlying_ = a1 이다. 엔진 쪽 칸(@IReturn 문장 키)은 수신자와 무관해 값 60 을 그대로 쓴다. 그래서 엔진 해석과 실행이 다른 수신자를 보게 된다.
+     - 하네스는 경보로 멈춰 값을 조용히 엉뚱한 주소에 놓지 않았다. 경보는 의도대로 작동했다.
+     - 고칠 쪽은 생성기 수신자 풀기다(호출 앞에서 그 저장 칸을 쓰면 쓴 값을 따르거나, 정할 수 없으면 receiver_address 를 비우고 사유를 단다). 생성기는 d2-b.14 로 동결이고 구현 세션 몫이라, baseline 은 기록·전달만 한다.
+   - 연속 셈: 두 신호 모두 새 결함 종류라 tv4 는 연속 셈 0 이다(앞 묶음 tv3 와 이어 연속 0).
+4. 손 판정 근거: `stop_causes.py --run tv4 --evidence`(stop-causes-4 af530cf102d2) → evaluation/reviews/runlogs/B-2026-12-15-08/tv4_evidence/evidence.json acedf3b66e78.
+   - n 22(revert 22, cause ≠ target 인 panic 0), carried 0(앞 묶음과 겹치는 함수 없음), n_to_judge 22, 원문 못 찾음 0.
+5. baseline 손 판정: evaluation/reviews/runlogs/B-2026-12-15-08/baseline_labels_tv4.json sha256 a963402f21c2463d8db92c84b7c6e6927cb493ec26acaa516ef112c5bd3fae93(스크립트 make_baseline_labels_tv4.py b9c1e021ec5c).
+   - 내용·분포는 검증 세션 판정 해시를 받은 뒤 공개한다. 손 판정에서 본 결함 후보도 그때 낸다.
+6. 같이 넣는 것(검증 세션 요청): AniaLottery b14 실제 실행(B-2026-12-15-03 3) — results/exec/tv2b14_ania.jsonl adb3f26d0963, H1–H4 ok, panic 0x32 cause target, AniaLottery.sol 390 행. 생성 요약·보고는 B-2026-12-15-07.
+7. 다음 제안: (A) 하네스 고침은 baseline 몫이다. 검증 세션이 받아들이면 before/ 복사 → 고침 → 이 함수 하나 스모크(엔진 없음, forge·anvil 1–2 분) 순서로 한다. tv4 전체 재실행이 필요한지는 검증 세션이 정한다. 고쳐도 다른 149 함수의 빌드는 바뀌지 않는다(3 영향).
+8. 상태: 검증 요청(1–6), (A) 고침 순서 결정 요청(7), (B) 구현 세션 전달 요청.
+
+## B-2026-12-15-09 — tv4 손 판정 해시 교환·공개·대조: 22 건 모두 같음
+
+1. 해시 교환: 검증 세션 판정 evaluation/reviews/evidence/verify/stop_causes_tv4/verify_labels_tv4.json sha256 4757ef8faa8ae4096571c080ff126862bb2a0c924f5b6431c1a9924c437775fb. baseline 이 받은 뒤 파일 해시를 다시 세어 같다. 검증 세션은 판정 전에 baseline 파일을 열지 않았다고 알렸다.
+2. 대조(baseline 쪽): 증거 순서 i 와 함수 이름이 22 건 모두 맞물리고, class 가 22 건 모두 같다. 다른 판정 0.
+3. baseline 판정 분포(공개): ①a 4(ArthPool.redeemFractionalARTH·ConsiderationInternal._validateOrderAndUpdateStatus·Consideration.matchAdvancedOrders·Consideration.validate), ①b 2(ABDKMath64x64.exp·inv), ② 6(AniaLottery.buy·CToken.transferFrom·Comptroller._become·ERC1155PresetMinterPauser.mint·ERC1155.safeTransferFrom·MigratableFarmBSC.sync), ③ 3(GovernorAlpha.castVote·SupplyLogic.executeSupply·ValidationLogic.validateWithdraw), ⑧ 7(ACLManager.addPoolAdmin·removeBridge·CDaiDelegate._becomeImplementation·MerkleDistributor.updateMerkleRoot·MixOracle.priceMax·Pool.dropReserve·Tribe._delegate).
+4. 손 판정에서 본 결함 후보(공개): 새 결함 종류는 없다. 판정이 모두 기존 판례·한계(27-58 비트 연산·반복 자료흐름, 기준점이 잡지 않은 단일 입력 검사, call_index·local_index·dynamic_bytes 빈칸, mock 기본 반환)에 든다.
+   - 다만 기준점이 잡지 않은 단일 입력 검사 2 건(MerkleDistributor._updaterVotes[sender][21]: 지역 값 키, Pool.dropReserve: callee 안 외부 반환 == 0)은 tv3 #17 과 같은 ⑧ 이다. 생성기 판 동결 중이라 기록만 한다.
+5. 최종 판정 파일(stop_causes --labels 용)과 tv4 최종 분포는 검증 세션의 대조 회신 뒤 만든다. 하네스 실패 10 은 자동 ⑦ 이다.
+6. 상태: 검증 세션 대조·(A)(B) 회신 대기. 엔진·anvil 없음.
+
+## B-2026-12-15-10 — 검증 회신 기록(B-15-08·09 통과), tv4 최종 판정, 하네스 (A) 고침(case_v2 fb3868453d09) — 검증 요청
+
+1. 검증 회신(VERIFY_B-2026-12-15-08 8dff944e5e41): 통과. 새 결함 종류 2, 손 판정 22/22 일치.
+   - 생성·실행 지문과 수치가 같다.
+   - 검증 세션 why 정정: MerkleDistributor 는 생성기 결함 후보가 아니다. 키 distributionNumber 는 직선 자료흐름이라 27-58 기록된 한계(tv3 #17 과 같음)다.
+   - (A) 하네스 결함 확인(OracleAbstract 26·63 행 `virtual override` 본문 없는 다시 선언, solc 2353 원문 대조), 고칠 방향 동의. (B) 생성기 결함 확인(CErc20.sol 37–38 행), 검증 세션이 구현 세션에 넘긴다.
+   - 순서(검증 세션 결정): 지금 (A) before 복사 → 고침, 지난 묶음 H.sol override 목록이 이 함수 말고는 바뀌지 않음을 anvil 없이 보인다. 엔진·anvil 직렬 순서는 (1) baseline 스모크(readQuoteLower) → (2) 구현 세션 생성기 회귀 → (3) baseline tuning_v4 전체 재생성·이전 판 비교 → (4) 고친 하네스로 tv4 재실행·바뀐 함수만 다시 판정이다. 스모크는 (A) 검증 회신 뒤 돌린다.
+   - 연속 수 0. tv5 는 (A)(B) 고친 판으로 뽑는다.
+2. tv4 최종 판정: evaluation/reviews/runlogs/B-2026-12-15-10/labels_tv4_final.json a162fcb96be8(make_tv4_final.py 143d51e3036e).
+   - baseline 손 판정(B-15-08 a963402f21c2)을 그대로 쓰고 src = agree 로 둔다. MerkleDistributor why 에 "27-58 기록된 한계" 를 덧붙였다(class 그대로).
+   - 분포(stop_causes.status): normal 112, ①a 4, ①b 7(자동 0x11 5 + 손 2), ② 6, ③ 3, ⑥ 1, ⑦ 10, ⑧ 7. 합 150.
+3. (A) 하네스 고침: case_v2.py a20436478afe → fb3868453d09(CRLF 1,743 줄 유지). 고치기 전 사본 evaluation/reviews/runlogs/B-2026-12-15-10/before/case_v2.py.
+   - `_unimplemented_stubs`: 같은 함수 선언들 중 다른 선언의 baseFunctions(AST)에 든 선언(덮인 선언)을 빼고, 남은 선언(살아 있는 선언)만으로 override 목록과 구현·미구현 섞임(stub_override_ambiguous) 판정을 한다.
+   - 살아 있는 선언이 하나도 없으면 새 H1 이유 stub_override_cycle 로 멈춘다. 가장 파생된 선언은 늘 살아 있으므로 정상 AST 에서는 닿지 않는 명시적 실패다.
+4. anvil·forge·solc 없이 확인: check_stub_override.py 1961fa4d69b4 → check_stub_override.out e637cef5448f.
+   - 합성 AST 로 고치기 전·뒤를 비교했다.
+     - o1 OracleAbstract 꼴: override(IOracle, OracleAbstract) → override.
+     - o2 다이아몬드(두 기반이 따로 선언, 둘 다 살아 있음): override(B, C) 그대로.
+     - o3 한 선언: override 그대로.
+     - o4 구현 기반을 미구현 선언이 덮음: 전에는 stub_override_ambiguous 로 멈췄고, 이제 stub 하나(override)를 만든다. 같은 원인(덮인 선언까지 본 것)의 다른 모습이다. 지금까지 실행 기록에서 stub_override_ambiguous·stub_none_found 는 0 건이라 바뀐 결과는 없다.
+   - 지금까지 하네스 작업 폴더의 H.sol 305 개(t1b·tv2·tv3·tv4·파일럿 함수 폴더) 중 stub 이 있는 파일은 34 개다. stub 줄 123 개가 단일 `override` 이고, override 없는 줄은 0 개다. 목록 override 를 쓴 파일은 OracleAbstract.readQuoteLower 하나다.
+   - 새 목록은 옛 목록의 비지 않은 부분집합이다. 그래서 단일 override 줄은 고쳐도 같고, 바뀔 수 있는 곳은 그 한 파일뿐이다.
+5. 다음: 검증 회신 뒤 (1) 스모크 — harness 폴더에서 readQuoteLower 한 함수를 `run_exec_v2.py --sample ../tuning/tuning_v4.json --cases ../tuning/cases_tuning_v4 --only <정의 id 파일> --first 150 --no-perturb --out tv4_hfixA_smoke` 로 돌린다(forge·anvil 1–2 분).
+6. 상태: 검증 요청(2–4). 엔진·anvil 없음.
+
+## B-2026-12-15-11 — 검증 회신 기록(B-15-10 통과, 보정 없음), (A) 스모크: readQuoteLower 정상 종료
+
+1. 검증 회신(B-15-10): 통과, 보정 없음(작은 항목이라 회신을 기록으로 삼음). case_v2 fb3868453d09·check 1961fa4d69b4·.out e637cef5448f·labels_tv4_final a162fcb96be8 지문 같음. diff(CR 제외)는 docstring 과 386–389 행뿐. 최종 판정 22 건 class 일치, why 차이는 MerkleDistributor 덧붙임 하나. 분포 합 150 맞음.
+2. 스모크(엔진 차례 (1)): 03:37:42–03:37:46, harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v4.json --cases ../tuning/cases_tuning_v4 --only ../../reviews/runlogs/B-2026-12-15-11/only_readQuoteLower.txt --first 150 --no-perturb --out tv4_hfixA_smoke`, 종료 코드 0. 끝난 뒤 엔진 프로세스 0.
+   - 결과 results/exec/tv4_hfixA_smoke.jsonl 3be2c82a6cae, meta f4563d95800c(case_v2 fb3868453d09).
+   - H1–H4 모두 ok, exit normal(반환 0), unimplemented_reached 없음, n_steps 200.
+   - 만든 stub: `function read() external view override …`, `function readQuote(uint256 p0) external view override …`(목록 없이 단일 override). tv4 의 H1 harness_compile 이 풀렸다.
+   - 반환 0 은 readQuoteLower 가 부르는 `_readAll` 이 본문 없는 virtual(`{}`)이라 (0, 0) 을 돌려주기 때문이다. 원문 그대로의 동작이다.
+3. 다음: 엔진 차례는 구현 세션 생성기 회귀((B)) → baseline tuning_v4 전체 재생성·이전 판 비교 → 고친 하네스로 tv4 재실행·바뀐 함수만 다시 판정.
+4. 상태: 기록 항목(검증 세션에 결과 알림). 엔진·anvil 없음.

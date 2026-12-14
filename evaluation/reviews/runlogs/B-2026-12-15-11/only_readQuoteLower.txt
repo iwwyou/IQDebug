@@ -1,0 +1,1 @@
+Chainsecurity-Angle Protocol/angle-core-46e6d32837cbe97a4af0adb693e63afa0d01fc3e|Chainsecurity-Angle Protocol/angle-core-46e6d32837cbe97a4af0adb693e63afa0d01fc3e/contracts/oracle/OracleAbstract.sol|OracleAbstract|788:176:1

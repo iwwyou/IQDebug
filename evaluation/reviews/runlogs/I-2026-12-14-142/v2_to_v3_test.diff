@@ -1,0 +1,23 @@
+1667a1668,1678
+>     address cfgW;
+>     function wroteChain(address nt) external {
+>         cfgW = nt;
+>         tokW = cfgW;
+>         resG = uint112(ITS(tokW).totalSupply());
+>     }
+>     function wroteStale(address nt) external {
+>         tokW = cfgW;
+>         cfgW = nt;
+>         resG = uint112(ITS(tokW).totalSupply());
+>     }
+1977a1989,1998
+>     # (27-63 v3) 별칭은 만든 자리에서 오른쪽 값을 푼다 — 사슬(ArthController.setETHGMUOracle 꼴)과 그 뒤 오른쪽 변수 다시 쓰기
+>     b, inv, errs = run("wroteChain", [A("nt")])
+>     ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+>     check("(27-63 v3) 사슬 `cfgW = nt; tokW = cfgW; ITS(tokW).f()` — 수신자 주소 = nt(진입 cfgW·tokW 아님)",
+>           ra_ is not None and alias_id(b, ra_) == b["iqdebug"]["nt"]["id"] and not errs, (ra_, b["iqdebug"].get("nt"), errs))
+>     b, inv, errs = run("wroteStale", [A("nt")])
+>     ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+>     check("(27-63 v3) `tokW = cfgW; cfgW = nt;` — 수신자 = 진입 cfgW(뒤의 cfgW 쓰기는 이미 정한 tokW 를 바꾸지 않는다)",
+>           ra_ is not None and alias_id(b, ra_) == (b["iqdebug"].get("cfgW") or {}).get("id") and not errs,
+>           (ra_, b["iqdebug"].get("cfgW"), b["iqdebug"].get("nt"), errs))

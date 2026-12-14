@@ -1626,6 +1626,62 @@ contract BP {
         require(v == 7 || INV(address(provG)).go(), "m");
         resG = 35;
     }
+    address tokW;
+    function _setTokW(address a) internal {
+        tokW = a;
+    }
+    function wroteRecv(address nt) external {
+        tokW = nt;
+        resG = uint112(ITS(tokW).totalSupply());
+    }
+    function readRecv(address nt) external {
+        resG = uint112(ITS(tokW).totalSupply());
+        tokW = nt;
+    }
+    function wroteViaCallee(address nt) external {
+        _setTokW(nt);
+        resG = uint112(ITS(tokW).totalSupply());
+    }
+    function wroteUnres(address nt, uint256 k) external {
+        tokW = k > 3 ? nt : msg.sender;
+        resG = uint112(ITS(tokW).totalSupply());
+    }
+    function wroteInBranch(address nt, uint256 k) external {
+        if (k > 3) {
+            tokW = nt;
+        }
+        resG = uint112(ITS(tokW).totalSupply());
+    }
+    function wroteThenElse(address nt, uint256 k) external {
+        if (k > 3) {
+            tokW = nt;
+        } else {
+            resG = uint112(ITS(tokW).totalSupply());
+        }
+    }
+    function wroteInLoop(address nt, uint256 k) external {
+        for (uint256 i = 0; i < k; i++) {
+            tokW = nt;
+        }
+        resG = uint112(ITS(tokW).totalSupply());
+    }
+    address cfgW;
+    function wroteChain(address nt) external {
+        cfgW = nt;
+        tokW = cfgW;
+        resG = uint112(ITS(tokW).totalSupply());
+    }
+    function wroteStale(address nt) external {
+        tokW = cfgW;
+        cfgW = nt;
+        resG = uint112(ITS(tokW).totalSupply());
+    }
+    function wroteInBranchUse(address nt, uint256 k) external {
+        if (k > 3) {
+            tokW = nt;
+            resG = uint112(ITS(tokW).totalSupply());
+        }
+    }
 }
 """
 
@@ -1646,7 +1702,8 @@ def boundary_part():
         finfo = {"params": params, "contract": "BP", "name": fn, "sig": fn}
         kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "BP"), "index_kind": s._index_kind_of,
               "ireturn_varying": w.varying_iface_keys(), "contract_calls": w.contract_calls, "iface_args": w.iface_args(),
-              "recv_resolved": w.recv_resolved(), "env_reads": w.env_reads, "value_transfers": w.value_transfers,
+              "recv_resolved": w.recv_resolved(), "recv_written": w.recv_written(),
+              "env_reads": w.env_reads, "value_transfers": w.value_transfers,
               "write_paths": (w.pure_write_paths, w.read_paths), "key_resolved": w.key_resolved}
         body, invalid = BPm.build_case(finfo, st.debug_slots, kw, w)
         errs = []
@@ -1894,6 +1951,55 @@ def boundary_part():
     check("(I-116 나) 못 푼 수신자 행이 하나뿐이면(다른 행은 주소를 풂) 값이 달라도 남긴다(receiver_unresolved 아님)",
           "ITS(t).totalSupply()" in ex and not [u for u in b["unfilled"] if u.get("code") == "receiver_unresolved"],
           ({k: (x.get("value"), ra(k)) for k, x in ex.items()}, rows))
+    # (d2-b.15, DECISIONS 27-63 — LOG_impl I-140, tuning_v4 CErc20.initialize) 수신자 뿌리 상태 변수가 호출 전에 다시 쓰이면 진입 저장값으로 풀지 않는다
+    A = lambda n: {"name": n, "type": "address"}
+    def recv_of(b, key):
+        x = {e["slot"]: e for e in b["externals"]}.get(key) or {}
+        return (x.get("call") or {}).get("receiver_address")
+    def alias_id(b, a):
+        return None if a is None else b["addresses"][a]["id"]
+    b, inv, errs = run("wroteRecv", [A("nt")])
+    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    check("(27-63) 쓰고 나서 부르는 수신자 `tokW = nt; ITS(tokW).f()` — 수신자 주소 = 파라미터 nt(진입 저장값 tokW 아님)",
+          ra_ is not None and alias_id(b, ra_) == b["iqdebug"]["nt"]["id"]
+          and alias_id(b, ra_) != (b["iqdebug"].get("tokW") or {}).get("id") and not errs,
+          (ra_, b["iqdebug"].get("nt"), b["iqdebug"].get("tokW"), errs))
+    b, inv, errs = run("readRecv", [A("nt")])
+    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    check("(27-63) 음성: 부른 뒤에 쓰면 예전대로 진입 저장값 tokW",
+          ra_ is not None and alias_id(b, ra_) == (b["iqdebug"].get("tokW") or {}).get("id") and not errs,
+          (ra_, b["iqdebug"].get("nt"), b["iqdebug"].get("tokW"), errs))
+    b, inv, errs = run("wroteViaCallee", [A("nt")])
+    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    check("(27-63) callee 안에서 쓴 뒤 부르는 수신자 `_setTokW(nt)` — 수신자 주소 = nt(callee 파라미터 치환을 따라감)",
+          ra_ is not None and alias_id(b, ra_) == b["iqdebug"]["nt"]["id"] and not errs,
+          (ra_, b["iqdebug"].get("nt"), b["iqdebug"].get("tokW"), errs))
+    b, inv, errs = run("wroteUnres", [A("nt"), U("k")])
+    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    check("(27-63) 쓴 값을 진입 이름 식으로 풀 수 없으면(삼항) 수신자 주소 없음 — 진입 저장값으로 풀지 않는다",
+          ra_ is None and "ITS(tokW).totalSupply()" in {e["slot"] for e in b["externals"]} and not errs,
+          (ra_, [e["slot"] for e in b["externals"]], errs))
+    # (27-63 보정, VERIFY_I-2026-12-14-140) 갈래·반복 안의 쓰기는 별칭으로 남지 않는다 — 그 뒤(밖)·다른 갈래의 호출은 주소 없음
+    for fn in ("wroteInBranch", "wroteThenElse", "wroteInLoop"):
+        b, inv, errs = run(fn, [A("nt"), U("k")])
+        ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+        check("(27-63 보정) %s — 갈래·반복 안 쓰기 뒤(밖) 또는 다른 갈래의 호출은 수신자 주소 없음(nt·진입 tokW 어느 쪽으로도 풀지 않음)" % fn,
+              ra_ is None and "ITS(tokW).totalSupply()" in {e["slot"] for e in b["externals"]} and not errs,
+              (ra_, [e["slot"] for e in b["externals"]], errs))
+    # (27-63 v3) 별칭은 만든 자리에서 오른쪽 값을 푼다 — 사슬(ArthController.setETHGMUOracle 꼴)과 그 뒤 오른쪽 변수 다시 쓰기
+    b, inv, errs = run("wroteChain", [A("nt")])
+    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    check("(27-63 v3) 사슬 `cfgW = nt; tokW = cfgW; ITS(tokW).f()` — 수신자 주소 = nt(진입 cfgW·tokW 아님)",
+          ra_ is not None and alias_id(b, ra_) == b["iqdebug"]["nt"]["id"] and not errs, (ra_, b["iqdebug"].get("nt"), errs))
+    b, inv, errs = run("wroteStale", [A("nt")])
+    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    check("(27-63 v3) `tokW = cfgW; cfgW = nt;` — 수신자 = 진입 cfgW(뒤의 cfgW 쓰기는 이미 정한 tokW 를 바꾸지 않는다)",
+          ra_ is not None and alias_id(b, ra_) == (b["iqdebug"].get("cfgW") or {}).get("id") and not errs,
+          (ra_, b["iqdebug"].get("cfgW"), b["iqdebug"].get("nt"), errs))
+    b, inv, errs = run("wroteInBranchUse", [A("nt"), U("k")])
+    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    check("(27-63 보정) 같은 갈래 안에서 쓰고 부르면 그 쓰기가 지배한다 — 수신자 주소 = nt",
+          ra_ is not None and alias_id(b, ra_) == b["iqdebug"]["nt"]["id"] and not errs, (ra_, b["iqdebug"].get("nt"), errs))
     b, inv, errs = run("amb2Like", [U("i")])
     ex = {x["slot"]: x for x in b["externals"]}
     MC.annotate_unfilled(b)

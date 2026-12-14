@@ -1,0 +1,56 @@
+  1/1 (3s)
+{
+ "generator": "d2-b.15",
+ "mode": "boundary",
+ "engine_commit": "b6760e27c4f4835db3933edb974064dea7e7e9d0",
+ "generated": "2026-12-15T05:03:32",
+ "scope": "defs_cerc20.txt",
+ "irel": false,
+ "functions": 1,
+ "stage": {
+  "ok": 1
+ },
+ "func_timeout_s": 1200,
+ "target_timeout_s": 1800,
+ "cases": 1,
+ "invalid_cases": 0,
+ "kinds": {
+  "B0": 1
+ },
+ "cases_per_function": {
+  "1": 1
+ },
+ "with_direct_comparison": 0,
+ "ast_not_found": 0,
+ "slot_check_ast_only": 0,
+ "const_diff_functions": 1,
+ "completeness": {
+  "partial": 1
+ },
+ "unsupported_reason": {},
+ "unsupported_yul_detail": {},
+ "engine_check": {
+  "ok": 1
+ },
+ "unfilled_by": {
+  "tool": 6,
+  "generator": 0,
+  "unknown": 0
+ },
+ "evaluate_time_s": {
+  "n": 1,
+  "max": 0.265,
+  "p50": 0.265,
+  "p90": 0.265,
+  "mean": 0.265,
+  "over_60s": 0,
+  "at_or_over_limit": 0
+ },
+ "generation_cap_cases": {},
+ "completeness_engine_checked": {
+  "partial": 1
+ },
+ "completeness_generation_cap": {},
+ "functions_without_case": []
+}
+출력: evaluation\reviews\runlogs\I-2026-12-14-142\cases_cerc20_b15v3 (이전 폴더는 이번 결과로 통째로 바뀌었다 — `_export` 는 export_cases_csv.py 로 다시 만든다)

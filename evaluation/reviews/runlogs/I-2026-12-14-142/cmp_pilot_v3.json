@@ -1,0 +1,20 @@
+{
+ "counts": {
+  "same": 99,
+  "diff": 1
+ },
+ "changed": [
+  {
+   "case_id": "ArthController_a496844e::ArthController.setETHGMUOracle(address)#B0",
+   "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/ArthController.sol|ArthController|7265:316:0",
+   "paths": [
+    {
+     "path": "externals._ETHGMUPricer.getDecimals().call.receiver_address",
+     "b14": "a2",
+     "b15": "a1"
+    }
+   ],
+   "only_receiver_address": true
+  }
+ ]
+}

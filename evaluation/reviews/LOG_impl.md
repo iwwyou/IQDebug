@@ -3719,3 +3719,144 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
    - 같은 callee 두 번 호출 사이 누수 없음
    - DECISIONS D2-46
 4. 끝: 쓰기 멈춤.
+
+
+## I-2026-12-14-140 — 생성기 d2-b.15: 호출 전에 다시 쓰인 상태 변수가 뿌리인 외부 호출 수신자 (CErc20.initialize) · DECISIONS 27-63 (2026-12-15 03:1x–03:4x)
+
+근거: 검증 세션의 생성기 결함 전달이다(tuning_v4 하네스 H2 cg2_receiver_mismatch, 27-45 (아) 실패 목록 범위).
+- 지시는 "엔진 실행은 아직 하지 말고 코드 고침과 시험 작성까지" 였다. 그래서 이 항목은 코드와 시험만 다루고, 회귀 실행은 신호 뒤 다음 항목에서 한다.
+- 폴더는 runlogs/I-2026-12-14-140/ 다.
+
+1. 사본(before/): ast_conds.py f816acec884d, make_cases.py e8e621f9ccb9, gen_cases.py 3eea8b1f781a, base_point.py 734ddda9e27c, test_gen_cases.py 9c5cded9f45a, DECISIONS.md 13b02199638c.
+   - 네 생성기 파일과 시험은 CRLF 라, CRLF 를 지키고 유일 일치를 단언하는 도우미로 고쳤다(apply_gen.py).
+   - diff 는 gen_d2b15.diff 다(6 파일).
+
+2. 결함: CErc20.initialize 는 `super.initialize(…); underlying = underlying_; EIP20Interface(underlying).totalSupply();` 다.
+   - 생성기는 IReturn 칸 `EIP20Interface(underlying).totalSupply()` 의 receiver_address 를 진입 저장값 underlying(a4)으로 풀었다.
+   - 실제 호출 수신자는 파라미터 underlying_(a1)이다.
+   - 원인: Builder._call_info 가 수신자 식을 _recv_alias(_key_value — 형변환 벗김 뒤 env 의 진입값)로 먼저 푼다. 상태 변수가 호출 전에 다시 쓰였는지는 보지 않았다.
+   - 27-37 (1)은 반복마다 바뀌는 수신자만, (2)는 진입 입력에서 오는 수신자만 다뤘다.
+
+3. 고친 것(생성기 판 d2-b.14 -> d2-b.15, base_point.VERSION).
+   - (가) ast_conds.Walk 에 상태 변수 값 별칭을 더했다.
+     - _post 가 쓰기(대입·증감·delete)마다 _note_state_alias 를 부른다.
+     - 쓰기 뿌리(_write_any 와 같은 규칙)의 별칭을 지운다. 뿌리가 "*"(storage 지역·파라미터를 거친 쓰기)면 값 타입이 아닌 상태 변수의 별칭만 지운다.
+     - `v = e;`(왼쪽이 상태 변수 이름 하나)면 v -> (e, 치환)을 남긴다.
+     - Yul sstore 를 지나면 별칭을 모두 지우고, 모든 뿌리를 쓰인 것으로 본다.
+   - (나) _note_external 의 수신자 풀이(_recv_written):
+     - 형변환·괄호·callee 파라미터 치환을 벗긴 수신자 식의 뿌리 상태 변수를 본다. 그 변수가 이 호출 전에 쓰였는지는 _written_any(순회 순서, 앞서 걸은 callee 안 쓰기 포함)로 정한다.
+     - 값 타입 상태 변수는 이름 쓰기만 센다. 그 밖은 "*" 도 센다. sstore 뒤면 모두 쓰인 것으로 본다.
+     - 쓰였다면 다음과 같이 정한다.
+       - 벗긴 식이 이름 하나이고 별칭이 있으며 그 오른쪽을 진입 이름 식으로 render 할 수 있으면 "alias" 로, 그 식을 recv 로 둔다.
+       - 아니면 "unres" 로, recv 를 None 으로 둔다.
+     - 호출 지점 원문 키별로 recv_written() 에 모은다. 한 지점이라도 "unres" 면 "unres" 다.
+   - (다) make_cases.Builder: 새 인자 recv_written. _call_info 는 그 키(원문, 또는 인자를 뗀 꼴이 하나인 지점 — 27-60 (사)와 같은 짝짓기)가 recv_written 에 있으면 진입 값으로 풀지 않는다.
+     - "alias" 이고 recv_resolved 의 꼴이 하나뿐이면 그 꼴의 주소를 쓴다.
+     - 아니면 receiver_address 를 None 으로 둔다. 27-37 에 따라 값은 ⊤ 로 비우지 않는다. 주소 없는 행끼리 값이 다르면 27-61 (나) receiver_unresolved 가 맡는다.
+   - (라) gen_cases kw 에 "recv_written": walk.recv_written() 을 더했다(base_point 는 같은 kw 를 받는다).
+
+4. 시험(test_gen_cases.py, 엔진 실행은 아직 하지 않음): BP_SRC 에 상태 변수 tokW 와 다섯 함수를 더했다. 다섯 함수는 _setTokW, wroteRecv, readRecv, wroteViaCallee, wroteUnres 다. boundary_part 에 단언 넷을 더했고, run() 의 kw 에 recv_written 을 더했다.
+   - wroteRecv `tokW = nt; ITS(tokW).totalSupply()`: 수신자 주소 = nt 의 주소. 진입 tokW 가 아니다.
+   - readRecv(부른 뒤에 씀, 음성): 예전대로 진입 tokW 다.
+   - wroteViaCallee `_setTokW(nt)`: 수신자 = nt(callee 파라미터 치환을 따라감).
+   - wroteUnres `tokW = k > 3 ? nt : msg.sender`: 수신자 주소 없음, 행은 남음.
+
+5. 엔진 없이 확인한 것(solc AST 걸음만, ast_conds.Walk).
+   - 위 네 함수:
+     - recv_written 은 wroteRecv·wroteViaCallee = alias(recv_resolved {nt}), wroteUnres = unres, readRecv = 없음.
+     - 기존 ambLike·rdLike 의 recv_written 은 비어 있고, recv_resolved 는 예전 꼴 그대로다.
+   - 실제 CErc20.initialize(189:572:0, norm_sources CErc20_090f2d8f): recv_written {EIP20Interface(underlying).totalSupply(): alias}, recv_resolved {underlying_}.
+
+6. DECISIONS.md 13b02199638c -> 4dd7f6a9809a: 27-63 을 한 줄 더했다(출처: 검증 세션 전달 2026-12-15, LOG_impl I-140).
+   - 정적 꼴 수(2,653 AST 걸음)는 이 세션이 2,653 기준 수를 쓰지 않으므로 세지 않았다. 필요하면 baseline 이 2,503 기준으로 센다.
+
+7. 해시: ast_conds.py 4e67b1b31db0, make_cases.py dac4f7e970fe, gen_cases.py 3db8d997b673, base_point.py 1d41711d7753, test_gen_cases.py 7f9541a058c2, gen_d2b15.diff 와 apply_gen.py 는 runlogs 에 있다.
+
+8. 남은 것(신호 뒤, 엔진 사용):
+   - test_gen_cases 전체를 돌린다.
+   - CErc20.initialize 한 함수를 d2-b.15 로 다시 만들어 receiver_address 가 a1(underlying_)인지 본다.
+   - 생성기 표본 불변을 본다: I-120 t1b 150·파일럿 100 을 d2-b.15 로 다시 만들어 b14 와 비교한다(판 문자열만 빼고). 바뀐 함수는 이 꼴(쓰고 나서 부르는 수신자)뿐이어야 한다.
+   - 예상 시간: test_gen_cases 약 3 분, 한 함수 1 분, t1b 150 약 9 분, 파일럿 100 약 6 분. 합해 약 20 분이다.
+
+
+## I-2026-12-14-141 — I-140 보정 1: 상태 변수 값 별칭은 쓰기를 지배하는 직선 경로에서만 (2026-12-15 03:5x)
+
+근거: VERIFY_I-2026-12-14-140 보정 1(검증 세션 회신).
+- 지적: Walk 는 순회 순서로 한 번만 걷는다. 그래서 then 갈래의 `v = p` 가 만든 별칭이 갈래 밖과 else 갈래에 남아 `if (c) { tokW = nt; } ITS(tokW).f();` 를 nt 로 잘못 풀었다. 반복 몸 안 쓰기도 같다.
+- 엔진 실행은 아직 없다. 폴더는 runlogs/I-2026-12-14-140/ 이다(같은 일의 보정).
+
+1. 사본(before_v2/): ast_conds.py 4e67b1b31db0, test_gen_cases.py 7f9541a058c2, DECISIONS.md 4dd7f6a9809a. 적용 스크립트는 apply_gen2.py f0eaab64ee2b 다.
+2. 고친 것(ast_conds.py 4e67b1b31db0 -> d76573517e9d).
+   - Walk 에 범위 번호 스택(_scope_stack)을 두었다.
+   - 자식 걷기를 _walk_child 로 바꿨다. 갈래·반복 범위이면 번호를 쌓고, 나올 때 그 범위 안에서 만든 별칭(별칭이 만든 때의 스택을 들고 있다)을 지운다. 바꾼 자리는 _walk 의 두 자식 반복(MAX_DEPTH 넘는 갈래 포함)이다.
+   - 범위(_is_branch_child): if 의 참·거짓 몸, 반복 문장의 모든 자식(초기식 포함 — 보수적), 삼항의 두 갈래, `&&`·`||` 의 오른쪽, try 의 절.
+   - callee 를 범위 안에서 부르면 같은 스택으로 내려가므로, callee 안 별칭도 범위를 나올 때 지워진다.
+   - 뿌리는 _written_any 에 남는다. 그래서 범위 밖의 뒤 호출과 다른 갈래 호출은 "unres"(주소 없음)다.
+3. 시험(test_gen_cases.py 7f9541a058c2 -> d27b813d4aab): BP_SRC 에 넷을 더했다.
+   - wroteInBranch: 갈래 안 쓰기 뒤 밖에서 호출.
+   - wroteThenElse: else 갈래에서 호출.
+   - wroteInLoop: 반복 안 쓰기 뒤 밖에서 호출.
+   - wroteInBranchUse: 같은 갈래 안에서 쓰고 부름.
+   - 앞의 셋은 주소 없음을, wroteInBranchUse 는 nt 를 단언한다.
+4. 엔진 없이 확인(solc AST 걸음만):
+   - recv_written 은 다음과 같다.
+     - wroteRecv·wroteViaCallee·wroteInBranchUse = alias(recv_resolved {nt})
+     - wroteUnres·wroteInBranch·wroteThenElse·wroteInLoop = unres
+     - readRecv = 없음
+   - ambLike·rdLike 는 예전 그대로다.
+   - 실제 CErc20.initialize 는 여전히 alias {underlying_} 다(super.initialize 뒤 직선 쓰기).
+5. DECISIONS.md 4dd7f6a9809a -> 98213ba3db08: 27-63 에 지배 판정(범위 규칙)과 보정 뒤 시험을 더했다.
+6. 전체 diff(I-140 + 보정, 생성기 4 파일·시험·DECISIONS)는 gen_d2b15_v2.diff 56e90442fdfe 다.
+7. 남은 것은 I-140 의 8 과 같다(신호 뒤 엔진 사용): test_gen_cases 전체, CErc20.initialize 재생성, t1b 150·파일럿 100 재생성·비교.
+
+
+## I-2026-12-14-142 — d2-b.15 회귀 실행 · 실행 중 드러난 결함 v3(별칭 사슬) · 250 재생성 비교 (2026-12-15 03:42–05:04)
+
+근거: VERIFY_I-2026-12-14-141 통과 회신의 엔진 신호다. v3 는 실행 중 드러난 결함을 고친 것이고, 방향과 250 전체 재생성은 검증 세션이 확인했다(그 메시지 1–4).
+폴더: runlogs/I-2026-12-14-142/. 코드 사본·적용 스크립트는 I-140 폴더(before_v3/, apply_gen3.py 53f18c04189e)에 있다.
+
+1. test_gen_cases 전체(v2, 03:42:20–03:49:35): rc 0, ok 240, PASSED(test_gen_cases.out 6f78dd18a53d).
+   - 새 단언 8 이 통과했다(27-63 넷, 보정 넷).
+   - 27-37 (1) recvLoop(반복마다 바뀌는 수신자는 비움)도 그대로 통과했다.
+
+2. 돌연변이 대조(mut_recv.py d9b70451343c, mut_recv.out 9d2a0a70f4b1): boundary_part 만 프로세스 안에서 바꿔 돌렸다.
+   - m1(_recv_written 이 늘 None): FAIL 7. 새 27-63 단언 가운데 readRecv(음성)를 뺀 일곱이 깨진다.
+   - m2(범위 지우기 끔): FAIL 3. wroteInBranch·wroteThenElse·wroteInLoop 이 깨진다.
+
+3. CErc20.initialize 재생성(v2, defs_cerc20.txt 2a5d31e920ae): receiver_address 는 a1 이고, a1 = underlying_(id 65537)이다. 진입 underlying 은 a4(65540)다.
+
+4. t1b 150·파일럿 100 재생성(v2, run_gen.sh 412e2dc89b45, 04:04:15–04:30:04)과 b14(I-120) 비교(cmp_b15.py fa9f153669f1):
+   - t1b 는 150 이 같다(cmp_t1b.json c1d441699c6b).
+   - 파일럿은 99 가 같고 1 이 다르다(cmp_pilot.json bdb4435d0f93).
+   - 다른 1 은 ArthController.setETHGMUOracle 이고 receiver_address 가 a2 -> a6 이다. 둘 다 틀렸다.
+
+5. 결함(v2): 함수는 `ethGMUConsumerAddress = _ethGMUConsumerAddress; _ETHGMUPricer = IChainlinkOracle(ethGMUConsumerAddress); _ETHGMUPricer.getDecimals();` 다.
+   - 실제 수신자는 파라미터다.
+   - b14 는 진입 _ETHGMUPricer(a2), v2 는 진입 ethGMUConsumerAddress(a6)였다.
+   - 원인: 별칭이 오른쪽 식을 그대로 들고 있다가 호출 자리에서 진입 이름으로 render 해서, 오른쪽 안의 이미 다시 쓰인 상태 변수를 진입값으로 읽었다.
+
+6. 고친 것(v3, ast_conds.py d76573517e9d -> e748da225e77, 차이 v2_to_v3_ast_conds.diff e386c7b0b92b).
+   - _recv_written 을 _written_root(뿌리가 이 자리 전에 쓰인 상태 변수인가)와 _value_text(이 자리 값을 진입 이름 식으로)로 나눴다.
+   - _value_text 의 규칙:
+     - 뿌리가 이미 쓰인 상태 변수면, 이름 하나이고 별칭이 있을 때만 그 별칭이 만든 때 푼 글을 쓴다(사슬).
+     - 식 안 다른 곳에 이미 쓰인 상태 변수 이름(_names 와 _written_any)이 있거나 sstore 뒤면 None 이다.
+     - 아니면 _render_alias 다.
+   - 별칭은 이제 만든 자리에서 _value_text 로 오른쪽 값을 푼 글(또는 None)을 든다. 그래서 뒤에서 오른쪽 변수가 다시 쓰여도 바뀌지 않는다.
+   - 시험(test_gen_cases.py d27b813d4aab -> 7aeaf51f645d, v2_to_v3_test.diff 589a062aa503):
+     - wroteChain `cfgW = nt; tokW = cfgW;` -> nt
+     - wroteStale `tokW = cfgW; cfgW = nt;` -> 진입 cfgW
+   - AST 로 확인: 앞의 열 꼴은 그대로이고, CErc20 은 underlying_, ArthController 는 _ethGMUConsumerAddress 다.
+
+7. test_gen_cases 전체(v3, 04:31:48–04:39:02): rc 0, ok 242, PASSED(test_gen_cases_v3.out 9e49435dad81).
+
+8. 250 전체와 CErc20 재생성(v3, run_gen_v3.sh 162bc2eacd11, 04:39:11–05:03:32): 검증 세션 요청대로 recv_written 이 빈 함수까지 모두 다시 만들었다.
+   - t1b 150 은 같다(cmp_t1b_v3.json c1d441699c6b).
+   - 파일럿은 99 가 같고 1 이 다르다(cmp_pilot_v3.json 68d4f3ba4a83). 다른 1 은 ArthController.setETHGMUOracle 의 `externals._ETHGMUPricer.getDecimals().call.receiver_address` 하나뿐이다: a2 -> a1, a1 = _ethGMUConsumerAddress(65537).
+   - CErc20.initialize(cases_cerc20_b15v3): a1 = underlying_(65537).
+   - manifest: t1b 461a6a0b26a6, 파일럿 fb0af160fa54, cerc20 6d3435034708.
+   - v2 산출물(cases_t1b_b15·cases_pilot_b15·cases_cerc20)은 v3 로 대체되었다. 기록용으로만 둔다.
+
+9. DECISIONS.md 98213ba3db08 -> 9bf97f5da963: 27-63 에 v3 사슬 규칙과 실측을 더했다.
+   - 전체 diff(I-140 부터 v3 까지, 생성기 4 파일·시험·DECISIONS)는 I-140 폴더 gen_d2b15_v3.diff 2a1a98a9ff56 다.
+
+10. 끝: 엔진 끝(05:04). 쓰기를 멈춘다. tuning_v4 전체 재생성(27-45 (아))은 baseline 차례다.

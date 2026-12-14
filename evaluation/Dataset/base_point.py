@@ -30,7 +30,10 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.14"  # d2-b.14 (2026-12-14, 사용자 결정 "제안한대로 해줘", 검증 세션 전달, LOG_impl I-120, DECISIONS 27-62):
+VERSION = "d2-b.15"  # d2-b.15 (2026-12-15, 생성기 결함 수정 — 검증 세션 전달 tuning_v4 하네스 H2 cg2_receiver_mismatch, LOG_impl I-140, DECISIONS 27-63):
+#   외부 호출 수신자 식의 뿌리 상태 변수가 호출 전에 대상 몸(callee 포함) 안에서 다시 쓰이면 진입 저장값으로 풀지 않는다 — `v = e;` 의 e 로 풀 수 있으면 그 주소,
+#   아니면 receiver_address 없음(CErc20.initialize `underlying = underlying_; EIP20Interface(underlying).totalSupply();`).
+# d2-b.14 (2026-12-14, 사용자 결정 "제안한대로 해줘", 검증 세션 전달, LOG_impl I-120, DECISIONS 27-62):
 #   internal·private 대상이 같은 실행 맥락에서 Yul calldataload·calldatasize 나 msg.sig 를 읽으면 빈칸 사유 calldata_read(by tool, 케이스 partial).
 #   생성기 결함 둘(VERIFY tv2 독립 판정): (A) 같은 callee 호출 노드를 다른 치환으로 여러 번 걸어도 반환식은 그 자리의 치환으로 푼다(Walk.call_ret),
 #   (B) bool 조건 사슬 callee(`if (C) return true; return false;`)는 반환식 = 같은 조건식, 그 if 는 조기 return 회피로 적지 않는다(_bool_selector).

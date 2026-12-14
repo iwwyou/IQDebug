@@ -1,0 +1,255 @@
+{
+ "case_id": "VotingPower_075486e9::VotingPower._stake(address,address,uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/VotingPower.sol|VotingPower|8225:546:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/VotingPower.sol",
+ "file": "norm_sources/VotingPower_075486e9/VotingPower.sol",
+ "contract": "VotingPower",
+ "function": "_stake",
+ "sig": "_stake(address,address,uint256,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000,
+  "address(this).balance": 30
+ },
+ "params": [
+  {
+   "name": "voter",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "token",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "tokenAmount",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "votingPower",
+   "type": "uint256",
+   "value": 20
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "extcodesize() in isContract",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "target.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "checkpointStorage: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VotingPowerStorage.checkpointStorage line 76`",
+   "stakeStorage: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VotingPowerStorage.stakeStorage line 87`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "voter": {
+   "t": "address",
+   "id": 65537
+  },
+  "token": {
+   "t": "address",
+   "id": 65538
+  },
+  "tokenAmount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "votingPower": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "address(this).balance": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.15",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 6,
+  "unmatched_why": {
+   "not_direct": 5,
+   "context_fixed": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "lib/SafeERC20.sol",
+      "line": 94,
+      "src": "lib/SafeERC20.sol:2056:85"
+     }
+    }
+   ],
+   "arith": {
+    "total": 7,
+    "unresolved": 7,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "token": "direct",
+   "voter": "direct"
+  },
+  "unknown": [
+   "checkpointStorage: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VotingPowerStorage.checkpointStorage line 76`",
+   "stakeStorage: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VotingPowerStorage.stakeStorage line 87`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.15",
+  "engine_commit": "b6760e27c4f4835db3933edb974064dea7e7e9d0",
+  "slot_fingerprint": "0d1b376977f90eab",
+  "source_sha256": {
+   "VotingPower.sol": "584bd576c1170d6321172a09a7690d215d5891ee071ea92f88ea754068584d3a",
+   "interfaces/IERC20.sol": "7b278a001d98a4a12511abaa9c8f3253c09722d2df207bc12266b3ee6aac4514",
+   "interfaces/IERC20Burnable.sol": "1efe34303e38189a00fca5a21cfe70d1e9a060b3f0c25a958a185f8de0a8caf4",
+   "interfaces/IERC20Extended.sol": "475685de4443c6af8b3c6c4a508ecd9af734e773652f92b9a2cda778913c3d00",
+   "interfaces/IERC20Metadata.sol": "577d1d5bcb01c1fa399eecfe1d7e1cf0439840954b8acee9d3b56bb11542d866",
+   "interfaces/IERC20Mintable.sol": "fb351cedff91a9df2b0e746464055e61aa96797d7dcd99aabc667545d065a7f1",
+   "interfaces/IERC20Permit.sol": "884cad6f4a3a3db2793eed5d6cbf7ad0ac9802bfbae871812c8ed600b7d0b473",
+   "interfaces/IERC20SafeAllowance.sol": "20d592ccadf358bc2912e227dc10373de22017d0ac9d81fd9fa56cfea89d0a51",
+   "interfaces/IERC20TransferWithAuth.sol": "f1f7502daec4a7553a87895f975086846d25fd8e5672e0e468fb3e8096282a53",
+   "interfaces/IEdenToken.sol": "1b0d32432b4a4901fa76bf337d79aab2804f7266b1ac42f4775031ed7f18bd7d",
+   "interfaces/ITokenRegistry.sol": "6aa6edb0784e35bedbb7b995cb152d9317fce56f6b47a0298fc0605b60ef2615",
+   "interfaces/IVault.sol": "b7fad9fc8342609f8f61093701210d7d163f90f72e7bf3fb0d2d4a058f4b8634",
+   "interfaces/IVotingPowerFormula.sol": "f7b09f00a61c324f3dff5555e9eef7aec18e200aefa4a6e57830003404093bcb",
+   "lib/Address.sol": "17478a2bb5c0a7a392213abc7382769452b608e45bc563354ac10234b8077a4a",
+   "lib/Initializable.sol": "e4a8bc11d4790e3ca2c4bf4d3ab397c26f55c1825f1e2cb4f48a7b455293f8b9",
+   "lib/PrismProxy.sol": "c62c7b86db081489e3c0fdfa1b2ab8f588b1cfcf0b72e84fd82c22da7b5d7ef5",
+   "lib/PrismProxyImplementation.sol": "4b7cbc8ece96a7f514753960cf67cb3ba5362ae85c902625b90c7183e3fe5277",
+   "lib/ReentrancyGuardUpgradeable.sol": "ea44a4ff3b92535f344a82b27962e55a2fedfdb97101f5cf8dfbe3e6ba3a2950",
+   "lib/SafeERC20.sol": "6880ee2f1db7a707fb57261b743ee876d6a331a94894968e3d5cdf89871acd3b",
+   "lib/VotingPowerStorage.sol": "43cc982bb7537cc2d4797a52df86390fffe89627340b8c4ab5d6346b1cd52abf"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VotingPowerStorage.checkpointStorage line 76",
+   "checkpointStorage"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VotingPowerStorage.stakeStorage line 87",
+   "stakeStorage"
+  ],
+  [
+   "state_op",
+   "mload",
+   "_verifyCallResult"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

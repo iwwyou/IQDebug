@@ -264,6 +264,13 @@ class Walk:
         # (d2-b.14 (B)) bool 조건 사슬 callee(_bool_selector): 정의 id → (같은 조건식 | None, 사슬 if id). 사슬 if 는 callee 로 걸을 때 검사로 적지 않는다
         self._sel_cache, self._sel_ifs = {}, set()
         self._ptr_alias = {}                  # 지역 storage 포인터 선언 id → (초기화식, 치환) — `ReserveData storage reserve = reservesData[asset];`
+        # (d2-b.15, DECISIONS 27-63 — LOG_impl I-140) 상태 변수 값 별칭: 선언 id → (오른쪽 식, 치환, 값 타입인가, 이름) — `underlying = underlying_;` 뒤
+        #   `EIP20Interface(underlying).f()` 의 수신자를 쓴 값으로 푼다. 그 뿌리의 다른 쓰기는 별칭을 지운다. Yul sstore 를 지나면 모든 뿌리를 쓰인 것으로 본다.
+        self._state_alias, self._sstore_seen = {}, False
+        # (27-63 보정, VERIFY_I-2026-12-14-140) 별칭은 쓰기를 지배하는 직선 경로에서만 — 갈래·반복 범위 번호 스택. 별칭은 만든 때의 스택을 들고,
+        #   범위를 나오면 그 범위 안에서 만든 별칭을 지운다(뿌리는 _written_any 에 남아 그 뒤 호출은 "unres").
+        self._scope_stack, self._scope_seq = [], 0
+        self.recv_written_sites = {}          # IReturn 칸 키(공백 없는 호출 지점 원문) → "alias" | "unres" — 수신자 뿌리가 호출 전에 쓰였다
         self._local_written = set()           # (I-103) 선언 뒤 다시 쓰인 지역 변수 선언 id(대입·복합 대입·증감·delete 의 뿌리) — 순회 순서 기준
         self._val_branchy = set()             # (I-103) 값 별칭이 갈래 있는 callee 의 마지막 return 식인 지역 — 비교 쪽 풀이에 쓰지 않는다
         # (2026-12-13 사용자 결정 "고친다", LOG_impl I-104) index 식이 곧바로(지역 값 별칭 포함) 진입 칸인 배열 접근: 칸 → [{base, static_len, where}].
@@ -368,7 +375,7 @@ class Walk:
                 self._loops_any.append(self._loop_any(n))
             self._unchecked += t == "UncheckedBlock"
             for ch in _sorted_children(n):
-                self._walk(ch, subst, depth, via, ctx_fn)
+                self._walk_child(n, ch, subst, depth, via, ctx_fn)
             self._unchecked -= t == "UncheckedBlock"
             if loop:
                 self._loops.pop()
@@ -412,7 +419,7 @@ class Walk:
             self._loops_any.append(self._loop_any(n))
         self._unchecked += t == "UncheckedBlock"
         for ch in _sorted_children(n):
-            self._walk(ch, subst, depth, via, ctx_fn)
+            self._walk_child(n, ch, subst, depth, via, ctx_fn)
         self._unchecked -= t == "UncheckedBlock"
         if loop:
             self._loops.pop()
@@ -420,6 +427,39 @@ class Walk:
         if t == "FunctionCall" and depth < EXT_DEPTH:
             self._descend(n, subst, depth, via, ctx_fn)
         self._post(n, subst)
+
+    @staticmethod
+    def _is_branch_child(n, ch):
+        """(27-63 보정) ch 가 n 의 갈래·반복 범위인가 — if 의 참·거짓 몸, 반복 문장의 모든 자식(초기식 포함, 보수적), 삼항의 두 갈래,
+        `&&`·`||` 의 오른쪽, try 의 catch·성공 절."""
+        t = n.get("nodeType")
+        if t == "IfStatement":
+            return ch is n.get("trueBody") or ch is n.get("falseBody")
+        if t in ("WhileStatement", "ForStatement", "DoWhileStatement"):
+            return True
+        if t == "Conditional":
+            return ch is n.get("trueExpression") or ch is n.get("falseExpression")
+        if t == "BinaryOperation" and n.get("operator") in ("&&", "||"):
+            return ch is n.get("rightExpression")
+        if t == "TryStatement":
+            return any(ch is c for c in (n.get("clauses") or []))
+        return False
+
+    def _walk_child(self, n, ch, subst, depth, via, ctx_fn):
+        """자식 하나를 걷는다. (27-63 보정) 갈래·반복 범위면 범위 번호를 쌓고, 나올 때 그 안에서 만든 상태 변수 값 별칭을 지운다
+        (callee 를 그 범위 안에서 불렀으면 callee 안 별칭도 — 스택을 그대로 들고 내려간다)."""
+        if not self._is_branch_child(n, ch):
+            self._walk(ch, subst, depth, via, ctx_fn)
+            return
+        self._scope_seq += 1
+        sid = self._scope_seq
+        self._scope_stack.append(sid)
+        try:
+            self._walk(ch, subst, depth, via, ctx_fn)
+        finally:
+            self._scope_stack.pop()
+            for k in [k for k, v in self._state_alias.items() if sid in v[4]]:
+                self._state_alias.pop(k)
 
     def _local_decl(self, ident):
         """식별자가 가리키는 지역 변수 선언(상태변수·파라미터 치환 대상이 아닌 VariableDeclaration) | None."""
@@ -647,6 +687,88 @@ class Walk:
         if r:
             self._written.add(re.split(r"[\[.]", r, 1)[0])
 
+    @staticmethod
+    def _is_value_state(d, ast):
+        """(27-63) 상태 변수 선언 d 가 값 타입(정수·bool·주소·bytesN·enum·컨트랙트/인터페이스 타입)인가 — storage 포인터를 거친 쓰기로는 바뀌지 않는다."""
+        tn = d.get("typeName") or {}
+        if tn.get("nodeType") == "ElementaryTypeName":
+            return tn.get("name") not in ("string", "bytes")
+        if tn.get("nodeType") == "UserDefinedTypeName":
+            rd = ast.nodes.get(tn.get("referencedDeclaration")) or {}
+            return rd.get("nodeType") in ("EnumDefinition", "ContractDefinition")
+        return False
+
+    def _note_state_alias(self, n, subst):
+        """(d2-b.15, 27-63) 쓰기 하나: 그 뿌리의 상태 변수 값 별칭을 지우고, `v = e;`(왼쪽이 상태 변수 이름 하나)면 새 별칭 v → e.
+        storage 지역·파라미터를 거친 쓰기(뿌리 "*")는 값 타입이 아닌 상태 변수의 별칭만 지운다."""
+        lhs = n.get("leftHandSide") if n.get("nodeType") == "Assignment" else n.get("subExpression")
+        roots = set()
+        self._write_any(lhs, roots)
+        for k in [k for k, v in self._state_alias.items() if v[3] in roots or ("*" in roots and not v[2])]:
+            self._state_alias.pop(k)
+        if n.get("nodeType") == "Assignment" and n.get("operator") == "=" and (lhs or {}).get("nodeType") == "Identifier":
+            d = self.ast.nodes.get(lhs.get("referencedDeclaration"))
+            if d is not None and d.get("nodeType") == "VariableDeclaration" and d.get("stateVariable"):
+                # (27-63 v3) 오른쪽은 만든 자리에서 푼 글로 남긴다 — 뒤에서 오른쪽 안 상태 변수가 다시 쓰여도 이 값은 바뀌지 않는다.
+                #   오른쪽이 이미 다시 쓰인 상태 변수를 거치면 그 별칭(사슬), 못 풀면 None(이 뿌리의 뒤 호출은 unres)
+                self._state_alias[d["id"]] = (self._value_text(n.get("rightHandSide"), subst), None,
+                                              self._is_value_state(d, self.ast), d.get("name"), frozenset(self._scope_stack))
+
+    def _written_root(self, x, s):
+        """(27-63) 식(형변환·괄호·callee 파라미터 치환을 벗김)의 뿌리가 이 자리 전에 쓰인 상태 변수면 (선언, 이름 하나인가), 아니면 None.
+        값 타입 상태 변수는 이름으로 쓰인 것만 세고, 그 밖은 storage 지역·파라미터를 거친 쓰기("*")도 센다. Yul sstore 뒤면 모두 쓰였다."""
+        for _ in range(16):
+            t = (x or {}).get("nodeType")
+            if t == "TupleExpression" and len(x.get("components") or []) == 1:
+                x = x["components"][0]
+                continue
+            if t == "FunctionCall" and x.get("kind") == "typeConversion" and len(x.get("arguments") or []) == 1:
+                x = x["arguments"][0]
+                continue
+            if t == "Identifier":
+                d = self.ast.nodes.get(x.get("referencedDeclaration"))
+                if d is not None and d["id"] in s:
+                    x, s = s[d["id"]]
+                    continue
+            break
+        plain = (x or {}).get("nodeType") == "Identifier"
+        r = x
+        while isinstance(r, dict) and r.get("nodeType") in ("MemberAccess", "IndexAccess"):
+            r = r.get("expression") if r.get("nodeType") == "MemberAccess" else r.get("baseExpression")
+        if not (isinstance(r, dict) and r.get("nodeType") == "Identifier"):
+            return None
+        d = self.ast.nodes.get(r.get("referencedDeclaration"))
+        if d is None or d.get("nodeType") != "VariableDeclaration" or not d.get("stateVariable") or d.get("constant"):
+            return None
+        name = d.get("name")
+        if not (name in self._written_any or self._sstore_seen
+                or ("*" in self._written_any and not self._is_value_state(d, self.ast))):
+            return None
+        return d, plain
+
+    def _value_text(self, x, s):
+        """(27-63) 식의 **이 자리** 값을 진입 이름 식으로. 뿌리가 이미 다시 쓰인 상태 변수면 그 별칭이 만든 때 푼 글(이름 하나일 때만, 사슬),
+        식 안 다른 곳에 이미 쓰인 상태 변수 이름이 있거나 sstore 뒤면 None(못 풂)."""
+        w = self._written_root(x, s)
+        if w is not None:
+            d, plain = w
+            return self._state_alias[d["id"]][0] if plain and d["id"] in self._state_alias else None
+        if self._sstore_seen or (_names(x, s, self.ast) & (self._written_any - {"*"})):
+            return None
+        return self._render_alias(x, s)
+
+    def _recv_written(self, base, subst):
+        """(d2-b.15, 27-63) 외부 호출 수신자 식의 뿌리 상태 변수가 이 호출 전에(순회 순서 — callee 안 쓰기 포함) 쓰였으면
+        ("alias", 그 자리 값을 진입 이름 식으로) | ("unres",), 쓰이지 않았으면 None."""
+        if self._written_root(base, subst) is None:
+            return None
+        txt = self._value_text(base, subst)
+        return ("alias", txt) if txt else ("unres",)
+
+    def recv_written(self):
+        """(d2-b.15, 27-63) 수신자 뿌리가 호출 전에 쓰인 IReturn 칸 키 → "alias"(모든 그런 지점을 쓴 값으로 풂) | "unres"(못 푼 지점이 있음)."""
+        return dict(self.recv_written_sites)
+
     def _write_any(self, lhs, into=None):
         """(I-117) 쓰기 왼쪽의 AST 뿌리 → _written_any(into 가 있으면 into). 상태 변수면 그 이름, storage 지역·파라미터면 "*"(뿌리 모름),
         memory·값 지역은 무시."""
@@ -709,6 +831,10 @@ class Walk:
         self._note_arith(n, subst)                          # (I-106) 쓰기 기록보다 먼저 — `x -= y` 의 x 는 이 자리에서 아직 진입 값
         if t == "InlineAssembly" and "'sstore'" in str(n.get("AST")):
             self._written_any.add("*")                      # (I-117) Yul sstore — 어느 뿌리인지 모른다
+            self._sstore_seen = True                        # (27-63) 값 타입 상태 변수도 덮을 수 있다
+            self._state_alias.clear()
+        if t == "Assignment" or (t == "UnaryOperation" and n.get("operator") in ("++", "--", "delete")):
+            self._note_state_alias(n, subst)                # (27-63) 상태 변수 값 별칭
         if t == "Assignment" or (t == "UnaryOperation" and n.get("operator") in ("++", "--", "delete")):
             self._note_local_write(n.get("leftHandSide") if t == "Assignment" else n.get("subExpression"), subst)
         if t == "Assignment":
@@ -1160,6 +1286,14 @@ class Walk:
         varying = bool(written) and (any(_names(a, subst, self.ast) & written for a in args)
                                      or bool(_names(base, subst, self.ast) & written))
         recv = self._render_alias(base, subst) or self._recv_via_return(base, subst)
+        wr = self._recv_written(base, subst)
+        if wr is not None:
+            # (d2-b.15, 27-63) 수신자 뿌리 상태 변수가 호출 전에 다시 쓰였다 — 진입 값이 아니라 쓴 값(풀 수 있으면)이 수신자다(CErc20.initialize
+            #   `underlying = underlying_; EIP20Interface(underlying).totalSupply();`). 예전엔 진입 저장값으로 풀어 하네스 cg2_receiver_mismatch.
+            recv = wr[1] if wr[0] == "alias" else None
+            k = text.replace(" ", "")
+            if self.recv_written_sites.get(k) != "unres":
+                self.recv_written_sites[k] = wr[0]
         ident = ((recv or ("raw", _raw(base))),) + tuple(self.render(a, subst) or ("raw", _raw(a), id(subst)) for a in args)
         self.iface_calls.append({"text": text, "args": ident, "recv": recv, "loop_varying": varying,
                                  "where": self.ast.where(call)})

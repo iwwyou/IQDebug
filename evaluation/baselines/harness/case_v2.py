@@ -362,8 +362,11 @@ def _fn_key(fd):
 def _unimplemented_stubs(idx, cdef, solc):
     """선형화 순서(가장 파생된 계약부터)로 함수를 보고, 가장 파생된 선언이 미구현(implemented = false)인 것마다
     `revert("__harness_unimplemented:<이름>")` stub override 를 만든다. public 상태변수 getter 가 구현한 selector 는 구현으로 본다.
-    같은 함수를 여러 기반이 미구현으로 선언하면 override(A, B) 로 모두 적는다(0.6 미만은 override 를 쓰지 않는다).
-    정할 수 없으면(구현·미구현 선언이 기반들 사이에 섞임) Stage — 조용히 건너뛰지 않는다."""
+    같은 함수를 여러 기반이 미구현으로 선언하면 override(A, B) 로 적는다(0.6 미만은 override 를 쓰지 않는다).
+    (B-2026-12-15-10) override 목록에는 다른 선언이 이미 덮지 않은 선언(살아 있는 선언 — 어느 선언의 baseFunctions 에도 없는 것)의
+    소유 계약만 넣는다. 덮인 기반까지 넣으면 solc 가 2353(Invalid contract specified in override list)으로 거부한다
+    (tv4 OracleAbstract.read: OracleAbstract 가 IOracle.read 를 본문 없이 `virtual override` 로 다시 선언).
+    정할 수 없으면(살아 있는 선언에 구현·미구현이 섞임) Stage — 조용히 건너뛰지 않는다."""
     lin = cdef.get("linearizedBaseContracts", [cdef["id"]])
     first, decls = {}, {}
     for cid in lin:
@@ -380,7 +383,10 @@ def _unimplemented_stubs(idx, cdef, solc):
     for k, (what, n, c) in first.items():
         if what != "fn" or n.get("implemented", True):
             continue
-        ds = decls[k]
+        covered = {b for d, _ in decls[k] for b in (d.get("baseFunctions") or [])}
+        ds = [(d, cc) for d, cc in decls[k] if d.get("id") not in covered]
+        if not ds:
+            raise Stage("H1_build", "stub_override_cycle", n.get("name"))   # 모든 선언이 서로를 덮음 — AST 가 이상하다
         if any(d.get("implemented", True) for d, _ in ds):
             raise Stage("H1_build", "stub_override_ambiguous", n.get("name"))
         vis = n.get("visibility", "internal")

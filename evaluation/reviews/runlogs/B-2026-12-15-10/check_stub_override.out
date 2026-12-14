@@ -1,0 +1,13 @@
+o1_oracle
+  before: function read() external view override(IOracle, OracleAbstract) returns (uint256) { revert("__harness_unimplemented:read"); }
+  after : function read() external view override returns (uint256) { revert("__harness_unimplemented:read"); }
+o2_diamond
+  before: function f() external view override(B, C) returns (uint256) { revert("__harness_unimplemented:f"); }
+  after : function f() external view override(B, C) returns (uint256) { revert("__harness_unimplemented:f"); }
+o3_single
+  before: function f() external view override returns (uint256) { revert("__harness_unimplemented:f"); }
+  after : function f() external view override returns (uint256) { revert("__harness_unimplemented:f"); }
+o4_impl_base_covered
+  before: Stage: ('H1_build: stub_override_ambiguous',)
+  after : function f() external view override returns (uint256) { revert("__harness_unimplemented:f"); }
+H.sol 305, stub 있는 파일 34, stub 줄: 단일 override 123, override 없음 0, 목록 override 파일 ['work\\OracleAbstract_797f360d\\exec_v2\\OracleAbstract_readQuoteLower__0d8f16f5\\src\\__harness__\\H.sol']
