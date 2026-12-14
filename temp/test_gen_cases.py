@@ -734,6 +734,9 @@ interface IPV {
 interface ITS {
     function totalSupply() external view returns (uint256);
 }
+interface INV {
+    function go() external returns (bool);
+}
 contract BP {
     mapping(address => uint256) allowG;
     uint112 resG;
@@ -1304,6 +1307,107 @@ contract BP {
         }
         resG = uint112(ITS(t).totalSupply() + ITS(address(provG)).totalSupply());
     }
+    function amb2Like(uint256 i) external {
+        address t = address(provG);
+        address u = address(provG);
+        if (i > 3) {
+            t = msg.sender;
+        }
+        if (i > 5) {
+            u = msg.sender;
+        }
+        resG = uint112(ITS(t).totalSupply() + ITS(u).totalSupply() + ITS(address(provG)).totalSupply());
+    }
+    mapping(uint256 => address) ownG;
+    mapping(uint256 => address) apprG;
+    mapping(address => mapping(address => bool)) opG;
+    function ownerOfX(uint256 id) public view returns (address) {
+        address o = ownG[id];
+        require(o != address(0), "o");
+        return o;
+    }
+    function isAllG(address o, address op) public view returns (bool) {
+        return opG[o][op];
+    }
+    function _isAppG(address sp, uint256 id) internal view returns (bool) {
+        address o = BP.ownerOfX(id);
+        return (sp == o || apprG[id] == sp || isAllG(o, sp));
+    }
+    function xferLike(uint256 id) external {
+        require(_isAppG(msg.sender, id), "a");
+        resG = 33;
+    }
+    function soloLike(uint256 id) external {
+        address o = BP.ownerOfX(id);
+        require(isAllG(o, msg.sender), "s");
+        resG = 34;
+    }
+    mapping(address => uint256) dG;
+    function _pickG(uint256 i) internal view returns (address) {
+        return i > 2 ? msg.sender : address(this);
+    }
+    function callIdx(uint256 v, uint256 i) external {
+        require(v == 7 || dG[_pickG(i)] > 0, "l");
+        resG = 36;
+    }
+    function _pickU(uint256 i) internal view returns (uint256) {
+        return i > 1 ? i : block.number;
+    }
+    mapping(uint256 => bool) usedG;
+    function loopUse(uint256 v) external {
+        for (uint256 i = 0; i < 3; i++) {
+            require(v == 7 || !usedG[_pickU(i)], "u");
+            usedG[_pickU(i)] = true;
+        }
+    }
+    mapping(uint256 => bool) wbG;
+    function wroteBefore(uint256 v, uint256 i) external {
+        wbG[_pickU(i)] = true;
+        require(v == 7 || wbG[_pickU(i)], "w");
+    }
+    mapping(uint256 => uint256) plG;
+    function placedRoot(uint256 v, uint256 i) external {
+        require(plG[3] > 0, "p");
+        require(v == 7 || plG[_pickU(i)] > 0, "q");
+    }
+    mapping(uint256 => bool[]) dmG;
+    function dynArr(uint256 v, uint256 i) external {
+        require(v == 7 || dmG[_pickU(i)][0], "d");
+    }
+    struct SG {
+        uint256 a;
+        string s;
+    }
+    mapping(uint256 => SG) sG;
+    function toolRow(uint256 v, uint256 i) external {
+        resG = uint112(bytes(sG[1].s).length);
+        require(v == 7 || sG[_pickU(i)].a > 0, "t");
+    }
+    struct PG {
+        bool u;
+    }
+    mapping(uint256 => PG) pgG;
+    function loopPtr(uint256 v) external {
+        for (uint256 i = 0; i < 3; i++) {
+            require(v == 7 || !pgG[_pickU(i)].u, "p");
+            PG storage p = pgG[_pickU(i)];
+            p.u = true;
+        }
+    }
+    mapping(uint256 => bool) cgG;
+    function _markG(uint256 k) internal {
+        cgG[k] = true;
+    }
+    function loopCall(uint256 v) external {
+        for (uint256 i = 0; i < 3; i++) {
+            require(v == 7 || !cgG[_pickU(i)], "c");
+            _markG(_pickU(i));
+        }
+    }
+    function mockOr(uint256 v) external {
+        require(v == 7 || INV(address(provG)).go(), "m");
+        resG = 35;
+    }
 }
 """
 
@@ -1568,10 +1672,69 @@ def boundary_part():
     ex = {x["slot"]: x for x in b["externals"]}
     rows = [u for u in b["unfilled"] if u.get("slot") == "ITS(t).totalSupply()"]
     MC.annotate_unfilled(b)
-    check("(사) 음성: 수신자를 풀 수 없는 행(다시 쓰인 지역 t)이 같은 함수의 다른 값 행과 길을 가를 수 없으면 비운다(receiver_unresolved, ⊤)",
-          "ITS(t).totalSupply()" not in ex and "ITS(t).totalSupply()" not in b["iqdebug"]
-          and [u.get("code") for u in b["unfilled"] if u.get("slot") == "ITS(t).totalSupply()"] == ["receiver_unresolved"],
-          ({k: ra(k) for k in ex}, rows))
+    # (I-116 (나), VERIFY_I-2026-12-14-115 보정 1) 값 수는 주소 없는 행끼리만 센다 — 못 푼 행 하나·푼 행 하나면 하네스가 길을 정하므로 남긴다
+    check("(I-116 나) 못 푼 수신자 행이 하나뿐이면(다른 행은 주소를 풂) 값이 달라도 남긴다(receiver_unresolved 아님)",
+          "ITS(t).totalSupply()" in ex and not [u for u in b["unfilled"] if u.get("code") == "receiver_unresolved"],
+          ({k: (x.get("value"), ra(k)) for k, x in ex.items()}, rows))
+    b, inv, errs = run("amb2Like", [U("i")])
+    ex = {x["slot"]: x for x in b["externals"]}
+    MC.annotate_unfilled(b)
+    ru = sorted(u["slot"] for u in b["unfilled"] if u.get("code") == "receiver_unresolved")
+    check("(사) 음성: 수신자를 풀 수 없는 행 둘(다시 쓰인 지역 t·u)의 값이 다르면 baseline 이 길을 가를 수 없어 둘 다 비운다(receiver_unresolved, ⊤), 푼 행은 남긴다",
+          ru == ["ITS(t).totalSupply()", "ITS(u).totalSupply()"] and "ITS(t).totalSupply()" not in b["iqdebug"]
+          and "ITS(address(provG)).totalSupply()" in ex,
+          ({k: (x.get("value"), ra(k)) for k, x in ex.items()}, ru))
+    # (2026-12-14 사용자 결정 "A: 빈 저장 칸을 0으로 보고 맞춤 (Recommended)", LOG_impl I-116 (가), DECISIONS 27-55 (다) 예외)
+    b, inv, errs = run("xferLike", [U("id")])
+    MC.annotate_unfilled(b)
+    z = zr(b)
+    av = lambda k: (b["iqdebug"].get(k) or {}).get("id")
+    snd = av("msg.sender")
+    own = [k for k in b["iqdebug"] if k.startswith("ownG[")]
+    app = [k for k in b["iqdebug"] if k.startswith("apprG[")]
+    check("(I-116 가) ERC721 _isApprovedOrOwner 꼴: `sp == o || apprG[id] == sp || opG[o][sp]` — 생성기가 비운 opG 를 false 로 번역해 "
+          "앞 두 원자 중 하나를 맞춘다(z3 changed, unfilled_zero 뿌리 opG)",
+          [u.get("code") for u in b["unfilled"] if u.get("slot") == "opG"] == ["whole_mapping"]
+          and [r for x in z.get("unfilled_zero", []) for r in x["roots"]] == ["opG"]
+          and z.get("status") == "changed" and not [u for u in z.get("untranslated", []) if u["kind"] == "require"]
+          and snd is not None and snd in [av(k) for k in own + app] and not errs,
+          (z, {k: av(k) for k in own + app}, snd, errs))
+    b, inv, errs = run("callIdx", [U("v"), U("i")])
+    MC.annotate_unfilled(b)
+    z = zr(b)
+    check("(I-116 가) index 안에 호출이 있는 생성기 빈칸 행(`dG[_pickG(i)]`)도 저장 칸 — `v == 7 || dG[..] > 0` 을 `v == 7` 로(unfilled_zero 뿌리 dG)",
+          [r for x in z.get("unfilled_zero", []) for r in x["roots"]] == ["dG"] and ival(b, "v") == 7
+          and [u.get("by") for u in b["unfilled"] if u.get("slot", "").startswith("dG[")] == ["generator"] and not errs,
+          (z, ival(b, "v"), [(u.get("slot"), u.get("code")) for u in b["unfilled"]], errs))
+    b, inv, errs = run("soloLike", [U("id")])
+    z = zr(b)
+    check("(I-116 가) 음성: `&&`·`||` 밖의 같은 원자(require(isAllG(o, sender)) 하나)는 0 으로 바꾸지 않는다 — untranslated 로 남음",
+          not z.get("unfilled_zero") and [u for u in z.get("untranslated", []) if u["kind"] == "require"], z)
+    # (I-117, VERIFY_I-2026-12-14-116 보정) 27-61 조건마다 음성 하나 — 각자 그 조건만 끈 돌연변이에서 unfilled_zero 가 생긴다(runlogs/I-2026-12-14-117/mut117.py)
+    def zneg(fn, params, root, extra, why):
+        b, inv, errs = run(fn, params)
+        MC.annotate_unfilled(b)
+        z = zr(b)
+        gen = [u for u in b["unfilled"] if u.get("slot", "").startswith(root + "[") and u.get("by") == "generator"]
+        check("(I-117) 음성: %s — 생성기 빈칸 행(%s)이 있어도 0 으로 보지 않는다(untranslated 로 남음)" % (why, root),
+              gen and not z.get("unfilled_zero") and [u for u in z.get("untranslated", []) if u["kind"] == "require"] and extra(b) and not errs,
+              (z, [(u.get("slot"), u.get("code"), u.get("by")) for u in b["unfilled"]], errs))
+    zneg("loopUse", [U("v")], "usedG", lambda b: True, "① 둘러싼 반복 안에서 같은 뿌리를 쓴다(`require(v == 7 || !usedG[k]); usedG[k] = true;`)")
+    # (I-118, VERIFY_I-2026-12-14-117 보정) 반복 안 쓰기는 뿌리 수준 — 검사 뒤 storage 포인터·callee 안 쓰기도 둘째 회차에서는 "전"
+    zneg("loopPtr", [U("v")], "pgG", lambda b: True, "①′ 둘러싼 반복 안, 검사 뒤 storage 포인터로 같은 뿌리를 쓴다(`PG storage p = pgG[k]; p.u = true;`)")
+    zneg("loopCall", [U("v")], "cgG", lambda b: True, "①″ 둘러싼 반복 안, 검사 뒤 callee 가 같은 뿌리를 쓴다(`_markG(k)` → `cgG[k] = true`)")
+    zneg("wroteBefore", [U("v"), U("i")], "wbG", lambda b: True, "② 그 자리 전에 같은 뿌리를 쓴다 — 왼쪽이 칸 키로 풀리지 않는 쓰기(`wbG[_pickU(i)] = true`)")
+    zneg("placedRoot", [U("v"), U("i")], "plG", lambda b: "plG[3]" in b["iqdebug"], "③ 같은 뿌리 아래 케이스에 놓인 칸(plG[3])이 있다")
+    zneg("dynArr", [U("v"), U("i")], "dmG", lambda b: True, "④ 경로가 동적 배열 원소를 지난다(`dmG[k][0]` — 빈 배열 읽기는 revert)")
+    zneg("toolRow", [U("v"), U("i")], "sG", lambda b: [u for u in b["unfilled"] if u.get("slot") == "sG[1].s" and u.get("by") == "tool"],
+         "⑤ 같은 뿌리 아래 도구 빈칸 행(sG[1].s dynamic_bytes)이 있다")
+    b, inv, errs = run("mockOr", [U("v")])
+    MC.annotate_unfilled(b)
+    z = zr(b)
+    check("(I-116 가) 음성: mock 이 정하는 외부 반환 빈칸(`v == 7 || INV(p).go()`, 비-view 반환)은 0 으로 보지 않는다 — untranslated 로 남음",
+          not z.get("unfilled_zero") and [u for u in z.get("untranslated", []) if u["kind"] == "require"]
+          and [u.get("code") for u in b["unfilled"] if "go()" in u.get("slot", "")] == ["nonview_return"],
+          (z, [(u.get("slot"), u.get("code")) for u in b["unfilled"]]))
     b, inv, errs = run("closeLike", [U("id")])
     ek = [k for k in b["iqdebug"] if k.startswith("linesG[") and k.endswith(".closed")]
     check("(마) 동적 배열 원소 필드(`linesG[id].closed == false`) — 묶인 index(id = 0)로 원소 칸 linesG[0].closed = false, 다른 원소는 그대로",

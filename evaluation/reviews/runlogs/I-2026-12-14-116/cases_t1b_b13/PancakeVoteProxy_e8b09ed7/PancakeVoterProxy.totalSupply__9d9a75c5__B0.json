@@ -1,0 +1,143 @@
+{
+ "case_id": "PancakeVoteProxy_e8b09ed7::PancakeVoterProxy.totalSupply()#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Bolide-V1/contracts-9ca0cf09d7707bcbd942f0000f11059c5fb9c026|Hacken-Bolide-V1/contracts-9ca0cf09d7707bcbd942f0000f11059c5fb9c026/farming/contracts/libs/PancakeVoteProxy.sol|PancakeVoterProxy|1422:106:0",
+ "target": "Hacken-Bolide-V1/contracts-9ca0cf09d7707bcbd942f0000f11059c5fb9c026/farming/contracts/libs/PancakeVoteProxy.sol",
+ "file": "norm_sources/PancakeVoteProxy_e8b09ed7/PancakeVoteProxy.sol",
+ "contract": "PancakeVoterProxy",
+ "function": "totalSupply",
+ "sig": "totalSupply()",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "lit1": {
+   "hex": "0x009cf7bc57584b7998236eff51b98a168dcea9b0",
+   "id": 3500497074782191698683661209997716660356557232
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IBEP20(votes).totalSupply()",
+   "value": 10,
+   "call": {
+    "receiver": "IBEP20(votes)",
+    "receiver_address": "lit1",
+    "function": "totalSupply",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "totalSupply()",
+      "0x18160ddd"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "IBEP20(votes).totalSupply()": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.13",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.13",
+  "engine_commit": "7528fcf04d0d2ce52524defac0d55363386fed46",
+  "slot_fingerprint": "77d6e8f1a4fa00b2",
+  "source_sha256": {
+   "PancakeVoteProxy.sol": "7181a70534cbde4dfe33842d439b4c3bc01d93e7c071d4c0209f9fb5cd7b5612"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

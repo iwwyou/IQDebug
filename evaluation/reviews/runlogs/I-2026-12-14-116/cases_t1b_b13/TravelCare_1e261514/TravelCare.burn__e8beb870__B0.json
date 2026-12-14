@@ -1,0 +1,955 @@
+{
+ "case_id": "TravelCare_1e261514::TravelCare.burn(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Travelcare/TravelCare0x826e5Ec70DbC5607fF9218011FBb97F9a8D97953|Hacken-Travelcare/TravelCare0x826e5Ec70DbC5607fF9218011FBb97F9a8D97953/contracts/TravelCare.sol|TravelCare|4643:85:5",
+ "target": "Hacken-Travelcare/TravelCare0x826e5Ec70DbC5607fF9218011FBb97F9a8D97953/contracts/TravelCare.sol",
+ "file": "norm_sources/TravelCare_1e261514/TravelCare.sol",
+ "contract": "TravelCare",
+ "function": "burn",
+ "sig": "burn(uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "_amount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_totalSupply",
+   "slot": "_totalSupply",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_balances[msg.sender]",
+   "value": 30,
+   "storage": {
+    "slot": "0xa3c1274aadd82e4d12c8004c33fb244ca686dad4fcc8957fc5668588c11d9502",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "userToRewardTypeTimestamp[sender][RewardType.Pink_Flamingo]",
+   "path_expr": true,
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userToRewardTypeTimestamp[msg.sender][RewardType.Pink_Flamingo]",
+   "value": 40,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "categories[RewardType.Pink_Flamingo].minBalance",
+   "path_expr": true,
+   "slot": "categories[RewardType.Pink_Flamingo].minBalance",
+   "value": 50,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "userToRewardTypeTimestamp[sender][RewardType.Indigo_Bunting]",
+   "path_expr": true,
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userToRewardTypeTimestamp[msg.sender][RewardType.Indigo_Bunting]",
+   "value": 60,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "categories[RewardType.Indigo_Bunting].minBalance",
+   "path_expr": true,
+   "slot": "categories[RewardType.Indigo_Bunting].minBalance",
+   "value": 70,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "userToRewardTypeTimestamp[sender][RewardType.Purple_Martin]",
+   "path_expr": true,
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userToRewardTypeTimestamp[msg.sender][RewardType.Purple_Martin]",
+   "value": 80,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "categories[RewardType.Purple_Martin].minBalance",
+   "path_expr": true,
+   "slot": "categories[RewardType.Purple_Martin].minBalance",
+   "value": 90,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "userToRewardTypeTimestamp[sender][RewardType.Golden_Eagle]",
+   "path_expr": true,
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userToRewardTypeTimestamp[msg.sender][RewardType.Golden_Eagle]",
+   "value": 100,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "categories[RewardType.Golden_Eagle].minBalance",
+   "path_expr": true,
+   "slot": "categories[RewardType.Golden_Eagle].minBalance",
+   "value": 110,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "userToRewardTypeTimestamp[sender][RewardType.Arctic_Tern]",
+   "path_expr": true,
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userToRewardTypeTimestamp[msg.sender][RewardType.Arctic_Tern]",
+   "value": 120,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "categories[RewardType.Arctic_Tern].minBalance",
+   "path_expr": true,
+   "slot": "categories[RewardType.Arctic_Tern].minBalance",
+   "value": 130,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "userToRewardTypeTimestamp[zero][RewardType.Pink_Flamingo]",
+   "path_expr": true,
+   "slot": "userToRewardTypeTimestamp[address(0)][RewardType.Pink_Flamingo]",
+   "value": 140,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "userToRewardTypeTimestamp[zero][RewardType.Indigo_Bunting]",
+   "path_expr": true,
+   "slot": "userToRewardTypeTimestamp[address(0)][RewardType.Indigo_Bunting]",
+   "value": 150,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "userToRewardTypeTimestamp[zero][RewardType.Purple_Martin]",
+   "path_expr": true,
+   "slot": "userToRewardTypeTimestamp[address(0)][RewardType.Purple_Martin]",
+   "value": 160,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "userToRewardTypeTimestamp[zero][RewardType.Golden_Eagle]",
+   "path_expr": true,
+   "slot": "userToRewardTypeTimestamp[address(0)][RewardType.Golden_Eagle]",
+   "value": 170,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "userToRewardTypeTimestamp[zero][RewardType.Arctic_Tern]",
+   "path_expr": true,
+   "slot": "userToRewardTypeTimestamp[address(0)][RewardType.Arctic_Tern]",
+   "value": 180,
+   "storage_unresolved": "키가 식이다(path_expr)"
+  },
+  {
+   "path": "_balances[zero]",
+   "slot": "_balances[address(0)]",
+   "value": 190,
+   "storage": {
+    "slot": "0xa6eef7e35abe7026729641147f7915573c7e97b47efa546f5f6e3230263bcb49",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "_balances[_msgSender()]",
+   "entry_key": "_balances[msg.sender]"
+  },
+  {
+   "slot": "userToRewardTypeTimestamp[_msgSender()][RewardType.Pink_Flamingo]",
+   "entry_key": "userToRewardTypeTimestamp[msg.sender][RewardType.Pink_Flamingo]"
+  },
+  {
+   "slot": "userToRewardTypeTimestamp[_msgSender()][RewardType.Indigo_Bunting]",
+   "entry_key": "userToRewardTypeTimestamp[msg.sender][RewardType.Indigo_Bunting]"
+  },
+  {
+   "slot": "userToRewardTypeTimestamp[_msgSender()][RewardType.Purple_Martin]",
+   "entry_key": "userToRewardTypeTimestamp[msg.sender][RewardType.Purple_Martin]"
+  },
+  {
+   "slot": "userToRewardTypeTimestamp[_msgSender()][RewardType.Golden_Eagle]",
+   "entry_key": "userToRewardTypeTimestamp[msg.sender][RewardType.Golden_Eagle]"
+  },
+  {
+   "slot": "userToRewardTypeTimestamp[_msgSender()][RewardType.Arctic_Tern]",
+   "entry_key": "userToRewardTypeTimestamp[msg.sender][RewardType.Arctic_Tern]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "_amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_totalSupply",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_balances[msg.sender]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "userToRewardTypeTimestamp[msg.sender][RewardType.Pink_Flamingo]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "categories[RewardType.Pink_Flamingo].minBalance",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "userToRewardTypeTimestamp[msg.sender][RewardType.Indigo_Bunting]",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "categories[RewardType.Indigo_Bunting].minBalance",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "userToRewardTypeTimestamp[msg.sender][RewardType.Purple_Martin]",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "categories[RewardType.Purple_Martin].minBalance",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "userToRewardTypeTimestamp[msg.sender][RewardType.Golden_Eagle]",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "categories[RewardType.Golden_Eagle].minBalance",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "userToRewardTypeTimestamp[msg.sender][RewardType.Arctic_Tern]",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "categories[RewardType.Arctic_Tern].minBalance",
+    "center": 130,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "userToRewardTypeTimestamp[address(0)][RewardType.Pink_Flamingo]",
+    "center": 140,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   },
+   {
+    "slot": "userToRewardTypeTimestamp[address(0)][RewardType.Indigo_Bunting]",
+    "center": 150,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      149,
+      151
+     ],
+     "2": [
+      148,
+      152
+     ],
+     "3": [
+      147,
+      153
+     ],
+     "4": [
+      146,
+      154
+     ],
+     "5": [
+      145,
+      155
+     ]
+    }
+   },
+   {
+    "slot": "userToRewardTypeTimestamp[address(0)][RewardType.Purple_Martin]",
+    "center": 160,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      159,
+      161
+     ],
+     "2": [
+      158,
+      162
+     ],
+     "3": [
+      157,
+      163
+     ],
+     "4": [
+      156,
+      164
+     ],
+     "5": [
+      155,
+      165
+     ]
+    }
+   },
+   {
+    "slot": "userToRewardTypeTimestamp[address(0)][RewardType.Golden_Eagle]",
+    "center": 170,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      169,
+      171
+     ],
+     "2": [
+      168,
+      172
+     ],
+     "3": [
+      167,
+      173
+     ],
+     "4": [
+      166,
+      174
+     ],
+     "5": [
+      165,
+      175
+     ]
+    }
+   },
+   {
+    "slot": "userToRewardTypeTimestamp[address(0)][RewardType.Arctic_Tern]",
+    "center": 180,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      179,
+      181
+     ],
+     "2": [
+      178,
+      182
+     ],
+     "3": [
+      177,
+      183
+     ],
+     "4": [
+      176,
+      184
+     ],
+     "5": [
+      175,
+      185
+     ]
+    }
+   },
+   {
+    "slot": "_balances[address(0)]",
+    "center": 190,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      189,
+      191
+     ],
+     "2": [
+      188,
+      192
+     ],
+     "3": [
+      187,
+      193
+     ],
+     "4": [
+      186,
+      194
+     ],
+     "5": [
+      185,
+      195
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_totalSupply": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_balances[msg.sender]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "userToRewardTypeTimestamp[msg.sender][RewardType.Pink_Flamingo]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "categories[RewardType.Pink_Flamingo].minBalance": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "userToRewardTypeTimestamp[msg.sender][RewardType.Indigo_Bunting]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "categories[RewardType.Indigo_Bunting].minBalance": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "userToRewardTypeTimestamp[msg.sender][RewardType.Purple_Martin]": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "categories[RewardType.Purple_Martin].minBalance": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "userToRewardTypeTimestamp[msg.sender][RewardType.Golden_Eagle]": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "categories[RewardType.Golden_Eagle].minBalance": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "userToRewardTypeTimestamp[msg.sender][RewardType.Arctic_Tern]": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "categories[RewardType.Arctic_Tern].minBalance": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "userToRewardTypeTimestamp[address(0)][RewardType.Pink_Flamingo]": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "userToRewardTypeTimestamp[address(0)][RewardType.Indigo_Bunting]": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "userToRewardTypeTimestamp[address(0)][RewardType.Purple_Martin]": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "userToRewardTypeTimestamp[address(0)][RewardType.Golden_Eagle]": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "userToRewardTypeTimestamp[address(0)][RewardType.Arctic_Tern]": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "_balances[address(0)]": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.13",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 24,
+  "unmatched_why": {
+   "context_fixed": 2,
+   "slot_vs_slot": 11,
+   "not_direct": 11
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.13",
+  "engine_commit": "7528fcf04d0d2ce52524defac0d55363386fed46",
+  "slot_fingerprint": "6d1bedaf7282c442",
+  "source_sha256": {
+   "@openzeppelin/contracts/access/Ownable.sol": "3caca67f2f4e874bed869f183d9fc53955b2e8edfa8b9112889faf0b73c83de5",
+   "@openzeppelin/contracts/token/ERC20/ERC20.sol": "392b03aca42c76fbee8434620325bef0d71c518f8af1e12c4782e76490ed4a85",
+   "@openzeppelin/contracts/token/ERC20/IERC20.sol": "055c53275abf1ad768f4826031f74b1abf13191366e8863a31c143c177b8d7d5",
+   "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol": "d26e5b878a7bc51caa644634ff57b969b8a0989babd43a3a88d74fc8c86f5341",
+   "@openzeppelin/contracts/utils/Context.sol": "9da93c7f801b99160e39dda9556f004876053356cabfb2e9f7c75600c1cdc61c",
+   "TravelCare.sol": "c4767061d84df9848bbb5804bc61f3e7ac1eed2c7536737736ac8531820f7516"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 15,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": false
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

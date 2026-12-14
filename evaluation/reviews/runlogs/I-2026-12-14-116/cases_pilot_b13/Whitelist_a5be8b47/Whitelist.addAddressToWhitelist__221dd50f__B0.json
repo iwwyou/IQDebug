@@ -1,0 +1,193 @@
+{
+ "case_id": "Whitelist_a5be8b47::Whitelist.addAddressToWhitelist(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607|Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/Whitelist.sol|Whitelist|305:132:3",
+ "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/Whitelist.sol",
+ "file": "norm_sources/Whitelist_a5be8b47/Whitelist.sol",
+ "contract": "Whitelist",
+ "function": "addAddressToWhitelist",
+ "sig": "addAddressToWhitelist(address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_operator",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "owner",
+   "slot": "owner",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "roles[\"whitelist\"].bearer[a1]",
+   "index_sources": [
+    "_operator"
+   ],
+   "slot": "roles[ROLE_WHITELISTED].bearer[_operator]",
+   "value": true,
+   "storage": {
+    "slot": "0x86875d8da65ce2704ba8c3caeee7ba2c677c8d4cbff243c8c9e78b269ada7c3d",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_operator": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "owner": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "roles[ROLE_WHITELISTED].bearer[_operator]": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.13",
+  "centers": {
+   "owner": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Ownable.sol",
+     "line": 32,
+     "src": "Ownable.sol:348:28"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "msg.sender",
+   "owner"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_operator": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.13",
+  "engine_commit": "7528fcf04d0d2ce52524defac0d55363386fed46",
+  "slot_fingerprint": "f49da17e7303bf61",
+  "source_sha256": {
+   "Ownable.sol": "3339e89b7236990415079fce5e94f3e505ce2b678f039d74625a4134f4938eff",
+   "RBAC.sol": "039c2dcce877c014480268fef6bc3407fa95252e7b17153ee6ba0120e22caf3e",
+   "Roles.sol": "cd345b2f79accec6b684ae5dbe80bde0c48efc3c11431baea22fecaf7ad3a57d",
+   "Whitelist.sol": "fa430ee9c0a71b11ca34e25013f3fbb5dc9583ab8356dc094fb1e4fe79d0d7cb"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

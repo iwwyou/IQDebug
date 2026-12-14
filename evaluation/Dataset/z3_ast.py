@@ -7,6 +7,7 @@
   · 식 번역: Walk 의 render·지역 값 별칭(검사 시점 스냅숏)·callee 파라미터 치환·직선 callee 반환식(펼친 getter·SafeMath 류)을
     z3_plan(27-10)의 식 트리로 옮기고, z3_plan.Z3Plan 의 충분 조건 번역(곁조건 포함)을 그대로 쓴다.
   · 번역 못 하는 잎은 사유를 단 opaque — 그 검사 전체가 번역되지 않으면 untranslated[{why, where}] 로 남긴다(조용히 버리지 않는다).
+  · (d2-b.13, 27-55 (다) 예외) `&&`·`||` 안의 opaque 잎이 생성기가 비운 저장 칸(아래 zero_roots)을 읽으면 떼지 않고 0(bool false·주소 0)으로 번역한다.
   · 변수: 기준점이 정할 수 있는 진입 칸(정수 = 타입 범위, bool, 주소 = 별칭 유한 정의역). 폭 0 고정 칸(반복 상한·배열 index·정수 mapping 키,
     d2-b.9 의 index·enum 칸)·문맥 전역·msg.sender 는 지금 값으로 묶는다(키 펼치기·배열 길이가 그 값에 기대므로).
   · 선호값 = d2-b.9 규칙이 고른 값. 목표는 사전식: (1) 부드러운 제약을 순회 순서로 하나씩 — 앞의 것과 함께 만족할 수 있으면 받는다
@@ -77,9 +78,10 @@ class Tr:
     """식 → z3_plan 식 트리. is_var(key) = 변수(또는 묶인 칸)로 쓸 칸 키인가. fixed = 고정 라벨 집합(문맥 전역·msg.sender·this·배열 길이).
     concrete(key) = 칸이 아닌 키의 index 를 묶인 칸 값으로 바꾼 키(I-115 (마))."""
 
-    def __init__(self, walk, is_var, fixed, concrete=None):
+    def __init__(self, walk, is_var, fixed, concrete=None, zero_roots=None):
         self.w, self.is_var, self.fixed = walk, is_var, fixed
         self.concrete = concrete or (lambda k: k)
+        self.zero_roots = zero_roots or set()   # (I-116) 기본값 0 으로 볼 수 있는 상태 변수 이름(zero_roots(b))
         self.types = {}                  # 칸 키 → AST 타입 문자열(정적 집계가 칸 집합 없이 변수 종류를 정할 때 쓴다)
 
     def tree(self, n, sub, snap, written, whys, depth=0):
@@ -105,7 +107,7 @@ class Tr:
             k = w.render(n, sub)
             if k is not None:
                 self.types.setdefault(k, _type_string(n))
-                return self._ref(k, snap, written, whys)
+                return self._zero_mark(self._ref(k, snap, written, whys), n, snap, written)
             if t == "Identifier":
                 d = w.ast.nodes.get(n.get("referencedDeclaration"))
                 if d is not None and d["id"] in sub:            # callee 파라미터 — render 가 못 푼 인자(지역 등)를 호출 쪽에서
@@ -129,8 +131,8 @@ class Tr:
             k = w._local_value(n, sub, set(snap["loops"]), 0)     # 멤버·index 식 — 지역 별칭(struct 생성식·storage 포인터)·base/index 따로
             if k is not None:
                 self.types.setdefault(k, _type_string(n))
-                return self._ref(k, snap, written, whys)
-            return op("path_unresolved")
+                return self._zero_mark(self._ref(k, snap, written, whys), n, snap, written)
+            return self._zero_mark(op("path_unresolved"), n, snap, written)
         if t == "FunctionCall":
             kind = n.get("kind")
             args = n.get("arguments") or []
@@ -193,6 +195,121 @@ class Tr:
             whys.append("loop_varying")
             return {"t": "opaque", "why": "loop_varying"}
         return {"t": "ref", "label": k}
+
+    def _zero_mark(self, r, n, snap, written):
+        """(2026-12-14 사용자 결정 "A: 빈 저장 칸을 0으로 보고 맞춤 (Recommended)", LOG_impl I-116 (가), DECISIONS 27-55 (다) 예외)
+        opaque(not_slot·path_unresolved) 잎 r 이 생성기가 비운 저장 칸을 읽으면 0 값 대안 `zero`(bool false·주소 0·정수 0)를 붙인다.
+        쓰는 곳은 `&&`·`||` 안뿐이다(zero_logic). 조건: 경로 뿌리가 zero_roots 의 상태 변수(storage, constant·immutable 아님)이고 이 자리 전에
+        함수가 쓰지 않았고(왼쪽이 render 되지 않는 쓰기·뿌리 모르는 storage 쓰기 포함, Walk._written_any) 둘러싼 반복 안에서도 쓰이지 않으며(I-118 부터 뿌리 수준 Walk._loop_any — storage 포인터·호출 결과·callee·sstore 쓰기 포함, "*" 면 모두 제외. I-117, VERIFY_I-2026-12-14-116 보정 — 다음 회차에서는 반복 뒤쪽 쓰기가 "전"이다.
+        not_slot 은 _ref 의 loops 검사보다 먼저 돌아오고 path_unresolved 는 _ref 를 거치지 않아 여기서 따로 막는다), 경로가 mapping index·정적 배열 index·struct 멤버만 지난다(동적 배열 원소는 길이 0 이라 읽으면 revert — 0 이 아니다)."""
+        if r.get("t") != "opaque" or r.get("why") not in ("not_slot", "path_unresolved") or not self.zero_roots:
+            return r
+        root = _state_root(self.w, n)
+        wa = snap.get("written_any") or ()                 # (I-117) 왼쪽이 render 되지 않는 쓰기까지(`m[f(i)] = x`), "*" = 뿌리 모르는 storage 쓰기
+        la = snap.get("loops_any") or ()                   # (I-118) 둘러싼 반복 안 쓰기(뿌리 수준 — storage 포인터·호출 결과·callee·sstore 포함)
+        if root is None or root not in self.zero_roots or root in written or root in snap["loops"] or root in wa or "*" in wa \
+                or root in la or "*" in la:
+            return r
+        ts = _type_string(n)
+        if ts == "bool":
+            z = {"t": "lit", "v": "false"}
+        elif ts.startswith("address") or ts.startswith("contract "):
+            z = {"t": "lit", "v": "0x" + "0" * 40}
+        elif _int_bits(ts):
+            z = _lit(0)
+        else:
+            return r
+        return {**r, "zero": z, "zroot": root}
+
+
+_STATIC = re.compile(r"\[\d+\]( storage.*)?$")
+
+
+def _state_root(walk, n):
+    """경로 식 n → 뿌리 상태 변수 이름 | None. mapping index·정적 배열 index·struct 멤버만 지난다."""
+    depth = 0
+    while isinstance(n, dict) and depth < 32:
+        depth += 1
+        t = n.get("nodeType")
+        if t == "IndexAccess":
+            b = n.get("baseExpression") or {}
+            bt = _type_string(b)
+            if not (bt.startswith("mapping(") or _STATIC.search(bt)):
+                return None
+            n = b
+        elif t == "MemberAccess":
+            b = n.get("expression") or {}
+            if not _type_string(b).startswith("struct "):
+                return None
+            n = b
+        elif t == "Identifier":
+            d = walk.ast.nodes.get(n.get("referencedDeclaration"))
+            if d is None or d.get("nodeType") != "VariableDeclaration" or not d.get("stateVariable") \
+                    or d.get("constant") or d.get("mutability") in ("immutable", "constant"):
+                return None
+            return d.get("name")
+        else:
+            return None
+    return None
+
+
+def zero_roots(b):
+    """(I-116) Builder b → 기본값 0 으로 볼 상태 변수 이름 집합: 그 뿌리 아래 생성기가 비운 저장 칸 행이 있고(by generator, 외부 반환 행 제외),
+    도구가 비운 행·케이스에 놓인 칸이 하나도 없는 뿌리. 하네스는 케이스 밖 storage 를 쓰지 않으므로(생성자 건너뛰기, CASE_SCHEMA §1-2) 그 뿌리 아래는
+    모두 EVM 기본값 0 이다. 지금 칸 집합 = 기준점 단계까지의 빈 칸 행(b.unfilled) — emit 이 나중에 더하는 행(concrete_key_needed 등)은 들지 않는다."""
+    st = {_root(s.key) for s in b.slots if s.kind == "StateVar"}
+    placed = {_root(k) for _s, k, _v in b.placed}
+    gen, tool = set(), set()
+    for u in b.unfilled:
+        k = str(u.get("slot") or "").replace(" ", "")
+        # 외부 반환·호출 행(`oracle.price()`)은 뺀다 — `(` 는 괄호 [] 밖에서만 본다. index 안 호출(`depositedTokens[holders.at(i)]`,
+        #   local_index·call_index 행)은 저장 칸이다(첫 구현이 이것까지 빼 BSB getRewardsLeft 의 뿌리가 빠졌다, I-116 진단)
+        if not k or "(" in _outside_brackets(k):
+            continue
+        r = _root(k)
+        if r not in st:
+            continue
+        code, by = MC.classify_unfilled(u.get("reason"))
+        if by == "generator" and code != "receiver_unresolved":
+            gen.add(r)
+        else:
+            tool.add(r)
+    return gen - tool - placed
+
+
+def _outside_brackets(k):
+    """`a[b(c)].d` → `a[].d` — 대괄호 안을 지운 꼴."""
+    out, depth = [], 0
+    for ch in k:
+        if ch == "[":
+            if depth == 0:
+                out.append("[")
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                out.append("]")
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out)
+
+
+def zero_logic(t, inside=False, used=None):
+    """(I-116) 식 트리 → (바꾼 트리, 0 으로 바꾼 뿌리 집합). `&&`·`||` 아래의 zero 붙은 opaque 만 0 리터럴로 바꾸고, 그 밖의 opaque 에서는
+    zero 표지를 뗀다 — 바꾸지 않은 트리가 d2-b.12 와 같은 꼴이어야 soft_list 의 같은 제약 묶기(트리 JSON)가 예전과 같다
+    (표지가 남아 있으면 호출 지점만 다른 같은 검사가 둘로 갈려 untranslated 행이 겹쳤다 — BSB getRewardsLeft, I-116 실측)."""
+    used = set() if used is None else used
+    if isinstance(t, list):
+        return [zero_logic(v, inside, used)[0] for v in t], used
+    if not isinstance(t, dict):
+        return t, used
+    if t.get("t") == "opaque":
+        if inside and "zero" in t:
+            used.add(t["zroot"])
+            return t["zero"], used
+        return {k: v for k, v in t.items() if k not in ("zero", "zroot")}, used
+    ins = inside or (t.get("t") == "bin" and t.get("op") in ("&&", "||"))
+    return {k: (zero_logic(v, ins, used)[0] if isinstance(v, (dict, list)) else v) for k, v in t.items()}, used
 
 
 class StrictPlan(ZP.Z3Plan):
@@ -265,7 +382,8 @@ def soft_list(walk, tr):
         whys = []
         with _at(walk, ch["snap"]):
             t = tr.tree(ch["cond"], ch["subst"], ch["snap"], ch["written"], whys)
-        key = ("c", ch["where"]["src"], want, json.dumps(t, sort_keys=True))   # 같은 자리라도 호출 지점(치환)이 다르면 다른 제약
+        # 같은 자리라도 호출 지점(치환)이 다르면 다른 제약. (I-116) 묶기는 0 대안을 적용한 뒤의 트리로 — 번역되는 식이 같으면 하나
+        key = ("c", ch["where"]["src"], want, json.dumps(zero_logic(t)[0], sort_keys=True))
         if key in seen:
             continue
         seen.add(key)
@@ -415,7 +533,7 @@ def run(b, walk, pinned, int_range):
             vars_[k] = {"kind": "addr", "pref": b.addresses[v]["id"]}
     _pin_vals = {k: b.env.get(k) for k in pinned}
     tr = Tr(walk, lambda k: k in vars_, set(fixed),
-            concrete=lambda k: concrete_key(k, _pin_vals.get, _pin_vals, lambda x: x in vars_))
+            concrete=lambda k: concrete_key(k, _pin_vals.get, _pin_vals, lambda x: x in vars_), zero_roots=zero_roots(b))
     zp, forms = build(walk, tr, vars_, fixed, sorted({a["id"] for a in b.addresses.values()}), rec)
     if os.environ.get("IQDEBUG_Z3_DEBUG"):                       # 진단용 — 부드러운 제약 목록을 파일에 덧붙인다(기본 꺼짐)
         with open(os.environ["IQDEBUG_Z3_DEBUG"], "a", encoding="utf-8") as fdbg:
@@ -460,10 +578,13 @@ def build(walk, tr, vars_, fixed, addr_domain, rec):
     zp = StrictPlan(vars_, fixed, {}, addr_domain=addr_domain)
     forms = []
     for seq, kind, t, want, where, whys in softs:
+        t, zused = zero_logic(t)                                     # (I-116) `&&`·`||` 안 생성기가 비운 저장 칸 = 0
         f = zp.formula(t, want)
         if f is None:
             rec["untranslated"].append({"why": sorted(set(whys)) or ["z3_kind"], "kind": kind, "where": where})
             continue
+        if zused:                                                    # 있을 때만 적는다(다른 함수의 기록이 바뀌지 않게)
+            rec.setdefault("unfilled_zero", []).append({"roots": sorted(zused), "kind": kind, "where": where})
         if not _uses(t, vars_):
             continue                                                 # 변수가 없는 식(상수·고정값만) — 값으로 바꿀 것이 없다
         forms.append((f, kind, where))

@@ -1,0 +1,257 @@
+{
+ "case_id": "WadRayMath_53d63c2f::WadRayMath.wadMul(uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402|Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol|WadRayMath|659:258:1",
+ "target": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol",
+ "file": "norm_sources/WadRayMath_53d63c2f/WadRayMath.sol",
+ "contract": "WadRayMath",
+ "function": "wadMul",
+ "sig": "wadMul(uint256,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "a",
+   "type": "uint256",
+   "value": 1
+  },
+  {
+   "name": "b",
+   "type": "uint256",
+   "value": 1
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "a",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "WadRayMath.sol",
+      "line": 57,
+      "src": "WadRayMath.sol:735:45"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "b",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "WadRayMath.sol",
+      "line": 57,
+      "src": "WadRayMath.sol:735:45"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "a": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "b": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.13",
+  "centers": {
+   "a": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "WadRayMath.sol",
+     "line": 57,
+     "src": "WadRayMath.sol:735:45"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "b": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "WadRayMath.sol",
+     "line": 57,
+     "src": "WadRayMath.sol:735:45"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot",
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "WadRayMath.sol",
+      "line": 61,
+      "src": "WadRayMath.sol:786:86"
+     }
+    }
+   ],
+   "arith": {
+    "total": 5,
+    "unresolved": 4,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.13",
+  "engine_commit": "7528fcf04d0d2ce52524defac0d55363386fed46",
+  "slot_fingerprint": "85286bd394064451",
+  "source_sha256": {
+   "Errors.sol": "6a7eaf62922f3b010feae58a7fb82c4dd0993fcadbee25e9a25fae7b26832efc",
+   "WadRayMath.sol": "b00e6de17dce2ee15e451842bf8853839060ec819af624e71dbe6504c572f80c"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

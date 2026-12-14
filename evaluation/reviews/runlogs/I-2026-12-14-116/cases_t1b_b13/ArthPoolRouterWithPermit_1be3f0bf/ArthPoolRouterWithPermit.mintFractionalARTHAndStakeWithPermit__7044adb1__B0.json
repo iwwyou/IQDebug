@@ -1,0 +1,437 @@
+{
+ "case_id": "ArthPoolRouterWithPermit_1be3f0bf::ArthPoolRouterWithPermit.mintFractionalARTHAndStakeWithPermit(uint256,uint256,uint256,uint256,uint8,bytes32,bytes32)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Router/ArthPoolRouterWithPermit.sol|ArthPoolRouterWithPermit|4034:726:8",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Router/ArthPoolRouterWithPermit.sol",
+ "file": "norm_sources/ArthPoolRouterWithPermit_1be3f0bf/Router/ArthPoolRouterWithPermit.sol",
+ "contract": "ArthPoolRouterWithPermit",
+ "function": "mintFractionalARTHAndStakeWithPermit",
+ "sig": "mintFractionalARTHAndStakeWithPermit(uint256,uint256,uint256,uint256,uint8,bytes32,bytes32)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "collateralAmount",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "arthxAmount",
+   "type": "uint256",
+   "value": 20
+  },
+  {
+   "name": "arthOutMin",
+   "type": "uint256",
+   "value": 30
+  },
+  {
+   "name": "secs",
+   "type": "uint256",
+   "value": 1
+  },
+  {
+   "name": "v",
+   "type": "uint8",
+   "value": 40
+  },
+  {
+   "name": "r",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "s",
+   "type": "bytes32",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "state": [
+  {
+   "path": "arth",
+   "slot": "arth",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "contract IARTH",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "pool",
+   "slot": "pool",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "contract IARTHPool",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "arthStakingPool",
+   "slot": "arthStakingPool",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "contract IStakingRewards",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "pool.mintFractionalARTH()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "collateralAmount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "arthxAmount",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "arthOutMin",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "secs",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "Router/ArthPoolRouterWithPermit.sol",
+      "line": 171,
+      "src": "Router/ArthPoolRouterWithPermit.sol:4581:173"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "v",
+    "center": 40,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "collateralAmount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "arthxAmount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "arthOutMin": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "secs": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "v": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "r": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "s": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "arth": {
+   "t": "address",
+   "id": 65537
+  },
+  "pool": {
+   "t": "address",
+   "id": 65538
+  },
+  "arthStakingPool": {
+   "t": "address",
+   "id": 65539
+  }
+ },
+ "base_point": {
+  "version": "d2-b.13",
+  "centers": {
+   "secs": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Router/ArthPoolRouterWithPermit.sol",
+     "line": 171,
+     "src": "Router/ArthPoolRouterWithPermit.sol:4581:173"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.13",
+  "engine_commit": "7528fcf04d0d2ce52524defac0d55363386fed46",
+  "slot_fingerprint": "7f00634278ddc594",
+  "source_sha256": {
+   "ARTHX/IARTHX.sol": "462d046b1b4f7b5c6abaa1b556caa49cae404aee7a585a9c4e6000102f84c238",
+   "ARTHX/IARTHXTaxController.sol": "9d36880fd4cc55c39a6f7c2e57fbdcdc3faf1e027347669419e6388e9eb752a6",
+   "Arth/IARTH.sol": "a88d8316ad92e0704a8c71c0fa0093663d38cec9c5ea3fb649f36483a21985b2",
+   "Arth/IIncentive.sol": "dd7ffdc3232c6768383caf3bda8651772811a57fbdb9698b5c0c976ad78fed49",
+   "Arth/Pools/IARTHPool.sol": "b11553c3d6124fbefdb0e5e3515a2764f14cb1342178e9b10cb646c5d3f8e19f",
+   "ERC20/IAnyswapV4Token.sol": "e47703a60451b942c21219fd3bf02fc6f7af500e9285e927510b5751da00ddca",
+   "ERC20/IERC20.sol": "ed72b53b0322172b52ed5d52412dc01028db9dd352c29b0542754cc2e7a4c0a1",
+   "Oracle/ISimpleOracle.sol": "fb4910bada37f79e9a31f658e973bab00ff33ce760ea1b5cd0c82ffc6eb2a149",
+   "Router/ArthPoolRouterWithPermit.sol": "0eab86b169b21a045eef59d83f385529ee59ec13eb356e8409783032e6f4d21d",
+   "Staking/IStakingRewards.sol": "26638d2de46df48f8e320cd03aa7a52969e27946fadb306311caebbb9e2fb24f"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -30,7 +30,10 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.12"  # d2-b.12 (2026-12-14, 검증 세션 시작 신호·사용자 결정 27-59 "좁게 고치고 나머지는 한계", LOG_impl I-115): 생성기 결함 수정 —
+VERSION = "d2-b.13"  # d2-b.13 (2026-12-14, 사용자 결정 "A: 빈 저장 칸을 0으로 보고 맞춤 (Recommended)", VERIFY_I-2026-12-14-115, LOG_impl I-116):
+#   z3 단계의 `&&`·`||` 안 opaque 잎이 생성기가 비운 저장 칸이면 0(bool false·주소 0)으로 번역(27-55 (다) 예외, z3_ast.zero_roots·zero_logic, 기록 z3.unfilled_zero),
+#   receiver_unresolved 는 주소 없는 행끼리 값이 둘 이상일 때만(하네스 cg2_receiver_ambiguous 와 같은 기준).
+# d2-b.12 (2026-12-14, 검증 세션 시작 신호·사용자 결정 27-59 "좁게 고치고 나머지는 한계", LOG_impl I-115): 생성기 결함 수정 —
 #   (가) if-return 의 else 가 늘 revert 면 검사(check) (나) 키 안 직선 callee·`payable(x)` 이름을 엔진 키로 (다) 반복 시작 칸은 반복 상한이 아니다
 #   (라) enum 칸 같음 검사 (마) 동적 배열 원소 칸을 묶인 index 값으로 (바) this.f() 본문의 빈칸 사유 (사) 외부 반환을 거친 수신자 주소·못 풀면 길이 갈리지 않는 행은 비움.
 # d2-b.11 (2026-12-14 사용자 결정 "응 그렇게 고치고 자료흐름은 한계로 두자", LOG_impl I-110, DECISIONS 27-57): z3 단계 결함 수정 넷 —

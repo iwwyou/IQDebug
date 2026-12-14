@@ -1,0 +1,1013 @@
+{
+ "case_id": "Rewards_a8c84e26::Rewards.getTotalSupplyReward(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|1157:282:0",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol",
+ "file": "norm_sources/Rewards_a8c84e26/Controller/Rewards.sol",
+ "contract": "Rewards",
+ "function": "getTotalSupplyReward",
+ "sig": "getTotalSupplyReward(address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "account",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "rewardPools",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "rewardPools[0]",
+   "slot": "rewardPools[0]",
+   "value": "a2",
+   "storage": {
+    "slot": "0x8a35acfbc15ff81a39ae7d344fd709f28e8600b4aa8c65c6b64bfe7fe36bd19b",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardPools[1]",
+   "slot": "rewardPools[1]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x8a35acfbc15ff81a39ae7d344fd709f28e8600b4aa8c65c6b64bfe7fe36bd19c",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardPools[2]",
+   "slot": "rewardPools[2]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x8a35acfbc15ff81a39ae7d344fd709f28e8600b4aa8c65c6b64bfe7fe36bd19d",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "amptPoolSpeeds[a2]",
+   "index_sources": [
+    "rewardPools[0]"
+   ],
+   "slot": "amptPoolSpeeds[rewardPools[0]]",
+   "value": 10,
+   "storage": {
+    "slot": "0x032e4ac8014c747273ec29b3bcbd22342c9bba88e0748cb8ef85a1da61c89904",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "amptPoolSpeeds[a3]",
+   "index_sources": [
+    "rewardPools[1]"
+   ],
+   "slot": "amptPoolSpeeds[rewardPools[1]]",
+   "value": 20,
+   "storage": {
+    "slot": "0x9aa69eb4ae7106b2e84495b89012bb327fc83b3cd46adf18c3be907c7230511e",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "amptPoolSpeeds[a4]",
+   "index_sources": [
+    "rewardPools[2]"
+   ],
+   "slot": "amptPoolSpeeds[rewardPools[2]]",
+   "value": 30,
+   "storage": {
+    "slot": "0x062401db033ee81219baab6551da37b6f150cff2df032b0f383785d4189cfaac",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a2].supplyBlockNumber",
+   "index_sources": [
+    "rewardPools[0]"
+   ],
+   "slot": "rewardsState[rewardPools[0]].supplyBlockNumber",
+   "value": 40,
+   "storage": {
+    "slot": "0x690612583382f3685b8ce5ac83aadb738903652422c990d64b61d18c89c8a9fd",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a3].supplyBlockNumber",
+   "index_sources": [
+    "rewardPools[1]"
+   ],
+   "slot": "rewardsState[rewardPools[1]].supplyBlockNumber",
+   "value": 50,
+   "storage": {
+    "slot": "0xcdbf5284b763e0f594a2dd64561dd2b09b7771092a13bdeeb0e59c68e87af0d5",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a4].supplyBlockNumber",
+   "index_sources": [
+    "rewardPools[2]"
+   ],
+   "slot": "rewardsState[rewardPools[2]].supplyBlockNumber",
+   "value": 60,
+   "storage": {
+    "slot": "0x6d1f759da32bb579dc1f6f9b24d117973cc237ab1bb70876932354d161783936",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a2].supplyIndex",
+   "index_sources": [
+    "rewardPools[0]"
+   ],
+   "slot": "rewardsState[rewardPools[0]].supplyIndex",
+   "value": 70,
+   "storage": {
+    "slot": "0x690612583382f3685b8ce5ac83aadb738903652422c990d64b61d18c89c8a9fb",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a3].supplyIndex",
+   "index_sources": [
+    "rewardPools[1]"
+   ],
+   "slot": "rewardsState[rewardPools[1]].supplyIndex",
+   "value": 80,
+   "storage": {
+    "slot": "0xcdbf5284b763e0f594a2dd64561dd2b09b7771092a13bdeeb0e59c68e87af0d3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a4].supplyIndex",
+   "index_sources": [
+    "rewardPools[2]"
+   ],
+   "slot": "rewardsState[rewardPools[2]].supplyIndex",
+   "value": 90,
+   "storage": {
+    "slot": "0x6d1f759da32bb579dc1f6f9b24d117973cc237ab1bb70876932354d161783934",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "supplierState[a1][a2].index",
+   "index_sources": [
+    "account",
+    "rewardPools[0]"
+   ],
+   "slot": "supplierState[account][rewardPools[0]].index",
+   "value": 100,
+   "storage": {
+    "slot": "0x0723348d3e1e57874bab8cbf4acba9162d9429eb4c42f51bdf33433674f69d27",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "supplierState[a1][a3].index",
+   "index_sources": [
+    "account",
+    "rewardPools[1]"
+   ],
+   "slot": "supplierState[account][rewardPools[1]].index",
+   "value": 110,
+   "storage": {
+    "slot": "0x66eba3b65a7500c1c0ad1e3f5fb0509008666b5e33dc3fbae620ad15a4a81cda",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "supplierState[a1][a4].index",
+   "index_sources": [
+    "account",
+    "rewardPools[2]"
+   ],
+   "slot": "supplierState[account][rewardPools[2]].index",
+   "value": 120,
+   "storage": {
+    "slot": "0xaffda749638ddd8547eb88dd4319521f40be9dba5832c99a2206a8934e26eff0",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "supplierState[a1][a2].accrued",
+   "index_sources": [
+    "account",
+    "rewardPools[0]"
+   ],
+   "slot": "supplierState[account][rewardPools[0]].accrued",
+   "value": 130,
+   "storage": {
+    "slot": "0x0723348d3e1e57874bab8cbf4acba9162d9429eb4c42f51bdf33433674f69d28",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "supplierState[a1][a3].accrued",
+   "index_sources": [
+    "account",
+    "rewardPools[1]"
+   ],
+   "slot": "supplierState[account][rewardPools[1]].accrued",
+   "value": 140,
+   "storage": {
+    "slot": "0x66eba3b65a7500c1c0ad1e3f5fb0509008666b5e33dc3fbae620ad15a4a81cdb",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "supplierState[a1][a4].accrued",
+   "index_sources": [
+    "account",
+    "rewardPools[2]"
+   ],
+   "slot": "supplierState[account][rewardPools[2]].accrued",
+   "value": 150,
+   "storage": {
+    "slot": "0xaffda749638ddd8547eb88dd4319521f40be9dba5832c99a2206a8934e26eff1",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "getPoolInfo()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  },
+  {
+   "slot": "getBlockNumber()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  },
+  {
+   "slot": "getSupplierBalance()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "amptPoolSpeeds[rewardPools[i]]",
+   "entry_key": "amptPoolSpeeds[rewardPools[0]]"
+  },
+  {
+   "slot": "amptPoolSpeeds[rewardPools[i]]",
+   "entry_key": "amptPoolSpeeds[rewardPools[1]]"
+  },
+  {
+   "slot": "amptPoolSpeeds[rewardPools[i]]",
+   "entry_key": "amptPoolSpeeds[rewardPools[2]]"
+  },
+  {
+   "slot": "rewardsState[rewardPools[i]].supplyBlockNumber",
+   "entry_key": "rewardsState[rewardPools[0]].supplyBlockNumber"
+  },
+  {
+   "slot": "rewardsState[rewardPools[i]].supplyBlockNumber",
+   "entry_key": "rewardsState[rewardPools[1]].supplyBlockNumber"
+  },
+  {
+   "slot": "rewardsState[rewardPools[i]].supplyBlockNumber",
+   "entry_key": "rewardsState[rewardPools[2]].supplyBlockNumber"
+  },
+  {
+   "slot": "rewardsState[rewardPools[i]].supplyIndex",
+   "entry_key": "rewardsState[rewardPools[0]].supplyIndex"
+  },
+  {
+   "slot": "rewardsState[rewardPools[i]].supplyIndex",
+   "entry_key": "rewardsState[rewardPools[1]].supplyIndex"
+  },
+  {
+   "slot": "rewardsState[rewardPools[i]].supplyIndex",
+   "entry_key": "rewardsState[rewardPools[2]].supplyIndex"
+  },
+  {
+   "slot": "supplierState[account][rewardPools[i]].index",
+   "entry_key": "supplierState[account][rewardPools[0]].index"
+  },
+  {
+   "slot": "supplierState[account][rewardPools[i]].index",
+   "entry_key": "supplierState[account][rewardPools[1]].index"
+  },
+  {
+   "slot": "supplierState[account][rewardPools[i]].index",
+   "entry_key": "supplierState[account][rewardPools[2]].index"
+  },
+  {
+   "slot": "supplierState[account][rewardPools[i]].accrued",
+   "entry_key": "supplierState[account][rewardPools[0]].accrued"
+  },
+  {
+   "slot": "supplierState[account][rewardPools[i]].accrued",
+   "entry_key": "supplierState[account][rewardPools[1]].accrued"
+  },
+  {
+   "slot": "supplierState[account][rewardPools[i]].accrued",
+   "entry_key": "supplierState[account][rewardPools[2]].accrued"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "amptPoolSpeeds[rewardPools[0]]",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "amptPoolSpeeds[rewardPools[1]]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "amptPoolSpeeds[rewardPools[2]]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[rewardPools[0]].supplyBlockNumber",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[rewardPools[1]].supplyBlockNumber",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[rewardPools[2]].supplyBlockNumber",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[rewardPools[0]].supplyIndex",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[rewardPools[1]].supplyIndex",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[rewardPools[2]].supplyIndex",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "supplierState[account][rewardPools[0]].index",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "supplierState[account][rewardPools[1]].index",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "supplierState[account][rewardPools[2]].index",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "supplierState[account][rewardPools[0]].accrued",
+    "center": 130,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "supplierState[account][rewardPools[1]].accrued",
+    "center": 140,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   },
+   {
+    "slot": "supplierState[account][rewardPools[2]].accrued",
+    "center": 150,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      149,
+      151
+     ],
+     "2": [
+      148,
+      152
+     ],
+     "3": [
+      147,
+      153
+     ],
+     "4": [
+      146,
+      154
+     ],
+     "5": [
+      145,
+      155
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "account": {
+   "t": "address",
+   "id": 65537
+  },
+  "rewardPools[0]": {
+   "t": "address",
+   "id": 65538
+  },
+  "rewardPools[1]": {
+   "t": "address",
+   "id": 65539
+  },
+  "rewardPools[2]": {
+   "t": "address",
+   "id": 65540
+  },
+  "amptPoolSpeeds[rewardPools[0]]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "amptPoolSpeeds[rewardPools[1]]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "amptPoolSpeeds[rewardPools[2]]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "rewardsState[rewardPools[0]].supplyBlockNumber": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "rewardsState[rewardPools[1]].supplyBlockNumber": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "rewardsState[rewardPools[2]].supplyBlockNumber": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "rewardsState[rewardPools[0]].supplyIndex": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "rewardsState[rewardPools[1]].supplyIndex": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "rewardsState[rewardPools[2]].supplyIndex": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "supplierState[account][rewardPools[0]].index": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "supplierState[account][rewardPools[1]].index": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "supplierState[account][rewardPools[2]].index": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "supplierState[account][rewardPools[0]].accrued": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "supplierState[account][rewardPools[1]].accrued": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "supplierState[account][rewardPools[2]].accrued": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.13",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 2,
+    "unresolved": 2,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "account": "direct",
+   "rewardPools": "direct",
+   "rewardPools.length": "control"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.13",
+  "engine_commit": "7528fcf04d0d2ce52524defac0d55363386fed46",
+  "slot_fingerprint": "ea3f9d1ae1ef9e56",
+  "source_sha256": {
+   "Controller/Rewards.sol": "f5a4555b5243d4abf8f0d8d74a50a565914e5e9360b33db7a89def2460273d13",
+   "utils/CarefulMath.sol": "9b6574c745aa0b37af3f8603d1143a5f46cead51784071d21c094ce0d3188dae",
+   "utils/ExponentialDouble.sol": "d5ca50b271388bcc8605c684cb280bcc232018436ee1ad2ff2adb5d8f02cb730"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 19,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

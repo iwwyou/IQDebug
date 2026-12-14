@@ -1,0 +1,209 @@
+{
+ "case_id": "CDaiDelegate_e70ffc25::CDaiDelegate.getCashPrior()#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CDaiDelegate.sol|CDaiDelegate|1865:197:0",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CDaiDelegate.sol",
+ "file": "norm_sources/CDaiDelegate_e70ffc25/CDaiDelegate.sol",
+ "contract": "CDaiDelegate",
+ "function": "getCashPrior",
+ "sig": "getCashPrior()",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [
+  {
+   "path": "potAddress",
+   "slot": "potAddress",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000014",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "pot.chi()",
+   "value": 10,
+   "call": {
+    "receiver": "pot",
+    "receiver_address": null,
+    "function": "chi",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "chi()",
+      "0xc92aecc4"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "pot.pie()",
+   "value": 20,
+   "call": {
+    "receiver": "pot",
+    "receiver_address": null,
+    "function": "pie",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "pie(address)",
+      "0x0bebac86"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "potAddress": {
+   "t": "address",
+   "id": 65537
+  },
+  "pot.chi()": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "pot.pie()": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.13",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "assign_in_expr",
+      "call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "CDaiDelegate.sol",
+      "line": 179,
+      "src": "CDaiDelegate.sol:3270:55"
+     }
+    }
+   ],
+   "arith": {
+    "total": 3,
+    "unresolved": 3,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.13",
+  "engine_commit": "7528fcf04d0d2ce52524defac0d55363386fed46",
+  "slot_fingerprint": "4829e1c088050f3c",
+  "source_sha256": {
+   "CDaiDelegate.sol": "caa27dd116f440e91830f69d587a40715cb59339a92ae938e03a3cd2fa8b8be3",
+   "CErc20.sol": "d494961639453eeed1eec952c603b598b5d97ac435d24efb4712c0ebd08f09e6",
+   "CErc20Delegate.sol": "2d4b4c3a546a4760498b26368cf0e8587e040cf0d67225df09936761e76b75f6",
+   "CToken.sol": "c164ece7cb836ff73d10619a0421291fbafcaacaa6c9a7080b08c150e10d9a7e",
+   "CTokenInterfaces.sol": "79074fca0a0cac8562c7e1f58955cd83868b910cb501ca087a7ea7b9d66973c4",
+   "ComptrollerInterface.sol": "a1925546b30c19268eae8415064157e96df7934bb0644636bf2f93dc4268da53",
+   "EIP20Interface.sol": "3497810408c4e69001342543eb04c0ad85b7be513e57b123bc5ca778569e30f7",
+   "EIP20NonStandardInterface.sol": "a85637ccae29646451c6736c48077329f4e9be2d983403beb482b9acd1221190",
+   "ErrorReporter.sol": "5422b15627d16426a2b1af512734d80c1b200e0d3781978425a8bc0a149aff80",
+   "ExponentialNoError.sol": "f48d0e507e01f7de71ece7e10853c968ecbd62f930ffbe320628d558ae503788",
+   "InterestRateModel.sol": "676dc864c66bdcf236cd5fe443bf0ce70977ee65dd27bcca1c02dbf238f95808"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 2,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "checks_zero_full": 32,
+ "checks_zero_rest": 34,
+ "fn_any": 52,
+ "fn_zero_full": 30,
+ "fn_zero_rest": 28,
+ "functions": 2653
+}

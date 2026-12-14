@@ -1,0 +1,258 @@
+{
+ "case_id": "StakefishERC721Wrapper_a67f9b57::StakefishERC721Wrapper.approve(address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26|Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishERC721Wrapper.sol|StakefishERC721Wrapper|3863:348:0",
+ "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishERC721Wrapper.sol",
+ "file": "norm_sources/StakefishERC721Wrapper_a67f9b57/StakefishERC721Wrapper.sol",
+ "contract": "StakefishERC721Wrapper",
+ "function": "approve",
+ "sig": "approve(address,uint256)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "to",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "tokenId",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_owners[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_owners[tokenId]",
+   "value": "sender",
+   "storage": {
+    "slot": "0x9dcb9783ba5cd0b54745f65f4f918525e461e91888c334e5342cb380ac558d53",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_operatorApprovals[sender][sender]",
+   "index_sources": [
+    "_owners[tokenId]",
+    "msg.sender"
+   ],
+   "slot": "_operatorApprovals[_owners[tokenId]][msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0x08ecb638ba2809a85e6844a7a83ebead024b6bb66a71adaceac726ff28eaa364",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tokenApprovals[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_tokenApprovals[tokenId]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "_operatorApprovals[owner][msg.sender]",
+   "entry_key": "_operatorApprovals[_owners[tokenId]][msg.sender]"
+  }
+ ],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "tokenId",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "to": {
+   "t": "address",
+   "id": 65537
+  },
+  "tokenId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_owners[tokenId]": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_operatorApprovals[_owners[tokenId]][msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_tokenApprovals[tokenId]": {
+   "t": "address",
+   "id": 65539
+  }
+ },
+ "base_point": {
+  "version": "d2-b.13",
+  "centers": {
+   "_owners[tokenId]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "StakefishERC721Wrapper.sol",
+     "line": 150,
+     "src": "StakefishERC721Wrapper.sol:4037:135"
+    },
+    "via_local": true,
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "_owners[tokenId]",
+   "msg.sender"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "StakefishERC721Wrapper.sol",
+      "line": 150,
+      "src": "StakefishERC721Wrapper.sol:4037:135"
+     }
+    }
+   ],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_owners": "data",
+   "msg.sender": "direct",
+   "tokenId": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.13",
+  "engine_commit": "7528fcf04d0d2ce52524defac0d55363386fed46",
+  "slot_fingerprint": "063002a76d0905a2",
+  "source_sha256": {
+   "StakefishERC721Wrapper.sol": "954c271cce39cd69a3843f44e84abb88327ce20beb305074b34b9d11bd2db2bf",
+   "interfaces/IERC165.sol": "3fa1faf615ff021aaf1c9b1bd60d457db861a4db9f2538128c3b2ba1d28baeaa",
+   "interfaces/IERC721.sol": "938e165987429d0a06b4ef8ae7adb3febe45b1e3ccb451285246b7bc638a5fe3",
+   "interfaces/IERC721Receiver.sol": "5edfd704aac0a7b776784257f29bc9b9a56ae998d0f85dfdd97dca34ed116a32",
+   "interfaces/IStakefishServicesContract.sol": "9000349aec847d6982e0999f0c7ea34481bfc558307b8fba914147cc1b5c0c4c",
+   "libraries/Address.sol": "ed2ab04799cae805c8d11bde0767ec68089e403d95dbddbf81985130f46db9af",
+   "libraries/ReentrancyGuard.sol": "834b904892f7f7e5bbe3cf779af58fac9fa49449f2868d87ae661926bb8d4b6e"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

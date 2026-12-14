@@ -2864,3 +2864,154 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
    - 생성기 변경은 이것으로 끝이고, 검증을 기다린다.
    - 파일럿 100 은 값 변화가 0 이라, baseline 의 b11h2 대비 새 멈춤 확인 대상이 없다.
    - t1b 는 baseline 이 새 판으로 다시 생성·실행한다.
+
+## I-2026-12-14-116 — 생성기 d2-b.13(VERIFY_I-2026-12-14-115 회신·사용자 결정 A): z3 `&&`·`||` 의 생성기 빈 저장 칸 = 0, receiver_unresolved 좁힘, 겉모양, 회귀, t1b·파일럿 실측, 정적 꼴 수, DECISIONS 27-61
+
+1. **받은 것**: VERIFY_I-2026-12-14-115 회신(통과, 보정 1·겉모양 1).
+   - 판단 2 사용자 결정 원문: "A: 빈 저장 칸을 0으로 보고 맞춤 (Recommended)".
+   - 요청 (가) 27-55 (다) 예외 (나) 보정 1·2 (다) 회귀 테스트·t1b·파일럿 실측·정적 꼴 수 (라) DECISIONS.
+   - 사본: runlogs/I-2026-12-14-116/before/(make_cases 26723f1e33b2·z3_ast b4056ef1d148·base_point ebd61e395e95·ast_conds c2738e925feb·CASE_SCHEMA bf5b24b4a2ec·DECISIONS d315005074d9·test_gen_cases c7a52ca3ca62).
+2. **(가) 빈 저장 칸 = 0**(z3_ast.py b4056ef1d148 → 5833284763f8)
+   - `Tr._zero_mark`: opaque 잎(not_slot·path_unresolved)에 0 대안 `zero`(bool false·주소 0·정수 0)와 `zroot` 를 붙인다.
+     - 조건: 경로 뿌리가 zero_roots 의 상태 변수(constant·immutable 아님), 그 자리 전에 함수가 그 뿌리를 쓰지 않음, 경로가 mapping index·정적 배열 index·struct 멤버만 지남(`_state_root`).
+   - `zero_roots(b)`: 뿌리 아래 생성기 빈칸 행(by generator, receiver_unresolved 제외)이 있고 도구 빈칸 행·놓인 칸이 없는 상태 변수 이름.
+     - 외부 반환·호출 행은 대괄호 밖에 `(` 가 있는 행으로 뺀다(`_outside_brackets`).
+   - `zero_logic(t)`: `&&`·`||` 아래의 zero 붙은 opaque 만 0 리터럴로 바꾸고, 그 밖 opaque 에서는 표지를 뗀다.
+     - build 가 번역 전에 적용하고, 쓴 경우만 `z3.unfilled_zero` 에 적는다.
+     - soft_list 의 같은 제약 묶기 키도 적용 뒤 트리로 한다.
+   - 넣지 않음: mock 외부 반환 빈칸(FunctionCall 잎은 표지를 붙이지 않음)·지역·갈래 호출 opaque·`&&`·`||` 밖 원자.
+   - emit 이 나중에 더하는 생성기 행(concrete_key_needed)은 z3 시점에 없어 들지 않는다(보수적).
+3. **작업 중 잡은 결함 둘**(첫 생성 실측에서)
+   - (ㄱ) 첫 구현은 `(` 가 있는 행을 모두 뺐다. 그래서 index 안 호출 행(`depositedTokens[holders.at(i)]`, local_index)의 뿌리가 빠졌다(BSB getRewardsLeft 진단, dbg_zero.out).
+     - 대괄호 밖만 보도록 고쳤다. 회귀 callIdx 를 더했다.
+   - (ㄴ) 표지가 남은 트리로 같은 제약을 묶어, 호출 지점만 다른 같은 검사가 둘로 갈려 untranslated 행이 겹쳤다(BSB getRewardsLeft, 기록만).
+     - 바꾸지 않은 opaque 에서 표지를 떼고 묶기 키를 적용 뒤 트리로 했다.
+     - 최종 비교에서 0 대안을 쓰지 않은 함수의 z3 기록은 d2-b.12 와 모두 같다.
+   - 첫·둘째 생성은 runlogs/I-2026-12-14-116/first_run·second_run 에 두었다(최종이 아니다).
+4. **(나) 보정**(make_cases.py 26723f1e33b2 → 225a7d9b47b5)
+   - 보정 1: receiver_unresolved 묶음의 값 수를 주소 없는 행끼리만 센다(하네스 case_v2 cg2_receiver_ambiguous 의 pending 행끼리 비교와 같음).
+   - 보정 2: UNFILLED_CODES 의 unimplemented_call 줄 주석 `(2026-12-13, LOG_impl I-106, D2-37)` 을 제자리로.
+5. **판·문서**
+   - base_point.py ebd61e395e95 → 8e388b7f02ee: VERSION "d2-b.13"·머리 주석.
+   - CASE_SCHEMA.md bf5b24b4a2ec → d761a335b50c: d2-b.13 머리(z3.unfilled_zero).
+   - DECISIONS.md d315005074d9 → 50d5ee420bfd: 27-61 새로, 27-55 (다) 끝에 예외 한 줄, 27-60 (사)에 좁힘 한 줄.
+   - ast_conds.py·gen_cases.py 는 그대로(c2738e925feb·3eea8b1f781a).
+6. **회귀**(최종 코드)
+   - test_gen_cases ok 208 PASSED(test_gen_cases_4.log). test_gen_cases.py c7a52ca3ca62 → cffc421df635.
+     - 새: xferLike(ERC721 `_isApprovedOrOwner` 꼴 양성)·callIdx(index 안 호출 행 양성)·soloLike(`||` 밖 음성)·mockOr(mock 비-view 반환 빈칸 음성)·amb2Like(못 푼 행 둘 값 다름 → 둘 다 비움).
+     - 바꿈: ambLike(못 푼 행 하나·푼 행 하나 → 남김, 보정 1).
+   - 돌연변이(mut_zero.py): zero_roots 를 끄면 xferLike 가, 첫 구현의 `(` 거름이면 callIdx 가 깨진다(status kept·require untranslated).
+   - test_gen_cap·test_key_rewrite·test_slot_audit·test_dataset_regressions rc=0, FAIL 0(regress/*.3.log).
+7. **실측**(compare_gen.py → compare_gen.json cb61c5378a52, 옛 = I-115 cases_t1b_b12·cases_pilot_b12)
+   - 새 케이스: cases_t1b_b13(manifest bd29bd05d651)·cases_pilot_b13(manifest 8a99b38f15f0), run_gen.sh.
+   - t1b 150: 값이 바뀐 함수 3, 모두 (가).
+     - ERC721.transferFrom 1·safeTransferFrom 2: `_tokenApprovals[10]` a4 → sender, z3 kept → changed, unfilled_zero 뿌리 `_operatorApprovals`.
+     - 엔진 판정·completeness·빈칸 변화 0. receiver_unresolved 행 옛 0·새 0.
+     - 기록만 다른 함수 1: BSB_StakingStrongStakers.getRewardsLeft. if-return `depositedTokens[h] == 0 && unclaimed[h] == 0 && !ended` 가 번역되어 soft 2 → 3 이고, ended = true 라 이미 만족해 kept.
+     - 판 문자열 말고 기록이 다른 함수는 이것뿐이다.
+   - 파일럿 100: 값 변화 0. 기록만 1(BSB_StakingSmartStakers.getRewardsLeft, 같은 꼴).
+   - 점검: 0 대안을 쓰지 않은 함수의 z3 기록 = d2-b.12(차이 0). 0 대안을 쓴 함수의 새 untranslated 는 옛 것의 부분 다중집합(어긋남 0).
+   - 판단 2 후보(t1b 7·파일럿 2) 중 안 바뀐 것의 까닭(dbg_zero.out·케이스 빈칸 행):
+     - StakefishERC721Wrapper.approve·StakingRewardsDualV2._withdrawLocked 는 생성기 빈칸 행이 없다(뿌리 칸이 놓임).
+     - Pool.repayWithPermit 는 `_reserves` 가 놓였고, `_reservesList` 원자는 `&&`·`||` 밖이다.
+     - BorrowLogic.executeRepay 는 도구 빈칸(storage_ref_no_location)이다.
+     - BSB getRewardsLeft 2 는 번역됐지만 이미 만족한다.
+8. **정적 꼴 수**(scan_zero.py·run_zero.py → zero_static.json 518fe728a573, 2,653 함수, 엔진 없음)
+   - 위 한계 근사: 모든 상태 변수 뿌리를 생성기 빈칸으로 보고, 렌더되는 키는 칸으로 본다.
+   - 0 대안을 쓰는 검사가 있는 함수 52.
+     - 0 대안으로 opaque 가 남지 않는 검사: 30 함수·32 검사.
+     - 다른 opaque 가 남는 검사: 28 함수·34 검사.
+   - 판단 2 때 (ㄱ) 64·71 은 path_unresolved 만 본 다른 근사다. 묶기 키 수정 앞뒤로 같은 수다(first_static/).
+9. **동결·다음**
+   - 생성기 변경은 이것으로 끝이고, 검증을 기다린다.
+   - 순서(검증 세션 회신대로): 검증 뒤 baseline 이 t1b 를 새 판으로 다시 생성·실행하고, 그다음 tuning_v2.
+   - 파일럿 100 은 값 변화가 0 이라 baseline 이 다시 볼 대상이 없다.
+
+## I-2026-12-14-117 — VERIFY_I-2026-12-14-116 회신(통과, 보정 1·음성 보강) 반영: 0 대안에서 둘러싼 반복 쓰기·칸 키로 풀리지 않는 앞 쓰기 제외, 음성 회귀 다섯
+
+1. **받은 것**: VERIFY_I-2026-12-14-116(통과).
+   - 보정: `_zero_mark` 가 `snap["loops"]` 를 보지 않아 0 대안이 반복 막음을 우회한다(BSB Smart·Soft·Strong `end()` 안 3 검사).
+   - 음성 회귀 보강 요청: 27-61 조건마다 하나씩.
+   - 판 문자열은 d2-b.13 그대로 둔다(검증 세션 지시).
+   - 사본: runlogs/I-2026-12-14-117/before/(z3_ast 5833284763f8·ast_conds c2738e925feb·DECISIONS 50d5ee420bfd·test_gen_cases cffc421df635).
+2. **보정**(z3_ast.py 5833284763f8 → d381d0e06ed4)
+   - `_zero_mark(r, n, snap, written)`: 뿌리가 `snap["loops"]`(둘러싼 반복 안에서 쓰이는 이름)에 있으면 0 대안을 붙이지 않는다.
+3. **음성 보강 중 잡은 결함 하나**(ast_conds.py c2738e925feb → b733399da6e2)
+   - 증상: `wbG[_pickU(i)] = true; require(v == 7 || wbG[_pickU(i)]);` 에서 0 대안이 붙었다.
+   - 까닭: `_written` 은 왼쪽이 render 되는 쓰기만 센다(`_write_root`). 그래서 칸 키로 풀리지 않는 앞 쓰기가 "그 자리 전 쓰기"에서 빠졌다. 27-61 문구와 어긋난다.
+   - 고침: Walk 에 `_written_any` 를 더하고 검사·산술 스냅숏에 `written_any` 로 싣는다. `_write_any` 가 쓰기의 AST 뿌리를 센다.
+     - 상태 변수면 그 이름.
+     - 지역 storage 포인터·storage 파라미터·호출 결과를 거친 쓰기는 "*"(뿌리 모름).
+     - Yul sstore 가 있는 inline assembly 도 "*".
+   - z3_ast `_zero_mark` 는 뿌리가 written_any 에 있거나 "*" 가 있으면 붙이지 않는다.
+   - 기존 `_written`(기준점·z3 written_before)은 그대로다. written_any 를 쓰는 곳은 0 대안뿐이다.
+4. **회귀**(최종 코드)
+   - test_gen_cases ok 213 PASSED(test_gen_cases_1.log). test_gen_cases.py cffc421df635 → 2aee998df426.
+     - 새 음성: ① loopUse(둘러싼 반복 안 쓰기) ② wroteBefore(그 자리 전, 칸 키로 풀리지 않는 쓰기) ③ placedRoot(같은 뿌리에 놓인 칸 plG[3]) ④ dynArr(`dmG[k][0]` 동적 배열 원소) ⑤ toolRow(같은 뿌리에 도구 빈칸 sG[1].s dynamic_bytes).
+     - 각 단언은 생성기 빈칸 행이 있는지와 그 조건의 전제(놓인 칸·도구 행)도 함께 본다.
+     - ④는 처음 `bool[] daG` 로 짰으나 생성기가 원소 daG[0..2] 를 놓아 조건을 시험하지 못했다. mapping 안 동적 배열로 바꿨다.
+   - 돌연변이(mut117.py → mut117.log): 그 조건 하나를 끈 코드에서 다섯 모두 unfilled_zero 가 생긴다. 최종 코드에서는 다섯 모두 없다.
+     - loops 는 snap loops 비움, written 은 written·written_any 비움, placed·tool 은 zero_roots 에서 그 뺄셈 끔, dyn 은 정적 배열 정규식을 모두 받음.
+   - test_gen_cap·test_key_rewrite·test_slot_audit·test_dataset_regressions rc=0, FAIL 0(regress/).
+5. **케이스 영향**
+   - I-116 의 cases_t1b_b13·cases_pilot_b13 은 보정 전 z3_ast 5833284763f8·ast_conds c2738e925feb 로 만들었다.
+   - 0 대안을 쓴 5 케이스(ERC721 3·BSB getRewardsLeft 2, defs_zero5.txt)를 최종 코드로 다시 만들었다(cases_zero5). generator 블록을 뺀 전체 JSON 이 I-116 케이스와 5/5 같다.
+   - 보정은 0 표지를 빼기만 하므로 나머지 케이스는 바뀌지 않는다. 그래서 t1b·파일럿 전체 재생성은 하지 않았다(검증 세션 지시).
+6. **정적 꼴 수**(scan_zero.py·run_zero.py, 최종 코드 → zero_static.json 29b37ed5bb3b)
+   - 0 대안을 쓰는 함수 52(그대로).
+   - opaque 가 남지 않는 검사: 27 함수·29 검사(I-116 30·32).
+   - 다른 opaque 가 남는 검사: 28 함수·37 검사(I-116 28·34).
+   - 함수별로 비교하니 바뀐 것은 정확히 BSB Smart·Soft·Strong 의 end() 3 함수다. unclaimed 가 0 뿌리에서 빠졌다. written_any 로 바뀐 정적 꼴은 없다.
+7. **문서**
+   - DECISIONS.md 50d5ee420bfd → 178420473816. 27-61 (가)에 "칸 키로 풀리지 않는 앞 쓰기 포함·뿌리 모르는 storage 쓰기면 모두 제외"와 "둘러싼 반복 안 쓰기 제외"를 더했다.
+   - 정적 수를 갱신하고, 음성 회귀 다섯·ok 213·5 케이스 바이트 같음을 더했다. 출처는 I-116·I-117.
+   - make_cases 225a7d9b47b5·base_point 8e388b7f02ee·gen_cases 3eea8b1f781a·CASE_SCHEMA d761a335b50c 는 그대로다. VERSION 은 d2-b.13.
+8. **동결·다음**
+   - 생성기 변경은 이것으로 끝이고, 검증을 기다린다.
+   - 순서(검증 세션 회신대로): 검증·커밋 뒤 baseline 이 t1b 를 다시 실행하고, tuning_v2 는 이 보정 뒤 코드로 생성한다.
+
+## I-2026-12-14-118 — VERIFY_I-2026-12-14-117 회신(통과, 보정 1·기록 정정 1) 반영: 0 대안의 반복 안 쓰기를 뿌리 수준으로, 정적 꼴 수 "위 한계" 정정
+
+1. **받은 것**: VERIFY_I-2026-12-14-117(통과).
+   - 보정: `snap["loops"]`(`_loop_written`)는 Identifier 뿌리 이름만 잡는다. 반복 안에서 검사 뒤 storage 포인터·호출 결과·sstore 로 쓰면 둘째 회차부터 0 이 거짓일 수 있다.
+   - 기록 정정: 정적 꼴 수는 위 한계가 아니다.
+   - 판 문자열은 d2-b.13 그대로, 케이스 재생성은 필요 없다(검증 세션 지시).
+   - 사본: runlogs/I-2026-12-14-118/before/(z3_ast d381d0e06ed4·ast_conds b733399da6e2·DECISIONS 178420473816·test_gen_cases 2aee998df426).
+2. **보정**
+   - ast_conds.py b733399da6e2 → 7e6ddd118146
+     - `Walk._loop_any(loop)`: 반복 문장 안 쓰기의 뿌리를 `_write_any` 와 같은 규칙으로 센다. 상태 변수 = 이름, storage 지역·파라미터·호출 결과를 거친 쓰기·Yul sstore = "*".
+     - 요청 범위에 더해, 반복 안에서 부르는 함수(내부·기반·라이브러리·this.f — 선언과 가장 파생된 구현 둘 다)와 그 modifier 본문까지 본다. 방문 상한 400.
+       - 까닭: callee 안 쓰기도 같은 빈틈이다. `_loop_written` 은 callee 로 내려가지 않는다.
+     - 반복마다 `_loops_any` 스택에 넣고 스냅숏 `loops_any` 로 싣는다. `_write_any` 는 담을 집합(into)을 받게 했다(기본은 `_written_any`, 동작 같음).
+   - z3_ast.py d381d0e06ed4 → 193dd4c0fff7: `_zero_mark` 는 뿌리가 loops_any 에 있거나 "*" 가 있으면 붙이지 않는다.
+   - loops_any 를 읽는 곳은 `_zero_mark` 하나뿐이다.
+3. **회귀**
+   - test_gen_cases ok 215 PASSED(test_gen_cases_1.log). test_gen_cases.py 2aee998df426 → 4a2c2793bcea.
+     - 새 음성 둘: loopPtr(반복 안, 검사 뒤 `PG storage p = pgG[k]; p.u = true;`)·loopCall(반복 안, 검사 뒤 `_markG(k)` → `cgG[k] = true`).
+     - 출력 꼬리표는 zneg 의 머리 "(I-117)" 를 그대로 쓴다(①′·①″ 로 구별).
+   - 돌연변이(mut118.py → mut118.log): 최종 코드에서 일곱 음성 모두 unfilled_zero 가 없고, 그 조건 하나를 끄면 일곱 모두 생긴다.
+     - loopPtr·loopCall 은 loops_any 만 비운 코드에서 깨진다. I-117 코드도 이 둘에 0 을 붙였다는 뜻이다.
+   - test_gen_cap·test_key_rewrite·test_slot_audit·test_dataset_regressions rc=0, FAIL 0(regress/).
+4. **케이스 영향**
+   - 0 대안을 쓴 5 케이스(defs_zero5.txt)를 최종 코드로 다시 만들었다(cases_zero5). generator 블록 제외 전체 JSON 이 I-116 케이스와 5/5 같다.
+   - I-116 의 cases_t1b_b13·cases_pilot_b13 은 보정 전 코드(z3_ast 5833284763f8·ast_conds c2738e925feb)로 만들었다. 보정은 표지를 빼기만 하므로 그대로 쓸 수 있다.
+5. **정적 꼴 수**(scan_zero.py·run_zero.py, 최종 코드 → zero_static.json 1de4678a5268)
+   - 0 대안을 쓰는 함수 52(그대로).
+   - opaque 가 남지 않는 검사: 26 함수·28 검사(I-117 27·29).
+   - 다른 opaque 가 남는 검사: 29 함수·38 검사(I-117 28·37).
+   - 함수별 비교로 바뀐 것은 하나다: TestNFT.createSet(Hacken-Valhalla mynft.sol 6211:467:12).
+     - 반복 안 `transferFrom` 이 callee(_transfer·_approve)에서 `_owners`·`_tokenApprovals` 를 쓴다. 그래서 그 둘을 0 으로 보지 않는다. `_operatorApprovals` 만 남는다.
+     - 같은 토큰이 두 번 들면 둘째 회차의 0 이 거짓이었을 실제 사례다(callee 안 쓰기를 따라간 덕에 잡음).
+6. **기록 정정**(VERIFY_I-117 3)
+   - I-116 §8·I-117 §6 과 DECISIONS 27-61 이 정적 꼴 수를 "위 한계 근사(실제 수는 이보다 작거나 같다)"라 적은 것은 틀렸다.
+   - 정적 걸음은 is_var = 참이라 렌더되는 키가 모두 ref 로 번역된다. 그래서 실제 케이스에서 not_slot 이 되는 잎(생성기가 비워 변수가 아닌 `opG[o][sp]` 등)의 0 대안을 세지 않는다. 실제 수가 더 클 수 있다.
+   - 바른 뜻: path_unresolved 잎 기준 근사이고 위 한계가 아니다. t1b·파일럿에서 0 을 쓴 5 케이스는 모두 52 안에 있었다.
+   - runlog 의 scan_zero.py 머리말(I-116·I-117·I-118 사본)은 그대로 두고 여기에 정정을 적는다.
+7. **문서**: DECISIONS.md 178420473816 → e38f213465f2. 27-61 에 다음을 고치고 더했다.
+   - (가) 반복 안 쓰기를 뿌리 수준으로 센다는 문구.
+   - 정적 꼴 수의 뜻 정정과 판별 수 흐름(I-116 → I-117 → I-118).
+   - 음성 일곱·ok 215·5 케이스 바이트 같음(두 번 확인). 출처 I-116·I-117·I-118.
+   - make_cases 225a7d9b47b5·base_point 8e388b7f02ee·gen_cases 3eea8b1f781a·CASE_SCHEMA d761a335b50c 는 그대로다. VERSION 은 d2-b.13.
+8. **동결·다음**
+   - 생성기 변경은 이것으로 끝이고, 검증을 기다린다.
+   - 검증·커밋 뒤 baseline 이 t1b 를 다시 실행하고, tuning_v2 를 이 코드로 생성한다.

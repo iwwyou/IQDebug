@@ -1,0 +1,346 @@
+{
+ "case_id": "OUSDResolutionUpgrade_f4fee278::OUSDResolutionUpgrade.creditsBalanceOfHighres(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f|Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/token/OUSDResolutionUpgrade.sol|OUSDResolutionUpgrade|2807:322:0",
+ "target": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/token/OUSDResolutionUpgrade.sol",
+ "file": "norm_sources/OUSDResolutionUpgrade_f4fee278/OUSDResolutionUpgrade.sol",
+ "contract": "OUSDResolutionUpgrade",
+ "function": "creditsBalanceOfHighres",
+ "sig": "creditsBalanceOfHighres(address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_account",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_rebasingCreditsPerToken",
+   "slot": "_rebasingCreditsPerToken",
+   "value": 10,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000009f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_creditBalances[a1]",
+   "index_sources": [
+    "_account"
+   ],
+   "slot": "_creditBalances[_account]",
+   "value": 20,
+   "storage": {
+    "slot": "0xdfd5ac5dd8e12d5314ab3139c64406cbfc67c60e92f92651c92efa56ed8ea393",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "isUpgraded[a1]",
+   "index_sources": [
+    "_account"
+   ],
+   "slot": "isUpgraded[_account]",
+   "value": 30,
+   "storage": {
+    "slot": "0x58737289e35db5ce9c23e090c539d1e1852c34c72917d7ece6042b8cabb8eaad",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "nonRebasingCreditsPerToken[a1]",
+   "index_sources": [
+    "_account"
+   ],
+   "slot": "nonRebasingCreditsPerToken[_account]",
+   "value": 0,
+   "storage": {
+    "slot": "0xe586c694dc37b699a99a9fa05398fdec899161fc7bc470b1337ab7daad75f103",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_rebasingCreditsPerToken",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_creditBalances[_account]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "isUpgraded[_account]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "nonRebasingCreditsPerToken[_account]",
+    "center": 0,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "OUSDResolutionUpgrade.sol",
+      "line": 124,
+      "src": "OUSDResolutionUpgrade.sol:3254:177"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_account": {
+   "t": "address",
+   "id": 65537
+  },
+  "_rebasingCreditsPerToken": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_creditBalances[_account]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "isUpgraded[_account]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "nonRebasingCreditsPerToken[_account]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.13",
+  "centers": {
+   "nonRebasingCreditsPerToken[_account]": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "OUSDResolutionUpgrade.sol",
+     "line": 124,
+     "src": "OUSDResolutionUpgrade.sol:3254:177"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_account": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.13",
+  "engine_commit": "7528fcf04d0d2ce52524defac0d55363386fed46",
+  "slot_fingerprint": "4a3b685152311981",
+  "source_sha256": {
+   "OUSDResolutionUpgrade.sol": "789886599af3d891c8d02a69f1767c219a751aacc94a42e3bae198f4f6bd1385"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

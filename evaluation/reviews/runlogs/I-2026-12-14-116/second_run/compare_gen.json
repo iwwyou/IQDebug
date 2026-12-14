@@ -1,0 +1,274 @@
+[
+ {
+  "set": "t1b150",
+  "counts": {
+   "fn_cause_가": 3,
+   "fn_changed": 3,
+   "fn_completeness_changed": 0,
+   "fn_engine_check_changed": 0,
+   "fn_record_only": 147,
+   "fn_unfilled_changed": 0,
+   "fn_values_changed": 3,
+   "fn_with_unfilled_zero": 4,
+   "fn_z3_status_changed": 3,
+   "functions": 150,
+   "receiver_unresolved_rows_new": 0,
+   "receiver_unresolved_rows_old": 0,
+   "record_only_key:base_point": 147
+  },
+  "rows": [
+   {
+    "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol|ERC721|3782:320:3",
+    "fn": "ERC721.safeTransferFrom",
+    "diff": {
+     "S:_tokenApprovals[10]": [
+      "a4",
+      "sender"
+     ]
+    },
+    "unfilled_added": [],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "partial",
+     "partial"
+    ],
+    "z3": [
+     "kept",
+     "changed"
+    ],
+    "z3_changed_slots": [
+     "_tokenApprovals[tokenId]"
+    ],
+    "unfilled_zero": [
+     {
+      "roots": [
+       "_operatorApprovals"
+      ],
+      "kind": "require",
+      "where": {
+       "file": "ERC721.sol",
+       "line": 186,
+       "src": "ERC721.sol:3943:103"
+      }
+     }
+    ],
+    "causes": [
+     "가"
+    ]
+   },
+   {
+    "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|3339:279:7",
+    "fn": "ERC721.transferFrom",
+    "diff": {
+     "S:_tokenApprovals[10]": [
+      "a4",
+      "sender"
+     ]
+    },
+    "unfilled_added": [],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "partial",
+     "partial"
+    ],
+    "z3": [
+     "kept",
+     "changed"
+    ],
+    "z3_changed_slots": [
+     "_tokenApprovals[tokenId]"
+    ],
+    "unfilled_zero": [
+     {
+      "roots": [
+       "_operatorApprovals"
+      ],
+      "kind": "require",
+      "where": {
+       "file": "lib/ERC721.sol",
+       "line": 158,
+       "src": "lib/ERC721.sol:3469:103"
+      }
+     }
+    ],
+    "causes": [
+     "가"
+    ]
+   },
+   {
+    "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|3627:179:7",
+    "fn": "ERC721.safeTransferFrom",
+    "diff": {
+     "S:_tokenApprovals[10]": [
+      "a4",
+      "sender"
+     ]
+    },
+    "unfilled_added": [],
+    "unfilled_removed": [],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "completeness": [
+     "partial",
+     "partial"
+    ],
+    "z3": [
+     "kept",
+     "changed"
+    ],
+    "z3_changed_slots": [
+     "_tokenApprovals[tokenId]"
+    ],
+    "unfilled_zero": [
+     {
+      "roots": [
+       "_operatorApprovals"
+      ],
+      "kind": "require",
+      "where": {
+       "file": "lib/ERC721.sol",
+       "line": 183,
+       "src": "lib/ERC721.sol:3976:103"
+      }
+     }
+    ],
+    "causes": [
+     "가"
+    ]
+   }
+  ],
+  "unfilled_zero_fns": [
+   {
+    "fn": "BSB_StakingStrongStakers.getRewardsLeft",
+    "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol|BSB_StakingStrongStakers|6690:570:0",
+    "unfilled_zero": [
+     {
+      "roots": [
+       "depositedTokens",
+       "unclaimed"
+      ],
+      "kind": "IfStatement",
+      "where": {
+       "file": "BSB_StakingStrongStakers.sol",
+       "line": 516,
+       "src": "BSB_StakingStrongStakers.sol:11176:105"
+      }
+     }
+    ],
+    "z3": [
+     "kept",
+     "kept"
+    ]
+   },
+   {
+    "fn": "ERC721.safeTransferFrom",
+    "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol|ERC721|3782:320:3",
+    "unfilled_zero": [
+     {
+      "roots": [
+       "_operatorApprovals"
+      ],
+      "kind": "require",
+      "where": {
+       "file": "ERC721.sol",
+       "line": 186,
+       "src": "ERC721.sol:3943:103"
+      }
+     }
+    ],
+    "z3": [
+     "kept",
+     "changed"
+    ]
+   },
+   {
+    "fn": "ERC721.transferFrom",
+    "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|3339:279:7",
+    "unfilled_zero": [
+     {
+      "roots": [
+       "_operatorApprovals"
+      ],
+      "kind": "require",
+      "where": {
+       "file": "lib/ERC721.sol",
+       "line": 158,
+       "src": "lib/ERC721.sol:3469:103"
+      }
+     }
+    ],
+    "z3": [
+     "kept",
+     "changed"
+    ]
+   },
+   {
+    "fn": "ERC721.safeTransferFrom",
+    "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|3627:179:7",
+    "unfilled_zero": [
+     {
+      "roots": [
+       "_operatorApprovals"
+      ],
+      "kind": "require",
+      "where": {
+       "file": "lib/ERC721.sol",
+       "line": 183,
+       "src": "lib/ERC721.sol:3976:103"
+      }
+     }
+    ],
+    "z3": [
+     "kept",
+     "changed"
+    ]
+   }
+  ]
+ },
+ {
+  "set": "pilot100",
+  "counts": {
+   "fn_record_only": 100,
+   "fn_with_unfilled_zero": 1,
+   "functions": 100,
+   "receiver_unresolved_rows_new": 0,
+   "receiver_unresolved_rows_old": 0,
+   "record_only_key:base_point": 100
+  },
+  "rows": [],
+  "unfilled_zero_fns": [
+   {
+    "fn": "BSB_StakingSmartStakers.getRewardsLeft",
+    "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol|BSB_StakingSmartStakers|6687:571:0",
+    "unfilled_zero": [
+     {
+      "roots": [
+       "depositedTokens",
+       "unclaimed"
+      ],
+      "kind": "IfStatement",
+      "where": {
+       "file": "BSB_StakingSmartStakers.sol",
+       "line": 517,
+       "src": "BSB_StakingSmartStakers.sol:11174:105"
+      }
+     }
+    ],
+    "z3": [
+     "kept",
+     "kept"
+    ]
+   }
+  ]
+ }
+]

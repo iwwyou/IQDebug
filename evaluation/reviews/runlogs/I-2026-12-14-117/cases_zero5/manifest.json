@@ -1,0 +1,64 @@
+{
+ "summary": {
+  "generator": "d2-b.13",
+  "mode": "boundary",
+  "engine_commit": "7528fcf04d0d2ce52524defac0d55363386fed46",
+  "generated": "2026-12-14T08:31:10",
+  "scope": "defs_zero5.txt",
+  "irel": false,
+  "functions": 5,
+  "stage": {
+   "ok": 5
+  },
+  "func_timeout_s": 1200,
+  "target_timeout_s": 1800,
+  "cases": 5,
+  "invalid_cases": 0,
+  "kinds": {
+   "B0": 5
+  },
+  "cases_per_function": {
+   "1": 5
+  },
+  "with_direct_comparison": 0,
+  "ast_not_found": 0,
+  "slot_check_ast_only": 0,
+  "const_diff_functions": 0,
+  "completeness": {
+   "partial": 5
+  },
+  "unsupported_reason": {},
+  "unsupported_yul_detail": {},
+  "engine_check": {
+   "ok": 5
+  },
+  "unfilled_by": {
+   "tool": 5,
+   "generator": 17,
+   "unknown": 0
+  },
+  "evaluate_time_s": {
+   "n": 5,
+   "max": 0.379,
+   "p50": 0.193,
+   "p90": 0.379,
+   "mean": 0.238,
+   "over_60s": 0,
+   "at_or_over_limit": 0
+  },
+  "generation_cap_cases": {},
+  "completeness_engine_checked": {
+   "partial": 5
+  },
+  "completeness_generation_cap": {},
+  "functions_without_case": []
+ },
+ "cases": {
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getRewardsLeft()#B0": "BSB_StakingSmartStakers_c1079bac/BSB_StakingSmartStakers.getRewardsLeft__a9b5aa50__B0.json",
+  "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.getRewardsLeft()#B0": "BSB_StakingStrongStakers_afdcd890/BSB_StakingStrongStakers.getRewardsLeft__a9b5aa50__B0.json",
+  "ERC721_11a83c96::ERC721.safeTransferFrom(address,address,uint256,bytes)#B0": "ERC721_11a83c96/ERC721.safeTransferFrom__bab0abcb__B0.json",
+  "ERC721_60ccc710::ERC721.transferFrom(address,address,uint256)#B0": "ERC721_60ccc710/ERC721.transferFrom__f0cb3589__B0.json",
+  "ERC721_60ccc710::ERC721.safeTransferFrom(address,address,uint256)#B0": "ERC721_60ccc710/ERC721.safeTransferFrom__6109abde__B0.json"
+ },
+ "invalid": {}
+}

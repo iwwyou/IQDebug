@@ -6,7 +6,9 @@ baseline 쪽 원래 초안은 `evaluation/baselines/EXPERIMENT_PLAN.md` §6.1 �
 
 결정 근거: `evaluation/ROADMAP.md` §0.A-2·9·10, §0.1-3·4·6, §0.2-3·4, §0.B-8.
 
-**판 d2-b.12 — 경계 중심 케이스, 현행(2026-12-14, DECISIONS 27-59, LOG_impl I-115)** — d2-b.11 과 형식이 같다. 새 값: 빈칸 코드 `receiver_unresolved`(by generator — 수신자 주소를 풀지 못한 외부 반환 행이 같은 함수·반환 접근의 다른 값 행과 baseline 길을 가를 수 없어 비움), 기준점 중심의 `member`(enum 같음 검사의 멤버). 값 규칙: else 가 늘 revert 인 if-return 은 검사, 키 안 직선 callee·`payable(x)` 를 엔진 키로, 반복 시작 칸은 반복 상한 값을 받지 않음, enum 칸 같음 검사, 동적 배열 원소 칸 = 묶인 index 값, this.f() 본문의 빈칸 사유, 외부 반환을 거친 수신자 주소. `loop_bound_value` 에서 index·enum 0 규칙 칸을 뺀다(기록 정정).
+**판 d2-b.13 — 경계 중심 케이스, 현행(2026-12-14, DECISIONS 27-55 (다) 예외·27-61, LOG_impl I-116)** — d2-b.12 와 형식이 같다. 새 기록: `base_point.z3.unfilled_zero`(있을 때만 — `[{roots, kind, where}]`, `&&`·`||` 안 opaque 잎을 생성기가 비운 저장 칸의 기본값 0 으로 번역한 검사). 값 규칙: 그 번역으로 z3 가 맞추는 검사가 늘고, `receiver_unresolved` 는 주소 없는 행끼리 값이 둘 이상일 때만 비운다(하네스 기준과 같음).
+
+**판 d2-b.12 — 경계 중심 케이스(2026-12-14, DECISIONS 27-59, LOG_impl I-115)** — d2-b.11 과 형식이 같다. 새 값: 빈칸 코드 `receiver_unresolved`(by generator — 수신자 주소를 풀지 못한 외부 반환 행이 같은 함수·반환 접근의 다른 값 행과 baseline 길을 가를 수 없어 비움), 기준점 중심의 `member`(enum 같음 검사의 멤버). 값 규칙: else 가 늘 revert 인 if-return 은 검사, 키 안 직선 callee·`payable(x)` 를 엔진 키로, 반복 시작 칸은 반복 상한 값을 받지 않음, enum 칸 같음 검사, 동적 배열 원소 칸 = 묶인 index 값, this.f() 본문의 빈칸 사유, 외부 반환을 거친 수신자 주소. `loop_bound_value` 에서 index·enum 0 규칙 칸을 뺀다(기록 정정).
 
 **판 d2-b.11 — 경계 중심 케이스(2026-12-14, DECISIONS 27-57·27-58, LOG_impl I-110)** — d2-b.10 과 형식이 같다(새 필드 없음). 값 규칙만 바뀐다: z3 단계(27-55)의 결함 수정 넷 — 두 겹 if 의 탈출 갈래 인식, 정수 mapping 키 칸은 묶지 않음, 별칭은 검사 시점·storage 포인터 필드 쓰기는 뿌리 쓰기, 이름 있는 반환 변수 직선 대입 = 반환식. 파일럿(`Dataset/cases_b11`, manifest 47b0049b4da9): 분포 b10 과 같음(full 49·partial 25·unsupported 26, ok 87·yul 13), z3 kept 90·changed 10(칸 12)·partial 0, b10 대비 값이 바뀐 함수 4(GovernorBravoDelegate.propose·PrimitiveEngine.allocate·VotingEscrow.withdraw·Consideration.fulfillAdvancedOrder).
 

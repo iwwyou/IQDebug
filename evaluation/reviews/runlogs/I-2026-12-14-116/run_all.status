@@ -1,0 +1,10 @@
+test_gen_cases rc=0
+test_gen_cap rc=0 FAIL=0
+test_key_rewrite rc=0 FAIL=0
+test_slot_audit rc=0 FAIL=0
+test_dataset_regressions rc=0 FAIL=0
+t1b rc=0
+pilot rc=0
+done
+static rc=0
+all_done

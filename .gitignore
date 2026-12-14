@@ -73,6 +73,10 @@ evaluation/reviews/runlogs/**/count_repeat_alloc.jsonl
 evaluation/reviews/runlogs/**/work/
 #   하위 프로세스 묶음별 부분 결과(합친 파일 z3_scope*.json·순서 일치 검사가 따로 있음, I-2026-12-13-106) (2026-12-13)
 evaluation/reviews/runlogs/**/parts/
+#   개발 중 보정 전 코드로 만든 중간 생성 케이스(예: I-2026-12-14-116 first_run·second_run, 각 3.5 MB). 만든 코드가 커밋되지 않아 재현 대상이
+#   아니고 최종 케이스는 같은 runlog 의 cases_* 에 있다. 비교 결과(compare_gen.json)·생성 로그는 추적한다 (2026-12-14, 검증 세션)
+evaluation/reviews/runlogs/**/first_run/cases_*/
+evaluation/reviews/runlogs/**/second_run/cases_*/
 
 # 확인 묶음 봉인 폴더 —확인 묶음 목록과 그 여집합을 드러내는 생성 전수 점검 출력(목록 파일·manifest·_validate)을 둔다.
 #   생성기·하네스 고정 전에는 구현 세션이 읽지 않는다(DECISIONS 27-45 (라)(사)). 내용은 LOG_baseline 의 sha256 으로 대조한다.

@@ -941,15 +941,17 @@ class Builder:
         # (2026-12-14, LOG_impl I-115 (사), 검증 세션 판정) 수신자 주소를 풀지 못한 외부 반환 행은 baseline 이 같은 함수·반환 접근의 다른 값 행과
         #   길을 가를 수 없다(하네스 H2 cg2_receiver_ambiguous). 그런 묶음(같은 함수·반환 접근, 값이 둘 이상)의 주소 없는 행은 비운다(⊤, partial 로 드러남).
         #   묶음에 행이 하나이거나 값이 모두 같으면 길이 정해지므로 남긴다.
+        # (2026-12-14, LOG_impl I-116 (나), VERIFY_I-2026-12-14-115 보정 1) 값 수는 **주소 없는 행끼리만** 센다 — 하네스는 놓지 않은(주소 없는)
+        #   행끼리 값이 다를 때만 멈추고, 주소를 푼 행은 그 주소에 먼저 놓여 후보에서 빠진다. 예전엔 푼 행 하나·못 푼 행 하나의 값이 달라도 못 푼 행을 비웠다.
         grp = collections.defaultdict(list)
         for x in externals:
             ci = x.get("call") or {}
             grp[(ci.get("function"), ci.get("returns"))].append(x)
         drop = set()
         for _g, xs in grp.items():
-            if len(xs) > 1 and any(not (x.get("call") or {}).get("receiver_address") for x in xs) \
-                    and len({json.dumps(x.get("value"), sort_keys=True, default=str) for x in xs}) > 1:
-                drop |= {x["slot"] for x in xs if not (x.get("call") or {}).get("receiver_address")}
+            nr = [x for x in xs if not (x.get("call") or {}).get("receiver_address")]
+            if len(nr) > 1 and len({json.dumps(x.get("value"), sort_keys=True, default=str) for x in nr}) > 1:
+                drop |= {x["slot"] for x in nr}
         if drop:
             externals = [x for x in externals if x["slot"] not in drop]
             rng = [r for r in rng if r["slot"] not in drop]
@@ -1194,8 +1196,8 @@ UNFILLED_CODES = (
     ("저수준 호출 결과", "lowlevel_result", "tool"),
     ("gasleft()", "gasleft", "tool"),
     ("Yul 입력 밖 세계 읽기", "yul_world_read", "tool"),
-    ("구현 없는 internal 함수 호출", "unimplemented_call", "tool"),
-    ("외부 반환 칸의 수신자 주소를 풀지 못해", "receiver_unresolved", "generator"),   # (2026-12-14, LOG_impl I-115 (사))                  # (2026-12-13, LOG_impl I-106, D2-37)
+    ("구현 없는 internal 함수 호출", "unimplemented_call", "tool"),                  # (2026-12-13, LOG_impl I-106, D2-37)
+    ("외부 반환 칸의 수신자 주소를 풀지 못해", "receiver_unresolved", "generator"),   # (2026-12-14, LOG_impl I-115 (사))
     ("잔고 칸 없이 value 를 보낸다", "value_transfer_balance", "tool"),
     ("index 가 memory 복사본 등 지역 값이라", "local_copy_index", "generator"),
 )

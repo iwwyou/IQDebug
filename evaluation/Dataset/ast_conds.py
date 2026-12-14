@@ -174,11 +174,15 @@ class Walk:
         # (2026-12-12 사용자 결정, DECISIONS 27-34·27-35 — LOG_impl I-48) 외부 호출 기록: 컨트랙트 타입 수신자 호출(입력 칸 없음)과
         #   인터페이스 호출 지점별 인자(같은 IReturn 칸이 서로 다른 인자를 덮는지). 값은 정하지 않는다 — 생성기가 빈칸 행을 남긴다.
         self.contract_calls, self.iface_calls, self._loops = [], [], []
+        self._loops_any = []        # (I-118) 둘러싼 반복마다 그 안에서 쓰이는 상태 변수 뿌리(_loop_any — "*" = 뿌리 모름)
         # (2026-12-12, DECISIONS 27-37 (2)) 지역 memory struct 필드 ← 식 대입 기억(`reserveCache.aTokenAddress = reserve.aTokenAddress`)과
         #   함수가 돌려준 지역 변수(`return reserveCache;`) — 외부 호출 수신자를 진입 이름 식으로 풀 때 쓴다
         self._field_alias, self._ret_decl, self._last_ret = {}, None, None
         # (2026-12-12, DECISIONS 27-31·27-32 — 경계 중심 기준점 d2-b) 검사 조건(갈래 종류·그 앞에서 쓰인 이름)·배열 index 로 쓰인 칸·쓰인 이름
         self.checks, self.array_index_keys, self._written = [], set(), set()
+        # (I-117, VERIFY_I-2026-12-14-116 보정) 쓰인 상태 변수 뿌리 이름 — 왼쪽이 render 되지 않아도(`m[f(i)] = x`) AST 뿌리로 센다.
+        #   지역 storage 포인터·storage 파라미터를 거친 쓰기와 Yul sstore 는 뿌리를 몰라 "*". z3 단계의 0 대안(27-61)만 쓴다 — _written 은 그대로.
+        self._written_any = set()
         # (27-31 (다), VERIFY_I-54 지적) 폭 0 고정 대상: 진입 칸 → kind(loop_bound | array_index | mapping_key). 지역 변수 값 별칭·callee 반환식
         self.fixed_keys, self._val_alias, self._ret_expr, self._last_ret_expr = {}, {}, None, None
         # (2026-12-12, DECISIONS 27-40·27-41 — LOG_impl I-61) 입력 밖 값 읽기(env_reads)·value 전송·쓰기 전용 경로·memory 복사 키 풀이·AST 쪽 Yul 정적 판정
@@ -284,12 +288,14 @@ class Walk:
             loop = t in ("WhileStatement", "ForStatement", "DoWhileStatement")
             if loop:
                 self._loops.append(_loop_written(n))
+                self._loops_any.append(self._loop_any(n))
             self._unchecked += t == "UncheckedBlock"
             for ch in _sorted_children(n):
                 self._walk(ch, subst, depth, via, ctx_fn)
             self._unchecked -= t == "UncheckedBlock"
             if loop:
                 self._loops.pop()
+                self._loops_any.pop()
             if t == "FunctionCall" and depth < EXT_DEPTH:
                 self._descend(n, subst, depth, via, ctx_fn)
             self._arith_off = True                          # (I-106) 비교·읽기를 모으지 않는 깊이 — 산술 자리도 모으지 않는다
@@ -323,12 +329,14 @@ class Walk:
         loop = t in ("WhileStatement", "ForStatement", "DoWhileStatement")
         if loop:
             self._loops.append(_loop_written(n))
+            self._loops_any.append(self._loop_any(n))
         self._unchecked += t == "UncheckedBlock"
         for ch in _sorted_children(n):
             self._walk(ch, subst, depth, via, ctx_fn)
         self._unchecked -= t == "UncheckedBlock"
         if loop:
             self._loops.pop()
+            self._loops_any.pop()
         if t == "FunctionCall" and depth < EXT_DEPTH:
             self._descend(n, subst, depth, via, ctx_fn)
         self._post(n, subst)
@@ -428,6 +436,8 @@ class Walk:
         """(I-106) 이 시점의 지역 쓰기·둘러싼 반복에서 쓰이는 이름 — z3 번역이 지역 값 별칭을 이 시점 기준으로 푼다."""
         return {"local_written": frozenset(self._local_written),
                 "loops": frozenset(set().union(*self._loops) if self._loops else ()),
+                "written_any": frozenset(self._written_any),            # (I-117) 27-61 0 대안의 "그 자리 전 쓰기"
+                "loops_any": frozenset(set().union(*self._loops_any) if self._loops_any else ()),   # (I-118) 둘러싼 반복 안 쓰기(뿌리 수준)
                 # (I-110 (다)) 이 시점의 필드·포인터 별칭 — z3 번역은 걸음 끝 상태가 아니라 이것을 쓴다(나중 쓰기 `l.f = x` 가 앞 읽기에 끼던 결함)
                 "field_alias": dict(self._field_alias), "ptr_alias": dict(self._ptr_alias)}
 
@@ -557,19 +567,78 @@ class Walk:
         if r:
             self._written.add(re.split(r"[\[.]", r, 1)[0])
 
+    def _write_any(self, lhs, into=None):
+        """(I-117) 쓰기 왼쪽의 AST 뿌리 → _written_any(into 가 있으면 into). 상태 변수면 그 이름, storage 지역·파라미터면 "*"(뿌리 모름),
+        memory·값 지역은 무시."""
+        into = self._written_any if into is None else into
+        x = lhs
+        while isinstance(x, dict) and x.get("nodeType") in ("MemberAccess", "IndexAccess", "TupleExpression"):
+            if x.get("nodeType") == "TupleExpression":
+                for c in x.get("components") or []:
+                    self._write_any(c, into)
+                return
+            x = x.get("expression") if x.get("nodeType") == "MemberAccess" else x.get("baseExpression")
+        if not (isinstance(x, dict) and x.get("nodeType") == "Identifier"):
+            if isinstance(x, dict):
+                into.add("*")                               # 호출 결과 등을 거친 쓰기 — 뿌리 모름
+            return
+        d = self.ast.nodes.get(x.get("referencedDeclaration"))
+        if d is None or d.get("nodeType") != "VariableDeclaration":
+            return
+        if d.get("stateVariable"):
+            into.add(d.get("name"))
+        elif d.get("storageLocation") == "storage":
+            into.add("*")
+
+    def _loop_any(self, loop):
+        """(I-118, VERIFY_I-2026-12-14-117 보정) 반복 문장 안에서 쓰이는 상태 변수 뿌리 — _write_any 와 같은 규칙(상태 변수 = 이름,
+        storage 지역·파라미터·호출 결과를 거친 쓰기·Yul sstore = "*"). 반복 안에서 부르는 함수(내부·기반·라이브러리·this.f, 가장 파생된 구현과
+        선언 둘 다)와 그 modifier 본문까지 본다 — 둘째 회차에서는 반복 뒤쪽·callee 안 쓰기가 검사 "전"이다. 27-61 0 대안만 쓴다."""
+        out, seen = set(), set()
+        stack = [loop]
+        while stack:
+            x = stack.pop()
+            if isinstance(x, list):
+                stack.extend(x)
+                continue
+            if not isinstance(x, dict):
+                continue
+            t = x.get("nodeType")
+            if t == "Assignment":
+                self._write_any(x.get("leftHandSide"), out)
+            elif t == "UnaryOperation" and x.get("operator") in ("++", "--", "delete"):
+                self._write_any(x.get("subExpression"), out)
+            elif t == "InlineAssembly" and "'sstore'" in str(x.get("AST")):
+                out.add("*")
+            elif t in ("FunctionCall", "ModifierInvocation"):
+                e = x.get("expression") if t == "FunctionCall" else x.get("modifierName")
+                d = self.ast.nodes.get((e or {}).get("referencedDeclaration"))
+                if d is not None and d.get("nodeType") in ("FunctionDefinition", "ModifierDefinition"):
+                    for dd in (d, self._most_derived(d) if d.get("nodeType") == "FunctionDefinition" else None):
+                        if dd is not None and dd["id"] not in seen and len(seen) < 400:
+                            seen.add(dd["id"])
+                            stack.append(dd.get("body"))
+                            stack.extend(dd.get("modifiers") or [])
+            stack.extend(v for v in x.values() if isinstance(v, (dict, list)))
+        return out
+
     def _post(self, n, subst):
         """(27-37 (2)) 자식 순회 뒤: memory struct 필드 대입·반환 변수·호출 결과로 받은 지역 변수의 필드 별칭을 기억한다.
         (27-31) 진입 이름 쓰기(대입 왼쪽·증감·delete 의 뿌리)와 배열 index 로 쓰인 칸도 여기서 기록한다."""
         t = n.get("nodeType")
         self._note_arith(n, subst)                          # (I-106) 쓰기 기록보다 먼저 — `x -= y` 의 x 는 이 자리에서 아직 진입 값
+        if t == "InlineAssembly" and "'sstore'" in str(n.get("AST")):
+            self._written_any.add("*")                      # (I-117) Yul sstore — 어느 뿌리인지 모른다
         if t == "Assignment" or (t == "UnaryOperation" and n.get("operator") in ("++", "--", "delete")):
             self._note_local_write(n.get("leftHandSide") if t == "Assignment" else n.get("subExpression"), subst)
         if t == "Assignment":
             self._write_root(n.get("leftHandSide"), subst)
+            self._write_any(n.get("leftHandSide"))
             if n.get("operator") == "=" and (n.get("leftHandSide") or {}).get("nodeType") in ("IndexAccess", "MemberAccess"):
                 self.pure_write_paths.add(_raw(n.get("leftHandSide")).replace(" ", ""))
         elif t == "UnaryOperation" and n.get("operator") in ("++", "--", "delete"):
             self._write_root(n.get("subExpression"), subst)
+            self._write_any(n.get("subExpression"))
         elif t == "IndexAccess":
             self._note_index(n, subst)
         elif t == "FunctionCall" and n.get("kind") == "typeConversion":
