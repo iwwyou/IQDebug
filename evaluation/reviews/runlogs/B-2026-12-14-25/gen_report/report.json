@@ -1,0 +1,175 @@
+{
+ "population_label": "확인 묶음 제외 집합",
+ "run_meta": null,
+ "manifest_summary": {
+  "generator": "d2-b.13",
+  "mode": "boundary",
+  "engine_commit": "1ec7c9fb8a12f757dac55387062b3bfdcc64b415",
+  "generated": "2026-12-14T09:40:10",
+  "scope": "tuning_v2.defs.txt",
+  "irel": false,
+  "functions": 150,
+  "stage": {
+   "ok": 150
+  },
+  "func_timeout_s": 1200,
+  "target_timeout_s": 1800,
+  "cases": 150,
+  "invalid_cases": 0,
+  "kinds": {
+   "B0": 150
+  },
+  "cases_per_function": {
+   "1": 150
+  },
+  "with_direct_comparison": 0,
+  "ast_not_found": 0,
+  "slot_check_ast_only": 1,
+  "const_diff_functions": 28,
+  "completeness": {
+   "full": 83,
+   "partial": 40,
+   "unsupported": 27
+  },
+  "unsupported_reason": {
+   "yul": 15,
+   "eth_transfer": 6,
+   "library_storage_param": 6
+  },
+  "unsupported_yul_detail": {
+   "unparsed": 1,
+   "control": 2,
+   "state_op": 9,
+   "static:state_op": 1,
+   "pointer": 2
+  },
+  "engine_check": {
+   "ok": 136,
+   "yul_unsupported": 14
+  },
+  "unfilled_by": {
+   "tool": 130,
+   "generator": 35,
+   "unknown": 0
+  },
+  "evaluate_time_s": {
+   "n": 150,
+   "max": 100.395,
+   "p50": 0.086,
+   "p90": 0.456,
+   "mean": 0.909,
+   "over_60s": 1,
+   "at_or_over_limit": 0
+  },
+  "generation_cap_cases": {},
+  "completeness_engine_checked": {
+   "full": 83,
+   "partial": 40,
+   "unsupported": 27
+  },
+  "completeness_generation_cap": {},
+  "functions_without_case": []
+ },
+ "failed_rows": [],
+ "flagged_cases": [
+  {
+   "case_id": "NFTPermit_af064c40::NFTPermit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)#B0",
+   "kind": "B0",
+   "engine_check": "ok",
+   "completeness": "partial",
+   "unsupported_reason": null,
+   "unsupported_detail": null,
+   "unfilled": 2,
+   "unfilled_tool": 2,
+   "unfilled_generator": 0,
+   "unfilled_unknown": 0,
+   "baseline_ready": true,
+   "evaluate_s": 0.084,
+   "criterion_b_violations": 0,
+   "early_return": 0,
+   "base_conflicts": 1,
+   "invalid_reason": null,
+   "definition_id": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607|Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/core/mixins/NFTPermit.sol|NFTPermit|452:792:1"
+  },
+  {
+   "case_id": "BSB_StakingSoftStakers_f553f17d::BSB_StakingSoftStakers.withdraw2(uint256)#B0",
+   "kind": "B0",
+   "engine_check": "ok",
+   "completeness": "partial",
+   "unsupported_reason": null,
+   "unsupported_detail": null,
+   "unfilled": 1,
+   "unfilled_tool": 1,
+   "unfilled_generator": 0,
+   "unfilled_unknown": 0,
+   "baseline_ready": true,
+   "evaluate_s": 4.45,
+   "criterion_b_violations": 0,
+   "early_return": 7,
+   "base_conflicts": 4,
+   "invalid_reason": null,
+   "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol|BSB_StakingSoftStakers|15741:1251:0"
+  },
+  {
+   "case_id": "ABDKMath64x64_f7d63bf3::ABDKMath64x64.log_2(int128)#B0",
+   "kind": "B0",
+   "engine_check": "ok",
+   "completeness": "full",
+   "unsupported_reason": null,
+   "unsupported_detail": null,
+   "unfilled": 0,
+   "unfilled_tool": 0,
+   "unfilled_generator": 0,
+   "unfilled_unknown": 0,
+   "baseline_ready": true,
+   "evaluate_s": 0.998,
+   "criterion_b_violations": 0,
+   "early_return": 0,
+   "base_conflicts": 1,
+   "invalid_reason": null,
+   "definition_id": "Hacken-Splash/splash-core-b38add0749f450a528197909005f6666cf609960|Hacken-Splash/splash-core-b38add0749f450a528197909005f6666cf609960/src/utils/ABDKMath64x64.sol|ABDKMath64x64|8378:982:0"
+  },
+  {
+   "case_id": "FlashLoanLogic_cbeffac2::FlashLoanLogic.executeFlashLoan(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,struct DataTypes.FlashloanParams)#B0",
+   "kind": "B0",
+   "engine_check": "ok",
+   "completeness": "unsupported",
+   "unsupported_reason": "library_storage_param",
+   "unsupported_detail": null,
+   "unfilled": 39,
+   "unfilled_tool": 26,
+   "unfilled_generator": 13,
+   "unfilled_unknown": 0,
+   "baseline_ready": true,
+   "evaluate_s": 1.94,
+   "criterion_b_violations": 0,
+   "early_return": 19,
+   "base_conflicts": 2,
+   "invalid_reason": null,
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/FlashLoanLogic.sol|FlashLoanLogic|2042:3936:22"
+  }
+ ],
+ "case_files": [
+  "NFTPermit_af064c40/NFTPermit.permit__7ab5941d__B0.json",
+  "BSB_StakingSoftStakers_f553f17d/BSB_StakingSoftStakers.withdraw2__a8f62303__B0.json",
+  "ABDKMath64x64_f7d63bf3/ABDKMath64x64.log_2__d6a64398__B0.json",
+  "FlashLoanLogic_cbeffac2/FlashLoanLogic.executeFlashLoan__756594ec__B0.json"
+ ],
+ "evaluate_over_60s": [
+  {
+   "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|7292:457:1",
+   "evaluate_sum_s": 100.395,
+   "evaluate_max_s": 100.395,
+   "evaluate_runs": 1,
+   "time_s": {
+    "analyze": 4.313,
+    "structure": 0.161,
+    "z3": 0.025,
+    "build": 0.034,
+    "evaluate": [
+     100.395
+    ]
+   }
+  }
+ ]
+}

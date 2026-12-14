@@ -1,0 +1,75 @@
+  25/119 (122s)
+  50/119 (238s)
+  75/119 (312s)
+  100/119 (481s)
+  119/119 (533s)
+{
+ "generator": "d2-b.13",
+ "mode": "boundary",
+ "engine_commit": "1ec7c9fb8a12f757dac55387062b3bfdcc64b415",
+ "generated": "2026-12-14T09:40:10",
+ "scope": "tuning_v2.defs.txt",
+ "irel": false,
+ "functions": 150,
+ "stage": {
+  "ok": 150
+ },
+ "func_timeout_s": 1200,
+ "target_timeout_s": 1800,
+ "cases": 150,
+ "invalid_cases": 0,
+ "kinds": {
+  "B0": 150
+ },
+ "cases_per_function": {
+  "1": 150
+ },
+ "with_direct_comparison": 0,
+ "ast_not_found": 0,
+ "slot_check_ast_only": 1,
+ "const_diff_functions": 28,
+ "completeness": {
+  "full": 83,
+  "partial": 40,
+  "unsupported": 27
+ },
+ "unsupported_reason": {
+  "yul": 15,
+  "eth_transfer": 6,
+  "library_storage_param": 6
+ },
+ "unsupported_yul_detail": {
+  "unparsed": 1,
+  "control": 2,
+  "state_op": 9,
+  "static:state_op": 1,
+  "pointer": 2
+ },
+ "engine_check": {
+  "ok": 136,
+  "yul_unsupported": 14
+ },
+ "unfilled_by": {
+  "tool": 130,
+  "generator": 35,
+  "unknown": 0
+ },
+ "evaluate_time_s": {
+  "n": 150,
+  "max": 100.395,
+  "p50": 0.086,
+  "p90": 0.456,
+  "mean": 0.909,
+  "over_60s": 1,
+  "at_or_over_limit": 0
+ },
+ "generation_cap_cases": {},
+ "completeness_engine_checked": {
+  "full": 83,
+  "partial": 40,
+  "unsupported": 27
+ },
+ "completeness_generation_cap": {},
+ "functions_without_case": []
+}
+출력: evaluation\baselines\tuning\cases_tuning_v2 (이전 폴더는 이번 결과로 통째로 바뀌었다 — `_export` 는 export_cases_csv.py 로 다시 만든다)

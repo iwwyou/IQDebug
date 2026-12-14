@@ -22,6 +22,10 @@
   (나) 외부 반환 칸이 빈칸이라 mock 기본 반환이 정한 검사, 그리고 수신자 동작(ETH 보내기·mock revert)은 ② 다.
   (다) 저장·파라미터 쪽 칸이 빈칸(생성기 빈칸 코드)이거나 케이스가 표현하지 못하는 칸(unsupported)이라 멈춘 것은 ⑧ 이다.
        why 에 빈칸 코드를 적는다.
+  (라) internal·private 대상을 하네스 감싸개(__exposed)로 불러서, calldata 를 직접 읽은 값(Yul calldataload·calldatacopy·
+       calldatasize, msg.data·msg.sig)이 원래 외부 입구와 달라 멈춘 것은 H 단계가 모두 ok 여도 ⑦ 이다(손 판정).
+       멈춘 문장이나 그 조건이 그 읽기에 기대는 것을 실행 기록·원문으로 확인하고 why 에 적는다
+       (B-2026-12-14-27, 사용자 결정 — 검증 세션 전달, ConsiderationInternal 사례).
 
 자동 판정과 손 판정:
   - panic 이고 exit.cause == "target" 이면 코드로 정한다(0x11·0x12 → ①b, 0x21 → ⑤, 0x32 → ⑥, 그 밖 → ⑧).
@@ -52,7 +56,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXEC = os.path.join(HERE, "results", "exec")
 WORK = os.path.join(HERE, "work")
-TOOL_VERSION = "stop-causes-3"
+TOOL_VERSION = "stop-causes-4"
 
 CLASSES = ("①a", "①b", "②", "③", "④", "⑤", "⑥", "⑦", "⑧")
 PANIC_AUTO = {"0x11": "①b", "0x12": "①b", "0x21": "⑤", "0x32": "⑥"}
@@ -228,7 +232,9 @@ def evidence(row, case):
 
 def case_inputs_flat(case):
     """케이스 입력을 칸 → 값 사전으로 편다(inputs_changed 비교용, B-2026-12-13-150).
-    sender·value·context, 파라미터(값 또는 fields 의 경로 값·길이), state 경로 값, externals 칸 값, unfilled 칸 사유 code."""
+    sender·value·context, 파라미터(값 또는 fields 의 경로 값·길이), state 경로 값·동적 배열 길이 줄(length),
+    externals 칸 값·수신자 주소(call.receiver_address), unfilled 칸 사유 code.
+    (B-2026-12-14-23: state 의 length 줄과 call.receiver_address 가 빠져 있어 이 둘만 바뀐 케이스를 "입력 같음"으로 셌다.)"""
     out = {"sender": case.get("sender"), "value": case.get("value")}
     for k, v in (case.get("context") or {}).items():
         out["context." + k] = v
@@ -242,9 +248,13 @@ def case_inputs_flat(case):
         else:
             out["param." + p["name"]] = p.get("value")
     for s in case.get("state") or []:
-        out["state." + str(s.get("path"))] = s.get("value")
+        if "length" in s:
+            out["state." + str(s.get("path")) + ".length"] = s["length"]
+        if "value" in s or "length" not in s:
+            out["state." + str(s.get("path"))] = s.get("value")
     for x in case.get("externals") or []:
         out["external." + str(x.get("slot"))] = x.get("value")
+        out["external." + str(x.get("slot")) + ".receiver_address"] = (x.get("call") or {}).get("receiver_address")
     for u in case.get("unfilled") or []:
         out["unfilled." + str(u.get("slot"))] = u.get("code")
     return out

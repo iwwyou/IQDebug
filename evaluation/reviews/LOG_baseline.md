@@ -4157,3 +4157,219 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 같은 타깃 파일은 최대 2 함수(119 타깃)다. 7 모양은 need 0 이다.
 4. 다음: d2-b.12 검증과 t1b 재확인 뒤에 tuning_v2 를 생성한다. 그때까지 대기한다.
 5. 상태: 기록 항목.
+
+## B-2026-12-14-21 — d2-b.13 시작 신호 기록, t1b 다시 생성 시작
+
+1. 검증 세션 신호: 생성기 d2-b.13 이 확정·커밋되었다(1ec7c9f, DECISIONS 27-61, VERIFY_I-2026-12-14-116·117·118).
+   - 사용자 결정 A 원문(검증 세션 전달): "A: 빈 저장 칸을 0으로 보고 맞춤 (Recommended)".
+   - 순서: t1b 다시 생성·실행(수정 확인용, 묶음 수에 들지 않음) → tuning_v2 생성·실행(첫 셈 묶음).
+2. 시작 전 확인(gen_sweep 함수 사용):
+   - HEAD 1ec7c9f. 생성기 폐포 16 파일 + 엔진 경로 22 의 dirty 는 0 이다. 폐포에 z3_plan.py 가 들어 있다.
+   - 7224406..1ec7c9f 사이 엔진 경로(Parser·Analyzer·Interpreter·Domain·Utils·Dependencies·engine_api.py) diff 는 없다. 생성기 쪽은 ast_conds·base_point·make_cases·z3_ast 가 바뀌었다.
+   - deps 지문 105a0027f912(415 타깃), z3 5.5.0, base_point VERSION d2-b.13, anvil·forge 0 이다.
+   - 하네스: case_v2 9040f2f4d13e, run_exec_v2 551b76eb9e10, exec_record bdc656238324, common 50096fa4d71f, stop_causes 030c6c91b565.
+3. defs: tuning/tuning_v1b.defs.txt 1f6e4f02e41a 를 그대로 쓴다. 구현 세션의 runlogs/I-2026-12-14-116/defs_t1b.txt(d3eadd116fef)와 줄 순서·끝 문자만 다르고 집합은 같다(150).
+4. 명령(저장소 뿌리): `gen_cases.py --boundary --defs evaluation/baselines/tuning/tuning_v1b.defs.txt --out evaluation/baselines/tuning/cases_tuning_v1b_b13 --commit 1ec7c9fb8a12f757dac55387062b3bfdcc64b415 --timeout 1800`.
+   - env: PYTHONIOENCODING=utf-8, IQDEBUG_SOLC_DIR=evaluation/solc, IQDEBUG_GEN_FUNC_TIMEOUT=1200. t1b 첫 생성과 같다.
+   - 로그는 tuning/cases_tuning_v1b_b13.gen.log 다. 옛 cases_tuning_v1b 는 그대로 둔다.
+5. 다음: 끝나면 generator 블록을 빼고 runlogs/I-2026-12-14-116/cases_t1b_b13(manifest bd29bd05d651)과 대조한다. 다르면 실행 전에 검증 세션에 알린다.
+6. 상태: 기록 항목(생성 중).
+
+## B-2026-12-14-22 — t1b d2-b.13 생성 끝남(구현 세션 케이스와 내용 같음), 실행 t1b_b13 시작
+
+1. 생성(B-21 4): 종료 코드 0. 출력 tuning/cases_tuning_v1b_b13(manifest e203d5021e18), 로그 cases_tuning_v1b_b13.gen.log 2312e9e74a19.
+   - 요약: 150 함수 stage ok 150, 케이스 150, invalid 0, engine_check ok 141·yul_unsupported 9, completeness full 80·partial 45·unsupported 25, 상한 도달 0.
+2. 구현 세션 케이스와 대조: `gen_sweep.py compare --prev runlogs/I-2026-12-14-116/cases_t1b_b13 --cur tuning/cases_tuning_v1b_b13` → runlogs/B-2026-12-14-22/compare_gen_vs_impl.json 696d6125c4ad.
+   - added·removed·content_changed·completeness·unfilled·validity·cap·engine_check·engine_check_first 모두 0 이다(내용 해시는 generator·generation_cap·engine_check.first 를 뺀다).
+   - manifest 는 summary 의 scope(defs 파일 이름)·generated·engine_commit·evaluate_time_s 만 다르다. 그래서 manifest 해시가 bd29bd05d651 과 다르다.
+3. 옛 t1b 케이스(d2-b.11)와 대조: compare_gen_b11_b13.json bfb799691cd4.
+   - content_changed 150 은 base_point.version 문자열(d2-b.11 → d2-b.13)이 모든 케이스에 들어 있어서다. 입력 값 바뀜은 실행 뒤 함수별 대조(stop_causes.inputs_changed)로 따로 본다.
+   - 판정이 바뀐 함수는 1 개다: Rewards.getTotalSupplyReward 가 full → partial 이고, 빈칸 3 개(getBlockNumber()·getPoolInfo()·getSupplierBalance(), unimplemented_call, tool)가 새로 생겼다. d2-b.12 에서 고친 `this.` 경로 빈칸 누락이다.
+4. 실행: harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v1b.json --cases ../tuning/cases_tuning_v1b_b13 --first 150 --no-perturb --out t1b_b13`(백그라운드). 하네스 case_v2 9040f2f4d13e, run_exec_v2 551b76eb9e10. 시작 전 anvil·forge 0 이다.
+5. 대조 준비: runlogs/B-2026-12-14-22/compare_t1b_b13.py e240e128fe83.
+   - 옛 기준은 t1b 에 t1b_hfix3 3 행을 덮어쓴 것이다.
+   - 함수마다 케이스 입력 바뀜, 케이스 기록(completeness·unsupported·unfilled) 바뀜, 상태(H 실패 이유 또는 exit 꼴), exit_shape, path_sig, depth, n_steps 를 비교한다.
+6. 다음 생성용 목록: tuning/tuning_v2.defs.txt 4f00bb1826c9(LF, 150 줄, tuning_v2.json 880625fac3e7 의 functions 순서).
+7. 상태: 기록 항목(실행 중).
+
+## B-2026-12-14-23 — t1b_b13 실행·함수별 대조, stop_causes 입력 비교 결함 수정, 27-58 한계 문구 옮김
+
+1. 실행(B-22 4): exit 0, done 519.1 s, 150 행. 끝난 뒤 anvil·forge 0 이다.
+   - 출력: results/exec/t1b_b13.jsonl 2fc5827d673f, .meta.json 4f94667847dd, .log acc5f044d433. meta: generator d2-b.13, manifest e203d5021e18, harness case_v2 9040f2f4d13e·run_exec_v2 551b76eb9e10, perturb false.
+   - 분포: 새 = normal 119, revert 24, panic 0x11 1, H3 unimplemented_reached 6. 옛(t1b + t1b_hfix3 3 행) = normal 115, revert 28, panic 0x11 1, H3 unimplemented_reached 5, H2 cg2_receiver_ambiguous 1.
+2. 대조 중 찾은 결함(하네스 측정 도구): stop_causes.case_inputs_flat 이 state 의 동적 배열 길이 줄(`{"path", "length"}`)과 externals 의 `call.receiver_address` 를 비교에 넣지 않았다.
+   - 그래서 AaveProtocolDataProvider.getReserveData(수신자 주소 a3·a4·a5·a6 만 바뀜)가 "입력 같음, 실행 다름"으로 나왔다. 길이 줄은 이번 t1b 케이스에 21 줄 있다.
+   - 고침: stop_causes.py 030c6c91b565 → c7ece1d8f1bb(CRLF 430). 사본은 runlogs/B-2026-12-14-23/before/stop_causes.py 이다.
+     - length 가 있는 state 줄은 `state.<path>.length` 로 넣는다. value 가 있거나 length 가 없는 줄은 예전처럼 `state.<path>` 로 넣는다.
+     - externals 마다 `external.<slot>.receiver_address` 를 더한다.
+     - TOOL_VERSION stop-causes-3 → stop-causes-4. 다른 곳은 그대로다.
+   - 지난 이어쓰기에 대한 영향: 옛·새 정의로 b10↔b9, b10h↔b10, b11↔b10h, b9↔b5_ga100c 의 100 함수씩을 다시 비교했다. "입력 같음"이 "입력 다름"으로 바뀌는 함수는 넷 모두 0 이다. 그래서 지난 판정 이어쓰기는 바뀌지 않는다. t1b↔t1b_b13 에서는 AaveProtocolDataProvider 1 함수만 바뀐다.
+3. 함수별 대조: `compare_t1b_b13.py t1b_b13 …`(e240e128fe83). 출력은 고치기 전 도구로 runlogs/B-2026-12-14-22/compare_t1b_b13.json 69ada82f126c, 고친 도구로 runlogs/B-2026-12-14-23/compare_t1b_b13_sc4.json 3767f3961f58 이다. 아래는 고친 도구 기준이다.
+   - only_in_one 0. 입력 같음 139 함수는 모두 상태·exit 꼴·path_sig·depth·n_steps 가 같다(다름 0). 기록만 바뀐 함수 0.
+   - 입력이 바뀐 함수 11:
+     - (가) 실행이 같음 4.
+       - AccessControl.grantRole(`_roles[..].members._inner._indexes[sender]`), CEther.borrow(`accountBorrows[sender]` 두 칸), RewardsManager.pendingRewardTokens(`poolInfo[0]` 두 칸)는 d2-b.12 칸 키 수정의 결과다. exit·path_sig·n_steps 가 같다.
+       - Rewards.getTotalSupplyReward: 빈칸 3(getBlockNumber()·getPoolInfo()·getSupplierBalance(), unimplemented_call, tool)이 새로 생겨 full → partial 이다(d2-b.12 (바)). 실행은 예전과 같이 H3 unimplemented_reached(getPoolInfo)다.
+     - (나) 고친 결함이 풀림 5.
+       - AaveProtocolDataProvider.getReserveData: H2 cg2_receiver_ambiguous → normal. 수신자 주소가 채워졌다(d2-b.12 (사)).
+       - SpaceMonkey.approve: `_isBlacklisted[sender]` 가 바뀌어 revert "You have no power here!"(옛 ⑧) → normal.
+       - StakefishServicesContract.depositOnBehalfOf: `_state` 가 바뀌어 revert "Validator already created"(옛 ⑤) → normal.
+       - ERC721.transferFrom: `_tokenApprovals[10]` 가 a4 → sender 로 바뀌어(d2-b.13) revert "caller is not owner nor approved"(옛 ①a) → normal.
+       - Borrowable.closeCreditLineInternal: 아래 (다)의 첫 항목이다.
+     - (다) 판정이 바뀜(새 멈춘 자리) 3.
+       - Borrowable.closeCreditLineInternal: revert '15'(Borrower.sol 52 줄 onlyIfActive, 옛 ⑧) → H3 unimplemented_reached(redeemAsset).
+         - 입력이 바뀌었다: borrower a1 → a2(creditLines[0].borrower 와 같음), creditLines[0].principal 30 → 0, isClosed 가 통과 쪽이다(d2-b.12 (마)).
+         - 그래서 modifier 와 require(principal == 0) 를 지나 구현 없는 internal 함수 redeemAsset() 에 닿는다. 케이스는 이 칸을 이미 빈칸 unimplemented_call(tool)로 적었고, 하네스 stub 이 revert 한다.
+         - 이 함수에서 H 실패가 새로 생겼다. 하지만 종류는 t1b 에 이미 있던 ⑦ unimplemented_reached(5 함수)와 같다. 새 H 실패 종류는 0 이다.
+       - ERC721.safeTransferFrom(address,address,uint256) 과 (…,bytes): `_tokenApprovals[10]` = sender 로 승인 검사(옛 ①a)를 지난다. 그 뒤 `_checkOnERC721Received` 의 try 문(TryStatement)에서 error_string 없이 revert 하고, cause 는 target_on_env_value 다.
+         - `to` = a2 는 env 기본 mock 주소다. isContract 의 extcodesize 가 빈칸(yul_world_read)이라 코드가 있다. onERC721Received 반환도 빈칸(nonview_return, tool)이라 mock 이 응답을 정한다.
+         - t1b 의 ve.safeTransferFrom(②)·ERC1155PresetMinterPauser.mintBatch(②)와 같은 꼴이다. 판정 기준 보충 (나)에 따라 ② 로 본다(baseline 판단).
+         - exit 꼴이 바뀌어 옛 판정은 이어 쓰지 않는다. t1b 재실행은 묶음 수에 들지 않으므로 독립 판정을 따로 열지는 검증 세션이 정해 달라.
+   - 기대("새 H 실패나 다른 판정 변화 0")와 다른 점: H 실패가 1 함수에서 새로 생겼고(Borrowable, 기존 종류 ⑦), 판정이 바뀐 함수가 ERC721 safeTransferFrom 2 개다. 셋 모두 고친 입력으로 앞 검사를 지나 다음 자리(구현 없는 함수, mock 수신자)에 닿은 것이다. 하네스·생성기의 새 결함 종류는 아니라고 본다.
+   - 정상 → 멈춤 0.
+4. 27-58 한계 문구 옮김(검증 세션 요청): EXPERIMENT_PLAN.md 68f954338fd6 → 339d605d518a(LF). 사본은 runlogs/B-2026-12-14-23/before/EXPERIMENT_PLAN.md 이다.
+   - 0.8 끝에 7 을 더했다. 내용은 27-58(z3 단계는 일반 자료흐름을 넣지 않음, sweep_v2 의 arith 합 9,760·풀리지 않음 5,624(57.6 %)·부호 있는 식 722(7.4 %)·번역 3,414(35.0 %), 까닭별 비율은 정적 분류라 논문 수치가 아님)와 27-59(미리 고정한 칸끼리의 관계, sweep_v2 3 함수)다.
+   - 집계에 걸리는 뜻도 적었다: 그 검사에서 멈춘 것은 분류표대로 세고, 튜닝 묶음 멈춤 규칙의 "새 결함 종류"로 세지 않는다. 정본은 DECISIONS 라고 밝혔다.
+5. 다음: 검증 세션이 정한 순서(t1b 재실행 → tuning_v2)대로 tuning_v2 생성을 바로 시작한다. 생성은 stop_causes 를 쓰지 않으므로 이 검증과 독립이다. 이 검증에서 생성기 결함이 나오면 생성을 다시 한다.
+   - 명령: `gen_cases.py --boundary --defs evaluation/baselines/tuning/tuning_v2.defs.txt --out evaluation/baselines/tuning/cases_tuning_v2 --commit 1ec7c9fb8a12f757dac55387062b3bfdcc64b415 --timeout 1800`. env 는 B-21 과 같고, 로그는 tuning/cases_tuning_v2.gen.log 다.
+   - 근거 파일(stop_causes --evidence)은 이 검증(stop-causes-4)이 통과한 뒤에 만든다.
+6. 상태: 검증 요청(2–4).
+
+## B-2026-12-14-24 — 검증 회신 기록(B-21–23 통과), t1b 재실행 최종 판정
+
+1. 검증 회신(VERIFY_B-2026-12-14-23): B-21–23 통과.
+   - 생성: generator·generation_cap·engine_check.first 를 빼면 150/150 같다. 분포도 보고와 같다.
+   - 함수별: 검증 세션은 입력 전체(sender·value·context·params·state·externals·addresses)로 비교했다. 입력 같음 140·바뀜 10 이다. 보고의 139/11 과 다른 것은 Rewards 하나다(빈칸 행만 바뀜 — 셈 방식 차이, 실행이 같다는 결론은 같음).
+   - stop-causes-4: 차이 셋(length·receiver_address·TOOL_VERSION)이 맞다. 지난 이어쓰기 영향 0, t1b 는 Aave 1 이다.
+   - EXPERIMENT_PLAN 0.8-7: 원문·수치·집계 뜻이 맞다.
+   - 새 멈춘 자리 셋: Borrowable 은 기존 ⑦ 이다. ERC721.safeTransferFrom ×2 는 판정 기준 보충 (나)에 따라 ② 에 동의한다. 셋 다 새 결함 종류도, 새 H 실패 종류도 아니다.
+   - 독립 판정은 열지 않는다(t1b 재실행은 묶음 수 밖, 근거는 검증 세션이 직접 확인).
+2. t1b 재실행 최종 판정: runlogs/B-2026-12-14-24/labels_t1b_b13_final.json b862a04b8215(만든 스크립트 make_labels_t1b_b13.py 4d894a83d2bf, stop-causes-4).
+   - t1b 최종 판정(labels_t1b_final 95d09cbdbd69)에서 exit 꼴이 같은 21 건은 이어 쓴다.
+   - ERC721.safeTransferFrom ×2 는 ②(baseline 판단, 검증 동의)다.
+   - 빠져 있던 판정 1 건(검증 확인 필요): ConsiderationInternal._prepareBasicFulfillmentFromCalldata.
+     - t1b 에서는 H1 harness_compile(⑦)이었다. H-b 수정(t1b_hfix3) 뒤 H1 을 지나 ConsiderationPure.sol 1397 줄 `revert InvalidBasicOrderParameterEncoding()` 에서 멈춘다(B-16 5). 그 새 자리의 판정을 그때 만들지 않았다.
+     - 근거: 감싼 함수 _assertValidBasicOrderParameterOffsets 는 assembly 로 calldataload(0x04) == 0x20, calldataload(0x224) == 0x240, calldataload(0x244) == 0x260 + 0x40·calldataload(0x264) 를 검사한다. 원래 외부 입구 fulfillBasicOrder 의 calldata 배치를 확인하는 것이다.
+     - 대상이 internal 이라 하네스 감싸개 __exposed(인자 6 개)로 부른다. 그래서 calldata 배치가 달라 검사가 거짓이 된다. 케이스는 unsupported(yul)이다.
+     - baseline 판단: ⑧ 이다. 케이스가 표현하지 못하는 칸(calldata 배치)이라 판정 기준 보충 (다)에 든다. 하네스가 internal 대상을 감싸개로 부르는 데서 오는 것이라 ⑦ 로 볼 여지도 있다. 다만 H 단계가 모두 ok 라 자동 ⑦ 은 아니다.
+   - 분포(150): 정상 119, ①a 3, ①b 1(panic 0x11 자동), ② 12, ③ 1, ④ 2, ⑦ 6, ⑧ 6. 멈춤 31 = revert 24 + panic 1 + H 6 이다.
+   - 옛 t1b 최종(①a 6, ①b 1, ② 10, ③ 1, ④ 2, ⑤ 1, ⑦ 8, ⑧ 7)에서 달라진 것:
+     - ①a −3: ERC721 셋. transferFrom 은 정상, safeTransferFrom 둘은 ② 가 되었다.
+     - ⑤ −1: Stakefish 가 정상이 되었다.
+     - ⑦ 8 → 6: hfix3 로 2 가 풀렸고, Aave 는 정상이 되었고, Borrowable 이 새로 ⑦ 이 되었다.
+     - ⑧ 7 → 6: SpaceMonkey 는 정상, Borrowable 은 ⑦ 로 빠졌고, ConsiderationInternal 이 ⑧ 로 들었다.
+3. tuning_v2 생성은 진행 중이다(B-23 5). 끝나면 stop-causes-4 로 실행하고 근거 파일을 만든다.
+4. 상태: 검증 요청(2 의 ConsiderationInternal 판정 1 건).
+
+## B-2026-12-14-25 — tuning_v2 생성 끝남, 실행 tv2 시작
+
+1. 생성(B-23 5): 종료 코드 0. 출력 tuning/cases_tuning_v2(manifest d2d38b0ce4f9), 로그 cases_tuning_v2.gen.log 9e73ebee048b. generator d2-b.13, engine_commit 1ec7c9f.
+   - 요약: 150 함수 stage ok 150, 케이스 150, invalid 0, 상한 도달 0, 케이스 없는 함수 0.
+   - engine_check ok 136·yul_unsupported 14, completeness full 83·partial 40·unsupported 27(yul 15·eth_transfer 6·library_storage_param 6), 빈칸 by tool 130·generator 35.
+   - evaluate 최대 100.4 s(VotingEscrow 7292:457:1), 60 s 넘는 함수 1.
+2. 생성 보고: `gen_sweep.py report` → runlogs/B-2026-12-14-25/gen_report/report.json 64aef75eaf83.
+   - failed_rows 0. flagged 4 는 모두 base_conflicts 다(criterion_b 위반 0, invalid 0): NFTPermit.permit 1, BSB_StakingSoftStakers.withdraw2 4, ABDKMath64x64.log_2 1, FlashLoanLogic.executeFlashLoan 2. 기준점 겹침 기록이고 sweep_v2 에서도 나오던 꼴이다. 실행 결과와 함께 본다.
+3. 실행: harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v2.json --cases ../tuning/cases_tuning_v2 --first 150 --no-perturb --out tv2`(백그라운드). 하네스 case_v2 9040f2f4d13e, run_exec_v2 551b76eb9e10. 시작 전 anvil·forge 0 이다.
+4. 다음: 끝나면 `stop_causes.py --run tv2 --evidence`(stop-causes-4)로 근거 파일을 만든다. 첫 셈 묶음이라 이어 쓸 판정은 없다(겹치는 함수 0). 그다음 검증 요청을 보낸다.
+5. 상태: 기록 항목(실행 중).
+
+## B-2026-12-14-26 — tv2(튜닝 묶음 2) 실행 결과, 하네스 실패 6(새 종류 1 — 하네스 결함), 손 판정 대상 27(판정 해시만)
+
+1. 실행(B-25 3): python 종료 코드 0, done 503.5 s, 150 행. 끝난 뒤 anvil·forge 는 0 이다.
+   - 출력(harness/results/exec): tv2.jsonl 3ad2a4f5e2e0, tv2.meta.json a0ab14b70291, tv2.log 98f4440c3f0e, tv2.plans/.
+2. 분포(150): normal 111, revert 27, panic 6(0x32 2·0x11 2·0x12 2, 모두 cause target — 자동 판정), H 실패 6.
+   - 케이스 completeness: full 83, partial 40, unsupported 27.
+3. H 실패 6(자동 ⑦):
+   - (가) H3 unimplemented_reached 5: CToken.getAccountSnapshot·CToken.exchangeRateCurrent(getCashPrior), DebtTokenBase.approveDelegation(_getUnderlyingAssetAddress), WrappedPosition.prefundedDeposit(_deposit)·_positionWithdraw(_withdraw). 아는 종류다. 케이스마다 그 칸이 빈칸 unimplemented_call(tool)이다.
+   - (나) H4_observe 1(처음 나온 종류): NFTPermit.permit. 하네스 결함이다.
+     - 증상: H1–H3 은 ok 이고 exit normal 인데, 대응된 문장이 0 이다(statements []). return_data 는 32 바이트 word 8 개가 모두 1 이다. env 기본 mock 의 기본 응답 꼴이다.
+     - 원인: 케이스 externals 의 `IERC721Ownable(address(this)).ownerOf()` 행이 receiver_address = "self"(값 a3)다. case_v2 는 receiver_address 가 있으면 그 주소에 install_mock 을 한다(1366–1377 행). "self" 는 _addr_int 가 배포 주소로 바꾸므로 대상 __H 의 코드가 mock 코드로 덮였다(materialize.cg2_mocks = {배포 주소 0x700b…: [0x6352211e]}). 그래서 tx 가 대상 코드 대신 mock 을 실행했다.
+     - 같은 꼴은 실행 중에 찾는 수신자에는 이미 막혀 있다("후보 주소에 실제 코드가 있으면 H2 실패"). 그러나 케이스가 주소를 준 행에는 그 확인이 없다. 조용히 틀린 실행을 H4 가 늦게 잡은 것이다.
+     - 규모: receiver_address = "self" 행은 tuning_v2 1(이 함수), t1b 0, 파일럿 cases_b11 0, sweep_v2(확인 묶음 제외 2,503 함수) 1 함수 1 행이다. sweep_v2 의 1 도 이 함수다.
+     - 소스: NFTPermit 은 abstract 이고 ownerOf 를 선언하지 않는다(ERC721 과 섞어 쓰는 mixin). 그래서 self 호출의 반환값을 케이스 값으로 줄 실제 코드가 대상 안에 없다.
+4. 손 판정 근거: `stop_causes.py --run tv2 --evidence`(stop-causes-4 c7ece1d8f1bb), carry 없음(튜닝 묶음 2 는 파일럿·v1b 와 겹치지 않는다).
+   - 근거 파일: runlogs/B-2026-12-14-25/tv2_evidence/evidence.json 72c625f7bc38. n 27, carried 0, n_to_judge 27, 원문 못 찾음 0.
+   - 생성 보고의 base_conflicts 4 함수 가운데 FlashLoanLogic.executeFlashLoan 만 손 판정 대상이고, 나머지 셋(NFTPermit·BSB withdraw2·ABDK log_2)은 대상이 아니다(H 실패·정상·panic 자동).
+5. baseline 독립 판정: runlogs/B-2026-12-14-25/baseline_labels_tv2.json sha256 c13dcb7547c932523d423a945104d0c6839ee9c8abf16045f7a8eef706251a18(만든 스크립트 make_baseline_labels_tv2.py 29612cc14054). 내용은 검증 세션 해시를 받은 뒤 공개한다. 손 판정에서 본 생성기 결함 후보도 그때 함께 낸다.
+6. 하네스 결함(3 (나))의 고침 — 결정 필요:
+   - (ㄱ) 명시적 실패만 넣음: 케이스가 준 수신자 주소에 코드가 있으면(대상·배포한 라이브러리) mock 을 놓지 않고 H2 실패 `cg2_receiver_has_code` 로 멈춘다. 실행 중 수신자 규칙과 같은 기준이다. NFTPermit 은 ⑦ 로 남는다.
+   - (ㄴ) self 수신자를 지원함: 대상에 그 selector 가 없으면 하네스 감싸개 __H 에 그 함수(케이스 값을 돌려줌)를 더한다. 대상에 이미 있으면 실제 코드가 돌고, 케이스 값은 쓰이지 않는다. IQDebug 쪽은 그 반환을 입력 a3 으로 받으므로, 두 쪽이 같은 입력인지는 따로 정해야 한다.
+   - 권고: (ㄱ)이다. 조용히 대상 코드를 덮는 것은 어느 쪽이든 고쳐야 하는 결함이고, (ㄱ)이 그 근본 원인을 막는다. (ㄴ)은 규모가 sweep_v2 에서 1 함수이고 입력 같음 정의를 새로 정해야 한다. 그래서 하지 않고 "self 수신자 = 한계"로 두는 쪽을 권한다. 한계로 두는 것은 사용자 결정이다.
+7. 셈: 하네스 쪽 새 결함 종류(3 (나))가 있으므로 tv2 의 연속 수는 0 이다. 손 판정 쪽 새 결함 종류는 대조 뒤에 정한다.
+8. 상태: 검증 요청(1–6). 6 은 사용자 결정 전달을 부탁한다.
+
+## B-2026-12-14-27 — 검증 회신 기록(B-24 통과), ConsiderationInternal ⑦(사용자 결정), 판정 기준 보충 (라), 부록 A.1 한계 한 줄
+
+1. 검증 회신(B-24): 분포·이어쓰기 통과.
+   - 검증 세션이 labels_t1b_b13_final 을 따로 다시 만들었다. exit 꼴이 같은 21 건은 옛 판정과 같고, 새 꼴은 ERC721 safeTransferFrom 2 건(②)이다. 자동 규칙까지 합친 분포가 보고와 같다(LockingVault 는 자동 ①b).
+   - ConsiderationInternal 판정이 빠진 것은 검증 세션도 t1b_hfix3 검증 때 놓쳤다고 했다.
+2. 사용자 결정(검증 세션 전달): ConsiderationInternal._prepareBasicFulfillmentFromCalldata 는 ⑦ 이다.
+   - 선택지: A ⑦(하네스 탓)로 세고 한계 기록 / B ⑧ 로 세고 한계 기록 / C 하네스가 미리 걸러 자동 ⑦.
+   - 사용자 원문: "내가 보기에도 이건 하네스 실패에 가까운 것 같은데", "너가 제안한대로 하는게 맞아보이긴 하는데", "2. ok" — A.
+   - 새 결함 종류로 세지 않는다(기록된 한계).
+3. t1b_b13 최종 판정 다시 만듦: runlogs/B-2026-12-14-27/labels_t1b_b13_final.json b7690a9b6a3f(스크립트 make_labels_t1b_b13.py 4b8f6ecd7e94 — B-24 판 4d894a83d2bf 을 복사해 그 한 건만 바꿈).
+   - 바뀐 것: 그 한 건의 class ⑧ → ⑦, why 앞에 "하네스 감싸개 호출 탓(H 단계는 통과)"을 넣고 근거 끝을 "원인은 입력이 아니라 하네스의 호출 방식이다. 판정 기준 보충 (라)"로 바꿈, src = 사용자 결정. B-24 판과 비교하면 24 건 중 그 1 건만 다르다.
+   - 분포(150): 정상 119, ①a 3, ①b 1, ② 12, ③ 1, ④ 2, ⑦ 7, ⑧ 5. B-24 판 b862a04b8215 은 기록으로 남긴다(대체됨).
+4. stop_causes.py 머리말 "판정 기준 보충"에 (라)를 더함: c7ece1d8f1bb → 9ff79a7c8e15(CRLF, before = runlogs/B-2026-12-14-27/before/stop_causes.py).
+   - 내용: internal·private 대상을 하네스 감싸개(__exposed)로 불러서, calldata 를 직접 읽은 값(Yul calldataload·calldatacopy·calldatasize, msg.data·msg.sig)이 원래 외부 입구와 달라 멈춘 것은 H 단계가 모두 ok 여도 ⑦ 이다(손 판정). 멈춘 문장이나 그 조건이 그 읽기에 기대는 것을 실행 기록·원문으로 확인하고 why 에 적는다.
+   - 머리말 문서만 바뀌고 코드는 그대로다(diff = 머리말 4 줄 추가). 그래서 TOOL_VERSION 은 stop-causes-4 그대로다((가)–(다) 때와 같은 방식). ⑦ 손 판정은 원래 CLASSES 에 있어 코드가 받는다.
+5. EXPERIMENT_PLAN 부록 A.1 "공통 한계" 줄 뒤에 하네스 한계 한 줄(+ 하위 2 줄)을 더함: 339d605d518a → c78c9abf25c4(LF, before = runlogs/B-2026-12-14-27/before/EXPERIMENT_PLAN.md).
+   - 내용: "internal 은 감싸개로 부르므로, 대상이 calldata 를 직접 읽으면 원래 입구와 다른 값을 본다." + 사용자 결정 원문 + 규모(검증 세션 AST 걸음: 2,653 함수 중 internal·private 1,014 의 7 함수가 자기 실행에서 calldata 를 직접 읽음, 늘 거짓이 되는 고정 위치 배치 검사는 Seaport 2 함수, 나머지 5 는 프록시 calldata 전달·메타 트랜잭션 보낸 사람 읽기).
+   - 규모 수치는 검증 세션이 센 것을 옮겨 적었다. baseline 이 다시 세지는 않았다.
+6. 상태: 검증 요청(3–5). tv2(B-25·26)는 검증 세션이 따로 판정하고 해시를 보낸다고 했다 — 기다린다. self 수신자 한계는 검증 세션이 사용자에게 묻는다.
+
+## B-2026-12-14-28 — 검증 회신 기록(B-27 통과)
+
+1. 검증 회신(B-27): 통과.
+   - 판정 파일 b7690a9b6a3f: B-24 판과 ConsiderationInternal ⑧ → ⑦ 1 건만 다르고 메타(tool·run·carried_from)가 같다. 분포·why·src 문구도 확인했다.
+   - stop_causes 9ff79a7c8e15: before 대비 머리말 (라) 4 줄만 더해졌고 코드는 그대로다. TOOL_VERSION 을 그대로 둔 것도 맞다.
+   - EXPERIMENT_PLAN c78c9abf25c4: A.1 공통 한계 뒤 3 줄, 사용자 원문·규모가 검증 세션이 보낸 것과 같다.
+2. t1b_b13 최종 판정은 runlogs/B-2026-12-14-27/labels_t1b_b13_final.json b7690a9b6a3f 로 확정한다.
+3. 상태: tv2(B-25·26) 검증 세션 판정 해시와 self 수신자 결정을 기다린다.
+
+## B-2026-12-14-29 — tv2 독립 판정 공개·대조(27 건 중 25 같음, 다름 2), 생성기 결함 후보
+
+1. 검증 세션 판정 해시를 받았다: evidence/verify/stop_causes_tv2/verify_labels_tv2.json sha256 2c239051bc1c9d0ca8c49a3723e67520f7a3ec8c302fd4847eeed6c15cf2c85b(근거 evidence.json 72c625f7bc38, 27 건, baseline 판정은 열지 않았다고 함). 파일을 열기 전에 sha256 이 같음을 확인했다.
+2. 공개: baseline 판정 runlogs/B-2026-12-14-25/baseline_labels_tv2.json sha256 c13dcb7547c932523d423a945104d0c6839ee9c8abf16045f7a8eef706251a18(B-26 에 적은 해시와 같음, 파일 그대로).
+3. 대조(case 순번·함수 이름으로 맞춤, 27 건 모두 짝 있음): 같음 25, 다름 2.
+   - #1 AniaLottery.lotteryDraw: baseline ③, 검증 ⑧ + 생성기 결함 후보.
+     - 같은 사실: require(_checkProjectExistById(projectId)), callee 는 `if (projects[id].id > 0) return true; return false;`. 기준점이 조기 return 회피로 projects[id].id = 0 을 골라 callee 가 false → require 실패.
+     - baseline 재검토: 검증 판정에 동의해 ⑧ 로 바꾼다. ③ 은 "저장값을 조합해 상태를 계산하는 함수(Governor state() 류)"인데, 이 callee 는 저장 칸 하나를 0 과 비교할 뿐이다. 그리고 생성기가 반대쪽을 능동적으로 골랐다. 그래서 "기준점이 잘못 잡은 단일 입력 검사"로 보는 것이 맞다. 27-60 (가)(참 갈래 return·거짓 갈래 revert 면 검사로 본다)와 같은 계열이다. 이번 것은 거짓 갈래가 revert 가 아니라 `return false` 이고, 그 반환값을 호출자가 require 하는 꼴이다.
+   - #18 Pool.repayWithATokens: baseline ③, 검증 ⑧ + 생성기 결함 후보(비트 플래그 검사, z3 untranslated bitop).
+     - 같은 사실: validateRepay 의 require(isActive) 에서 isActive 는 getFlags() 가 _reserves[a1].configuration.data(케이스 값 30)의 비트를 풀어 낸 값이다.
+     - baseline 의견: ③ 을 유지하자고 한다. 까닭 둘.
+       - (ㄱ) 선례: t1b 최종 판정(B-27 b7690a9b6a3f, 원래 labels_t1b_final)의 Pool.repayWithPermit 가 같은 getFlags 비트 풀기 꼴(configuration.data = 50)이다. 이것을 ③ 으로 판정했고 검증 세션이 agree 했다. tv2 만 ⑧ 로 두면 같은 꼴이 두 판정으로 갈린다.
+       - (ㄴ) 결함 종류로 세는 것: 비트 연산 번역 못 함은 DECISIONS 27-58 한계의 "z3 단계 쪽 한계 301(5% — storage 포인터 경로·깊이 상한·비트 연산)"에 이미 들어 있다. 그래서 새 결함 종류가 아니라 기록된 한계(EXPERIMENT_PLAN 0.8-7)로 본다.
+     - 검증 세션이 ⑧ 이 맞다고 보면, t1b repayWithPermit 도 함께 ⑧ 로 바꿔야 일관된다(t1b 분포 ③ 1 → 0, ⑧ 5 → 6). 어느 쪽이든 결함 종류 셈은 (ㄴ)에 따라 0 이라고 본다.
+4. 생성기 결함 후보(baseline 손 판정에서 본 것, 공개 전 B-26 에 "그때 함께 낸다"고 적은 것):
+   - (A) ARTHStablecoin.poolBurnFrom(#2, 두 판정 모두 ⑧ + 후보).
+     - 같은 modifier onlyNonBlacklisted 를 두 인자로 부른다: _burnFrom 은 _msgSender(), _burn 은 account.
+     - 기준점 centers 는 `_blacklisted[who]` 하나뿐이다(a1 = false). 보낸 사람 칸 `_blacklisted[sender]` = true 는 맞추지 않았다.
+     - 결함 꼴: 같은 검사를 다른 인자 묶음으로 거듭 부를 때 기준점이 한 묶음만 맞춘다.
+   - (B) AniaLottery.lotteryDraw(#1, 위 3).
+     - 결함 꼴: 조기 return 회피가, callee 의 반환값을 호출자가 검사(require)하는지 보지 않는다.
+   - 둘 다 새 결함 종류(코드 수정 필요, 27-58·27-59 한계 밖) 후보다. 확정은 검증 세션 대조 뒤.
+5. 판정이 정해지면 만들 분포(revert 27 손 판정 + 자동):
+   - #1 ⑧, #18 ③ 이면: ①a 2, ② 10, ③ 2, ④ 4, ⑧ 9.
+   - #18 도 ⑧ 이면: ③ 1, ⑧ 10.
+   - 자동: panic 6 = ①b 4(0x11 2·0x12 2) + ⑥ 2(0x32), H 실패 6 = ⑦, 정상 111.
+   - 최종 판정 파일은 #18 이 정해진 뒤 만든다.
+6. tv2 연속 무결함 셈: 0 이다. 하네스 결함(NFTPermit self 수신자, B-26)이 있고, 생성기 결함 후보 (A)(B)가 확정되면 새 결함 종류 2 가 더해진다.
+7. 상태: 검증 요청(3 의 #18 판정, 4 의 후보 대조).
+
+## B-2026-12-14-30 — 검증 회신 기록(B-29 통과), tv2 최종 판정, 새 결함 종류 3(연속 0)
+
+1. 검증 회신(B-29): 대조 통과.
+   - #1 AniaLottery 는 ⑧ 이다(baseline 이 검증 판정에 동의).
+   - #18 Pool.repayWithATokens 는 ③ 이다. 검증 세션이 자기 t1b 판정(repayWithPermit ③, 같은 getFlags 꼴)과 어긋났다며 ③ 으로 맞췄다. 비트 연산은 27-58 한계라 결함 종류로 세지 않는다. t1b repayWithPermit 는 ③ 그대로다.
+   - 자동 분은 검증 세션이 tv2.jsonl 3ad2a4f5e2e0 에서 따로 세어 같았다.
+2. tv2 최종 판정: runlogs/B-2026-12-14-30/labels_tv2_final.json af01203f8b78(스크립트 make_labels_tv2_final.py 7d9a2d263b65, stop-causes-4).
+   - baseline 판정(B-25 c13dcb75…)에서 #1 만 ③ → ⑧ 로 바꿨다. why 를 다시 쓰고 src 에 대조 결과를 적었다. #18 은 src 만 더했다.
+   - 스크립트는 #18 밖의 26 건이 검증 판정과 class 가 모두 같음을 단언한다.
+   - 분포(150): 정상 111, ①a 2, ①b 4(0x11 2·0x12 2, 자동), ② 10, ③ 2, ④ 4, ⑥ 2(0x32, 자동), ⑦ 6(H3 unimplemented 5·H4 1), ⑧ 9. 검증 회신 3 의 분포와 같다.
+3. tv2 새 결함 종류(검증 세션 판정): 3 건이다. 연속 수는 0 이다.
+   - 하네스: 케이스가 준 수신자 주소(self)에 mock 을 설치해 대상 코드를 덮는다(NFTPermit.permit, H4). 고치는 방식은 사용자 답을 기다린다 — 그 전에는 고치지 않는다(검증 세션 요청).
+   - 생성기 (A) ARTHStablecoin: 같은 modifier 검사를 다른 인자로 거듭 부를 때 기준점이 맞추지 않는다.
+   - 생성기 (B) AniaLottery: 조기 return 회피가, 반환값을 require 하는 호출자를 보지 않는다.
+   - (A)(B)는 구현 세션이 d2-b.14 에서 원인을 확인하고 고친다(검증 세션이 맡김, calldata 빈칸 사유와 함께).
+4. 다음: tuning_v3 는 d2-b.14 와 하네스 고침 뒤에 시작한다(검증 세션 지시). 커밋은 검증 세션이 한다. 지금 baseline 쪽 쓰기는 이 항목으로 멈춘다.
