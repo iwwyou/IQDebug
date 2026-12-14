@@ -1,0 +1,71 @@
+루프 안 return 단일
+  FAIL out = [150,150]
+        got [0,0]
+  ok  mode normal_only
+루프 안 return tuple
+  FAIL out = [3020,3020]
+        got [0,0]
+  ok  mode normal_only
+루프 안·밖 return 합류(검증 세션 재현)
+  FAIL out = [1,200]
+        got [1,1]
+  ok  mode normal_only
+루프 안 return 을 못 타면 밖 return
+  ok  out = [1,1]
+  ok  mode normal_only
+같은 callee 두 번 — 호출 사이 누수 없음
+  FAIL out = [150,150]
+        got [0,0]
+  ok  out2 = [1,1]
+  ok  mode normal_only
+같은 callee 두 번 — 반대 순서
+  ok  out = [1,1]
+  FAIL out2 = [150,150]
+        got [0,0]
+  ok  mode normal_only
+modifier 붙은 callee 의 루프 안 return
+  FAIL out = [40,40]
+        got [0,0]
+  ok  mode normal_only
+modifier 가 _ 를 건너뜀 → 0 값
+  ok  out = [0,0]
+  ok  mode normal_only
+modifier 가 _ 를 실행 → return 값
+  ok  out = [5,5]
+  ok  mode normal_only
+modifier 가 _ 를 건너뛸 수도 → 0 ⊔ 5
+  FAIL out = [0,5]
+        got [5,5]
+  ok  mode normal_only
+명시 return ⊔ 본문 끝(이름 있는 반환)
+  FAIL out = [7,30]
+        got [7,7]
+  ok  mode normal_only
+본문 끝만(이름 있는 반환)
+  ok  out = [30,30]
+  ok  mode normal_only
+명시 return 만
+  ok  out = [7,7]
+  ok  mode normal_only
+루프 안 return ⊔ 본문 끝(이름 있는 반환)
+  FAIL out = [7,30]
+        got [0,30]
+  ok  mode normal_only
+루프 안 return 만 실행
+  FAIL out = [7,7]
+        got [0,0]
+  ok  mode normal_only
+루프 안 return ⊔ 본문 끝(0 값)
+  FAIL out = [0,7]
+        got [0,0]
+  ok  mode normal_only
+루프 안 return 만(이름 없는 반환)
+  FAIL out = [7,7]
+        got [0,0]
+  ok  mode normal_only
+타깃 자신의 루프 안 return
+  ok  EXIT.return_vals 에 두 return 줄
+  ok  루프 안 return 줄 값 = rT 좁힌 값
+  ok  mode normal_only
+
+12 FAIL

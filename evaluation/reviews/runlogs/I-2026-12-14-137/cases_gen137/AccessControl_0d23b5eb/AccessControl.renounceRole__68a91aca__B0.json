@@ -1,0 +1,187 @@
+{
+ "case_id": "AccessControl_0d23b5eb::AccessControl.renounceRole(bytes32,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/AccessControl.sol|AccessControl|2213:214:2",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/AccessControl.sol",
+ "file": "norm_sources/AccessControl_0d23b5eb/lib/AccessControl.sol",
+ "contract": "AccessControl",
+ "function": "renounceRole",
+ "sig": "renounceRole(bytes32,address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "role",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "account",
+   "type": "address",
+   "value": "sender"
+  }
+ ],
+ "state": [
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].members[sender]",
+   "index_sources": [
+    "role",
+    "account"
+   ],
+   "slot": "_roles[role].members[account]",
+   "value": true,
+   "storage": {
+    "slot": "0x22dd7deccd1ffc79e08a6c9328a5a6aa6891d8ce39e44b70970ce118e005a097",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "role": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "account": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_roles[role].members[account]": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "account": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "lib/AccessControl.sol",
+     "line": 187,
+     "src": "lib/AccessControl.sol:2300:83"
+    },
+    "getter": true,
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "account",
+   "msg.sender"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "account": "direct",
+   "role": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "9c1cda3726ab878a9f5d7f3ba5b86fae32ec4631+dirty",
+  "slot_fingerprint": "8682cc237e6262b8",
+  "source_sha256": {
+   "interfaces/IAccessControl.sol": "9d47cf6e9cfbfd73f8c4639ddf6c9a6f45002df3cd0e3725c2179bf779073cc8",
+   "interfaces/IERC165.sol": "5dcb02e609556b862c2035ded4a64c69d7af7ca30bd6a59b9ebf6dfedb4f25c5",
+   "lib/AccessControl.sol": "5842572179b79bd1c21e00b93b437a29e0485294004a680f41cd6d3192cf0a0f",
+   "lib/Context.sol": "ba6e1aefe32364d0d7bacdb00e06b336b6e7a4eafc7d20929f4f514836646bdb",
+   "lib/ERC165.sol": "073335e8222717258585b6c4261e0741a5b6bfe27ed795dbf4ec348424ff4ccd",
+   "lib/Strings.sol": "fbf0f45ed1b1006dd6e363a317b97355c8c450d4f64283508dd3c46278f93450"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,20 @@
+== ComptrollerG7_94a080c0::ComptrollerG7.exitMarket(address)#B0
+  termination before: {"mode": "both", "normal_exit": true, "revert_reach": true, "sources": ["2a3831f5b666", "c0e71507b0cb"], "unknown": [], "tags": ["has_checked_arith", "has_index_access"], "scope": "v1: require·assert·revert 문·루프 탈출 revert(K3)·callee 안의 같은 것. checked 산술 넘침·0 나누기·배열 범위·외부 호출 revert 는 계산하지 않고 tags 로만 표시"}
+  termination after : {"mode": "both", "normal_exit": true, "revert_reach": true, "sources": ["205cb0323634", "d2ed9e688b1d"], "unknown": [], "tags": ["has_checked_arith", "has_index_access"], "scope": "v1: require·assert·revert 문·루프 탈출 revert(K3)·callee 안의 같은 것. checked 산술 넘침·0 나누기·배열 범위·외부 호출 revert 는 계산하지 않고 tags 로만 표시"}
+  node N1 line 214 allowed : [1,4] -> [1,15]
+  node N13 line 176 allowed : [0,4] -> [0,15]
+  node N14 line 177 allowed : [0,4] -> [0,15]
+  node N15 line 177 allowed : [1,4] -> [1,15]
+  node N18 line 178 allowed : [1,4] -> [1,15]
+  callee keys before/after: 13 13 | top-level keys differing: ['callees', 'cfg']
+== Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#B0
+  termination before: {"mode": "normal_only", "normal_exit": true, "revert_reach": false, "sources": [], "unknown": [], "tags": [], "scope": "v1: require·assert·revert 문·루프 탈출 revert(K3)·callee 안의 같은 것. checked 산술 넘침·0 나누기·배열 범위·외부 호출 revert 는 계산하지 않고 tags 로만 표시"}
+  termination after : {"mode": "normal_only", "normal_exit": true, "revert_reach": false, "sources": [], "unknown": [], "tags": [], "scope": "v1: require·assert·revert 문·루프 탈출 revert(K3)·callee 안의 같은 것. checked 산술 넘침·0 나누기·배열 범위·외부 호출 revert 는 계산하지 않고 tags 로만 표시"}
+  node N1 line 672 err : NO_ERROR -> {NO_ERROR..SNAPSHOT_ERROR}
+  node N4 line 669 err : NO_ERROR -> {NO_ERROR..SNAPSHOT_ERROR}
+  node N5 line 671 err : NO_ERROR -> {NO_ERROR..SNAPSHOT_ERROR}
+  callee keys before/after: 10 10 | top-level keys differing: ['callees', 'cfg']
+== SpaceMonkey_84e54382::SpaceMonkey._tokenTransfer(address,address,uint256)#B0
+  termination before: {"mode": "none", "normal_exit": false, "revert_reach": false, "sources": [], "unknown": [], "tags": ["has_index_access"], "scope": "v1: require·assert·revert 문·루프 탈출 revert(K3)·callee 안의 같은 것. checked 산술 넘침·0 나누기·배열 범위·외부 호출 revert 는 계산하지 않고 tags 로만 표시"}
+  termination after : {"mode": "revert_only", "normal_exit": false, "revert_reach": true, "sources": ["1a4538a6d639#0#SpaceMonkey.tokenFromReflection:8cfc4786e34d"], "unknown": [], "tags": ["has_index_access"], "scope": "v1: require·assert·revert 문·루프 탈출 revert(K3)·callee 안의 같은 것. checked 산술 넘침·0 나누기·배열 범위·외부 호출 revert 는 계산하지 않고 tags 로만 표시"}
+  callee keys before/after: 9 11 | top-level keys differing: ['callees']

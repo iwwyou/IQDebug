@@ -1,0 +1,130 @@
+{
+ "summary": {
+  "generator": "d2-b.14",
+  "mode": "boundary",
+  "engine_commit": "9c1cda3726ab878a9f5d7f3ba5b86fae32ec4631+dirty",
+  "generated": "2026-12-15T01:22:21",
+  "scope": "defs_gen137.txt",
+  "irel": false,
+  "functions": 58,
+  "stage": {
+   "ok": 58
+  },
+  "func_timeout_s": 1200,
+  "target_timeout_s": 1800,
+  "cases": 58,
+  "invalid_cases": 0,
+  "kinds": {
+   "B0": 58
+  },
+  "cases_per_function": {
+   "1": 58
+  },
+  "with_direct_comparison": 0,
+  "ast_not_found": 0,
+  "slot_check_ast_only": 3,
+  "const_diff_functions": 21,
+  "completeness": {
+   "partial": 17,
+   "full": 34,
+   "unsupported": 7
+  },
+  "unsupported_reason": {
+   "yul": 5,
+   "eth_transfer": 1,
+   "library_storage_param": 1
+  },
+  "unsupported_yul_detail": {
+   "control": 1,
+   "state_op": 2,
+   "pointer": 2
+  },
+  "engine_check": {
+   "ok": 53,
+   "yul_unsupported": 5
+  },
+  "unfilled_by": {
+   "tool": 43,
+   "generator": 22,
+   "unknown": 0
+  },
+  "evaluate_time_s": {
+   "n": 58,
+   "max": 3.984,
+   "p50": 0.097,
+   "p90": 0.643,
+   "mean": 0.363,
+   "over_60s": 0,
+   "at_or_over_limit": 0
+  },
+  "generation_cap_cases": {},
+  "completeness_engine_checked": {
+   "partial": 17,
+   "full": 34,
+   "unsupported": 7
+  },
+  "completeness_generation_cap": {},
+  "functions_without_case": []
+ },
+ "cases": {
+  "ClaimAll_daefadbc::ClaimAll.claimAll()#B0": "ClaimAll_daefadbc/ClaimAll.claimAll__ae15af7a__B0.json",
+  "BaseJumpRateModelV2_64b8694d::BaseJumpRateModelV2.utilizationRate(uint256,uint256,uint256)#B0": "BaseJumpRateModelV2_64b8694d/BaseJumpRateModelV2.utilizationRate__bb8e5d2d__B0.json",
+  "CDaiDelegate_e70ffc25::CDaiDelegate.getCashPrior()#B0": "CDaiDelegate_e70ffc25/CDaiDelegate.getCashPrior__5345a291__B0.json",
+  "CErc20Delegator_b72f0db4::CErc20Delegator.borrow(uint256)#B0": "CErc20Delegator_b72f0db4/CErc20Delegator.borrow__0d32daa4__B0.json",
+  "CEther_7064be0a::CEther.borrow(uint256)#B0": "CEther_7064be0a/CEther.borrow__0d32daa4__B0.json",
+  "CToken_1ad2fa00::CToken.transfer(address,uint256)#B0": "CToken_1ad2fa00/CToken.transfer__82feb867__B0.json",
+  "CToken_1ad2fa00::CToken.liquidateBorrowInternal(address,uint256,contract CTokenInterface)#B0": "CToken_1ad2fa00/CToken.liquidateBorrowInternal__78ee580f__B0.json",
+  "Comptroller_7c2ded7e::Comptroller.borrowVerify(address,address,uint256)#B0": "Comptroller_7c2ded7e/Comptroller.borrowVerify__f21c350f__B0.json",
+  "Comptroller_7c2ded7e::Comptroller.transferVerify(address,address,address,uint256)#B0": "Comptroller_7c2ded7e/Comptroller.transferVerify__7ded3e9c__B0.json",
+  "Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#B0": "Comptroller_7c2ded7e/Comptroller.getAccountLiquidity__0fada8d7__B0.json",
+  "ComptrollerG7_94a080c0::ComptrollerG7.exitMarket(address)#B0": "ComptrollerG7_94a080c0/ComptrollerG7.exitMarket__69de50d7__B0.json",
+  "Comp_4cd6f076::Comp._writeCheckpoint(address,uint32,uint96,uint96)#B0": "Comp_4cd6f076/Comp._writeCheckpoint__d9a01840__B0.json",
+  "ABDKMath64x64_c191f644::ABDKMath64x64.mulu(int128,uint256)#B0": "ABDKMath64x64_c191f644/ABDKMath64x64.mulu__cab33b12__B0.json",
+  "ABDKMath64x64_c191f644::ABDKMath64x64.divu(uint256,uint256)#B0": "ABDKMath64x64_c191f644/ABDKMath64x64.divu__65c51f57__B0.json",
+  "SpaceMonkey_84e54382::SpaceMonkey.transferFrom(address,address,uint256)#B0": "SpaceMonkey_84e54382/SpaceMonkey.transferFrom__f0cb3589__B0.json",
+  "SpaceMonkey_84e54382::SpaceMonkey._tokenTransfer(address,address,uint256)#B0": "SpaceMonkey_84e54382/SpaceMonkey._tokenTransfer__4441ade6__B0.json",
+  "SpaceMonkey_84e54382::SpaceMonkey._transferFromExcluded(address,address,uint256)#B0": "SpaceMonkey_84e54382/SpaceMonkey._transferFromExcluded__e682ac47__B0.json",
+  "SpaceMonkey_84e54382::SpaceMonkey._getValues(uint256)#B0": "SpaceMonkey_84e54382/SpaceMonkey._getValues__285c4e14__B0.json",
+  "AOC_ERC20_c66d7ee9::AOC_ERC20.transferFrom(address,address,uint256)#B0": "AOC_ERC20_c66d7ee9/AOC_ERC20.transferFrom__f0cb3589__B0.json",
+  "AOC_ERC20_c66d7ee9::AOC_ERC20.pauseContract()#B0": "AOC_ERC20_c66d7ee9/AOC_ERC20.pauseContract__55096ed6__B0.json",
+  "AniaLottery_2f084b1e::AniaLottery.isUserInWhitelist(uint256)#B0": "AniaLottery_2f084b1e/AniaLottery.isUserInWhitelist__33dde082__B0.json",
+  "BSB_StakingSmartStakers_c1079bac::SafeMath.add(uint256,uint256)#B0": "BSB_StakingSmartStakers_c1079bac/SafeMath.add__67ffd6d3__B0.json",
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getMaxAmountWithdrawable(address)#B0": "BSB_StakingSmartStakers_c1079bac/BSB_StakingSmartStakers.getMaxAmountWithdrawable__0522de74__B0.json",
+  "BSB_StakingSoftStakers_f553f17d::BSB_StakingSoftStakers.getTimeToWithdraw(address)#B0": "BSB_StakingSoftStakers_f553f17d/BSB_StakingSoftStakers.getTimeToWithdraw__72fd6530__B0.json",
+  "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.getRewardsLeft()#B0": "BSB_StakingStrongStakers_afdcd890/BSB_StakingStrongStakers.getRewardsLeft__a9b5aa50__B0.json",
+  "CGUToken_cfa677fd::CGUToken.transferFrom(address,address,uint256)#B0": "CGUToken_cfa677fd/CGUToken.transferFrom__f0cb3589__B0.json",
+  "Address_e3215d42::Address.functionDelegateCall(address,bytes,string)#B0": "Address_e3215d42/Address.functionDelegateCall__7679677d__B0.json",
+  "ArthController_a496844e::ArthController.getARTHXPrice()#B0": "ArthController_a496844e/ArthController.getARTHXPrice__71c25b48__B0.json",
+  "ArthPool_bebc77b4::ArthPool.mintAlgorithmicARTH(uint256,uint256)#B0": "ArthPool_bebc77b4/ArthPool.mintAlgorithmicARTH__4f9a65d1__B0.json",
+  "AnyswapV4Token_1c35c495::AnyswapV4Token.transferAndCall(address,uint256,bytes)#B0": "AnyswapV4Token_1c35c495/AnyswapV4Token.transferAndCall__340ea2d2__B0.json",
+  "ArthPoolRouter_cc6088ae::ArthPoolRouter.mint1t1ARTHAndStake(contract IARTHPool,contract IERC20,uint256,uint256,uint256,contract IStakingRewards)#B0": "ArthPoolRouter_cc6088ae/ArthPoolRouter.mint1t1ARTHAndStake__bcc165b7__B0.json",
+  "ArthPoolRouterWithPermit_1be3f0bf::ArthPoolRouterWithPermit.mintFractionalARTHAndStakeWithPermit(uint256,uint256,uint256,uint256,uint8,bytes32,bytes32)#B0": "ArthPoolRouterWithPermit_1be3f0bf/ArthPoolRouterWithPermit.mintFractionalARTHAndStakeWithPermit__7044adb1__B0.json",
+  "ArthLendingAMO_f944e9ba::ArthLendingAMO.fnxUnStakeFPT_B(uint256)#B0": "ArthLendingAMO_f944e9ba/ArthLendingAMO.fnxUnStakeFPT_B__180c88aa__B0.json",
+  "ArthPoolInvestorForV2_6f02898f::ArthPoolInvestorForV2.compoundMint_cUSDC(uint256)#B0": "ArthPoolInvestorForV2_6f02898f/ArthPoolInvestorForV2.compoundMint_cUSDC__7a21a4a8__B0.json",
+  "Arrays_13624ea9::Arrays.findUpperBound(uint256[],uint256)#B0": "Arrays_13624ea9/Arrays.findUpperBound__cdb218a9__B0.json",
+  "AccessControl_c7635bbf::AccessControl._checkRole(bytes32,address)#B0": "AccessControl_c7635bbf/AccessControl._checkRole__88bd6d27__B0.json",
+  "AaveProtocolDataProvider_bf88b1b0::AaveProtocolDataProvider.getReserveData(address)#B0": "AaveProtocolDataProvider_bf88b1b0/AaveProtocolDataProvider.getReserveData__0ba90f54__B0.json",
+  "AToken_c4caaada::AToken.scaledBalanceOf(address)#B0": "AToken_c4caaada/AToken.scaledBalanceOf__b1ceac47__B0.json",
+  "AToken_c4caaada::AToken.getScaledUserBalanceAndSupply(address)#B0": "AToken_c4caaada/AToken.getScaledUserBalanceAndSupply__63afcdf9__B0.json",
+  "AgriUTToken_e7325884::AgriUTToken.transfer(address,uint256)#B0": "AgriUTToken_e7325884/AgriUTToken.transfer__82feb867__B0.json",
+  "AgriUTToken_efcf52be::AgriUTToken.transferFromGivenApproval(address,address,uint256)#B0": "AgriUTToken_efcf52be/AgriUTToken.transferFromGivenApproval__99bb94d5__B0.json",
+  "AgriUTToken_efcf52be::AgriUTToken.approve(address,uint256)#B0": "AgriUTToken_efcf52be/AgriUTToken.approve__49b85078__B0.json",
+  "AMPT_34a137ee::AMPT.getPriorVotes(address,uint256)#B0": "AMPT_34a137ee/AMPT.getPriorVotes__95352d25__B0.json",
+  "AMPT_34a137ee::AMPT._writeCheckpoint(address,uint256,uint256,uint256)#B0": "AMPT_34a137ee/AMPT._writeCheckpoint__1b61fb71__B0.json",
+  "AMPTChild_10491ce7::AMPTChild.deposit(address,bytes)#B0": "AMPTChild_10491ce7/AMPTChild.deposit__d2b7e042__B0.json",
+  "AMPTChild_10491ce7::AMPTChild.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0": "AMPTChild_10491ce7/AMPTChild.delegateBySig__57af7152__B0.json",
+  "Borrower_6d46a2b2::Borrowable.closeCreditLineInternal(address,uint256)#B0": "Borrower_6d46a2b2/Borrowable.closeCreditLineInternal__1052af85__B0.json",
+  "CitrusToken_e3cca128::BEP20._mint(address,uint256)#B0": "CitrusToken_e3cca128/BEP20._mint__453c55ab__B0.json",
+  "CitrusToken_e3cca128::BEP20._burn(address,uint256)#B0": "CitrusToken_e3cca128/BEP20._burn__abd09ba8__B0.json",
+  "ClaimAggregator_2d6dd50f::ClaimAggregator.harvest()#B0": "ClaimAggregator_2d6dd50f/ClaimAggregator.harvest__02219f55__B0.json",
+  "History_920c9ccf::History.find(struct History.HistoricalBalances,address,uint256)#B0": "History_920c9ccf/History.find__e6003530__B0.json",
+  "LockingVault_320db71b::LockingVault.queryVotePower(address,uint256,bytes)#B0": "LockingVault_320db71b/LockingVault.queryVotePower__854411ee__B0.json",
+  "AccessControl_0d23b5eb::AccessControl.revokeRole(bytes32,address)#B0": "AccessControl_0d23b5eb/AccessControl.revokeRole__e9501409__B0.json",
+  "AccessControl_0d23b5eb::AccessControl.renounceRole(bytes32,address)#B0": "AccessControl_0d23b5eb/AccessControl.renounceRole__68a91aca__B0.json",
+  "AuthorizationUtils_886f09cd::AuthorizationUtils.checkAuthorizationStatus(address[],address,bytes32,bytes32,address,address)#B0": "AuthorizationUtils_886f09cd/AuthorizationUtils.checkAuthorizationStatus__80ef737a__B0.json",
+  "AccessControl_6fc33656::AccessControl.grantRole(bytes32,address)#B0": "AccessControl_6fc33656/AccessControl.grantRole__2e2cc4eb__B0.json",
+  "ConsiderationInternal_1aec7f11::ConsiderationInternal._prepareBasicFulfillmentFromCalldata(struct BasicOrderParameters,enum OrderType,enum ItemType,enum ItemType,address,enum ItemType)#B0": "ConsiderationInternal_1aec7f11/ConsiderationInternal._prepareBasicFulfillmentFromCalldata__4b8dc843__B0.json",
+  "ConsiderationInternalView_2843b878::ConsiderationInternalView._verifyTime(uint256,uint256,bool)#B0": "ConsiderationInternalView_2843b878/ConsiderationInternalView._verifyTime__9e726e48__B0.json"
+ },
+ "invalid": {}
+}

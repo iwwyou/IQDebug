@@ -1,0 +1,180 @@
+diff --git a/Interpreter/Engine.py b/Interpreter/Engine.py
+index 6c921c8..da1c675 100644
+--- a/Interpreter/Engine.py
++++ b/Interpreter/Engine.py
+@@ -31,6 +31,13 @@ class _OrderedNodes(dict):
+         return iter(list(self.keys()))
+ 
+ 
++
++class _ReturnAcc(list):
++    """(2026-12-14, D2-46) worklist 의 반환값 누산기. 리스트 = 루프 밖 return(+ "__STOP__" 표지), loop_vals = 루프 fixpoint 안 return."""
++    def __init__(self):
++        super().__init__()
++        self.loop_vals = []
++
+ class Engine:
+     def __init__(self, an: "ContractAnalyzer"):
+         self.an = an
+@@ -555,6 +562,10 @@ class Engine:
+         exit_node.return_vals[stmt.src_line] = r_val
+         if ret_acc is not None:
+             ret_acc.append(r_val); ret_acc.append("__STOP__")
++        elif self._loop_ret_sinks:
++            # (2026-12-14, D2-46) 루프 fixpoint 안의 return — 같은 문장의 뒤 평가가 앞 평가를 덮는다(입력 환경이 넓어지기만 하거나
++            #   narrowing 으로 좁아진 수렴값). 호출된 callee 는 자기 _run_worklist 가 새 칸을 쓴다.
++            self._loop_ret_sinks[-1][id(stmt)] = r_val
+         return variables
+ 
+     @staticmethod
+@@ -2223,6 +2234,14 @@ class Engine:
+         for k in sorted([k for k in env if sep in k], reverse=True):
+             env[k.split(sep, 1)[0]] = env.pop(k)
+ 
++    @property
++    def _loop_ret_sinks(self) -> list:
++        """(2026-12-14, D2-46) 진행 중인 루프 fixpoint 마다 return 값 칸(stmt id → 값). 맨 위 = 지금 해석 중인 루프."""
++        s = self.__dict__.get("_loop_ret_sinks_")
++        if s is None:
++            s = self.__dict__["_loop_ret_sinks_"] = []
++        return s
++
+     def _run_worklist(self, fcfg: FunctionCFG, start_block) -> list:
+         """CFG worklist 순회. return_values 리스트 반환."""
+         G = fcfg.graph
+@@ -2260,7 +2279,7 @@ class Engine:
+ 
+         work = deque([start_block])
+         visited: set[CFGNode] = set()
+-        return_values = []
++        return_values = _ReturnAcc()
+ 
+         # (2026-11-30) 합류 노드는 도달 **가능한** 선행만 기다린다. revert 로 끝나는 catch 의 `catch_join` 처럼 들어오는 간선이 없는
+         #   노드는 영원히 방문되지 않는데, 예전엔 그것까지 기다렸다 — 기다리는 합류 노드가 둘 이상이면(try/catch 를 `if` 안에 둠,
+@@ -2416,7 +2435,16 @@ class Engine:
+                     continue
+ 
+                 elif node.condition_node_type in ["while", "for", "do_while"]:
+-                    exit_node = self.fixpoint(node)
++                    # (2026-12-14 사용자 승인, DECISIONS D2-46) 루프 본문의 return — fixpoint 는 ret_acc 없이 문장을 돌리므로 그 값이 반환값
++                    #   join 에서 빠졌다(호출자는 0 값 폴백, SpaceMonkey._tokenTransfer). fixpoint 동안 실행된 return 문마다 마지막 값
++                    #   (수렴한 입력 환경에서 계산한 값)을 이 프레임의 누산기에 더한다. 프레임마다 새 칸이라 호출·회차 사이에 새지 않는다.
++                    _sink = {}
++                    self._loop_ret_sinks.append(_sink)
++                    try:
++                        exit_node = self.fixpoint(node)
++                    finally:
++                        self._loop_ret_sinks.pop()
++                    return_values.loop_vals.extend(_sink.values())
+                     # (Phase 3b, D8) 루프 블록(본문·for-init) 변수는 루프 밖에서 사라진다 — (2026-12-04) fixpoint 가 출구로 가는
+                     #   간선마다(합류 전) 닫는다(`_edge_flow_from_node_out`).
+                     # ★ loop-exit 도 **처리 완료**로 표시한다. `fixpoint` 가 그 env 를 이미
+@@ -2523,6 +2551,24 @@ class Engine:
+                 env_dict = {v.identifier: v for v in var_objs}
+                 self.rec.add_env_record(ln, "implicitReturn", env_dict)
+ 
++        # (2026-12-14 사용자 승인, D2-46) 반환값 = 실행된 모든 return 의 join — worklist 의 return(루프 밖) ∪ 루프 fixpoint 의
++        #   return ∪ 본문 끝 도달(암묵 반환: 이름 있는 반환 변수 또는 0 값). 예전엔 (1) 루프 안 return 이 빠졌고 (2) 명시 return 이
++        #   하나라도 있으면 본문 끝 도달 경로를 보지 않았다(`if (k > 5) return 7; r = rT;` 가 7 만 반환).
++        explicit = [rv for rv in return_values if not (isinstance(rv, str) and rv == "__STOP__")]
++        if not explicit and fcfg.return_vars and getattr(return_values, "loop_vals", None):
++            _log_implicit_return(fcfg.return_vars)      # 기록은 예전과 같게(루프 밖 return 이 없으면 암묵 반환 기록)
++        explicit += list(getattr(return_values, "loop_vals", None) or [])
++        if explicit:
++            if getattr(fcfg, "return_types", None) or fcfg.return_vars:
++                fall_env = self._fall_through_env(fcfg)
++                if fall_env is not None:
++                    implicit = self._implicit_return_value(fcfg, fall_env)
++                    if implicit is not None:
++                        explicit.append(implicit)
++            joined_ret = explicit[0]
++            for rv in explicit[1:]:
++                joined_ret = self._join_return_value(joined_ret, rv, fcfg)
++            return joined_ret
+         if len(return_values) == 0:
+             if fcfg.return_vars:
+                 _log_implicit_return(fcfg.return_vars)
+@@ -2539,12 +2585,8 @@ class Engine:
+                     return _rv_value(fcfg.return_vars[0])
+                 return [_rv_value(rv) for rv in fcfg.return_vars]
+             else:
+-                exit_retvals = list(fcfg.get_return_exit_node().return_vals.values())
+-                if exit_retvals:
+-                    joined = exit_retvals[0]
+-                    for v in exit_retvals[1:]:
+-                        joined = self._join_return_value(joined, v, fcfg)
+-                    return joined
++                # (2026-12-14, D2-46) 예전엔 여기서 RETURN 노드의 return_vals 를 읽었다 — 그 칸은 아무도 쓰지 않아(쓰기는
++                #   _interpret_return 의 EXIT.return_vals 뿐) 늘 비었고, 루프 안 return 만 있는 callee 가 아래 0 값으로 떨어졌다.
+                 # (2026-11-30) 이름 없는 반환을 선언했는데 return 없이 끝나는 함수(빈 virtual 기본 구현
+                 #   `function _readAll(uint256) internal view virtual returns (uint256, uint256) {}`, OracleAbstract) — 반환값은 타입의 0.
+                 #   예전엔 None 이라 `(rate, ) = _readAll(..)` 가 "right-hand side is not a tuple value" 로 실패했다.
+@@ -2554,16 +2596,58 @@ class Engine:
+                     zs = [self._zero_value_of_type(t) for t in rts]
+                     return zs[0] if len(zs) == 1 else zs
+                 return None
+-        elif len(return_values) == 1:
+-            return return_values[0]
+-        else:
+-            filtered_values = [rv for rv in return_values if not (isinstance(rv, str) and rv == "__STOP__")]
+-            if not filtered_values:
+-                return None
+-            joined_ret = filtered_values[0]
+-            for rv in filtered_values[1:]:
+-                joined_ret = self._join_return_value(joined_ret, rv, fcfg)
+-            return joined_ret
++        return None
++
++    def _implicit_return_value(self, fcfg: FunctionCFG, fall_env: dict):
++        """(2026-12-14, D2-46) 본문 끝 도달(암묵 반환)의 값 — 이름 있는 반환 변수 또는 선언 타입의 0 값.
++        값 타입 반환 변수는 본문 끝 경로의 환경(fall_env)에서 읽는다 — EXIT 환경은 return 경로까지 합쳐 그때의 반환 변수 값
++        (대개 0)이 섞인다. 복합·storage 반환 변수는 EXIT 동기화 값 그대로(_sync_named_return_vars, 넓을 뿐 빠지지 않는다)."""
++        if fcfg.return_vars:
++            def _rv_value(rv):
++                if isinstance(rv, (StructVariable, ArrayVariable, MappingVariable, StorageRef)):
++                    return rv
++                src = fall_env.get(getattr(rv, "identifier", None))
++                if src is not None and not isinstance(src, (StructVariable, ArrayVariable, MappingVariable, StorageRef)):
++                    return getattr(src, "value", src)
++                return rv.value
++            if len(fcfg.return_vars) == 1:
++                return _rv_value(fcfg.return_vars[0])
++            return [_rv_value(rv) for rv in fcfg.return_vars]
++        rts = list(getattr(fcfg, "return_types", None) or [])
++        if rts:
++            zs = [self._zero_value_of_type(t) for t in rts]
++            return zs[0] if len(zs) == 1 else zs
++        return None
++
++    def _fall_through_env(self, fcfg: FunctionCFG):
++        """(2026-12-14, D2-46) return 문을 지나지 않고 EXIT 에 닿는 도달 가능한 경로(본문 끝 도달·modifier 가 `_` 를 건너뛴 경로)의
++        EXIT 선행 환경 join. 그런 경로가 없으면 None. 도달 가능 = 노드 환경이 비지 않고 ⊥ 아님. return 노드는 끊는다 — modifier
++        합성본에서는 return 이 `_` 다음으로 이어져 EXIT 에 닿기 때문이다. 간선 조건까지 보지 않으므로 넓게 잡는다(그만큼 0 값·반환
++        변수 값이 더 join 될 뿐, 빠지지 않는다)."""
++        G = fcfg.graph
++        exit_n, entry = fcfg.get_exit_node(), fcfg.get_entry_node()
++
++        def _live(n):
++            v = getattr(n, "variables", None) or {}
++            return bool(v) and not self._is_bottom_env(v)
++
++        def _is_ret(n):
++            return any(getattr(st, "statement_type", None) == "return" for st in (getattr(n, "statements", None) or []))
++
++        if entry not in G or exit_n not in G or not _live(entry):
++            return None
++        seen, stack, env = {entry}, [entry], None
++        while stack:
++            u = stack.pop()
++            for v in G.successors(u):
++                if v is exit_n:
++                    env = VariableEnv.join_variables_simple(env, u.variables)
++                    continue
++                if v in seen or not _live(v) or _is_ret(v):
++                    continue
++                seen.add(v)
++                stack.append(v)
++        return env
+ 
+     def _join_return_value(self, a, b, fcfg: FunctionCFG):
+         """(2026-10-23) 두 `return` 경로의 반환값 join.

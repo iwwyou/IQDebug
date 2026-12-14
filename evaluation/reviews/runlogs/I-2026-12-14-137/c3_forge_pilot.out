@@ -1,0 +1,82 @@
+{
+ "counts": {
+  "exec_normal": 84,
+  "same_input": 87,
+  "mode_normal_only__exec_normal": 65,
+  "no_after_ok": 13,
+  "exec_revert": 13,
+  "mode_both__exec_revert": 2,
+  "mode_both__exec_normal": 11,
+  "mode_revert_only__exec_revert": 5,
+  "mode_normal_only__exec_revert": 3,
+  "exec_panic": 3,
+  "mode_none__exec_panic": 1
+ },
+ "violations": [
+  {
+   "case_id": "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "SPMK/SpaceMonkey.sol:17540:26",
+     "file": "SPMK/SpaceMonkey.sol",
+     "line": 668,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value"
+   },
+   "mode": "normal_only",
+   "unknown": [],
+   "tags": []
+  },
+  {
+   "case_id": "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "ERC721TokenVault.sol:7100:36",
+     "file": "ERC721TokenVault.sol",
+     "line": 323,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value"
+   },
+   "mode": "normal_only",
+   "unknown": [],
+   "tags": [
+    "has_external_call"
+   ]
+  },
+  {
+   "case_id": "Staking_ee890a71::Staking.unstake(address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "Staking.sol:3034:35",
+     "file": "Staking.sol",
+     "line": 115,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value"
+   },
+   "mode": "normal_only",
+   "unknown": [],
+   "tags": [
+    "has_index_access"
+   ]
+  }
+ ],
+ "outside_v1_panics": [
+  [
+   "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)#B0",
+   "0x11",
+   "none"
+  ]
+ ]
+}

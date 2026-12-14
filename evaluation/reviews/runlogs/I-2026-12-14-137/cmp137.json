@@ -1,0 +1,80 @@
+{
+ "counts": {
+  "erased_diff": 3,
+  "erased_same": 220,
+  "mayfail_multiset_same": 223,
+  "status_error_error": 27,
+  "status_ok_ok": 223,
+  "strict_diff": 11,
+  "strict_same": 212,
+  "term_diff": 1,
+  "term_same": 222
+ },
+ "changed_n": 3,
+ "changed_by_lbr": {
+  "callee": 3
+ },
+ "changed": [
+  {
+   "case_id": "ComptrollerG7_94a080c0::ComptrollerG7.exitMarket(address)#B0",
+   "erased_same": false,
+   "term": [
+    "both",
+    "both"
+   ],
+   "may_fail": [
+    {
+     "may_fail": 2
+    },
+    {
+     "may_fail": 2
+    }
+   ],
+   "sources_n": [
+    2,
+    2
+   ],
+   "loop_body_return": [
+    "callee"
+   ]
+  },
+  {
+   "case_id": "Comptroller_7c2ded7e::Comptroller.getAccountLiquidity(address)#B0",
+   "erased_same": false,
+   "term": [
+    "normal_only",
+    "normal_only"
+   ],
+   "may_fail": [
+    {},
+    {}
+   ],
+   "sources_n": [
+    0,
+    0
+   ],
+   "loop_body_return": [
+    "callee"
+   ]
+  },
+  {
+   "case_id": "SpaceMonkey_84e54382::SpaceMonkey._tokenTransfer(address,address,uint256)#B0",
+   "erased_same": false,
+   "term": [
+    "none",
+    "revert_only"
+   ],
+   "may_fail": [
+    {},
+    {}
+   ],
+   "sources_n": [
+    0,
+    1
+   ],
+   "loop_body_return": [
+    "callee"
+   ]
+  }
+ ]
+}

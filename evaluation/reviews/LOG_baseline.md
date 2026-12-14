@@ -4941,3 +4941,29 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 끝나고 피어 쓰기가 멈추면 검증 세션이 C3·하네스 h7·기록을 커밋·push 한다.
    - 그다음 코어 수정 승인이 오늘 밤 안에 나면 고친 뒤 tv4, 미뤄지면 커밋한 지금 판으로 tv4 를 먼저 돌린다. 시작 신호는 검증 세션이 준다.
 5. 상태: 기록 항목. 신호 전까지 엔진·anvil 작업 없음. 커밋을 위해 baseline 쓰기는 이 항목에서 멈춘다.
+
+## B-2026-12-15-01 — 차례 안내 기록(tv4 는 엔진 코어 수정 뒤), AniaLottery forge 확인 준비
+
+1. 검증 세션 안내(2026-12-14 23:2x 뒤):
+   - 사용자 결정 원문: 루프 본문 return 값 결함을 "지금 고친다 (추천)". 설명: "구현 세션이 Engine.py를 고치고, 검증 세션이 회귀·재빌드·전후 비교를 확인한 뒤 tuning_v4를 고친 엔진으로 돌린다."
+   - 수정·시험·deps 재빌드·비교에 약 1 시간이다. 끝나면 검증 세션이 커밋하고 tv4 시작 신호를 준다. tv4 meta 의 커밋은 고친 엔진 판이다.
+   - 현재 커밋 9c1cda3("261214 2322 push"), C3·하네스 h7·기록 포함.
+2. tv4 때 같이 할 것(검증 세션 요청): AniaLottery.lotteryDraw 의 tuning_v2 d2-b.14 입력을 실제 실행해 panic 0x32(배열 범위 밖)인지 본다. 구현 세션 판단(LOG_impl, AniaLottery 항목)은 projectUserIndex[10][user] = 180, projectsWhitelist[10] 원소 1 개라 390 행 `projectsWhitelist[10][180]` 이 범위 밖이라는 것이다.
+3. baseline 이 미리 본 것(엔진·anvil 없음)
+   - baseline 의 tv2 실행(tv2_hfix4·tv2_h7)은 d2-b.13 케이스(cases_tuning_v2)였다. 실제 실행은 184 행 require "Project with this ID does not exist." 에서 revert 했고 panic 이 아니다(n_steps 360). 판정 ⑧ 은 그 실행 기준이다.
+   - d2-b.14 는 projects[10].id 를 0 → 1 로 바꿔(LOG_impl, (B) 항목) 184 행을 통과하게 했다. 그래서 191 행 이후 경로는 d2-b.14 입력으로만 실행에서 볼 수 있다. 지금까지 baseline 실행에는 그 입력이 없었다.
+   - 입력: evaluation/reviews/runlogs/I-2026-12-14-120/cases_tuning_v2_b14/AniaLottery_2f084b1e/AniaLottery.lotteryDraw__9a0c140e__B0.json b2d424883743(manifest e1c7e5db74c6, d2-b.14).
+4. 준비한 명령(엔진 차례가 오면 tv4 와 겹치지 않게 실행): harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v2.json --cases ../../reviews/runlogs/I-2026-12-14-120/cases_tuning_v2_b14 --only ../../reviews/runlogs/B-2026-12-15-01/only_anialottery.txt --first 150 --no-perturb --out tv2b14_ania`.
+   - only 파일 evaluation/reviews/runlogs/B-2026-12-15-01/only_anialottery.txt(정의 id 1 줄).
+   - 볼 것: exit.kind = revert, panic_code = 0x32, revert 자리가 390 행인지.
+5. 상태: 기록 항목. tv4 신호 전까지 엔진·anvil 작업 없음.
+
+## B-2026-12-15-02 — 순서 확정·공유 컴퓨터 알림 기록
+
+1. 검증 세션 순서(B-2026-12-15-01 수신 확인): 구현 세션 코어 수정·검증 → 검증 세션 커밋 → 시작 신호 하나 → (1) tv2b14_ania 1 함수 → (2) tv4 생성 → (3) tv4 실행. 모두 직렬이다. AniaLottery 결과는 tv4 검증 요청에 함께 넣는다. 기대는 panic 0x32 다(VERIFY_I-136 과 같은 설명).
+2. 공유 컴퓨터 알림(사용자, 01:12, 검증 세션 전달): 사용자가 이 컴퓨터로 다른 작업을 함께 한다. 끝나는 시각은 모른다.
+   - 생성·실행 모두 한 프로세스씩 돌린다. gen_cases.py·run_exec_v2.py 에는 병렬 worker 옵션이 없다. 둘 다 타깃마다 하위 프로세스 하나를 차례로 띄우는 직렬 구조라 그대로 쓴다.
+   - 이 시간대에 잰 시간(생성·실행 시간)은 "공유 중 측정" 으로 표시하고 앞 묶음과 시간 비교에 쓰지 않는다.
+     - meta.json 은 하네스·생성기가 쓰는 파일이라 고쳐 쓰지 않는다. 대신 같은 이름 옆에 `<이름>.shared_measure.txt` 표시 파일을 둔다. LOG 에도 적는다.
+   - 계획에 없는 실행은 하지 않는다.
+3. 상태: 기록 항목(신호 대기).

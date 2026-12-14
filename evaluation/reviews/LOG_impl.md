@@ -3591,3 +3591,99 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
    - 남는 것은 생성기 쪽이다: mapping 값이 배열 index 로 쓰이는데 그 값이 배열 길이를 넘는다(27-54 (가) "배열 index 로 쓰이는 칸 = 0" 이 mapping 값을 거친 index 를 못 따라감으로 보인다). 생성기 판은 동결(d2-b.14)이라 기록만 하고 검증 세션에 넘긴다. 확인은 forge 로 같은 입력을 돌리는 것이다(baseline 차례).
 
 3. 끝: 쓰기 멈춤. 이 항목 뒤 이 세션은 파일을 쓰지 않는다(검증 세션 커밋 차례).
+
+
+## I-2026-12-14-137 — 루프 본문 return 코어 수정(사용자 승인) · DECISIONS D2-46 (2026-12-15 00:52–01:40)
+
+근거: 사용자 결정 2026-12-14 23:2x "지금 고친다 (추천)" — 실행된 모든 return 값 반영, 호출 사이 값 섞임 없음. 검증 세션이 전달했다(VERIFY_I-2026-12-14-136). 폴더: runlogs/I-2026-12-14-137/.
+
+1. 고치기 전 사본: before/Engine.py 9b51e6eeb2c4, before/DECISIONS.md 0111fbdfbc93.
+
+2. 고친 것: Interpreter/Engine.py 9b51e6eeb2c4 -> 81c56df0787d (git diff = engine.diff 39c186594f41, 180 줄). 적용 스크립트는 apply_fix.py 9f0b2912a2af 와 apply_fix2.py 5c4f20f15843 이다. 각 바꿀 문자열이 정확히 한 번 나오는지 단언한다.
+   - (가) 루프 안 return 모으기. _run_worklist 의 반환값 누산기를 _ReturnAcc(list 하위 클래스, loop_vals 칸)로 바꿨다.
+     - 루프 머리에서 fixpoint 를 부르기 전에 새 칸(dict)을 _loop_ret_sinks 에 올리고, 끝나면 내린다.
+     - _interpret_return 은 ret_acc 가 없으면(fixpoint 경로) 맨 위 칸에 stmt id -> 값 으로 적는다. 같은 문장의 뒤 평가가 앞 평가를 덮는다. widening 중에는 입력이 넓어지기만 하고, narrowing 은 건전하게 좁히므로, 마지막 값이 수렴값이다.
+     - fixpoint 가 끝나면 칸의 값들을 loop_vals 에 더한다.
+     - 칸은 worklist(호출 프레임)마다 새로 생긴다. callee 는 자기 _run_worklist 가 쓰므로 호출·회차 사이에 새지 않는다.
+   - (나) 반환값 계산. _extract_return_value 는 다음 세 가지의 join 을 돌려준다.
+     - worklist 의 return 값("__STOP__" 표지 뺌)
+     - loop_vals
+     - 본문 끝 도달(암묵 반환) 값. return 을 지나지 않고 EXIT 에 닿는 도달 가능한 경로가 있을 때만 넣는다(_fall_through_env).
+     - 암묵 반환 값(_implicit_return_value):
+       - 값 타입의 이름 있는 반환 변수는 그 경로들의 EXIT 선행 환경 join 에서 읽는다.
+       - 복합·storage 반환 변수는 예전처럼 EXIT 동기화 값을 쓴다.
+       - 이름 없는 반환은 선언 타입의 0 값이다.
+     - 경로 찾기: 환경이 비지 않고 ⊥ 아닌 노드만 따라가며, return 노드에서 끊는다. modifier 합성본에서는 return 이 `_` 다음으로 이어져 EXIT 에 닿기 때문이다. 간선 조건은 보지 않으므로 넓게 잡는다(값이 더 join 될 뿐 빠지지 않는다).
+   - (다) 읽기 정리. 아무도 쓰지 않는 RETURN 노드 return_vals 를 읽던 줄을 지웠다. 이 칸이 늘 비어 있어서 루프 안 return 만 있는 callee 가 0 값으로 떨어졌다.
+   - (라) 바꾸지 않은 것: 타깃·callee 의 EXIT.return_vals 쓰기(GVE 가 읽는 칸), 암묵 반환 기록(_log_implicit_return)의 조건. 기록 조건은 루프 밖 return 이 없을 때로, 예전과 같다.
+   - 범위에 대해 알림: 고치는 중에 같은 함수 안의 결함 둘이 더 드러났다. 둘 다 "실행된 모든 return 값 반영" 안에 들어간다고 보고 같이 고쳤다.
+     - 하나: 명시 return 이 하나라도 있으면 본문 끝 도달 경로를 join 하지 않았다. `if (k > 5) return 7; r = rT;` 에 k [0,10] 이면 [7,7] 이 나왔다(기대 7 과 30).
+     - 둘: modifier 가 `_` 를 건너뛰는 경로의 0 값이 빠졌다. `modifier big { if (n > 100) { _; } }` 에 n [0,200] 이면 [5,5] 가 나왔다(기대 0 과 5).
+     - 둘 다 고치기 전 탐침과 새 시험으로 확인했다(probe_pre.py 9496f3376d85). 범위를 넓게 본 판단이 맞는지는 검증 세션이 봐 주기 바란다.
+   - 주석의 결정 번호 D2-45 는 이미 있는 번호(checked 산술)라 D2-46 으로 고쳤다. AST 는 그대로임을 단언했다.
+
+3. DECISIONS.md 0111fbdfbc93 -> 13b02199638c: D2 절 끝에 46 을 한 줄 더했다. 출처는 사용자 승인 2026-12-14, 검증 세션 전달, LOG_impl I-136·I-137 이다.
+
+4. 새 손 시험 temp/test_loop_return.py 1588eaa24ffd: 18 경우, 39 검사. 시험 경우는 다음과 같다.
+   - 루프 안 return(단일·tuple)
+   - 루프 안·밖 합류. 검증 세션 재현 rT [50,200] -> [1,200].
+   - 루프 안 return 을 못 타는 경우
+   - 같은 callee 두 번(양쪽 순서) — 누수 없음
+   - modifier 붙은 callee
+   - modifier 가 `_` 를 건너뜀·실행·둘 다
+   - 명시 return 과 본문 끝 도달(이름 있음·이름 없음)
+   - 타깃 자신의 루프 안 return: EXIT.return_vals 에 두 return 줄이 다 있고, 루프 안 줄 값은 [101,200] 이다.
+   - 결과:
+     - 고친 엔진: ALL PASS(test_loop_return.after.out 4795a2fbbfa0).
+     - 고치기 전 엔진(before/Engine.py 를 잠시 되돌려 실행, 실행 뒤 81c56df0787d 로 복원 확인): 12 FAIL(test_loop_return.before.out a6fb21c2fc12). 시험이 결함을 잡는다.
+
+5. temp 회귀(00:58:33–01:07:58, run_regress.sh 346c8a5ab50d, regress_after/_summary.txt 7005fa80bde3): 59 개.
+   - I-134 회귀와 다른 것은 셋이다: test_loop_return(새로 생김, rc 0), test_dataset_regressions, test_gen_cap.
+   - test_dataset_regressions 와 test_gen_cap 은 deps 가 옛 엔진 지문이라(StaleBuild) 실패했다.
+   - deps 재빌드 뒤 다시 돌린 결과 둘 다 rc 0 이다(_rerun_summary.txt d1f0e3fa55e1). 다시 돌린 시간은 공유 중 측정이다.
+   - test_slot_roundtrip 은 예전과 같은 기존 실패다. test_c3 는 실패 0.
+
+6. deps 재빌드: build_deps --jobs 1, 01:08:28–01:16:20(공유 중 측정), 415/415 Complete(build_deps_after.out 9473ea8dca82).
+
+7. 생성기 표본(검증 세션 조건 반영 — 2,653 전체가 아니라 이미 다룬 목록 안에서만 골랐다).
+   - 고른 규칙(pick_lbr.py cc45ef771e12, pick_lbr.out 054492ba6dd9):
+     - 범위: pilot(I-120 cases_pilot_b14 의 정의 100) ∪ tuning_v1b·v2·v3.defs.txt(각 150) = 550 정의. tuning_v4 는 넣지 않았다.
+     - 조건: 이 범위 안에서 sem_tags(I-126)의 loop_body_return 에 callee 가 든 함수. 8 개가 나왔다.
+   - 고른 8 개(lbr_callee_defs.txt 5d1ba6e38c91):
+     - Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol|Comptroller|13764:273:2
+     - Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|3377:1479:2
+     - Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa|Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol|SpaceMonkey|11373:499:2
+     - Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa|Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol|SpaceMonkey|2003:286:2
+     - Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa|Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol|SpaceMonkey|5762:877:2
+     - Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa|Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol|SpaceMonkey|8196:776:2
+     - Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90|Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/libraries/History.sol|History|2385:528:0
+     - Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90|Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/LockingVault.sol|LockingVault|1151:386:4
+   - 생성: t1b 앞 50(I-134 defs_t1b_50.txt)과 위 8 을 합쳐 58 정의(defs_gen137.txt b03f0e6799a6). 명령은 gen_cases.py --boundary --defs defs_gen137.txt --out cases_gen137 이다.
+     - 시간: 01:18:52–01:22:21(공유 중 측정), rc 0.
+     - 산출: gen137.log 6edb87ae60f5, manifest 4176567b298c.
+   - 비교(cmp_gen137.py 000de77eb4d6): 고치기 전 엔진으로 만든 b14 케이스와 case_id 로 짝지었다. 참조는 I-120 t1b·pilot·tuning_v2 와 baselines tuning/cases_tuning_v3 이다. I-134 와 같이 generator 와 base_point.version 만 뺐다.
+   - 결과: 58/58 같음(cmp_gen137.json 9633c85d87c6). SpaceMonkey 넷도 케이스가 그대로다.
+
+8. C3 replay 250(c3_replay.py run I-120 cases_pilot_b14 cases_tuning_v2_b14 replay_fix): 01:22:34–01:37:15(공유 중 측정), rows 250, worker_fail 0(replay_fix/rows.jsonl ff5a2322a6db).
+   - 비교 기준: I-134 replay_after(같은 케이스, 고치기 전 엔진 + C3).
+   - 비교 스크립트: cmp137.py 50e29ce8ce73. c3_canon_cmp 의 canon·erased 를 쓰고, termination(mode 등)과 may_fail 값 묶음을 케이스마다 본다.
+   - 결과(cmp137.json ec2d768e3a64):
+     - 상태 ok->ok 223, error->error 27. 오류 문구는 모두 같다.
+     - 지움 비교: 같음 220, 다름 3.
+     - 엄격 비교: 같음 212, 다름 11. 엄격 다름 11 중 8 은 지움 비교로 같다. I-134 대조군에서 같은 엔진끼리도 7/50 이 엄격 다름이었으니, 실행마다 바뀌는 식별자 순서 때문이다.
+     - termination: 다름 1. may_fail 값 묶음: 다름 0.
+   - 지움 비교로 다른 3 케이스는 모두 sem_tags loop_body_return = callee 다(diff137.py 60d073fccb54, diff137.out bde1877410ab).
+     - SpaceMonkey._tokenTransfer: mode none -> revert_only, sources 0 -> 1. 새 출처는 callee SpaceMonkey.tokenFromReflection 의 require 다. forge 실제 실행이 revert 한 자리(168 행 require)와 같다.
+     - Comptroller.getAccountLiquidity: err NO_ERROR -> {NO_ERROR..SNAPSHOT_ERROR}. callee getHypotheticalAccountLiquidityInternal 의 루프 안 `return (Error.SNAPSHOT_ERROR, 0, 0)` 이 이제 들어간다. mode normal_only 는 그대로다.
+     - ComptrollerG7.exitMarket: allowed [1,4] -> [1,15]. callee 의 루프 안 오류 코드 return 이 들어갔다. mode both 는 그대로다.
+
+9. forge 대조 다시(읽기만, c3_forge_check.py 76f9f8ab0a00, 짝은 I-134 와 같다). 결과는 c3_forge_tv2.out 793700e1eafb 와 c3_forge_pilot.out f8ebdc5c7b7c 다.
+   - tuning_v2 는 mode_none__exec_revert 1 -> 0, mode_revert_only__exec_revert 4 -> 5 이고, 나머지 수는 같다.
+   - pilot 은 바이트 단위로 I-134 와 같다.
+   - 위반 후보는 10 -> 9 이다. SpaceMonkey._tokenTransfer 가 빠졌고, 남은 9 는 I-134 의 harness stub 4 와 ETH 송금·외부 호출 5 다.
+   - 반대 방향(실제 정상 끝인데 mode 가 revert_only·none)은 두 묶음 모두 0 이다.
+
+10. 상태: 엔진 작업 끝(01:40). 이 항목 뒤 이 세션은 파일을 쓰지 않는다(검증 세션 커밋 차례).
+    - 커밋 대상: Interpreter/Engine.py, evaluation/DECISIONS.md, temp/test_loop_return.py, runlogs/I-2026-12-14-137/.
+    - cases_gen137/ 은 58 케이스 생성물이다. 커밋할지는 검증 세션이 ignore 분류로 정해 주기 바란다.
+    - CLAUDE.md 테스트 목록에 test_loop_return 을 더하는 것은 CLAUDE.md 수정이라 하지 않았다.
