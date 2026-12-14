@@ -1,0 +1,226 @@
+{
+ "case_id": "UserConfiguration_61db21ab::UserConfiguration.isUsingAsCollateralOrBorrowing(struct DataTypes.UserConfigurationMap,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/configuration/UserConfiguration.sol|UserConfiguration|1277:291:1",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/configuration/UserConfiguration.sol",
+ "file": "norm_sources/UserConfiguration_61db21ab/configuration/UserConfiguration.sol",
+ "contract": "UserConfiguration",
+ "function": "isUsingAsCollateralOrBorrowing",
+ "sig": "isUsingAsCollateralOrBorrowing(struct DataTypes.UserConfigurationMap,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "self",
+   "type": "struct DataTypes.UserConfigurationMap",
+   "fields": [
+    {
+     "path": "self.data",
+     "slot": "self.data",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "name": "reserveIndex",
+   "type": "uint256",
+   "value": 127
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "self.data",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "reserveIndex",
+    "center": 127,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      126,
+      128
+     ],
+     "2": [
+      125,
+      129
+     ],
+     "3": [
+      124,
+      130
+     ],
+     "4": [
+      123,
+      131
+     ],
+     "5": [
+      122,
+      132
+     ]
+    },
+    "boundary": {
+     "op": "<",
+     "c": 128,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "configuration/UserConfiguration.sol",
+      "line": 70,
+      "src": "configuration/UserConfiguration.sol:1448:52"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "self.data": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "reserveIndex": {
+   "t": "interval",
+   "lo": "127",
+   "hi": "127"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "reserveIndex": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "configuration/UserConfiguration.sol",
+     "line": 70,
+     "src": "configuration/UserConfiguration.sol:1448:52"
+    },
+    "op": "<",
+    "c": 128,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "3f8aae99b4847601",
+  "source_sha256": {
+   "configuration/ReserveConfiguration.sol": "9307783604992a1542d1cc4641715007b60d41e36b571234f8d82dbc8edaa791",
+   "configuration/UserConfiguration.sol": "50cd3687d61ade10985cc12148be6a7f586ab08b929f44622a9118337e78263b",
+   "helpers/Errors.sol": "1b1ba088575def727262153781db09b51ec677437364e5d222f54f11b502cf61",
+   "types/DataTypes.sol": "c5a8dea40e64cb08105c8c4fe039c43b3f68d444e34df415f491f191daae84f1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -149,7 +149,7 @@ class Tr:
             e = n.get("expression") or {}
             if e.get("nodeType") == "Identifier" and e.get("name") in _SKIP_BUILTIN:
                 return op(_SKIP_BUILTIN[e["name"]])
-            ret = w._call_ret.get(id(n))
+            ret = w.call_ret(n, sub)                              # (d2-b.14 (A)) 이 자리의 치환으로 다시 묶은 callee 반환식
             if ret is not None:
                 if id(n) not in w._call_straight:
                     return op("branchy_call")

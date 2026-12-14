@@ -1,0 +1,425 @@
+{
+ "case_id": "Controller_5e5fc878::Controller.updateBorrowerInfo(address,struct Controller.BorrowerInfo)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol|Controller|11491:405:1",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol",
+ "file": "norm_sources/Controller_5e5fc878/Controller/Controller.sol",
+ "contract": "Controller",
+ "function": "updateBorrowerInfo",
+ "sig": "updateBorrowerInfo(address,struct Controller.BorrowerInfo)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "borrower",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "borrowerInfo",
+   "type": "struct Controller.BorrowerInfo",
+   "fields": [
+    {
+     "path": "borrowerInfo.debtCeiling",
+     "slot": "borrowerInfo.debtCeiling",
+     "value": 10
+    },
+    {
+     "path": "borrowerInfo.rating",
+     "slot": "borrowerInfo.rating",
+     "value": 20
+    }
+   ]
+  }
+ ],
+ "state": [
+  {
+   "path": "owner",
+   "slot": "owner",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000012",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "borrowers[a1].created",
+   "index_sources": [
+    "borrower"
+   ],
+   "slot": "borrowers[borrower].created",
+   "value": true,
+   "storage": {
+    "slot": "0x0814057b0c72793e8e66637117938fe79a85f830e0f14979ee31acc34b0576c2",
+    "offset": 1,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "borrowers[a1].whitelisted",
+   "index_sources": [
+    "borrower"
+   ],
+   "slot": "borrowers[borrower].whitelisted",
+   "value": true,
+   "storage": {
+    "slot": "0x0814057b0c72793e8e66637117938fe79a85f830e0f14979ee31acc34b0576c2",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "borrowers[a1].debtCeiling",
+   "index_sources": [
+    "borrower"
+   ],
+   "slot": "borrowers[borrower].debtCeiling",
+   "value": 30,
+   "storage": {
+    "slot": "0x0814057b0c72793e8e66637117938fe79a85f830e0f14979ee31acc34b0576c0",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "borrowers[a1].ratingMantissa",
+   "index_sources": [
+    "borrower"
+   ],
+   "slot": "borrowers[borrower].ratingMantissa",
+   "value": 40,
+   "storage": {
+    "slot": "0x0814057b0c72793e8e66637117938fe79a85f830e0f14979ee31acc34b0576c1",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "borrowerInfo.debtCeiling",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "borrowerInfo.rating",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "borrowers[borrower].debtCeiling",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "borrowers[borrower].ratingMantissa",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "borrower": {
+   "t": "address",
+   "id": 65537
+  },
+  "borrowerInfo.debtCeiling": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "borrowerInfo.rating": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "owner": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "borrowers[borrower].created": {
+   "t": "bool",
+   "v": "true"
+  },
+  "borrowers[borrower].whitelisted": {
+   "t": "bool",
+   "v": "true"
+  },
+  "borrowers[borrower].debtCeiling": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "borrowers[borrower].ratingMantissa": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "owner": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "security/Ownable.sol",
+     "line": 12,
+     "src": "security/Ownable.sol:208:65"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   },
+   "borrowers[borrower].created": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Controller/Controller.sol",
+     "line": 304,
+     "src": "Controller/Controller.sol:11645:74"
+    },
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "not_direct": 2
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [
+   "msg.sender",
+   "owner"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 5,
+   "soft_sat": 5,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 9,
+    "unresolved": 3,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "borrower": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "2be1d091e44a9d04",
+  "source_sha256": {
+   "Asset/AssetInterface.sol": "2c8bf6604c90e91ac5176b305478c9cf5ab04728f6d0e6a8e6fd3948f8d11326",
+   "Controller/Controller.sol": "c77907c2001fee740bec0742f38ba02e0f0dadde4a823a20162d6eb6ddf96fc3",
+   "Controller/ControllerInterface.sol": "59ca24f2e22441b864c38c1357e4c7df4e9a50a4c6d5ca84f087f11b2de0fc4d",
+   "Controller/ControllerStorage.sol": "fe4435e83be8fdaadcf8a5b361545fc981032b4c1739189fb3a8104435273086",
+   "Controller/Rewards.sol": "f5a4555b5243d4abf8f0d8d74a50a565914e5e9360b33db7a89def2460273d13",
+   "Controller/StableCoin.sol": "f776d39535933a3eda7646417e550017974494b6222c373a36d49e7c8b6e3647",
+   "ERC20/ERC20.sol": "ce34c3b2505c31cd91902e7de6dc53863aaee93e2339a49481a4b73fc28b4138",
+   "ERC20/ERC20Burnable.sol": "cde40c1b71e368ddeeeec40375791568ed1f316520ae5952e2eb0ca04a134724",
+   "ERC20/ERC20Mintable.sol": "8b76ffd0e1a1365fafffa53107d958de9c5135a72af4f23754740c678624aa11",
+   "ERC20/IERC20.sol": "0b2fc92f6425371d7840bdf0ff2a66a35e5f33d356524dd0c713b55879c6803c",
+   "ERC721/IERC721.sol": "38490d54c04704012d35d9b2cd4c6fa78f1748d662a6bca0d3d94f631e301ca1",
+   "InterestRate/InterestRateModel.sol": "b6519ab59cee7b58c95be181252d108bf31c53fa2bd43eec2ec0465a28fd0cd8",
+   "Liquidity/Borrower.sol": "429e06678e034e54214279b91a8b8df4a0a57bda08881ad4b760679f447181b0",
+   "Liquidity/Lender.sol": "80423b35a17f594af31b1053655135c5e0a037305b035eb993e9678fe94b99d5",
+   "Liquidity/Pool.sol": "4ed8b55d403ff0fec7103c51cb199306a1e700b8f3b6a23cb54cadddfbc29fd2",
+   "Liquidity/PoolToken.sol": "da5babfe9ee38129a78ffa17ea756f3f0d573260d7fe845470e718e969147032",
+   "LossProvisionPool/LossProvisionInterface.sol": "7e3fa4bca56f38f195478a27e3db276092fe65310cdfcedefa81a981c052285e",
+   "proxy/Clones.sol": "ebed5b5c9040fafcf779af1dd74496c8085832f7c71e1d3ae36b6e33da4c0870",
+   "security/Ownable.sol": "efecb27a3cd1ff9cf6de292ca376e9cce73c72f99c832d3ac8650345f36cf776",
+   "security/ReentrancyGuard.sol": "73a86c05f132ddc12855a36a3be4127ff407dc7cf4f09b51d68a20348a3b36da",
+   "utils/CarefulMath.sol": "9b6574c745aa0b37af3f8603d1143a5f46cead51784071d21c094ce0d3188dae",
+   "utils/Counters.sol": "bd02db071361dd3c836646302ad8b42d1d79a871a8fc85af4f87dd49bd4ad000",
+   "utils/ErrorReporter.sol": "eb6faf55792d64ca1f88022e5ca716c257a7cfa01513767af6109a0723b6e719",
+   "utils/Exponential.sol": "952441f5c20748068944cac64aec676f5f1d151a0c3834f899bf9edbb8f49f18",
+   "utils/ExponentialDouble.sol": "d5ca50b271388bcc8605c684cb280bcc232018436ee1ad2ff2adb5d8f02cb730",
+   "utils/NonZeroAddressGuard.sol": "7f93893c2664e1eca2ece289d21d15561589e159188ffa99e1416f90e7dcd7b1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 5,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

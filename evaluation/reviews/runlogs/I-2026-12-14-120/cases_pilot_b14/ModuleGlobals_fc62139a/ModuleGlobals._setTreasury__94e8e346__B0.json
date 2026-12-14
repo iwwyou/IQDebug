@@ -1,0 +1,160 @@
+{
+ "case_id": "ModuleGlobals_fc62139a::ModuleGlobals._setTreasury(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4|PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/core/modules/ModuleGlobals.sol|ModuleGlobals|2299:322:0",
+ "target": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/core/modules/ModuleGlobals.sol",
+ "file": "norm_sources/ModuleGlobals_fc62139a/core/modules/ModuleGlobals.sol",
+ "contract": "ModuleGlobals",
+ "function": "_setTreasury",
+ "sig": "_setTreasury(address)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "newTreasury",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_treasury",
+   "slot": "_treasury",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "newTreasury": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "_treasury": {
+   "t": "address",
+   "id": 65538
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "3a02dbc47d798aa4",
+  "source_sha256": {
+   "core/modules/ModuleGlobals.sol": "dd1bfe7f2569543bf56033f3722b119cbfc97017db8d7bca350e601759c15829",
+   "interfaces/IModuleGlobals.sol": "d95ff29109d622f852ff835a56fa85218343f229f6e9e01eb8e5266cf0b98e79",
+   "libraries/DataTypes.sol": "6c19f581fd5e87b83fb4ab3910813263dd7db46ec8d184062edaa201ab551beb",
+   "libraries/Errors.sol": "90261337cc3256d79a4c95f7a1a4b579eeae85102304bd4d5d7716b3b6d79841",
+   "libraries/Events.sol": "f9fe4fa9b5de53f28a5e5a03cada842afa429025e454146575e2c24a8df7887a"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

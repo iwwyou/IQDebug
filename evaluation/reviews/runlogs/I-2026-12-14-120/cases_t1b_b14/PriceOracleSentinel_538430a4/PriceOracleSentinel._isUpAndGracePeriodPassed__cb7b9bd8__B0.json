@@ -1,0 +1,239 @@
+{
+ "case_id": "PriceOracleSentinel_538430a4::PriceOracleSentinel._isUpAndGracePeriodPassed()#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PriceOracleSentinel.sol|PriceOracleSentinel|886:210:3",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PriceOracleSentinel.sol",
+ "file": "norm_sources/PriceOracleSentinel_538430a4/protocol/configuration/PriceOracleSentinel.sol",
+ "contract": "PriceOracleSentinel",
+ "function": "_isUpAndGracePeriodPassed",
+ "sig": "_isUpAndGracePeriodPassed()",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [],
+ "state": [
+  {
+   "path": "_oracle",
+   "slot": "_oracle",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "contract ISequencerOracle",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_gracePeriod",
+   "slot": "_gracePeriod",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_oracle.latestAnswer()[0]",
+   "value": true,
+   "call": {
+    "receiver": "_oracle",
+    "receiver_address": "a1",
+    "function": "latestAnswer",
+    "returns": "[0]",
+    "args": "any",
+    "selectors": [
+     [
+      "latestAnswer()",
+      "0x50d25bcd"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_oracle.latestAnswer()[1]",
+   "value": 20,
+   "call": {
+    "receiver": "_oracle",
+    "receiver_address": "a1",
+    "function": "latestAnswer",
+    "returns": "[1]",
+    "args": "any",
+    "selectors": [
+     [
+      "latestAnswer()",
+      "0x50d25bcd"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_gracePeriod",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "_oracle": {
+   "t": "address",
+   "id": 65537
+  },
+  "_gracePeriod": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_oracle.latestAnswer()[0]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_oracle.latestAnswer()[1]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 1,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "ac776b6fb7ebb833",
+  "source_sha256": {
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "interfaces/IPriceOracleSentinel.sol": "8783a15902c3e838653bcca41d1b2476245b632c0f55c392c51a4ba64bc96bf6",
+   "interfaces/ISequencerOracle.sol": "dd808b8668db719ce6edd968e7c5492a45c8e0f2c806b40f63515ca35ba1f1d8",
+   "protocol/configuration/PriceOracleSentinel.sol": "67d2803880d53991962be3eb75e41375763f372bee887a1fe10d2dff8a7aec11"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

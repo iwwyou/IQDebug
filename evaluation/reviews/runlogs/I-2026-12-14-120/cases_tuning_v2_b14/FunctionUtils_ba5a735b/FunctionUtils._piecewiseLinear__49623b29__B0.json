@@ -1,0 +1,434 @@
+{
+ "case_id": "FunctionUtils_ba5a735b::FunctionUtils._piecewiseLinear(uint64,uint64[],uint64[])#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Angle Protocol/angle-core-46e6d32837cbe97a4af0adb693e63afa0d01fc3e|Chainsecurity-Angle Protocol/angle-core-46e6d32837cbe97a4af0adb693e63afa0d01fc3e/contracts/utils/FunctionUtils.sol|FunctionUtils|173:1158:0",
+ "target": "Chainsecurity-Angle Protocol/angle-core-46e6d32837cbe97a4af0adb693e63afa0d01fc3e/contracts/utils/FunctionUtils.sol",
+ "file": "norm_sources/FunctionUtils_ba5a735b/FunctionUtils.sol",
+ "contract": "FunctionUtils",
+ "function": "_piecewiseLinear",
+ "sig": "_piecewiseLinear(uint64,uint64[],uint64[])",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "x",
+   "type": "uint64",
+   "value": 10
+  },
+  {
+   "name": "xArray",
+   "type": "uint64[]",
+   "fields": [
+    {
+     "path": "xArray",
+     "length": 3
+    },
+    {
+     "path": "xArray[0]",
+     "slot": "xArray[0]",
+     "value": 9
+    },
+    {
+     "path": "xArray[1]",
+     "slot": "xArray[1]",
+     "value": 30
+    },
+    {
+     "path": "xArray[2]",
+     "slot": "xArray[2]",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "name": "yArray",
+   "type": "uint64[]",
+   "fields": [
+    {
+     "path": "yArray",
+     "length": 3
+    },
+    {
+     "path": "yArray[0]",
+     "slot": "yArray[0]",
+     "value": 50
+    },
+    {
+     "path": "yArray[1]",
+     "slot": "yArray[1]",
+     "value": 60
+    },
+    {
+     "path": "yArray[2]",
+     "slot": "yArray[2]",
+     "value": 70
+    }
+   ]
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "x",
+    "center": 10,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "xArray[0]",
+    "center": 9,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      8,
+      10
+     ],
+     "2": [
+      7,
+      11
+     ],
+     "3": [
+      6,
+      12
+     ],
+     "4": [
+      5,
+      13
+     ],
+     "5": [
+      4,
+      14
+     ]
+    }
+   },
+   {
+    "slot": "xArray[1]",
+    "center": 30,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "xArray[2]",
+    "center": 40,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "yArray[0]",
+    "center": 50,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "yArray[1]",
+    "center": 60,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "yArray[2]",
+    "center": 70,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "x": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "xArray[0]": {
+   "t": "interval",
+   "lo": "9",
+   "hi": "9"
+  },
+  "xArray[1]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "xArray[2]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "yArray[0]": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "yArray[1]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "yArray[2]": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 4,
+  "unmatched_why": {
+   "not_direct": 3,
+   "slot_vs_slot": 1
+  },
+  "early_return": 3,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [
+    {
+     "slot": "xArray[0]",
+     "from": 20,
+     "to": 9
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "FunctionUtils.sol",
+      "line": 31,
+      "src": "FunctionUtils.sol:328:997"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "FunctionUtils.sol",
+      "line": 47,
+      "src": "FunctionUtils.sol:861:454"
+     }
+    }
+   ],
+   "arith": {
+    "total": 19,
+    "unresolved": 16,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 5
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "f39cde31221da585",
+  "source_sha256": {
+   "FunctionUtils.sol": "098084e4b0a78397751dd6e2f6c88bae6b647ad6ad838f53b11ad24dbdd10198"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

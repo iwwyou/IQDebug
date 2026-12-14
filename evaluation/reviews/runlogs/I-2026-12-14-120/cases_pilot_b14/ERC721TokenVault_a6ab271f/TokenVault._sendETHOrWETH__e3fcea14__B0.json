@@ -1,0 +1,239 @@
+{
+ "case_id": "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee|HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/ERC721TokenVault.sol|TokenVault|6940:290:0",
+ "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/ERC721TokenVault.sol",
+ "file": "norm_sources/ERC721TokenVault_a6ab271f/ERC721TokenVault.sol",
+ "contract": "TokenVault",
+ "function": "_sendETHOrWETH",
+ "sig": "_sendETHOrWETH(address,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "lit1": {
+   "hex": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "id": 1097077688018008265106216665536940668749033598146
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "who",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IWETH(weth).balanceOf()",
+   "value": 20,
+   "call": {
+    "receiver": "IWETH(weth)",
+    "receiver_address": "lit1",
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "who.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "who": {
+   "t": "address",
+   "id": 65537
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "IWETH(weth).balanceOf()": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "43ede15b5cf4c274",
+  "source_sha256": {
+   "ERC721TokenVault.sol": "2ab0a0288024581dd32868f5920b052043d7675f881ea8795544b4ebe875990e",
+   "Interfaces/ISettings.sol": "b65d81136fb5ddd5fdc7e324d1c56fa1d069ba3716b6ce6f8a687c8c6e0a5514",
+   "Interfaces/IWETH.sol": "64133171d0240b78e93212622a95a952421436f8c7b82173b27e67239ae60cf9",
+   "OpenZeppelin/access/Ownable.sol": "506edb89aa962108d20763b32b2c6275c22dce1574f08114041f35ee0baa1ba0",
+   "OpenZeppelin/introspection/ERC165.sol": "5cd3c9647f01254ced5c30092082cd85d395d4125e7c1b36444e51449e3d05a1",
+   "OpenZeppelin/introspection/IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "OpenZeppelin/math/Math.sol": "817f376069ed5a54c1ae4e047152e877023c25086573aa43633c6c9fc4a62cc9",
+   "OpenZeppelin/token/ERC20/ERC20.sol": "9600841fd6a2b5f10a202fa28ae4f4991ea4e18b04fe9d5e528d5cba1d5ddef9",
+   "OpenZeppelin/token/ERC20/IERC20.sol": "1a2c3d34c7dfbb2c83ea746a310f9942f96a33bef92e05ccd5a24a702da4285f",
+   "OpenZeppelin/token/ERC721/ERC721.sol": "b4a79a9089d41e8c1b960c2174d454bacb78fa7fe21ab7fa6d8b19faf331076a",
+   "OpenZeppelin/token/ERC721/ERC721Holder.sol": "2eaa3593019af2922dccbba9f1de4658b70b6661f7d9ee322cd2e746e87bbc7a",
+   "OpenZeppelin/token/ERC721/IERC721.sol": "807641a5be489706f43492a8bcd9520a756f69be58e02c7b32812b1884354e3d",
+   "OpenZeppelin/token/ERC721/IERC721Enumerable.sol": "7f6ae38da20d7e05b65376880f7af218040855068af817896cbbecf2c866454c",
+   "OpenZeppelin/token/ERC721/IERC721Metadata.sol": "b7496444efcfaae1d6d375f91aaf0d1aac82e2395a2d7643fca7f849d3362eaa",
+   "OpenZeppelin/token/ERC721/IERC721Receiver.sol": "5ad0ff862f7df77b02f21b2501637cb917a67d78f0333f84674ec7841b100bc6",
+   "OpenZeppelin/utils/Address.sol": "324cd5db3a0327770cdc64a401f0328f4358da4e11510a4472ace21c9b4174f0",
+   "OpenZeppelin/utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca",
+   "OpenZeppelin/utils/EnumerableMap.sol": "0544d1682366fa56000e0403f02114a7414c217e50e7a1eadcd1c90081454789",
+   "OpenZeppelin/utils/EnumerableSet.sol": "d19451408bc1290ee7f9ac6f3c189aee0d06f634567da1c165ec2de98ef82f99",
+   "OpenZeppelin/utils/Strings.sol": "86c7dd2a25c475c82a0877e7469f5093e5dce1c4b751934ea8814916250e5fa5",
+   "Settings.sol": "c127a40aa713fb59ea910df95d743c15f22f3f776b142a3c866d2fdf897c1757"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "eth_transfer"
+ ],
+ "eth_transfer": [
+  [
+   "call_value",
+   "who.call{value: amount}"
+  ],
+  [
+   "opt_value",
+   "IWETH(weth).deposit{value: amount}"
+  ]
+ ],
+ "unsupported_reason": "eth_transfer"
+}

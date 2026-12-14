@@ -1,0 +1,227 @@
+{
+ "case_id": "WithdrawalUtils_f92f23e9::WithdrawalUtils.fulfillWithdrawal(bytes32,address,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de|Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol/contracts/rrp/WithdrawalUtils.sol|WithdrawalUtils|974:712:0",
+ "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol/contracts/rrp/WithdrawalUtils.sol",
+ "file": "norm_sources/WithdrawalUtils_f92f23e9/WithdrawalUtils.sol",
+ "contract": "WithdrawalUtils",
+ "function": "fulfillWithdrawal",
+ "sig": "fulfillWithdrawal(bytes32,address,address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "payable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "msg.value": 0
+ },
+ "params": [
+  {
+   "name": "withdrawalRequestId",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "airnode",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "sponsor",
+   "type": "address",
+   "value": "a2"
+  }
+ ],
+ "state": [
+  {
+   "path": "withdrawalRequestIdToParameters[0x1100000000000000000000000000000000000000000000000000000000000000]",
+   "index_sources": [
+    "withdrawalRequestId"
+   ],
+   "slot": "withdrawalRequestIdToParameters[withdrawalRequestId]",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0x5fe77fe1715fa199167260892560bdfea7e3beca6538b14e3cebe1c4589fdc43",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "sponsor.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "withdrawalRequestId": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "airnode": {
+   "t": "address",
+   "id": 65537
+  },
+  "sponsor": {
+   "t": "address",
+   "id": 65538
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "msg.value": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "withdrawalRequestIdToParameters[withdrawalRequestId]": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": true,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "hash",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "WithdrawalUtils.sol",
+      "line": 63,
+      "src": "WithdrawalUtils.sol:1130:206"
+     }
+    },
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "WithdrawalUtils.sol",
+      "line": 77,
+      "src": "WithdrawalUtils.sol:1644:35"
+     }
+    }
+   ],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "withdrawalRequestId": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "84e2e47bb7f41ab3",
+  "source_sha256": {
+   "WithdrawalUtils.sol": "068bb95343b5fdb862118f5025456c2a38d02b6dce2fed74478cae68ec84bc9c",
+   "interfaces/IWithdrawalUtils.sol": "c4afb4687e4da9801de9bc56d67b53ada5b8dd6c93903c8eb2ff6f42f3c6bc28"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "eth_transfer"
+ ],
+ "eth_transfer": [
+  [
+   "call_value",
+   "sponsor.call{value: msg.value}"
+  ]
+ ],
+ "unsupported_reason": "eth_transfer"
+}

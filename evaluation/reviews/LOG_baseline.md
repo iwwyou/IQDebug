@@ -4373,3 +4373,52 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 생성기 (B) AniaLottery: 조기 return 회피가, 반환값을 require 하는 호출자를 보지 않는다.
    - (A)(B)는 구현 세션이 d2-b.14 에서 원인을 확인하고 고친다(검증 세션이 맡김, calldata 빈칸 사유와 함께).
 4. 다음: tuning_v3 는 d2-b.14 와 하네스 고침 뒤에 시작한다(검증 세션 지시). 커밋은 검증 세션이 한다. 지금 baseline 쪽 쓰기는 이 항목으로 멈춘다.
+
+## B-2026-12-14-31 — 하네스 self 수신자 고침(사용자 결정 A), 부록 A.1 한계, tv2 확인 실행 중단(사용자 조건 — 낮엔 엔진 작업과 겹치지 않음)
+
+1. 검증 회신(B-30): 통과, 커밋 0ede960 "261214 1337 push"(case_v2·B-31 은 다음 커밋으로 미룸).
+2. 사용자 결정(검증 세션 전달): self 수신자는 A.
+   - 선택지: A = 케이스가 준 수신자 주소에 코드가 있으면 mock 을 놓지 않고 H2 cg2_receiver_has_code(⑦)로 멈추고 한계로 기록 / B = self 수신자 지원.
+   - 사용자 원문: "이것도 정확한 semantics를 모르겠는데 일단 제안한대로 해주고 나중에 하네스 실패나 집계 항목에 대해서 자세히 정리한 파일을 따로 만들어야겟다."
+   - 하네스 실패·집계 항목 정리 파일은 나중에 검증 세션이 초안을 부탁한다(지금 할 일 아님).
+3. case_v2.py 고침: 9040f2f4d13e → 3241fa863284(CRLF, before = runlogs/B-2026-12-14-31/before/case_v2.py).
+   - 새 함수 cg2_receiver_code_ok(anvil, to, mock_code): 주소의 코드가 없거나("0x") EnvMock 코드뿐이면 참. 실행 중 찾는 쪽에 있던 검사를 이 함수로 옮겼고, 케이스가 준 수신자 주소에도 같은 함수를 쓴다(한 규칙).
+   - 케이스가 준 수신자: externals 행을 모은 뒤, install_mock 전에 주소마다 검사한다. 거짓이면 H2_materialize cg2_receiver_has_code. detail = slot·slots·receiver·receiver_source "case"·is_target.
+   - 실행 중 찾은 수신자: 같은 검사이고, detail 에 receiver_source "runtime"·is_target 을 더했다.
+   - env_mock_code() 호출을 케이스 수신자 검사 앞으로 옮겼다. 값은 프로세스 안에서 캐시되므로 동작은 같다.
+   - 머리말 CG2 설명에 두 줄을 더했다.
+   - diff 는 이것뿐이다. run_exec_v2 551b76eb9e10 은 그대로다.
+4. EXPERIMENT_PLAN 부록 A.1 공통 한계에 self 수신자 한 줄(+ 하위 2 줄)을 더함: c78c9abf25c4 → f87e5d704870(LF, before = runlogs/B-2026-12-14-31/before/EXPERIMENT_PLAN.md).
+   - 내용: 자기 자신을 외부 호출로 부르는 행(수신자 self)은 대상 코드가 돌아 케이스 반환값을 따를 수 없다 — H2 cg2_receiver_has_code(⑦). 사용자 결정 원문, 규모(B-26 에서 셈: sweep_v2 2,503 중 NFTPermit.permit 1, t1b·파일럿 0), 하네스 결함 1 로 이미 셈.
+5. tv2 확인 실행(tv2_hfix4) 시작 후 중단.
+   - 시작: harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v2.json --cases ../tuning/cases_tuning_v2 --first 150 --no-perturb --out tv2_hfix4`. 시작 전 anvil·forge 0.
+   - 실행 중에 검증 세션이 사용자 조건을 전했다: "그리고 낮에는 다른 작업들도 같이 돌려서 메모리 많이 쓰거나 시간 측정은 할 상황이 아닐수도 있어서 감안해줘." 낮엔 anvil 실행도 구현 세션 엔진 작업과 겹치지 않는다. tv2 확인 실행은 검증 세션의 시작 신호 뒤에 한다. 시간 측정·전수 sweep 은 낮에 시작하지 않고 먼저 검증 세션에 알린다.
+   - 그래서 87/150 에서 멈췄다(TaskStop). 이 세션이 시작한 프로세스(python 13120·21668, forge 19076)가 모두 없어졌음을 확인했다. 구현 세션의 프로세스는 건드리지 않았다.
+   - 부분 출력은 runlogs/B-2026-12-14-31/aborted_tv2_hfix4/ 로 옮겼다(jsonl 87 행·meta·plans·stdout). results/exec 에 tv2_hfix4 는 남지 않는다.
+   - 참고(정식 결과 아님): 부분 87 행을 tv2 와 비교하니 NFTPermit.permit 만 H2 cg2_receiver_has_code(receiver_source case, is_target true)로 바뀌었고, 나머지 86 은 H 상태·exit 꼴·path_sig·depth·n_steps 가 같다.
+6. 비교 스크립트: runlogs/B-2026-12-14-31/compare_tv2_hfix4.py — tv2 와 tv2_hfix4 를 case_id 별로 H 실패 사유·exit 꼴·path_sig·depth·n_steps 로 비교한다. 정식 실행 뒤 쓴다.
+7. 상태: 검증 세션의 시작 신호를 기다린다(구현 세션 d2-b.14 엔진 작업이 끝난 뒤). 신호를 받으면 tv2_hfix4 를 처음부터 다시 돌린다. 하네스 고침(3)·한계 줄(4)은 지금 검증 요청한다.
+
+## B-2026-12-14-32 — 검증 회신 기록(B-31 코드 통과), 낮 시간대
+
+1. 검증 회신(B-31): 코드 통과.
+   - before 사본이 커밋본 9040f2f4d13e 와 같다(줄 끝을 뺀 비교).
+   - 차이 셋(같은 규칙 함수·케이스 수신자 검사 루프·detail 필드)과 mock_code 앞당김이 맞다. maddr 소문자 hex 라 is_target 비교가 맞다.
+   - 중단 처리(부분 출력 runlogs 로 옮김, 이 세션 프로세스만 멈춤)가 좋다. 부분 87 행은 참고로만 본다.
+2. 사용자가 정한 낮 시간대(검증 세션 전달): "오전 11시부터 저녁 8시 정도를 낮이라고 보면 될 것 같은데 매번 다를순 있어". 이 시간에는 엔진·anvil 을 겹치지 않고, 무거운 일·시간 측정을 시작하지 않는다.
+3. 상태: tv2_hfix4 확인 실행은 검증 세션 시작 신호(구현 세션 d2-b.14 엔진 작업이 끝난 뒤)를 기다린다. 커밋은 그 확인 뒤 B-31 과 함께 검증 세션이 한다.
+
+## B-2026-12-14-33 — tv2_hfix4 확인 실행 결과(NFTPermit 만 H4 → H2 cg2_receiver_has_code, 나머지 149 같음)
+
+1. 시작: 검증 세션 시작 신호(14:21 — 구현 세션 d2-b.14 엔진 작업 끝, python·anvil 0) 뒤.
+   - 시작 전 확인: 이 세션 쪽 anvil·forge·python 0, case_v2 3241fa863284, results/exec 에 tv2_hfix4 없음.
+   - 명령은 B-31 5 와 같다(처음부터 150, --no-perturb). stdout 은 runlogs/B-2026-12-14-31/run_tv2_hfix4.stdout a67f1c8a9ec6 이다. 이번 판은 results/exec 에 .log 를 따로 두지 않았다.
+   - done 604.7 s, exit 0. 끝난 뒤 anvil·forge 0.
+2. 출력: results/exec/tv2_hfix4.jsonl 5b731c00498a, .meta.json fd250afac8cf.
+   - meta: harness case_v2 3241fa863284·exec_record bdc656238324·run_exec_v2 551b76eb9e10·common 50096fa4d71f, generator d2-b.13, manifest d2d38b0ce4f9…, sample 880625fac3e7…(n 150), perturb false.
+3. 대조: runlogs/B-2026-12-14-31/compare_tv2_hfix4.json 2dda1952777c(스크립트 compare_tv2_hfix4.py 6095ece6c8a6). tv2 3ad2a4f5e2e0 와 case_id 별로 H 실패 사유·exit 꼴(kind·panic_code·error_string·cause·return_data)·path_sig·depth·n_steps 를 비교했다.
+   - 같음 149, 다름 1.
+   - 다른 것은 NFTPermit_af064c40::NFTPermit.permit 이다. H4_observe → H2_materialize cg2_receiver_has_code, detail slot "IERC721Ownable(address(this)).ownerOf()", receiver 0x700b…ad35(대상 주소), receiver_source "case", is_target true.
+   - 기대와 같다.
+4. 멈춘 원인 분포(tv2 최종 판정 af01203f8b78 를 이 실행에 그대로 적용, stop-causes-4): 정상 111, ①a 2, ①b 4, ② 10, ③ 2, ④ 4, ⑥ 2, ⑦ 6, ⑧ 9. tv2 와 같다(NFTPermit 은 ⑦ 그대로, H 사유만 바뀜). 판정이 빠지거나 낡은 것은 0 이다.
+5. 이 실행은 묶음 수에 들지 않는다(검증 세션 지시). 상태: 검증 요청(1–4).

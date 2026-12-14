@@ -1,0 +1,144 @@
+{
+ "case_id": "PoolAddressesProvider_7e67b88b::PoolAddressesProvider.getPoolConfigurator()#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PoolAddressesProvider.sol|PoolAddressesProvider|1917:119:7",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PoolAddressesProvider.sol",
+ "file": "norm_sources/PoolAddressesProvider_7e67b88b/protocol/configuration/PoolAddressesProvider.sol",
+ "contract": "PoolAddressesProvider",
+ "function": "getPoolConfigurator",
+ "sig": "getPoolConfigurator()",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [
+  {
+   "path": "_addresses[0x504f4f4c5f434f4e464947555241544f52000000000000000000000000000000]",
+   "slot": "_addresses[POOL_CONFIGURATOR]",
+   "value": "a1",
+   "storage": {
+    "slot": "0x90c127ef1c12c03f5781afeca3079527ea5333738078bba6fea26825bf9bf2c5",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_addresses[POOL_CONFIGURATOR]": {
+   "t": "address",
+   "id": 65537
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "eac7e8e0bd3d8b40",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/Address.sol": "886579f9ce72347f46bc579bf1bd75f2c3eb48d37fbffcfe496aec48594afaa8",
+   "dependencies/openzeppelin/contracts/Context.sol": "cd6a2d7f00a11041658a2d67b86164d07f55f44e7181f9ef0ef3cf944e1f13ff",
+   "dependencies/openzeppelin/contracts/Ownable.sol": "77006c7841e5d3d5b12445b5eb517cd0b8d2590d65deaeec16b63e3976221a5a",
+   "dependencies/openzeppelin/upgradeability/BaseUpgradeabilityProxy.sol": "f28563682eb9db2efaef2befaa51301c28178c300fb0dcbf9fe643e7e6e77868",
+   "dependencies/openzeppelin/upgradeability/InitializableUpgradeabilityProxy.sol": "274b6f850e6e4c6c082e274dca113cfab0160c4f9647a39686fa2c04f1fe7069",
+   "dependencies/openzeppelin/upgradeability/Proxy.sol": "bf27c7a33cedf34bfb8f3b19e5a0d1f0618ca5ad6e08d82a59e5f18104757bfd",
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "protocol/configuration/PoolAddressesProvider.sol": "64c1143920d693af1b09e5a3523b76800347eee7061fc3951ffc7a5fc2673938",
+   "protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol": "75f3682a0ef4ce84feee4b45fb6a3a06ae33be1bb9b4c6c384f39ad9c644fecc",
+   "protocol/libraries/aave-upgradeability/InitializableImmutableAdminUpgradeabilityProxy.sol": "d6326ba1d61c5c28cb5572c55f4b98e8e0f0b1d0bbab311a72a5d5089e424113"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

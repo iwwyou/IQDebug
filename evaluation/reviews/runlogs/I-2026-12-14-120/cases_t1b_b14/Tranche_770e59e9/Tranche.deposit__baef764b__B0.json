@@ -1,0 +1,524 @@
+{
+ "case_id": "Tranche_770e59e9::Tranche.deposit(uint256,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8|Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/Tranche.sol|Tranche|1703:250:1",
+ "target": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/Tranche.sol",
+ "file": "norm_sources/Tranche_770e59e9/Tranche.sol",
+ "contract": "Tranche",
+ "function": "deposit",
+ "sig": "deposit(uint256,address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "_amount",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "_destination",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "interestToken",
+   "slot": "interestToken",
+   "value": "a2",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 1710
+     },
+     {
+      "length": 32,
+      "start": 3696
+     },
+     {
+      "length": 32,
+      "start": 4362
+     }
+    ],
+    "name": "interestToken",
+    "declared_in": "Tranche"
+   }
+  },
+  {
+   "path": "position",
+   "slot": "position",
+   "value": "a3",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 1337
+     },
+     {
+      "length": 32,
+      "start": 1847
+     },
+     {
+      "length": 32,
+      "start": 2278
+     },
+     {
+      "length": 32,
+      "start": 3493
+     },
+     {
+      "length": 32,
+      "start": 3855
+     },
+     {
+      "length": 32,
+      "start": 4782
+     }
+    ],
+    "name": "position",
+    "declared_in": "Tranche"
+   }
+  },
+  {
+   "path": "underlying",
+   "slot": "underlying",
+   "value": "a4",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 3432
+     },
+     {
+      "length": 32,
+      "start": 3639
+     }
+    ],
+    "name": "underlying",
+    "declared_in": "Tranche"
+   }
+  },
+  {
+   "path": "valueSupplied",
+   "slot": "valueSupplied",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "interestSupply",
+   "slot": "interestSupply",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 16,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "unlockTimestamp",
+   "slot": "unlockTimestamp",
+   "value": 1700000001,
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 1611
+     },
+     {
+      "length": 32,
+      "start": 3754
+     },
+     {
+      "length": 32,
+      "start": 4524
+     },
+     {
+      "length": 32,
+      "start": 5108
+     }
+    ],
+    "name": "unlockTimestamp",
+    "declared_in": "Tranche"
+   }
+  },
+  {
+   "path": "balanceOf[a1]",
+   "index_sources": [
+    "_destination"
+   ],
+   "slot": "balanceOf[_destination]",
+   "value": 40,
+   "storage": {
+    "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "position.prefundedDeposit()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "valueSupplied",
+    "center": 20,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "interestSupply",
+    "center": 30,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "unlockTimestamp",
+    "center": 1700000001,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1700000000,
+      1700000002
+     ],
+     "2": [
+      1699999999,
+      1700000003
+     ],
+     "3": [
+      1699999998,
+      1700000004
+     ],
+     "4": [
+      1699999997,
+      1700000005
+     ],
+     "5": [
+      1699999996,
+      1700000006
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 1700000000,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Tranche.sol",
+      "line": 95,
+      "src": "Tranche.sol:2085:53"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "balanceOf[_destination]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_destination": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "interestToken": {
+   "t": "address",
+   "id": 65538
+  },
+  "position": {
+   "t": "address",
+   "id": 65539
+  },
+  "underlying": {
+   "t": "address",
+   "id": 65540
+  },
+  "valueSupplied": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "interestSupply": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "unlockTimestamp": {
+   "t": "interval",
+   "lo": "1700000001",
+   "hi": "1700000001"
+  },
+  "balanceOf[_destination]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "unlockTimestamp": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Tranche.sol",
+     "line": 95,
+     "src": "Tranche.sol:2085:53"
+    },
+    "context_const": "block.timestamp",
+    "op": ">",
+    "c": 1700000000,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 9,
+    "unresolved": 9,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_destination": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "c57f5817b912bff0",
+  "source_sha256": {
+   "InterestToken.sol": "f9d97a5b6bafca7bf990c48c54363c2a77adb44d9bd1733189689b10b47d7d44",
+   "Tranche.sol": "a304a776c86cbc7667aa140ca4abd84481da9317fd6bf99d0b88a586c8a44786",
+   "interfaces/IERC20.sol": "38e5f66587c37d41ffe28c09d367a07a4a681de76846bd351ac68a0818098456",
+   "interfaces/IERC20Permit.sol": "977ef39a985489184da53d812c297680170a7730538716511d5dc122138575f2",
+   "interfaces/IInterestToken.sol": "ae5113dcee31c27ad4830553c61f77b7df4dbe50e30269e8e106b2296f66868c",
+   "interfaces/ITranche.sol": "b989b826a668804cd71529913d95d45bd5da99323787df9d0d2abaf894b7f1d3",
+   "interfaces/ITrancheFactory.sol": "79abe17d0d1f780483c0151274e413d84b2d97f27ce6740ecd0ab53796c69f11",
+   "interfaces/IWrappedPosition.sol": "6b5a389e7d196c91af2897549afdd03543d6394e780519e7a5d058ceebba9805",
+   "libraries/DateString.sol": "f151d202c6f520b13f031fd7dc749e1298750de27b4dfd61f9c57726b6040956",
+   "libraries/ERC20Permit.sol": "a70ee35f5ae5d799bdd5697683f0a90238c88ce0024909ccb1a1abc0c2257927"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 4,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

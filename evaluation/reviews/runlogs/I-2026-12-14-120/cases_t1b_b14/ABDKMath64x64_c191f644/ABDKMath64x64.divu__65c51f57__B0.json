@@ -1,0 +1,268 @@
+{
+ "case_id": "ABDKMath64x64_c191f644::ABDKMath64x64.divu(uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/ABDKMath64x64.sol|ABDKMath64x64|5027:261:0",
+ "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/ABDKMath64x64.sol",
+ "file": "norm_sources/ABDKMath64x64_c191f644/ABDKMath64x64.sol",
+ "contract": "ABDKMath64x64",
+ "function": "divu",
+ "sig": "divu(uint256,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "x",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "y",
+   "type": "uint256",
+   "value": 1
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "x",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "y",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "ABDKMath64x64.sol",
+      "line": 279,
+      "src": "ABDKMath64x64.sol:5128:15"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "x": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "y": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "y": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ABDKMath64x64.sol",
+     "line": 279,
+     "src": "ABDKMath64x64.sol:5128:15"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 13,
+  "unmatched_why": {
+   "not_direct": 13
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "literal:number",
+      "local_written"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "ABDKMath64x64.sol",
+      "line": 817,
+      "src": "ABDKMath64x64.sol:21749:53"
+     }
+    },
+    {
+     "why": [
+      "bitop:>>",
+      "local_written"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "ABDKMath64x64.sol",
+      "line": 835,
+      "src": "ABDKMath64x64.sol:22271:23"
+     }
+    },
+    {
+     "why": [
+      "literal:number",
+      "local_written"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "ABDKMath64x64.sol",
+      "line": 840,
+      "src": "ABDKMath64x64.sol:22358:53"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "ABDKMath64x64.sol",
+      "line": 281,
+      "src": "ABDKMath64x64.sol:5199:37"
+     }
+    }
+   ],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "8ddb0e6f5b45ce2a",
+  "source_sha256": {
+   "ABDKMath64x64.sol": "7bc5b5bb09f172ba05351d051c8061eb4a3ce817eae6682038e4a9df3eb2e1a4"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

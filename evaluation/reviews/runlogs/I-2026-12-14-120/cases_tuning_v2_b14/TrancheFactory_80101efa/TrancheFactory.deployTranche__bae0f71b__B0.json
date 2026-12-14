@@ -1,0 +1,377 @@
+{
+ "case_id": "TrancheFactory_80101efa::TrancheFactory.deployTranche(uint256,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/factories/TrancheFactory.sol|TrancheFactory|801:1550:2",
+ "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/factories/TrancheFactory.sol",
+ "file": "norm_sources/TrancheFactory_80101efa/factories/TrancheFactory.sol",
+ "contract": "TrancheFactory",
+ "function": "deployTranche",
+ "sig": "deployTranche(uint256,address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "_expiration",
+   "type": "uint256",
+   "value": 1700000000
+  },
+  {
+   "name": "_wpAddress",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_interestTokenFactory",
+   "slot": "_interestTokenFactory",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "contract IInterestTokenFactory",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tempWpAddress",
+   "slot": "_tempWpAddress",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tempExpiration",
+   "slot": "_tempExpiration",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tempInterestToken",
+   "slot": "_tempInterestToken",
+   "value": "a4",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "contract IInterestToken",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "underlying.decimals()",
+   "value": 30,
+   "call": {
+    "receiver": "underlying",
+    "receiver_address": null,
+    "function": "decimals",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "decimals()",
+      "0x313ce567"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "wpContract.token()",
+   "value": "a5",
+   "call": {
+    "receiver": "wpContract",
+    "receiver_address": null,
+    "function": "token",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "token()",
+      "0xfc0c546a"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "wpContract.symbol()",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "_interestTokenFactory.deployInterestToken()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_expiration",
+    "center": 1700000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999999,
+      1700000001
+     ],
+     "2": [
+      1699999998,
+      1700000002
+     ],
+     "3": [
+      1699999997,
+      1700000003
+     ],
+     "4": [
+      1699999996,
+      1700000004
+     ],
+     "5": [
+      1699999995,
+      1700000005
+     ]
+    }
+   },
+   {
+    "slot": "_tempExpiration",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_expiration": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "_wpAddress": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "_interestTokenFactory": {
+   "t": "address",
+   "id": 65538
+  },
+  "_tempWpAddress": {
+   "t": "address",
+   "id": 65539
+  },
+  "_tempExpiration": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_tempInterestToken": {
+   "t": "address",
+   "id": 65540
+  },
+  "underlying.decimals()": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "wpContract.token()": {
+   "t": "address",
+   "id": 65541
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [
+    {
+     "slot": "_expiration",
+     "from": 10,
+     "to": 1700000000
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "call",
+      "hash"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "factories/TrancheFactory.sol",
+      "line": 81,
+      "src": "factories/TrancheFactory.sol:2112:107"
+     }
+    }
+   ],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 4
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "817562c2979643e6",
+  "source_sha256": {
+   "InterestToken.sol": "266d48deb29492835b5ad39447cb0be8ee61d1d007ed1570afbd66df5aba1a4b",
+   "Tranche.sol": "881670f9b2e31c6fc1d3070a4891f4fc993c434afde156ee565ceca2dbd28cfd",
+   "factories/TrancheFactory.sol": "695a4b6c0da35847ac40ddb5834cbac28d500826c9f3d5aafd88d9ea00be4759",
+   "interfaces/IERC20.sol": "38e5f66587c37d41ffe28c09d367a07a4a681de76846bd351ac68a0818098456",
+   "interfaces/IERC20Permit.sol": "977ef39a985489184da53d812c297680170a7730538716511d5dc122138575f2",
+   "interfaces/IInterestToken.sol": "ae5113dcee31c27ad4830553c61f77b7df4dbe50e30269e8e106b2296f66868c",
+   "interfaces/IInterestTokenFactory.sol": "e46f3fa8a87719793340d6688be496e06636eabfcb5b2d14c2a4988dc91f8790",
+   "interfaces/ITranche.sol": "b989b826a668804cd71529913d95d45bd5da99323787df9d0d2abaf894b7f1d3",
+   "interfaces/ITrancheFactory.sol": "79abe17d0d1f780483c0151274e413d84b2d97f27ce6740ecd0ab53796c69f11",
+   "interfaces/IWrappedPosition.sol": "6b5a389e7d196c91af2897549afdd03543d6394e780519e7a5d058ceebba9805",
+   "libraries/DateString.sol": "f151d202c6f520b13f031fd7dc749e1298750de27b4dfd61f9c57726b6040956",
+   "libraries/ERC20.sol": "8d87a9469fc55daffa6f43c0c0ac01f1f04c3873c280681f397a2a073f4bf932"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 2,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

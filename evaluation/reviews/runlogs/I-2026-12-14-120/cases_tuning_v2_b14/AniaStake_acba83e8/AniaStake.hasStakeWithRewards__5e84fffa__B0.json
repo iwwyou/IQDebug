@@ -1,0 +1,660 @@
+{
+ "case_id": "AniaStake_acba83e8::AniaStake.hasStakeWithRewards(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaStake.sol|AniaStake|2904:407:1",
+ "target": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaStake.sol",
+ "file": "norm_sources/AniaStake_acba83e8/AniaStake.sol",
+ "contract": "AniaStake",
+ "function": "hasStakeWithRewards",
+ "sig": "hasStakeWithRewards(address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "_address",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "stakers",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "struct AniaStake.Staker[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "apy",
+   "slot": "apy",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakes[a1]",
+   "index_sources": [
+    "_address"
+   ],
+   "slot": "stakes[_address]",
+   "value": 1,
+   "storage": {
+    "slot": "0x30d9b230475fcb8f66038f03c5e7ba3b7bbf88349338d3a1a388e0f288dec178",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[0].user",
+   "slot": "stakers[0].user",
+   "value": "a2",
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db0",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[0].address_stake.user",
+   "slot": "stakers[0].address_stake.user",
+   "value": "a3",
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db1",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[0].address_stake.amount",
+   "slot": "stakers[0].address_stake.amount",
+   "value": 20,
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db2",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[0].address_stake.since",
+   "slot": "stakers[0].address_stake.since",
+   "value": 30,
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[1].user",
+   "slot": "stakers[1].user",
+   "value": "a4",
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db4",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[1].address_stake.user",
+   "slot": "stakers[1].address_stake.user",
+   "value": "a5",
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db5",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[1].address_stake.amount",
+   "slot": "stakers[1].address_stake.amount",
+   "value": 40,
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db6",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[1].address_stake.since",
+   "slot": "stakers[1].address_stake.since",
+   "value": 50,
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[2].user",
+   "slot": "stakers[2].user",
+   "value": "a6",
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db8",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[2].address_stake.user",
+   "slot": "stakers[2].address_stake.user",
+   "value": "a7",
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db9",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[2].address_stake.amount",
+   "slot": "stakers[2].address_stake.amount",
+   "value": 60,
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3dba",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakers[2].address_stake.since",
+   "slot": "stakers[2].address_stake.since",
+   "value": 70,
+   "storage": {
+    "slot": "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3dbb",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "apy",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "stakers[0].address_stake.amount",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "stakers[0].address_stake.since",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "stakers[1].address_stake.amount",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "stakers[1].address_stake.since",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "stakers[2].address_stake.amount",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "stakers[2].address_stake.since",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "stakes[_address]",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_address": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "apy": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "stakes[_address]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "stakers[0].user": {
+   "t": "address",
+   "id": 65538
+  },
+  "stakers[0].address_stake.user": {
+   "t": "address",
+   "id": 65539
+  },
+  "stakers[0].address_stake.amount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "stakers[0].address_stake.since": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "stakers[1].user": {
+   "t": "address",
+   "id": 65540
+  },
+  "stakers[1].address_stake.user": {
+   "t": "address",
+   "id": 65541
+  },
+  "stakers[1].address_stake.amount": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "stakers[1].address_stake.since": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "stakers[2].user": {
+   "t": "address",
+   "id": 65542
+  },
+  "stakers[2].address_stake.user": {
+   "t": "address",
+   "id": 65543
+  },
+  "stakers[2].address_stake.amount": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "stakers[2].address_stake.since": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "stakes[_address]": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "AniaStake.sol",
+     "line": 174,
+     "src": "AniaStake.sol:3179:102"
+    },
+    "via_local": true,
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "AniaStake.sol",
+      "line": 167,
+      "src": "AniaStake.sol:3034:70"
+     }
+    }
+   ],
+   "arith": {
+    "total": 6,
+    "unresolved": 6,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [
+   {
+    "slot": "stakes[_address]",
+    "value": 1,
+    "source": "check",
+    "before_rule": 20,
+    "arrays": [
+     {
+      "base": "stakers",
+      "length": 3,
+      "where": {
+       "file": "AniaStake.sol",
+       "line": 167,
+       "src": "AniaStake.sol:3038:14"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_address": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "eb850047ea689464",
+  "source_sha256": {
+   "Ania.sol": "098bf3acacf0e9f201a77bdfce4091827c8c526973b798077be08d6dfc230176",
+   "AniaStake.sol": "92d26fbe15a03aa350fe1f07f205ce10211e0b605053c92c2c7c3a671bcec6ef"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 15,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

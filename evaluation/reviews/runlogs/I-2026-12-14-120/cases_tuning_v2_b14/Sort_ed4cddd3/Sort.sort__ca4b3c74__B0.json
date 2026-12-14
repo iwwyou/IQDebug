@@ -1,0 +1,487 @@
+{
+ "case_id": "Sort_ed4cddd3::Sort.sort(int256[])#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de|Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol-v1/contracts/dapis/Sort.sol|Sort|102:5659:0",
+ "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol-v1/contracts/dapis/Sort.sol",
+ "file": "norm_sources/Sort_ed4cddd3/Sort.sol",
+ "contract": "Sort",
+ "function": "sort",
+ "sig": "sort(int256[])",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "array",
+   "type": "int256[]",
+   "fields": [
+    {
+     "path": "array",
+     "length": 9
+    },
+    {
+     "path": "array[0]",
+     "slot": "array[0]",
+     "value": 10
+    },
+    {
+     "path": "array[1]",
+     "slot": "array[1]",
+     "value": 20
+    },
+    {
+     "path": "array[2]",
+     "slot": "array[2]",
+     "value": 30
+    },
+    {
+     "path": "array[3]",
+     "slot": "array[3]",
+     "value": 40
+    },
+    {
+     "path": "array[4]",
+     "slot": "array[4]",
+     "value": 50
+    },
+    {
+     "path": "array[5]",
+     "slot": "array[5]",
+     "value": 60
+    },
+    {
+     "path": "array[6]",
+     "slot": "array[6]",
+     "value": 70
+    },
+    {
+     "path": "array[7]",
+     "slot": "array[7]",
+     "value": 80
+    },
+    {
+     "path": "array[8]",
+     "slot": "array[8]",
+     "value": 90
+    }
+   ]
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "array[0]",
+    "center": 10,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "array[1]",
+    "center": 20,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "array[2]",
+    "center": 30,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "array[3]",
+    "center": 40,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "array[4]",
+    "center": 50,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "array[5]",
+    "center": 60,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "array[6]",
+    "center": 70,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "array[7]",
+    "center": 80,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "array[8]",
+    "center": 90,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "array[0]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "array[1]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "array[2]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "array[3]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "array[4]": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "array[5]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "array[6]": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "array[7]": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "array[8]": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "array.length": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Sort.sol",
+     "line": 14,
+     "src": "Sort.sol:207:65"
+    },
+    "via_local": true,
+    "op": "<=",
+    "c": 9,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 92,
+  "unmatched_why": {
+   "length_capped": 1,
+   "slot_vs_slot": 91
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {
+   "array": 8
+  },
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "2a917c5b294d3b80",
+  "source_sha256": {
+   "Sort.sol": "8a1116f63a1a9a578d17d82b75cac996ea39bf4f70c21dd6dd67b6959275e4a8"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

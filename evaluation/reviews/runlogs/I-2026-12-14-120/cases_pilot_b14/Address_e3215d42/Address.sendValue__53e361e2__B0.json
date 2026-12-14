@@ -1,0 +1,217 @@
+{
+ "case_id": "Address_e3215d42::Address.sendValue(address payable,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/Address.sol|Address|285:312:0",
+ "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/Address.sol",
+ "file": "norm_sources/Address_e3215d42/Address.sol",
+ "contract": "Address",
+ "function": "sendValue",
+ "sig": "sendValue(address payable,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "address(this).balance": 20
+ },
+ "params": [
+  {
+   "name": "recipient",
+   "type": "address payable",
+   "value": "a1"
+  },
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "recipient.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "recipient": {
+   "t": "address",
+   "id": 65537
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "address(this).balance": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "slot_vs_slot": 1,
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Address.sol",
+      "line": 55,
+      "src": "Address.sol:366:73"
+     }
+    },
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Address.sol",
+      "line": 58,
+      "src": "Address.sol:512:78"
+     }
+    }
+   ],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "9481bb971a0bfb12",
+  "source_sha256": {
+   "Address.sol": "7fbab45c2e3ae23a54c28665e49de2ad67844f9e30f3c22296f24170c8d8ddf5"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "eth_transfer"
+ ],
+ "eth_transfer": [
+  [
+   "call_value",
+   "recipient.call{value: amount}"
+  ]
+ ],
+ "unsupported_reason": "eth_transfer"
+}

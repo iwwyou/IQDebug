@@ -1,0 +1,299 @@
+{
+ "case_id": "DistributorGovernance_ece1bb4d::DistributorGovernance.removeBatch(address[])#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/DistributorGovernance.sol|DistributorGovernance|2511:313:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/DistributorGovernance.sol",
+ "file": "norm_sources/DistributorGovernance_ece1bb4d/DistributorGovernance.sol",
+ "contract": "DistributorGovernance",
+ "function": "removeBatch",
+ "sig": "removeBatch(address[])",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "producers",
+   "type": "address[]",
+   "fields": [
+    {
+     "path": "producers",
+     "length": 3
+    },
+    {
+     "path": "producers[0]",
+     "slot": "producers[0]",
+     "value": "a1"
+    },
+    {
+     "path": "producers[1]",
+     "slot": "producers[1]",
+     "value": "a2"
+    },
+    {
+     "path": "producers[2]",
+     "slot": "producers[2]",
+     "value": "a3"
+    }
+   ]
+  }
+ ],
+ "state": [
+  {
+   "path": "_roles[0x0603f2636f0ca34ae3ea5a23bb826e2bd2ffd59fb1c01edc1ba10fba2899d1ba].members[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_roles[GOV_ROLE].members[msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0x3a9986ab1234948bd1501d7d2205a447402918cdbaa444799e2f84e0da05344f",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "blockProducer[a1]",
+   "index_sources": [
+    "producers[0]"
+   ],
+   "slot": "blockProducer[producers[0]]",
+   "value": true,
+   "storage": {
+    "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "blockProducer[a2]",
+   "index_sources": [
+    "producers[1]"
+   ],
+   "slot": "blockProducer[producers[1]]",
+   "value": true,
+   "storage": {
+    "slot": "0x032e4ac8014c747273ec29b3bcbd22342c9bba88e0748cb8ef85a1da61c89904",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "blockProducer[a3]",
+   "index_sources": [
+    "producers[2]"
+   ],
+   "slot": "blockProducer[producers[2]]",
+   "value": true,
+   "storage": {
+    "slot": "0x9aa69eb4ae7106b2e84495b89012bb327fc83b3cd46adf18c3be907c7230511e",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "blockProducer[producers[i]]",
+   "entry_key": "blockProducer[producers[0]]"
+  },
+  {
+   "slot": "blockProducer[producers[i]]",
+   "entry_key": "blockProducer[producers[1]]"
+  },
+  {
+   "slot": "blockProducer[producers[i]]",
+   "entry_key": "blockProducer[producers[2]]"
+  }
+ ],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "producers[0]": {
+   "t": "address",
+   "id": 65537
+  },
+  "producers[1]": {
+   "t": "address",
+   "id": 65538
+  },
+  "producers[2]": {
+   "t": "address",
+   "id": 65539
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_roles[GOV_ROLE].members[msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "blockProducer[producers[0]]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "blockProducer[producers[1]]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "blockProducer[producers[2]]": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "_roles[GOV_ROLE].members[msg.sender]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "DistributorGovernance.sol",
+     "line": 35,
+     "src": "DistributorGovernance.sol:654:53"
+    },
+    "getter": true,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "DistributorGovernance.sol",
+      "line": 117,
+      "src": "DistributorGovernance.sol:2639:66"
+     }
+    }
+   ],
+   "arith": {
+    "total": 1,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "producers": "direct",
+   "producers.length": "control"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "4f99ad6787209b3d",
+  "source_sha256": {
+   "DistributorGovernance.sol": "bd86edcac1b31868f90ea0133b29e53f238424ebc8803efa956814db1400ee07",
+   "interfaces/IAccessControl.sol": "9d47cf6e9cfbfd73f8c4639ddf6c9a6f45002df3cd0e3725c2179bf779073cc8",
+   "interfaces/IAccessControlEnumerable.sol": "8da5ae23707a63770dd2e715babf9dc15eb33a463d2c079ac85344ce7e88c306",
+   "interfaces/IERC165.sol": "5dcb02e609556b862c2035ded4a64c69d7af7ca30bd6a59b9ebf6dfedb4f25c5",
+   "interfaces/IGovernance.sol": "7e579bc2878d7e10585784fad20bd96d3d18bf27dc3bb9a90bdbd0a81b95bb26",
+   "lib/AccessControl.sol": "5842572179b79bd1c21e00b93b437a29e0485294004a680f41cd6d3192cf0a0f",
+   "lib/AccessControlEnumerable.sol": "27e1402f51ee916fcd1e600a2da9296c4f499df44526f725b8812f626548e108",
+   "lib/BytesLib.sol": "f25a74b9efc35c18c2a73aae5ad0f94b5902294fe93e109c96b1d9525d34b6e2",
+   "lib/Context.sol": "ba6e1aefe32364d0d7bacdb00e06b336b6e7a4eafc7d20929f4f514836646bdb",
+   "lib/ERC165.sol": "073335e8222717258585b6c4261e0741a5b6bfe27ed795dbf4ec348424ff4ccd",
+   "lib/EnumerableSet.sol": "392abdf8d6d55067cf5d7563b860c112861d67299271f32fb7ba02a7cdb6c81d",
+   "lib/Strings.sol": "fbf0f45ed1b1006dd6e363a317b97355c8c450d4f64283508dd3c46278f93450"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

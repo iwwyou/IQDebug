@@ -1,0 +1,250 @@
+{
+ "case_id": "DebtTokenBase_e3aa8861::DebtTokenBase.approveDelegation(address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/base/DebtTokenBase.sol|DebtTokenBase|1346:142:14",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/base/DebtTokenBase.sol",
+ "file": "norm_sources/DebtTokenBase_e3aa8861/protocol/tokenization/base/DebtTokenBase.sol",
+ "contract": "DebtTokenBase",
+ "function": "approveDelegation",
+ "sig": "approveDelegation(address,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "delegatee",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_borrowAllowances[sender][a1]",
+   "index_sources": [
+    "msg.sender",
+    "delegatee"
+   ],
+   "slot": "_borrowAllowances[payable(msg.sender)][delegatee]",
+   "value": 20,
+   "storage": {
+    "slot": "0x5206f6388bcb50c90aeca292543c9c9d9e2cadec873a22258940b0aea40ba7e0",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "_getUnderlyingAssetAddress()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "_borrowAllowances[_msgSender()][delegatee]",
+   "entry_key": "_borrowAllowances[payable(msg.sender)][delegatee]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_borrowAllowances[payable(msg.sender)][delegatee]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "delegatee": {
+   "t": "address",
+   "id": 65537
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_borrowAllowances[payable(msg.sender)][delegatee]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "delegatee": "direct",
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "1361984f3cefc3ce",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/Context.sol": "cd6a2d7f00a11041658a2d67b86164d07f55f44e7181f9ef0ef3cf944e1f13ff",
+   "dependencies/openzeppelin/contracts/IERC20.sol": "1b9820035a12433bf4017f61cc2334b70bdd014531fe766e6cb0119b95055560",
+   "dependencies/openzeppelin/contracts/IERC20Detailed.sol": "04421bead76d2fa7676486a1c0f830d6c756156866c8fa0b6f5763362d672f53",
+   "interfaces/IACLManager.sol": "6286b6a557e472a8d5bba5a6a87a6a3936394c4e5a689942099ed0b9bd08cd3c",
+   "interfaces/IAaveIncentivesController.sol": "3b1a51277db39c9ea06f26c34ecf3ca10973cceefb5600e22ba4aa12553cf1a9",
+   "interfaces/ICreditDelegationToken.sol": "91b8fa17d39412d522f3ec3ec270e020849a6850c3b89dea16a88cd21ceabaab",
+   "interfaces/IPool.sol": "cc2cdedb6eb492b35b107d4c5b14ddcc7c2fb82bffe76fd7360d5a0e404faa1a",
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "protocol/libraries/aave-upgradeability/VersionedInitializable.sol": "b0ebda76ab4591a277d8df1d3b70c490b3de20a348e20f1f84c0529cfcf1a0a3",
+   "protocol/libraries/helpers/Errors.sol": "1b1ba088575def727262153781db09b51ec677437364e5d222f54f11b502cf61",
+   "protocol/libraries/helpers/Helpers.sol": "9a76aff19f732d7bd38c90f5de5101f6aedb9129eb79930beb552cba0ff4d6d7",
+   "protocol/libraries/math/WadRayMath.sol": "205b358f0e0f96c7fc68a0c388c94867a6ccf07c64e10aeb6ab08b0dad0b414d",
+   "protocol/libraries/types/DataTypes.sol": "c5a8dea40e64cb08105c8c4fe039c43b3f68d444e34df415f491f191daae84f1",
+   "protocol/tokenization/IncentivizedERC20.sol": "4409df6975254479499ce9283efbc06355cbaeea5c0332219b630e0cd0f8d8e5",
+   "protocol/tokenization/base/DebtTokenBase.sol": "02a1b8177135a4becd8eb3f695f510f6100ba5c4a6f3cd2a71993ae42b9297da"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

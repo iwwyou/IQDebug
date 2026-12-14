@@ -1,0 +1,480 @@
+{
+ "case_id": "Arth_d738943e::ARTHStablecoin.poolBurnFrom(address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Arth.sol|ARTHStablecoin|6677:202:0",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Arth.sol",
+ "file": "norm_sources/Arth_d738943e/Arth/Arth.sol",
+ "contract": "ARTHStablecoin",
+ "function": "poolBurnFrom",
+ "sig": "poolBurnFrom(address,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "who",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_fractionsPerAmount",
+   "slot": "_fractionsPerAmount",
+   "value": 20,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_totalSupply",
+   "slot": "_totalSupply",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_allowances[a1][sender]",
+   "index_sources": [
+    "who",
+    "msg.sender"
+   ],
+   "slot": "_allowances[who][msg.sender]",
+   "value": 40,
+   "storage": {
+    "slot": "0x246cc177b5ed73c889c1dbf9154b2d1055527cabbb8636d2b2a4056e0a2c1b1f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "pools[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "pools[msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0x0b892519cd8fed6c2702a212e2aa90b314e89630679a5c83ec3f74a5c3194ed8",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[a1]",
+   "index_sources": [
+    "who"
+   ],
+   "slot": "_balances[who]",
+   "value": 50,
+   "storage": {
+    "slot": "0x0121fc7a044bc5a1f5d713cea95662443d3bc2ec87bf4710110f41c204089f55",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_blacklisted[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_blacklisted[msg.sender]",
+   "value": false,
+   "storage": {
+    "slot": "0xc651ee22c6951bb8b5bd29e8210fb394645a94315fe10eff2cc73de1aa75c137",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_blacklisted[a1]",
+   "index_sources": [
+    "who"
+   ],
+   "slot": "_blacklisted[who]",
+   "value": false,
+   "storage": {
+    "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "_allowances[who][_msgSender()]",
+   "entry_key": "_allowances[who][msg.sender]"
+  },
+  {
+   "slot": "_blacklisted[_msgSender()]",
+   "entry_key": "_blacklisted[msg.sender]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_fractionsPerAmount",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_totalSupply",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "_allowances[who][msg.sender]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "_balances[who]",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "who": {
+   "t": "address",
+   "id": 65537
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_fractionsPerAmount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_totalSupply": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_allowances[who][msg.sender]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "pools[msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_balances[who]": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "_blacklisted[msg.sender]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "_blacklisted[who]": {
+   "t": "bool",
+   "v": "false"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "pools[msg.sender]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Arth/Arth.sol",
+     "line": 60,
+     "src": "Arth/Arth.sol:1744:52"
+    },
+    "op": "==",
+    "truth": true
+   },
+   "_blacklisted[msg.sender]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ERC20/ERC20Custom.sol",
+     "line": 48,
+     "src": "ERC20/ERC20Custom.sol:642:70"
+    },
+    "getter": true,
+    "truth": false
+   },
+   "_blacklisted[who]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ERC20/ERC20Custom.sol",
+     "line": 48,
+     "src": "ERC20/ERC20Custom.sol:642:70"
+    },
+    "getter": true,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 1,
+   "slot_vs_slot": 1,
+   "context_fixed": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 8,
+   "soft_sat": 8,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "who": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "ecec861a3392edbd",
+  "source_sha256": {
+   "Arth/Arth.sol": "0872a36f8ab6a5235411546911f8517f739331432fddfcf0f9faf606b6045263",
+   "Arth/IARTH.sol": "a88d8316ad92e0704a8c71c0fa0093663d38cec9c5ea3fb649f36483a21985b2",
+   "Arth/IIncentive.sol": "dd7ffdc3232c6768383caf3bda8651772811a57fbdb9698b5c0c976ad78fed49",
+   "ERC20/AnyswapV4Token.sol": "58e103c3a593c5e5895d77454764079e461dadf279da415b08c746139a4d1b23",
+   "ERC20/ERC20Custom.sol": "4aa45a26d18727f7f1eed3b8e8c82cb3ab36f8a50e581bcd6a4773db3fac53fa",
+   "ERC20/IAnyswapV4Token.sol": "e47703a60451b942c21219fd3bf02fc6f7af500e9285e927510b5751da00ddca",
+   "ERC20/IERC20.sol": "ed72b53b0322172b52ed5d52412dc01028db9dd352c29b0542754cc2e7a4c0a1",
+   "Staking/Pausable.sol": "419d2c14bc7d7b67c579fccf92606071454163385233fe7d212675f0a6b8aeab",
+   "access/AccessControl.sol": "361cef95fe56c2ee37f603567c873f91c50038ebd0692e667324db88607ebd54",
+   "access/Ownable.sol": "9bd7d4cf00dc4bcdbe329b2ec30f137969c95c3fb1ec87f78c3c99bfb676ecc5",
+   "utils/Address.sol": "a8b4c4696a1f126f9be51bfe1da142598e7fb4d7d702bc54ab82af6c87994ada",
+   "utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca",
+   "utils/introspection/ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "utils/introspection/IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "utils/math/SafeMath.sol": "a68db76466b845e2a46510100992f95a9092eaab55c49b8daa7018ba78f744e1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 7,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

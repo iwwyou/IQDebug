@@ -1,0 +1,372 @@
+{
+ "case_id": "Reservoir_6ac33396::Reservoir.drip()#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Reservoir.sol|Reservoir|404:672:1",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Reservoir.sol",
+ "file": "norm_sources/Reservoir_6ac33396/Reservoir.sol",
+ "contract": "Reservoir",
+ "function": "drip",
+ "sig": "drip()",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [],
+ "state": [
+  {
+   "path": "dripStart",
+   "slot": "dripStart",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "dripRate",
+   "slot": "dripRate",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "token",
+   "slot": "token",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "contract EIP20Interface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "target",
+   "slot": "target",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "dripped",
+   "slot": "dripped",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "token_.balanceOf()",
+   "value": 40,
+   "call": {
+    "receiver": "token_",
+    "receiver_address": null,
+    "function": "balanceOf",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "balanceOf(address)",
+      "0x70a08231"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "dripStart",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "dripRate",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "dripped",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "dripStart": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "dripRate": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "token": {
+   "t": "address",
+   "id": 65537
+  },
+  "target": {
+   "t": "address",
+   "id": 65538
+  },
+  "dripped": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "token_.balanceOf()": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 5,
+  "unmatched_why": {
+   "not_direct": 5
+  },
+  "early_return": 2,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Reservoir.sol",
+      "line": 94,
+      "src": "Reservoir.sol:1628:33"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Reservoir.sol",
+      "line": 81,
+      "src": "Reservoir.sol:1371:29"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Reservoir.sol",
+      "line": 99,
+      "src": "Reservoir.sol:1748:64"
+     }
+    },
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Reservoir.sol",
+      "line": 76,
+      "src": "Reservoir.sol:1227:29"
+     }
+    }
+   ],
+   "arith": {
+    "total": 3,
+    "unresolved": 2,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "c76c2ba4e71bc498",
+  "source_sha256": {
+   "EIP20Interface.sol": "3497810408c4e69001342543eb04c0ad85b7be513e57b123bc5ca778569e30f7",
+   "Reservoir.sol": "1e517e40eaaab86554cae5023d6b76d693cfd2ed9d757e20d38b8f3d5ad78fc0"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 5,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 1,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

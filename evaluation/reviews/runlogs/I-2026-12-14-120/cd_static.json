@@ -1,0 +1,344 @@
+{
+ "note": "d2-b.14 정적 꼴 수 — calldata_read(27-62) 빈칸 사유가 생기는 함수. 2,653 함수, 엔진 없음. static_unsupported = AST 쪽 정적 Yul 미지원 또는 ETH 전송(근사).",
+ "counts": {
+  "any_read_not_counted_external": 9,
+  "calldata_read": 5,
+  "calldata_read_static_unsupported": 4,
+  "functions": 2653,
+  "other_read_internal": 6,
+  "other_read_internal_also_calldata_read": 4,
+  "vis_external": 926,
+  "vis_internal": 891,
+  "vis_private": 123,
+  "vis_public": 713
+ },
+ "calldata_read": [
+  {
+   "definition_id": "QuillAudits-MetaGameStarter Smart Contract/Tokenomics-Contracts-f3899d0a31dbb7386eacb7efefbff2ac32ce7cbb|QuillAudits-MetaGameStarter Smart Contract/Tokenomics-Contracts-f3899d0a31dbb7386eacb7efefbff2ac32ce7cbb/contracts/ProxyClones/Proxy.sol|Proxy|72:476:0",
+   "vis": "internal",
+   "other_read": [
+    "calldatacopy() in _delegate"
+   ],
+   "yul_ast_o": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "calldata_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/Proxy.sol|Proxy|72:421:0",
+   "vis": "internal",
+   "other_read": [
+    "calldatacopy() in _delegate"
+   ],
+   "yul_ast_o": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "calldata_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "Trail_of_Bits-MapleFinance/proxy-factory-0b5968b9d7def2426b4f84cc08e9c77b79e26f1c|Trail_of_Bits-MapleFinance/proxy-factory-0b5968b9d7def2426b4f84cc08e9c77b79e26f1c/contracts/Proxy.sol|Proxy|622:508:0",
+   "vis": "private",
+   "other_read": [
+    "calldatacopy() in _fallback"
+   ],
+   "yul_ast_o": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "calldata_read": [
+    "calldatasize() in _fallback"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|1231:11218:8",
+   "vis": "internal",
+   "other_read": [
+    "calldatacopy() in _prepareBasicFulfillmentFromCalldata"
+   ],
+   "yul_ast_o": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "calldata_read": [
+    "calldataload() in _assertValidBasicOrderParameterOffsets",
+    "calldataload() in _prepareBasicFulfillmentFromCalldata"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationPure.sol|ConsiderationPure|28424:597:6",
+   "vis": "internal",
+   "calldata_read": [
+    "calldataload() in _assertValidBasicOrderParameterOffsets"
+   ],
+   "yul_ast": [],
+   "eth": []
+  }
+ ],
+ "any_read_excluded": [
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol|BaseImmutableAdminUpgradeabilityProxy|509:96:3",
+   "vis": "external",
+   "any_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol|BaseImmutableAdminUpgradeabilityProxy|614:103:3",
+   "vis": "external",
+   "any_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol|BaseImmutableAdminUpgradeabilityProxy|730:236:3",
+   "vis": "external",
+   "any_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkProxy.sol|EdenNetworkProxy|678:93:0",
+   "vis": "external",
+   "any_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkProxy.sol|EdenNetworkProxy|786:129:0",
+   "vis": "external",
+   "any_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkProxy.sol|EdenNetworkProxy|928:242:0",
+   "vis": "external",
+   "any_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkProxy.sol|EdenNetworkProxy|1181:109:0",
+   "vis": "external",
+   "any_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkProxy.sol|EdenNetworkProxy|1303:208:0",
+   "vis": "external",
+   "any_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/Consideration.sol|Consideration|1031:5065:0",
+   "vis": "external",
+   "any_read": [
+    "calldataload() in _assertValidBasicOrderParameterOffsets",
+    "calldataload() in _prepareBasicFulfillmentFromCalldata",
+    "calldataload() in fulfillBasicOrder"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": [
+    "yul_call"
+   ]
+  }
+ ],
+ "other_read_internal": [
+  {
+   "definition_id": "PeckShield-COGI/cogi_contracts-c5dc614395f77a5b07c83223e5c8bac9d14d2e2c|PeckShield-COGI/cogi_contracts-c5dc614395f77a5b07c83223e5c8bac9d14d2e2c/contracts/common/meta-transactions/ContextMixin.sol|ContextMixin|64:522:0",
+   "vis": "internal",
+   "other_read": [
+    "msg.data"
+   ],
+   "yul_ast_o": [
+    "state_op"
+   ]
+  },
+  {
+   "definition_id": "QuillAudits-MetaGameStarter Smart Contract/Tokenomics-Contracts-f3899d0a31dbb7386eacb7efefbff2ac32ce7cbb|QuillAudits-MetaGameStarter Smart Contract/Tokenomics-Contracts-f3899d0a31dbb7386eacb7efefbff2ac32ce7cbb/contracts/ProxyClones/Proxy.sol|Proxy|72:476:0",
+   "vis": "internal",
+   "other_read": [
+    "calldatacopy() in _delegate"
+   ],
+   "yul_ast_o": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "calldata_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/PrismProxy.sol|PrismProxy|3901:469:0",
+   "vis": "internal",
+   "other_read": [
+    "msg.data"
+   ],
+   "yul_ast_o": [
+    "control",
+    "pointer",
+    "state_op",
+    "terminate"
+   ]
+  },
+  {
+   "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/Proxy.sol|Proxy|72:421:0",
+   "vis": "internal",
+   "other_read": [
+    "calldatacopy() in _delegate"
+   ],
+   "yul_ast_o": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "calldata_read": [
+    "calldatasize() in _delegate"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "Trail_of_Bits-MapleFinance/proxy-factory-0b5968b9d7def2426b4f84cc08e9c77b79e26f1c|Trail_of_Bits-MapleFinance/proxy-factory-0b5968b9d7def2426b4f84cc08e9c77b79e26f1c/contracts/Proxy.sol|Proxy|622:508:0",
+   "vis": "private",
+   "other_read": [
+    "calldatacopy() in _fallback"
+   ],
+   "yul_ast_o": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "calldata_read": [
+    "calldatasize() in _fallback"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  },
+  {
+   "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|1231:11218:8",
+   "vis": "internal",
+   "other_read": [
+    "calldatacopy() in _prepareBasicFulfillmentFromCalldata"
+   ],
+   "yul_ast_o": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "calldata_read": [
+    "calldataload() in _assertValidBasicOrderParameterOffsets",
+    "calldataload() in _prepareBasicFulfillmentFromCalldata"
+   ],
+   "yul_ast": [
+    "control",
+    "state_op",
+    "terminate"
+   ],
+   "eth": []
+  }
+ ]
+}

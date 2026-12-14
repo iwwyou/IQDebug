@@ -17,6 +17,8 @@
                같은 (slot, offset) 에 다른 값이면 멈춘다(생성기 same_cell 버그 신호).
       CG2: 수신자 주소에 EnvMock 을 놓고 selector 별 값을 storage 에 둔다. 반환 접근(`[i]`·`.멤버`)은 AST 반환 타입으로 정한
             word 자리에 둔다. 수신자 주소가 케이스에 없으면 실행 중 그 selector 를 받은 주소가 하나일 때 거기에 둔다.
+            케이스가 준 수신자 주소든 실행 중 찾은 주소든 이미 코드(EnvMock 밖)가 있으면 mock 을 놓지 않고
+            cg2_receiver_has_code 로 멈춘다 — 대상 자신(self)·배포된 계약의 코드를 덮지 않는다(B-2026-12-14-31).
             못 정하면 H2 실패(cg2_return_layout·cg2_receiver_ambiguous·cg2_receiver_has_code·cg2_value_conflict),
             끝까지 호출되지 않은 행은 cg2_not_called 로 기록(DECISIONS 27-37 (3)(4), 2026-12-12).
       그 밖의 외부 호출 대상(코드 없는 주소): 한 번 실행해 코드 없는 호출 대상을 찾아 EnvMock(기본 반환 word = 1)을 놓고
@@ -103,6 +105,14 @@ def manifest():
         with open(os.path.join(NORM, "manifest.json"), encoding="utf-8") as f:
             _manifest = {v["id"]: v for v in json.load(f)["targets"].values()}   # 키 = DAppSCAN 경로 → 타깃 id 로 바꾼다
     return _manifest
+
+
+def cg2_receiver_code_ok(anvil, to, mock_code):
+    """CG2 값을 놓을 수신자 주소에 코드가 없거나 EnvMock 코드뿐인가. 케이스가 준 주소와 실행 중 찾은 주소에 같은 규칙을 쓴다.
+    거짓이면 호출하는 쪽이 H2 cg2_receiver_has_code 로 멈춘다 — mock 을 놓으면 그 주소의 실제 코드(대상 자신 포함)를 덮는다.
+    (B-2026-12-14-31, 사용자 결정 A — NFTPermit.permit `IERC721Ownable(address(this)).ownerOf()` 가 대상 코드를 덮은 결함)"""
+    code = (C.rpc(anvil.url, "eth_getCode", [to, "latest"]) or "0x").lower()
+    return code in ("0x", "0x" + mock_code.removeprefix("0x"), mock_code)
 
 
 def env_mock_code():
@@ -1362,6 +1372,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
             raise Stage("H2_materialize", "cg2_value_conflict", {"slot": slot, "receiver": maddr, "selector": sel, "word": pos})
         ws[pos] = v
 
+    given_slots = {}                             # 케이스가 준 수신자 주소 → 그 행의 slot(cg2_receiver_has_code 기록용)
     for e in case.get("externals", []):
         call = e.get("call") or {}
         ra = call.get("receiver_address")
@@ -1372,8 +1383,15 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
             pending.append((e.get("slot"), sels, pos, v))
             continue
         maddr = "0x" + format(_addr_int(ra, case, addr), "040x")
+        given_slots.setdefault(maddr, []).append(e.get("slot"))
         for sel in sels:
             _put(maddr, sel, pos, v, e.get("slot"))
+    mock_code = env_mock_code().lower()
+    for maddr in sorted(mocks):                  # 케이스가 준 수신자: 실행 중 찾는 쪽(아래 루프)과 같은 규칙
+        if not cg2_receiver_code_ok(anvil, maddr, mock_code):
+            raise Stage("H2_materialize", "cg2_receiver_has_code",
+                        {"slot": given_slots[maddr][0], "slots": given_slots[maddr], "receiver": maddr,
+                         "receiver_source": "case", "is_target": maddr == addr.lower()})
     dyn, dyn_skipped = dyn_default_returns(idx)       # (B-2026-12-13-161) 선언 반환형에 맞춘 기본 응답(케이스 값이 우선)
     out["mock_dyn_default"] = {"selectors": len(dyn), "skipped": dyn_skipped}
     for maddr, sv in mocks.items():
@@ -1411,7 +1429,6 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
     # 주소가 하나뿐이면 그 주소에 값을 놓고 다시 실행한다. 그 selector 의 CG2 값이 이미 있는 주소는 후보에서 뺀다.
     # 후보가 둘 이상이거나(F-21), 같은 selector 의 놓지 않은 행끼리 값이 다르거나, 후보 주소에 실제 코드가 있으면 H2 실패다.
     # 끝까지 그 selector 호출이 없으면 그 행은 이 경로에서 쓰이지 않은 것이다(cg2_not_called, 실패 아님).
-    mock_code = env_mock_code().lower()
     runtime_resolved = []
     rounds, exceeded = 0, None
     base_gas = None
@@ -1447,9 +1464,9 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
                     raise Stage("H2_materialize", "cg2_receiver_ambiguous",
                                 {"slot": slot, "why": "same_selector_rows_differ", "candidates": cands})
                 to = cands[0]
-                code = (C.rpc(anvil.url, "eth_getCode", [to, "latest"]) or "0x").lower()
-                if code not in ("0x", "0x" + mock_code.removeprefix("0x"), mock_code):
-                    raise Stage("H2_materialize", "cg2_receiver_has_code", {"slot": slot, "receiver": to})
+                if not cg2_receiver_code_ok(anvil, to, mock_code):
+                    raise Stage("H2_materialize", "cg2_receiver_has_code",
+                                {"slot": slot, "receiver": to, "receiver_source": "runtime", "is_target": to == addr.lower()})
                 placed.append((slot, sels, pos, v, to))
             pending = still
             for slot, sels, pos, v, to in placed:

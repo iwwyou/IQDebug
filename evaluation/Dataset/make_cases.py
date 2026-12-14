@@ -549,6 +549,7 @@ class Builder:
                 "lowlevel_result": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
                 "gasleft": "gasleft() — 실행 환경 값이라 입력 칸이 없다(⊤)",
                 "yul_world_read": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+                "calldata_read": "internal 대상의 calldata 직접 읽기 — 감싸개 호출의 calldata 는 원래 외부 입구와 달라 입력 칸이 없다(⊤, 27-62)",
                 "unimplemented_call": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다"}
         for r in self.env_reads:
             k = (r["code"], r["text"])
@@ -1196,6 +1197,7 @@ UNFILLED_CODES = (
     ("저수준 호출 결과", "lowlevel_result", "tool"),
     ("gasleft()", "gasleft", "tool"),
     ("Yul 입력 밖 세계 읽기", "yul_world_read", "tool"),
+    ("internal 대상의 calldata 직접 읽기", "calldata_read", "tool"),                  # (2026-12-14, d2-b.14, DECISIONS 27-62, LOG_impl I-120)
     ("구현 없는 internal 함수 호출", "unimplemented_call", "tool"),                  # (2026-12-13, LOG_impl I-106, D2-37)
     ("외부 반환 칸의 수신자 주소를 풀지 못해", "receiver_unresolved", "generator"),   # (2026-12-14, LOG_impl I-115 (사))
     ("잔고 칸 없이 value 를 보낸다", "value_transfer_balance", "tool"),

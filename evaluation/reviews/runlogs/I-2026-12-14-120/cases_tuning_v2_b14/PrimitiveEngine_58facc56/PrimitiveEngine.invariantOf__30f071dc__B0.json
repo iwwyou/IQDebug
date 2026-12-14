@@ -1,0 +1,941 @@
+{
+ "case_id": "PrimitiveEngine_58facc56::PrimitiveEngine.invariantOf(bytes32)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3|Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol|PrimitiveEngine|14465:557:0",
+ "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol",
+ "file": "norm_sources/PrimitiveEngine_58facc56/PrimitiveEngine.sol",
+ "contract": "PrimitiveEngine",
+ "function": "invariantOf",
+ "sig": "invariantOf(bytes32)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "poolId",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "state": [
+  {
+   "path": "scaleFactorRisky",
+   "slot": "scaleFactorRisky",
+   "value": 10,
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 2583
+     },
+     {
+      "length": 32,
+      "start": 2922
+     },
+     {
+      "length": 32,
+      "start": 5069
+     },
+     {
+      "length": 32,
+      "start": 5198
+     },
+     {
+      "length": 32,
+      "start": 8748
+     }
+    ],
+    "name": "scaleFactorRisky",
+    "declared_in": "PrimitiveEngine"
+   }
+  },
+  {
+   "path": "scaleFactorStable",
+   "slot": "scaleFactorStable",
+   "value": 20,
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 2616
+     },
+     {
+      "length": 32,
+      "start": 2955
+     },
+     {
+      "length": 32,
+      "start": 4381
+     },
+     {
+      "length": 32,
+      "start": 5102
+     },
+     {
+      "length": 32,
+      "start": 8781
+     }
+    ],
+    "name": "scaleFactorStable",
+    "declared_in": "PrimitiveEngine"
+   }
+  },
+  {
+   "path": "calibrations[0x1100000000000000000000000000000000000000000000000000000000000000].strike",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "calibrations[poolId].strike",
+   "value": 30,
+   "storage": {
+    "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014900",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "calibrations[0x1100000000000000000000000000000000000000000000000000000000000000].sigma",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "calibrations[poolId].sigma",
+   "value": 40,
+   "storage": {
+    "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014900",
+    "offset": 16,
+    "type": "uint64",
+    "bytes": 8,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "calibrations[0x1100000000000000000000000000000000000000000000000000000000000000].maturity",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "calibrations[poolId].maturity",
+   "value": 60,
+   "storage": {
+    "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014900",
+    "offset": 24,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "calibrations[0x1100000000000000000000000000000000000000000000000000000000000000].lastTimestamp",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "calibrations[poolId].lastTimestamp",
+   "value": 60,
+   "storage": {
+    "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014900",
+    "offset": 28,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "calibrations[0x1100000000000000000000000000000000000000000000000000000000000000].creationTimestamp",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "calibrations[poolId].creationTimestamp",
+   "value": 70,
+   "storage": {
+    "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014901",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].reserveRisky",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "reserves[poolId].reserveRisky",
+   "value": 80,
+   "storage": {
+    "slot": "0xed2e7cbc08ee419e84ef3b1dbb28cbc8809f3060edd4abcc48d12fd7a3bafc4c",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].reserveStable",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "reserves[poolId].reserveStable",
+   "value": 90,
+   "storage": {
+    "slot": "0xed2e7cbc08ee419e84ef3b1dbb28cbc8809f3060edd4abcc48d12fd7a3bafc4c",
+    "offset": 16,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].liquidity",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "reserves[poolId].liquidity",
+   "value": 100,
+   "storage": {
+    "slot": "0xed2e7cbc08ee419e84ef3b1dbb28cbc8809f3060edd4abcc48d12fd7a3bafc4d",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].blockTimestamp",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "reserves[poolId].blockTimestamp",
+   "value": 110,
+   "storage": {
+    "slot": "0xed2e7cbc08ee419e84ef3b1dbb28cbc8809f3060edd4abcc48d12fd7a3bafc4d",
+    "offset": 16,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].cumulativeRisky",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "reserves[poolId].cumulativeRisky",
+   "value": 120,
+   "storage": {
+    "slot": "0xed2e7cbc08ee419e84ef3b1dbb28cbc8809f3060edd4abcc48d12fd7a3bafc4e",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].cumulativeStable",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "reserves[poolId].cumulativeStable",
+   "value": 130,
+   "storage": {
+    "slot": "0xed2e7cbc08ee419e84ef3b1dbb28cbc8809f3060edd4abcc48d12fd7a3bafc4f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserves[0x1100000000000000000000000000000000000000000000000000000000000000].cumulativeLiquidity",
+   "index_sources": [
+    "poolId"
+   ],
+   "slot": "reserves[poolId].cumulativeLiquidity",
+   "value": 140,
+   "storage": {
+    "slot": "0xed2e7cbc08ee419e84ef3b1dbb28cbc8809f3060edd4abcc48d12fd7a3bafc50",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "scaleFactorRisky",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "scaleFactorStable",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "calibrations[poolId].strike",
+    "center": 30,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "calibrations[poolId].sigma",
+    "center": 40,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "calibrations[poolId].maturity",
+    "center": 60,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "calibrations[poolId].lastTimestamp",
+    "center": 60,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "calibrations[poolId].creationTimestamp",
+    "center": 70,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "reserves[poolId].reserveRisky",
+    "center": 80,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "reserves[poolId].reserveStable",
+    "center": 90,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "reserves[poolId].liquidity",
+    "center": 100,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "reserves[poolId].blockTimestamp",
+    "center": 110,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "reserves[poolId].cumulativeRisky",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "reserves[poolId].cumulativeStable",
+    "center": 130,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "reserves[poolId].cumulativeLiquidity",
+    "center": 140,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "poolId": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "scaleFactorRisky": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "scaleFactorStable": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "calibrations[poolId].strike": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "calibrations[poolId].sigma": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "calibrations[poolId].maturity": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "calibrations[poolId].lastTimestamp": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "calibrations[poolId].creationTimestamp": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "reserves[poolId].reserveRisky": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "reserves[poolId].reserveStable": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "reserves[poolId].liquidity": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "reserves[poolId].blockTimestamp": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "reserves[poolId].cumulativeRisky": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "reserves[poolId].cumulativeStable": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "reserves[poolId].cumulativeLiquidity": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 19,
+  "unmatched_why": {
+   "not_direct": 19
+  },
+  "early_return": 2,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 9,
+   "soft_sat": 9,
+   "changed": [
+    {
+     "slot": "calibrations[poolId].maturity",
+     "from": 50,
+     "to": 60
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "branchy_call",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "libraries/ABDKMath64x64.sol",
+      "line": 135,
+      "src": "libraries/ABDKMath64x64.sol:1766:51"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "libraries/CumulativeNormalDistribution.sol",
+      "line": 65,
+      "src": "libraries/CumulativeNormalDistribution.sol:1893:81"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "libraries/CumulativeNormalDistribution.sol",
+      "line": 69,
+      "src": "libraries/CumulativeNormalDistribution.sol:1984:249"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "libraries/CumulativeNormalDistribution.sol",
+      "line": 71,
+      "src": "libraries/CumulativeNormalDistribution.sol:2069:164"
+     }
+    },
+    {
+     "why": [
+      "bitop:>>",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "libraries/ABDKMath64x64.sol",
+      "line": 150,
+      "src": "libraries/ABDKMath64x64.sol:2031:51"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "libraries/ABDKMath64x64.sol",
+      "line": 120,
+      "src": "libraries/ABDKMath64x64.sol:1509:51"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "libraries/ABDKMath64x64.sol",
+      "line": 281,
+      "src": "libraries/ABDKMath64x64.sol:5199:37"
+     }
+    }
+   ],
+   "arith": {
+    "total": 8,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 18
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "poolId": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "079bcbde379652de",
+  "source_sha256": {
+   "PrimitiveEngine.sol": "db42e883ed2e6c5ed2d1ff97b25229c6c264549331cd91bbc47983ffa0ac3e7d",
+   "interfaces/IERC20.sol": "58a2e2612dba105de9e1033011bc925b8281ca8c1612f91943bc08cba42dd736",
+   "interfaces/IPrimitiveEngine.sol": "e5742763663ce52f681a2567ad987548d81680f2300987c812ee4d5814e346b2",
+   "interfaces/IPrimitiveFactory.sol": "db4298d1412dde566522b7b54d80fdd87c5e629ef8c523c9abfb3eab38a2f2bf",
+   "interfaces/callback/IPrimitiveCreateCallback.sol": "0e496b28146519fdeed681d029a15235c0b14c730a28e3e74dc12ed4ccf8f2e0",
+   "interfaces/callback/IPrimitiveDepositCallback.sol": "6d634536d5c0b5c3d852c66b73e25bfeb7806aa4ead7c68674b59791d73df3b7",
+   "interfaces/callback/IPrimitiveLiquidityCallback.sol": "f80aaeb09117a5948b9bdbbe37d9e4ec68fe79267b0b95069d941ee15a57af2e",
+   "interfaces/callback/IPrimitiveSwapCallback.sol": "4b7c6f861a875118382f2272b239fc929cb2a63fc2c024006a8278d871d519ef",
+   "interfaces/engine/IPrimitiveEngineActions.sol": "18556c299890f5ca3621a907fabfc31f32de0217d69afc06f18e6eefd293ceac",
+   "interfaces/engine/IPrimitiveEngineErrors.sol": "c28d09fd383545afb6120ed48bcbc83260cb729df17da22b0fe2ccccae268cf7",
+   "interfaces/engine/IPrimitiveEngineEvents.sol": "e0398ff5f70098a8f80190338ccd5b2082c798141ce02c786a8031ef55e562d5",
+   "interfaces/engine/IPrimitiveEngineView.sol": "e9478ee76e86ac7cd43da1de608ac881ce8490c23bc482c34281d3da313adcd3",
+   "libraries/ABDKMath64x64.sol": "7bc5b5bb09f172ba05351d051c8061eb4a3ce817eae6682038e4a9df3eb2e1a4",
+   "libraries/CumulativeNormalDistribution.sol": "2ba861cc663aeff5b6991fba2f1801cd82ccc4a423d42bab942a6ca7ccaaccef",
+   "libraries/Margin.sol": "4275f5aff904f8589f702239c6bc78fda1a41e54169e54d619a2d311a3ecb3cd",
+   "libraries/ReplicationMath.sol": "f41192b43f6da6adb1da97e1d861ccd78070922f5c32fd88c0f3ff35619d9220",
+   "libraries/Reserve.sol": "378b934185978c2869569f10d7e93c6c9d4151e422555bf0d1be45239fd4c1da",
+   "libraries/SafeCast.sol": "adc3a7cc126ff9cdc65741eaa70af153171ec4b8ae46d5ed129bea4c4f5c9b43",
+   "libraries/Transfers.sol": "84d60c696106bfc185641f6e4817d68f74220f3fc80460d44cde0a06d8f7df20",
+   "libraries/Units.sol": "fc3a7ddc0394f68151d206745bf9877a819ec4a942666215cd12eaed2eafd994"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 12,
+  "immutable_code_refs": 2,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

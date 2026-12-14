@@ -75,6 +75,9 @@ evaluation/reviews/runlogs/**/work/
 evaluation/reviews/runlogs/**/parts/
 #   개발 중 보정 전 코드로 만든 중간 생성 케이스(예: I-2026-12-14-116 first_run·second_run, 각 3.5 MB). 만든 코드가 커밋되지 않아 재현 대상이
 #   아니고 최종 케이스는 같은 runlog 의 cases_* 에 있다. 비교 결과(compare_gen.json)·생성 로그는 추적한다 (2026-12-14, 검증 세션)
+#   runlogs 로 옮긴 하네스 실행의 케이스별 주입 계획 폴더(*.plans/) — results/ 의 같은 규칙과 같은 취급(재실행으로 재현).
+#   행(jsonl)·meta·stdout 은 추적한다 (2026-12-14, 검증 세션, B-2026-12-14-31 aborted_tv2_hfix4)
+evaluation/reviews/runlogs/**/*.plans/
 evaluation/reviews/runlogs/**/first_run/cases_*/
 evaluation/reviews/runlogs/**/second_run/cases_*/
 

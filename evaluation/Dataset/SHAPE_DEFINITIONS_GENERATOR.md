@@ -161,6 +161,7 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
   - `chainid`, `timestamp`, `number`, `origin`, `gasprice`, `coinbase`, `difficulty`, `prevrandao`, `gaslimit`, `basefee`, `callvalue`
   - 생성기가 쓰는 정본은 엔진 `YulEval._ENV_GLOBALS` 표이고, 판정 함수는 `engine_api.yul_builtin_kind`(1520)다.
 - **입력 밖 값**(`yul_world_read`): `extcodesize`, `extcodehash`, `balance`, `returndatasize`, `blockhash`, `gas` 다(`ast_conds.YUL_WORLD`, 39행).
+- **internal 대상의 calldata 직접 읽기**(`calldata_read`, 27-62, d2-b.14): 대상이 internal·private 일 때만 `calldataload`, `calldatasize`(`ast_conds.CALLDATA_READ`)와 `msg.sig` 를 센다. 같은 실행 맥락만 — `this.f()` 본문은 빼고, external·public 대상은 세지 않는다. `calldatacopy` 는 엔진 명시적 미지원이라 여기 들지 않는다.
 - **⊤ 이지만 이어지지 않는 것**: `caller`, `address`, `selfbalance` 다(KNOWN_ISSUES I42).
 - **해석 불가 kind**(정적 unsupported): 엔진이 있어야 정확하다. baseline 은 "엔진 필요" 로 둔다.
   - 참고용 AST 근사는 `ast_conds._note_yul`(500)이다.

@@ -1,0 +1,888 @@
+{
+ "case_id": "EdenNetwork_88104f3e::EdenNetwork._claimSlot(uint8,uint128,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetwork.sol|EdenNetwork|6403:1852:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetwork.sol",
+ "file": "norm_sources/EdenNetwork_88104f3e/EdenNetwork.sol",
+ "contract": "EdenNetwork",
+ "function": "_claimSlot",
+ "sig": "_claimSlot(uint8,uint128,address)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "slot",
+   "type": "uint8",
+   "value": 10
+  },
+  {
+   "name": "bid",
+   "type": "uint128",
+   "value": 20
+  },
+  {
+   "name": "delegate",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "token",
+   "slot": "token",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "contract IERC20Extended",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "taxNumerator",
+   "slot": "taxNumerator",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 20,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "taxDenominator",
+   "slot": "taxDenominator",
+   "value": 40,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 22,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "MIN_BID",
+   "slot": "MIN_BID",
+   "value": 50,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "slotBid[10].bidAmount",
+   "index_sources": [
+    "slot"
+   ],
+   "slot": "slotBid[slot].bidAmount",
+   "value": 1,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31094",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lockedBalance[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lockedBalance[msg.sender]",
+   "value": 1,
+   "storage": {
+    "slot": "0xc50c4d60f8bbb6a70920d195c8852bc6d816d9f7bc643b500261fc4d9a03f08c",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "slotBid[10].bidder",
+   "index_sources": [
+    "slot"
+   ],
+   "slot": "slotBid[slot].bidder",
+   "value": "a3",
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lockedBalance[a3]",
+   "index_sources": [
+    "slotBid[slot].bidder"
+   ],
+   "slot": "lockedBalance[slotBid[slot].bidder]",
+   "value": 60,
+   "storage": {
+    "slot": "0x5f7b12af7df8356afbbee7a3f2e581ae4f68b3e93824da3cbf4724c5a9fd2600",
+    "offset": 0,
+    "type": "uint128",
+    "bytes": 16,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_slotOwner[10]",
+   "index_sources": [
+    "slot"
+   ],
+   "slot": "_slotOwner[slot]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x9dcb9783ba5cd0b54745f65f4f918525e461e91888c334e5342cb380ac558d53",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_slotDelegate[10]",
+   "index_sources": [
+    "slot"
+   ],
+   "slot": "_slotDelegate[slot]",
+   "value": "a5",
+   "storage": {
+    "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "slotBid[10].periodStart",
+   "index_sources": [
+    "slot"
+   ],
+   "slot": "slotBid[slot].periodStart",
+   "value": 1699999999,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+    "offset": 24,
+    "type": "uint64",
+    "bytes": 8,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "slotBid[10].taxNumerator",
+   "index_sources": [
+    "slot"
+   ],
+   "slot": "slotBid[slot].taxNumerator",
+   "value": 70,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+    "offset": 20,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "slotBid[10].taxDenominator",
+   "index_sources": [
+    "slot"
+   ],
+   "slot": "slotBid[slot].taxDenominator",
+   "value": 80,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+    "offset": 22,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "slotExpiration[10]",
+   "index_sources": [
+    "slot"
+   ],
+   "slot": "slotExpiration[slot]",
+   "value": 1700000001,
+   "storage": {
+    "slot": "0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7b",
+    "offset": 0,
+    "type": "uint64",
+    "bytes": 8,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "bid",
+    "center": 20,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "taxNumerator",
+    "center": 30,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "taxDenominator",
+    "center": 40,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "MIN_BID",
+    "center": 50,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "slotBid[slot].bidAmount",
+    "center": 1,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "EdenNetwork.sol",
+      "line": 230,
+      "src": "EdenNetwork.sol:3984:421"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "lockedBalance[msg.sender]",
+    "center": 1,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "EdenNetwork.sol",
+      "line": 349,
+      "src": "EdenNetwork.sol:7077:425"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "lockedBalance[slotBid[slot].bidder]",
+    "center": 60,
+    "signed": false,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "slotBid[slot].periodStart",
+    "center": 1699999999,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      1699999998,
+      1700000000
+     ],
+     "2": [
+      1699999997,
+      1700000001
+     ],
+     "3": [
+      1699999996,
+      1700000002
+     ],
+     "4": [
+      1699999995,
+      1700000003
+     ],
+     "5": [
+      1699999994,
+      1700000004
+     ]
+    }
+   },
+   {
+    "slot": "slotBid[slot].taxNumerator",
+    "center": 70,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "slotBid[slot].taxDenominator",
+    "center": 80,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "slotExpiration[slot]",
+    "center": 1700000001,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      1700000000,
+      1700000002
+     ],
+     "2": [
+      1699999999,
+      1700000003
+     ],
+     "3": [
+      1699999998,
+      1700000004
+     ],
+     "4": [
+      1699999997,
+      1700000005
+     ],
+     "5": [
+      1699999996,
+      1700000006
+     ]
+    },
+    "boundary": {
+     "op": "<=",
+     "c": 1700000000,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "EdenNetwork.sol",
+      "line": 230,
+      "src": "EdenNetwork.sol:3984:421"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "slot",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 3,
+   "violations": [],
+   "z3_changed": [
+    {
+     "slot": "slotBid[slot].periodStart",
+     "center": 1699999999,
+     "op": "==",
+     "c": 1700000000
+    }
+   ]
+  }
+ },
+ "iqdebug": {
+  "slot": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "bid": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "delegate": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "token": {
+   "t": "address",
+   "id": 65538
+  },
+  "taxNumerator": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "taxDenominator": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "MIN_BID": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "slotBid[slot].bidAmount": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "lockedBalance[msg.sender]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "slotBid[slot].bidder": {
+   "t": "address",
+   "id": 65539
+  },
+  "lockedBalance[slotBid[slot].bidder]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "_slotOwner[slot]": {
+   "t": "address",
+   "id": 65540
+  },
+  "_slotDelegate[slot]": {
+   "t": "address",
+   "id": 65541
+  },
+  "slotBid[slot].periodStart": {
+   "t": "interval",
+   "lo": "1699999999",
+   "hi": "1699999999"
+  },
+  "slotBid[slot].taxNumerator": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "slotBid[slot].taxDenominator": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "slotExpiration[slot]": {
+   "t": "interval",
+   "lo": "1700000001",
+   "hi": "1700000001"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "slotBid[slot].bidAmount": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "EdenNetwork.sol",
+     "line": 230,
+     "src": "EdenNetwork.sol:3984:421"
+    },
+    "via_local": true,
+    "op": "==",
+    "c": 0,
+    "truth": false
+   },
+   "slotExpiration[slot]": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "EdenNetwork.sol",
+     "line": 230,
+     "src": "EdenNetwork.sol:3984:421"
+    },
+    "getter": true,
+    "context_const": "block.timestamp",
+    "op": "<=",
+    "c": 1700000000,
+    "truth": false
+   },
+   "slotBid[slot].periodStart": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "EdenNetwork.sol",
+     "line": 232,
+     "src": "EdenNetwork.sol:4078:327"
+    },
+    "via_local": true,
+    "context_const": "block.timestamp",
+    "op": "==",
+    "c": 1700000000,
+    "truth": false
+   },
+   "lockedBalance[msg.sender]": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "EdenNetwork.sol",
+     "line": 349,
+     "src": "EdenNetwork.sol:7077:425"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 4,
+  "unmatched_why": {
+   "not_direct": 3,
+   "slot_vs_slot": 1
+  },
+  "early_return": 2,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 13,
+   "soft_sat": 13,
+   "changed": [
+    {
+     "slot": "slotBid[slot].periodStart",
+     "from": 1700000001,
+     "to": 1699999999
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "EdenNetwork.sol",
+      "line": 345,
+      "src": "EdenNetwork.sol:6793:110"
+     }
+    }
+   ],
+   "arith": {
+    "total": 16,
+    "unresolved": 5,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 25
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "slot": "direct",
+   "slotBid.bidder": "data"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "3743ab74a0d4d0fb",
+  "source_sha256": {
+   "EdenNetwork.sol": "8fce398113aa6643c6aaf2b1628c53e0515b3ebe1f3e3ee863e6183946067e81",
+   "interfaces/IERC20.sol": "7b278a001d98a4a12511abaa9c8f3253c09722d2df207bc12266b3ee6aac4514",
+   "interfaces/IERC20Burnable.sol": "1efe34303e38189a00fca5a21cfe70d1e9a060b3f0c25a958a185f8de0a8caf4",
+   "interfaces/IERC20Extended.sol": "475685de4443c6af8b3c6c4a508ecd9af734e773652f92b9a2cda778913c3d00",
+   "interfaces/IERC20Metadata.sol": "577d1d5bcb01c1fa399eecfe1d7e1cf0439840954b8acee9d3b56bb11542d866",
+   "interfaces/IERC20Mintable.sol": "fb351cedff91a9df2b0e746464055e61aa96797d7dcd99aabc667545d065a7f1",
+   "interfaces/IERC20Permit.sol": "884cad6f4a3a3db2793eed5d6cbf7ad0ac9802bfbae871812c8ed600b7d0b473",
+   "interfaces/IERC20SafeAllowance.sol": "20d592ccadf358bc2912e227dc10373de22017d0ac9d81fd9fa56cfea89d0a51",
+   "interfaces/IERC20TransferWithAuth.sol": "f1f7502daec4a7553a87895f975086846d25fd8e5672e0e468fb3e8096282a53",
+   "interfaces/ILockManager.sol": "881cc2062ff3ee79e93a018556c5f2c152bf69c3a7648e1c1b745f3bd37e670a",
+   "lib/Initializable.sol": "e4a8bc11d4790e3ca2c4bf4d3ab397c26f55c1825f1e2cb4f48a7b455293f8b9"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 14,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

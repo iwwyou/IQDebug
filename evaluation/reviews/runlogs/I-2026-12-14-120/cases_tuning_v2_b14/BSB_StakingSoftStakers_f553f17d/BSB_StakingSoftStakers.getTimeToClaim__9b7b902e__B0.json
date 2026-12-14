@@ -1,0 +1,195 @@
+{
+ "case_id": "BSB_StakingSoftStakers_f553f17d::BSB_StakingSoftStakers.getTimeToClaim(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol|BSB_StakingSoftStakers|19149:282:0",
+ "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol",
+ "file": "norm_sources/BSB_StakingSoftStakers_f553f17d/BSB_StakingSoftStakers.sol",
+ "contract": "BSB_StakingSoftStakers",
+ "function": "getTimeToClaim",
+ "sig": "getTimeToClaim(address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "_staker",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "lastClaimedTime[a1]",
+   "index_sources": [
+    "_staker"
+   ],
+   "slot": "lastClaimedTime[_staker]",
+   "value": 1699136000,
+   "storage": {
+    "slot": "0xdd76175322a5fd2e0052c1c6669e7071e830b820dad905a5ab4a746b0fb0c708",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "lastClaimedTime[_staker]",
+    "center": 1699136000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699135999,
+      1699136001
+     ],
+     "2": [
+      1699135998,
+      1699136002
+     ],
+     "3": [
+      1699135997,
+      1699136003
+     ],
+     "4": [
+      1699135996,
+      1699136004
+     ],
+     "5": [
+      1699135995,
+      1699136005
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_staker": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "lastClaimedTime[_staker]": {
+   "t": "interval",
+   "lo": "1699136000",
+   "hi": "1699136000"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 4,
+  "unmatched_why": {
+   "not_direct": 4
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [
+    {
+     "slot": "lastClaimedTime[_staker]",
+     "from": 10,
+     "to": 1699136000
+    }
+   ],
+   "untranslated": [],
+   "arith": {
+    "total": 2,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 7
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_staker": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "c0f9eb98b391a110",
+  "source_sha256": {
+   "BSB_StakingSoftStakers.sol": "cdad7046177915394f63628a38ea26535311ca241dba9c035368eb448be5361e"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

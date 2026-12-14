@@ -30,7 +30,11 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.13"  # d2-b.13 (2026-12-14, 사용자 결정 "A: 빈 저장 칸을 0으로 보고 맞춤 (Recommended)", VERIFY_I-2026-12-14-115, LOG_impl I-116):
+VERSION = "d2-b.14"  # d2-b.14 (2026-12-14, 사용자 결정 "제안한대로 해줘", 검증 세션 전달, LOG_impl I-120, DECISIONS 27-62):
+#   internal·private 대상이 같은 실행 맥락에서 Yul calldataload·calldatasize 나 msg.sig 를 읽으면 빈칸 사유 calldata_read(by tool, 케이스 partial).
+#   생성기 결함 둘(VERIFY tv2 독립 판정): (A) 같은 callee 호출 노드를 다른 치환으로 여러 번 걸어도 반환식은 그 자리의 치환으로 푼다(Walk.call_ret),
+#   (B) bool 조건 사슬 callee(`if (C) return true; return false;`)는 반환식 = 같은 조건식, 그 if 는 조기 return 회피로 적지 않는다(_bool_selector).
+# d2-b.13 (2026-12-14, 사용자 결정 "A: 빈 저장 칸을 0으로 보고 맞춤 (Recommended)", VERIFY_I-2026-12-14-115, LOG_impl I-116):
 #   z3 단계의 `&&`·`||` 안 opaque 잎이 생성기가 비운 저장 칸이면 0(bool false·주소 0)으로 번역(27-55 (다) 예외, z3_ast.zero_roots·zero_logic, 기록 z3.unfilled_zero),
 #   receiver_unresolved 는 주소 없는 행끼리 값이 둘 이상일 때만(하네스 cg2_receiver_ambiguous 와 같은 기준).
 # d2-b.12 (2026-12-14, 검증 세션 시작 신호·사용자 결정 27-59 "좁게 고치고 나머지는 한계", LOG_impl I-115): 생성기 결함 수정 —
@@ -176,7 +180,7 @@ def plan(builder, walk, concretize=True):
         if ch["branch"] == "loop":
             continue
         want0 = {"check": True, "revert": False, "return": False, "plain": True}[ch["branch"]]
-        for a, tr, sb in _flat(ch["cond"], want0, walk):
+        for a, tr, sb in _flat(ch["cond"], want0, walk, ch["subst"]):
             if a.get("nodeType") == "BinaryOperation" and a.get("operator") in ("==", "!=") and (a["operator"] == "==") == tr:
                 sb = ch["subst"] if sb is None else sb
                 x, y = walk.render(a.get("leftExpression") or {}, sb), walk.render(a.get("rightExpression") or {}, sb)
@@ -202,7 +206,7 @@ def plan(builder, walk, concretize=True):
         if br == "return":
             early += 1
         guard = br in ("check", "revert")
-        for a, truth, asub in _flat(ch["cond"], want, walk):
+        for a, truth, asub in _flat(ch["cond"], want, walk, ch["subst"]):
             asub = ch["subst"] if asub is None else asub
             src = {"kind": ch["kind"], "branch": br, "where": ch["where"]}
             if asub is not ch["subst"]:
@@ -370,11 +374,12 @@ def _expand(walk, n, sub, depth=0):
     if not GETTER_EXPAND or walk is None or depth > 4 or not isinstance(n, dict):
         return n, sub
     if n.get("nodeType") == "FunctionCall" and id(n) in getattr(walk, "_call_straight", ()):
-        e, s2 = walk._call_ret[id(n)]
+        e, s2 = walk.call_ret(n, sub)                  # (d2-b.14 (A)) 이 자리의 치환으로 다시 묶은 반환식(예전엔 노드를 마지막에 걸은 호출의 치환)
         if e.get("nodeType") == "Identifier":
             d = walk.ast.nodes.get(e.get("referencedDeclaration"))
             if d is not None and d["id"] in walk._val_alias:
                 e, s2 = walk._val_alias[d["id"]]
+                s2 = walk.rebind(n, s2, sub)
         return _expand(walk, e, s2, depth + 1)
     if n.get("nodeType") == "TupleExpression" and len(n.get("components") or []) == 1:
         return _expand(walk, n["components"][0], sub, depth + 1)

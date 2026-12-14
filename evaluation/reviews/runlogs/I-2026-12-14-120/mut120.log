@@ -1,0 +1,102 @@
+[internal 대상의 calldata 직접 읽기 = 빈칸 사유 — I-120]
+  ok  _offs: internal 대상 본문의 Yul calldataload → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  _viaHelper: private 대상이 부르는 내부 함수의 Yul calldatasize → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  _sigOf: internal 대상의 msg.sig → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  extOffs: external 대상은 calldata 가 파라미터로 정해진다 — calldata_read 빈칸이 없다
+  ok  pubCallsInternal: public 대상이 부르는 internal 함수의 calldataload 도 대상의 calldata — calldata_read 빈칸이 없다
+  ok  _viaThis: this.f() 본문의 calldata 는 그 호출이 만든 것(다른 실행 맥락) — calldata_read 빈칸이 없다
+mode=final fails=0
+[internal 대상의 calldata 직접 읽기 = 빈칸 사유 — I-120]
+  ok  _offs: internal 대상 본문의 Yul calldataload → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  _viaHelper: private 대상이 부르는 내부 함수의 Yul calldatasize → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  _sigOf: internal 대상의 msg.sig → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  FAIL extOffs: external 대상은 calldata 가 파라미터로 정해진다 — calldata_read 빈칸이 없다
+        [{'slot': 'calldataload() in extOffs', 'reason': 'internal 대상의 calldata 직접 읽기 — 감싸개 호출의 calldata 는 원래 외부 입구와 달라 입력 칸이 없다(⊤, 27-62)', 'code': 'calldata_read', 'by': 'tool'}]
+  FAIL pubCallsInternal: public 대상이 부르는 internal 함수의 calldataload 도 대상의 calldata — calldata_read 빈칸이 없다
+        [{'slot': 'calldataload() in _offs', 'reason': 'internal 대상의 calldata 직접 읽기 — 감싸개 호출의 calldata 는 원래 외부 입구와 달라 입력 칸이 없다(⊤, 27-62)', 'code': 'calldata_read', 'by': 'tool'}]
+  ok  _viaThis: this.f() 본문의 calldata 는 그 호출이 만든 것(다른 실행 맥락) — calldata_read 빈칸이 없다
+mode=novis fails=2
+[internal 대상의 calldata 직접 읽기 = 빈칸 사유 — I-120]
+  ok  _offs: internal 대상 본문의 Yul calldataload → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  _viaHelper: private 대상이 부르는 내부 함수의 Yul calldatasize → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  _sigOf: internal 대상의 msg.sig → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  extOffs: external 대상은 calldata 가 파라미터로 정해진다 — calldata_read 빈칸이 없다
+  ok  pubCallsInternal: public 대상이 부르는 internal 함수의 calldataload 도 대상의 calldata — calldata_read 빈칸이 없다
+  FAIL _viaThis: this.f() 본문의 calldata 는 그 호출이 만든 것(다른 실행 맥락) — calldata_read 빈칸이 없다
+        [{'slot': 'calldataload() in extOffs', 'reason': 'internal 대상의 calldata 직접 읽기 — 감싸개 호출의 calldata 는 원래 외부 입구와 달라 입력 칸이 없다(⊤, 27-62)', 'code': 'calldata_read', 'by': 'tool'}]
+mode=nothis fails=1
+[internal 대상의 calldata 직접 읽기 = 빈칸 사유 — I-120]
+  FAIL _offs: internal 대상 본문의 Yul calldataload → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+        []
+  FAIL _viaHelper: private 대상이 부르는 내부 함수의 Yul calldatasize → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+        []
+  ok  _sigOf: internal 대상의 msg.sig → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  extOffs: external 대상은 calldata 가 파라미터로 정해진다 — calldata_read 빈칸이 없다
+  ok  pubCallsInternal: public 대상이 부르는 internal 함수의 calldataload 도 대상의 calldata — calldata_read 빈칸이 없다
+  ok  _viaThis: this.f() 본문의 calldata 는 그 호출이 만든 것(다른 실행 맥락) — calldata_read 빈칸이 없다
+mode=noyul fails=2
+[internal 대상의 calldata 직접 읽기 = 빈칸 사유 — I-120]
+  ok  _offs: internal 대상 본문의 Yul calldataload → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  _viaHelper: private 대상이 부르는 내부 함수의 Yul calldatasize → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  FAIL _sigOf: internal 대상의 msg.sig → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+        []
+  ok  extOffs: external 대상은 calldata 가 파라미터로 정해진다 — calldata_read 빈칸이 없다
+  ok  pubCallsInternal: public 대상이 부르는 internal 함수의 calldataload 도 대상의 calldata — calldata_read 빈칸이 없다
+  ok  _viaThis: this.f() 본문의 calldata 는 그 호출이 만든 것(다른 실행 맥락) — calldata_read 빈칸이 없다
+mode=nosig fails=1
+[호출 자리 치환·bool 조건 사슬 callee — I-120]
+  ok  (A) burnFrom: onlyNB(_msgSender()) 의 검사 = bl[msg.sender] 기준점(거짓), onlyNB(account) 의 검사 = bl[who] — 둘 다
+  ok  (A) burnFrom: 케이스 bl[sender] = false·bl[a1] = false(둘 다 검사 통과 쪽)
+  ok  (A) burnSelf(음성): 한 번만 부르면 그대로 bl[who] 하나 — bl[msg.sender] 기준점이 없다
+  ok  (B) draw: require(_exists(id)) → proj[id] > 0 통과 쪽 (값 1)
+  ok  (B) draw: z3 untranslated 에 branchy_call 이 없다
+  ok  (B) drawRev: if (!_exists(id)) revert → proj[id] > 0 통과 쪽 (값 1)
+  ok  (B) drawRev: z3 untranslated 에 branchy_call 이 없다
+  ok  (B) drawClosed: require(_closed(id)) — `if (endT[id] > 5) return false; return true;` → endT[id] <= 5 (값 5)
+  ok  (B) peek(음성): 반환값이 검사에 쓰이지 않으면(return _exists(id)) callee 의 if 는 기준점을 정하지 않는다(조기 return 회피 아님)
+  ok  (B) drawLocal(음성): 지역 선언이 낀 callee 는 조건 사슬이 아니다 — 예전처럼 if-return 회피(진리 거짓)
+mode=finalAB fails=0
+[호출 자리 치환·bool 조건 사슬 callee — I-120]
+  FAIL (A) burnFrom: onlyNB(_msgSender()) 의 검사 = bl[msg.sender] 기준점(거짓), onlyNB(account) 의 검사 = bl[who] — 둘 다
+        {'bl[who]': {'kind': 'require', 'branch': 'check', 'where': {'file': 'T.sol', 'line': 10, 'src': 'T.sol:278:25'}, 'getter': True, 'truth': False}}
+  FAIL (A) burnFrom: 케이스 bl[sender] = false·bl[a1] = false(둘 다 검사 통과 쪽)
+        {'res': 20, 'bl[sender]': True, 'bl[a1]': False}
+  ok  (A) burnSelf(음성): 한 번만 부르면 그대로 bl[who] 하나 — bl[msg.sender] 기준점이 없다
+  ok  (B) draw: require(_exists(id)) → proj[id] > 0 통과 쪽 (값 1)
+  ok  (B) draw: z3 untranslated 에 branchy_call 이 없다
+  ok  (B) drawRev: if (!_exists(id)) revert → proj[id] > 0 통과 쪽 (값 1)
+  ok  (B) drawRev: z3 untranslated 에 branchy_call 이 없다
+  ok  (B) drawClosed: require(_closed(id)) — `if (endT[id] > 5) return false; return true;` → endT[id] <= 5 (값 5)
+  ok  (B) peek(음성): 반환값이 검사에 쓰이지 않으면(return _exists(id)) callee 의 if 는 기준점을 정하지 않는다(조기 return 회피 아님)
+  ok  (B) drawLocal(음성): 지역 선언이 낀 callee 는 조건 사슬이 아니다 — 예전처럼 if-return 회피(진리 거짓)
+mode=noA fails=2
+[호출 자리 치환·bool 조건 사슬 callee — I-120]
+  ok  (A) burnFrom: onlyNB(_msgSender()) 의 검사 = bl[msg.sender] 기준점(거짓), onlyNB(account) 의 검사 = bl[who] — 둘 다
+  ok  (A) burnFrom: 케이스 bl[sender] = false·bl[a1] = false(둘 다 검사 통과 쪽)
+  ok  (A) burnSelf(음성): 한 번만 부르면 그대로 bl[who] 하나 — bl[msg.sender] 기준점이 없다
+  FAIL (B) draw: require(_exists(id)) → proj[id] > 0 통과 쪽 (값 0)
+        ({'proj[id]': {'kind': 'IfStatement', 'branch': 'return', 'where': {'file': 'T.sol', 'line': 29, 'src': 'T.sol:897:54'}, 'op': '>', 'c': 0, 'truth': False}}, {'res': 20, 'proj[10]': 0})
+  FAIL (B) draw: z3 untranslated 에 branchy_call 이 없다
+        [{'why': ['branchy_call'], 'kind': 'require', 'where': {'file': 'T.sol', 'line': 48, 'src': 'T.sol:1366:26'}}]
+  FAIL (B) drawRev: if (!_exists(id)) revert → proj[id] > 0 통과 쪽 (값 0)
+        ({'proj[id]': {'kind': 'IfStatement', 'branch': 'return', 'where': {'file': 'T.sol', 'line': 29, 'src': 'T.sol:897:54'}, 'op': '>', 'c': 0, 'truth': False}}, {'res': 20, 'proj[10]': 0})
+  FAIL (B) drawRev: z3 untranslated 에 branchy_call 이 없다
+        [{'why': ['branchy_call'], 'kind': 'IfStatement', 'where': {'file': 'T.sol', 'line': 56, 'src': 'T.sol:1579:55'}}]
+  ok  (B) drawClosed: require(_closed(id)) — `if (endT[id] > 5) return false; return true;` → endT[id] <= 5 (값 5)
+  FAIL (B) peek(음성): 반환값이 검사에 쓰이지 않으면(return _exists(id)) callee 의 if 는 기준점을 정하지 않는다(조기 return 회피 아님)
+        {'proj[id]': {'kind': 'IfStatement', 'branch': 'return', 'where': {'file': 'T.sol', 'line': 29, 'src': 'T.sol:897:54'}, 'op': '>', 'c': 0, 'truth': False}}
+  ok  (B) drawLocal(음성): 지역 선언이 낀 callee 는 조건 사슬이 아니다 — 예전처럼 if-return 회피(진리 거짓)
+mode=noB fails=5
+[호출 자리 치환·bool 조건 사슬 callee — I-120]
+  ok  (A) burnFrom: onlyNB(_msgSender()) 의 검사 = bl[msg.sender] 기준점(거짓), onlyNB(account) 의 검사 = bl[who] — 둘 다
+  ok  (A) burnFrom: 케이스 bl[sender] = false·bl[a1] = false(둘 다 검사 통과 쪽)
+  ok  (A) burnSelf(음성): 한 번만 부르면 그대로 bl[who] 하나 — bl[msg.sender] 기준점이 없다
+  ok  (B) draw: require(_exists(id)) → proj[id] > 0 통과 쪽 (값 1)
+  ok  (B) draw: z3 untranslated 에 branchy_call 이 없다
+  ok  (B) drawRev: if (!_exists(id)) revert → proj[id] > 0 통과 쪽 (값 1)
+  ok  (B) drawRev: z3 untranslated 에 branchy_call 이 없다
+  ok  (B) drawClosed: require(_closed(id)) — `if (endT[id] > 5) return false; return true;` → endT[id] <= 5 (값 5)
+  FAIL (B) peek(음성): 반환값이 검사에 쓰이지 않으면(return _exists(id)) callee 의 if 는 기준점을 정하지 않는다(조기 return 회피 아님)
+        {'proj[id]': {'kind': 'IfStatement', 'branch': 'return', 'where': {'file': 'T.sol', 'line': 29, 'src': 'T.sol:897:54'}, 'op': '>', 'c': 0, 'truth': False}}
+  ok  (B) drawLocal(음성): 지역 선언이 낀 callee 는 조건 사슬이 아니다 — 예전처럼 if-return 회피(진리 거짓)
+mode=noBskip fails=1

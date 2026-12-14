@@ -1,0 +1,226 @@
+{
+ "case_id": "DistributorGovernance_ece1bb4d::DistributorGovernance.rewardScheduleEntry(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/DistributorGovernance.sol|DistributorGovernance|3615:432:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/DistributorGovernance.sol",
+ "file": "norm_sources/DistributorGovernance_ece1bb4d/DistributorGovernance.sol",
+ "contract": "DistributorGovernance",
+ "function": "rewardScheduleEntry",
+ "sig": "rewardScheduleEntry(uint256)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "index",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "_rewardSchedule",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "index",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "index": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 3
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 6,
+   "soft_sat": 6,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "lib/BytesLib.sol",
+      "line": 342,
+      "src": "lib/BytesLib.sol:7238:60"
+     }
+    },
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "lib/BytesLib.sol",
+      "line": 342,
+      "src": "lib/BytesLib.sol:7238:60"
+     }
+    },
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "lib/BytesLib.sol",
+      "line": 364,
+      "src": "lib/BytesLib.sol:7863:62"
+     }
+    }
+   ],
+   "arith": {
+    "total": 6,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "e8349924c5e52976",
+  "source_sha256": {
+   "DistributorGovernance.sol": "bd86edcac1b31868f90ea0133b29e53f238424ebc8803efa956814db1400ee07",
+   "interfaces/IAccessControl.sol": "9d47cf6e9cfbfd73f8c4639ddf6c9a6f45002df3cd0e3725c2179bf779073cc8",
+   "interfaces/IAccessControlEnumerable.sol": "8da5ae23707a63770dd2e715babf9dc15eb33a463d2c079ac85344ce7e88c306",
+   "interfaces/IERC165.sol": "5dcb02e609556b862c2035ded4a64c69d7af7ca30bd6a59b9ebf6dfedb4f25c5",
+   "interfaces/IGovernance.sol": "7e579bc2878d7e10585784fad20bd96d3d18bf27dc3bb9a90bdbd0a81b95bb26",
+   "lib/AccessControl.sol": "5842572179b79bd1c21e00b93b437a29e0485294004a680f41cd6d3192cf0a0f",
+   "lib/AccessControlEnumerable.sol": "27e1402f51ee916fcd1e600a2da9296c4f499df44526f725b8812f626548e108",
+   "lib/BytesLib.sol": "f25a74b9efc35c18c2a73aae5ad0f94b5902294fe93e109c96b1d9525d34b6e2",
+   "lib/Context.sol": "ba6e1aefe32364d0d7bacdb00e06b336b6e7a4eafc7d20929f4f514836646bdb",
+   "lib/ERC165.sol": "073335e8222717258585b6c4261e0741a5b6bfe27ed795dbf4ec348424ff4ccd",
+   "lib/EnumerableSet.sol": "392abdf8d6d55067cf5d7563b860c112861d67299271f32fb7ba02a7cdb6c81d",
+   "lib/Strings.sol": "fbf0f45ed1b1006dd6e363a317b97355c8c450d4f64283508dd3c46278f93450"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "state_op",
+   "mload",
+   "toUint128"
+  ],
+  [
+   "state_op",
+   "mload",
+   "toUint64"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

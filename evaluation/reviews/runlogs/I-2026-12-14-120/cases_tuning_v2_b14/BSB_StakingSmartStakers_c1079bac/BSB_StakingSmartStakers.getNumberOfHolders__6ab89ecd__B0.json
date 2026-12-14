@@ -1,0 +1,174 @@
+{
+ "case_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getNumberOfHolders()#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol|BSB_StakingSmartStakers|12693:97:0",
+ "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol",
+ "file": "norm_sources/BSB_StakingSmartStakers_c1079bac/BSB_StakingSmartStakers.sol",
+ "contract": "BSB_StakingSmartStakers",
+ "function": "getNumberOfHolders",
+ "sig": "getNumberOfHolders()",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [
+  {
+   "path": "holders._inner._values",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "bytes32[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "holders._inner._values[0]",
+   "slot": "holders._inner._values[0]",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d3f",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "holders._inner._values[1]",
+   "slot": "holders._inner._values[1]",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d40",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "holders._inner._values[2]",
+   "slot": "holders._inner._values[2]",
+   "value": "0x1300000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d41",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "holders._inner._values[0]": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "holders._inner._values[1]": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "holders._inner._values[2]": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "d665791a1d6150f9",
+  "source_sha256": {
+   "BSB_StakingSmartStakers.sol": "a7f8c2b6042da272c04bdd3cba4e9cf4eaa773f0aafdd1f353be640a99e43303"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

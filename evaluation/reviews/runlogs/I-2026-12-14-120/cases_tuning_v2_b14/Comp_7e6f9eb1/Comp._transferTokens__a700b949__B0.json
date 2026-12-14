@@ -1,0 +1,530 @@
+{
+ "case_id": "Comp_7e6f9eb1::Comp._transferTokens(address,address,uint96)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol|Comp|6543:795:0",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol",
+ "file": "norm_sources/Comp_7e6f9eb1/Comp.sol",
+ "contract": "Comp",
+ "function": "_transferTokens",
+ "sig": "_transferTokens(address,address,uint96)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "src",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "dst",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "amount",
+   "type": "uint96",
+   "value": 1
+  }
+ ],
+ "state": [
+  {
+   "path": "balances[a1]",
+   "index_sources": [
+    "src"
+   ],
+   "slot": "balances[src]",
+   "value": 10,
+   "storage": {
+    "slot": "0xafe19be124faae6f721a112099d25efe1d69ae114c63b753019bebfad9b530af",
+    "offset": 0,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "balances[a2]",
+   "index_sources": [
+    "dst"
+   ],
+   "slot": "balances[dst]",
+   "value": 20,
+   "storage": {
+    "slot": "0x60e5d21ba3d6e2b676d78e860313393160ef09eb560868f68c52bb18a80b97a9",
+    "offset": 0,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "delegates[a1]",
+   "index_sources": [
+    "src"
+   ],
+   "slot": "delegates[src]",
+   "value": "a3",
+   "storage": {
+    "slot": "0xbbf8b90d99e7c5d9e58b371467da43114f57564687a98b46cbc2a76bf21e3e90",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "delegates[a2]",
+   "index_sources": [
+    "dst"
+   ],
+   "slot": "delegates[dst]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x690612583382f3685b8ce5ac83aadb738903652422c990d64b61d18c89c8a9fa",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "numCheckpoints[a3]",
+   "index_sources": [
+    "delegates[src]"
+   ],
+   "slot": "numCheckpoints[delegates[src]]",
+   "value": 1,
+   "storage": {
+    "slot": "0x334effeeb5068ed80f4bb9214973d2e03165b0df51f48f30db957c53353d65d6",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "numCheckpoints[a4]",
+   "index_sources": [
+    "delegates[dst]"
+   ],
+   "slot": "numCheckpoints[delegates[dst]]",
+   "value": 30,
+   "storage": {
+    "slot": "0x305fe357e34b425803ad5af4180ec8a0a6f94ae99df6b009d4d69ceb9ddcc37c",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a3][0].votes",
+   "index_sources": [
+    "delegates[src]",
+    "numCheckpoints[delegates[src]]"
+   ],
+   "slot": "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].votes",
+   "value": 40,
+   "storage": {
+    "slot": "0xdf50d3f8c8cefe248d68509424156d2ae9853484a16456d96c5e3320a44bc8c4",
+    "offset": 4,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a3][0].fromBlock",
+   "index_sources": [
+    "delegates[src]",
+    "numCheckpoints[delegates[src]]"
+   ],
+   "slot": "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].fromBlock",
+   "value": 50,
+   "storage": {
+    "slot": "0xdf50d3f8c8cefe248d68509424156d2ae9853484a16456d96c5e3320a44bc8c4",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a4][29].votes",
+   "index_sources": [
+    "delegates[dst]",
+    "numCheckpoints[delegates[dst]]"
+   ],
+   "slot": "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].votes",
+   "value": 60,
+   "storage": {
+    "slot": "0x013a6860ff341241f926785d420a33931489bec2e96040299aeb87cf0275e999",
+    "offset": 4,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a4][29].fromBlock",
+   "index_sources": [
+    "delegates[dst]",
+    "numCheckpoints[delegates[dst]]"
+   ],
+   "slot": "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].fromBlock",
+   "value": 70,
+   "storage": {
+    "slot": "0x013a6860ff341241f926785d420a33931489bec2e96040299aeb87cf0275e999",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "balances[src]",
+    "center": 10,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "balances[dst]",
+    "center": 20,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "amount",
+    "kind": "control"
+   },
+   {
+    "slot": "numCheckpoints[delegates[src]]",
+    "kind": "data"
+   },
+   {
+    "slot": "numCheckpoints[delegates[dst]]",
+    "kind": "data"
+   },
+   {
+    "slot": "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].votes",
+    "kind": "control"
+   },
+   {
+    "slot": "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].fromBlock",
+    "kind": "control"
+   },
+   {
+    "slot": "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].votes",
+    "kind": "control"
+   },
+   {
+    "slot": "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].fromBlock",
+    "kind": "control"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "src": {
+   "t": "address",
+   "id": 65537
+  },
+  "dst": {
+   "t": "address",
+   "id": 65538
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "balances[src]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "balances[dst]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "delegates[src]": {
+   "t": "address",
+   "id": 65539
+  },
+  "delegates[dst]": {
+   "t": "address",
+   "id": 65540
+  },
+  "numCheckpoints[delegates[src]]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "numCheckpoints[delegates[dst]]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].votes": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].fromBlock": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].votes": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].fromBlock": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "amount": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Comp.sol",
+     "line": 343,
+     "src": "Comp.sol:7464:1191"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   },
+   "numCheckpoints[delegates[src]]": {
+    "kind": "Conditional",
+    "branch": "plain",
+    "where": {
+     "file": "Comp.sol",
+     "line": 347,
+     "src": "Comp.sol:7656:108"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 11,
+  "unmatched_why": {
+   "slot_vs_slot": 1,
+   "not_direct": 7,
+   "context_fixed": 2,
+   "written_before": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 8,
+   "soft_sat": 8,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "ternary",
+      "written_before"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Comp.sol",
+      "line": 428,
+      "src": "Comp.sol:10033:29"
+     }
+    },
+    {
+     "why": [
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Comp.sol",
+      "line": 437,
+      "src": "Comp.sol:10227:29"
+     }
+    },
+    {
+     "why": [
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Comp.sol",
+      "line": 428,
+      "src": "Comp.sol:10033:29"
+     }
+    }
+   ],
+   "arith": {
+    "total": 11,
+    "unresolved": 6,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "amount": "control",
+   "block.number": "control",
+   "checkpoints.fromBlock": "control",
+   "checkpoints.votes": "control",
+   "delegates": "direct",
+   "dst": "direct",
+   "numCheckpoints": "data",
+   "src": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "88facd84369778f8",
+  "source_sha256": {
+   "Comp.sol": "710f0af4516dfb60a7b6b106c332fb89968c665ddb3e5405c2714e0a3a2ddbfd"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 10,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

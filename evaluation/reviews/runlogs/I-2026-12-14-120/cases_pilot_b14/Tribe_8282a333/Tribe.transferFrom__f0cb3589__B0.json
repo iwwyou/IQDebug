@@ -1,0 +1,593 @@
+{
+ "case_id": "Tribe_8282a333::Tribe.transferFrom(address,address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/Tribe.sol|Tribe|4684:643:0",
+ "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/Tribe.sol",
+ "file": "norm_sources/Tribe_8282a333/Tribe.sol",
+ "contract": "Tribe",
+ "function": "transferFrom",
+ "sig": "transferFrom(address,address,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "src",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "dst",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "rawAmount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "allowances[a1][sender]",
+   "index_sources": [
+    "src",
+    "msg.sender"
+   ],
+   "slot": "allowances[src][msg.sender]",
+   "value": 10,
+   "storage": {
+    "slot": "0x39b7bda469b57e12048c5ba0db0c72ed89795ecf6196705b1d655da40a7988f6",
+    "offset": 0,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "balances[a1]",
+   "index_sources": [
+    "src"
+   ],
+   "slot": "balances[src]",
+   "value": 20,
+   "storage": {
+    "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+    "offset": 0,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "balances[a2]",
+   "index_sources": [
+    "dst"
+   ],
+   "slot": "balances[dst]",
+   "value": 30,
+   "storage": {
+    "slot": "0x032e4ac8014c747273ec29b3bcbd22342c9bba88e0748cb8ef85a1da61c89904",
+    "offset": 0,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "delegates[a1]",
+   "index_sources": [
+    "src"
+   ],
+   "slot": "delegates[src]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0121fc7a044bc5a1f5d713cea95662443d3bc2ec87bf4710110f41c204089f55",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "delegates[a2]",
+   "index_sources": [
+    "dst"
+   ],
+   "slot": "delegates[dst]",
+   "value": "a4",
+   "storage": {
+    "slot": "0xbf916eca263ea5a8cc3294039ea31cb23835a8a37b4cd0d8f9ccfce65aff87e3",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "numCheckpoints[a3]",
+   "index_sources": [
+    "delegates[src]"
+   ],
+   "slot": "numCheckpoints[delegates[src]]",
+   "value": 1,
+   "storage": {
+    "slot": "0x5f7b12af7df8356afbbee7a3f2e581ae4f68b3e93824da3cbf4724c5a9fd2600",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "numCheckpoints[a4]",
+   "index_sources": [
+    "delegates[dst]"
+   ],
+   "slot": "numCheckpoints[delegates[dst]]",
+   "value": 40,
+   "storage": {
+    "slot": "0x37f28dec8eac052a146539537c860f77bf50064470ee0408d51e8beee19aa485",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a3][0].votes",
+   "index_sources": [
+    "delegates[src]",
+    "numCheckpoints[delegates[src]]"
+   ],
+   "slot": "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].votes",
+   "value": 50,
+   "storage": {
+    "slot": "0xed59097bfa54123fc04b6505c9abc4067d9a22c412503ba3a81fca9bbe36b691",
+    "offset": 4,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a3][0].fromBlock",
+   "index_sources": [
+    "delegates[src]",
+    "numCheckpoints[delegates[src]]"
+   ],
+   "slot": "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].fromBlock",
+   "value": 60,
+   "storage": {
+    "slot": "0xed59097bfa54123fc04b6505c9abc4067d9a22c412503ba3a81fca9bbe36b691",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a4][39].votes",
+   "index_sources": [
+    "delegates[dst]",
+    "numCheckpoints[delegates[dst]]"
+   ],
+   "slot": "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].votes",
+   "value": 70,
+   "storage": {
+    "slot": "0x51edaeef5ecee04f673600bb1b21a07833faf786919ba67399676bc04936c765",
+    "offset": 4,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a4][39].fromBlock",
+   "index_sources": [
+    "delegates[dst]",
+    "numCheckpoints[delegates[dst]]"
+   ],
+   "slot": "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].fromBlock",
+   "value": 80,
+   "storage": {
+    "slot": "0x51edaeef5ecee04f673600bb1b21a07833faf786919ba67399676bc04936c765",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "allowances[src][spender]",
+   "entry_key": "allowances[src][msg.sender]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "allowances[src][msg.sender]",
+    "center": 10,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "balances[src]",
+    "center": 20,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "balances[dst]",
+    "center": 30,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "rawAmount",
+    "kind": "control"
+   },
+   {
+    "slot": "numCheckpoints[delegates[src]]",
+    "kind": "data"
+   },
+   {
+    "slot": "numCheckpoints[delegates[dst]]",
+    "kind": "data"
+   },
+   {
+    "slot": "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].votes",
+    "kind": "control"
+   },
+   {
+    "slot": "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].fromBlock",
+    "kind": "control"
+   },
+   {
+    "slot": "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].votes",
+    "kind": "control"
+   },
+   {
+    "slot": "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].fromBlock",
+    "kind": "control"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "src": {
+   "t": "address",
+   "id": 65537
+  },
+  "dst": {
+   "t": "address",
+   "id": 65538
+  },
+  "rawAmount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "allowances[src][msg.sender]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "balances[src]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "balances[dst]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "delegates[src]": {
+   "t": "address",
+   "id": 65539
+  },
+  "delegates[dst]": {
+   "t": "address",
+   "id": 65540
+  },
+  "numCheckpoints[delegates[src]]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "numCheckpoints[delegates[dst]]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].votes": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "checkpoints[delegates[src]][numCheckpoints[delegates[src]] - 1].fromBlock": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].votes": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "checkpoints[delegates[dst]][numCheckpoints[delegates[dst]] - 1].fromBlock": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "rawAmount": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Tribe.sol",
+     "line": 363,
+     "src": "Tribe.sol:10202:32"
+    },
+    "op": "<",
+    "c": 79228162514264337593543950336,
+    "truth": true
+   },
+   "numCheckpoints[delegates[src]]": {
+    "kind": "Conditional",
+    "branch": "plain",
+    "where": {
+     "file": "Tribe.sol",
+     "line": 330,
+     "src": "Tribe.sol:8693:60"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 12,
+  "unmatched_why": {
+   "not_direct": 11,
+   "written_before": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 11,
+   "soft_sat": 11,
+   "changed": [
+    {
+     "slot": "rawAmount",
+     "from": 79228162514264337593543950335,
+     "to": 10
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "ternary",
+      "written_before"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Tribe.sol",
+      "line": 369,
+      "src": "Tribe.sol:10403:29"
+     }
+    },
+    {
+     "why": [
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Tribe.sol",
+      "line": 374,
+      "src": "Tribe.sol:10567:29"
+     }
+    },
+    {
+     "why": [
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Tribe.sol",
+      "line": 369,
+      "src": "Tribe.sol:10403:29"
+     }
+    }
+   ],
+   "arith": {
+    "total": 12,
+    "unresolved": 6,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 19
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "block.number": "control",
+   "checkpoints.fromBlock": "control",
+   "checkpoints.votes": "control",
+   "delegates": "direct",
+   "dst": "direct",
+   "msg.sender": "data",
+   "numCheckpoints": "data",
+   "rawAmount": "control",
+   "src": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "961091af6cadf6ce",
+  "source_sha256": {
+   "Tribe.sol": "9077547238bd07574d5a0f0eebad5a40700dae282758724ed4c181ff434db02e"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 11,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

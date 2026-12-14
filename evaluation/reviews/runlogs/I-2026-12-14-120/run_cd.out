@@ -1,0 +1,12 @@
+{
+ "any_read_not_counted_external": 9,
+ "calldata_read": 5,
+ "calldata_read_static_unsupported": 4,
+ "functions": 2653,
+ "other_read_internal": 6,
+ "other_read_internal_also_calldata_read": 4,
+ "vis_external": 926,
+ "vis_internal": 891,
+ "vis_private": 123,
+ "vis_public": 713
+}

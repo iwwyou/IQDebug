@@ -1,0 +1,218 @@
+{
+ "case_id": "ACLManager_0402c14f::ACLManager.setRoleAdmin(bytes32,bytes32)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/ACLManager.sol|ACLManager|1230:157:8",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/ACLManager.sol",
+ "file": "norm_sources/ACLManager_0402c14f/protocol/configuration/ACLManager.sol",
+ "contract": "ACLManager",
+ "function": "setRoleAdmin",
+ "sig": "setRoleAdmin(bytes32,bytes32)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "role",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "adminRole",
+   "type": "bytes32",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "state": [
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].adminRole",
+   "index_sources": [
+    "role"
+   ],
+   "slot": "_roles[role].adminRole",
+   "value": "0x1300000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014901",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0x0000000000000000000000000000000000000000000000000000000000000000].members[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_roles[DEFAULT_ADMIN_ROLE].members[payable(msg.sender)]",
+   "value": true,
+   "storage": {
+    "slot": "0x25ef4724465a730631953512e5276faca131f1eb4d6aa575c6a27e5c8ffa020a",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "_roles[DEFAULT_ADMIN_ROLE].members[_msgSender()]",
+   "entry_key": "_roles[DEFAULT_ADMIN_ROLE].members[payable(msg.sender)]"
+  }
+ ],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "role": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "adminRole": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_roles[role].adminRole": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_roles[DEFAULT_ADMIN_ROLE].members[payable(msg.sender)]": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "_roles[DEFAULT_ADMIN_ROLE].members[payable(msg.sender)]": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "dependencies/openzeppelin/contracts/AccessControl.sol",
+     "line": 95,
+     "src": "dependencies/openzeppelin/contracts/AccessControl.sol:939:303"
+    },
+    "getter": true,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "dependencies/openzeppelin/contracts/Strings.sol",
+      "line": 63,
+      "src": "dependencies/openzeppelin/contracts/Strings.sol:1162:55"
+     }
+    }
+   ],
+   "arith": {
+    "total": 9,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "role": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "fc1d645e98610451",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/AccessControl.sol": "4de169b5684129eb12f016fc64c5ca74035a335705ced498796b1d1862808012",
+   "dependencies/openzeppelin/contracts/Context.sol": "cd6a2d7f00a11041658a2d67b86164d07f55f44e7181f9ef0ef3cf944e1f13ff",
+   "dependencies/openzeppelin/contracts/ERC165.sol": "b516fe46f015fa8e1c3b05bfc2e3485ef2c126989f7f8ed98f08ff00361cd500",
+   "dependencies/openzeppelin/contracts/IAccessControl.sol": "1272736daa447a8018ea4f4f9cbffce0f7483a59216d5433489d7cff938d3b94",
+   "dependencies/openzeppelin/contracts/IERC165.sol": "dd1ebc7fef521eec38c508b7af578ce2dd0be953fb0d19f2fc0851775dcd4ff3",
+   "dependencies/openzeppelin/contracts/Strings.sol": "5fdba9fcc4c5cb0c83e8f4e9dd63665c2d6ae9297f76c3578a884761315d4e88",
+   "interfaces/IACLManager.sol": "6286b6a557e472a8d5bba5a6a87a6a3936394c4e5a689942099ed0b9bd08cd3c",
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "protocol/configuration/ACLManager.sol": "353b4fff43f785159b68f147acc8111cf1252d4d2a922e8ef049724ebe08245c"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

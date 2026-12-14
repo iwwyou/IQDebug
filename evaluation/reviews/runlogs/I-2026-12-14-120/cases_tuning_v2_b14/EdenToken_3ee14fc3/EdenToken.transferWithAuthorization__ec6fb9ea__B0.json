@@ -1,0 +1,552 @@
+{
+ "case_id": "EdenToken_3ee14fc3::EdenToken.transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32)#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenToken.sol|EdenToken|5151:877:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenToken.sol",
+ "file": "norm_sources/EdenToken_3ee14fc3/EdenToken.sol",
+ "contract": "EdenToken",
+ "function": "transferWithAuthorization",
+ "sig": "transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "block.chainid": 1
+ },
+ "params": [
+  {
+   "name": "from",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "to",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "value",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "validAfter",
+   "type": "uint256",
+   "value": 1699999999
+  },
+  {
+   "name": "validBefore",
+   "type": "uint256",
+   "value": 1700000001
+  },
+  {
+   "name": "nonce",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "v",
+   "type": "uint8",
+   "value": 20
+  },
+  {
+   "name": "r",
+   "type": "bytes32",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "s",
+   "type": "bytes32",
+   "value": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "state": [
+  {
+   "path": "authorizationState[a1][0x1100000000000000000000000000000000000000000000000000000000000000]",
+   "index_sources": [
+    "from",
+    "nonce"
+   ],
+   "slot": "authorizationState[from][nonce]",
+   "value": false,
+   "storage": {
+    "slot": "0xcbd4ca39fab95cffa8164b894f8f724cc2b206cea82c613ba470d8338cccae9b",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "balanceOf[a1]",
+   "index_sources": [
+    "from"
+   ],
+   "slot": "balanceOf[from]",
+   "value": 30,
+   "storage": {
+    "slot": "0x30d9b230475fcb8f66038f03c5e7ba3b7bbf88349338d3a1a388e0f288dec178",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "balanceOf[a2]",
+   "index_sources": [
+    "to"
+   ],
+   "slot": "balanceOf[to]",
+   "value": 40,
+   "storage": {
+    "slot": "0x98bcae58439d9abefe6a59fea4c1596fa8700ea7a74936426c48588c6224992e",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "name",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "value",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "validAfter",
+    "center": 1699999999,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999998,
+      1700000000
+     ],
+     "2": [
+      1699999997,
+      1700000001
+     ],
+     "3": [
+      1699999996,
+      1700000002
+     ],
+     "4": [
+      1699999995,
+      1700000003
+     ],
+     "5": [
+      1699999994,
+      1700000004
+     ]
+    },
+    "boundary": {
+     "op": "<",
+     "c": 1700000000,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "EdenToken.sol",
+      "line": 265,
+      "src": "EdenToken.sol:5420:83"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "validBefore",
+    "center": 1700000001,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1700000000,
+      1700000002
+     ],
+     "2": [
+      1699999999,
+      1700000003
+     ],
+     "3": [
+      1699999998,
+      1700000004
+     ],
+     "4": [
+      1699999997,
+      1700000005
+     ],
+     "5": [
+      1699999996,
+      1700000006
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 1700000000,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "EdenToken.sol",
+      "line": 266,
+      "src": "EdenToken.sol:5513:78"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "v",
+    "center": 20,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "balanceOf[from]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "balanceOf[to]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "from": {
+   "t": "address",
+   "id": 65537
+  },
+  "to": {
+   "t": "address",
+   "id": 65538
+  },
+  "value": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "validAfter": {
+   "t": "interval",
+   "lo": "1699999999",
+   "hi": "1699999999"
+  },
+  "validBefore": {
+   "t": "interval",
+   "lo": "1700000001",
+   "hi": "1700000001"
+  },
+  "nonce": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "v": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "r": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "s": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  },
+  "block.chainid": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "authorizationState[from][nonce]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "balanceOf[from]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "balanceOf[to]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "validAfter": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "EdenToken.sol",
+     "line": 265,
+     "src": "EdenToken.sol:5420:83"
+    },
+    "context_const": "block.timestamp",
+    "op": "<",
+    "c": 1700000000,
+    "truth": true
+   },
+   "validBefore": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "EdenToken.sol",
+     "line": 266,
+     "src": "EdenToken.sol:5513:78"
+    },
+    "context_const": "block.timestamp",
+    "op": ">",
+    "c": 1700000000,
+    "truth": true
+   },
+   "authorizationState[from][nonce]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "EdenToken.sol",
+     "line": 267,
+     "src": "EdenToken.sol:5601:87"
+    },
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 5,
+   "soft_sat": 5,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "ecrecover"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "EdenToken.sol",
+      "line": 351,
+      "src": "EdenToken.sol:7713:109"
+     }
+    }
+   ],
+   "arith": {
+    "total": 2,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "from": "direct",
+   "nonce": "direct",
+   "to": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "e06cd4156669026c",
+  "source_sha256": {
+   "EdenToken.sol": "ee298028d92ec6cc01acee2716d8018b2ecf48e3e4c56ad391db779991b7aa76",
+   "interfaces/IAccessControl.sol": "9d47cf6e9cfbfd73f8c4639ddf6c9a6f45002df3cd0e3725c2179bf779073cc8",
+   "interfaces/IERC165.sol": "5dcb02e609556b862c2035ded4a64c69d7af7ca30bd6a59b9ebf6dfedb4f25c5",
+   "interfaces/IERC20.sol": "7b278a001d98a4a12511abaa9c8f3253c09722d2df207bc12266b3ee6aac4514",
+   "interfaces/IERC20Burnable.sol": "1efe34303e38189a00fca5a21cfe70d1e9a060b3f0c25a958a185f8de0a8caf4",
+   "interfaces/IERC20Extended.sol": "475685de4443c6af8b3c6c4a508ecd9af734e773652f92b9a2cda778913c3d00",
+   "interfaces/IERC20Metadata.sol": "577d1d5bcb01c1fa399eecfe1d7e1cf0439840954b8acee9d3b56bb11542d866",
+   "interfaces/IERC20Mintable.sol": "fb351cedff91a9df2b0e746464055e61aa96797d7dcd99aabc667545d065a7f1",
+   "interfaces/IERC20Permit.sol": "884cad6f4a3a3db2793eed5d6cbf7ad0ac9802bfbae871812c8ed600b7d0b473",
+   "interfaces/IERC20SafeAllowance.sol": "20d592ccadf358bc2912e227dc10373de22017d0ac9d81fd9fa56cfea89d0a51",
+   "interfaces/IERC20TransferWithAuth.sol": "f1f7502daec4a7553a87895f975086846d25fd8e5672e0e468fb3e8096282a53",
+   "interfaces/IEdenToken.sol": "1b0d32432b4a4901fa76bf337d79aab2804f7266b1ac42f4775031ed7f18bd7d",
+   "lib/AccessControl.sol": "5842572179b79bd1c21e00b93b437a29e0485294004a680f41cd6d3192cf0a0f",
+   "lib/Context.sol": "ba6e1aefe32364d0d7bacdb00e06b336b6e7a4eafc7d20929f4f514836646bdb",
+   "lib/ERC165.sol": "073335e8222717258585b6c4261e0741a5b6bfe27ed795dbf4ec348424ff4ccd",
+   "lib/Strings.sol": "fbf0f45ed1b1006dd6e363a317b97355c8c450d4f64283508dd3c46278f93450"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

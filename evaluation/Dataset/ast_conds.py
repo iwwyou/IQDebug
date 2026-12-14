@@ -36,6 +36,73 @@ def _straight_getter(cd):
     return True
 
 
+_BOOL_T = {"typeIdentifier": "t_bool", "typeString": "bool"}
+
+
+def _ret_bool_lit(x):
+    """(d2-b.14 (B)) 문장(또는 문장 하나짜리 블록)이 `return true;`·`return false;` 면 그 값, 아니면 None."""
+    if not isinstance(x, dict):
+        return None
+    if x.get("nodeType") == "Block":
+        st = [s for s in (x.get("statements") or []) if isinstance(s, dict)]
+        return _ret_bool_lit(st[0]) if len(st) == 1 else None
+    e = x.get("expression") if x.get("nodeType") == "Return" else None
+    if isinstance(e, dict) and e.get("nodeType") == "Literal" and e.get("kind") == "bool":
+        return e.get("value") == "true"
+    return None
+
+
+def _bool_selector(cd):
+    """(d2-b.14 (B), VERIFY tv2 AniaLottery.lotteryDraw — LOG_impl I-120) bool 하나를 돌려주는 함수의 몸이 bool 리터럴 return 갈래만으로 된
+    조건 사슬 `if (C1) return L1; … if (Cn) return Ln; return L;`(마지막은 `if (C) return a; else return b;` 도 됨, modifier 없음)이면
+    (그 반환값과 같은 조건식, 사슬의 IfStatement id 들) | None. 조건식은 뒤에서부터 접는다: Li 참 → `Ci || 나머지`, 거짓 → `!Ci && 나머지`,
+    나머지가 리터럴이면 줄인다(`if (C) return true; return false;` → C). 사슬 전체가 리터럴로 줄면(갈래가 모두 같은 값) None."""
+    if cd.get("modifiers"):
+        return None
+    rps = (cd.get("returnParameters") or {}).get("parameters") or []
+    if len(rps) != 1 or ((rps[0].get("typeDescriptions") or {}).get("typeString")) != "bool":
+        return None
+    st = [s for s in (((cd.get("body") or {}).get("statements")) or []) if isinstance(s, dict)]
+    if not st:
+        return None
+    chain = []
+    for x in st[:-1]:
+        if x.get("nodeType") != "IfStatement" or x.get("falseBody") is not None or x.get("condition") is None:
+            return None
+        lit = _ret_bool_lit(x.get("trueBody"))
+        if lit is None:
+            return None
+        chain.append((x, lit))
+    last = st[-1]
+    tail = _ret_bool_lit(last)
+    if tail is None:
+        if last.get("nodeType") != "IfStatement" or last.get("condition") is None or last.get("falseBody") is None:
+            return None
+        lt, lf = _ret_bool_lit(last.get("trueBody")), _ret_bool_lit(last.get("falseBody"))
+        if lt is None or lf is None:
+            return None
+        chain.append((last, lt))
+        tail = lf
+    if not chain:
+        return None
+    rest = tail                                        # bool(리터럴) 또는 식 노드
+    for x, lit in reversed(chain):
+        c, src = x["condition"], x.get("src")
+        if isinstance(rest, bool):
+            if rest == lit:
+                continue                               # 이 갈래는 나머지와 같은 값 — 조건이 결과를 바꾸지 않는다
+            rest = c if lit else {"nodeType": "UnaryOperation", "operator": "!", "prefix": True, "subExpression": c,
+                                  "typeDescriptions": _BOOL_T, "src": src, "id": None}
+        else:
+            a = c if lit else {"nodeType": "UnaryOperation", "operator": "!", "prefix": True, "subExpression": c,
+                               "typeDescriptions": _BOOL_T, "src": src, "id": None}
+            rest = {"nodeType": "BinaryOperation", "operator": "||" if lit else "&&", "leftExpression": a, "rightExpression": rest,
+                    "commonType": _BOOL_T, "typeDescriptions": _BOOL_T, "src": src, "id": None}
+    if isinstance(rest, bool):
+        return None
+    return rest, {x["id"] for x, _l in chain}
+
+
 def _has_own_return(cd):
     """(I-110) 함수 몸에 자기 return 문이 있는가(몸 AST 에는 다른 함수 정의가 없다)."""
     stack = [cd.get("body")]
@@ -78,6 +145,10 @@ def _named_return_assign(cd):
 
 
 YUL_WORLD = {"extcodesize", "extcodehash", "balance", "returndatasize", "blockhash", "gas"}   # (27-40 (다)) 입력 밖 세계 읽기
+# (d2-b.14, 2026-12-14 사용자 결정 "제안한대로 해줘", DECISIONS 27-62 — LOG_impl I-120) internal·private 대상이 같은 실행 맥락에서 calldata 를 직접 읽는 자리.
+#   하네스는 internal 대상을 감싸개(__exposed)로 부르므로 calldata 가 원래 외부 입구의 배치와 다르다 — 엔진은 ⊤(YulEval) 라 빈칸 사유(by tool).
+#   calldatacopy 는 엔진이 이미 명시적 미지원(memory 쓰기)이라 여기 넣지 않는다. msg.sig 는 _walk 에서 따로 본다(msg.data 는 dynamic_bytes).
+CALLDATA_READ = {"calldataload", "calldatasize"}
 MAX_DEPTH = 3
 # (2026-12-12, LOG_impl I-48) 외부 호출 기록(27-34·27-35)만 엔진 슬롯 도출과 같은 깊이까지 내려간다(engine_api: depth > 6 이면 멈춤).
 #   비교(C2)·읽기 뿌리 집계는 MAX_DEPTH 그대로 — 그 결과는 바뀌지 않는다.
@@ -190,6 +261,8 @@ class Walk:
         self.pure_write_paths, self.read_paths, self.key_resolved = set(), set(), {}
         self._call_straight = set()           # (27-11·D10) 직선 getter 호출 노드 id — modifier 없음, require/assert·지역 선언 뒤 마지막 return 하나
         self._call_ret = {}                   # 내부 호출 노드 id → callee 반환식(식 안의 호출 `ERC721.balanceOf(from) - 1` 을 따라가려고)
+        # (d2-b.14 (B)) bool 조건 사슬 callee(_bool_selector): 정의 id → (같은 조건식 | None, 사슬 if id). 사슬 if 는 callee 로 걸을 때 검사로 적지 않는다
+        self._sel_cache, self._sel_ifs = {}, set()
         self._ptr_alias = {}                  # 지역 storage 포인터 선언 id → (초기화식, 치환) — `ReserveData storage reserve = reservesData[asset];`
         self._local_written = set()           # (I-103) 선언 뒤 다시 쓰인 지역 변수 선언 id(대입·복합 대입·증감·delete 의 뿌리) — 순회 순서 기준
         self._val_branchy = set()             # (I-103) 값 별칭이 갈래 있는 callee 의 마지막 return 식인 지역 — 비교 쪽 풀이에 쓰지 않는다
@@ -283,6 +356,10 @@ class Walk:
             self._note_yul(n)
         elif t in ("IndexAccess", "MemberAccess"):
             self.read_paths.add(_raw(n).replace(" ", ""))
+            if t == "MemberAccess" and n.get("memberName") == "sig" and self._calldata_scope():
+                b = n.get("expression") or {}
+                if b.get("nodeType") == "Identifier" and b.get("name") == "msg":
+                    self.env_reads.append({"code": "calldata_read", "text": "msg.sig", "where": self.ast.where(n)})
         if depth > MAX_DEPTH:
             # 외부 호출 기록만을 위한 깊이 — 비교·읽기는 모으지 않는다(반복 문맥과 callee 하강은 유지)
             loop = t in ("WhileStatement", "ForStatement", "DoWhileStatement")
@@ -319,7 +396,10 @@ class Walk:
                 self._collect(c, subst, depth, via, t)
                 br = (_if_branch(n) if t == "IfStatement" else
                       "loop" if t in ("WhileStatement", "ForStatement", "DoWhileStatement") else "plain")
-                self._note_check(c, subst, t, br, n)
+                if not (t == "IfStatement" and n.get("id") in self._sel_ifs):
+                    # (d2-b.14 (B)) bool 조건 사슬 callee 의 if 는 조기 return 이 아니라 반환값을 고르는 갈래 — 어느 쪽이 맞는지는 호출 쪽이
+                    #   반환값을 어떻게 쓰는지(require 등)로 정한다(호출식이 그 조건식으로 펼쳐진다). 여기서 회피 쪽을 정하면 반대가 된다
+                    self._note_check(c, subst, t, br, n)
         if t == "Assignment":
             # 대입의 왼쪽(이름·경로)은 쓰기 — 읽기로 세지 않는다. 오른쪽·왼쪽 안의 index 는 읽기
             self._walk_lhs(n.get("leftHandSide"), subst, depth, via, ctx_fn, compound=n.get("operator") != "=")
@@ -397,7 +477,7 @@ class Walk:
             return
         t = n.get("nodeType")
         if t == "FunctionCall" and n.get("kind") in (None, "functionCall"):
-            ret = self._call_ret.get(id(n))
+            ret = self.call_ret(n, subst)
             if ret is not None:
                 self._entry_reads(ret[0], ret[1], out, depth + 1, skip)   # 내부 호출 — callee 반환식(파라미터는 호출 쪽 인자로)
             for a in n.get("arguments") or []:
@@ -827,7 +907,17 @@ class Walk:
                 args = [recv] + args
             cs = {p["id"]: (a, subst) for p, a in zip(ps, args)}
             self._ret_decl, self._ret_expr = None, None
+            if cd["id"] not in self._sel_cache:
+                self._sel_cache[cd["id"]] = _bool_selector(cd)
+            sel = self._sel_cache[cd["id"]]
+            if sel is not None:
+                self._sel_ifs |= sel[1]
             self._walk_function(cd, cs, depth + 1, via + [cd.get("name")])
+            if sel is not None:
+                # (d2-b.14 (B)) bool 조건 사슬 callee — 반환식 = 같은 조건식(직선 getter 처럼 펼친다: 기준점 _expand·render·z3 가 이 식을 쓴다)
+                self._ret_decl, self._ret_expr = None, (sel[0], cs)
+                self._call_ret[id(n)] = self._ret_expr
+                self._call_straight.add(id(n))
             self._last_ret = (id(n), self._ret_decl)
             self._last_ret_expr = (id(n), self._ret_expr)
             if not _has_own_return(cd):
@@ -839,7 +929,7 @@ class Walk:
                 if nr is not None:
                     self._call_ret[id(n)] = self._ret_expr
                     self._call_straight.add(id(n))
-            elif self._ret_expr is not None:
+            elif self._ret_expr is not None and sel is None:
                 self._call_ret[id(n)] = self._ret_expr
                 if _straight_getter(cd):
                     self._call_straight.add(id(n))
@@ -946,6 +1036,38 @@ class Walk:
         if m in ("transfer", "send") and args and not self._zero(args[0], subst):
             self._eth(m, "%s.%s(%s)" % (_raw(e.get("expression")), m, _raw(args[0])), where)
 
+    def call_ret(self, n, sub):
+        """(d2-b.14 (A), VERIFY tv2 ARTHStablecoin.poolBurnFrom — LOG_impl I-120) 내부 호출 노드 n 의 callee 반환식 (식, 치환) | None.
+        `_call_ret` 는 호출 노드마다 하나라 같은 노드를 다른 치환으로 여러 번 걸으면(같은 modifier·callee 를 다른 인자로 두 번) 마지막에 걸은
+        호출의 치환이 남는다 — 그 치환의 파라미터 칸(이 호출의 인자 → 호출 쪽 치환)을 이 자리의 치환 sub 로 다시 묶는다. sub None = 그대로."""
+        r = self._call_ret.get(id(n))
+        if r is None or sub is None:
+            return r
+        return r[0], self.rebind(n, r[1], sub)
+
+    @staticmethod
+    def rebind(n, s, sub):
+        """(d2-b.14 (A)) callee 치환 s 에서 호출 노드 n 의 인자(using-for 수신자 포함)를 가리키는 칸의 호출 쪽 치환을 sub 로 바꾼 새 치환.
+        n 의 인자를 가리키는 칸이 없으면 s 그대로(지역 값 별칭처럼 다른 문맥의 치환)."""
+        if not isinstance(s, dict) or sub is None:
+            return s
+        e = n.get("expression") or {}
+        ids = {id(a) for a in n.get("arguments") or []}
+        if e.get("nodeType") == "MemberAccess":
+            ids.add(id(e.get("expression")))
+        out, hit = {}, False
+        for k, v in s.items():
+            if isinstance(v, tuple) and len(v) == 2 and id(v[0]) in ids:
+                out[k], hit = (v[0], sub), True
+            else:
+                out[k] = v
+        return out if hit else s
+
+    def _calldata_scope(self):
+        """(27-62) calldata 직접 읽기를 빈칸 사유로 볼 자리 — 대상이 internal·private 이고 `this.f()` 본문 밖(같은 실행 맥락).
+        `this.f()` 안의 calldata 는 그 호출이 만든 f 의 calldata 라 대상의 감싸개와 무관하다. 다른 컨트랙트 본문은 Walk 가 걷지 않는다."""
+        return self.fn.get("visibility") in ("internal", "private") and not self._this_ctx
+
     def _note_yul(self, n):
         """(27-40 (다)·27-41) InlineAssembly: 입력 밖 세계 읽기(빈칸 사유)와 AST 쪽 정적 미지원 판정(엔진 yul_static 과 대조용)."""
         try:
@@ -971,6 +1093,8 @@ class Walk:
                 nm = (x.get("functionName") or {}).get("name")
                 if nm in YUL_WORLD:
                     self.env_reads.append({"code": "yul_world_read", "text": "%s() in %s" % (nm, fn), "where": where})
+                if nm in CALLDATA_READ and self._calldata_scope():
+                    self.env_reads.append({"code": "calldata_read", "text": "%s() in %s" % (nm, fn), "where": where})
                 if nm in ("call", "callcode") and len(x.get("arguments") or []) >= 3:
                     # (27-46, M7 yul_call) Yul `call(g, to, v, …)` — v 가 리터럴 0 이 아니면 ETH 전송(Solidity 변수 참조는 값을 모르므로 보수적으로 전송)
                     v = x["arguments"][2]
@@ -1149,11 +1273,12 @@ class Walk:
             if n.get("kind") in (None, "functionCall") and id(n) in self._call_straight and id(n) not in self._rendering:
                 # (2026-12-14, LOG_impl I-115 (나), VERIFY t1b SpaceMonkey.approve) 키 안의 직선 callee(`_isBlacklisted[_msgSender()]`) — 엔진처럼
                 #   반환식으로 푼다(엔진 키 `_isBlacklisted[payable(msg.sender)]`). 반환식이 callee 지역이면 그 초기화식(base_point._expand 와 같은 규칙)
-                ex, s2 = self._call_ret[id(n)]
+                ex, s2 = self.call_ret(n, subst)        # (d2-b.14 (A)) 이 자리의 치환으로 다시 묶은 반환식
                 if ex.get("nodeType") == "Identifier":
                     d = self.ast.nodes.get(ex.get("referencedDeclaration"))
                     if d is not None and d["id"] in self._val_alias and self._val_alias[d["id"]][0] is not None:
                         ex, s2 = self._val_alias[d["id"]]
+                        s2 = self.rebind(n, s2, subst)
                 self._rendering.add(id(n))
                 try:
                     return self.render(ex, s2)

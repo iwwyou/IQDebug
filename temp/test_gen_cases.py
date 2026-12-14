@@ -686,6 +686,224 @@ def unimpl_part():
           body["unfilled"])
 
 
+CD_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract CD {
+    uint256 resC;
+    function _offs(uint256 a) internal {
+        uint256 v;
+        assembly {
+            v := calldataload(0x04)
+        }
+        require(v == 0x20, "offs");
+        resC = a;
+    }
+    function extOffs(uint256 a) external {
+        uint256 v;
+        assembly {
+            v := calldataload(0x04)
+        }
+        require(v == 0x20, "offs");
+        resC = a;
+    }
+    function _size() internal view returns (uint256 n) {
+        assembly {
+            n := calldatasize()
+        }
+    }
+    function _viaHelper(uint256 a) private {
+        resC = _size() + a;
+    }
+    function _sigOf(uint256 a) internal {
+        require(msg.sig != bytes4(0), "sig");
+        resC = a;
+    }
+    function _viaThis(uint256 a) internal {
+        this.extOffs(a);
+        resC = a;
+    }
+    function pubCallsInternal(uint256 a) public {
+        _offs(a);
+    }
+}
+"""
+
+
+def calldata_part():
+    """(2026-12-14 사용자 결정 "제안한대로 해줘", DECISIONS 27-62 — LOG_impl I-120, d2-b.14) internal·private 대상이 같은 실행 맥락(본문·내부 호출)에서
+    Yul calldataload·calldatasize 나 msg.sig 를 읽으면 빈칸 사유 calldata_read(by tool, 케이스 partial). 하네스가 감싸개로 불러 calldata 가 원래 입구와
+    다르기 때문 — external·public 대상과 this.f() 본문 안은 빈칸이 아니다."""
+    import base_point as BPm
+    print("[internal 대상의 calldata 직접 읽기 = 빈칸 사유 — I-120]")
+
+    def run(fn):
+        params = [{"name": "a", "type": "uint256"}]
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(CD_SRC), contract="CD", func=fn)
+            s.set_target_param_types([p["type"] for p in params])
+            st = s.structure(contract="CD", func=fn)
+        wf = walk_of(CD_SRC, "CD", fn)
+        finfo = {"params": params, "contract": "CD", "name": fn, "sig": fn}
+        kw = {"elem_slot": s.match_slot, "constants": AC.contract_constants(wf.ast, wf.tc), "index_kind": s._index_kind_of,
+              "ireturn_varying": wf.varying_iface_keys(), "contract_calls": wf.contract_calls, "iface_args": wf.iface_args(),
+              "recv_resolved": wf.recv_resolved(), "env_reads": wf.env_reads, "value_transfers": wf.value_transfers,
+              "write_paths": (wf.pure_write_paths, wf.read_paths), "key_resolved": wf.key_resolved}
+        body, _inv = BPm.build_case(finfo, st.debug_slots, kw, wf)
+        MC.annotate_unfilled(body)
+        return body
+
+    def cd_rows(body):
+        return [u for u in body["unfilled"] if u.get("code") == "calldata_read"]
+    for fn, want, why in (("_offs", ["calldataload() in _offs"], "internal 대상 본문의 Yul calldataload"),
+                          ("_viaHelper", ["calldatasize() in _size"], "private 대상이 부르는 내부 함수의 Yul calldatasize"),
+                          ("_sigOf", ["msg.sig"], "internal 대상의 msg.sig")):
+        body = run(fn)
+        rows = cd_rows(body)
+        counted = [u for u in body["unfilled"] if not u.get("write_only")]
+        check("%s: %s → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial" % (fn, why),
+              [u["slot"] for u in rows] == want and all(u["by"] == "tool" and not u.get("write_only") for u in rows) and counted,
+              body["unfilled"])
+    for fn, why in (("extOffs", "external 대상은 calldata 가 파라미터로 정해진다"),
+                    ("pubCallsInternal", "public 대상이 부르는 internal 함수의 calldataload 도 대상의 calldata"),
+                    ("_viaThis", "this.f() 본문의 calldata 는 그 호출이 만든 것(다른 실행 맥락)")):
+        body = run(fn)
+        check("%s: %s — calldata_read 빈칸이 없다" % (fn, why), not cd_rows(body), body["unfilled"])
+
+
+CS_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract CS {
+    mapping(address => bool) bl;
+    mapping(uint256 => uint256) proj;
+    mapping(uint256 => uint256) endT;
+    mapping(uint256 => uint256) idxOf;
+    uint256 res;
+    modifier onlyNB(address who) {
+        require(!isBl(who), "bl");
+        _;
+    }
+    function isBl(address who) public view returns (bool) {
+        return bl[who];
+    }
+    function _msgSender() internal view returns (address) {
+        return msg.sender;
+    }
+    function _burn(address account, uint256 amount) internal onlyNB(account) {
+        res = amount;
+    }
+    function burnFrom(address who, uint256 amount) external onlyNB(_msgSender()) {
+        _burn(who, amount);
+    }
+    function burnSelf(address who, uint256 amount) external {
+        _burn(who, amount);
+    }
+    function _exists(uint256 id) internal view returns (bool) {
+        if (proj[id] > 0) {
+            return true;
+        }
+        return false;
+    }
+    function _closed(uint256 id) internal view returns (bool) {
+        if (endT[id] > 5) {
+            return false;
+        }
+        return true;
+    }
+    function _withLocal(uint256 id) internal view returns (bool) {
+        uint256 k = idxOf[id];
+        if (k > 3) {
+            return true;
+        }
+        return false;
+    }
+    function draw(uint256 id) external {
+        require(_exists(id), "no");
+        res = id;
+    }
+    function drawClosed(uint256 id) external {
+        require(_closed(id), "open");
+        res = id;
+    }
+    function drawRev(uint256 id) external {
+        if (!_exists(id)) {
+            revert("no");
+        }
+        res = id;
+    }
+    function peek(uint256 id) external view returns (bool) {
+        return _exists(id);
+    }
+    function drawLocal(uint256 id) external {
+        require(_withLocal(id), "no");
+        res = id;
+    }
+}
+"""
+
+
+def callsite_part():
+    """(d2-b.14 — LOG_impl I-120, VERIFY tv2 독립 판정) 생성기 결함 둘.
+    (A) 같은 getter 호출 노드를 다른 치환으로 두 번 걸을 때(modifier onlyNB 를 `_msgSender()`·`account` 로) 반환식은 그 자리의 치환으로 푼다
+        — 예전엔 노드마다 마지막 치환이 남아 `bl[msg.sender]` 검사가 `bl[who]` 로 바뀌었다(ARTHStablecoin.poolBurnFrom).
+    (B) bool 조건 사슬 callee(`if (C) return true; return false;`)를 호출 쪽이 require·if-revert 로 검사하면 C 를 통과 쪽으로 — 예전엔 callee 의
+        if 를 조기 return 회피로 보아 C 를 거짓으로 두었다(AniaLottery.lotteryDraw)."""
+    import base_point as BPm
+    print("[호출 자리 치환·bool 조건 사슬 callee — I-120]")
+
+    def run(fn, params):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(CS_SRC), contract="CS", func=fn)
+            s.set_target_param_types([p["type"] for p in params])
+            st = s.structure(contract="CS", func=fn)
+        wf = walk_of(CS_SRC, "CS", fn)
+        finfo = {"params": params, "contract": "CS", "name": fn, "sig": fn}
+        kw = {"elem_slot": s.match_slot, "constants": AC.contract_constants(wf.ast, wf.tc), "index_kind": s._index_kind_of,
+              "ireturn_varying": wf.varying_iface_keys(), "contract_calls": wf.contract_calls, "iface_args": wf.iface_args(),
+              "recv_resolved": wf.recv_resolved(), "env_reads": wf.env_reads, "value_transfers": wf.value_transfers,
+              "write_paths": (wf.pure_write_paths, wf.read_paths), "key_resolved": wf.key_resolved}
+        body, _inv = BPm.build_case(finfo, st.debug_slots, kw, wf)
+        MC.annotate_unfilled(body)
+        return body
+
+    def st_of(body):
+        return {x["path"]: x.get("value") for x in body.get("state") or []}
+    pa = [{"name": "who", "type": "address"}, {"name": "amount", "type": "uint256"}]
+    b = run("burnFrom", pa)
+    c = b["base_point"]["centers"]
+    check("(A) burnFrom: onlyNB(_msgSender()) 의 검사 = bl[msg.sender] 기준점(거짓), onlyNB(account) 의 검사 = bl[who] — 둘 다",
+          (c.get("bl[msg.sender]") or {}).get("truth") is False and (c.get("bl[who]") or {}).get("truth") is False, c)
+    check("(A) burnFrom: 케이스 bl[sender] = false·bl[a1] = false(둘 다 검사 통과 쪽)",
+          st_of(b).get("bl[sender]") is False and st_of(b).get("bl[%s]" % b["params"][0]["value"]) is False, st_of(b))
+    b = run("burnSelf", pa)
+    c = b["base_point"]["centers"]
+    check("(A) burnSelf(음성): 한 번만 부르면 그대로 bl[who] 하나 — bl[msg.sender] 기준점이 없다",
+          "bl[who]" in c and "bl[msg.sender]" not in c, c)
+    pi = [{"name": "id", "type": "uint256"}]
+    for fn, key, why in (("draw", "proj[id]", "require(_exists(id)) → proj[id] > 0 통과 쪽"),
+                         ("drawRev", "proj[id]", "if (!_exists(id)) revert → proj[id] > 0 통과 쪽")):
+        b = run(fn, pi)
+        c = b["base_point"]["centers"].get(key) or {}
+        v = st_of(b).get("proj[%s]" % b["params"][0]["value"])
+        check("(B) %s: %s (값 %s)" % (fn, why, v), c.get("truth") is True and c.get("op") == ">" and isinstance(v, int) and v > 0,
+              (b["base_point"]["centers"], st_of(b)))
+        z = b["base_point"].get("z3") or {}
+        check("(B) %s: z3 untranslated 에 branchy_call 이 없다" % fn,
+              not [u for u in z.get("untranslated") or [] if "branchy_call" in u.get("why", [])], z.get("untranslated"))
+    b = run("drawClosed", pi)
+    v = st_of(b).get("endT[%s]" % b["params"][0]["value"])
+    check("(B) drawClosed: require(_closed(id)) — `if (endT[id] > 5) return false; return true;` → endT[id] <= 5 (값 %s)" % v,
+          isinstance(v, int) and v <= 5, (b["base_point"]["centers"], st_of(b)))
+    b = run("peek", pi)
+    check("(B) peek(음성): 반환값이 검사에 쓰이지 않으면(return _exists(id)) callee 의 if 는 기준점을 정하지 않는다(조기 return 회피 아님)",
+          "proj[id]" not in b["base_point"]["centers"], b["base_point"]["centers"])
+    b = run("drawLocal", pi)
+    c = b["base_point"]["centers"].get("idxOf[id]") or {}
+    check("(B) drawLocal(음성): 지역 선언이 낀 callee 는 조건 사슬이 아니다 — 예전처럼 if-return 회피(진리 거짓)",
+          c.get("branch") == "return" and c.get("truth") is False, b["base_point"]["centers"])
+
+
 def seed_part():
     """(I-71, VERIFY_I-2026-12-12-70) 케이스 바이트가 해시 시드와 무관 — 시드 넷(별도 프로세스)으로 같은 바이트, index_vars 는 이름순."""
     import subprocess
@@ -1960,6 +2178,7 @@ def by_part():
         "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)": ("ireturn_varying_args", "tool"),
         "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, K.get view)": ("contract_receiver_return", "tool"),
         "정적 배열 원소 10 개 중 앞 8 개만 채운다": ("static_array_cap", "generator"),
+        "internal 대상의 calldata 직접 읽기 — 감싸개 호출의 calldata 는 원래 외부 입구와 달라 입력 칸이 없다(⊤, 27-62)": ("calldata_read", "tool"),
     }
     for r, want in samples.items():
         got = MC.classify_unfilled(r)
@@ -1982,6 +2201,8 @@ if __name__ == "__main__":
     seed_part()
     immutable_part()
     unimpl_part()
+    calldata_part()
+    callsite_part()
     print()
     if fails:
         print("FAILED - %d" % fails)

@@ -1,0 +1,174 @@
+{
+ "case_id": "Adminnable_e305201d::Adminnable.admin(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Inspex-Admin & Poll/iAM-Admin-Poll-Token-main|Inspex-Admin & Poll/iAM-Admin-Poll-Token-main/access/Adminnable.sol|Adminnable|467:107:0",
+ "target": "Inspex-Admin & Poll/iAM-Admin-Poll-Token-main/access/Adminnable.sol",
+ "file": "norm_sources/Adminnable_e305201d/access/Adminnable.sol",
+ "contract": "Adminnable",
+ "function": "admin",
+ "sig": "admin(address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_address",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "adminManage",
+   "slot": "adminManage",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "contract IAdminManage",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "adminManage.isAdmin()",
+   "value": true,
+   "call": {
+    "receiver": "adminManage",
+    "receiver_address": "a2",
+    "function": "isAdmin",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "isAdmin(address)",
+      "0x24d7806c"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_address": {
+   "t": "address",
+   "id": 65537
+  },
+  "adminManage": {
+   "t": "address",
+   "id": 65538
+  },
+  "adminManage.isAdmin()": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "cb1f40b3104d78f1",
+  "source_sha256": {
+   "access/Adminnable.sol": "acf6b547cf2fa1b6106c8c0123b206c2fa229178902c5e9817a43f7beb67517a",
+   "interfaces/IAdminManage.sol": "1e1119385044d33bf68e866cbde94d42f3844a4e97929ab92d465ed79fbb96d9"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,210 @@
+{
+ "case_id": "YVaultAssetProxy_9f459ee0::YVaultAssetProxy._pricePerShare()#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b|Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/YVaultAssetProxy.sol|YVaultAssetProxy|4396:103:1",
+ "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/YVaultAssetProxy.sol",
+ "file": "norm_sources/YVaultAssetProxy_9f459ee0/YVaultAssetProxy.sol",
+ "contract": "YVaultAssetProxy",
+ "function": "_pricePerShare",
+ "sig": "_pricePerShare()",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [
+  {
+   "path": "vault",
+   "slot": "vault",
+   "value": "a1",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 2358
+     },
+     {
+      "length": 32,
+      "start": 2546
+     },
+     {
+      "length": 32,
+      "start": 5536
+     },
+     {
+      "length": 32,
+      "start": 5947
+     },
+     {
+      "length": 32,
+      "start": 6128
+     },
+     {
+      "length": 32,
+      "start": 6272
+     },
+     {
+      "length": 32,
+      "start": 6783
+     },
+     {
+      "length": 32,
+      "start": 6927
+     },
+     {
+      "length": 32,
+      "start": 7154
+     },
+     {
+      "length": 32,
+      "start": 8262
+     },
+     {
+      "length": 32,
+      "start": 8626
+     }
+    ],
+    "name": "vault",
+    "declared_in": "YVaultAssetProxy"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "vault.pricePerShare()",
+   "value": 10,
+   "call": {
+    "receiver": "vault",
+    "receiver_address": "a1",
+    "function": "pricePerShare",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "pricePerShare()",
+      "0x99530b06"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "vault": {
+   "t": "address",
+   "id": 65537
+  },
+  "vault.pricePerShare()": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "6a503db5a626ae92",
+  "source_sha256": {
+   "WrappedPosition.sol": "9c7792177b2db02168539b8ebe50f00f74cf4fc96bbe720118b167cae9f5902e",
+   "YVaultAssetProxy.sol": "70a19402e916add5711b2ca871df3bd416f73028585fd612f0d493d05981d3d0",
+   "interfaces/IERC20.sol": "38e5f66587c37d41ffe28c09d367a07a4a681de76846bd351ac68a0818098456",
+   "interfaces/IERC20Permit.sol": "977ef39a985489184da53d812c297680170a7730538716511d5dc122138575f2",
+   "interfaces/IWETH.sol": "a1475bab6660dd804a16dff2b3db549c9c48aee0c4f5fe0dcde6182b03719763",
+   "interfaces/IWrappedPosition.sol": "6b5a389e7d196c91af2897549afdd03543d6394e780519e7a5d058ceebba9805",
+   "interfaces/IYearnVaultV2.sol": "f74b49c8e946d5537b7eeb86638e6a084214702afa0b5263eef21b9795f2a159",
+   "libraries/ERC20.sol": "8d87a9469fc55daffa6f43c0c0ac01f1f04c3873c280681f397a2a073f4bf932"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 1,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,537 @@
+{
+ "case_id": "ComptrollerG7_94a080c0::ComptrollerG7.exitMarket(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol|ComptrollerG7|3377:1479:2",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol",
+ "file": "norm_sources/ComptrollerG7_94a080c0/ComptrollerG7.sol",
+ "contract": "ComptrollerG7",
+ "function": "exitMarket",
+ "sig": "exitMarket(address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "cTokenAddress",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "accountAssets[sender]",
+   "length": 3,
+   "index_sources": [
+    "msg.sender"
+   ],
+   "storage": {
+    "slot": "0x55b0fb7ee6854a4c90517d06cee035cb67a225460ad0f72a5ba96fbf9c7f69fa",
+    "offset": 0,
+    "type": "contract CToken[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "oracle",
+   "slot": "oracle",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "contract PriceOracle",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "markets[a1].accountMembership[sender]",
+   "index_sources": [
+    "cTokenAddress",
+    "msg.sender"
+   ],
+   "slot": "markets[address(CToken(cTokenAddress))].accountMembership[msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0x8782b285135e6afdcedf66c859fccc79658f368faecbaae74a2ea7aa691804f1",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "accountAssets[sender][0]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "accountAssets[msg.sender][0]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x5d9c679344df22ed84ef4d5d67879e64b9147ae5ecae9dcfe0671862cbeebea0",
+    "offset": 0,
+    "type": "contract CToken",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "accountAssets[sender][1]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "accountAssets[msg.sender][1]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x5d9c679344df22ed84ef4d5d67879e64b9147ae5ecae9dcfe0671862cbeebea1",
+    "offset": 0,
+    "type": "contract CToken",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "accountAssets[sender][2]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "accountAssets[msg.sender][2]",
+   "value": "a5",
+   "storage": {
+    "slot": "0x5d9c679344df22ed84ef4d5d67879e64b9147ae5ecae9dcfe0671862cbeebea2",
+    "offset": 0,
+    "type": "contract CToken",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "markets[a1].isListed",
+   "index_sources": [
+    "cTokenAddress"
+   ],
+   "slot": "markets[cTokenAddress].isListed",
+   "value": true,
+   "storage": {
+    "slot": "0xa33c0dc4422d7a44d74b1cd756b087da9d2caf20222ceedcd53f9c63c1f35e15",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "markets[a1].accountMembership[sender]",
+   "index_sources": [
+    "cTokenAddress",
+    "msg.sender"
+   ],
+   "slot": "markets[cTokenAddress].accountMembership[msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0x8782b285135e6afdcedf66c859fccc79658f368faecbaae74a2ea7aa691804f1",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "markets[a3].collateralFactorMantissa",
+   "index_sources": [
+    "accountAssets[msg.sender][0]"
+   ],
+   "slot": "markets[address(accountAssets[msg.sender][0])].collateralFactorMantissa",
+   "value": 10,
+   "storage": {
+    "slot": "0x02f05ed8a5d439ff188c70e6c1e51696074c3b3db1c501d0d50d4e5b62be7dcd",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "markets[a4].collateralFactorMantissa",
+   "index_sources": [
+    "accountAssets[msg.sender][1]"
+   ],
+   "slot": "markets[address(accountAssets[msg.sender][1])].collateralFactorMantissa",
+   "value": 20,
+   "storage": {
+    "slot": "0x93f53e7aa3d643c6ffb77622af017b6f77a9a708cfd2ac24b7d166688085782f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "markets[a5].collateralFactorMantissa",
+   "index_sources": [
+    "accountAssets[msg.sender][2]"
+   ],
+   "slot": "markets[address(accountAssets[msg.sender][2])].collateralFactorMantissa",
+   "value": 30,
+   "storage": {
+    "slot": "0xdc1aa4a10c0fe4e087c4a02fcfb4c7889c04435758bfbfdd45d38178e2bfacba",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "cToken.getAccountSnapshot()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, CToken.getAccountSnapshot view)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  },
+  {
+   "slot": "asset.getAccountSnapshot()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, CToken.getAccountSnapshot view)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  },
+  {
+   "slot": "oracle.getUnderlyingPrice()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, PriceOracle.getUnderlyingPrice view)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "markets[address(cToken)].accountMembership[msg.sender]",
+   "entry_key": "markets[address(CToken(cTokenAddress))].accountMembership[msg.sender]"
+  },
+  {
+   "slot": "markets[address(accountAssets[msg.sender][i])].collateralFactorMantissa",
+   "entry_key": "markets[address(accountAssets[msg.sender][0])].collateralFactorMantissa"
+  },
+  {
+   "slot": "markets[address(accountAssets[msg.sender][i])].collateralFactorMantissa",
+   "entry_key": "markets[address(accountAssets[msg.sender][1])].collateralFactorMantissa"
+  },
+  {
+   "slot": "markets[address(accountAssets[msg.sender][i])].collateralFactorMantissa",
+   "entry_key": "markets[address(accountAssets[msg.sender][2])].collateralFactorMantissa"
+  }
+ ],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "markets[address(accountAssets[msg.sender][0])].collateralFactorMantissa",
+    "kind": "control"
+   },
+   {
+    "slot": "markets[address(accountAssets[msg.sender][1])].collateralFactorMantissa",
+    "kind": "control"
+   },
+   {
+    "slot": "markets[address(accountAssets[msg.sender][2])].collateralFactorMantissa",
+    "kind": "control"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "cTokenAddress": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "oracle": {
+   "t": "address",
+   "id": 65538
+  },
+  "markets[address(CToken(cTokenAddress))].accountMembership[msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "accountAssets[msg.sender][0]": {
+   "t": "address",
+   "id": 65539
+  },
+  "accountAssets[msg.sender][1]": {
+   "t": "address",
+   "id": 65540
+  },
+  "accountAssets[msg.sender][2]": {
+   "t": "address",
+   "id": 65541
+  },
+  "markets[cTokenAddress].isListed": {
+   "t": "bool",
+   "v": "true"
+  },
+  "markets[cTokenAddress].accountMembership[msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "markets[address(accountAssets[msg.sender][0])].collateralFactorMantissa": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "markets[address(accountAssets[msg.sender][1])].collateralFactorMantissa": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "markets[address(accountAssets[msg.sender][2])].collateralFactorMantissa": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 11,
+  "unmatched_why": {
+   "not_direct": 11
+  },
+  "early_return": 10,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "ComptrollerG7.sol",
+      "line": 168,
+      "src": "ComptrollerG7.sol:3608:59"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "ComptrollerG7.sol",
+      "line": 171,
+      "src": "ComptrollerG7.sol:3679:125"
+     }
+    },
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "ComptrollerG7.sol",
+      "line": 724,
+      "src": "ComptrollerG7.sol:15020:83"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "ComptrollerG7.sol",
+      "line": 732,
+      "src": "ComptrollerG7.sol:15370:100"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "ComptrollerG7.sol",
+      "line": 759,
+      "src": "ComptrollerG7.sol:16252:256"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "ComptrollerG7.sol",
+      "line": 296,
+      "src": "ComptrollerG7.sol:6480:68"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "ComptrollerG7.sol",
+      "line": 299,
+      "src": "ComptrollerG7.sol:6557:85"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "ComptrollerG7.sol",
+      "line": 177,
+      "src": "ComptrollerG7.sol:3900:121"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "ComptrollerG7.sol",
+      "line": 184,
+      "src": "ComptrollerG7.sol:4097:101"
+     }
+    },
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "ComptrollerG7.sol",
+      "line": 204,
+      "src": "ComptrollerG7.sol:4578:24"
+     }
+    }
+   ],
+   "arith": {
+    "total": 6,
+    "unresolved": 5,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "accountAssets": "data",
+   "accountAssets.length": "data",
+   "cTokenAddress": "direct",
+   "markets.accountMembership": "control",
+   "markets.collateralFactorMantissa": "control",
+   "markets.isListed": "control",
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "b600e46ce689460c",
+  "source_sha256": {
+   "CToken.sol": "c164ece7cb836ff73d10619a0421291fbafcaacaa6c9a7080b08c150e10d9a7e",
+   "CTokenInterfaces.sol": "79074fca0a0cac8562c7e1f58955cd83868b910cb501ca087a7ea7b9d66973c4",
+   "ComptrollerG7.sol": "fd30b11925486316653c0130efa02b98406d5bc65345ff4160d561c6bb436346",
+   "ComptrollerInterface.sol": "a1925546b30c19268eae8415064157e96df7934bb0644636bf2f93dc4268da53",
+   "ComptrollerStorage.sol": "41ee7fcc1fdb7ae4365e61b3094dd8415f525a57a0177fb8ad76e1a6a9b2f3e4",
+   "EIP20Interface.sol": "3497810408c4e69001342543eb04c0ad85b7be513e57b123bc5ca778569e30f7",
+   "EIP20NonStandardInterface.sol": "a85637ccae29646451c6736c48077329f4e9be2d983403beb482b9acd1221190",
+   "ErrorReporter.sol": "5422b15627d16426a2b1af512734d80c1b200e0d3781978425a8bc0a149aff80",
+   "ExponentialNoError.sol": "f48d0e507e01f7de71ece7e10853c968ecbd62f930ffbe320628d558ae503788",
+   "Governance/Comp.sol": "257d3c5dea6971dd522b3e5c6d64e39db68244143ca9167808ad582453b0c1d3",
+   "InterestRateModel.sol": "676dc864c66bdcf236cd5fe443bf0ce70977ee65dd27bcca1c02dbf238f95808",
+   "PriceOracle.sol": "686e019ea7e2e4742844c227c1e532e454c6de4839b30a8a8990a563a9f12497",
+   "Unitroller.sol": "decefd74a6c926c4508832c3cfc11b7544bd1d76cbd756838c27f7872323afd8"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 11,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

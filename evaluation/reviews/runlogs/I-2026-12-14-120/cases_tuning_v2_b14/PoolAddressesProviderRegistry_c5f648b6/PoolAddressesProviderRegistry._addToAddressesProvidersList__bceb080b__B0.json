@@ -1,0 +1,218 @@
+{
+ "case_id": "PoolAddressesProviderRegistry_c5f648b6::PoolAddressesProviderRegistry._addToAddressesProvidersList(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PoolAddressesProviderRegistry.sol|PoolAddressesProviderRegistry|1716:310:3",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PoolAddressesProviderRegistry.sol",
+ "file": "norm_sources/PoolAddressesProviderRegistry_c5f648b6/protocol/configuration/PoolAddressesProviderRegistry.sol",
+ "contract": "PoolAddressesProviderRegistry",
+ "function": "_addToAddressesProvidersList",
+ "sig": "_addToAddressesProvidersList(address)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "provider",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_addressesProvidersList",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "_addressesProvidersList[0]",
+   "slot": "_addressesProvidersList[0]",
+   "value": "a2",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ace",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_addressesProvidersList[1]",
+   "slot": "_addressesProvidersList[1]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5acf",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_addressesProvidersList[2]",
+   "slot": "_addressesProvidersList[2]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad0",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "provider": {
+   "t": "address",
+   "id": 65537
+  },
+  "_addressesProvidersList[0]": {
+   "t": "address",
+   "id": 65538
+  },
+  "_addressesProvidersList[1]": {
+   "t": "address",
+   "id": 65539
+  },
+  "_addressesProvidersList[2]": {
+   "t": "address",
+   "id": 65540
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "protocol/configuration/PoolAddressesProviderRegistry.sol",
+      "line": 67,
+      "src": "protocol/configuration/PoolAddressesProviderRegistry.sol:1902:69"
+     }
+    }
+   ],
+   "arith": {
+    "total": 1,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "16718829c1bcc0f9",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/Context.sol": "cd6a2d7f00a11041658a2d67b86164d07f55f44e7181f9ef0ef3cf944e1f13ff",
+   "dependencies/openzeppelin/contracts/Ownable.sol": "77006c7841e5d3d5b12445b5eb517cd0b8d2590d65deaeec16b63e3976221a5a",
+   "interfaces/IPoolAddressesProviderRegistry.sol": "a6c6a84d6e9ea4de461502bce2356593fddee6de66e648066c2feabfe8535f94",
+   "protocol/configuration/PoolAddressesProviderRegistry.sol": "c510b254ab3b7f8c5a163cfd071dcff6cf53e6bcbed6ef4b65a59e0e1d5c2ed3",
+   "protocol/libraries/helpers/Errors.sol": "1b1ba088575def727262153781db09b51ec677437364e5d222f54f11b502cf61"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

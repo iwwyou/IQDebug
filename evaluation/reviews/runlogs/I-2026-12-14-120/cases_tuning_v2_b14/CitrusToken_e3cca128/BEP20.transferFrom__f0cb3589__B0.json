@@ -1,0 +1,362 @@
+{
+ "case_id": "CitrusToken_e3cca128::BEP20.transferFrom(address,address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Citrus Smart Contract/CitrusTechContract-e50a2a983928c10b76e6bc374ae6267f51af99b6|QuillAudits-Citrus Smart Contract/CitrusTechContract-e50a2a983928c10b76e6bc374ae6267f51af99b6/CitrusToken.sol|BEP20|1774:407:0",
+ "target": "QuillAudits-Citrus Smart Contract/CitrusTechContract-e50a2a983928c10b76e6bc374ae6267f51af99b6/CitrusToken.sol",
+ "file": "norm_sources/CitrusToken_e3cca128/CitrusToken.sol",
+ "contract": "BEP20",
+ "function": "transferFrom",
+ "sig": "transferFrom(address,address,uint256)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_from",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "_to",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "_amount",
+   "type": "uint256",
+   "value": 1
+  }
+ ],
+ "state": [
+  {
+   "path": "balances[a1]",
+   "index_sources": [
+    "_from"
+   ],
+   "slot": "balances[_from]",
+   "value": 10,
+   "storage": {
+    "slot": "0x0121fc7a044bc5a1f5d713cea95662443d3bc2ec87bf4710110f41c204089f55",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "allowed[a1][sender]",
+   "index_sources": [
+    "_from",
+    "msg.sender"
+   ],
+   "slot": "allowed[_from][msg.sender]",
+   "value": 20,
+   "storage": {
+    "slot": "0x246cc177b5ed73c889c1dbf9154b2d1055527cabbb8636d2b2a4056e0a2c1b1f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "balances[a2]",
+   "index_sources": [
+    "_to"
+   ],
+   "slot": "balances[_to]",
+   "value": 30,
+   "storage": {
+    "slot": "0xbf916eca263ea5a8cc3294039ea31cb23835a8a37b4cd0d8f9ccfce65aff87e3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_amount",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "CitrusToken.sol",
+      "line": 56,
+      "src": "CitrusToken.sol:1879:119"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "balances[_from]",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "allowed[_from][msg.sender]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "balances[_to]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_from": {
+   "t": "address",
+   "id": 65537
+  },
+  "_to": {
+   "t": "address",
+   "id": 65538
+  },
+  "_amount": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "balances[_from]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "allowed[_from][msg.sender]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "balances[_to]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "_amount": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "CitrusToken.sol",
+     "line": 56,
+     "src": "CitrusToken.sol:1879:119"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 3,
+  "unmatched_why": {
+   "slot_vs_slot": 2,
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 4,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_from": "direct",
+   "_to": "direct",
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "bcffedd4f512c32b",
+  "source_sha256": {
+   "CitrusToken.sol": "f5e1cc9eb219a126a96ae632c3614cb07cb65d16ac9a89d1c75604443a7ce28c"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

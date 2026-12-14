@@ -6,7 +6,9 @@ baseline 쪽 원래 초안은 `evaluation/baselines/EXPERIMENT_PLAN.md` §6.1 �
 
 결정 근거: `evaluation/ROADMAP.md` §0.A-2·9·10, §0.1-3·4·6, §0.2-3·4, §0.B-8.
 
-**판 d2-b.13 — 경계 중심 케이스, 현행(2026-12-14, DECISIONS 27-55 (다) 예외·27-61, LOG_impl I-116)** — d2-b.12 와 형식이 같다. 새 기록: `base_point.z3.unfilled_zero`(있을 때만 — `[{roots, kind, where}]`, `&&`·`||` 안 opaque 잎을 생성기가 비운 저장 칸의 기본값 0 으로 번역한 검사). 값 규칙: 그 번역으로 z3 가 맞추는 검사가 늘고, `receiver_unresolved` 는 주소 없는 행끼리 값이 둘 이상일 때만 비운다(하네스 기준과 같음).
+**판 d2-b.14 — 경계 중심 케이스, 현행(2026-12-14, DECISIONS 27-62, LOG_impl I-120)** — d2-b.13 과 형식이 같다. 새 빈칸 사유 `unfilled[].code = calldata_read`(by tool): 대상이 internal·private 이고 같은 실행 맥락(대상 본문·내부 호출·modifier·super·기반 이름 호출 — `this.f()` 본문과 다른 컨트랙트 본문은 아님)에서 Yul `calldataload`·`calldatasize` 나 `msg.sig` 를 읽으면 남는다(slot = `calldataload() in <함수>` | `calldatasize() in <함수>` | `msg.sig`). 하네스가 internal 대상을 감싸개(`__exposed`)로 불러 calldata 가 원래 외부 입구와 다르기 때문이다 — 엔진은 ⊤. 케이스는 partial. 값 규칙(형식 변화 없음, 27-62 (나)(다)): 같은 callee 호출(modifier 안 getter 등)을 다른 인자로 여러 번 지나면 검사 키를 그 자리의 인자로 푼다. `if (C) return true; return false;` 꼴 bool callee 를 호출 쪽이 검사하면 기준점·z3 가 C 를 통과 쪽으로 맞추고, 그 callee 의 if 는 조기 return 회피로 보지 않는다.
+
+**판 d2-b.13 — 경계 중심 케이스, 이전 판(2026-12-14, DECISIONS 27-55 (다) 예외·27-61, LOG_impl I-116)** — d2-b.12 와 형식이 같다. 새 기록: `base_point.z3.unfilled_zero`(있을 때만 — `[{roots, kind, where}]`, `&&`·`||` 안 opaque 잎을 생성기가 비운 저장 칸의 기본값 0 으로 번역한 검사). 값 규칙: 그 번역으로 z3 가 맞추는 검사가 늘고, `receiver_unresolved` 는 주소 없는 행끼리 값이 둘 이상일 때만 비운다(하네스 기준과 같음).
 
 **판 d2-b.12 — 경계 중심 케이스(2026-12-14, DECISIONS 27-59, LOG_impl I-115)** — d2-b.11 과 형식이 같다. 새 값: 빈칸 코드 `receiver_unresolved`(by generator — 수신자 주소를 풀지 못한 외부 반환 행이 같은 함수·반환 접근의 다른 값 행과 baseline 길을 가를 수 없어 비움), 기준점 중심의 `member`(enum 같음 검사의 멤버). 값 규칙: else 가 늘 revert 인 if-return 은 검사, 키 안 직선 callee·`payable(x)` 를 엔진 키로, 반복 시작 칸은 반복 상한 값을 받지 않음, enum 칸 같음 검사, 동적 배열 원소 칸 = 묶인 index 값, this.f() 본문의 빈칸 사유, 외부 반환을 거친 수신자 주소. `loop_bound_value` 에서 index·enum 0 규칙 칸을 뺀다(기록 정정).
 

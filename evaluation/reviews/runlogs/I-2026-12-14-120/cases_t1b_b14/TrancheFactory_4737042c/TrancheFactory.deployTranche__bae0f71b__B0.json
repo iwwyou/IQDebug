@@ -1,0 +1,364 @@
+{
+ "case_id": "TrancheFactory_4737042c::TrancheFactory.deployTranche(uint256,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/factories/TrancheFactory.sol|TrancheFactory|807:1485:2",
+ "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/factories/TrancheFactory.sol",
+ "file": "norm_sources/TrancheFactory_4737042c/factories/TrancheFactory.sol",
+ "contract": "TrancheFactory",
+ "function": "deployTranche",
+ "sig": "deployTranche(uint256,address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_expiration",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "_wpAddress",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_interestTokenFactory",
+   "slot": "_interestTokenFactory",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "contract IInterestTokenFactory",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tempWpAddress",
+   "slot": "_tempWpAddress",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tempExpiration",
+   "slot": "_tempExpiration",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tempInterestToken",
+   "slot": "_tempInterestToken",
+   "value": "a4",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "contract IInterestToken",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "underlying.decimals()",
+   "value": 30,
+   "call": {
+    "receiver": "underlying",
+    "receiver_address": null,
+    "function": "decimals",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "decimals()",
+      "0x313ce567"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "wpContract.token()",
+   "value": "a5",
+   "call": {
+    "receiver": "wpContract",
+    "receiver_address": null,
+    "function": "token",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "token()",
+      "0xfc0c546a"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "wpContract.symbol()",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "_interestTokenFactory.deployInterestToken()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_expiration",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_tempExpiration",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_expiration": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_wpAddress": {
+   "t": "address",
+   "id": 65537
+  },
+  "_interestTokenFactory": {
+   "t": "address",
+   "id": 65538
+  },
+  "_tempWpAddress": {
+   "t": "address",
+   "id": 65539
+  },
+  "_tempExpiration": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_tempInterestToken": {
+   "t": "address",
+   "id": 65540
+  },
+  "underlying.decimals()": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "wpContract.token()": {
+   "t": "address",
+   "id": 65541
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "call",
+      "hash"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "factories/TrancheFactory.sol",
+      "line": 80,
+      "src": "factories/TrancheFactory.sol:2053:107"
+     }
+    }
+   ],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "9909677d8c9d9fde",
+  "source_sha256": {
+   "InterestToken.sol": "1b238bacfe33d6ffe65f70b5d71039862fe26d3f93d79fc32b13abb1d7a4f980",
+   "Tranche.sol": "ecf2abae48d828b0bc95d89a5d9dfb7a4704c6ae7c34c0635d96d36aca19d086",
+   "factories/TrancheFactory.sol": "18945fb18f22c0552e9bce07441104439037ebaffa679c8ef764c954d1850b43",
+   "interfaces/IERC20.sol": "38e5f66587c37d41ffe28c09d367a07a4a681de76846bd351ac68a0818098456",
+   "interfaces/IERC20Permit.sol": "977ef39a985489184da53d812c297680170a7730538716511d5dc122138575f2",
+   "interfaces/IInterestToken.sol": "ae5113dcee31c27ad4830553c61f77b7df4dbe50e30269e8e106b2296f66868c",
+   "interfaces/IInterestTokenFactory.sol": "e46f3fa8a87719793340d6688be496e06636eabfcb5b2d14c2a4988dc91f8790",
+   "interfaces/ITranche.sol": "14b7105614ef594d3f9640b55d0585173bad2277b30055b6f450bf9e313d8093",
+   "interfaces/ITrancheFactory.sol": "79abe17d0d1f780483c0151274e413d84b2d97f27ce6740ecd0ab53796c69f11",
+   "interfaces/IWrappedPosition.sol": "6b5a389e7d196c91af2897549afdd03543d6394e780519e7a5d058ceebba9805",
+   "libraries/DateString.sol": "363df588a02f90e4b52c5cc401ffec54f47faf6fc36f9ac5e0b61d72b3ad9a89",
+   "libraries/ERC20Permit.sol": "2822d459f38e2f913c77e0c7b0447dc3bce6edb4d013e86f7f6c4f0c9de2e7e3"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 2,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

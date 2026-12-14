@@ -1,0 +1,1236 @@
+{
+ "case_id": "SpaceMonkey_84e54382::SpaceMonkey._tokenTransfer(address,address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa|Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol|SpaceMonkey|5762:877:2",
+ "target": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol",
+ "file": "norm_sources/SpaceMonkey_84e54382/SPMK/SpaceMonkey.sol",
+ "contract": "SpaceMonkey",
+ "function": "_tokenTransfer",
+ "sig": "_tokenTransfer(address,address,uint256)",
+ "tier": "T2",
+ "visibility": "private",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "sender",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "recipient",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_excluded",
+   "length": 3,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "marketingAddress",
+   "slot": "marketingAddress",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "address payable",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "teamAddress",
+   "slot": "teamAddress",
+   "value": "a4",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "address payable",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tTotal",
+   "slot": "_tTotal",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000010",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_rTotal",
+   "slot": "_rTotal",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000012",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tFeeTotal",
+   "slot": "_tFeeTotal",
+   "value": 40,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000013",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_taxFee",
+   "slot": "_taxFee",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000014",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_previousTaxFee",
+   "slot": "_previousTaxFee",
+   "value": 50,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000015",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_liquidityFee",
+   "slot": "_liquidityFee",
+   "value": 60,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000016",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_previousLiquidityFee",
+   "slot": "_previousLiquidityFee",
+   "value": 70,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000017",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_feemultiplier",
+   "slot": "_feemultiplier",
+   "value": 80,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000018",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_teamLiquidityFee",
+   "slot": "_teamLiquidityFee",
+   "value": 90,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000019",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_marketingLiquidityFee",
+   "slot": "_marketingLiquidityFee",
+   "value": 100,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000001a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_burnFee",
+   "slot": "_burnFee",
+   "value": 110,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000001b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_previousBurnFee",
+   "slot": "_previousBurnFee",
+   "value": 120,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000001c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_isExcludedFromFee[a1]",
+   "index_sources": [
+    "sender"
+   ],
+   "slot": "_isExcludedFromFee[sender]",
+   "value": true,
+   "storage": {
+    "slot": "0xb701c481e708351601aa74d6ddb684639204abecbd96c224cba2645c148b8810",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_isExcludedFromFee[a2]",
+   "index_sources": [
+    "recipient"
+   ],
+   "slot": "_isExcludedFromFee[recipient]",
+   "value": true,
+   "storage": {
+    "slot": "0xc25d62fce9c9acb2ae8e9a6543744d32e43b9a5f1d628461e93612d6df4ec42e",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_isSwap[a2]",
+   "index_sources": [
+    "recipient"
+   ],
+   "slot": "_isSwap[recipient]",
+   "value": true,
+   "storage": {
+    "slot": "0x62ba9228f8ce2c9260daae21cc8f8edb43d37775e560ee57466df8758e412c3d",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_isExcluded[a1]",
+   "index_sources": [
+    "sender"
+   ],
+   "slot": "_isExcluded[sender]",
+   "value": true,
+   "storage": {
+    "slot": "0xcc08032afce9529256ec5530aa01342f34e413345ea98b91e9f299ad4049b471",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_isExcluded[a2]",
+   "index_sources": [
+    "recipient"
+   ],
+   "slot": "_isExcluded[recipient]",
+   "value": false,
+   "storage": {
+    "slot": "0xd315b2d3f25b4b292b898586f11d98d8bcbc9abfdacddfd2e0210913072df2b4",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tOwned[a1]",
+   "index_sources": [
+    "sender"
+   ],
+   "slot": "_tOwned[sender]",
+   "value": 130,
+   "storage": {
+    "slot": "0x0814057b0c72793e8e66637117938fe79a85f830e0f14979ee31acc34b0576c0",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_rOwned[a1]",
+   "index_sources": [
+    "sender"
+   ],
+   "slot": "_rOwned[sender]",
+   "value": 140,
+   "storage": {
+    "slot": "0x0121fc7a044bc5a1f5d713cea95662443d3bc2ec87bf4710110f41c204089f55",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tOwned[a2]",
+   "index_sources": [
+    "recipient"
+   ],
+   "slot": "_tOwned[recipient]",
+   "value": 150,
+   "storage": {
+    "slot": "0x002ea5f06c4f0cb5a4990956be0ba8546d9b41a79336c235c6e5235bc329a9fb",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_rOwned[a2]",
+   "index_sources": [
+    "recipient"
+   ],
+   "slot": "_rOwned[recipient]",
+   "value": 160,
+   "storage": {
+    "slot": "0xbf916eca263ea5a8cc3294039ea31cb23835a8a37b4cd0d8f9ccfce65aff87e3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_isExcluded[57005]",
+   "slot": "_isExcluded[deadAddress]",
+   "value": false,
+   "storage": {
+    "slot": "0x44433eeeda1d04bdae79f62169cdb2ab0a6af287fa15706d3fafdbac5fac3415",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tOwned[57005]",
+   "slot": "_tOwned[deadAddress]",
+   "value": 170,
+   "storage": {
+    "slot": "0x7d509c07f0d4edcc2dd1b53aae68677132eb562dcba78e36381b63ccaf66e6ba",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_rOwned[57005]",
+   "slot": "_rOwned[deadAddress]",
+   "value": 180,
+   "storage": {
+    "slot": "0x42c63635470f1fb1d6d4b6441c413cb435b1ebb6fedd1896dd5e25d1399147dd",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_rOwned[a3]",
+   "index_sources": [
+    "marketingAddress"
+   ],
+   "slot": "_rOwned[marketingAddress]",
+   "value": 190,
+   "storage": {
+    "slot": "0x334effeeb5068ed80f4bb9214973d2e03165b0df51f48f30db957c53353d65d6",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_isExcluded[a3]",
+   "index_sources": [
+    "marketingAddress"
+   ],
+   "slot": "_isExcluded[marketingAddress]",
+   "value": true,
+   "storage": {
+    "slot": "0x69784cf571257d454f8c43ea16b2618d1ea3c7dd722b215741f1c487033e0ed6",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tOwned[a3]",
+   "index_sources": [
+    "marketingAddress"
+   ],
+   "slot": "_tOwned[marketingAddress]",
+   "value": 200,
+   "storage": {
+    "slot": "0x6d4d86d05c2b244413afda83bdc9c6da90bacb18807e0450f44e58a8ca65f655",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_rOwned[a4]",
+   "index_sources": [
+    "teamAddress"
+   ],
+   "slot": "_rOwned[teamAddress]",
+   "value": 210,
+   "storage": {
+    "slot": "0x305fe357e34b425803ad5af4180ec8a0a6f94ae99df6b009d4d69ceb9ddcc37c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_isExcluded[a4]",
+   "index_sources": [
+    "teamAddress"
+   ],
+   "slot": "_isExcluded[teamAddress]",
+   "value": true,
+   "storage": {
+    "slot": "0xd1ddb34afe4bdc04ba2427e14738db31874865eee32963744ead4f6b02b3ce3a",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tOwned[a4]",
+   "index_sources": [
+    "teamAddress"
+   ],
+   "slot": "_tOwned[teamAddress]",
+   "value": 220,
+   "storage": {
+    "slot": "0x4c88b8b661470e8146d973a3917ee0b560b4e5178aa7a77a94b85f5539f7beef",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_excluded[0]",
+   "slot": "_excluded[0]",
+   "value": "a5",
+   "storage": {
+    "slot": "0xdf6966c971051c3d54ec59162606531493a51404a002842f56009d7e5cf4a8c7",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_excluded[1]",
+   "slot": "_excluded[1]",
+   "value": "a6",
+   "storage": {
+    "slot": "0xdf6966c971051c3d54ec59162606531493a51404a002842f56009d7e5cf4a8c8",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_excluded[2]",
+   "slot": "_excluded[2]",
+   "value": "a7",
+   "storage": {
+    "slot": "0xdf6966c971051c3d54ec59162606531493a51404a002842f56009d7e5cf4a8c9",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_rOwned[a5]",
+   "index_sources": [
+    "_excluded[0]"
+   ],
+   "slot": "_rOwned[_excluded[0]]",
+   "value": 230,
+   "storage": {
+    "slot": "0x93cdd7f4f55284695844df58c19a0d6dd1a778b25517ec9a161fbc92ea0c718a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_rOwned[a6]",
+   "index_sources": [
+    "_excluded[1]"
+   ],
+   "slot": "_rOwned[_excluded[1]]",
+   "value": 240,
+   "storage": {
+    "slot": "0x6e29bf58867dd478eea7876a2a373bc96f2a000a58b76aae0925818f51d107ef",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_rOwned[a7]",
+   "index_sources": [
+    "_excluded[2]"
+   ],
+   "slot": "_rOwned[_excluded[2]]",
+   "value": 250,
+   "storage": {
+    "slot": "0xe4c0bc74cf69f7cee17788ebf2fe6d3cfa59e86c58e011684447c57edb1944d4",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tOwned[a5]",
+   "index_sources": [
+    "_excluded[0]"
+   ],
+   "slot": "_tOwned[_excluded[0]]",
+   "value": 260,
+   "storage": {
+    "slot": "0x41c667c9ae256186e00440f464de33574bd8e7a0786929371bf6987e7801291a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tOwned[a6]",
+   "index_sources": [
+    "_excluded[1]"
+   ],
+   "slot": "_tOwned[_excluded[1]]",
+   "value": 270,
+   "storage": {
+    "slot": "0x078f7213537eaa909d4a56813191d51e74c7ab43ea72f1d202c24f7cd83dcb69",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tOwned[a7]",
+   "index_sources": [
+    "_excluded[2]"
+   ],
+   "slot": "_tOwned[_excluded[2]]",
+   "value": 280,
+   "storage": {
+    "slot": "0xd8871e7871fcd5d498d70641904f485fed3fc7f39427ced362a47c25020bf40f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "_rOwned[_excluded[i]]",
+   "entry_key": "_rOwned[_excluded[0]]"
+  },
+  {
+   "slot": "_rOwned[_excluded[i]]",
+   "entry_key": "_rOwned[_excluded[1]]"
+  },
+  {
+   "slot": "_rOwned[_excluded[i]]",
+   "entry_key": "_rOwned[_excluded[2]]"
+  },
+  {
+   "slot": "_tOwned[_excluded[i]]",
+   "entry_key": "_tOwned[_excluded[0]]"
+  },
+  {
+   "slot": "_tOwned[_excluded[i]]",
+   "entry_key": "_tOwned[_excluded[1]]"
+  },
+  {
+   "slot": "_tOwned[_excluded[i]]",
+   "entry_key": "_tOwned[_excluded[2]]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "_tFeeTotal",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "amount",
+    "kind": "control"
+   },
+   {
+    "slot": "_tTotal",
+    "kind": "control"
+   },
+   {
+    "slot": "_rTotal",
+    "kind": "control"
+   },
+   {
+    "slot": "_taxFee",
+    "kind": "control"
+   },
+   {
+    "slot": "_previousTaxFee",
+    "kind": "control"
+   },
+   {
+    "slot": "_liquidityFee",
+    "kind": "control"
+   },
+   {
+    "slot": "_previousLiquidityFee",
+    "kind": "control"
+   },
+   {
+    "slot": "_feemultiplier",
+    "kind": "control"
+   },
+   {
+    "slot": "_teamLiquidityFee",
+    "kind": "control"
+   },
+   {
+    "slot": "_marketingLiquidityFee",
+    "kind": "control"
+   },
+   {
+    "slot": "_burnFee",
+    "kind": "control"
+   },
+   {
+    "slot": "_previousBurnFee",
+    "kind": "control"
+   },
+   {
+    "slot": "_tOwned[sender]",
+    "kind": "control"
+   },
+   {
+    "slot": "_rOwned[sender]",
+    "kind": "control"
+   },
+   {
+    "slot": "_tOwned[recipient]",
+    "kind": "control"
+   },
+   {
+    "slot": "_rOwned[recipient]",
+    "kind": "control"
+   },
+   {
+    "slot": "_tOwned[deadAddress]",
+    "kind": "control"
+   },
+   {
+    "slot": "_rOwned[deadAddress]",
+    "kind": "control"
+   },
+   {
+    "slot": "_rOwned[marketingAddress]",
+    "kind": "control"
+   },
+   {
+    "slot": "_tOwned[marketingAddress]",
+    "kind": "control"
+   },
+   {
+    "slot": "_rOwned[teamAddress]",
+    "kind": "control"
+   },
+   {
+    "slot": "_tOwned[teamAddress]",
+    "kind": "control"
+   },
+   {
+    "slot": "_rOwned[_excluded[0]]",
+    "kind": "control"
+   },
+   {
+    "slot": "_rOwned[_excluded[1]]",
+    "kind": "control"
+   },
+   {
+    "slot": "_rOwned[_excluded[2]]",
+    "kind": "control"
+   },
+   {
+    "slot": "_tOwned[_excluded[0]]",
+    "kind": "control"
+   },
+   {
+    "slot": "_tOwned[_excluded[1]]",
+    "kind": "control"
+   },
+   {
+    "slot": "_tOwned[_excluded[2]]",
+    "kind": "control"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "sender": {
+   "t": "address",
+   "id": 65537
+  },
+  "recipient": {
+   "t": "address",
+   "id": 65538
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "marketingAddress": {
+   "t": "address",
+   "id": 65539
+  },
+  "teamAddress": {
+   "t": "address",
+   "id": 65540
+  },
+  "_tTotal": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_rTotal": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_tFeeTotal": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "_taxFee": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "_previousTaxFee": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "_liquidityFee": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "_previousLiquidityFee": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "_feemultiplier": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "_teamLiquidityFee": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "_marketingLiquidityFee": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "_burnFee": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "_previousBurnFee": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "_isExcludedFromFee[sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_isExcludedFromFee[recipient]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_isSwap[recipient]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_isExcluded[sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_isExcluded[recipient]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "_tOwned[sender]": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "_rOwned[sender]": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "_tOwned[recipient]": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "_rOwned[recipient]": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "_isExcluded[deadAddress]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "_tOwned[deadAddress]": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "_rOwned[deadAddress]": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "_rOwned[marketingAddress]": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  },
+  "_isExcluded[marketingAddress]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_tOwned[marketingAddress]": {
+   "t": "interval",
+   "lo": "200",
+   "hi": "200"
+  },
+  "_rOwned[teamAddress]": {
+   "t": "interval",
+   "lo": "210",
+   "hi": "210"
+  },
+  "_isExcluded[teamAddress]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_tOwned[teamAddress]": {
+   "t": "interval",
+   "lo": "220",
+   "hi": "220"
+  },
+  "_excluded[0]": {
+   "t": "address",
+   "id": 65541
+  },
+  "_excluded[1]": {
+   "t": "address",
+   "id": 65542
+  },
+  "_excluded[2]": {
+   "t": "address",
+   "id": 65543
+  },
+  "_rOwned[_excluded[0]]": {
+   "t": "interval",
+   "lo": "230",
+   "hi": "230"
+  },
+  "_rOwned[_excluded[1]]": {
+   "t": "interval",
+   "lo": "240",
+   "hi": "240"
+  },
+  "_rOwned[_excluded[2]]": {
+   "t": "interval",
+   "lo": "250",
+   "hi": "250"
+  },
+  "_tOwned[_excluded[0]]": {
+   "t": "interval",
+   "lo": "260",
+   "hi": "260"
+  },
+  "_tOwned[_excluded[1]]": {
+   "t": "interval",
+   "lo": "270",
+   "hi": "270"
+  },
+  "_tOwned[_excluded[2]]": {
+   "t": "interval",
+   "lo": "280",
+   "hi": "280"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "_taxFee": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "SPMK/SpaceMonkey.sol",
+     "line": 574,
+     "src": "SPMK/SpaceMonkey.sol:14843:63"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 29,
+  "unmatched_why": {
+   "slot_vs_slot": 8,
+   "not_direct": 21
+  },
+  "early_return": 17,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [
+    {
+     "slot": "_isExcluded[deadAddress]",
+     "from": true,
+     "to": false
+    },
+    {
+     "slot": "_isExcluded[recipient]",
+     "from": true,
+     "to": false
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "written_before"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "SPMK/SpaceMonkey.sol",
+      "line": 168,
+      "src": "SPMK/SpaceMonkey.sol:3975:73"
+     }
+    },
+    {
+     "why": [
+      "written_before"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "SPMK/SpaceMonkey.sol",
+      "line": 168,
+      "src": "SPMK/SpaceMonkey.sol:3975:73"
+     }
+    }
+   ],
+   "arith": {
+    "total": 44,
+    "unresolved": 43,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 11
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_burnFee": "control",
+   "_excluded": "direct",
+   "_feemultiplier": "control",
+   "_isExcluded": "control",
+   "_isExcludedFromFee": "control",
+   "_isSwap": "control",
+   "_liquidityFee": "control",
+   "_marketingLiquidityFee": "control",
+   "_previousBurnFee": "control",
+   "_previousLiquidityFee": "control",
+   "_previousTaxFee": "control",
+   "_rOwned": "control",
+   "_rTotal": "control",
+   "_tOwned": "control",
+   "_tTotal": "control",
+   "_taxFee": "control",
+   "_teamLiquidityFee": "control",
+   "amount": "control",
+   "marketingAddress": "direct",
+   "recipient": "direct",
+   "sender": "direct",
+   "teamAddress": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "c0dc35e3b37a9853",
+  "source_sha256": {
+   "ERC/IERC20.sol": "6eb55aa79454921e54cc1debd1232f82ffae4ab99a5c33d1dbef28e6ee0cbf6a",
+   "ERC/IERC223Recipient.sol": "99c69faf10f9d46e7ba69091e4cc724fc0e5e36220d2b3fcaab563bec5f2725a",
+   "SPMK/SpaceMonkey.sol": "a1a2b7614819ce46a8ba1888c928622322400b39b974f7575cdac08b70ed3610",
+   "SPMK/SpaceMonkeyStorage.sol": "2ddeae084dd3bd728e1e06ffd0bf379b52b9f93a22bc74c8c6c8476b37a26929",
+   "library/Address.sol": "59847c0f6337a0668fbcf950bfea4920b03948cd3fc03ec6a9a280da0fca4fb3",
+   "library/Context.sol": "0a43cd4fca8239a14c535a3b7c2ca6f33367904350f52dee964f5566e6bb2e26",
+   "library/Ownable.sol": "de265ac192b073a7f74772dc2bae3bf788a682f0ba2ad6fafc380672f2c667d4",
+   "library/PCS.sol": "e33b8654a0ed509668ba9165d2d882bb94cd08c89ca1d5d74a5ac75963cd28aa"
+  }
+ },
+ "immutable_fixed": [
+  {
+   "name": "deadAddress",
+   "declared_in": "SpaceMonkeyStorage",
+   "type": "address",
+   "init": "const_expr",
+   "value": 57005,
+   "code_refs": [
+    {
+     "length": 32,
+     "start": 3666
+    },
+    {
+     "length": 32,
+     "start": 3938
+    },
+    {
+     "length": 32,
+     "start": 15494
+    },
+    {
+     "length": 32,
+     "start": 15758
+    },
+    {
+     "length": 32,
+     "start": 16172
+    },
+    {
+     "length": 32,
+     "start": 16446
+    },
+    {
+     "length": 32,
+     "start": 16797
+    },
+    {
+     "length": 32,
+     "start": 16901
+    },
+    {
+     "length": 32,
+     "start": 17158
+    },
+    {
+     "length": 32,
+     "start": 17273
+    },
+    {
+     "length": 32,
+     "start": 17522
+    },
+    {
+     "length": 32,
+     "start": 17626
+    }
+   ]
+  }
+ ],
+ "baseline": {
+  "storage_resolved": 42,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

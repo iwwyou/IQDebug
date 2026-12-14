@@ -1,0 +1,439 @@
+{
+ "case_id": "UniswapV2ERC20_26c7123c::UniswapV2ERC20.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31|Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2ERC20.sol|UniswapV2ERC20|2539:683:0",
+ "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2ERC20.sol",
+ "file": "norm_sources/UniswapV2ERC20_26c7123c/UniswapV2ERC20.sol",
+ "contract": "UniswapV2ERC20",
+ "function": "permit",
+ "sig": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "owner",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "spender",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "value",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "deadline",
+   "type": "uint256",
+   "value": 1700000000
+  },
+  {
+   "name": "v",
+   "type": "uint8",
+   "value": 20
+  },
+  {
+   "name": "r",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "s",
+   "type": "bytes32",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "state": [
+  {
+   "path": "DOMAIN_SEPARATOR",
+   "slot": "DOMAIN_SEPARATOR",
+   "value": "0x1300000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "nonces[a1]",
+   "index_sources": [
+    "owner"
+   ],
+   "slot": "nonces[owner]",
+   "value": 30,
+   "storage": {
+    "slot": "0x0121fc7a044bc5a1f5d713cea95662443d3bc2ec87bf4710110f41c204089f55",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "allowance[a1][a2]",
+   "index_sources": [
+    "owner",
+    "spender"
+   ],
+   "slot": "allowance[owner][spender]",
+   "value": 40,
+   "storage": {
+    "slot": "0xa3538168b27f93dad2db2f69f8e57dffeb8b6801134295817bf9b3212b1a9890",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "value",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "deadline",
+    "center": 1700000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999999,
+      1700000001
+     ],
+     "2": [
+      1699999998,
+      1700000002
+     ],
+     "3": [
+      1699999997,
+      1700000003
+     ],
+     "4": [
+      1699999996,
+      1700000004
+     ],
+     "5": [
+      1699999995,
+      1700000005
+     ]
+    },
+    "boundary": {
+     "op": ">=",
+     "c": 1700000000,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "UniswapV2ERC20.sol",
+      "line": 78,
+      "src": "UniswapV2ERC20.sol:2673:64"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "v",
+    "center": 20,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "nonces[owner]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "allowance[owner][spender]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "owner": {
+   "t": "address",
+   "id": 65537
+  },
+  "spender": {
+   "t": "address",
+   "id": 65538
+  },
+  "value": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "deadline": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "v": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "r": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "s": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "DOMAIN_SEPARATOR": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  },
+  "nonces[owner]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "allowance[owner][spender]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "deadline": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "UniswapV2ERC20.sol",
+     "line": 78,
+     "src": "UniswapV2ERC20.sol:2673:64"
+    },
+    "context_const": "block.timestamp",
+    "op": ">=",
+    "c": 1700000000,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "ecrecover"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "UniswapV2ERC20.sol",
+      "line": 87,
+      "src": "UniswapV2ERC20.sol:3068:106"
+     }
+    }
+   ],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "owner": "direct",
+   "spender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "90a91350bf404412",
+  "source_sha256": {
+   "UniswapV2ERC20.sol": "94ce0a75c5ac83c6e4bc4295400c8ccd1dc47ae5cb49586c8d1ea5897dca9f3e",
+   "interfaces/IUniswapV2ERC20.sol": "7409d06dc073da84f3849043463f0e3ac832409d7f81e00170f1207d555eb448"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

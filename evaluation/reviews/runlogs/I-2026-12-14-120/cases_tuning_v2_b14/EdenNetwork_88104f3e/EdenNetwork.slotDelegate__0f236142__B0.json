@@ -1,0 +1,249 @@
+{
+ "case_id": "EdenNetwork_88104f3e::EdenNetwork.slotDelegate(uint8)#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetwork.sol|EdenNetwork|2896:183:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetwork.sol",
+ "file": "norm_sources/EdenNetwork_88104f3e/EdenNetwork.sol",
+ "contract": "EdenNetwork",
+ "function": "slotDelegate",
+ "sig": "slotDelegate(uint8)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "slot",
+   "type": "uint8",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_slotDelegate[10]",
+   "index_sources": [
+    "slot"
+   ],
+   "slot": "_slotDelegate[slot]",
+   "value": "a1",
+   "storage": {
+    "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "slotExpiration[10]",
+   "index_sources": [
+    "slot"
+   ],
+   "slot": "slotExpiration[slot]",
+   "value": 1700000001,
+   "storage": {
+    "slot": "0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7b",
+    "offset": 0,
+    "type": "uint64",
+    "bytes": 8,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "slotExpiration[slot]",
+    "center": 1700000001,
+    "signed": false,
+    "bits": 64,
+    "bounds": {
+     "1": [
+      1700000000,
+      1700000002
+     ],
+     "2": [
+      1699999999,
+      1700000003
+     ],
+     "3": [
+      1699999998,
+      1700000004
+     ],
+     "4": [
+      1699999997,
+      1700000005
+     ],
+     "5": [
+      1699999996,
+      1700000006
+     ]
+    },
+    "boundary": {
+     "op": "<=",
+     "c": 1700000000,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "EdenNetwork.sol",
+      "line": 166,
+      "src": "EdenNetwork.sol:2970:67"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "slot",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "slot": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "_slotDelegate[slot]": {
+   "t": "address",
+   "id": 65537
+  },
+  "slotExpiration[slot]": {
+   "t": "interval",
+   "lo": "1700000001",
+   "hi": "1700000001"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "slotExpiration[slot]": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "EdenNetwork.sol",
+     "line": 166,
+     "src": "EdenNetwork.sol:2970:67"
+    },
+    "getter": true,
+    "context_const": "block.timestamp",
+    "op": "<=",
+    "c": 1700000000,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "slot": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "516e5aa211bc7744",
+  "source_sha256": {
+   "EdenNetwork.sol": "8fce398113aa6643c6aaf2b1628c53e0515b3ebe1f3e3ee863e6183946067e81",
+   "interfaces/IERC20.sol": "7b278a001d98a4a12511abaa9c8f3253c09722d2df207bc12266b3ee6aac4514",
+   "interfaces/IERC20Burnable.sol": "1efe34303e38189a00fca5a21cfe70d1e9a060b3f0c25a958a185f8de0a8caf4",
+   "interfaces/IERC20Extended.sol": "475685de4443c6af8b3c6c4a508ecd9af734e773652f92b9a2cda778913c3d00",
+   "interfaces/IERC20Metadata.sol": "577d1d5bcb01c1fa399eecfe1d7e1cf0439840954b8acee9d3b56bb11542d866",
+   "interfaces/IERC20Mintable.sol": "fb351cedff91a9df2b0e746464055e61aa96797d7dcd99aabc667545d065a7f1",
+   "interfaces/IERC20Permit.sol": "884cad6f4a3a3db2793eed5d6cbf7ad0ac9802bfbae871812c8ed600b7d0b473",
+   "interfaces/IERC20SafeAllowance.sol": "20d592ccadf358bc2912e227dc10373de22017d0ac9d81fd9fa56cfea89d0a51",
+   "interfaces/IERC20TransferWithAuth.sol": "f1f7502daec4a7553a87895f975086846d25fd8e5672e0e468fb3e8096282a53",
+   "interfaces/ILockManager.sol": "881cc2062ff3ee79e93a018556c5f2c152bf69c3a7648e1c1b745f3bd37e670a",
+   "lib/Initializable.sol": "e4a8bc11d4790e3ca2c4bf4d3ab397c26f55c1825f1e2cb4f48a7b455293f8b9"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

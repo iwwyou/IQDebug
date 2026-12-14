@@ -1,0 +1,745 @@
+{
+ "case_id": "PoolRegistry_8eaee45b::PoolRegistry.addUserVault(uint256,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b|PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b/contracts/contracts/PoolRegistry.sol|PoolRegistry|2841:657:0",
+ "target": "PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b/contracts/contracts/PoolRegistry.sol",
+ "file": "norm_sources/PoolRegistry_8eaee45b/PoolRegistry.sol",
+ "contract": "PoolRegistry",
+ "function": "addUserVault",
+ "sig": "addUserVault(uint256,address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  },
+  "a8": {
+   "hex": "0x0000000000000000000000000000000000010008",
+   "id": 65544
+  },
+  "a9": {
+   "hex": "0x0000000000000000000000000000000000010009",
+   "id": 65545
+  },
+  "a10": {
+   "hex": "0x000000000000000000000000000000000001000a",
+   "id": 65546
+  },
+  "a11": {
+   "hex": "0x000000000000000000000000000000000001000b",
+   "id": 65547
+  },
+  "a12": {
+   "hex": "0x000000000000000000000000000000000001000c",
+   "id": 65548
+  },
+  "a13": {
+   "hex": "0x000000000000000000000000000000000001000d",
+   "id": 65549
+  },
+  "a14": {
+   "hex": "0x000000000000000000000000000000000001000e",
+   "id": 65550
+  },
+  "a15": {
+   "hex": "0x000000000000000000000000000000000001000f",
+   "id": 65551
+  },
+  "a16": {
+   "hex": "0x0000000000000000000000000000000000010010",
+   "id": 65552
+  },
+  "a17": {
+   "hex": "0x0000000000000000000000000000000000010011",
+   "id": 65553
+  },
+  "a18": {
+   "hex": "0x0000000000000000000000000000000000010012",
+   "id": 65554
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_pid",
+   "type": "uint256",
+   "value": 0
+  },
+  {
+   "name": "_user",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "poolInfo",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "struct PoolRegistry.PoolInfo[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "poolVaultList[0]",
+   "length": 3,
+   "index_sources": [
+    "_pid"
+   ],
+   "storage": {
+    "slot": "0x17ef568e3e12ab5b9c7254a8d58478811de00f9e6eb34345acd53bf8fd09d3ec",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "operator",
+   "slot": "operator",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "vaultMap[0][a1]",
+   "index_sources": [
+    "_pid",
+    "_user"
+   ],
+   "slot": "vaultMap[_pid][_user]",
+   "value": "zero",
+   "storage": {
+    "slot": "0x42cf37537f90d70d8908f3ad25427d9bf7e7013a07f840accbbadc9248178ca0",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].implementation",
+   "slot": "poolInfo[0].implementation",
+   "value": "a4",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ace",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].stakingAddress",
+   "slot": "poolInfo[0].stakingAddress",
+   "value": "a5",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5acf",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].stakingToken",
+   "slot": "poolInfo[0].stakingToken",
+   "value": "a6",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad0",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].rewardsAddress",
+   "slot": "poolInfo[0].rewardsAddress",
+   "value": "a7",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad1",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].active",
+   "slot": "poolInfo[0].active",
+   "value": 1,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad1",
+    "offset": 20,
+    "type": "uint8",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].implementation",
+   "slot": "poolInfo[1].implementation",
+   "value": "a8",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad2",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].stakingAddress",
+   "slot": "poolInfo[1].stakingAddress",
+   "value": "a9",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad3",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].stakingToken",
+   "slot": "poolInfo[1].stakingToken",
+   "value": "a10",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad4",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].rewardsAddress",
+   "slot": "poolInfo[1].rewardsAddress",
+   "value": "a11",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad5",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].active",
+   "slot": "poolInfo[1].active",
+   "value": 20,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad5",
+    "offset": 20,
+    "type": "uint8",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].implementation",
+   "slot": "poolInfo[2].implementation",
+   "value": "a12",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad6",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].stakingAddress",
+   "slot": "poolInfo[2].stakingAddress",
+   "value": "a13",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad7",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].stakingToken",
+   "slot": "poolInfo[2].stakingToken",
+   "value": "a14",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad8",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].rewardsAddress",
+   "slot": "poolInfo[2].rewardsAddress",
+   "value": "a15",
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad9",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].active",
+   "slot": "poolInfo[2].active",
+   "value": 30,
+   "storage": {
+    "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad9",
+    "offset": 20,
+    "type": "uint8",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolVaultList[0][0]",
+   "index_sources": [
+    "_pid"
+   ],
+   "slot": "poolVaultList[_pid][0]",
+   "value": "a16",
+   "storage": {
+    "slot": "0x295841a49a1089f4b560f91cfbb0133326654dcbb1041861fc5dde96c724a22f",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolVaultList[0][1]",
+   "index_sources": [
+    "_pid"
+   ],
+   "slot": "poolVaultList[_pid][1]",
+   "value": "a17",
+   "storage": {
+    "slot": "0x295841a49a1089f4b560f91cfbb0133326654dcbb1041861fc5dde96c724a230",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolVaultList[0][2]",
+   "index_sources": [
+    "_pid"
+   ],
+   "slot": "poolVaultList[_pid][2]",
+   "value": "a18",
+   "storage": {
+    "slot": "0x295841a49a1089f4b560f91cfbb0133326654dcbb1041861fc5dde96c724a231",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "IProxyFactory(proxyFactory).clone()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "poolInfo[0].active",
+    "center": 1,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "PoolRegistry.sol",
+      "line": 104,
+      "src": "PoolRegistry.sol:3130:35"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "poolInfo[1].active",
+    "center": 20,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[2].active",
+    "center": 30,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "_pid",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_pid": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "_user": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "operator": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "vaultMap[_pid][_user]": {
+   "t": "address",
+   "id": 0
+  },
+  "poolInfo[0].implementation": {
+   "t": "address",
+   "id": 65540
+  },
+  "poolInfo[0].stakingAddress": {
+   "t": "address",
+   "id": 65541
+  },
+  "poolInfo[0].stakingToken": {
+   "t": "address",
+   "id": 65542
+  },
+  "poolInfo[0].rewardsAddress": {
+   "t": "address",
+   "id": 65543
+  },
+  "poolInfo[0].active": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "poolInfo[1].implementation": {
+   "t": "address",
+   "id": 65544
+  },
+  "poolInfo[1].stakingAddress": {
+   "t": "address",
+   "id": 65545
+  },
+  "poolInfo[1].stakingToken": {
+   "t": "address",
+   "id": 65546
+  },
+  "poolInfo[1].rewardsAddress": {
+   "t": "address",
+   "id": 65547
+  },
+  "poolInfo[1].active": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "poolInfo[2].implementation": {
+   "t": "address",
+   "id": 65548
+  },
+  "poolInfo[2].stakingAddress": {
+   "t": "address",
+   "id": 65549
+  },
+  "poolInfo[2].stakingToken": {
+   "t": "address",
+   "id": 65550
+  },
+  "poolInfo[2].rewardsAddress": {
+   "t": "address",
+   "id": 65551
+  },
+  "poolInfo[2].active": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "poolVaultList[_pid][0]": {
+   "t": "address",
+   "id": 65552
+  },
+  "poolVaultList[_pid][1]": {
+   "t": "address",
+   "id": 65553
+  },
+  "poolVaultList[_pid][2]": {
+   "t": "address",
+   "id": 65554
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "operator": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "PoolRegistry.sol",
+     "line": 39,
+     "src": "PoolRegistry.sol:1155:43"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   },
+   "vaultMap[_pid][_user]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "PoolRegistry.sol",
+     "line": 101,
+     "src": "PoolRegistry.sol:3009:62"
+    },
+    "op": "==",
+    "truth": true
+   },
+   "poolInfo[0].active": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "PoolRegistry.sol",
+     "line": 104,
+     "src": "PoolRegistry.sol:3130:35"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "msg.sender",
+   "operator",
+   "vaultMap[_pid][_user]"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [
+   {
+    "slot": "_pid",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 10,
+    "arrays": [
+     {
+      "base": "poolInfo",
+      "length": 3,
+      "where": {
+       "file": "PoolRegistry.sol",
+       "line": 103,
+       "src": "PoolRegistry.sol:3106:14"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_pid": "direct",
+   "_user": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "2c893913c8efddda",
+  "source_sha256": {
+   "PoolRegistry.sol": "69440cb75219848d729736cc02def9049fc5443379be2c8732d78b84dd954543",
+   "interfaces/IProxyFactory.sol": "4a5fa0480978dbd9a3a0aee45557e5dcea349f42421d4f8c89535073a3fb0902",
+   "interfaces/IRewards.sol": "16155e7adc8e1f46465d7e651096345781fe2b328e342c95af1814ee7e962a94"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 22,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

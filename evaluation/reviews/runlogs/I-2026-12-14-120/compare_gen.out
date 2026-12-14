@@ -1,0 +1,8 @@
+t1b150 {"completeness_new": {"full": 80, "partial": 45, "unsupported": 25}, "completeness_old": {"full": 80, "partial": 45, "unsupported": 25}, "fn_changed": 1, "fn_completeness_changed": 0, "fn_engine_check_changed": 0, "fn_only_calldata_rows": 1, "fn_other_diff": 0, "fn_values_changed": 0, "functions_new": 150, "functions_old": 150}
+   ConsiderationInternal._prepareBasicFulfillmentFromCalldata ['unsupported', 'unsupported'] ['yul_unsupported', 'yul_unsupported']  ['calldataload() in _assertValidBasicOrderParameterOffsets', 'calldataload() in _prepareBasicFulfillmentFromCalldata'] only_cd
+pilot100 {"completeness_new": {"full": 49, "unsupported": 26, "partial": 25}, "completeness_old": {"full": 49, "unsupported": 26, "partial": 25}, "functions_new": 100, "functions_old": 100}
+tuning_v2 {"completeness_new": {"full": 83, "partial": 40, "unsupported": 27}, "completeness_old": {"full": 83, "partial": 40, "unsupported": 27}, "fn_changed": 4, "fn_completeness_changed": 0, "fn_engine_check_changed": 0, "fn_only_calldata_rows": 0, "fn_other_diff": 4, "fn_values_changed": 2, "functions_new": 150, "functions_old": 150}
+   AniaLottery.lotteryDraw ['partial', 'partial'] ['ok', 'ok'] values_changed [] OTHER
+   ARTHStablecoin.poolBurnFrom ['full', 'full'] ['ok', 'ok'] values_changed [] OTHER
+   EdenNetwork.slotDelegate ['full', 'full'] ['ok', 'ok']  [] OTHER
+   EdenNetwork._claimSlot ['full', 'full'] ['ok', 'ok']  [] OTHER

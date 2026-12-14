@@ -1,0 +1,148 @@
+[
+ {
+  "set": "t1b150",
+  "counts": {
+   "completeness_new": {
+    "full": 80,
+    "partial": 45,
+    "unsupported": 25
+   },
+   "completeness_old": {
+    "full": 80,
+    "partial": 45,
+    "unsupported": 25
+   },
+   "fn_changed": 1,
+   "fn_completeness_changed": 0,
+   "fn_engine_check_changed": 0,
+   "fn_only_calldata_rows": 1,
+   "fn_other_diff": 0,
+   "fn_values_changed": 0,
+   "functions_new": 150,
+   "functions_old": 150
+  },
+  "rows": [
+   {
+    "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|1231:11218:8",
+    "fn": "ConsiderationInternal._prepareBasicFulfillmentFromCalldata",
+    "completeness": [
+     "unsupported",
+     "unsupported"
+    ],
+    "engine_check": [
+     "yul_unsupported",
+     "yul_unsupported"
+    ],
+    "values_changed": false,
+    "calldata_read": [
+     "calldataload() in _assertValidBasicOrderParameterOffsets",
+     "calldataload() in _prepareBasicFulfillmentFromCalldata"
+    ],
+    "only_calldata_rows": true
+   }
+  ]
+ },
+ {
+  "set": "pilot100",
+  "counts": {
+   "completeness_new": {
+    "full": 49,
+    "unsupported": 26,
+    "partial": 25
+   },
+   "completeness_old": {
+    "full": 49,
+    "unsupported": 26,
+    "partial": 25
+   },
+   "functions_new": 100,
+   "functions_old": 100
+  },
+  "rows": []
+ },
+ {
+  "set": "tuning_v2",
+  "counts": {
+   "completeness_new": {
+    "full": 83,
+    "partial": 40,
+    "unsupported": 27
+   },
+   "completeness_old": {
+    "full": 83,
+    "partial": 40,
+    "unsupported": 27
+   },
+   "fn_changed": 4,
+   "fn_completeness_changed": 0,
+   "fn_engine_check_changed": 0,
+   "fn_only_calldata_rows": 0,
+   "fn_other_diff": 4,
+   "fn_values_changed": 2,
+   "functions_new": 150,
+   "functions_old": 150
+  },
+  "rows": [
+   {
+    "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|6118:1320:1",
+    "fn": "AniaLottery.lotteryDraw",
+    "completeness": [
+     "partial",
+     "partial"
+    ],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "values_changed": true,
+    "calldata_read": [],
+    "only_calldata_rows": false
+   },
+   {
+    "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Arth.sol|ARTHStablecoin|6677:202:0",
+    "fn": "ARTHStablecoin.poolBurnFrom",
+    "completeness": [
+     "full",
+     "full"
+    ],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "values_changed": true,
+    "calldata_read": [],
+    "only_calldata_rows": false
+   },
+   {
+    "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetwork.sol|EdenNetwork|2896:183:0",
+    "fn": "EdenNetwork.slotDelegate",
+    "completeness": [
+     "full",
+     "full"
+    ],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "values_changed": false,
+    "calldata_read": [],
+    "only_calldata_rows": false
+   },
+   {
+    "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetwork.sol|EdenNetwork|6403:1852:0",
+    "fn": "EdenNetwork._claimSlot",
+    "completeness": [
+     "full",
+     "full"
+    ],
+    "engine_check": [
+     "ok",
+     "ok"
+    ],
+    "values_changed": false,
+    "calldata_read": [],
+    "only_calldata_rows": false
+   }
+  ]
+ }
+]

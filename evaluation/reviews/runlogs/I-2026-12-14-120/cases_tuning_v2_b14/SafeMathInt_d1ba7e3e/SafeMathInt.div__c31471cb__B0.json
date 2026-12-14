@@ -1,0 +1,229 @@
+{
+ "case_id": "SafeMathInt_d1ba7e3e::SafeMathInt.div(int256,int256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a|QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/SafeMathInt.sol|SafeMathInt|450:141:0",
+ "target": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/SafeMathInt.sol",
+ "file": "norm_sources/SafeMathInt_d1ba7e3e/SafeMathInt.sol",
+ "contract": "SafeMathInt",
+ "function": "div",
+ "sig": "div(int256,int256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "a",
+   "type": "int256",
+   "value": 10
+  },
+  {
+   "name": "b",
+   "type": "int256",
+   "value": 0
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "a",
+    "center": 10,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "b",
+    "center": 0,
+    "signed": true,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      -1,
+      1
+     ],
+     "2": [
+      -2,
+      2
+     ],
+     "3": [
+      -3,
+      3
+     ],
+     "4": [
+      -4,
+      4
+     ],
+     "5": [
+      -5,
+      5
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": -1,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "SafeMathInt.sol",
+      "line": 55,
+      "src": "SafeMathInt.sol:525:35"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "a": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "b": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "b": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "SafeMathInt.sol",
+     "line": 55,
+     "src": "SafeMathInt.sol:525:35"
+    },
+    "op": "!=",
+    "c": -1,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "SafeMathInt.sol",
+      "line": 55,
+      "src": "SafeMathInt.sol:525:35"
+     }
+    }
+   ],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 1
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "85286bd394064451",
+  "source_sha256": {
+   "SafeMathInt.sol": "725fc9a048503eb389ca6568e99bd25c9867b7abed94bf6322441dcea05601d7"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

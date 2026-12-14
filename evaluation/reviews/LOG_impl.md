@@ -3015,3 +3015,118 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
 8. **동결·다음**
    - 생성기 변경은 이것으로 끝이고, 검증을 기다린다.
    - 검증·커밋 뒤 baseline 이 t1b 를 다시 실행하고, tuning_v2 를 이 코드로 생성한다.
+
+## I-2026-12-14-119 — VERIFY_I-2026-12-14-118 회신 받음(통과, 보정 없음), d2-b.13 확정·커밋 1ec7c9f, 생성기 동결
+
+1. 받은 것: VERIFY_I-2026-12-14-118 통과, 보정 요청 없음. 검증 세션이 d2-b.13 을 확정하고 커밋·push 했다(1ec7c9f "261214 0902 push").
+2. 참고 둘(기록만, 조치 없음 — 검증 세션 판단)
+   - `_loop_any` 방문 상한 400 에 닿으면 "*" 를 넣지 않아 보수적이지 않다. 다만 2,653 함수 반복 2,059 개의 최대 방문이 55(FlashLoanLogic)라 닿는 반복은 0 이다.
+   - push·pop 멤버 호출 쓰기는 세지 않는다. 0 대안은 동적 배열 경로를 읽지 않으므로 틀릴 수 없다.
+3. ignore: runlogs/**/first_run·second_run 의 cases_* 는 보정 전 중간 케이스라 검증 세션이 .gitignore 에 넣었다. compare_gen.json·로그는 추적한다.
+4. 동결: 생성기는 이제 고정이다(튜닝 묶음 셈의 기준). 구현 세션은 생성기·엔진을 바꾸지 않는다.
+   - baseline 이 t1b 재실행(수정 확인용)과 tuning_v2 를 진행한다. 생성기 결함이 드러나면 검증 세션이 다시 요청한다.
+
+## I-2026-12-14-120 — 생성기 d2-b.14: internal 대상의 calldata 직접 읽기 = 빈칸 사유(27-62 (가)), 생성기 결함 둘 (A) 호출 자리 치환·(B) bool 조건 사슬 callee, DECISIONS 27-62·C-30·C-31
+
+0. 요청: 검증 세션 작업 요청 셋(2026-12-14).
+   - 사용자 결정 ② "제안한대로 해줘" — internal·private 대상의 calldata 직접 읽기를 빈칸 사유 partial 로.
+   - 사용자 결정 ① 감싸개 calldata 멈춤 = ⑦(A), DECISIONS 한 줄.
+   - tv2 독립 판정의 생성기 결함 (A) ARTHStablecoin.poolBurnFrom·(B) AniaLottery.lotteryDraw, 원인 확인부터.
+   - 사용자 결정 self 수신자 = A, DECISIONS 한 줄.
+   - 처음엔 calldata 만 넣은 판으로 회귀를 돌리기 시작했으나 검증 세션 권고(한 판으로)에 따라 멈췄다(회귀 단계 중, 남은 프로세스 없음, 그 결과는 쓰지 않음).
+   - 낮 시간 조건(사용자, 검증 세션 전달): 모든 실행은 하나씩 직렬로 했다.
+
+1. 바꾸기 전 사본: runlogs/I-2026-12-14-120/before/ — ast_conds.py 7e6ddd118146, z3_ast.py 193dd4c0fff7, base_point.py 8e388b7f02ee, make_cases.py 225a7d9b47b5, CASE_SCHEMA.md d761a335b50c, SHAPE_DEFINITIONS_GENERATOR.md 738264e6ac68, test_gen_cases.py 4a2c2793bcea, DECISIONS.md e38f213465f2(sha256 앞 12).
+
+2. (가) calldata_read — 27-62 (가).
+   - ast_conds: CALLDATA_READ = {calldataload, calldatasize}. Walk._calldata_scope() = 대상 visibility 가 internal·private 이고 this.f() 본문 밖.
+   - _note_yul 이 그 범위에서 Yul calldataload·calldatasize 를 env_reads code calldata_read(text "<builtin>() in <함수>")로 적는다.
+   - _walk 가 MemberAccess msg.sig 를 같은 범위에서 calldata_read(text "msg.sig")로 적는다.
+   - make_cases: 사유 문구 "internal 대상의 calldata 직접 읽기 — …(⊤, 27-62)"와 UNFILLED_CODES (calldata_read, tool).
+   - calldatacopy(엔진 명시적 미지원)·msg.data(dynamic_bytes)는 넣지 않았다.
+   - this.f() 본문을 뺀 까닭: 그 안의 calldata 는 this.f() 호출이 만든 f 의 calldata 라 대상의 감싸개와 무관하다(다른 실행 맥락).
+
+3. (A) 원인과 고침 — 27-62 (나).
+   - 원인: Walk._descend 가 callee 반환식을 _call_ret[id(호출 노드)] 하나로만 기억한다. 같은 노드를 다른 치환으로 여러 번 걸으면 마지막 치환이 남는다.
+   - ARTH 에서는 modifier onlyNonBlacklisted 의 getIsBlacklisted(who) 를 _msgSender()(_burnFrom)와 account(_burn) 로 걸었다. 그래서 첫 자리 검사도 _blacklisted[who] 로 풀렸다.
+   - 검사 기록(checks)은 두 개가 맞게 있었다(같은 자리 묶기 탓 아님). _blacklisted[sender] = true 는 기준점이 정하지 않은 bool 칸의 기본값(make_cases value_for)이었다.
+   - 고침: Walk.call_ret(n, sub)·Walk.rebind(n, s, sub). 저장된 callee 치환에서 그 호출의 인자(using-for 수신자 포함)를 가리키는 칸의 호출 쪽 치환을 지금 자리의 치환으로 바꾼다.
+   - 쓰는 곳 넷을 바꿨다: base_point._expand·Walk.render(I-115 (나) 키 안 직선 callee)·z3_ast Tr.tree·Walk._entry_reads. 지역 값 별칭으로 넘어갈 때도 rebind 한다.
+   - base_point 의 _flat 두 호출은 검사 자리 치환(ch subst)을 넘긴다. 펼치지 않은 원자는 그 치환 그대로라 getter 표시는 예전과 같다.
+
+4. (B) 원인과 고침 — 27-62 (다).
+   - 원인: callee _checkProjectExistById 의 if (id > 0) return true; return false; 가 조기 return 회피(branch return, 진리 거짓)로 기준점을 정했다(id = 0 → false 반환 → 184 줄 require 실패).
+   - 그 callee 는 직선 getter 가 아니라 호출 쪽 require 는 z3 에서 branchy_call 로 번역되지 않았다.
+   - 고침: ast_conds._bool_selector(cd) — bool 하나 반환·modifier 없음·몸이 bool 리터럴 return 갈래만인 조건 사슬이면 (같은 조건식, 사슬 if id).
+   - 조건식은 뒤에서부터 접는다: 참 → Ci || 나머지, 거짓 → !Ci && 나머지, 리터럴 꼬리 줄임, 합성 노드 id None.
+   - _descend 에서 그런 callee 는 _call_ret = (조건식, cs)·_call_straight 에 넣어 직선 getter 처럼 펼친다.
+   - 사슬 if id 는 _sel_ifs 에 넣어 callee 로 걸을 때 _note_check 를 하지 않는다. 대상 함수 자신의 if 는 그대로다.
+   - 지역 선언이 끼는 몸(_checkUserExistInProject)은 대상이 아니다.
+
+5. 정적 꼴 수(AST 걸음, 엔진 없음, 2,653 함수, 타깃 40 개 묶음 하위 프로세스 직렬).
+   - calldata(cd_static.json 6b106bafe0b8, scan_cd.py 5050f86c52a1·run_cd.py cb8670cbda30)
+     - 분모: internal 891·private 123(= 1,014)·external 926·public 713.
+     - calldata_read 5, 그중 AST 쪽 정적 Yul 미지원·ETH 전송 근사 4: Proxy 72:476:0·Proxy 72:421:0(_delegate)·Maple Proxy 622:508:0(_fallback)·ConsiderationInternal 1231:11218:8.
+     - 남는 1 = ConsiderationPure 28424:597:6 _assertValidBasicOrderParameterOffsets(full → partial 예상).
+     - internal 대상의 calldatacopy·msg.data 만 따로 세면 6 — 그중 4 는 위 5 와 겹치고 2(ContextMixin 64:522:0·PrismProxy 3901:469:0)는 msg.data 만 읽는다. 검증 세션의 7 = 5 + 2.
+     - 같은 실행 맥락에서 읽지만 external·public 이라 세지 않는 함수 9.
+   - (A)(B)(ab_static.json fe5b74f505dc, scan_ab.py eeef1b531e8a·run_ab.py b40987b2ffdb)
+     - (A) 직선 callee 호출 노드를 서로 다른 인자 풀이로 두 번 이상 걷는 함수 80, 그 노드가 검사 조건 안에 있는 함수 7.
+     - (B) bool 조건 사슬 callee 를 부르는 함수 20, 20 모두 검사 조건 안.
+     - 근사라 논문 수치로 쓰지 않는다.
+
+6. 회귀(run_all.sh ecd54078b8a1, 결과 run_all.status)
+   - test_gen_cases ok 232 PASSED(test_gen_cases_1.log). 새 단언 17.
+     - calldata_part 6: 양성 _offs·_viaHelper·_sigOf, 음성 extOffs·pubCallsInternal·_viaThis.
+     - callsite_part 10: (A) burnFrom 2·burnSelf 1, (B) draw 2·drawRev 2·drawClosed 1·peek 1·drawLocal 1.
+     - by_part 사유 표본 1.
+   - test_gen_cap·test_key_rewrite·test_slot_audit·test_dataset_regressions rc=0 FAIL 0(regress/).
+   - 처음 쓴 peek 음성(삼항 ?:)은 기존 규칙(plain 조건 = 참 쪽)이 기준점을 정해 음성으로 맞지 않았다. return _exists(id) 꼴로 바꿨다.
+
+7. 돌연변이(mut120.py a410c5138544, mut120.log)
+   - final·finalAB fails 0.
+   - novis 2(extOffs·pubCallsInternal), nothis 1(_viaThis), noyul 2(_offs·_viaHelper), nosig 1(_sigOf).
+   - noA 2(burnFrom 둘), noB 5(draw 2·drawRev 2·peek 1 — drawClosed 는 옛 규칙도 같은 쪽이라 깨지지 않음), noBskip 1(peek).
+
+8. 재생성 비교(compare_gen.py 9c69218af8b2 → compare_gen.json 40226523c117, 판 문자열 제외)
+   - 새 케이스: cases_t1b_b14 manifest 2342c8336cb0, cases_pilot_b14 0e9d744722fe, cases_tuning_v2_b14 e1c7e5db74c6.
+   - 옛 케이스: t1b·파일럿 = I-116 cases_t1b_b13·cases_pilot_b13, tuning_v2 = baseline tuning/cases_tuning_v2(manifest d2d38b0ce4f9).
+   - t1b 150: 바뀐 함수 1 — ConsiderationInternal._prepareBasicFulfillmentFromCalldata, calldata_read 행 2 만 더해짐(unsupported 그대로, 엔진 판정 yul_unsupported 그대로).
+   - 파일럿 100: 바뀐 함수 0.
+   - tuning_v2 150: 바뀐 함수 4.
+     - 값이 바뀐 2:
+       - ARTHStablecoin.poolBurnFrom((A)): _blacklisted[sender] true → false, centers 에 _blacklisted[msg.sender](ERC20Custom 48, 진리 거짓) 더해짐, z3 soft 7 → 8 모두 만족.
+       - AniaLottery.lotteryDraw((B)): projects[10].id 0 → 1, centers 의 그 칸이 require 184 진리 참으로.
+         - 185 줄 require(!_checkOpenProject(id))(id > 0 && endDate > block.timestamp)는 기준점이 id 0 을 원해 conflicts 에 kept 1·wanted 0 으로 남는다.
+         - endDate 120 < block.timestamp 라 통과하고, z3 kept 7/7 이다.
+     - 기록만 바뀐 2: EdenNetwork.slotDelegate·_claimSlot((B)) — slotExpiration[slot] 기준점 자리가 callee if 에서 호출 쪽 검사로 옮고(getter 표시), z3 untranslated 의 branchy_call 이 빠짐, 값 같음.
+   - 세 묶음 모두 completeness 분포·엔진 판정 변화 0: t1b full 80·partial 45·unsupported 25, 파일럿 49·25·26, tuning_v2 83·40·27.
+
+9. 문서
+   - CASE_SCHEMA.md d761a335b50c → 65d563e897a1(d2-b.14 머리, calldata_read·값 규칙).
+   - SHAPE_DEFINITIONS_GENERATOR.md 738264e6ac68 → 8869deaa05a7(M8 에 calldata_read 한 줄).
+   - DECISIONS.md e38f213465f2 → 7f6bb9c15097:
+     - 27-62 새로.
+     - C-30 감싸개 calldata ⑦ — 사용자 결정 원문·B-27·B-28.
+     - C-31 self 수신자 A — 사용자 결정 원문, 규모 sweep_v2 1(NFTPermit.permit), 하네스 고침은 baseline.
+
+10. 최종 해시(sha256 앞 12)
+   - ast_conds.py f816acec884d, z3_ast.py 4bf7b057a734, base_point.py 734ddda9e27c(VERSION d2-b.14), make_cases.py e8e621f9ccb9, gen_cases.py 3eea8b1f781a(그대로), test_gen_cases.py 9c5cded9f45a.
+   - base_point.py 는 실행 뒤 VERSION 주석 두 줄((A)(B) 설명)만 더했다 — 실행 때 판 3b09584e7e4a 과 코드가 같다.
+
+11. 상태: 검증 요청.
+   - 엔진 작업 끝("엔진 끝" 따로 보냄).
+   - 생성기 변경이라 묶음 연속 수는 0 으로 돌아간다(검증 세션 설명).
+   - 커밋·push 는 검증 세션.
+
+## I-2026-12-14-121 — VERIFY_I-2026-12-14-120 중간 회신 받음(코드·재생성 비교·DECISIONS 통과), DECISIONS C-31 하네스 기록 번호 보충
+
+1. 중간 회신(검증 세션): 아래를 통과로 확인했다. test_gen_cases 재실행만 baseline tv2_hfix4 anvil 실행 뒤(낮 시간 조건)에 하고 최종 회신한다.
+   - before/ 8 개가 커밋본과 같다.
+   - (B) 접기 규칙이 원래 if 사슬과 결과·평가 순서가 같다.
+   - (A) rebind 는 그 호출의 인자 칸만 다시 묶고, _call_ret 직접 읽기 넷이 모두 바뀌었다.
+   - _flat 에 치환을 넘긴 것은 동일 객체 비교라 펼치지 않은 원자에서 동작이 같다.
+   - 재생성 비교: t1b 같음 149·기록 1, 파일럿 100 같음, tuning_v2 같음 146·값 2·기록 2 — 보고와 같다.
+2. 요청대로 DECISIONS C-31 에 하네스 쪽 기록 번호를 넣었다: "하네스 고침은 baseline 세션(LOG_baseline B-2026-12-14-31, case_v2 9040f2f4d13e → 3241fa863284)".
+   - DECISIONS.md 7f6bb9c15097 → b66816e3af11. 그 밖의 변경은 없다.
+3. 상태: 최종 회신을 기다린다. 생성기·엔진은 d2-b.14 로 그대로 둔다.

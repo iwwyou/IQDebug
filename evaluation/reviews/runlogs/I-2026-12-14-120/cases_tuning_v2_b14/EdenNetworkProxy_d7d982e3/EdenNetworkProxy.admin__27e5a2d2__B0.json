@@ -1,0 +1,216 @@
+{
+ "case_id": "EdenNetworkProxy_d7d982e3::EdenNetworkProxy.admin()#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkProxy.sol|EdenNetworkProxy|678:93:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkProxy.sol",
+ "file": "norm_sources/EdenNetworkProxy_d7d982e3/EdenNetworkProxy.sol",
+ "contract": "EdenNetworkProxy",
+ "function": "admin",
+ "sig": "admin()",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "returndatasize() in _delegate",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "gas() in _delegate",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "_admin: Yul `sload`",
+   "_delegate: Yul `calldatacopy`",
+   "_delegate: Yul `delegatecall`",
+   "_delegate: Yul `returndatacopy`",
+   "_delegate: 미지원 Yul `statement that does not parse on its own line` at `Proxy._delegate line 36`",
+   "_delegate: 미지원 Yul `statement that does not parse on its own line` at `Proxy._delegate line 38`",
+   "_delegate: 미지원 Yul `statement that does not parse on its own line` at `Proxy._delegate line 39`",
+   "_implementation: Yul `sload`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "EdenNetworkProxy.sol",
+      "line": 130,
+      "src": "EdenNetworkProxy.sol:1905:90"
+     }
+    }
+   ],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": [
+   "_admin: Yul `sload`",
+   "_delegate: Yul `calldatacopy`",
+   "_delegate: Yul `delegatecall`",
+   "_delegate: Yul `returndatacopy`",
+   "_delegate: 미지원 Yul `statement that does not parse on its own line` at `Proxy._delegate line 36`",
+   "_delegate: 미지원 Yul `statement that does not parse on its own line` at `Proxy._delegate line 38`",
+   "_delegate: 미지원 Yul `statement that does not parse on its own line` at `Proxy._delegate line 39`",
+   "_implementation: Yul `sload`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "fef7f06fa6ac05da",
+  "source_sha256": {
+   "EdenNetworkProxy.sol": "fc4ba52337021bd41b99299da4c64fb7bfc41035a8d350252f371df6c2607dc4",
+   "lib/Address.sol": "17478a2bb5c0a7a392213abc7382769452b608e45bc563354ac10234b8077a4a",
+   "lib/ERC1967Proxy.sol": "089d23bad04b9dbc8155adc7f26c74e3258c2af3573cb6e694ccb12fe38bc445",
+   "lib/Proxy.sol": "a3f6bd984056d6befe3eed41cc0f8d2990ed099cb158bcd9b51f1135eeda0a44"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `sload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "state_op",
+   "calldatacopy",
+   "_delegate"
+  ],
+  [
+   "state_op",
+   "delegatecall",
+   "_delegate"
+  ],
+  [
+   "state_op",
+   "returndatacopy",
+   "_delegate"
+  ],
+  [
+   "state_op",
+   "sload",
+   "_admin"
+  ],
+  [
+   "state_op",
+   "sload",
+   "_implementation"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `Proxy._delegate line 36",
+   "_delegate"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `Proxy._delegate line 38",
+   "_delegate"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `Proxy._delegate line 39",
+   "_delegate"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

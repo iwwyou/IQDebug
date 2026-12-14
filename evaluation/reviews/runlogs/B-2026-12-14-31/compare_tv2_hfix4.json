@@ -1,0 +1,65 @@
+{
+ "tv2": "3ad2a4f5e2e0",
+ "tv2_hfix4": "5b731c00498a",
+ "n": 150,
+ "n_same": 149,
+ "diff": {
+  "NFTPermit_af064c40::NFTPermit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "tv2": {
+    "H_bad": [
+     [
+      "H4_observe",
+      null
+     ]
+    ],
+    "exit": {
+     "kind": "normal",
+     "panic_code": null,
+     "error_string": null,
+     "cause": null,
+     "return_data": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+    },
+    "path_sig": "51397efdbcb28c9a",
+    "depth": {
+     "distinct": 0,
+     "visits": 0,
+     "distinct_in_target_contract": 0,
+     "distinct_outside": 0,
+     "modifier_distinct": 0
+    },
+    "n_steps": 559
+   },
+   "tv2_hfix4": {
+    "H_bad": [
+     [
+      "H2_materialize",
+      "cg2_receiver_has_code"
+     ]
+    ],
+    "exit": {
+     "kind": null,
+     "panic_code": null,
+     "error_string": null,
+     "cause": null,
+     "return_data": null
+    },
+    "path_sig": null,
+    "depth": null,
+    "n_steps": null
+   },
+   "H2_detail": {
+    "ok": false,
+    "reason": "cg2_receiver_has_code",
+    "detail": {
+     "slot": "IERC721Ownable(address(this)).ownerOf()",
+     "slots": [
+      "IERC721Ownable(address(this)).ownerOf()"
+     ],
+     "receiver": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "receiver_source": "case",
+     "is_target": true
+    }
+   }
+  }
+ }
+}
