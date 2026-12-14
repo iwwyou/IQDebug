@@ -1,0 +1,4 @@
+A_nested_arg_multiline out = [5,5] | callees: ['C._getRate', 'C._r'] | _r ENTRY OUT: {'a': '[5,5]', 'rate': '[1,1]'} | mode normal_only
+B_nested_arg_oneline out = [5,5] | callees: ['C._getRate', 'C._r'] | _r ENTRY OUT: {'a': '[5,5]', 'rate': '[1,1]'} | mode normal_only
+C_tuple_decl out = [10,10] | callees: ['C._getRate', 'C._r'] | _r ENTRY OUT: {'a': '[5,5]', 'rate': '[1,1]'} | mode normal_only
+D_separate out = [5,5] | callees: ['C._getRate', 'C._r'] | _r ENTRY OUT: {'a': '[5,5]', 'rate': '[1,1]'} | mode normal_only

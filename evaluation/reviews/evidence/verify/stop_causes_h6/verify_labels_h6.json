@@ -1,0 +1,10 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-14-41/t1b_h6_evidence/evidence.json sha256 5277f7fb56a3 · tv3_h6_evidence/evidence.json sha256 9c93573a27ec",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-4)와 판정 기준 보충 (가)–(마). 빈 외부 반환을 mock 기본값이 정한 것은 ②(보충 (나)).",
+ "scope": "n_to_judge 2 (t1b_b13_h6 1, tv3_h6 1; case_v2 0c7737ffb7f9)",
+ "labels": [
+  {"run": "t1b_b13_h6", "fn": "Pool.redeem(uint256)", "class": "②", "why": "Lender.sol:76 require(allowed == 0, uint2str(allowed)) 오류 \"1\": allowed = redeemAllowed → Pool.sol:96 controller.redeemAllowed(...) 반환. controller = a1(케이스) 이지만 그 반환은 빈칸(contract_receiver_return, tool)이라 EnvMock 기본 word 1 이 정함 — 빈 외부 반환을 mock 이 정함(보충 (나)). 런타임 수신자 행 없음(CG2 stableCoin.balanceOf 는 케이스 수신자 a2)."},
+  {"run": "tv3_h6", "fn": "Pool.redeemUnderlying(uint256)", "class": "②", "why": "같은 꼴: redeemInternal(msg.sender, amount, 0) → 같은 require(allowed == 0) 오류 \"1\", controller.redeemAllowed 빈 반환(contract_receiver_return)을 mock 기본 1 이 정함(보충 (나))."}
+ ]
+}

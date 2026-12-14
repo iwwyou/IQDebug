@@ -1,0 +1,2077 @@
+[
+ {
+  "target": "BlockSec-blocksec_aloe_1.1_signed/aloe-blend-fd1635d8928c74ed24550d3f0d9a63f284a7f872/contracts/libraries/Math.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_alpaca_v1.0_signed/bsc-alpaca-contract-cb13e32fe5a4ba6f63b0235bd4624715592e4abe/contracts/8.10/utils/AlpacaMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_alpaca_v1.0_signed/bsc-alpaca-contract-cb13e32fe5a4ba6f63b0235bd4624715592e4abe/contracts/8.10/utils/Math.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_alpaca_v1.0_signed/bsc-alpaca-contract-cb13e32fe5a4ba6f63b0235bd4624715592e4abe/contracts/8.10/utils/SafeToken.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_alpaca_v1.0_signed/bsc-alpaca-contract-e7c3899416e86a045011febec7a5cc986176e406/contracts/8.10/utils/FixedPointMathLib.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_alpaca_v1.0_signed/bsc-alpaca-contract-e7c3899416e86a045011febec7a5cc986176e406/contracts/8.10/utils/FullMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_coordinape_v1.1_signed/coordinape-protocol-7a8e6173305696c72195fa4242126d284611270c/contracts/ApeProtocol/ApeAllowanceModule.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/oracle/DiaCoinInfo.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/oracle/DiaKeyValue.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/oracle/Price.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/pools/bond/Equation.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/pools/dividend/legacy/ClaimAll.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/pools/liquidation/TransferHelper.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/vaults/meter/libraries/Math.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/vaults/meter/libraries/SafeMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/vaults/meter/libraries/UQ112x112.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/misc/UsingLiquidityProtectionService.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Angle Protocol  Borrowing Module/angle-borrow-0363b6a137a44e22ee06b3187ba74f7798c1af08/contracts/keeperMulticall/RevertReasonParser.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Chainsecurity-Angle Protocol/angle-core-46e6d32837cbe97a4af0adb693e63afa0d01fc3e/contracts/dao/Timelock.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Angle Protocol/angle-core-46e6d32837cbe97a4af0adb693e63afa0d01fc3e/contracts/oracle/OracleAbstract.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Angle Protocol/angle-core-46e6d32837cbe97a4af0adb693e63afa0d01fc3e/contracts/utils/FunctionUtils.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/BaseJumpRateModelV2.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CDaiDelegate.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20Delegate.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20Delegator.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CEther.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Comptroller.sol",
+  "import_aliases": 0,
+  "unit_files": 13
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ComptrollerG7.sol",
+  "import_aliases": 0,
+  "unit_files": 13
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/ExponentialNoError.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/Comp.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegator.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/JumpRateModel.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/JumpRateModelV2.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Lens/CompoundLens.sol",
+  "import_aliases": 0,
+  "unit_files": 13
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Maximillion.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Reservoir.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/SafeMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/SimplePriceOracle.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Timelock.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Unitroller.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/WhitePaperInterestRateModel.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveEngine.sol",
+  "import_aliases": 0,
+  "unit_files": 20
+ },
+ {
+  "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/PrimitiveFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 21
+ },
+ {
+  "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/ABDKMath64x64.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/CumulativeNormalDistribution.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/Margin.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/ReplicationMath.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/Reserve.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/Transfers.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsecurity-Primitive Finance  Core engine smart contracts/rmm-core-c44f8ca1ee43772ec4ba56e031bdb6fb8aac0ca3/contracts/libraries/Units.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Chainsulting-ApeCoin/0x4d224452801ACEd8B2F0aebE155379bb5D594381/token/ERC20/ERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Coinbae-SpaceMonkey/SpaceMonkey0x9298f766581650e81357f5C66C91cc003f2b75Aa/root/workspace/GXC/contracts/SPMK/SpaceMonkey.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/SelfServiceAccessControls.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/AccessControl.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/Ownable.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/RBAC.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/access/legacy/libs/Whitelist.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/collab/handlers/CollabFundsHandlerBase.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/core/Konstants.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/deployer/KOCreate2OmniDeployer.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/collaborators/handlers/FundsReceiver.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/core/mixins/MintBatchViaSig.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/core/mixins/NFTPermit.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Coinspect-Tempus Audit/tempus-protocol-ee5964bd416770e00639a4053b45f346e4bf8b93/contracts/math/Fixed256x18.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Coinspect-Tempus Audit/tempus-protocol-ee5964bd416770e00639a4053b45f346e4bf8b93/contracts/stats/ChainlinkTokenPairPriceFeed/ChainlinkTokenPairPriceFeed.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605/contracts/AOC_BEP.sol",
+  "import_aliases": 0,
+  "unit_files": 13
+ },
+ {
+  "target": "Cystack-AOC BEP-20 - v1.3/AOC_BEP0x53cB59f3Ee1035daD6b63F88d9150EA70a1f2605/contracts/library/DateTime.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Cystack-AOC ERC-20 V2 - v1.2/AOC_ERC200x41cc978FaE6f34B25553A498D1e245FDF944FF3E/contracts/AOC_ERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 13
+ },
+ {
+  "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/ERC721TokenVault.sol",
+  "import_aliases": 0,
+  "unit_files": 21
+ },
+ {
+  "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/ERC721VaultFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 22
+ },
+ {
+  "target": "HAECHI_AUDIT-Fractional/contracts-37f9428fe9a5596c93ed9dfccb7be41afc0646ee/src/IndexERC721.sol",
+  "import_aliases": 0,
+  "unit_files": 16
+ },
+ {
+  "target": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaStake.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Bolide-V1/contracts-9ca0cf09d7707bcbd942f0000f11059c5fb9c026/farming/contracts/libs/PancakeVoteProxy.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-CGU/CGUToken0x747D74dB20cc422F39ab54EDB2A3Ce21f3C98AF1/contracts/CGUToken.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "Hacken-CGU/CGUToken0x747D74dB20cc422F39ab54EDB2A3Ce21f3C98AF1/contracts/ERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Hacken-FoilNetwork/tge-seed-round-smart-contract-D3522A4628CE735058E57852AB1425600D296FC8/Lockup.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/Address.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/Ownable.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/Payment.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/SafeBEP20.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/SafeMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-GOGOcoin/gogo-contracts-0204c6d60f7aaa5c195573fbd0e8388c9bc4a2ef/contracts/libraries/Babylonian.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-GOGOcoin/gogo-contracts-0204c6d60f7aaa5c195573fbd0e8388c9bc4a2ef/contracts/libraries/LowGasSafeMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2ERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Factory.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/UniswapV2Pair.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/libraries/Math.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/libraries/SafeMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/libraries/UQ112x112.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-PolkaBridge/PolkaBridge-DEX-21b662c48caf08242bfa01621bbbafc957e4ff31/factory/contracts/utils/OwnableFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Samurai Legends/contract_samurai-legends-tokens-aff9f451dffc6854f29375ac21f8cedba8ee1101/contracts/Array.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Splash/splash-core-b38add0749f450a528197909005f6666cf609960/src/utils/ABDKMath64x64.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/helpers/Multicall.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/libs/MathUtils.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/tenderizer/WithdrawalLocks.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/tenderizer/WithdrawalPools.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Hacken-Tenderize/tender-core-5b3b625d09e0bc02529946d9f2128af0c08c1a31/contracts/helpers/Multicall.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Travelcare/TravelCare0x826e5Ec70DbC5607fF9218011FBb97F9a8D97953/contracts/TravelCare.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/Address.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/ERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc20/Ownable.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/Strings.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol",
+  "import_aliases": 0,
+  "unit_files": 13
+ },
+ {
+  "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/market/SafeERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ARTHX/ARTHX.sol",
+  "import_aliases": 0,
+  "unit_files": 18
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ARTHX/ARTHXTaxController.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ARTHX/TokenVesting.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Arth.sol",
+  "import_aliases": 0,
+  "unit_files": 15
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/ArthBridge.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/ArthController.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/IncentiveController.sol",
+  "import_aliases": 0,
+  "unit_files": 16
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/IncentiveControllerRouter.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPool.sol",
+  "import_aliases": 0,
+  "unit_files": 19
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPoolLibrary.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Curves/Sigmoid.sol",
+  "import_aliases": 0,
+  "unit_files": 7
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/AnyswapV4Token.sol",
+  "import_aliases": 0,
+  "unit_files": 12
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/ERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/ERC20Custom.sol",
+  "import_aliases": 0,
+  "unit_files": 7
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/PoolToken.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/SafeERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/Comp.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/Variants/SushiToken.sol",
+  "import_aliases": 0,
+  "unit_files": 7
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/WETH.sol",
+  "import_aliases": 0,
+  "unit_files": 7
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/extensions/ERC20Permit.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ERC20/extensions/ERC20Snapshot.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Genesis/BondingCurve.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Genesis/Genesis.sol",
+  "import_aliases": 0,
+  "unit_files": 20
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Governance/Timelock.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Oracle/ChainlinkETHUSDPriceConsumer.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Oracle/UniswapPairOracle.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Router/ArthPoolRouter.sol",
+  "import_aliases": 0,
+  "unit_files": 13
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Router/ArthPoolRouterWithPermit.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/Pausable.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewards.sol",
+  "import_aliases": 0,
+  "unit_files": 21
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewardsDual.sol",
+  "import_aliases": 0,
+  "unit_files": 18
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewardsDualV2.sol",
+  "import_aliases": 0,
+  "unit_files": 17
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/access/AccessControl.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthLendingAMO.sol",
+  "import_aliases": 0,
+  "unit_files": 32
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/amos/ArthPoolInvestorForV2.sol",
+  "import_aliases": 0,
+  "unit_files": 28
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/security/PullPayment.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/Address.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/Arrays.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/Counters.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/EnumerableSet.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/StringHelpers.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/Strings.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/cryptography/ECDSA.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/cryptography/MerkleProof.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/cryptography/draft-EIP712.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/escrow/ConditionalEscrow.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/escrow/Escrow.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/escrow/RefundEscrow.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/introspection/ERC165Checker.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/introspection/ERC165Storage.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/introspection/ERC1820Implementer.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/Babylonian.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/FixedPoint.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/MagnitudesAndPowers.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/Math.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/SafeDecimalMath.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/SafeMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/SignedSafeMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/structs/EnumerableMap.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/structs/EnumerableSet.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Inspex-Admin & Poll/iAM-Admin-Poll-Token-main/access/Adminnable.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Inspex-Admin & Poll/iAM-Admin-Poll-Token-main/admin/adminManage.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Inspex-Admin & Poll/iAM-Admin-Poll-Token-main/libraries/Bytes32.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Inspex-Revenue Sharing Pool & Shield/LuckyLion-RevenueSharing-342db925e80c9e62fce7505d24431e3d82199b87/contracts/utils/Counters.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Inspex-SimpliChef, Token, ZapBSC & Broker/simpli-smart-contract-4823d1ebbd84a35dd7e8f9fd7f5207ef5c85c419/contracts/timelock/TimelockController.sol",
+  "import_aliases": 0,
+  "unit_files": 7
+ },
+ {
+  "target": "Inspex-SimpliChef, Token, ZapBSC & Broker/simpli-smart-contract-4823d1ebbd84a35dd7e8f9fd7f5207ef5c85c419/contracts/timelock/access/AccessControl.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Inspex-Token & Vesting/MooMonster-Contract-2d07e927e5e8f66afea5cbdfb89b32ef74cfe385/contracts/TImelock.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Inspex-xALPACA/xALPACA-contract-8c58dd3aaade09ae51de49dc44e7784fd63efa53/contracts/8.7/GrassHouseGateway.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Inspex-xALPACA/xALPACA-contract-8c58dd3aaade09ae51de49dc44e7784fd63efa53/contracts/8.7/SafeToken.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Inspex-xALPACA/xALPACA-contract-ef03ba7873f7f252b074e0b521ea93537abdedb9/contracts/8.10/GrassHouseGateway.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Inspex-xALPACA/xALPACA-contract-ef03ba7873f7f252b074e0b521ea93537abdedb9/contracts/8.10/SafeToken.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Inspex-xALPACA/xALPACA-contract-ef03ba7873f7f252b074e0b521ea93537abdedb9/contracts/8.10/utils/Math128.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/dependencies/weth/WETH9.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/deployments/ReservesSetupHelper.sol",
+  "import_aliases": 0,
+  "unit_files": 27
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/misc/AaveOracle.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/misc/AaveProtocolDataProvider.sol",
+  "import_aliases": 0,
+  "unit_files": 16
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/ACLManager.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PoolAddressesProvider.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PoolAddressesProviderRegistry.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/PriceOracleSentinel.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/configuration/ReserveConfiguration.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/configuration/UserConfiguration.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/helpers/Helpers.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/BorrowLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 27
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/BridgeLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 27
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ConfiguratorLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 16
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/EModeLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 28
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/FlashLoanLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 30
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/GenericLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 24
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 28
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ReserveLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 21
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/SupplyLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 28
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ValidationLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 26
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/math/MathUtils.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/math/PercentageMath.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/math/WadRayMath.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/DefaultReserveInterestRateStrategy.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/Pool.sol",
+  "import_aliases": 0,
+  "unit_files": 39
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/pool/PoolConfigurator.sol",
+  "import_aliases": 0,
+  "unit_files": 24
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/AToken.sol",
+  "import_aliases": 0,
+  "unit_files": 19
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/DelegationAwareAToken.sol",
+  "import_aliases": 0,
+  "unit_files": 21
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/IncentivizedERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/StableDebtToken.sol",
+  "import_aliases": 0,
+  "unit_files": 19
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/VariableDebtToken.sol",
+  "import_aliases": 0,
+  "unit_files": 19
+ },
+ {
+  "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/base/DebtTokenBase.sol",
+  "import_aliases": 0,
+  "unit_files": 15
+ },
+ {
+  "target": "PeckShield-COGI/cogi_contracts-c5dc614395f77a5b07c83223e5c8bac9d14d2e2c/contracts/common/meta-transactions/ContextMixin.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b/contracts/contracts/FeeRegistry.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b/contracts/contracts/PoolRegistry.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "PeckShield-Convex_Frax/frax-cvx-platform-2f8573ee796daa022c1050b4a749bf08049c439b/contracts/contracts/interfaces/MathUtil.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-Donut/crossroad-550a8c3c010dc8c1a46ea9191d3841462bd58d82/contracts/utils/TransferHelper.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-Duet_Bond/duet-bond-contract-549f7d3a4973a918cb12059cc1ef3f2ace56d9bc/contracts/ERC20Clonable.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-Duet_Bond/duet-bond-contract-549f7d3a4973a918cb12059cc1ef3f2ace56d9bc/contracts/Pool.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "PeckShield-Hegic(v8888)/Hegic-v8888-2dcd44dc1ae07881e94d52fa618f9704bfd4ffda/contracts/utils/Math.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-Hegic_HardCore_Beta/hegic-hardcore-beta-e22e6f67f1ce99e1317fc52fa325b496464a95bd/contracts/BondingCurve/buysell.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "PeckShield-Hegic_HardCore_Beta/hegic-hardcore-beta-e22e6f67f1ce99e1317fc52fa325b496464a95bd/contracts/utils/Math.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-IronLend/iron-lend-f9a669850885895215579e3c2ae8d7124f0ef5c8/src/0.8.4/libs/Babylonian.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-KaoyaSwap/contracts-8273073f1d6914f372790399378f177573c52e37/betting.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/core/base/LensMultiState.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/core/modules/FeeModuleBase.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/core/modules/ModuleGlobals.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/libraries/Helpers.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/libraries/PublishingLogic.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "PeckShield-VeChain/vvet-818fa11f7595e257cb28fa5475c17c60c11a4902/vvet/contracts/StakingModel.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "PeckShield-VeChain/vvet-818fa11f7595e257cb28fa5475c17c60c11a4902/vvet/contracts/VVET9.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "QuillAudits-1inch-Farming/farming-7a007ec7784cca2899889e99e46cf06d5788a7d9/contracts/accounting/UserAccounting.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-AQEX Token Smart Contract/erc-20-token-3628abfa6ea2636866f7d5ad1f8cc570b0d5bb1b/Ownable.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "QuillAudits-AgriUT Smart Contract/AgriUT-2b175e68240e67cfebe30272cb374555f2a460fb/AgriUTToken.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "QuillAudits-AgriUT Smart Contract/AgriUT-a3638774be81be9f113ae0ddc54f4a5b84038947/AgriUTToken.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Asset/Asset.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol",
+  "import_aliases": 0,
+  "unit_files": 26
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/StableCoin.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC20/ERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC20/ERC20Burnable.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC20/ERC20Mintable.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC721/ERC721.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC721/ERC721URIStorage.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPT.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPTChild.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/InterestRate/WhitePaperInterestRateModel.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol",
+  "import_aliases": 0,
+  "unit_files": 7
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Lender.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol",
+  "import_aliases": 0,
+  "unit_files": 20
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/LossProvisionPool/LossProvisionPool.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Vesting/Vesting.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Vesting/VestingFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/utils/CarefulMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/utils/ErrorReporter.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/utils/Exponential.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/utils/ExponentialDouble.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/utils/SmartWalletWhitelist.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Amplify_Child_Token_Smart_Contract/contracts-31526ea5e5c5a1c308d0065aab1f57ec8d765fc6/AMPTChild.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Big League Smart Contract/code/StandardToken.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Checkdot Smart Contract/CheckdotERC20Contract-8a47ef13ace93e0bd473fb1c3893790569a2adc8/contracts/CheckDot.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "QuillAudits-Checkdot Smart Contract/CheckdotERC20Contract-8a47ef13ace93e0bd473fb1c3893790569a2adc8/contracts/erc20/ERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "QuillAudits-Citrus Smart Contract/CitrusTechContract-e50a2a983928c10b76e6bc374ae6267f51af99b6/CitrusToken.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-CryptoGamez Smart Contract/CryptoGamez/CryptoGamez.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/IterableMapping.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/SafeMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/SafeMathInt.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-GameZilla Token Smart Contract/code/GameZilla.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Lido-Deposit Security Module/lido-dao-5b449b740cddfbef5c107505677e6a576e2c2b69/contracts/0.8.9/DepositSecurityModule.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "QuillAudits-Lido-Deposit Security Module/lido-dao-5b449b740cddfbef5c107505677e6a576e2c2b69/contracts/0.8.9/lib/ECDSA.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Lido-Lido KSM/lido-dot-ksm-76a10efa5f223c4c613f26794802b8fb9bb188e1/contracts/Oracle.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "QuillAudits-Lido-Lido KSM/lido-dot-ksm-76a10efa5f223c4c613f26794802b8fb9bb188e1/contracts/utils/LedgerUtils.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/CompositePostRebaseBeaconReceiver.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/DepositSecurityModule.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "QuillAudits-Lido-Lido Protocol/lido-dao-801d3e854efb33ff33a59fe51187e187047a6be2/contracts/0.8.9/OrderedCallbacksArray.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "QuillAudits-MetaGameStarter Smart Contract/Tokenomics-Contracts-f3899d0a31dbb7386eacb7efefbff2ac32ce7cbb/contracts/IFO/ClaimAggregator.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-MetaGameStarter Smart Contract/Tokenomics-Contracts-f3899d0a31dbb7386eacb7efefbff2ac32ce7cbb/contracts/ProxyClones/Proxy.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-MetaWaferse Smart Contract/code/MetaWaferse.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/contract-utils/contracts/utils/Governable.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/stealth-txs/contracts/StealthTx.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/strategies-keep3r/contracts-no-compile/keep3r/Keep3rV2OracleFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/InterestToken.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/Tranche.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/WrappedPosition.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/YVaultAssetProxy.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/factories/InterestTokenFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/factories/TrancheFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 12
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/libraries/DateString.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-637c6f959315cbb11a164555e588520c7d89122b/contracts/libraries/ERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/InterestToken.sol",
+  "import_aliases": 0,
+  "unit_files": 7
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/Tranche.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/YVaultAssetProxy.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/factories/InterestTokenFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/factories/TrancheFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 12
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/libraries/DateString.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/libraries/ERC20Permit.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/InterestToken.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/Tranche.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/WrappedPosition.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/YVaultAssetProxy.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/factories/InterestTokenFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/factories/TrancheFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 12
+ },
+ {
+  "target": "Runtime_Vеrification-ElementFinance/elf-contracts-eed369562ac50398c10fd0a56dc287a29002d3f8/contracts/libraries/ERC20Permit.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/features/OptimisticGrants.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/features/Treasury.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/libraries/History.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/LockingVault.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/VestingVault.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishERC20Wrapper.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishERC721Wrapper.sol",
+  "import_aliases": 0,
+  "unit_files": 7
+ },
+ {
+  "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishServicesContract.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishServicesContractFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 7
+ },
+ {
+  "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/interfaces/deposit_contract.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/libraries/Address.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/libraries/ProxyFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/DistributorGovernance.sol",
+  "import_aliases": 0,
+  "unit_files": 12
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetwork.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkManager.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenNetworkProxy.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenToken.sol",
+  "import_aliases": 0,
+  "unit_files": 16
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/LockManager.sol",
+  "import_aliases": 0,
+  "unit_files": 15
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/MerkleDistributor.sol",
+  "import_aliases": 0,
+  "unit_files": 22
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Migrator.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/Payments.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol",
+  "import_aliases": 0,
+  "unit_files": 15
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/VotingPower.sol",
+  "import_aliases": 0,
+  "unit_files": 20
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/formulas/SushiLPFormula.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/AccessControl.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/AccessControlEnumerable.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/BytesLib.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC1967Proxy.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/EnumerableSet.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/PrismProxy.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/PrismProxyImplementation.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/Proxy.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/SafeERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Solidified-Aztec Element Bridge/aztec-connect-bridges-ac2e7194b5887ea11a607b4cf8de0547b3d7fdd0/src/bridges/element/MinHeap.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Solidified-Aztec Element Bridge/aztec-connect-bridges-ac2e7194b5887ea11a607b4cf8de0547b3d7fdd0/src/libraries/TokenTransfers.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/governance/Governable.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/oracle/MixOracle.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/oracle/OracleRouter.sol",
+  "import_aliases": 0,
+  "unit_files": 5
+ },
+ {
+  "target": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/token/OUSDResolutionUpgrade.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Solidified-Origin Governance/origin-dollar-30564e25d640749af447fb9e5d7c4fb00c37779f/contracts/contracts/utils/Helpers.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Solidity_Finance-OKLG - Smart Contract/contracts-e167d0d742d21bcc62d7a5b770a1f0ed1cf31eca/contracts/utils/Counters.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Trail_of_Bits-88mph/88mph-contracts-76cd9d1fc45e65f5d0f686621fe6af85c40aa140/contracts/libs/DecMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Trail_of_Bits-88mph/88mph-contracts-76cd9d1fc45e65f5d0f686621fe6af85c40aa140/contracts/models/interest/LinearDecayInterestModel.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Trail_of_Bits-88mph/88mph-contracts-76cd9d1fc45e65f5d0f686621fe6af85c40aa140/contracts/models/interest/LinearInterestModel.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol-v1/contracts/dapis/Median.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol-v1/contracts/dapis/QuickSelect.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol-v1/contracts/dapis/Sort.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol-v1/contracts/protocol/AirnodeRequester.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol-v1/contracts/whitelist/Whitelist.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol/contracts/authorizers/RequesterAuthorizer.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol/contracts/rrp/AuthorizationUtils.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol/contracts/rrp/TemplateUtils.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Trail_of_Bits-API3/airnode-991af4d69e82c1954a5c6c8e247cde8eb76101de/packages/airnode-protocol/contracts/rrp/WithdrawalUtils.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/ERC721.sol",
+  "import_aliases": 0,
+  "unit_files": 12
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Governance/AccessControl.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Utils/EnumerableMap.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Utils/Strings.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/FXB/NFT/FraxBond_NFT.sol",
+  "import_aliases": 0,
+  "unit_files": 17
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/FXB/NFT/FraxBond_NFT_Library.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Access/Ownable.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/BEP20/BEP20.sol",
+  "import_aliases": 0,
+  "unit_files": 6
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/BEP20/SafeBEP20.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Math/Math.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Math/SafeMath.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Staking/MigratableFarmBSC.sol",
+  "import_aliases": 0,
+  "unit_files": 13
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Staking/Pausable.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Utils/Address.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/Harvester.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/flashloans/DyDxFlashLoans.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Trail_of_Bits-FujiProtocol/fuji-protocol-933ea57b11889d87744efa23e95c90b7bf589402/contracts/libraries/WadRayMath.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Trail_of_Bits-MapleFinance/proxy-factory-0b5968b9d7def2426b4f84cc08e9c77b79e26f1c/contracts/Proxied.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Trail_of_Bits-MapleFinance/proxy-factory-0b5968b9d7def2426b4f84cc08e9c77b79e26f1c/contracts/Proxy.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Trail_of_Bits-MapleFinance/proxy-factory-0b5968b9d7def2426b4f84cc08e9c77b79e26f1c/contracts/ProxyFactory.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344/contracts/libraries/CumulativeNormalDistribution.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344/contracts/libraries/ReplicationMath.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344/contracts/libraries/Units.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/Consideration.sol",
+  "import_aliases": 0,
+  "unit_files": 14
+ },
+ {
+  "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol",
+  "import_aliases": 0,
+  "unit_files": 12
+ },
+ {
+  "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationPure.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "consensys-Connext NXTP — Noncustodial Xchain Transfer Protocol/nxtp-0656436d654cfe0313fa3c2bbc81aa86232ade16/packages/contracts/contracts/ProposedOwnable.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/Tribe.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/pcv/utils/PCVDepositWrapper.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/utils/Timed.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/ERC721TestToken.sol",
+  "import_aliases": 0,
+  "unit_files": 19
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155.sol",
+  "import_aliases": 0,
+  "unit_files": 8
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155Burnable.sol",
+  "import_aliases": 0,
+  "unit_files": 9
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155PresetMinterPauser.sol",
+  "import_aliases": 0,
+  "unit_files": 15
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc20/ERC20.sol",
+  "import_aliases": 0,
+  "unit_files": 3
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721.sol",
+  "import_aliases": 0,
+  "unit_files": 10
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Burnable.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol",
+  "import_aliases": 0,
+  "unit_files": 11
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/util/AccessControl.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/util/AccessControlEnumerable.sol",
+  "import_aliases": 0,
+  "unit_files": 4
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/util/Counters.sol",
+  "import_aliases": 0,
+  "unit_files": 1
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/zAuction.sol",
+  "import_aliases": 0,
+  "unit_files": 7
+ },
+ {
+  "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/zAuctionAccountant.sol",
+  "import_aliases": 0,
+  "unit_files": 2
+ }
+]

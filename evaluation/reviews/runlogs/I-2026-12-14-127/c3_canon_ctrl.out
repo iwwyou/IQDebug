@@ -1,0 +1,9 @@
+{
+ "ok_compared": 50,
+ "canon": {
+  "strict_same": 43,
+  "erased_same": 50,
+  "strict_diff": 7
+ },
+ "erased_diff_cases": []
+}

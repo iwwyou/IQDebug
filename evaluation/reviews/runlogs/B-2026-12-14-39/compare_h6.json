@@ -1,0 +1,806 @@
+{
+ "pairs": [
+  {
+   "old": [
+    "t1b_b13",
+    "2fc5827d673f"
+   ],
+   "new": [
+    "t1b_b13_h6",
+    "cf7527335c50"
+   ],
+   "labels": [
+    "labels_t1b_b13_final.json",
+    "b7690a9b6a3f"
+   ],
+   "n": 150,
+   "n_changed": 3,
+   "scan": {
+    "t1b_b13": {
+     "precompile_rows": 1,
+     "alarm_rows": 0,
+     "default_addr_rows": 0
+    },
+    "t1b_b13_h6": {
+     "precompile_rows": 0,
+     "alarm_rows": 0,
+     "default_addr_rows": 2
+    }
+   },
+   "changed": {
+    "Pool_8f87b735::Pool.redeem(uint256)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": null,
+       "cause": "target_on_env_value",
+       "return_data": "0x"
+      },
+      "loc": "Liquidity/Pool.sol:6315:95",
+      "path_sig": "582f0c2b76219fa3",
+      "depth": {
+       "distinct": 29,
+       "visits": 29,
+       "distinct_in_target_contract": 14,
+       "distinct_outside": 15,
+       "modifier_distinct": 2
+      },
+      "n_steps": 2856
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": "1",
+       "cause": "target_on_env_value",
+       "return_data": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013100000000000000000000000000000000000000000000000000000000000000"
+      },
+      "loc": "Liquidity/Lender.sol:2838:54",
+      "path_sig": "8d57c2dd1cab0a1b",
+      "depth": {
+       "distinct": 99,
+       "visits": 274,
+       "distinct_in_target_contract": 24,
+       "distinct_outside": 75,
+       "modifier_distinct": 2
+      },
+      "n_steps": 14631
+     },
+     "old_class": "②",
+     "new_class": "needs_label",
+     "new_scan": [
+      [],
+      false,
+      3
+     ],
+     "old_scan": [
+      [],
+      false,
+      0
+     ]
+    },
+    "PrismProxyImplementation_0f7b9eb2::PrismProxyImplementation.become(contract PrismProxy)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": "Prism::become: only proxy admin can change implementation",
+       "cause": "target_on_env_value",
+       "return_data": "0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000039507269736d3a3a6265636f6d653a206f6e6c792070726f78792061646d696e2063616e206368616e676520696d706c656d656e746174696f6e00000000000000"
+      },
+      "loc": "PrismProxyImplementation.sol:196:102",
+      "path_sig": "a87f56602520d02e",
+      "depth": {
+       "distinct": 1,
+       "visits": 1,
+       "distinct_in_target_contract": 1,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 939
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": "Prism::become: only proxy admin can change implementation",
+       "cause": "target_on_env_value",
+       "return_data": "0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000039507269736d3a3a6265636f6d653a206f6e6c792070726f78792061646d696e2063616e206368616e676520696d706c656d656e746174696f6e00000000000000"
+      },
+      "loc": "PrismProxyImplementation.sol:196:102",
+      "path_sig": "a87f56602520d02e",
+      "depth": {
+       "distinct": 1,
+       "visits": 1,
+       "distinct_in_target_contract": 1,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 947
+     },
+     "old_class": "②",
+     "new_class": "②",
+     "new_scan": [
+      [],
+      false,
+      0
+     ],
+     "old_scan": [
+      [],
+      false,
+      0
+     ]
+    },
+    "TrancheFactory_4737042c::TrancheFactory.deployTranche(uint256,address)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x000000000000000000000000d5daf8a71ce81470aaf602f11a1413edea9a1ac7"
+      },
+      "loc": null,
+      "path_sig": "7ddf92c95f33d92b",
+      "depth": {
+       "distinct": 17,
+       "visits": 17,
+       "distinct_in_target_contract": 17,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 16769
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x000000000000000000000000d5daf8a71ce81470aaf602f11a1413edea9a1ac7"
+      },
+      "loc": null,
+      "path_sig": "7ddf92c95f33d92b",
+      "depth": {
+       "distinct": 17,
+       "visits": 17,
+       "distinct_in_target_contract": 17,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 16777
+     },
+     "old_class": "normal",
+     "new_class": "normal",
+     "new_scan": [
+      [],
+      false,
+      1
+     ],
+     "old_scan": [
+      [
+       "0x0000000000000000000000000000000000000001"
+      ],
+      false,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "old": [
+    "tv2_hfix4",
+    "5b731c00498a"
+   ],
+   "new": [
+    "tv2_h6",
+    "c17f019bfaf8"
+   ],
+   "labels": [
+    "labels_tv2_final_v2.json",
+    "ec1b19601ef6"
+   ],
+   "n": 150,
+   "n_changed": 7,
+   "scan": {
+    "tv2_hfix4": {
+     "precompile_rows": 3,
+     "alarm_rows": 0,
+     "default_addr_rows": 0
+    },
+    "tv2_h6": {
+     "precompile_rows": 0,
+     "alarm_rows": 0,
+     "default_addr_rows": 4
+    }
+   },
+   "changed": {
+    "CDaiDelegate_e70ffc25::CDaiDelegate._becomeImplementation(address,address)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": "DAI must be the same as underlying",
+       "cause": "target_on_env_value",
+       "return_data": "0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000022444149206d757374206265207468652073616d6520617320756e6465726c79696e67000000000000000000000000000000000000000000000000000000000000"
+      },
+      "loc": "CDaiDelegate.sol:835:73",
+      "path_sig": "ab27f151a0578568",
+      "depth": {
+       "distinct": 6,
+       "visits": 6,
+       "distinct_in_target_contract": 5,
+       "distinct_outside": 1,
+       "modifier_distinct": 0
+      },
+      "n_steps": 1790
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": "DAI must be the same as underlying",
+       "cause": "target_on_env_value",
+       "return_data": "0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000022444149206d757374206265207468652073616d6520617320756e6465726c79696e67000000000000000000000000000000000000000000000000000000000000"
+      },
+      "loc": "CDaiDelegate.sol:835:73",
+      "path_sig": "ab27f151a0578568",
+      "depth": {
+       "distinct": 6,
+       "visits": 6,
+       "distinct_in_target_contract": 5,
+       "distinct_outside": 1,
+       "modifier_distinct": 0
+      },
+      "n_steps": 1798
+     },
+     "old_class": "②",
+     "new_class": "②",
+     "new_scan": [
+      [],
+      false,
+      0
+     ],
+     "old_scan": [
+      [],
+      false,
+      0
+     ]
+    },
+    "CompoundLens_abf584a1::CompoundLens.cTokenBalances(contract CToken,address payable)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": null,
+       "cause": "target_on_env_value",
+       "return_data": "0x"
+      },
+      "loc": "Lens/CompoundLens.sol:4652:44",
+      "path_sig": "116ac16ad0cc9e8f",
+      "depth": {
+       "distinct": 10,
+       "visits": 10,
+       "distinct_in_target_contract": 10,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 4720
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x00000000000000000000000000000000000000000000000000000000000100010000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000a"
+      },
+      "loc": null,
+      "path_sig": "081ea18b1bbab791",
+      "depth": {
+       "distinct": 12,
+       "visits": 13,
+       "distinct_in_target_contract": 12,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 6506
+     },
+     "old_class": "②",
+     "new_class": "normal",
+     "new_scan": [
+      [],
+      false,
+      3
+     ],
+     "old_scan": [
+      [],
+      false,
+      0
+     ]
+    },
+    "CompoundLens_abf584a1::CompoundLens.cTokenUnderlyingPrice(contract CToken)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": null,
+       "cause": "target_on_env_value",
+       "return_data": "0x"
+      },
+      "loc": "Lens/CompoundLens.sol:5795:46",
+      "path_sig": "21b75eef3f14740a",
+      "depth": {
+       "distinct": 2,
+       "visits": 2,
+       "distinct_in_target_contract": 2,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 978
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x00000000000000000000000000000000000000000000000000000000000100010000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "loc": null,
+      "path_sig": "d1c7e23faf4045e0",
+      "depth": {
+       "distinct": 3,
+       "visits": 3,
+       "distinct_in_target_contract": 3,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 2584
+     },
+     "old_class": "⑦",
+     "new_class": "normal",
+     "new_scan": [
+      [],
+      false,
+      2
+     ],
+     "old_scan": [
+      [
+       "0x0000000000000000000000000000000000000001"
+      ],
+      false,
+      0
+     ]
+    },
+    "ERC721TokenVault_a6ab271f::TokenVault.kickCurator(address)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": "kick:not gov",
+       "cause": "target_on_env_value",
+       "return_data": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c6b69636b3a6e6f7420676f760000000000000000000000000000000000000000"
+      },
+      "loc": "ERC721TokenVault.sol:1807:64",
+      "path_sig": "b540482b2c29ca32",
+      "depth": {
+       "distinct": 1,
+       "visits": 1,
+       "distinct_in_target_contract": 1,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 963
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": "kick:not gov",
+       "cause": "target_on_env_value",
+       "return_data": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c6b69636b3a6e6f7420676f760000000000000000000000000000000000000000"
+      },
+      "loc": "ERC721TokenVault.sol:1807:64",
+      "path_sig": "b540482b2c29ca32",
+      "depth": {
+       "distinct": 1,
+       "visits": 1,
+       "distinct_in_target_contract": 1,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 971
+     },
+     "old_class": "②",
+     "new_class": "②",
+     "new_scan": [
+      [],
+      false,
+      0
+     ],
+     "old_scan": [
+      [],
+      false,
+      0
+     ]
+    },
+    "PoolRegistry_8eaee45b::PoolRegistry.addUserVault(uint256,address)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000001000500000000000000000000000000000000000000000000000000000000000100060000000000000000000000000000000000000000000000000000000000010007"
+      },
+      "loc": null,
+      "path_sig": "84b518d1dd5cdc33",
+      "depth": {
+       "distinct": 11,
+       "visits": 11,
+       "distinct_in_target_contract": 11,
+       "distinct_outside": 0,
+       "modifier_distinct": 1
+      },
+      "n_steps": 1474
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x00000000000000000000000000000000000000000000000000000000000d0001000000000000000000000000000000000000000000000000000000000001000500000000000000000000000000000000000000000000000000000000000100060000000000000000000000000000000000000000000000000000000000010007"
+      },
+      "loc": null,
+      "path_sig": "84b518d1dd5cdc33",
+      "depth": {
+       "distinct": 11,
+       "visits": 11,
+       "distinct_in_target_contract": 11,
+       "distinct_outside": 0,
+       "modifier_distinct": 1
+      },
+      "n_steps": 1482
+     },
+     "old_class": "normal",
+     "new_class": "normal",
+     "new_scan": [
+      [],
+      false,
+      0
+     ],
+     "old_scan": [
+      [],
+      false,
+      0
+     ]
+    },
+    "TrancheFactory_670178de::TrancheFactory.deployTranche(uint256,address)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x000000000000000000000000e32beab12b23090725a852735ad19ea0343fcd69"
+      },
+      "loc": null,
+      "path_sig": "fe20d5ab536090aa",
+      "depth": {
+       "distinct": 17,
+       "visits": 17,
+       "distinct_in_target_contract": 17,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 15931
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x000000000000000000000000e32beab12b23090725a852735ad19ea0343fcd69"
+      },
+      "loc": null,
+      "path_sig": "fe20d5ab536090aa",
+      "depth": {
+       "distinct": 17,
+       "visits": 17,
+       "distinct_in_target_contract": 17,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 15939
+     },
+     "old_class": "normal",
+     "new_class": "normal",
+     "new_scan": [
+      [],
+      false,
+      1
+     ],
+     "old_scan": [
+      [
+       "0x0000000000000000000000000000000000000001"
+      ],
+      false,
+      0
+     ]
+    },
+    "TrancheFactory_80101efa::TrancheFactory.deployTranche(uint256,address)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x000000000000000000000000b5c5fc52e08e17053620ab8eef76af951bb025a1"
+      },
+      "loc": null,
+      "path_sig": "5c51306ae1e3960d",
+      "depth": {
+       "distinct": 17,
+       "visits": 17,
+       "distinct_in_target_contract": 17,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 16848
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x000000000000000000000000b5c5fc52e08e17053620ab8eef76af951bb025a1"
+      },
+      "loc": null,
+      "path_sig": "5c51306ae1e3960d",
+      "depth": {
+       "distinct": 17,
+       "visits": 17,
+       "distinct_in_target_contract": 17,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 16856
+     },
+     "old_class": "normal",
+     "new_class": "normal",
+     "new_scan": [
+      [],
+      false,
+      1
+     ],
+     "old_scan": [
+      [
+       "0x0000000000000000000000000000000000000001"
+      ],
+      false,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "old": [
+    "tv3",
+    "1374138faba5"
+   ],
+   "new": [
+    "tv3_h6",
+    "b7e0f7d173bb"
+   ],
+   "labels": [
+    "labels_tv3_final.json",
+    "85b6a233b7d6"
+   ],
+   "n": 150,
+   "n_changed": 3,
+   "scan": {
+    "tv3": {
+     "precompile_rows": 1,
+     "alarm_rows": 0,
+     "default_addr_rows": 0
+    },
+    "tv3_h6": {
+     "precompile_rows": 0,
+     "alarm_rows": 0,
+     "default_addr_rows": 2
+    }
+   },
+   "changed": {
+    "DyDxFlashLoans_acfe1334::DyDxFlashloanBase._getMarketIdFromTokenAddress(contract ISoloMargin,address)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": "No marketId found",
+       "cause": "target_on_env_value",
+       "return_data": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000114e6f206d61726b6574496420666f756e64000000000000000000000000000000"
+      },
+      "loc": "flashloans/DyDxFlashLoans.sol:538:27",
+      "path_sig": "5f94761fa557f370",
+      "depth": {
+       "distinct": 9,
+       "visits": 46,
+       "distinct_in_target_contract": 8,
+       "distinct_outside": 1,
+       "modifier_distinct": 0
+      },
+      "n_steps": 8751
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": "No marketId found",
+       "cause": "target_on_env_value",
+       "return_data": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000114e6f206d61726b6574496420666f756e64000000000000000000000000000000"
+      },
+      "loc": "flashloans/DyDxFlashLoans.sol:538:27",
+      "path_sig": "5f94761fa557f370",
+      "depth": {
+       "distinct": 9,
+       "visits": 46,
+       "distinct_in_target_contract": 8,
+       "distinct_outside": 1,
+       "modifier_distinct": 0
+      },
+      "n_steps": 8831
+     },
+     "old_class": "②",
+     "new_class": "②",
+     "new_scan": [
+      [],
+      false,
+      0
+     ],
+     "old_scan": [
+      [],
+      false,
+      0
+     ]
+    },
+    "LossProvisionPool_f7b03572::LossProvisionPool.balanceOfAMPT()#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": null,
+       "cause": "target_on_env_value",
+       "return_data": "0x"
+      },
+      "loc": "LossProvisionPool/LossProvisionPool.sol:1073:41",
+      "path_sig": "bfebcf1b2e75ba87",
+      "depth": {
+       "distinct": 2,
+       "visits": 2,
+       "distinct_in_target_contract": 2,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 912
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "normal",
+       "panic_code": null,
+       "error_string": null,
+       "cause": null,
+       "return_data": "0x000000000000000000000000000000000000000000000000000000000000000a"
+      },
+      "loc": null,
+      "path_sig": "c1e3ccf2e449f1b3",
+      "depth": {
+       "distinct": 2,
+       "visits": 2,
+       "distinct_in_target_contract": 2,
+       "distinct_outside": 0,
+       "modifier_distinct": 0
+      },
+      "n_steps": 1598
+     },
+     "old_class": "⑦",
+     "new_class": "normal",
+     "new_scan": [
+      [],
+      false,
+      2
+     ],
+     "old_scan": [
+      [
+       "0x0000000000000000000000000000000000000001"
+      ],
+      false,
+      0
+     ]
+    },
+    "Pool_8f87b735::Pool.redeemUnderlying(uint256)#B0": {
+     "old": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": null,
+       "cause": "target_on_env_value",
+       "return_data": "0x"
+      },
+      "loc": "Liquidity/Pool.sol:6315:95",
+      "path_sig": "c292ffcd4e7ac397",
+      "depth": {
+       "distinct": 29,
+       "visits": 29,
+       "distinct_in_target_contract": 14,
+       "distinct_outside": 15,
+       "modifier_distinct": 2
+      },
+      "n_steps": 2841
+     },
+     "new": {
+      "H_bad": [],
+      "exit": {
+       "kind": "revert",
+       "panic_code": null,
+       "error_string": "1",
+       "cause": "target_on_env_value",
+       "return_data": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013100000000000000000000000000000000000000000000000000000000000000"
+      },
+      "loc": "Liquidity/Lender.sol:2838:54",
+      "path_sig": "d39117cef5baf834",
+      "depth": {
+       "distinct": 103,
+       "visits": 283,
+       "distinct_in_target_contract": 24,
+       "distinct_outside": 79,
+       "modifier_distinct": 2
+      },
+      "n_steps": 14821
+     },
+     "old_class": "②",
+     "new_class": "needs_label",
+     "new_scan": [
+      [],
+      false,
+      3
+     ],
+     "old_scan": [
+      [],
+      false,
+      0
+     ]
+    }
+   }
+  }
+ ]
+}

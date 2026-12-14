@@ -1,0 +1,226 @@
+{
+ "case_id": "ClaimAll_daefadbc::ClaimAll.claimAll()#B0",
+ "case_kind": "B0",
+ "definition_id": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088|BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/pools/dividend/legacy/ClaimAll.sol|ClaimAll|233:224:1",
+ "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/pools/dividend/legacy/ClaimAll.sol",
+ "file": "norm_sources/ClaimAll_daefadbc/legacy/ClaimAll.sol",
+ "contract": "ClaimAll",
+ "function": "claimAll",
+ "sig": "claimAll()",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [
+  {
+   "path": "allClaims",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "dividend",
+   "slot": "dividend",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "allClaims[0]",
+   "slot": "allClaims[0]",
+   "value": "a2",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "allClaims[1]",
+   "slot": "allClaims[1]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e564",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "allClaims[2]",
+   "slot": "allClaims[2]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e565",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "IBondedStrategy(dividend).claim()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "dividend": {
+   "t": "address",
+   "id": 65537
+  },
+  "allClaims[0]": {
+   "t": "address",
+   "id": 65538
+  },
+  "allClaims[1]": {
+   "t": "address",
+   "id": 65539
+  },
+  "allClaims[2]": {
+   "t": "address",
+   "id": 65540
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "legacy/ClaimAll.sol",
+      "line": 19,
+      "src": "legacy/ClaimAll.sol:360:80"
+     }
+    }
+   ],
+   "arith": {
+    "total": 1,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "eacfab201e4d029fcc0590e4db45cabc59e3f242+dirty",
+  "slot_fingerprint": "465e356b458870b3",
+  "source_sha256": {
+   "interfaces/IBondedStrategy.sol": "ea3a93c32fbd7e1ea98f49efda3d976ad9203c0088f0c1d335d7b0571f1d8669",
+   "legacy/ClaimAll.sol": "8b7fab4a94aa2054d152c199b7daf8782181086ecec9db826cf4a88faf8d63fd"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 5,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

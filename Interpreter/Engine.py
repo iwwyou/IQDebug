@@ -1945,6 +1945,11 @@ class Engine:
             if inn is not None:
                 in_states[n.uid] = _flat(inn)
         store[(site, ordinal, cname, fname)] = {"state": states, "in_state": in_states}
+        # (2026-12-14 사용자 결정 DECISIONS C-37 덧붙임 (1), LOG_impl I-128) callee 상태를 떠내는 자리의 명시적 고리 — 기본 None 이면 아무 일도 하지 않는다.
+        #   engine_api 가 evaluate 동안만 C3(require·assert 실패 쪽 MayFail) 계산 함수를 단다. 살아 있는 callee 환경은 이 순간에만 있다.
+        hook = getattr(an, "callee_capture_hook", None)
+        if hook is not None:
+            hook(self, fcfg, (site, ordinal, cname, fname))
 
     def _reset_node_vars(self, fcfg: FunctionCFG) -> dict:
         """node variables 백업 및 초기화. 백업 dict 반환."""

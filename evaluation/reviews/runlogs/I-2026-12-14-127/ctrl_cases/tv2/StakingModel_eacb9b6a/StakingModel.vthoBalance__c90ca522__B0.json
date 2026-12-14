@@ -1,0 +1,324 @@
+{
+ "case_id": "StakingModel_eacb9b6a::StakingModel.vthoBalance(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-VeChain/vvet-818fa11f7595e257cb28fa5475c17c60c11a4902|PeckShield-VeChain/vvet-818fa11f7595e257cb28fa5475c17c60c11a4902/vvet/contracts/StakingModel.sol|StakingModel|1329:306:0",
+ "target": "PeckShield-VeChain/vvet-818fa11f7595e257cb28fa5475c17c60c11a4902/vvet/contracts/StakingModel.sol",
+ "file": "norm_sources/StakingModel_eacb9b6a/contracts/StakingModel.sol",
+ "contract": "StakingModel",
+ "function": "vthoBalance",
+ "sig": "vthoBalance(address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "addr",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "users[a1].balance",
+   "index_sources": [
+    "addr"
+   ],
+   "slot": "users[addr].balance",
+   "value": 10,
+   "storage": {
+    "slot": "0x277f2759c19cdb97863dac98977b01cba0c3b6f2f06472e14d69a092e0176ba9",
+    "offset": 0,
+    "type": "uint104",
+    "bytes": 13,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "users[a1].energy",
+   "index_sources": [
+    "addr"
+   ],
+   "slot": "users[addr].energy",
+   "value": 20,
+   "storage": {
+    "slot": "0x277f2759c19cdb97863dac98977b01cba0c3b6f2f06472e14d69a092e0176ba9",
+    "offset": 13,
+    "type": "uint104",
+    "bytes": 13,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "users[a1].lastUpdatedTime",
+   "index_sources": [
+    "addr"
+   ],
+   "slot": "users[addr].lastUpdatedTime",
+   "value": 1,
+   "storage": {
+    "slot": "0x277f2759c19cdb97863dac98977b01cba0c3b6f2f06472e14d69a092e0176ba9",
+    "offset": 26,
+    "type": "uint48",
+    "bytes": 6,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "users[addr].balance",
+    "center": 10,
+    "signed": false,
+    "bits": 104,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "users[addr].energy",
+    "center": 20,
+    "signed": false,
+    "bits": 104,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "users[addr].lastUpdatedTime",
+    "center": 1,
+    "signed": false,
+    "bits": 48,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "contracts/StakingModel.sol",
+      "line": 60,
+      "src": "contracts/StakingModel.sol:1460:64"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "addr": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "users[addr].balance": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "users[addr].energy": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "users[addr].lastUpdatedTime": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "users[addr].lastUpdatedTime": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "contracts/StakingModel.sol",
+     "line": 60,
+     "src": "contracts/StakingModel.sol:1460:64"
+    },
+    "via_local": true,
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "contracts/StakingModel.sol",
+      "line": 92,
+      "src": "contracts/StakingModel.sol:2241:39"
+     }
+    }
+   ],
+   "arith": {
+    "total": 5,
+    "unresolved": 3,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "addr": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "67ecb37f266091d0",
+  "source_sha256": {
+   "contracts/StakingModel.sol": "09b1801067339ba2aead4fceb4ebc9826a343ee020b538ea1033b997a2ee9db0",
+   "interfaces/IStakingModel.sol": "8ac43bdf076f78a808bdbd5892a2de365fc07f1541ece9b3c7a92852aa06c365"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -68,6 +68,8 @@ export interface CFGNode {
   loop_exits?: LoopExit[]
   /** N4: 이 노드의 호출들. enterable 한 것은 `AnalysisResult.callees[key]` 에 CFG 가 있다. */
   callees?: CalleeRef[]
+  /** (2026-12-14, DECISIONS C-37) C3 — require·assert 노드와 ERROR 직전 revert 문 노드만: may_fail | never_fails | unreachable | unknown:<사유> */
+  may_fail?: string | null
   /**
    * (2026-11-30) 펼쳐 넣은 modifier 본문 노드면 그 modifier 의 출처. `dependency` 면 `display_line` 이 그 의존성 파일
    * 기준이다 — 커서가 이 노드에 서면 그 파일을 보여 주고, breakpoint 키도 그 파일이다(프레임은 그대로).
@@ -271,4 +273,16 @@ export interface AnalysisResult {
   slotCells?: Record<string, string>
   /** 마지막 evaluate 에 놓인 입력 수 (0 = 모든 진입 값 ⊤ 로 실행). 적용 전이면 undefined */
   appliedInputs?: number
+  /** (2026-12-14, DECISIONS C-37) C3 함수 단위 종료 양상 — v1 범위 기준(scope 참고). 착지 대상이 아니라 요약 정보다(D5) */
+  termination?: Termination | null
+}
+
+export interface Termination {
+  mode: 'normal_only' | 'revert_only' | 'both' | 'none'
+  normal_exit: boolean
+  revert_reach: boolean
+  sources: string[]
+  unknown: string[]
+  tags: string[]
+  scope: string
 }

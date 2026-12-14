@@ -1,0 +1,183 @@
+{
+ "counts": {
+  "exec_normal": 113,
+  "same_input": 134,
+  "mode_normal_only__exec_normal": 98,
+  "exec_revert": 29,
+  "mode_both__exec_revert": 12,
+  "exec_None": 2,
+  "no_after_ok": 14,
+  "mode_normal_only__exec_revert": 6,
+  "mode_revert_only__exec_revert": 4,
+  "mode_none__exec_revert": 1,
+  "mode_both__exec_None": 1,
+  "input_differs": 2,
+  "mode_both__exec_normal": 7,
+  "exec_panic": 6,
+  "mode_normal_only__exec_panic": 3,
+  "mode_none__exec_panic": 2
+ },
+ "violations": [
+  {
+   "case_id": "CToken_1ad2fa00::CToken.getAccountSnapshot(address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "__harness_unimplemented:getCashPrior",
+    "revert_location": {
+     "id": "__harness__/H.sol:218:46",
+     "file": "__harness__/H.sol",
+     "line": 7,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target"
+   },
+   "mode": "normal_only",
+   "unknown": [],
+   "tags": [
+    "has_index_access"
+   ]
+  },
+  {
+   "case_id": "CToken_1ad2fa00::CToken.exchangeRateCurrent()#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "__harness_unimplemented:getCashPrior",
+    "revert_location": {
+     "id": "__harness__/H.sol:218:46",
+     "file": "__harness__/H.sol",
+     "line": 7,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target"
+   },
+   "mode": "normal_only",
+   "unknown": [],
+   "tags": []
+  },
+  {
+   "case_id": "SpaceMonkey_84e54382::SpaceMonkey._tokenTransfer(address,address,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Amount must be less than total reflections",
+    "revert_location": {
+     "id": "SPMK/SpaceMonkey.sol:3975:73",
+     "file": "SPMK/SpaceMonkey.sol",
+     "line": 168,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target"
+   },
+   "mode": "none",
+   "unknown": [],
+   "tags": [
+    "has_index_access"
+   ]
+  },
+  {
+   "case_id": "PullPayment_f7a61772::PullPayment._asyncTransfer(address,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "security/PullPayment.sol:551:38",
+     "file": "security/PullPayment.sol",
+     "line": 67,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value"
+   },
+   "mode": "normal_only",
+   "unknown": [],
+   "tags": []
+  },
+  {
+   "case_id": "WETH9_ac3dbc1a::WETH9.withdraw(uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "WETH9.sol:827:33",
+     "file": "WETH9.sol",
+     "line": 43,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value"
+   },
+   "mode": "normal_only",
+   "unknown": [],
+   "tags": [
+    "has_index_access"
+   ]
+  },
+  {
+   "case_id": "DebtTokenBase_e3aa8861::DebtTokenBase.approveDelegation(address,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "__harness_unimplemented:_getUnderlyingAssetAddress",
+    "revert_location": {
+     "id": "__harness__/H.sol:319:60",
+     "file": "__harness__/H.sol",
+     "line": 8,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target"
+   },
+   "mode": "normal_only",
+   "unknown": [],
+   "tags": []
+  },
+  {
+   "case_id": "WrappedPosition_d4493f3b::WrappedPosition.prefundedDeposit(address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "__harness_unimplemented:_deposit",
+    "revert_location": {
+     "id": "__harness__/H.sol:330:42",
+     "file": "__harness__/H.sol",
+     "line": 8,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target"
+   },
+   "mode": "normal_only",
+   "unknown": [],
+   "tags": [
+    "has_index_access"
+   ]
+  }
+ ],
+ "outside_v1_panics": [
+  [
+   "adminManage_42599c82::AdminManage.getSuperAdminList()#B0",
+   "0x32",
+   "normal_only"
+  ],
+  [
+   "adminManage_42599c82::AdminManage.getAdminList()#B0",
+   "0x32",
+   "normal_only"
+  ],
+  [
+   "AToken_c4caaada::AToken.burn(address,address,uint256,uint256)#B0",
+   "0x11",
+   "none"
+  ],
+  [
+   "SafeMathInt_d1ba7e3e::SafeMathInt.div(int256,int256)#B0",
+   "0x12",
+   "normal_only"
+  ],
+  [
+   "RewardsManager_5daae4e9::RewardsManager.withdraw(uint256,uint256)#B0",
+   "0x11",
+   "none"
+  ]
+ ]
+}

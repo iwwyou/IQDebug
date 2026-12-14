@@ -1,0 +1,37 @@
+{
+ "by": "baseline",
+ "evidence": [
+  [
+   "t1b_b13_h6",
+   "5277f7fb56a3"
+  ],
+  [
+   "tv3_h6",
+   "9c93573a27ec"
+  ]
+ ],
+ "labels": {
+  "Pool_8f87b735::Pool.redeem(uint256)#B0": {
+   "class": "②",
+   "why": "redeemInternal 의 require(allowed == 0): allowed = redeemAllowed → controller.redeemAllowed() 반환이 빈칸(contract_receiver_return, tool) → mock 기본 반환 1 → '1' 로 revert — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나)). 앞 자리(getBorrowRate 가 0x…01 로 가던 곳)는 기본 주소 0xD0001 로 지나감",
+   "run": "t1b_b13_h6",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "1",
+    "loc": "Liquidity/Lender.sol:2838:54"
+   }
+  },
+  "Pool_8f87b735::Pool.redeemUnderlying(uint256)#B0": {
+   "class": "②",
+   "why": "redeemInternal 의 require(allowed == 0): allowed = redeemAllowed → controller.redeemAllowed() 반환이 빈칸(contract_receiver_return, tool) → mock 기본 반환 1 → '1' 로 revert — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나)). 앞 자리(getBorrowRate)는 기본 주소 0xD0001 로 지나감",
+   "run": "tv3_h6",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "1",
+    "loc": "Liquidity/Lender.sol:2838:54"
+   }
+  }
+ }
+}

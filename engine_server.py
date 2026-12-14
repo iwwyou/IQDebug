@@ -215,6 +215,7 @@ def evaluate(r: Req) -> dict:
         "diagnostics": [asdict(d) for d in ev.diagnostics],
         "slotCells": ev.slotCells,     # (2026-11-27) 변수 방식 입력이 고른 칸 — 화면의 "지금 → 칸"
         "appliedInputs": ev.appliedInputs,  # 0 = 입력 없이 적용(모든 진입 값 ⊤)
+        "termination": ev.termination,  # (2026-12-14, DECISIONS C-37) C3 종료 양상(v1 범위 기준)
     }
 
 

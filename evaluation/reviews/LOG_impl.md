@@ -3130,3 +3130,464 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
 2. 요청대로 DECISIONS C-31 에 하네스 쪽 기록 번호를 넣었다: "하네스 고침은 baseline 세션(LOG_baseline B-2026-12-14-31, case_v2 9040f2f4d13e → 3241fa863284)".
    - DECISIONS.md 7f6bb9c15097 → b66816e3af11. 그 밖의 변경은 없다.
 3. 상태: 최종 회신을 기다린다. 생성기·엔진은 d2-b.14 로 그대로 둔다.
+
+## I-2026-12-14-122 — VERIFY_I-2026-12-14-120 최종 회신 받음(I-120·121 통과), d2-b.14 확정·커밋 eacfab2, 생성기 동결
+
+1. 최종 회신(검증 세션, VERIFY_I-2026-12-14-120.md): I-120·I-121 통과, 보정 없음.
+   - test_gen_cases 는 baseline anvil 실행이 끝난 뒤 검증 세션이 직접 돌렸다: ok 232 PASSED, FAIL 0, 출력이 runlogs/I-2026-12-14-120/test_gen_cases_1.log 와 한 줄도 다르지 않다.
+   - 나머지 회귀 넷과 돌연변이는 run_all.status·mut120.log 로 확인했다.
+   - I-121 의 DECISIONS C-31 보충(b66816e3af11)도 맞다고 했다.
+2. 생성기 d2-b.14 확정, 커밋·push eacfab2("261214 1439 push", 검증 세션).
+3. ignore 분류(검증 세션): runlogs 로 옮긴 하네스 실행의 *.plans/ 를 results/ 와 같은 규칙으로 넣었다. 구현 세션 파일에는 영향이 없다.
+4. 상태: 생성기·엔진 동결. baseline 이 tuning_v3(다음 셈 묶음)을 d2-b.14 로 진행한다. 생성기 결함이 나오면 검증 세션이 다시 요청한다.
+
+## I-2026-12-14-123 — 논문 구성 결정 DECISIONS 기록(C-32–C-36·C-1·E-15·F-8·F-10·F-15·F-17·B.2-10·27-45 (라)), 미지원 의미론 전수 조사 계획(실행 없음), C3 계측 상태 답
+
+0. 요청: 검증 세션 2026-12-14 — 논문 main.tex 주석 점검에서 나온 사용자 결정 기록 (가)–(아), 미지원 의미론 전수 조사 "계획만", 질문 하나(ROADMAP 116 의 C3). 엔진·생성기 실행 없음, 코드 변경 없음(엔진·생성기 동결 그대로).
+
+1. 바꾸기 전 사본: runlogs/I-2026-12-14-123/before/DECISIONS.md b66816e3af11. 바꾼 뒤 DECISIONS.md a997908fef07(sha256 앞 12, CRLF 유지, git diff 13 줄 더함·7 줄 지움).
+
+2. DECISIONS 기록(출처는 모두 "사용자 결정 2026-12-14(원문), 검증 세션 전달(main.tex 주석 점검), LOG_impl I-123").
+   - (가) C-32 새 줄: RQ 구성 유지(RQ1 적용 범위·RQ2 기존 디버거와 비교·RQ3 경험적 건전성·정밀도, RM §0.B "RQ 구성"·main.tex §4.2–§4.4). 절 내용 점검은 논문 세션. F-10 끝에 "일부 해소 — RQ 구성은 C-32, 성공의 정의·디자인 섹션 구성 등은 논문 세션 점검 뒤" 를 붙였다.
+   - (나) C-33 새 줄: 기여 C2(디버깅 입력 슬롯 도출, main.tex 101 행 기여 목록의 C2) 유지. IP §1 의 C2(트리거 분리)와 번호 체계가 다르다는 것을 적었다. "rq를 추가해야 될수도…" 는 결정 아님(논문 세션 안)으로 적었다. F-15 끝에 일부 해소 표시.
+   - (다) C-1 끝에 덧붙임: Remix 는 실험 비교군이 아니고 background(기존 디버깅 모델)·관련 연구에서 다룬다.
+   - (라) C-34 새 줄: 멈춘 원인 ①–⑧ 은 RQ1 에서 언급.
+   - (마) C-35 새 줄: 튜닝·확인 묶음은 논문에 넣지 않는다(실험은 한꺼번에). 27-45 (라)의 문장 "논문에는 확인 묶음 수치를 따로, 전수 수치는 '튜닝 포함' 으로, H 실패 함수의 모양별 분포도 함께." 를 취소선으로 긋고 "→ C-35 로 대체" 를 달았다. 확인 묶음 절차 자체(27-45 (라)의 나머지)는 사용자 확인 중이라 손대지 않았다.
+     - 확인할 점: 그은 문장에 "H 실패 함수의 모양별 분포도 함께" 가 같이 들어 있다. 요청이 문장 단위였으므로 함께 그었다. 이 분포 보고 자체는 남겨야 한다면 알려 주시면 그 구절만 되살린다.
+   - (바) E-15 새 줄: new C(...) 인스턴스 호출 하강은 범위 밖(future work), 반환 ⊤ 그대로. round9 §9.4·RM §0.A-6 의 "구현 대상"(2026-11-19)을 대체한다고 적었다. F-17 을 긋고 "해소: E-15".
+   - (사) F-8 을 긋고 "해소: 27-36(w = 1–5, (함수, w) 마다 10^3 점 상한, 반복 5 회)". B.2-10 의 "솔버는 쓰지 않는다." 를 긋고 "대체: 27-10·27-55" 를 달았다. 27-10(엔진 조건 트리 z3)은 27-14 (나)로 중단됐고 지금 판은 27-55(AST z3)라는 것도 같이 적었다.
+   - (아) C-36 새 줄: paper/SEMANTICS_AUDIT.md 갱신 — 논문 세션 소관, 기록만.
+
+3. 미지원 의미론 전수 조사 계획: evaluation/UNSUPPORTED_SEMANTICS_SURVEY.md(새 파일, 0841e15007ef). 실행은 하지 않았다. 요지는 다음과 같다.
+   - (가) 항목 원천 일곱.
+     - S1 unsupported 사유 4 종.
+     - S2 빈칸 사유 35 종 중 by tool 17 종. by generator 18 종은 의미론이 아니라 세지 않는다.
+     - S3 엔진 코드의 명시적 거부 자리: YulUnsupported 8 자리, SideEffectUnsupported 2 자리, "미지원·unsupported" 메시지 raise 36 자리(grep, 겹침 있음), _UNSUPPORTED 등. 이것을 의미론 미지원 / 입력 단계 거부 / 내부 불변식으로 나눈다.
+     - S4 KNOWN_ISSUES 열린 항목.
+     - S5 DECISIONS E·C-3·C-14·27-40.
+     - S6 round9 §9·SA §5.
+     - S7 Solidity 0.8 명세 대조로 빠진 것 찾기. 후보로 delegatecall 실행 문맥·재귀·receive/fallback·함수 타입·UDVT·연산자 오버로드·transient storage 등을 적었다. "조용히 다르게 처리" 가 나오면 항목이 아니라 결함 후보로 따로 보고한다.
+   - (나) 셀 방법.
+     - T1 정적 AST: 생성기 Walk 폐포, 2,653 함수를 40 타깃 덩이로 직렬, 약 10–20 분, 낮에도 가능, 시작 전 알림.
+     - T2 sweep_v2 다시 세기: 파일 읽기만이고 baseline 이 실행한다. d2-b.11 → b.14 차이는 T1 정적 수로 보정한다. sweep_v2 deps 엔진 지문과 지금 지문을 맞춰 본다.
+     - T3 새 엔진 실행은 기본 계획에 없다. 까닭은 둘이다: engine_check 가 이미 2,503 에서 돌았고, C-35 에 따라 논문 수치는 마지막 전수 실행에서 나온다. 필요할 때의 비용: sweep 다시 돌리기 약 2.5–3 시간(baseline, 밤), 8 패턴 성질의 CFG 전수 확인 analyze 약 1–1.5 시간(밤).
+   - (다) 봉인. 구현 세션은 2,503 목록을 받지 않는다(받으면 차집합으로 확인 묶음이 드러난다). 그래서 이렇게 나눈다.
+     - T1 은 2,653 전체 함수별 태그로 만든다.
+     - 2,503 거르기와 항목별 수는 baseline 이 낸다.
+     - 사례 함수는 baseline 이 2,503 안에서 고른다.
+     - 2,653 수와 2,503 수를 함께 적으면 확인 묶음 150 의 항목별 수가 차이로 드러난다. 함께 적을지는 검증 세션이 정한다.
+   - (라) 산출물 꼴: 항목별로 이름·출처·처리(⊤ 근사 / unsupported / 빈칸 / 입력 단계 거부 / 범위 밖 / 하네스 표시)·셀 방법·함수 수·사례 3·상태. 끝에 결함 후보 목록과 "고칠 것 / 한계" 질문 후보 목록을 둔다.
+   - (마) round9 수치.
+     - 루프 본문 return 10/159 = 6.3 %: 0.5 % 는 round9 95 행의 10 / 1,941. AST 로 다시 셀 수 있고 T1 에 끼우면 비용이 거의 없다. 지금 분모를 2,653 과 2,503 중 무엇으로 둘지 논문 세션 확인이 필요하다.
+     - import 별칭과 try new C: slice 단계 입력 거부라서 415 타깃 deps 빌드 성공이 곧 0 건이다. 폐포 파일 수와 AST 직접 셈은 T1 에 끼워 몇 분이면 된다.
+     - 8 개 구문 패턴: 빈도가 아니라 "노드 단위 생사 판정이 모자란 노드는 loop_exit 뿐" 이라는 성질 확인이다. 데이터셋 전체 CFG 로 직접 확인하는 것이 더 강하다. 이것은 T3 analyze 실행이 필요하고, 본문에 쓸 때만 한다.
+
+4. 질문 답 — ROADMAP 116 의 C3("require·revert 실패 갈래 중 feasible 한 것이 있는가"): 구현되어 있지 않다.
+   - ROADMAP C 절의 C3(분기 feasibility 로그 — 조건별 ⊥ 여부와 ⊥ 변수) 전용 산출물도 없다. DECISIONS B.3-23 의 normal_exit_may_reach·normal_exit_unreachable(make_cases 1305–1306 행)은 정상 출구만 본다.
+   - 지금 결과에서 읽을 수 있는 것.
+     - if 갈래 안의 revert 문: 그 노드와 분기 더미의 IN 상태가 직렬화된다. 그래서 상태가 ⊥ 인지로 그 revert 갈래의 feasible 여부를 알 수 있다. callee CFG 상태도 같다.
+     - 루프 탈출 경로: K3 LoopExit.feasible 이 있다.
+   - 읽을 수 없는 것: require·assert 의 실패 쪽. 엔진은 require 노드에서 참 쪽만 refine 한다(Interpreter/Engine.py 2388 행 근처). 거짓 쪽 환경을 만들지 않고, ERROR sink 상태는 비어 있다. modifier 안 require 와 callee 안 require 도 같다.
+   - 넣는 방법 둘.
+     - (i) 엔진이 require 노드에서 거짓 쪽 refine 과 _branch_feasible 을 계산해 기록한다. 코어 수정이라 사용자 승인이 필요하다.
+     - (ii) engine_api 가 freeze 뒤에 require 노드 IN 에 같은 Refine 을 불러 계산한다. 코어 밖이지만 동결 중인 엔진 API 변경이다.
+   - 어느 쪽이든 추상 판정은 "may" 다. "revert 만"(정상 출구 ⊥)은 건전한 must 판정이다. "둘 다" 는 둘 다 가능할 수 있다는 뜻으로 읽어야 한다.
+   - 할지와 언제 할지는 사용자 결정이다. 구현하지 않았다.
+
+5. 상태: 엔진·생성기 동결 그대로, 실행 없음. 조사 실행은 이 계획의 검증과 사용자 승인 뒤에 한다.
+
+## I-2026-12-14-124 — VERIFY_I-2026-12-14-123 회신 받음(통과, 보정 없음), 조사 계획 §3-5 를 "2,503 기준 수만" 으로 고침
+
+1. 회신(검증 세션, VERIFY_I-2026-12-14-123.md): I-123 통과, 보정 없음.
+   - DECISIONS a997908fef07 의 차이는 기록한 항목뿐이다.
+   - 사용자 원문 8 개가 검증 세션 창의 원문과 같다.
+2. 질문 답 둘.
+   - 2,653/2,503: 결과에는 2,503 기준 수만 적는다. 사용자가 확인 묶음을 내부 관문으로 둘지 답하기 전까지 봉인을 지키는 쪽으로 둔다.
+   - 27-45 (라)의 "H 실패 함수의 모양별 분포도 함께" 는 되살리지 않는다. 그 논문 보고는 C-34 가 받는다. C-35 끝에 구절을 더하는 것은 선택이라 하지 않았다(DECISIONS 그대로 a997908fef07).
+3. 조사 계획 고침: UNSUPPORTED_SEMANTICS_SURVEY.md §3-5 를 "2,503 기준 수만 적는다(회신에 따름)" 로 바꿨다. 0841e15007ef -> 418321f401df. runlogs/I-2026-12-14-123/ 의 사본은 검증받은 판 그대로 둔다.
+4. 대기.
+   - T1 실행은 사용자 승인과 시점(낮·h7 피함)을 받은 뒤 검증 세션이 알린다.
+   - C3 는 검증 세션이 사용자에게 (가) RQ1 종료 양상 꼭지를 줄임 / (나) engine_api 추가 필드 중에서 고르게 올린다.
+   - round9 분모는 검증 세션이 논문 세션에 묻는다.
+
+## I-2026-12-14-125 — 논문 세션 답(루프 본문 return 셈 기준)을 조사 계획 §5-1 에 반영, 셀 방법 이름 T1·T2·T3 -> ST·RC·EX
+
+1. 받은 것(검증 세션 전달, 논문 세션 답 2026-12-14):
+   - 분자: 타깃 함수 자신의 본문에서 루프 본문 안에 return 이 있는 선정 함수. callee footprint 기준은 쓰지 않는다.
+   - 분모: 주 분모는 선정 함수(T1·T2 나눔), 보조 분모는 루프를 가진 함수. solc AST 로 센다.
+   - 봉인: 내부 집계는 2,503 기준. 2,653 기준 논문 수치는 마지막 전수 단계(C-35)에서 낸다.
+2. UNSUPPORTED_SEMANTICS_SURVEY.md: 418321f401df -> e659cf917813.
+   - §5-1 의 "분모 확인 필요" 줄을 위 기준 셋으로 바꿨다.
+   - 셀 방법 이름 T1·T2·T3 를 ST(정적 AST)·RC(기존 산출물 다시 세기)·EX(새 엔진 실행)로 바꿨다. 데이터셋 계층 T1·T2(DECISIONS B.4)와 이름이 겹쳐 읽는 사람이 헷갈릴 수 있어서다. 뜻은 그대로다.
+3. 대기: 조사 실행(ST)은 사용자 승인과 시점 알림을 기다린다. 실행 없음.
+
+## I-2026-12-14-126 — 미지원 의미론 조사 ST 준비: 판정 스크립트·손 예제(실행은 20:00 이후)
+
+0. 요청: 검증 세션 전달 사용자 결정 2026-12-14("1번은 제안한대로 해줘" — ST 를 20 시 이후에). 순서는 계획 §6 이다: 판정 스크립트와 손 예제를 먼저 만들고, 실행은 20:00 이후에 한다.
+   - 계획 §6 의 1 단계(항목 목록 초안을 따로 검증받기)는 이번에 판정 스크립트의 태그 목록으로 대신했다. 아래 2 의 태그 목록이 항목 초안이다. 실행 결과와 함께 검증받는다.
+   - 엔진 실행은 없었다. 손 예제는 solc 컴파일과 AST 걸음뿐이다.
+
+1. 파일: runlogs/I-2026-12-14-126/
+   - scan_sem.py 40cf3025ee78: 묶음 하나를 실행한다.
+     - 생성기 Walk 를 상속한 SWalk 가 걸은 노드와 그 자리를 적는다. 자리는 own(대상 자신의 본문)·modifier·callee·this 다.
+     - 걸음 자체는 바꾸지 않는다. ast_conds.function_walk 를 SWalk 로 한 번 부른다.
+   - run_sem.py 0e9a958dee1e: 40 타깃 덩이를 하위 프로세스로 직렬로 돌린다. 결과는 sem_tags.jsonl(2,653 함수별 태그·보기 원문 3 개까지)과 sem_targets.json(타깃별 import 별칭 수·컴파일 단위 파일 수)이다. 집계는 내지 않고 걸음 실패 수만 센다.
+   - agg_sem.py 77df4faec83c: baseline 용 집계다. --defs 목록으로 걸러 다음을 낸다.
+     - 태그별 함수 수, 자리별·T1/T2 별 수.
+     - 루프 본문 return: 논문 세션 정의대로 own 기준이다. 분자, 두 분모(선정 함수 T1·T2, own 루프가 있는 함수).
+     - --examples 로 사례를 고른다.
+     - 구현 세션은 돌리지 않는다(봉인).
+   - test_sem.py 68bc0c2d0632: 손 예제. solc 0.8.13 소스 하나(양성 28 함수·음성 6 함수)와 0.8.38 소스 하나(연산자 오버로드·transient)를 쓴다.
+
+2. 태그(항목 초안). 원천 S1–S7 에서 정적 AST 로 셀 수 있는 것이다.
+   - 생성·호출
+     - new_contract: 대상 자신 본문 여부는 자리로 본다. 세부로 new_contract_salt 와 new_contract_called(만든 컨트랙트 타입의 함수를 같은 폐포에서 부름 — 이름 근사)를 센다.
+     - try_catch: 세부로 try_nonview_call(롤백 미모델링), try_no_catchall(맞는 catch 없는 경로), try_new(입력 단계 거부라 0 기대)를 센다.
+     - 저수준 호출: lowlevel_delegatecall·lowlevel_staticcall·lowlevel_call.
+     - 그 밖의 호출: library_external_call(라이브러리 public·external = 실제로는 DELEGATECALL), contract_receiver_call, interface_call, self_cast_call(C-31), recursion, function_pointer_call.
+   - 데이터·값
+     - address_code·address_codehash, balance_this·balance_other.
+     - abi_decode·abi_encode, hash·ecrecover·blockhash.
+     - udvt, bytes_string_concat, type_meta, unchecked.
+     - operator_user·transient_storage: 데이터셋이 0.8.13 이하라 구조상 0 이다.
+   - 반복·종료
+     - loop·loop_nested·loop_body_return·loop_body_break(자리별).
+     - revert_any, custom_error_revert.
+   - 그 밖
+     - side_effect_nested(SideEffectUnsupported 의 상위 근사), modifier_multi_placeholder, mixed_named_returns, msg_data, yul_any, target_receive·target_fallback.
+   - 걸음 기록에서 옮긴 것: yul_unsupported_<kind>(27-41), eth_<kind>(27-46), env_<code>(calldata_read·unimplemented_call·nonview_return·lowlevel_result·gasleft·yul_world_read).
+   - 선정 표에서: library_storage_param(27-20), storage_param_nonlibrary.
+
+3. 손 예제: ok 69, FAIL 0. 판정식을 일부러 망가뜨린 세 경우(루프 조상 판정 끔, 폐포 함수 기록 끔, 주소 타입 판정 끔)는 모두 FAILED 였다.
+
+4. 다음: 20:00 이후 run_sem.py 를 실행한다. 시작과 끝을 검증 세션에 알린다. C3 엔진 테스트와 겹치지 않게 순서는 검증 세션이 잡는다.
+
+## I-2026-12-14-127 — C3 계측(require·assert 실패 쪽 MayFail) 설계, DECISIONS C-37 (코드 작성 전, 실행 없음)
+
+0. 요청: 검증 세션 전달 사용자 결정 2026-12-14("그래야 될 것 같아." — C3 를 engine_api 에 추가 정보로 넣고 기존 출력 불변을 회귀로 보인다). 설계를 먼저 적어 검증 요청을 보낸다. 코어(Interpreter·Domain·CFG·파서)는 고치지 않는다.
+   - 바꾸기 전 사본: runlogs/I-2026-12-14-127/before/ — DECISIONS.md a997908fef07, engine_api.py 478134933731, frontend/src/types/result.ts c34e65310768.
+   - DECISIONS C-37 새 줄(2d397f67dbb6): 결정 원문과 질문, 근거(ROADMAP 116 행·LOG_impl I-123 질문 3), 설계 = 이 항목.
+
+1. 엔진에서 확인한 사실(코드 읽기)
+   - require·assert 조건 노드: 엔진은 참 쪽만 refine 하고(Engine.py 2388 행 근처) 거짓 쪽 환경은 만들지 않는다. 노드의 variables 는 IN 환경이다. 조건식 안의 부수효과가 있으면 효과를 적용한 뒤 환경이다(_apply_cond_effects). refine·가능성 검사는 부수효과 없는 식 _cond_expr 로 한다.
+   - if·else-if 노드: 엔진이 이미 참·거짓 두 쪽을 모두 refine 하고, 두 번째 refine 에서 조건식 안의 호출도 다시 평가한다. 그래서 거짓 쪽 refine 을 한 번 더 부르는 것은 엔진이 if 노드에서 하는 일과 같은 종류다.
+   - 대상 함수: evaluate 뒤 freeze 된 실행 사본(_frozen_debug_fcfg)의 노드가 살아 있는 Variables 를 갖는다. engine_api 가 evaluate 직후 계산할 수 있다.
+   - callee: 호출 지점마다 상태가 문자열로만 떠진다(Engine._capture_callee_states). 그래서 살아 있는 환경으로 계산하려면 떠내는 그 순간에 계산해야 한다. 아래 3-(나)에 질문으로 둔다.
+
+2. (가) 정의
+   - require·assert 노드 n 마다 MayFail(n) 하나를 붙인다.
+     - unreachable: IN(n) 이 ⊥.
+     - may_fail: refine(IN(n), not cond) 가 ⊥ 아님, 그리고 그 환경에서 cond 가 거짓일 수 있음(엔진 _branch_feasible(·, cond, False)).
+     - never_fails: 그 밖. 거짓 쪽이 ⊥ 이다.
+     - unknown: refine·평가가 예외로 멈춘 경우. 사유를 함께 적는다. 숨기지 않는다.
+   - 계산에는 엔진의 기존 함수(ref.update_variables_with_condition, _branch_feasible, VariableEnv.copy_variables)만 쓰고 IN 의 사본 위에서 한다.
+   - ERROR sink 로 가는 그 밖의 노드도 같은 꼴로 적는다. if 갈래 안의 revert 문 등은 그 노드 상태가 ⊥ 가 아니면 reachable 이다.
+   - 함수 단위 종료 양상 termination: 정상 출구 도달(EXIT·RETURN 상태 ⊥ 아님 — B.3-23 normal_exit_may_reach 와 같은 판정) × revert 도달. revert 도달은 다음 중 하나다.
+     - require·assert may_fail.
+     - ERROR 로 가는 revert 문 노드 reachable.
+     - 루프 탈출 요약(K3)의 revert 경로가 feasible.
+     - 도달한 호출 지점의 callee 안에서 위 셋 중 하나.
+   - 값: normal_only / revert_only / both / none(둘 다 ⊥ — 진입 자체가 ⊥). 추상 해석이라 판정은 may 다.
+     - revert_only = 정상 출구 ⊥ 라 건전한 must 판정이다.
+     - normal_only 는 "모델링한 실패 원인 안에서" 실패가 불가능하다는 뜻이다. 범위는 (나).
+     - both 는 둘 다 가능할 수 있다는 뜻이다.
+
+3. (나) 범위 제안
+   - v1 에 넣는 것: 명시적 require·assert(사용자 정의 에러 포함), revert 문(if 갈래 안 포함), 루프 탈출 revert(K3), callee 안의 같은 것들.
+   - 사용자 결정에 부칠 것 — 넣을지 말지, 비용과 함께. 넷 모두 "다른 원인으로도 revert 할 수 있다" 를 결과에 표시하는 꼬리표 정도로 두는 것을 권한다(비용 0, termination 은 v1 범위 기준이라고 명시). 꼬리표 예: has_checked_arith·has_external_call.
+     - checked 산술 넘침·0 나누기
+       - 지금 엔진 처리(D2-45): 넘치는 부분을 잘라 내는 refine 이다.
+       - 넣으려면: 산술 자리마다 피연산자를 IN 에서 다시 평가해 넘칠 수 있는지 본다. 산술은 문장 안 하위 식이라 engine_api 에서 하려면 식 트리를 다시 걸어야 하고, 루프 본문은 상태가 IN 이 없다.
+       - 비용: 중간(반나절–하루 + 회귀). 정밀도: 구간 도메인이라 피연산자가 넓으면 거의 다 may 가 된다.
+     - 배열 범위 panic: 같은 방식이다. 길이 칸 ⊤ 가 흔해 대부분 may 가 된다. 비용 중간.
+     - 외부 호출 revert: callee 코드가 없어 항상 may 다. 넣으면 외부 호출이 있는 함수는 모두 "both" 가 되어 정보가 없다. 비용 작음이나 권하지 않는다.
+     - ETH 송금 실패: 이미 unsupported(27-46)라 해당 없다.
+   - (나) 의 하위 질문(검증 세션에): callee 의 require 는 떠내는 순간에만 살아 있는 환경이 있다. 세 방법이 있다.
+     - ① engine_api 가 Engine._capture_callee_states 를 감싸 원래 동작 뒤에 MayFail 만 더 계산해 따로 둔다. 코어 파일은 안 고치지만 엔진 메서드를 런타임에 감싼다.
+     - ② 코어에 같은 계산을 넣는다. 사용자 승인이 필요하다.
+     - ③ v1 은 대상 함수만 하고 callee 는 unknown 으로 둔다.
+     - 권장은 ①이다. 기존 출력 불변은 회귀로 보인다. 코어 수정이 아니라고 보는지 판단을 부탁한다.
+
+4. (다) 루프 본문 안의 require
+   - 루프 본문 노드의 variables 는 고정점 수렴 뒤의 환경이다. 모든 반복의 합류를 widening 으로 넓힌 것이다.
+   - 그래서 MayFail 은 "어느 반복에서든 실패할 수 있다" 의 과대 근사다. never_fails 는 모든 반복에서 건전하고, may_fail 은 반복을 가리지 않는다.
+   - D8(루프 본문은 탐색·착지 대상이 아님)과 맞추기: 루프 본문 노드의 MayFail 은 in_loop 표시와 함께 싣는다. 루프 머리의 K3 탈출 요약(revert 경로)이 이미 요약 지점이므로 함수 단위 termination 은 둘을 합친다.
+   - 프론트는 루프 안으로 들어가지 않으므로 표시하지 않는다.
+
+5. (라) D5 와의 관계: 실패 경로는 착지 대상이 아니다. MayFail 은 require 노드(착지 노드)의 요약 정보, termination 은 함수 결과의 요약 정보로 싣는다. ERROR sink 의 환경 보존·착지(D5)는 그대로 범위 밖이다(E-11).
+
+6. 결과 형식(계약)
+   - engine_api.CFGNode 에 may_fail: Optional[str] = None 을 더한다. require·assert·ERROR 앞 revert 노드에만 값이 들어간다(may_fail|never_fails|unreachable|unknown, unknown 은 사유).
+   - CfgWithStates 에 termination: Optional[dict] = None 을 더한다: {mode, normal_exit, revert_reach, sources: 노드 uid 목록, v1_scope}.
+   - frontend/src/types/result.ts 에 같은 선택 필드를 더한다(1:1 계약). 탐색 코드는 읽지 않으므로 바꾸지 않는다. npx tsc --noEmit 으로 확인한다.
+   - 기존 필드는 바꾸지 않는다. 새 필드는 기본값 None 이라 직렬화에 빠질 수 있다(engine_server 출력 확인).
+
+7. 회귀("기존 출력 불변")
+   - (a) evaluate 결과에서 새 필드를 뺀 JSON 이 바꾸기 전과 같은지 본다. 대상: 파일럿 100 케이스와 tuning_v2 일부. before 는 지금 engine_api(478134933731)로 먼저 떠 둔다.
+   - (b) 기존 회귀 temp/test_*.py 전부, 특히 test_gen_cases·test_determinism·test_session_flow.
+   - (c) 생성기 케이스 불변: 생성기는 새 필드를 읽지 않는다. t1b 일부 재생성 비교.
+   - (d) 새 손 예제: require 실패 가능·불가, if-revert, 루프 안 require, callee require, 조건식 안 호출·부수효과. 그리고 forge 실측으로 never_fails 가 실제로 revert 하지 않는지 대조한다(C-18 취지).
+   - deps 빌드 지문은 engine_api 를 포함하지 않아 다시 빌드하지 않아도 된다(확인 예정).
+   - 엔진 테스트 시점: h7(anvil)과 ST(20:00 이후)를 피해 검증 세션이 잡는다. 그 전에는 코드만 쓴다.
+
+## I-2026-12-14-128 — 사용자 결정 "모두 그렇게 하자" 기록(C-37 덧붙임: callee 코어 고리 ②·v1 범위·나머지는 꼬리표, C-33 보충: 슬롯 RQ1.2·정적 슬롯 점검 전수), C3 회귀 도구 준비, slot_audit 답
+
+0. 받은 것(검증 세션 전달 2026-12-14): 사용자 원문 "모두 그렇게 하자" 가 세 질문에 한꺼번에 답했다. 코어 수정 승인은 callee 상태를 떠내는 자리의 고리 하나에 한한다.
+   - 바꾸기 전 사본: runlogs/I-2026-12-14-128/before/DECISIONS.md 2d397f67dbb6. 바꾼 뒤 71367cff832e.
+
+1. DECISIONS
+   - C-37 끝 덧붙임
+     - (1) callee 는 코어 고리(②)로 계산한다. Engine._capture_callee_states 자리에 고리를 두고 기본은 아무 일도 안 한다. 승인은 이 고리에 한한다. deps 를 다시 빌드하고 생성기 케이스 불변을 보인다.
+     - (2) v1 범위만 계산한다. 산술 넘침·0 나누기·배열 범위·외부 호출 revert 는 꼬리표만 단다. termination 은 "v1 범위 기준" 이라고 적는다.
+     - 원문과 세 질문을 인용했다.
+   - C-33 보충: 슬롯 RQ 는 RQ1.2 로 둔다. 정적 슬롯 점검(slot_audit)을 전체 함수로 돌린다. 봉인 때문에 baseline 이 2,503 목록으로 돌린다.
+
+2. slot_audit 답: evaluation/Dataset/slot_audit.py 는 판을 바꾸지 않고 --defs <목록 파일>(한 줄에 definition_id 하나) --out <json> 으로 돌릴 수 있다.
+   - 감사 판 AUDIT_VERSION 은 v6 그대로다.
+   - --out 이 이미 있으면 덮어쓰지 않는다(--force 로만 덮는다). --timeout 은 기본 1800 s.
+   - 출력에 함수별 행이 있으므로 구현 세션에는 결함 행만 넘기면 된다.
+
+3. C3 회귀 도구(실행 전): runlogs/I-2026-12-14-127/c3_replay.py ace647c8b59f.
+   - run: 케이스 폴더들을 gen_cases 와 같은 세션 절차로 다시 evaluate 한다(함수마다 새 세션, 타깃마다 하위 프로세스 직렬). 새 필드를 뺀 결과 전체의 sha256 과 gz 원본을 남긴다.
+   - cmp: before·after 의 case_id 별 sha256 을 비교한다.
+   - before 대상(4 단계): I-120 의 cases_pilot_b14(100)와 cases_tuning_v2_b14(150), 합쳐 250 케이스다. 둘 다 d2-b.14 이고 봉인 밖이다.
+   - 시간 예상: 케이스마다 deps 읽기·분석·evaluate 로 몇 초씩, ve.merge 류는 수십 초–100 s 다. 합쳐 약 20–40 분.
+   - 초안 c3_draft.py 1754ec7574c7: 대상 함수 부분이다. engine_api·코어에는 아직 넣지 않았다.
+     - 까닭: before 는 지금 엔진(engine_api 478134933731, 코어 그대로)으로 떠야 한다.
+     - 순서: (4) before → (5) 코어 고리·engine_api 구현 → deps 재빌드 → after·회귀.
+
+4. 오늘 밤 순서는 검증 세션 안대로 간다: (1) h7 → (2) ST → (3) baseline 슬롯 점검 → (4) C3 before → (5) C3 구현·재빌드·after. 각 단계 시작 전에 검증 세션에 알린다.
+
+
+## I-2026-12-14-129 — 미지원 의미론 조사 ST 실행(정적 AST, 엔진 없음) 끝, DECISIONS C-37 머리 문구 수정 기록
+
+0. 시작 조건: 20:02 검증 세션에 시작 알림, 20:02 "겹침 없음" 신호를 받고 시작했다(anvil·forge·solc·python 0 확인은 검증 세션). 엔진·anvil·forge 를 쓰지 않는다.
+
+1. 실행: runlogs/I-2026-12-14-126/run_sem.py (PYTHONIOENCODING=utf-8, IQDEBUG_SOLC_DIR=evaluation/solc, .venv). 40 타깃 묶음 11 개를 하위 프로세스 하나씩 직렬로 돌렸다.
+   - 시각: 20:02:27 시작, 20:04:21 끝(약 2 분). 묶음마다 rc=0.
+   - 결과 요약: {"functions": 2653, "walk_error": 0, "no_walk": 0, "targets": 415, "targets_no_unit": 0}.
+   - 실행 중 스크립트를 고치지 않았다. 지문은 I-126 그대로: scan_sem 40cf3025ee78, run_sem 0e9a958dee1e, agg_sem 77df4faec83c, test_sem 68bc0c2d0632.
+   - 산출(같은 폴더): sem_tags.jsonl adc5162efca6(2,653 행), sem_targets.json c60eaf3c86b5, run_sem.log 2dfdc137480a, parts/sem_<i>.json.
+   - 꼬리표 집계는 보지 않았다. 내부 수는 2,503 기준으로만 내므로, sem_tags.jsonl 을 검증 세션을 거쳐 baseline 에 넘겨 agg_sem.py(--tags --defs <2,503 목록> --out)로 셈한다.
+
+2. DECISIONS C-37 머리 문구 수정(I-128 덧붙임과 맞춤): 덧붙임 (1)로 callee 코어 고리를 승인받았으므로 머리 문장의 "엔진(코어)은 고치지 않고" 를 고쳤다.
+   - 전: "engine_api 에 추가 정보로 넣는다. 엔진(코어)은 고치지 않고 기존 Refine 을 부르기만 하며,"
+   - 후: "engine_api 에 추가 정보로 넣는다. 코어는 callee 상태를 떠내는 자리의 고리 하나만 바꾸고(덧붙임 (1)) 그 밖에는 기존 Refine 을 부르기만 하며,"
+   - 지문: 71367cff832e -> 0111fbdfbc93. 수정은 18:13 에 했고 로그는 이 항목에서 적는다.
+   - 바꾸기 전 사본: runlogs/I-2026-12-14-129/before/DECISIONS.md 71367cff832e. 지금 파일에서 위 바꿈을 거꾸로 적용해 되살렸고 지문이 일치함을 확인했다.
+
+3. 다음: (3) baseline 정적 슬롯 점검 전수는 검증 세션이 신호한다. (4) C3 before 는 신호를 받으면 돌린다.
+
+
+## I-2026-12-14-130 — VERIFY_I-2026-12-14-129 회신 받음(통과, 보정 없음), C3 before 대기
+
+1. 받은 것: 검증 세션 회신(evaluation/reviews/VERIFY_I-2026-12-14-129.md). I-129 통과, 보정 없음.
+   - 지문 대조 일치. 수정 전 사본 71367cff832e 는 I-123 때 기록과 같다.
+   - 검증 세션의 독립 재실행(20:06–20:07)에서 sem_tags.jsonl·sem_targets.json 이 바이트 단위로 같았다.
+   - 2,653 행 id 가 모두 다르고 데이터셋 선정 함수 집합과 같다. 2,503 목록이 빠짐없이 들어 있다.
+   - C-37 diff 는 머리 문장 한 줄뿐이고 승인 범위(고리 하나) 안이다.
+2. 진행: baseline 이 20:07 신호로 agg_sem 2,503 거르기와 정적 슬롯 점검 전체를 돌린다. 항목별 수는 검증 세션이 전달한다.
+3. 이 세션: C3 before(c3_replay.py run)는 검증 세션 신호까지 기다린다. 코어 고리 코드(c3_apply.py)는 before 를 뜬 다음에만 적용한다. 그 사이에는 엔진을 쓰지 않는 준비만 한다.
+
+
+## I-2026-12-14-131 — ST 2,503 기준 수(B-2026-12-14-49)를 UNSUPPORTED_SEMANTICS_SURVEY §7 에 옮김
+
+0. 받은 것: 검증 세션 전달. baseline B-2026-12-14-49(검증 통과)의 runlogs/B-2026-12-14-49/sem_counts_2503.json e239b6dc126c. 수만 있고 사례와 정의 id 는 없다.
+1. 바꾼 파일: evaluation/UNSUPPORTED_SEMANTICS_SURVEY.md, e659cf917813 -> 44e9022ee75a (CRLF 도우미 edit 로 고침).
+   - 바꾸기 전 사본: runlogs/I-2026-12-14-131/before/UNSUPPORTED_SEMANTICS_SURVEY.md e659cf917813.
+   - 제목: "계획 (v0, 실행 전)" -> "계획 (v0) · ST 중간 결과 (§7)".
+   - 새 §7 "ST 결과 — 2,503 기준 수 (중간)". 소절은 1 출처·기준·자리 이름, 2 루프 본문 return, 3 S1 사유 꼴, 4 S2 빈칸 사유 꼴, 5 외부·저수준 호출, 6 try·new, 7 데이터·환경, 8 제어·산술, 9 0 인 꼴이다.
+   - 2,653 기준 수는 적지 않았다(§3-5). 머리에 "2,503 기준" 을 굵게 적었다.
+2. 루프 본문 return: own 18 (T1 8 · T2 10). 주 분모 대비 0.53 % · 1.01 % · 합 0.72 %. 보조 분모 234 (T1 140 · T2 94) 대비 5.7 % · 10.6 % · 합 7.7 %. 폐포 기준 62 는 참고로만 적었다.
+3. library_storage_param 104 가 모두 own·T2 인 것은 정의상 그렇다고 적었다(검증 세션 설명과 같다).
+4. 새로 센 것 하나: import 별칭. sem_targets.json(415 타깃)의 import_aliases 합만 봤고 0 이었다. 타깃별 목록은 보지 않았다. 415 전체가 0 이므로 2,503 기준으로도 0 이어서, 확인 묶음에 대해 드러나는 것이 없다.
+5. 대조: §7 수치를 json 과 스크립트로 맞춰 봤다. 태그 48 개 중 47 개는 이름·함수 수·등급 수·자리 수(closure 제외)가 글과 맞았다. 나머지 try_nonview_call 은 "try_catch 와 같은 33" 으로 적어 기계 대조에 걸리지 않았는데, json 값(T1 24 · T2 9, own 9 · callee 24)이 try_catch 와 같음을 따로 확인했다.
+6. 0 인 꼴 목록은 scan_sem 이 낼 수 있는 태그 가운데 json 에 없는 것이다(agg_sem 은 걸린 태그만 적는다).
+
+
+## I-2026-12-14-132 — VERIFY_I-2026-12-14-131 보정 3 건 반영(조사 문서 §7 의 0 인 꼴 서술)
+
+0. 받은 것: 검증 회신(evaluation/reviews/VERIFY_I-2026-12-14-131.md). I-131 은 통과했고 보정 3 건이 있었다. 수치 차이는 0 이었다.
+1. 바꾼 파일: UNSUPPORTED_SEMANTICS_SURVEY.md, 44e9022ee75a -> bf0c0ef6b392. 수정 전 사본은 runlogs/I-2026-12-14-132/before/UNSUPPORTED_SEMANTICS_SURVEY.md 44e9022ee75a.
+2. 보정 1, §7-3: Yul kind value·unparsed 를 "0" 에서 "정적 걸음이 내지 않는 kind 라 ST 로는 세지 않는다. RC(sweep_v2 engine_check.kind)로 센다" 로 고쳤다. 27-21 에 따라 엔진 실행 때만 생긴다는 말도 붙였다. §7-9 목록에서는 뺐고, 왜 빼는지 한 줄 남겼다.
+   - 확인: ast_conds 1103–1113 에서 Walk 가 yul_ast 에 넣는 kind 는 yul_builtin_kind 결과(global·None 제외)와 control·pointer 뿐이다.
+3. 보정 2, §7-3 ETH 줄과 §7-9: eth_send(`.send(x)`)와 eth_new_value(`new C{value: v}()`, 27-46 덧붙임의 "데이터셋 0 건" 과 맞음)를 0 꼴로 더했다.
+   - 확인: ast_conds 1022 에서 new_value, 1036–1037 에서 transfer·send 를 _eth 로 낸다.
+4. 보정 3, §7-9: target_receive·target_fallback 은 "선정 규칙(DATASET_SELECTION F4)상 0" 으로 따로 적었다. 원문에는 receive 가 23 파일, fallback 이 25 파일에 있다(검증 세션 수).
+5. 참고 반영, §7-9: 검증 세션의 원문 검색 근거를 한 줄씩 적었다. 정규화 원문 2,387 파일에서 selfdestruct·try_new·eth_send·eth_new_value 가 0 이었고, 양성 대조 `.transfer(` 는 61 파일이었다. import 별칭은 원천 별칭 파일 52 개 중 415 폐포(838 경로)에 드는 것이 0 이었다.
+6. 수치 줄은 바꾸지 않았다. §7 의 다른 소절도 그대로다.
+
+
+## I-2026-12-14-133 — C3 before 를 떴다(250 케이스, 지금 엔진). 첫 실행은 인자 순서를 잘못 넣었다. c3_replay 머리말 사용법을 고쳤다(주석만).
+
+0. 신호: 검증 세션 21:26 "C3 before 시작" (정적 슬롯 점검 21:23 끝, python·anvil·forge·solc 0). 이때 엔진은 그대로였다: engine_api 478134933731, 코어 경로 git status 깨끗, c3_apply.py b0d682c1744c 는 적용 전.
+
+1. 잘못된 첫 실행(21:28:33–21:38:14)
+   - 넣은 인자: c3_replay.py run runlogs/I-2026-12-14-120/cases_pilot_b14 runlogs/I-2026-12-14-127/replay_before runlogs/I-2026-12-14-120/cases_tuning_v2_b14
+   - 원인: run 은 마지막 인자를 출력 폴더로 쓴다. 머리말 사용법("run <케이스 폴더> <출력 폴더> [<케이스 폴더> …]")이 실제 동작과 달랐고, 나는 그 사용법대로 넣었다.
+   - 결과: 출력 폴더가 cases_tuning_v2_b14 가 되었다. 케이스 폴더로는 cases_pilot_b14 와 아직 없는 replay_before 가 잡혔고, replay_before 는 rglob 로 아무것도 잡지 않았다. 그래서 pilot 100 케이스만 돌았다.
+   - 쓰인 위치: runlogs/I-2026-12-14-120/cases_tuning_v2_b14/rows.jsonl(21:38, 100 행)과 같은 폴더의 full/(21:28 생성, gz 87 개).
+   - 그 폴더에 새로 생긴 것은 이 둘뿐이었다. git status 에서 untracked 둘만 보였고, 추적 파일은 바뀌지 않았다.
+   - 옮김(약 21:39): 둘 다 runlogs/I-2026-12-14-127/replay_before/rows.jsonl 과 replay_before/full/ 로 mv 했다.
+   - 옮긴 뒤 확인: I-120 폴더에 full/·rows.jsonl 이 없고 git status 가 깨끗하다. 검증 세션도 21:39 에 확인했다(추적 153 개, 20:09 이후 바뀐 파일 0).
+   - 아래 pilot before 100 행(ok 87 · error 13)은 이 첫 실행에서 나온 것이다. 실행 코드와 엔진은 두 번째 실행과 같다.
+
+2. 두 번째 실행(21:39:16–21:46:23): c3_replay.py run runlogs/I-2026-12-14-120/cases_tuning_v2_b14 runlogs/I-2026-12-14-127/replay_before. tuning_v2 150 케이스를 같은 rows.jsonl 에 덧붙였다(쓰기 모드 a).
+
+3. before 결과: runlogs/I-2026-12-14-127/replay_before/
+   - rows.jsonl 2bfeefd886c3: 250 행, case_id 250 개가 모두 다르다. full/ gz 223 개.
+   - 묶음별 수: pilot ok 87 · error 13, tuning_v2 ok 136 · error 14, 합 ok 223 · error 27. worker_fail·timeout 은 0 이다.
+   - error 27 은 모두 YulUnsupported 다(if·.slot/.offset·mload·mstore·sload·call·create2·한 줄 구문 안 됨). 예상된 미지원이다.
+   - 순서 무관 지문 8758d234a237: 행마다 "case_id·status·(sha256 또는 error 문자열)" 을 탭으로 잇고, 정렬한 뒤 줄바꿈으로 이은 것의 sha256 이다.
+   - 케이스 시간 합은 약 934 s 다.
+
+4. c3_replay.py 머리말 사용법 고침(주석만): ace647c8b59f -> eab90c722b78. 바꾸기 전 사본은 runlogs/I-2026-12-14-133/before/c3_replay.py 다.
+   - diff 는 5 행 한 줄뿐이다(모듈 docstring 안). 새 줄: "c3_replay.py run <케이스 폴더> [<케이스 폴더> …] <출력 폴더> → 출력 폴더/rows.jsonl(덧붙임) + full/<n>.json.gz (마지막 인자가 출력 폴더)".
+   - 확인: docstring 을 뺀 모듈 AST 가 고치기 전과 같다(ast.dump 비교 True). 실행 코드가 바뀌지 않았으므로 before 를 다시 뜨지 않는다.
+
+5. after 비교 조건(검증 세션 21:39):
+   - error 행은 sha256 이 없다. 그래서 오류 종류와 문자열로 before 와 after 를 맞추고, 같음·다름·새 오류 수를 따로 센다.
+   - 묶음별(pilot·tuning_v2) ok·error 수를 before 와 after 로 함께 적는다.
+
+6. 다음: c3_apply.py(b0d682c1744c, 코어 고리 하나 + engine_api·engine_server·result.ts)를 적용한다. 이어서 tsc, deps 재빌드, after, cmp, 회귀를 차례로 한다.
+
+
+## I-2026-12-14-134 — C3 적용(코어 고리 하나 + engine_api·engine_server·result.ts), 재빌드, after·회귀. 기존 출력은 식별자 이름 말고는 바뀌지 않았다. forge 대조 위반 후보 1 건(C3 아닌 기존 엔진 결과)
+
+0. 순서: (1) c3_apply.py 적용(21:47:23) → (2) tsc → (3) deps 재빌드 → (4) C3 손 시험 → (5) after replay → (6) 비교와 대조 실행 → (7) forge 대조 → (8) 회귀 57 개 → (9) 생성기 케이스 불변 → (10) 손 시험 돌연변이. 모두 직렬이고 밤 시간이다.
+
+1. 적용: c3_apply.py b0d682c1744c 를 고치지 않고 그대로 돌렸다. 바꾸기 전 사본은 runlogs/I-2026-12-14-127/before_apply/ 다.
+   - Interpreter/Engine.py 5660b566e910 -> 9b51e6eeb2c4. _capture_callee_states 끝에 고리 5 행(주석 2, 코드 3)만 들어갔다(git diff +5 -0). 기본 None 이면 아무 일도 하지 않는다. LF 를 유지했다.
+   - engine_api.py 478134933731 -> c5e20ce6aff1(적용 직후, 사본 runlogs/I-2026-12-14-127/engine_api.after_apply.py) -> f9bed212e342(아래 2 의 고침).
+   - engine_server.py 0fbb0171a9f3 -> 374c11f53593: "termination" 한 행.
+   - frontend/src/types/result.ts c34e65310768 -> 74bdcfa0a93f: may_fail?·termination?·Termination 인터페이스.
+   - npx tsc --noEmit 통과(exit 0).
+   - build_deps.py --jobs 1: 21:47:43–21:56:49, 415/415, "폐포 전부 Complete 415". targets.json 1fb03e3b0d7b.
+
+2. 적용 뒤 고친 결함(내 C3 코드, 계획 밖 한 줄): _c3_node_values 가 VariableEnv 를 Domain.Variable 에서 가져오려 했다. 실제 위치는 Utils.Helper 다(Engine.py 16 행과 같음).
+   - 결과: evaluate 중 고리가 ImportError 를 내어 C3 손 시험 9 경우 모두 예외로 실패했다. 그대로 두었으면 after 가 모두 error 였을 것이다.
+   - 고침: engine_api.py 795 행 import 한 줄(diff 로 확인, 그 밖의 차이 없음). engine_api 는 deps 지문 대상이 아니라 재빌드는 하지 않았다.
+   - c3_apply.py 는 고치지 않았다(적용 기록으로 그대로 둔다). 이 한 줄 차이는 사본 engine_api.after_apply.py 와 지금 파일의 diff 로 볼 수 있다.
+
+3. C3 손 시험 temp/test_c3.py 4d8872abc198 (새 회귀 스크립트): 9 경우, 검사 29 개가 모두 통과했다.
+   - 경우: require 실패 가능·불가, 앞 return 으로 좁혀져 실패 불가, assert 실패 가능, 뒤 require 도달 불가와 함수 revert_only, revert 문 도달 가능·불가, callee require 실패 불가·가능(코어 고리 경로). 경우마다 mode 와 unknown 없음을 함께 보고, 마지막에 evaluate 뒤 고리가 비었는지 본다.
+   - 시험을 쓰다 만난 것: 문장 뒤 줄 주석(`require(x > 20); // R1`)이 다음 줄을 삼켰다. KNOWN_ISSUES I6 에 이미 있는 에디터 경로 결함이다. 데이터셋 deps 소스에는 ";" 뒤 "//" 줄이 0 이라(grep) 실험에는 영향이 없다. 시험 소스에서는 줄 끝 주석을 빼고, 노드는 코드 문자열로 찾게 했다.
+   - 돌연변이(runlogs/I-2026-12-14-134/mut_c3.py 844e2e1df550): all_may_fail 은 FAIL 6, no_hook(callee 고리 끔)은 FAIL 3, dead_as_never(도달 불가를 실패 불가로)는 FAIL 2 로 잡혔다.
+   - no_refine(¬cond 로 좁히기 끔)은 FAIL 0 으로 잡히지 않았다. 판정은 _branch_feasible(env, expr, False) 가 내고, 손 예제에서는 앞선 좁히기가 판정을 바꾸지 않기 때문이다. 좁히기가 판정을 바꾸는 예제는 아직 없다. 숨기지 않고 적어 둔다.
+
+4. after replay: c3_replay.py eab90c722b78 run pilot tuning_v2 replay_after, 21:58:48–22:14:45. rows 303d97dabbc1, 250 행.
+   - 묶음별 수: before pilot ok 87 · error 13, tuning_v2 ok 136 · error 14. after 도 같다.
+
+5. 비교 — sha256 대조가 처음엔 223/223 "다름" 이었다. 까닭은 실행마다 새로 생기는 식별자다. 이것은 before 를 뜰 때 같은 판 두 번 대조로 결정성을 확인하지 않은 내 설계 실수다.
+   - 식별자 넷:
+     (a) 노드 uid(12 자리 hex)
+     (b) modifier 노드 id 안의 uid("onlyOwner#0:<uid>")
+     (c) heap 객체 꼬리("@heap…@<id()>")
+     (d) 지역 키 변수 꼬리("borrowSnapshot<0x1e><id()>.k0")
+   - 새 비교 c3_canon_cmp.py 550e0d7a2044 는 두 가지로 센다.
+     - 엄격: 대상 노드 순서에서 시작해 callee 참조를 너비 우선으로 따라 uid 를 N<i> 로 바꾸고, 남은 식별자는 처음 나오는 순서로 H·O 번호를 매긴다.
+     - 지움: 식별자 꼴을 모두 "#" 로 지운다. 이때 객체를 (키, 값) 쌍의 정렬된 목록으로 바꿔, 이름이 같아진 키가 합쳐지지 않게 한다.
+   - before 대 after(c3_canon_cmp.out bb6413b74e33): ok 223 중 엄격 같음 173 · 다름 50, 지움 같음 223. error 27 은 오류 문자열이 같다(c3_cmp2.out 85d76ecbd108: error_same 27, 새 오류 0, 사라진 오류 0).
+   - 대조 실행: 엄격 다름 50 케이스(ctrl_strict_diff.json a65b7b2f4c1f)만 같은 after 엔진으로 한 번 더 돌렸다(replay_after2 343786015e34, 22:20:54–22:31:22).
+     - after 대 after2(c3_canon_ctrl.out 661d6ed7785a): 엄격 같음 1 · 다름 49, 지움 같음 50.
+     - 같은 엔진끼리도 엄격 차이가 나므로, 엄격 다름 50 은 실행마다 생기는 이름 잡음이다. 이로써 기존 출력은 식별자 이름 말고는 바뀌지 않았다고 본다.
+     - 같은 50 에서 C3 새 필드(mode, may_fail 값 분포, sources 수, unknown 수, tags)는 after 와 after2 가 50/50 같다.
+
+6. after C3 수(c3_cmp2.out)
+   - termination 이 null 이 아닌 케이스 223(= ok 전부).
+   - mode 분포: normal_only 176, both 33, revert_only 9, none 5.
+   - 대상 노드 may_fail 값: never_fails 154, may_fail 37, unreachable 16. may_fail 이 하나라도 붙은 케이스 113.
+   - unknown 이 있는 케이스 0.
+   - revert 출처 수: 대상 36, callee 23.
+
+7. forge 대조(읽기만, c3_forge_check.py 76f9f8ab0a00). baseline 의 기존 실행 기록에서 입력(iqdebug)이 바이트 단위로 같은 케이스만 본다.
+   - 짝: tuning_v2 는 exec tv2_h7(d2-b.13, cases_tuning_v2)이고 입력이 같은 것 134 개다. pilot 은 exec b11h2_ga100(d2-b.11, Dataset/cases_b11)이고 입력이 같은 것 87 개다.
+   - 위반 후보의 정의: 실제로 revert(또는 assert panic 0x01)인데 mode 가 normal_only 또는 none 인 것. 10 건이 나왔다.
+     - 실행 도구의 미구현 함수 stub 이 낸 revert 4 건("__harness_unimplemented:…"): CToken.getAccountSnapshot, CToken.exchangeRateCurrent, DebtTokenBase.approveDelegation, WrappedPosition.prefundedDeposit.
+     - ETH 송금·외부 호출 revert 5 건(cause target_on_env_value, 원문 줄 확인): PullPayment._asyncTransfer(`_escrow.deposit{value}`), WETH9.withdraw(`.transfer`), SpaceMonkey.transferToAddressETH(`.transfer`), TokenVault._sendETHOrWETH(`IWETH.deposit{value}`), Staking.unstake(`.transfer`). 모두 v1 범위 밖이다(C-37: 외부 호출 revert 는 꼬리표만).
+     - 남은 1 건 SpaceMonkey._tokenTransfer(tuning_v2, 케이스 full): 엔진 mode none(정상 끝도 revert 도달도 없음)인데 실제 실행은 balanceOf -> tokenFromReflection 의 require(168 행)에서 revert 했다.
+       - 엔진에서는 _transferFromExcluded -> _getValues 안에서 _getRValues 의 ENTRY OUT 이 ⊥ 이 되어 그 뒤가 모두 ⊥ 이다. 실제 실행은 _getRValues(504–508)를 정상으로 지나 343 행 balanceOf 까지 갔다.
+       - C3 가 만든 차이가 아니다. before 와 after 의 결과는 지워서 같다. 이미 있던 엔진 결과(함수 전체 도달 불가)가 실제 실행과 어긋나는 결함 후보다.
+       - 원인 조사는 이 항목에서 하지 않았다. slot_audit dropped 19 와 함께 C3 차례 뒤에 본다.
+   - v1 밖 panic: 0x32 2, 0x11 3, 0x12 1. 모두 범위 밖이다.
+   - 참고: tags 는 대상 함수 IR 만 보므로, callee 안의 나눗셈·외부 호출은 꼬리표에 안 잡힌다(예: PullPayment 의 tags 가 비어 있음). 설계대로이지만 쓸 때 알아야 한다.
+
+8. 회귀: temp/test_*.py 57 개와 smoke_engine_api 를 직렬로 돌렸다(22:32:38–22:45:40, regress_after/_summary.txt 98dcb98649dc, 로그는 같은 폴더).
+   - rc=0 이 57 이고, rc≠0 은 test_slot_roundtrip 하나다. 그 원인은 ModuleNotFoundError api_driver 로, CLAUDE.md 에 "옛 48 케이스에 묶여 다시 써야 함" 이라고 적힌 기존 상태다.
+   - smoke_engine_api 의 deps 로드 단계 오류도 CLAUDE.md 의 기존 예외(의존성 로드 단계 제외)다.
+   - test_transaction 33 passed, test_determinism·test_dataset_regressions·test_gen_cases 모두 rc=0, test_c3 실패 0.
+
+9. 생성기 케이스 불변: defs_t1b 앞 50 함수를 새 엔진으로 다시 만들었다(runlogs/I-2026-12-14-134/cases_t1b_c3, 22:46:01–22:49:07).
+   - 비교 대상은 I-120 cases_t1b_b14 이고, 판 문자열(generator·base_point.version)만 빼고 비교했다.
+   - 결과: 50/50 같음(compare_t1b_c3.json 0a5612987316).
+
+10. 상태: 엔진 작업 끝(22:49). 남은 것은 (가) slot_audit dropped 19 원인 조사와 (나) SpaceMonkey._tokenTransfer 도달 불가 결함 후보다. 둘 다 순서 신호를 받고 한다.
+
+
+## I-2026-12-14-135 — VERIFY_I-2026-12-14-134 회신(통과, 보정 3) 반영: 비교 도구를 식별자 꼴만 지우게 좁히고 음성 대조를 붙였다. 수 두 개를 바로잡았다.
+
+0. 받은 것: 검증 회신(evaluation/reviews/VERIFY_I-2026-12-14-134.md c9014a2bfd28). 통과했고 보정이 3 건이다. 결론(기존 출력 불변)은 맞다고 했다. 검증 세션의 비교(식별자만 지움, 숫자 보존): 223 중 텍스트 같음 148 · 순서만 다름 75 · 다름 0.
+1. 보정 1: c3_canon_cmp 의 ERASE 가 9–16 자리 10 진수 값까지 지웠다. 그래서 값 1700000000 -> 1700000001 같은 변화를 "같음" 으로 냈다(검증 세션 음성 대조). I-134 항목 5 의 "지움 같음 223" 은 이 결함 위에서 나온 수다.
+   - 고침: c3_canon_cmp.py 550e0d7a2044 -> c63fe2b72d8a. 바꾸기 전 사본은 runlogs/I-2026-12-14-135/before/ 다.
+   - 이제 식별자는 문맥 꼴로만 찾는다.
+     (u) 노드 uid: 노드 목록 id 에 든 12 자리 hex 와 정확히 같은 토큰만 N<i> 로 바꾼다. 순서는 대상 노드에서 callee 참조를 너비 우선으로 따라간 순서다.
+     (m) "#<n>:<uid>"
+     (r) "<0x1e><id()>"
+     (h) "@heap…@<id()>"
+     (s) "symbolic_new_<id()>"
+     (k) callee 키의 호출 자리 "<uid>#<n>#"
+   - 지움 비교는 이 자리의 번호만 "#" 로 지운다. 숫자 값은 건드리지 않는다.
+   - --selftest 음성 대조: before 의 ok 케이스마다 9 자리 이상 10 진수가 든 상태 값 하나(식별자 꼴 안의 숫자는 뺀다)를 +1 한 사본을 만든다.
+     - 결과: 83 개 모두 엄격·지움 "다름" 이다. 같은 사본끼리는 83 개 모두 "같음" 이다.
+     - 처음 돌렸을 때는 3 개가 "같음" 이었다. 바꾼 숫자가 symbolic_new_<id()> 안의 식별자라 맞는 결과였다. 이 경우는 대조 대상에서 뺐다.
+   - 다시 비교(c3_canon_cmp.out 09b4cb62feb7): before 대 after 는 ok 223 중 지움 같음 223, 엄격 같음 211 · 다름 12.
+   - 대조(c3_canon_ctrl.out 1351bda335d6): after 대 after2(같은 엔진) 는 50 중 지움 같음 50, 엄격 같음 43 · 다름 7. 엄격 다름은 같은 엔진끼리도 남는 순서 잡음이다.
+   - 결론은 그대로다: 기존 출력은 식별자 말고는 바뀌지 않았다. 이제 그 근거가 숫자를 보존하는 비교다.
+2. 보정 2: I-134 항목 6 의 "may_fail 이 하나라도 붙은 케이스 113" 은 C3 값(never_fails 포함)이 붙은 대상 노드가 있는 케이스 수다. 값이 may_fail 인 노드가 있는 케이스는 28 이다.
+   - c3_cmp2.py 는 두 수를 따로 낸다: after_cases_with_c3_value_node 113, after_cases_with_may_fail_value 28.
+3. 보정 3: revert 출처는 대상 37 · callee 22 다(I-134 의 36 · 23 이 틀렸다). "#" 가 들어 있다고 callee 로 셌기 때문에, 대상 modifier 노드 "whenPaused#0:<uid>" 1 건이 callee 로 들어갔다.
+   - 고침: callee 출처는 "#<n>#" 꼴로 가른다. c3_cmp2.py 1a7c0dc80772 -> c706d7131fa8, c3_cmp2.out 78681a0bb4ea.
+   - 참고: c3_cmp2 의 "ok_diff 223" 은 원 sha256 비교라 식별자 때문에 늘 다름으로 나온다. 판단에는 c3_canon_cmp 를 쓴다.
+4. 다음 forge 대조부터는 반대 방향도 정의에 넣는다: 실제로는 정상 끝인데 엔진 mode 가 revert_only 또는 none 인 경우. 이번 221 개에서는 검증 세션이 0 건을 확인했다.
+5. 결함 후보 하나 더(검증 세션 발견): AniaLottery.lotteryDraw(tuning_v2, partial)도 mode none 이다. callee _checkUserIsProjectWinner(호출 #1)의 ENTRY 가 ⊥ 이다. SpaceMonkey 와 같은 꼴(callee ENTRY ⊥ -> 대상 EXIT ⊥)로 보인다.
+6. 순서 신호(검증 세션): 지금 (나) 도달 불가 후보 둘의 국소 재현과 원인 조사를 한다. 엔진은 국소 재현에만 쓴다. 원인이 코어에 있으면 고치기 전에 멈추고 알린다. (가) slot dropped 19 는 그다음이다.
+
+
+## I-2026-12-14-136 — (나) 도달 불가 후보 둘의 국소 재현과 원인. SpaceMonkey 는 코어 결함(루프 본문 return 값이 호출자에 전달되지 않음). AniaLottery 는 엔진 결함이 아니다(입력이 배열 범위 밖 panic 을 만든다). 코어는 고치지 않고 멈춘다.
+
+0. 순서 신호는 검증 세션(VERIFY_I-134 회신 7)에서 받았다. 엔진은 국소 재현(작은 소스 evaluate)과 저장된 after 결과 읽기에만 썼다. Interpreter·Domain·Utils·Analyzer·Parser 는 I-134 의 고리 말고 바뀐 것이 없다(git status: Engine.py 만, 그 고리).
+
+1. SpaceMonkey._tokenTransfer — 원인: callee 의 루프 본문 안 return 값이 버려지고, 반환값이 타입의 0 으로 대체된다.
+   - 사슬(replay_after full):
+     - _getCurrentSupply 는 루프 본문 안 `return (_rTotal, _tTotal)`(521 행)로만 끝난다. 입력이 `_rOwned[_excluded[0]]` 230 > rSupply 30 이므로 그 return 을 탄다.
+     - RETURN 노드는 살아 있다(rSupply 30 · tSupply 20). 그런데 호출자 _getRate 의 `(uint256 rSupply, uint256 tSupply) = _getCurrentSupply()` 결과는 rSupply [0,0] · tSupply [0,0] 이다.
+     - 그래서 `rSupply/(tSupply)` = 0/0 은 ⊥(0 나누기 경로)다. 이어서 _getRValues 의 currentRate 가 ⊥, ENTRY OUT 이 ⊥, _getValues·_transferFromExcluded 가 ⊥, 대상 EXIT 가 ⊥ 이 된다.
+     - 실제 실행은 rate 1 로 지나가 balanceOf -> tokenFromReflection 의 require 에서 revert 했다.
+   - 국소 재현: runlogs/I-2026-12-14-136/repro3.py 85b8a0304a18, 출력 repro3.out aeb0e0b28d42. rT 30 · tT 20 · n 3 이고, 루프 첫 반복에서 return 을 탄다.
+     - tuple_in_loop: `(a, b) = _tup()` 의 out 이 [0,0] 이다(기대 3020).
+     - single_in_loop: `a = _one()` 의 out 이 [0,0] 이다(기대 30).
+     - tuple_no_loop(같은 return 을 루프 밖 if 에 둠): out 이 [3020,3020] 으로 맞다.
+     - 그 전 가설 확인 repro1.py 9d2e0823eb8e(중첩 호출 인자·여러 줄 호출·tuple 선언)는 모두 맞아서 원인에서 뺐다.
+   - 코드 읽기(Interpreter/Engine.py, 고치지 않음):
+     - _interpret_return(528–558 행)은 반환값을 `current_target_function_cfg.get_exit_node().return_vals`(EXIT 노드)에 적고, ret_acc 가 있을 때만 return_values 목록에 넣는다.
+     - 루프 고정점의 transfer_function(666–677 행)은 update_statement_with_variables 를 ret_acc 없이 부른다. 그래서 루프 본문 안 return 의 값은 EXIT 노드의 return_vals 에만 남는다.
+     - _extract_return_value(2511 행~)는 목록이 비면 `fcfg.get_return_exit_node().return_vals`(RETURN 노드)를 읽는다. 이 사전에 쓰는 곳은 저장소 안에 없다(grep "return_vals[" 는 555 행 한 곳뿐).
+     - 결국 비어 있어 2026-11-30 의 "return 없이 끝나는 함수 = 타입의 0" 대체가 걸린다.
+     - 추론(재현으로 아직 확인 안 함): 루프 밖 return 도 탄다면 목록이 비지 않는다. 그러면 루프 본문 return 값은 join 에서 빠진다. 반환값 범위가 좁아지는 쪽이라 이것도 건전성 문제다.
+   - 범위: 대상 함수 자신의 return 값은 호출자가 없어 이 경로를 덜 탄다. 영향은 callee 반환값이다.
+     - ST(§7-2, 2,503 기준) loop_body_return 은 callee 자리 44 함수, own 18 함수다. 이것이 정적 상한 근사다(그 return 을 실제로 타는지는 별개).
+     - 데이터셋 결과(completeness·케이스 값·C3)에도 영향이 있을 수 있다.
+   - 이것은 코어(Interpreter/Engine.py) 수정이다. 고치기 전에 멈춘다. 고칠 방향 후보는 사용자 결정 때 검증 세션을 거쳐 낸다.
+     (가) 루프 본문 처리에서도 return 값을 모은다.
+     (나) _extract_return_value 가 EXIT 노드의 return_vals 를 읽는다. 다만 호출마다 지우는지(앞 호출의 값이 남지 않는지)를 확인해야 한다.
+   - 둘 다 회귀 범위(deps 재빌드, 생성기 케이스 재생성 영향)를 붙여 묻는다.
+
+2. AniaLottery.lotteryDraw — 엔진 결함이 아니다. 케이스 입력이 배열 범위 밖 접근을 만든다.
+   - 사슬:
+     - 대상 191 행 `_checkUserExistInProject(projectId, user) && …` 안에서 index = projectUserIndex[10][user] 가 180 인데, 케이스의 projectsWhitelist[10] 원소는 [0] 하나다.
+     - 그래서 `projectsWhitelist[10][180]`(390 행)은 범위 밖이다(panic 0x32 경로 ⊥). if_true·if_false 가 둘 다 ⊥ 이고, 그 뒤 대상 EXIT 가 ⊥ 이다.
+     - _checkUserIsProjectWinner(호출 #1) ENTRY ⊥ 는 그 결과일 뿐이다(&& 의 왼쪽이 끝나지 않음).
+   - 실제로 같은 입력을 돌리면 panic 0x32 가 나야 맞다. 엔진 mode none(정상 끝 없음, v1 revert 없음)은 C-37 범위 정의와 맞는다(배열 범위 panic 은 꼬리표만).
+   - 남는 것은 생성기 쪽이다: mapping 값이 배열 index 로 쓰이는데 그 값이 배열 길이를 넘는다(27-54 (가) "배열 index 로 쓰이는 칸 = 0" 이 mapping 값을 거친 index 를 못 따라감으로 보인다). 생성기 판은 동결(d2-b.14)이라 기록만 하고 검증 세션에 넘긴다. 확인은 forge 로 같은 입력을 돌리는 것이다(baseline 차례).
+
+3. 끝: 쓰기 멈춤. 이 항목 뒤 이 세션은 파일을 쓰지 않는다(검증 세션 커밋 차례).

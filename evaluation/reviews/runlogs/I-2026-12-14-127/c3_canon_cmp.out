@@ -1,0 +1,10 @@
+{"selftest": {"mut_strict_diff": 83, "mut_erased_diff": 83, "self_strict_same": 83, "self_erased_same": 83}}
+{
+ "ok_compared": 223,
+ "canon": {
+  "strict_same": 211,
+  "erased_same": 223,
+  "strict_diff": 12
+ },
+ "erased_diff_cases": []
+}

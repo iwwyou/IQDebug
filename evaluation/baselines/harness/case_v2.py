@@ -19,6 +19,13 @@
             word 자리에 둔다. 수신자 주소가 케이스에 없으면 실행 중 그 selector 를 받은 주소가 하나일 때 거기에 둔다.
             케이스가 준 수신자 주소든 실행 중 찾은 주소든 이미 코드(EnvMock 밖)가 있으면 mock 을 놓지 않고
             cg2_receiver_has_code 로 멈춘다 — 대상 자신(self)·배포된 계약의 코드를 덮지 않는다(B-2026-12-14-31).
+            수신자가 프리컴파일 주소(0x01–0x11, 0x100)면 놓은 코드가 실행되지 않으므로 cg2_receiver_precompile 로 멈춘다 —
+            받아들이는 실패가 아니라 결함 신호(경보)다. mock 기본 반환의 address·contract 자리는 MOCK_DEFAULT_ADDRESS 라
+            정상 경로에서는 나오지 않는다(B-2026-12-14-39).
+            (B-2026-12-14-42) 실행 중 수신자는 selector 가 아니라 그 행의 호출 자리(원문 호출식 `수신자 식.멤버(…)` 의 FunctionCall —
+            CALL 명령 source map 을 감싸는 가장 안쪽 FunctionCall)에서 나간 호출로 정한다. 한 라운드에 실행 순서로 가장 먼저 불린 행
+            하나만 묶고 다시 실행한다(늦은 라운드 값이 앞 호출에 묶이지 않게). 원문 호출식을 찾지 못하면 cg2_callsite_unresolved.
+            마지막 실행에서 행의 호출 자리가 실행됐는데 묶인 수신자를 그 selector 로 부르지 않았으면 cg2_receiver_mismatch(경보).
             못 정하면 H2 실패(cg2_return_layout·cg2_receiver_ambiguous·cg2_receiver_has_code·cg2_value_conflict),
             끝까지 호출되지 않은 행은 cg2_not_called 로 기록(DECISIONS 27-37 (3)(4), 2026-12-12).
       그 밖의 외부 호출 대상(코드 없는 주소): 한 번 실행해 코드 없는 호출 대상을 찾아 EnvMock(기본 반환 word = 1)을 놓고
@@ -52,6 +59,11 @@ CASES_V2 = os.path.join(DATASET, "cases_v2")
 DEPLOYER_IDX = 9            # anvil 9 번 계정 — sender(0 번)와 다르다
 CTOR_ALIAS_BASE = 0x20000   # 생성자 인자용 별칭 (케이스 별칭 0x10000 + N 과 겹치지 않게)
 MOCK_DEFAULT_WORD = 1
+# (B-2026-12-14-39, 사용자 결정 (ㄴ)) 반환형이 address·contract 인 word 자리의 mock 기본값. 예전엔 모든 정적 word 가 1 이라 주소로 쓰이면
+# 0x…01(ecrecover 프리컴파일)이 되어, 그 주소로 풀린 CG2 값이 전달되지 않았다(LossProvisionPool·CompoundLens·TrancheFactory, B-38).
+# 프리컴파일(0x01–0x11, 0x100)·케이스 주소 풀(0x10000 + N)·생성자 별칭(CTOR_ALIAS_BASE + N)·PROBE_ADDR(0xfe0b1) 과 겹치지 않는 코드 없는 주소다.
+MOCK_DEFAULT_ADDRESS = 0xD0001
+PRECOMPILES = frozenset(range(0x01, 0x12)) | {0x100}
 MOCK_ROUNDS_MAX = 64        # 코드 없는 호출 대상 mock 라운드 안전 상한 — 닿으면 H3 실패(mock_rounds_exceeded)
 
 ENV_MOCK_SRC = """// SPDX-License-Identifier: MIT
@@ -105,6 +117,11 @@ def manifest():
         with open(os.path.join(NORM, "manifest.json"), encoding="utf-8") as f:
             _manifest = {v["id"]: v for v in json.load(f)["targets"].values()}   # 키 = DAppSCAN 경로 → 타깃 id 로 바꾼다
     return _manifest
+
+
+def is_precompile(to):
+    """CG2 수신자 경보(B-2026-12-14-39, 사용자 결정 (ㄱ)): 프리컴파일 주소면 anvil_setCode 로 놓은 코드가 실행되지 않는다."""
+    return int(to, 16) in PRECOMPILES
 
 
 def cg2_receiver_code_ok(anvil, to, mock_code):
@@ -760,6 +777,20 @@ def storage_words(case, addr, idx, extra_rows=()):
     return [(s, w, n) for s, (w, n) in words.items()], unresolved, merged
 
 
+def merge_mock_words(dyn, sv):
+    """(B-2026-12-14-39) 같은 selector 에 CG2 값(sv)과 기본 응답(dyn)이 둘 다 있으면 word 마다 CG2 값을 앞세우고 나머지 자리는
+    기본 응답(주소 자리 MOCK_DEFAULT_ADDRESS·동적 offset)을 둔다. 예전엔 selector 단위로 sv 가 dyn 을 통째로 덮어 나머지 자리가 1 이었다."""
+    out = dict(dyn)
+    for sel, val in sv.items():
+        words = list(val) if isinstance(val, list) else [val]
+        base = list(dyn.get(sel) or [])
+        n = max(len(base), len(words))
+        base += [None] * (n - len(base))
+        words += [None] * (n - len(words))
+        out[sel] = [w if w is not None else b for w, b in zip(words, base)]
+    return out
+
+
 def install_mock(anvil, addr, sel_values=None):
     """sel_values = {selector: 반환 word 목록 또는 word 하나}. 목록의 None 자리는 기본 word 1."""
     C.rpc(anvil.url, "anvil_setCode", [addr, env_mock_code()])
@@ -877,6 +908,36 @@ def return_word_index(idx, selectors, returns):
     return pos
 
 
+def _addr_positions(idx, tn):
+    """(B-2026-12-14-39) 정적 반환 타입 → word 마다 address·contract 자리인지(bool 목록, _type_words 와 같은 word 수). 모르면 None."""
+    w, s = _type_words(idx, tn)
+    if w is None or not s:
+        return None
+    ts = (tn.get("typeDescriptions") or {}).get("typeString") or ""
+    nt = tn.get("nodeType")
+    if nt in ("UserDefinedTypeName", "IdentifierPath"):
+        ref = idx.by_id.get(tn.get("referencedDeclaration"))
+        if ref is None:
+            ref = idx.by_id.get((tn.get("pathNode") or {}).get("referencedDeclaration"))
+        if ref is not None and ref.get("nodeType") == "StructDefinition":
+            out = []
+            for m in ref.get("members", []):
+                p = _addr_positions(idx, m["typeName"])
+                if p is None:
+                    return None
+                out.extend(p)
+            return out if len(out) == w else None
+        return [ref is not None and ref.get("nodeType") == "ContractDefinition"]
+    if nt == "ArrayTypeName":
+        p = _addr_positions(idx, tn["baseType"])
+        if p is None or not p or w % len(p):
+            return None
+        return p * (w // len(p))
+    if nt == "ElementaryTypeName":
+        return [ts.startswith("address")]
+    return [False] * w
+
+
 def _dyn_kind(idx, tn):
     """반환 타입 → ("static", word 수) | ("dyn",) (bytes·string·동적 배열: 길이 0 꼬리로 디코딩된다) | ("unenc", 이유)."""
     nt = tn.get("nodeType")
@@ -892,6 +953,31 @@ def _dyn_kind(idx, tn):
     return ("static", w)
 
 
+def _decl_returns(idx, n):
+    """(B-2026-12-14-39) selector 를 가진 선언 → 반환 타입 이름 노드 목록. FunctionDefinition 은 반환 매개변수,
+    public 상태변수(VariableDeclaration, 자동 getter)는 mapping 값·배열 원소를 따라간 타입이고 struct 면 getter 가 돌려주는
+    멤버(mapping·배열 멤버는 빠짐)다. 예전엔 FunctionDefinition 만 보아 `comptroller()` 같은 getter 의 주소 반환이 기본 1(0x…01)이었다."""
+    if n.get("nodeType") == "FunctionDefinition":
+        return [q["typeName"] for q in (n.get("returnParameters") or {}).get("parameters", [])]
+    t = n.get("typeName") or {}
+    while t.get("nodeType") in ("Mapping", "ArrayTypeName"):
+        t = t["valueType"] if t["nodeType"] == "Mapping" else t["baseType"]
+    if t.get("nodeType") in ("UserDefinedTypeName", "IdentifierPath"):
+        ref = idx.by_id.get(t.get("referencedDeclaration"))
+        if ref is None:
+            ref = idx.by_id.get((t.get("pathNode") or {}).get("referencedDeclaration"))
+        if ref is not None and ref.get("nodeType") == "StructDefinition":
+            return [m["typeName"] for m in ref.get("members", []) if m["typeName"].get("nodeType") not in ("Mapping", "ArrayTypeName")]
+    return [t]
+
+
+def _ret_sig(tn):
+    ts = (tn.get("typeDescriptions") or {}).get("typeString") or ""
+    for loc in (" memory", " calldata", " storage pointer", " storage ref", " storage"):
+        ts = ts.replace(loc, "")
+    return ts
+
+
 def dyn_default_returns(idx):
     """(B-2026-12-13-161) 환경 mock 기본 응답을 선언 반환형에 맞춘다. 예전 기본 응답(word 1 × 8)은 동적 반환(uint[]·bytes·string)의
     offset 자리에 1 을 두어 ABI 디코딩이 실패했다(b9 ArthPoolRouter, swapExactTokensForTokens → uint[]).
@@ -901,17 +987,19 @@ def dyn_default_returns(idx):
     반환: ({selector: [word…]}, [{selector, why}])."""
     by_sel = {}
     for n in idx.by_id.values():
-        if n.get("nodeType") == "FunctionDefinition" and n.get("functionSelector"):
+        if n.get("nodeType") in ("FunctionDefinition", "VariableDeclaration") and n.get("functionSelector"):
             by_sel.setdefault("0x" + n["functionSelector"].lower(), []).append(n)
     out, skipped = {}, []
     for sel in sorted(by_sel):
         fds = by_sel[sel]
-        sigs = {tuple((p.get("typeDescriptions") or {}).get("typeString") for p in (fd.get("returnParameters") or {}).get("parameters", []))
-                for fd in fds}
-        rets = [p["typeName"] for p in (fds[0].get("returnParameters") or {}).get("parameters", [])]
+        decl_rets = [_decl_returns(idx, fd) for fd in fds]
+        sigs = {tuple(_ret_sig(t) for t in rs) for rs in decl_rets}
+        rets = decl_rets[0]
         kinds = [_dyn_kind(idx, t) for t in rets]
-        if not any(k[0] == "dyn" for k in kinds) and not any(k[0] == "unenc" for k in kinds):
-            continue                                   # 정적 반환뿐 — 예전 기본 응답으로 디코딩된다
+        apos = [_addr_positions(idx, t) if k[0] == "static" else None for t, k in zip(rets, kinds)]
+        has_addr = any(p and any(p) for p in apos)
+        if not any(k[0] == "dyn" for k in kinds) and not any(k[0] == "unenc" for k in kinds) and not has_addr:
+            continue                                   # 정적 반환뿐이고 주소 자리가 없다 — 예전 기본 응답(word 1)으로 디코딩된다
         if len(sigs) > 1:
             skipped.append({"selector": sel, "why": "return_types_differ"})
             continue
@@ -921,14 +1009,97 @@ def dyn_default_returns(idx):
             continue
         head_n = sum(k[1] if k[0] == "static" else 1 for k in kinds)
         heads, tails = [], []
-        for k in kinds:
+        for k, p in zip(kinds, apos):
             if k[0] == "static":
-                heads.extend([None] * k[1])
+                # address·contract 자리는 MOCK_DEFAULT_ADDRESS, 그 밖은 None(= 기본 word 1) — B-2026-12-14-39
+                heads.extend([MOCK_DEFAULT_ADDRESS if a else None for a in p] if p else [None] * k[1])
             else:
                 heads.append(32 * (head_n + len(tails)))
                 tails.append(0)
         out[sel] = heads + tails
     return out, skipped
+
+
+def call_frames(anvil, tx, overrides=None):
+    """(B-2026-12-14-42) 같은 호출의 하위 호출 프레임(callTracer 선행 순서 = structLog 의 CALL·CREATE 명령 순서, 맨 위 프레임 제외):
+    [{type, to(소문자), sel(CALL 류 input 앞 4 바이트), input(CREATE 류만)}]."""
+    opt = {"tracer": "callTracer"}
+    if overrides:
+        opt["blockOverrides"] = overrides
+    root = C.rpc(anvil.url, "debug_traceCall", [tx, "latest", opt])
+    out = []
+
+    def walk(fr, top):
+        if not top:
+            t = (fr.get("type") or "").upper()
+            inp = (fr.get("input") or "").lower()
+            out.append({"type": t, "to": (fr.get("to") or "").lower() or None,
+                        "sel": inp[:10] if len(inp) >= 10 and t not in ("CREATE", "CREATE2") else None,
+                        "input": inp if t in ("CREATE", "CREATE2") else None})
+        for c in fr.get("calls") or []:
+            walk(c, False)
+    walk(root, True)
+    return out
+
+
+def cg2_execs(r_calls, frames, idx):
+    """(B-2026-12-14-42) structLog 의 CALL·CREATE 명령(analyze_trace `_calls`)과 callTracer 프레임을 순서로 짝지어
+    [(step, 호출 자리 FunctionCall id 또는 None, to, selector)] 를 낸다(CALL 류만). 짝이 맞지 않으면(개수·종류·주소) H3 명시 실패."""
+    if len(r_calls) != len(frames):
+        raise Stage("H3_execute", "call_trace_mismatch", {"structlog": len(r_calls), "calltracer": len(frames)})
+    out = []
+    for c, f in zip(r_calls, frames):
+        if c["op"] != f["type"] or (c["to"] is not None and f["to"] is not None and c["to"] != f["to"]):
+            raise Stage("H3_execute", "call_trace_mismatch", {"step": c["step"], "structlog": [c["op"], c["to"]],
+                                                              "calltracer": [f["type"], f["to"]]})
+        if c["op"] in ("CREATE", "CREATE2"):
+            continue
+        node = idx.call_at(*c["src"]) if c["src"] else None
+        out.append((c["step"], node["id"] if node else None, c["to"], f["sel"]))
+    return out
+
+
+def _norm_expr(t):
+    return re.sub(r"\s+", "", t or "")
+
+
+def cg2_sites(b, idx, call):
+    """(B-2026-12-14-42) CG2 행의 호출 자리 = 원문 호출식 `수신자 식.멤버(…)` 의 FunctionCall id 집합.
+    (원문 일치, 멤버 일치): 원문 일치 = MemberAccess.memberName == 행의 function 이고 그 앞 식의 원문(공백 무시)이 행의 receiver 와 같다.
+    멤버 일치 = 앞 식과 상관없이 memberName 이 같다(원문 일치가 없을 때 케이스가 준 수신자 행의 경보에만 쓴다)."""
+    recv, fn = _norm_expr(call.get("receiver")), call.get("function")
+    text, member = set(), set()
+    for f, lst in idx.fcalls.items():
+        path = b["id2path"].get(f)
+        src = b["srcs"].get(path) if path else None
+        raw = src.encode("utf-8") if isinstance(src, str) else src if isinstance(src, (bytes, bytearray)) else None   # 빌드의 srcs 는 bytes
+        for (_s, _l, n) in lst:
+            e = n.get("expression") or {}
+            if e.get("nodeType") != "MemberAccess" or e.get("memberName") != fn:
+                continue
+            member.add(n["id"])
+            base = e.get("expression") or {}
+            if raw is not None and base.get("src"):
+                bs, bl, _bf = (int(x) for x in base["src"].split(":")[:3])
+                if _norm_expr(raw[bs:bs + bl].decode("utf-8", "replace")) == recv:
+                    text.add(n["id"])
+    return text, member
+
+
+def cg2_site_texts(b, idx, ids):
+    """진단용: 호출 자리 FunctionCall 의 앞 식 원문."""
+    out = []
+    for i in sorted(ids):
+        n = idx.by_id.get(i) or {}
+        base = (n.get("expression") or {}).get("expression") or {}
+        if not base.get("src"):
+            continue
+        bs, bl, bf = (int(x) for x in base["src"].split(":")[:3])
+        path = b["id2path"].get(bf)
+        src = b["srcs"].get(path) if path else None
+        raw = src.encode("utf-8") if isinstance(src, str) else src if isinstance(src, (bytes, bytearray)) else None
+        out.append([path, raw[bs:bs + bl].decode("utf-8", "replace") if raw is not None else None])
+    return out
 
 
 def call_targets(anvil, tx, overrides=None):
@@ -1363,7 +1534,8 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
     # 수신자 주소가 케이스에 없으면(receiver_address null) 실행 중 그 selector 를 받은 주소를 찾아 놓는다((3), 아래 루프).
     # 못 하면 명시적 실패다 — 예전 판은 그런 행을 건너뛰고 기본 mock 1 을 돌려줘 IQDebug 입력과 어긋났다(B-2026-12-12-29).
     mocks, ext_unresolved = {}, []
-    pending = []                                 # 수신자를 실행 중에 찾을 행: (slot, selectors, word 위치, 값)
+    pending = []                                 # 수신자를 실행 중에 찾을 행(아래 rows 의 원소)
+    rows = []                                    # (B-2026-12-14-42) CG2 행: slot·sels·pos·v·source(case|runtime)·bound·sites·site_kind
 
     def _put(maddr, sel, pos, v, slot):
         ws = mocks.setdefault(maddr, {}).setdefault(sel, [])
@@ -1379,15 +1551,27 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
         pos = return_word_index(idx, call.get("selectors", []), call.get("returns")) if call.get("returns") else 0
         v = encode_value(e["value"], "", 32, case, addr, idx)
         sels = [sel.lower() for _, sel in call.get("selectors", [])]
+        text_sites, member_sites = cg2_sites(b, idx, call)
+        row = {"slot": e.get("slot"), "sels": set(sels), "pos": pos, "v": v, "source": "runtime" if not ra else "case",
+               "bound": None, "sites": text_sites or member_sites, "site_kind": "text" if text_sites else "member"}
+        rows.append(row)
         if not ra:
-            pending.append((e.get("slot"), sels, pos, v))
+            if not text_sites:                   # 호출 자리를 원문으로 못 정하면 selector 로 짐작하지 않는다
+                raise Stage("H2_materialize", "cg2_callsite_unresolved",
+                            {"slot": row["slot"], "receiver": call.get("receiver"), "function": call.get("function"),
+                             "member_sites": len(member_sites), "member_texts": cg2_site_texts(b, idx, member_sites)[:5]})
+            pending.append(row)
             continue
         maddr = "0x" + format(_addr_int(ra, case, addr), "040x")
+        row["bound"] = maddr
         given_slots.setdefault(maddr, []).append(e.get("slot"))
         for sel in sels:
             _put(maddr, sel, pos, v, e.get("slot"))
     mock_code = env_mock_code().lower()
     for maddr in sorted(mocks):                  # 케이스가 준 수신자: 실행 중 찾는 쪽(아래 루프)과 같은 규칙
+        if is_precompile(maddr):
+            raise Stage("H2_materialize", "cg2_receiver_precompile",
+                        {"slot": given_slots[maddr][0], "slots": given_slots[maddr], "receiver": maddr, "receiver_source": "case"})
         if not cg2_receiver_code_ok(anvil, maddr, mock_code):
             raise Stage("H2_materialize", "cg2_receiver_has_code",
                         {"slot": given_slots[maddr][0], "slots": given_slots[maddr], "receiver": maddr,
@@ -1395,7 +1579,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
     dyn, dyn_skipped = dyn_default_returns(idx)       # (B-2026-12-13-161) 선언 반환형에 맞춘 기본 응답(케이스 값이 우선)
     out["mock_dyn_default"] = {"selectors": len(dyn), "skipped": dyn_skipped}
     for maddr, sv in mocks.items():
-        install_mock(anvil, maddr, {**dyn, **sv})
+        install_mock(anvil, maddr, merge_mock_words(dyn, sv))
     params, pinfo = param_args(case, fabi["inputs"], addr, idx, srefs)
     data = calldata(sig, params)
     ov, unsup = X.block_overrides(case.get("context"))
@@ -1425,10 +1609,12 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
     # 안전 상한 MOCK_ROUNDS_MAX: 기본 mock 반환이 다음 호출 대상 주소를 만들면 종료가 보장되지 않는다. 닿으면 마지막 trace 의
     # 관찰 필드는 진단용으로 남기되 H3 를 실패(mock_rounds_exceeded)로 둔다 — 조용히 ok 로 두지 않는다. 집계는 H 성공만 쓰므로
     # 그 관찰 필드는 집계에 들지 않는다(B-2026-12-12-16, 사용자 승인 2026-12-12).
-    # 실행 중 수신자((3)): 라운드마다 callTracer 로 하위 호출 (주소, selector) 를 보고, 아직 놓지 않은 행의 selector 를 받은
-    # 주소가 하나뿐이면 그 주소에 값을 놓고 다시 실행한다. 그 selector 의 CG2 값이 이미 있는 주소는 후보에서 뺀다.
-    # 후보가 둘 이상이거나(F-21), 같은 selector 의 놓지 않은 행끼리 값이 다르거나, 후보 주소에 실제 코드가 있으면 H2 실패다.
-    # 끝까지 그 selector 호출이 없으면 그 행은 이 경로에서 쓰이지 않은 것이다(cg2_not_called, 실패 아님).
+    # 실행 중 수신자((3), B-2026-12-14-42 판): 라운드마다 callTracer 프레임과 structLog CALL 명령을 짝지어, 아직 놓지 않은 행의
+    # 호출 자리(원문 호출식)에서 그 selector 로 나간 호출을 본다. 실행 순서로 가장 먼저 불린 행 하나만 그 수신자에 묶고 다시 실행한다
+    # — 예전엔 selector 만으로 정해 같은 selector 를 먼저 받은 다른 수신자·overload 이름으로 모은 selector 에 묶이고(cTokenBalances·
+    # CDaiDelegate), 같은 라운드의 늦은 값이 앞 호출 주소에 묶였다(TrancheFactory, VERIFY_B-2026-12-14-41).
+    # 그 행의 호출이 두 주소 이상으로 나가면(F-21) cg2_receiver_ambiguous, 프리컴파일이면 cg2_receiver_precompile, 실제 코드가 있으면
+    # cg2_receiver_has_code. 끝까지 그 자리에서 불리지 않으면 이 경로에서 쓰이지 않은 행이다(cg2_not_called, 실패 아님).
     runtime_resolved = []
     rounds, exceeded = 0, None
     base_gas = None
@@ -1437,44 +1623,47 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
         # (B-0, B-2026-12-13-88) trace 는 analyze_trace 와 가스 읽기에만 쓴다 — 그 뒤 바로 놓아 다음 라운드·섭동 중에
         #   기준 trace 를 들고 있지 않는다(ve.merge 기준 trace 하나 ≈ 1.5 GiB 를 섭동 내내 들던 것, B-83)
         try:
+            frames_ct = call_frames(anvil, tx, ov) if rows else None
             tr = X.trace_call(anvil, tx, ov)
         except RuntimeError as e:
             raise Stage("H3_execute", "rpc_error", str(e)[:300])
-        r = X.analyze_trace(tr, b, idx, cmap, anvil, addr, case_slots, fd, mock_addrs=env_mocks)
+        r = X.analyze_trace(tr, b, idx, cmap, anvil, addr, case_slots, fd, mock_addrs=env_mocks,
+                            create_inits=[f["input"] for f in frames_ct if f["type"] in ("CREATE", "CREATE2")]
+                            if frames_ct is not None else None)
         base_gas = tr.get("gas")
         tr = None
+        r_calls = r.pop("_calls", None)
+        execs = cg2_execs(r_calls, frames_ct, idx) if frames_ct is not None else []
         new = sorted({c["to"] for c in r["codeless_calls"]} - set(env_mocks))
         placed = []
         if pending:
-            calls = call_targets(anvil, tx, ov)
-            by_sel = {}
-            for slot, sels, pos, v in pending:
-                for sel in sels:
-                    by_sel.setdefault(sel, []).append((slot, pos, v))
-            still = []
-            for slot, sels, pos, v in pending:
-                cands = sorted({to for to, s in calls if s in sels and s not in (mocks.get(to) or {})})
-                if not cands:
-                    still.append((slot, sels, pos, v))
-                    continue
+            first = None
+            for row in pending:
+                ex = [x for x in execs if x[1] in row["sites"] and x[3] in row["sels"]]
+                if ex and (first is None or ex[0][0] < first[1][0][0]):
+                    first = (row, ex)
+            if first is not None:
+                row, ex = first
+                slot, sels, pos, v = row["slot"], row["sels"], row["pos"], row["v"]
+                cands = sorted({x[2] for x in ex})
                 if len(cands) > 1:
                     raise Stage("H2_materialize", "cg2_receiver_ambiguous", {"slot": slot, "candidates": cands})
-                peers = {(p, w) for sel in sels for (s2, p, w) in by_sel[sel] if s2 != slot and p == pos}
-                if any(w != v for _p, w in peers):
-                    raise Stage("H2_materialize", "cg2_receiver_ambiguous",
-                                {"slot": slot, "why": "same_selector_rows_differ", "candidates": cands})
                 to = cands[0]
+                if is_precompile(to):
+                    raise Stage("H2_materialize", "cg2_receiver_precompile",
+                                {"slot": slot, "receiver": to, "receiver_source": "runtime"})
                 if not cg2_receiver_code_ok(anvil, to, mock_code):
                     raise Stage("H2_materialize", "cg2_receiver_has_code",
                                 {"slot": slot, "receiver": to, "receiver_source": "runtime", "is_target": to == addr.lower()})
                 placed.append((slot, sels, pos, v, to))
-            pending = still
+                row["bound"] = to
+                pending = [p for p in pending if p is not row]
             for slot, sels, pos, v, to in placed:
-                for sel in sels:
+                for sel in sorted(sels):
                     _put(to, sel, pos, v, slot)
-                runtime_resolved.append({"slot": slot, "receiver": to})
+                runtime_resolved.append({"slot": slot, "receiver": to, "round": rounds})
             for to in sorted({p[4] for p in placed}):
-                install_mock(anvil, to, {**dyn, **mocks[to]})
+                install_mock(anvil, to, merge_mock_words(dyn, mocks[to]))
                 if to not in env_mocks:
                     env_mocks.append(to)
         if not new and not placed:
@@ -1487,6 +1676,17 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
                 continue                         # 같은 라운드에 실행 중 수신자로 이미 놓았다
             install_mock(anvil, a, dyn)
             env_mocks.append(a)
+    # (B-2026-12-14-42) 경보: 마지막 실행에서 행의 호출 자리가 그 selector 로 실행됐는데 묶인 수신자를 부르지 않았다 — 조용히 넘기지 않는다
+    if exceeded is None:
+        for row in rows:
+            if row["bound"] is None:
+                continue
+            ex = [x for x in execs if x[1] in row["sites"] and x[3] in row["sels"]]
+            called = sorted({x[2] for x in ex})
+            if ex and row["bound"] not in called:
+                raise Stage("H2_materialize", "cg2_receiver_mismatch",
+                            {"slot": row["slot"], "receiver": row["bound"], "receiver_source": row["source"],
+                             "called": called, "site_kind": row["site_kind"]})
     push32 = r.pop("_target_push32_pcs", [])
     out.update(r)
     if exceeded is not None:
@@ -1530,7 +1730,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
                           "immutables": imm_done, "immutable_missing": imm_missing,
                           "cg2_mocks": {k: list(v) for k, v in mocks.items()}, "cg2_unresolved": ext_unresolved,
                           "cg2_runtime_resolved": runtime_resolved,
-                          "cg2_not_called": [p[0] for p in pending],
+                          "cg2_not_called": [p["slot"] for p in pending],
                           "env_mocks_default": [a for a in env_mocks if a not in mocks],
                           "context_unsupported": unsup, "mock_rounds": rounds}
     out["case_same_cell"] = case.get("same_cell")

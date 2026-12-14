@@ -4422,3 +4422,522 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 기대와 같다.
 4. 멈춘 원인 분포(tv2 최종 판정 af01203f8b78 를 이 실행에 그대로 적용, stop-causes-4): 정상 111, ①a 2, ①b 4, ② 10, ③ 2, ④ 4, ⑥ 2, ⑦ 6, ⑧ 9. tv2 와 같다(NFTPermit 은 ⑦ 그대로, H 사유만 바뀜). 판정이 빠지거나 낡은 것은 0 이다.
 5. 이 실행은 묶음 수에 들지 않는다(검증 세션 지시). 상태: 검증 요청(1–4).
+
+## B-2026-12-14-34 — 검증 회신 기록(B-31·33 통과), tuning_v3 목록 뽑음(연속 셈 첫 묶음)
+
+1. 검증 회신(VERIFY_B-2026-12-14-33): B-31·33 통과, 커밋 eacfab2 "261214 1439 push".
+   - tv2_hfix4 를 따로 대조했다: 149 같음, NFTPermit 만 H2 cg2_receiver_has_code. meta 판·해시가 맞다.
+   - ignore: runlogs 로 옮긴 `*.plans/` 는 results/ 와 같은 규칙으로 ignore 했다.
+2. 고정된 판(검증 세션 시작 신호):
+   - 생성기 d2-b.14(커밋 eacfab2, VERIFY_I-2026-12-14-120)
+   - 하네스 case_v2 3241fa863284·run_exec_v2 551b76eb9e10
+   - stop-causes-4(머리말 (라) 포함)
+   - 이 판의 tuning_v3 가 연속 셈 첫 묶음이다(tv2 는 결함 3 으로 0).
+3. tuning_v3 뽑기: baselines 폴더에서 `tuning/draw_tuning.py --n 3 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json tuning/tuning_v2.json --exclude-defs sealed/exclude_confirm.txt`(draw_tuning 8983baa5960b 그대로, tuning_v2 와 같은 규칙에 앞 묶음 v2 를 더함).
+   - tuning/tuning_v3.json sha256 6d96381f7e256f0b2305f4460002795fa2deccbc658f0e391d67e638d16f64c0
+   - sealed/tuning_v3.sealed.json sha256 e5208d4d44b2c9e90ff298323dba87a1109547284e28206451ac50fad24f9030(봉인)
+   - tuning/tuning_v3.defs.txt 0a77810cecde(LF 150 줄, json functions 순서 그대로 — v2 defs 와 같은 꼴)
+   - seed 3594367819 = int(sha256("IQDebug tuning_v3")[:8], 16)(json 의 seed 와 같음을 다시 셈).
+   - 모양 채움 0, 무작위 150. 7 모양 모두 파일럿 + v1b + v2 덮음이 3 이상이다. 최종 덮음은 A12 5, A15 15, A28 5, A34 8, A35 7, A36 4, B7 10 이다.
+4. 자체 점검(엔진·anvil 없음):
+   - 150 함수, 중복 0.
+   - sweep_defs_v1 밖 0. 파일럿·v1b·v2·exclude_confirm 과 겹침 0. 확인 묶음과의 겹침은 sweep_defs_v1 이 그 여집합이라 0 이다(confirm_v1.json 은 열지 않음).
+   - 같은 타깃 최대 2(123 타깃).
+5. 다음: 검증 세션이 목록을 검증한 뒤 생성(d2-b.14, --commit eacfab2)을 시작한다. 상태: 검증 요청(3·4).
+
+## B-2026-12-14-35 — 검증 회신 기록(B-34 통과), tuning_v3 생성 시작
+
+1. 검증 회신(B-34): 통과.
+   - 해시·seed 3594367819·150 서로 다름·defs 순서가 맞다.
+   - 파일럿·v1b·v2·exclude_confirm 76·confirm 150 과 겹침 0, sweep_defs_v1 밖 0, 123 타깃·타깃당 최대 2.
+2. 시작 전 확인(gen_sweep 함수 사용, 저장소 그대로):
+   - HEAD eacfab201e4d. _git_check: 22 경로 dirty 0(폐포 16 파일, z3_plan.py 포함).
+   - _deps_check: 엔진 지문 105a0027f912, 415 타깃. 1ec7c9f..eacfab2 사이 엔진 경로 diff 는 없다. 생성기 쪽은 ast_conds·base_point·make_cases·z3_ast(+ CASE_SCHEMA·SHAPE_DEFINITIONS_GENERATOR 문서)가 바뀌었다.
+   - base_point VERSION d2-b.14, z3 5.5.0. anvil·forge·python 0.
+3. 명령(저장소 뿌리, 백그라운드): `gen_cases.py --boundary --defs evaluation/baselines/tuning/tuning_v3.defs.txt --out evaluation/baselines/tuning/cases_tuning_v3 --commit eacfab201e4d029fcc0590e4db45cabc59e3f242 --timeout 1800`.
+   - env: PYTHONIOENCODING=utf-8, IQDEBUG_SOLC_DIR=evaluation/solc, IQDEBUG_GEN_FUNC_TIMEOUT=1200(tuning_v2 와 같음).
+   - 로그는 tuning/cases_tuning_v3.gen.log 다.
+4. 다음: 생성이 끝난 뒤(겹치지 않게) `run_exec_v2.py --sample ../tuning/tuning_v3.json --cases ../tuning/cases_tuning_v3 --first 150 --no-perturb --out tv3` 로 실행한다. 그다음 근거 파일(stop-causes-4)과 판정 해시를 만든다.
+5. 상태: 기록 항목(생성 중).
+
+## B-2026-12-14-36 — tuning_v3 생성 끝남, 실행 tv3 시작
+
+1. 생성(B-35 3): 종료 코드 0, 끝 14:55:51.
+   - 출력: tuning/cases_tuning_v3(manifest 24fe3e4a2990), 로그 cases_tuning_v3.gen.log ad06dda1376c. generator d2-b.14, engine_commit eacfab2.
+   - 요약: 150 함수 stage ok 150, 케이스 150(B0), invalid 0, 상한 도달 0, 케이스 없는 함수 0.
+   - engine_check: ok 140, yul_unsupported 10.
+   - completeness: full 86, partial 39, unsupported 25(yul 13·eth_transfer 5·library_storage_param 7).
+   - 빈칸 by: tool 164, generator 60.
+   - evaluate: 최대 251.7 s(VotingEscrow 9909:893:1), 60 s 넘는 함수 1, 상한 닿음 0.
+2. 생성 보고: `gen_sweep.py report` → runlogs/B-2026-12-14-36/gen_report/report.json 3685730bd203.
+   - 처음 부를 때 빈 보고 폴더를 미리 만들어 "이미 있다"로 멈췄다. 빈 폴더를 지우고 다시 불렀다.
+   - failed_rows 0. flagged 6 은 모두 base_conflicts 기록이다(criterion_b 위반 0, invalid 0): Math.sqrt 1, CEther.redeem 1(early 2), ABDKMath64x64.log_2 1, BSB_StakingSoftStakers.claimDivs 3(early 4), BSB_StakingStrongStakers.deposit 7(early 6), CGUToken.transfer 1. 실행 결과와 함께 본다.
+3. 실행: 생성이 끝나고 프로세스 0 을 확인한 뒤 harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v3.json --cases ../tuning/cases_tuning_v3 --first 150 --no-perturb --out tv3` 를 백그라운드로 시작했다. 로그는 results/exec/tv3.log 다.
+   - 하네스 판: case_v2 3241fa863284, run_exec_v2 551b76eb9e10.
+4. 다음: 끝나면 근거 파일(stop_causes --evidence, stop-causes-4)을 만든다.
+   - 앞 묶음과 겹치는 함수가 없으므로 이어 쓸 판정은 없다.
+   - 판정 해시를 먼저 보낸다.
+5. 상태: 기록 항목(실행 중).
+
+## B-2026-12-14-37 — tv3(튜닝 묶음 3, 연속 셈 첫 묶음) 실행 결과, 하네스 실패 4(모두 기존 종류), 손 판정 대상 29(판정 해시만)
+
+1. 실행(B-36 3): done 613.1 s, 종료 코드 0. 끝난 뒤 anvil·forge 0.
+   - 출력: results/exec/tv3.jsonl 1374138faba5, .meta.json 08c114b93b17, .log d60f109773da.
+   - 하네스 판: case_v2 3241fa863284, run_exec_v2 551b76eb9e10. generator d2-b.14, manifest 24fe3e4a2990.
+2. 분포(150): normal 113, revert 27, panic 6, H 실패 4.
+   - panic: 0x11 target 3·0x32 target 1(자동 — ①b 3·⑥ 1), 0x12 target_on_env_value 1·0x11 target_on_env_value 1(손 판정).
+   - H 실패 4 는 모두 기존 종류다.
+     - H3 unimplemented_reached 3: CToken.supplyRatePerBlock(getCashPrior), WrappedPosition.deposit(_deposit), WrappedPosition.withdrawUnderlying(_underlying).
+     - H1 storage_ref_param_external 1: ERC20Snapshot._lastSnapshotId(uint256[] storage). 하네스 설계 때 정한 명시적 미지원이고, pilot_v2_fail19 에서도 4 행 나온 종류다.
+3. 손 판정 근거: `stop_causes.py --run tv3 --evidence`(stop-causes-4) → runlogs/B-2026-12-14-37/tv3_evidence/evidence.json d99a8282d35d.
+   - n 29(revert 27 + cause ≠ target 인 panic 2), carried 0(앞 묶음과 겹치는 함수 없음), n_to_judge 29.
+   - 원문 못 찾음 1: BridgeLogic.backUnbacked. revert 자리가 라이브러리(Address) 안이라 revert_location 이 없다. exit 꼴과 error_string 으로 판정했다.
+4. baseline 손 판정: runlogs/B-2026-12-14-37/baseline_labels_tv3.json sha256 012d7f3b704542535d9854c7a25af7c54b563a33ad0ec1e381ca4a9affb1e5a5(스크립트 make_baseline_labels_tv3.py 6557a8e3c02a).
+   - 내용·분포는 검증 세션 판정 해시를 받은 뒤 공개한다.
+   - 손 판정에서 본 생성기 결함 후보, 그리고 손 판정 1 건에 걸린 하네스 쪽 결함 후보 1 종류도 그때 함께 낸다(판정 내용이 드러나므로 지금은 적지 않는다).
+5. 상태: 검증 요청(1–4).
+
+## B-2026-12-14-38 — tv3 독립 판정 공개·대조(29 건 중 27 같음, 다름 2), 하네스 결함 후보(프리컴파일 0x…01)
+
+1. 검증 세션 판정 해시: evidence/verify/stop_causes_tv3/verify_labels_tv3.json sha256 c9221f4c97b97bcd6cf64c38d47dcdfb460c9a8a1e9151608cd23ebd76a6f6c7(근거 d99a8282d35d, 29 건). 파일을 열기 전에 sha256 이 같음을 확인했다. 검증 세션이 실행 분포를 따로 세어 같았다.
+2. 공개: baseline 판정 runlogs/B-2026-12-14-37/baseline_labels_tv3.json sha256 012d7f3b…e5a5(B-37 과 같음, 파일 그대로). baseline 손 판정 분포: ①a 4, ①b 2, ② 9, ③ 6, ④ 1, ⑥ 1, ⑦ 1, ⑧ 5.
+3. 대조(순번·함수 이름으로 맞춤, 29 건 모두 짝 있음): 같음 27, 다름 2.
+   - #18 Payments.claimAvailableTokenAmounts: baseline ③, 검증 ①a → baseline 이 ①a 에 동의한다.
+     - 검사는 require(claimableBalance(payments[i]) >= amounts[i]) 로, 한쪽이 파라미터 amounts[i] 다.
+     - t1b ArthPool.mintAlgorithmicARTH(arthOutMin ≤ 계산값 → ①a, 합의)와 같은 꼴이다. Governor state() 처럼 상수 쪽과만 비교하는 ③ 과 다르다.
+   - #15 LossProvisionPool.balanceOfAMPT: baseline ⑦, 검증 ② → baseline 은 ⑦ 유지를 제안한다(아래 4).
+   - 같은 판정의 메모 차이: #17 OUSDResolutionUpgrade(둘 다 ⑧). baseline 은 생성기 결함 후보로 적었다. 검증 세션은 반복 안 지역 별칭이라 기록된 한계라고 했다. 27-53 의 "풀지 않는 것: … 둘러싼 반복 안에서 쓰이는 이름" 에 바로 들므로 baseline 이 후보를 거둔다(결함 아님).
+   - #14 GovernorAlpha._castVote(둘 다 ③): 기준점이 state() 의 조기 return 을 피해 endBlock < block.number 가 된 것은 27-62 (다)와 같은 기제다. 다만 (다)는 bool 리터럴만 돌려주는 사슬 callee 로 범위를 정했고, enum 을 계산하는 state() 는 범위 밖이다. Governor 선례(③)대로 둔다.
+4. 하네스 결함 후보 — mock 기본 반환 1 이 주소로 쓰이면 ecrecover 프리컴파일 0x…01 이 된다.
+   - 사실(tv3.jsonl LossProvisionPool 행):
+     - controller.amptToken() 반환이 빈칸(contract_receiver_return)이라 EnvMock 기본 word 1(MOCK_DEFAULT_WORD) → amptToken = 0x…01 이 된다.
+     - 케이스가 준 CG2 행 amptToken.balanceOf() = 10(receiver_address null)을 하네스가 실행 중 수신자로 0x…01 에 풀었다(materialize.cg2_runtime_resolved [{slot amptToken.balanceOf(), receiver 0x…01}], cg2_mocks {0x…01: [0x70a08231]}).
+     - 그래서 anvil_setCode 로 EnvMock 을 놓았지만, 0x…01 은 프리컴파일이라 EVM 이 놓인 코드 대신 ecrecover 를 실행한다. 빈 반환 → 반환 디코드 revert.
+     - 케이스 값 10 이 전달되지 않았다. 전달되었다면 그 문장을 지나 정상 종료하는 꼴이다. H 단계는 모두 ok 였다(조용히 틀림).
+   - 그래서 baseline 은 ⑦(하네스 탓)로 본다. 판정 기준 보충 (라)와 같은 뜻 — H 단계는 통과했지만 원인이 하네스다. ② 는 "빈 외부 반환을 mock 이 정함"인데, 여기서 멈춤을 정한 것은 mock 기본값 자체가 아니다. 케이스가 값을 준 하위 호출이 하네스 때문에 그 값을 받지 못한 것이다.
+   - 규모(최근 실행 jsonl 의 materialize·env_calls 에서 프리컴파일 0x01–0x11 수신자를 셈): t1b_b13 1, tv2_hfix4 3, tv3 1, 파일럿 b11h2 0.
+     - t1b TrancheFactory_4737042c.deployTranche: underlying.decimals() 행이 0x…01 로 풀림, exit normal. 케이스 값이 전달되지 않았는데 정상 종료 — 조용히 틀린 정상 실행이다.
+     - tv2 CompoundLens.cTokenUnderlyingPrice: comptroller.oracle() 행이 0x…01, exit revert. tv2 최종 판정은 ②(두 판정 모두, baseline why 의 "코드 없는 주소" 는 틀림 — 하네스가 EnvMock 을 놓았다).
+     - tv2 TrancheFactory_80101efa·_670178de.deployTranche: 둘 다 decimals() 가 0x…01, exit normal(조용히 틀림).
+     - tv3 LossProvisionPool: 위.
+   - 원인 코드: case_v2 MOCK_DEFAULT_WORD = 1. 정적 반환 word 는 타입과 상관없이 1 이라, 주소로 쓰이면 0x…01 이 된다.
+   - 고치는 방안(사용자 결정 필요):
+     - (ㄱ) 명시적 실패: CG2 수신자(케이스가 준 것·실행 중 찾은 것)가 프리컴파일 주소면 mock 을 놓지 않고 H2 `cg2_receiver_precompile`(⑦)로 멈춘다. 한계로 기록한다. 바뀌는 함수는 위 5 이고, 정상 3 이 H2 로 바뀐다. 자기 자신 수신자 결정 A 와 같은 꼴이다.
+     - (ㄴ) 근본 수정: 반환형이 address·contract 인 정적 반환 자리의 mock 기본값을 프리컴파일이 아닌 코드 없는 주소로 둔다(dyn_default_returns 처럼 AST 반환형으로 정함). 그러면 그 주소에 실행 중 수신자 CG2 값이 놓이고 전달된다. 다만 mock 기본 주소로 가는 호출 전체(지금은 코드 없는 0x…01 이라 revert 하던 ② 류, 예: t1b Pool.redeem, tv3 Pool.redeemUnderlying)가 EnvMock 을 만나 결과가 바뀔 수 있다. 영향 규모는 t1b·tv2·tv3 를 다시 돌려야 안다.
+     - baseline 권고: (ㄴ). mock 기본 주소가 프리컴파일인 것은 우연한 값이라 근본 원인이고, (ㄱ)은 조용한 틀림을 실패로 바꿀 뿐 케이스 값을 전달하지 못한다. 다만 (ㄴ)은 환경 기본값(F-20)의 뜻이 바뀌어 앞 묶음 판정이 움직일 수 있다. 그래서 고친 뒤 t1b·tv2·tv3 를 밤 시간에 다시 돌려 차이를 보고하는 일이 따른다.
+5. tv3 새 결함 종류(baseline 의견): 하네스 1(위 4). 생성기 0(#17 후보는 거둠). 검증 세션이 대조 뒤 판정한다.
+6. 상태: 검증 요청(3 의 #15, 4 의 후보와 방안).
+
+## B-2026-12-14-39 — 검증 회신 기록(B-38 통과), tv3 최종·tv2 정정 판정, 하네스 고침 (ㄴ)+(ㄱ) 경보, 재실행 셋 시작
+
+1. 검증 회신(B-38): 대조 통과.
+   - #18 Payments 는 ①a, #15 LossProvisionPool 은 ⑦(검증 세션이 materialize 의 cg2_runtime_resolved·cg2_mocks 0x…01 을 직접 확인했다).
+   - tv2 CompoundLens.cTokenUnderlyingPrice 도 같은 기제라 ② → ⑦ 로 고친다. tv2 연속 수는 이미 0 이다.
+   - 프리컴파일 수신자 규모는 검증 세션도 같게 셌다(t1b_b13 1, tv2_hfix4 3, tv3 1, b11h2 0).
+   - tv3 새 결함 종류는 하네스 1·생성기 0 이고, 연속 수는 0 이다.
+2. 사용자 결정(검증 세션 전달):
+   - 선택지: (ㄴ) 주소 반환 자리의 mock 기본값을 프리컴파일이 아닌 주소로 / (ㄱ) CG2 수신자가 프리컴파일이면 H2 로 멈춤 / 권고 (ㄴ)+(ㄱ).
+   - 사용자 원문: "ㄴ만 하는 것은 어떻게 생각해?", "ㄱ을 했을 때 의도치 않은 실패가 조용히 넘어갈까봐". 검증 세션이 (ㄱ)을 "나오면 매번 결함으로 세는 경보"로 두자고 제안했고, 사용자 원문: "응 그렇게 고치고 재실행까지 진행해줘".
+   - 재실행 시점 사용자 원문: "지금 돌려도 돼"(낮이지만 하나씩).
+3. 최종 판정(runlogs/B-2026-12-14-39, 스크립트 make_final_labels.py 6e6eac335edf):
+   - tv3: labels_tv3_final.json 85b6a233b7d6. baseline 판정에서 #18 만 ③ → ①a 로 바꿨고, #15 ⑦ 은 src 만 더했다. 나머지 27 이 검증 판정과 같음을 단언한다.
+     - 분포: 정상 113, ①a 5, ①b 5, ② 9, ③ 5, ④ 1, ⑥ 2, ⑦ 5, ⑧ 5. 검증 회신과 같다.
+   - tv2 정정: labels_tv2_final_v2.json ec1b19601ef6. B-30 판(af01203f8b78)에서 CompoundLens 만 ② → ⑦ 로 바꿨다(why 다시 씀, 옛 why 의 "코드 없는 주소" 가 틀렸음을 적음).
+     - 분포(tv2·tv2_hfix4 같음): 정상 111, ①a 2, ①b 4, ② 9, ③ 2, ④ 4, ⑥ 2, ⑦ 7, ⑧ 9.
+4. case_v2.py 고침: 3241fa863284 → ee00c5f80d32(CRLF, before = runlogs/B-2026-12-14-39/before/case_v2.py).
+   - (ㄴ) `MOCK_DEFAULT_ADDRESS = 0xD0001`.
+     - 프리컴파일 0x01–0x11·0x100, 케이스 주소 풀 0x10000 + N, 생성자 별칭 0x20000 + N, PROBE_ADDR 0xfe0b1 과 겹치지 않는 코드 없는 주소다.
+     - 새 `_addr_positions(idx, typeName)` 가 정적 반환 타입의 word 마다 address·contract 자리인지 정한다. address·address payable, ContractDefinition 참조, 정적 struct 멤버, 정적 배열 원소가 그 자리다.
+     - `dyn_default_returns` 는 주소 자리가 있는 정적 반환 selector 도 기본 응답을 만든다. 그 자리는 0xD0001 이고 나머지는 None(= 1)이다. 동적 반환 selector 의 정적 머리도 같다.
+     - 같은 selector 의 선언끼리 반환형이 다르면 예전처럼 skipped(return_types_differ)에 남기고 기본 1 을 쓴다.
+     - 새 `merge_mock_words(dyn, sv)`: 같은 selector 에 CG2 값과 기본 응답이 둘 다 있으면 word 마다 CG2 값을 앞세우고 나머지 자리는 기본 응답을 둔다. 예전엔 `{**dyn, **sv}` 라 selector 단위로 덮여 나머지 자리가 1 이었다. 케이스 수신자·실행 중 수신자 두 install_mock 자리에 쓴다.
+     - 정수 등 다른 반환형의 기본값 1(MOCK_DEFAULT_WORD)과 EnvMock 코드는 그대로다.
+   - (ㄱ) 경보: `PRECOMPILES = {0x01..0x11, 0x100}`, `is_precompile()`. 케이스가 준 수신자·실행 중 찾은 수신자 모두 cg2_receiver_code_ok 검사 앞에서 프리컴파일이면 H2 `cg2_receiver_precompile` 로 멈춘다(detail slot·receiver·receiver_source).
+   - 참고: 코드 없는 호출 감지(exec_record)는 원래 0x0a 이하를 빼므로, EnvMock 라운드는 프리컴파일에 mock 을 놓지 않는다(바꾸지 않음).
+   - 머리말 CG2 설명에 4 줄을 더했다.
+5. smoke 확인(1 함수, 정식 결과 아님): tv3 케이스의 LossProvisionPool.balanceOfAMPT 를 --only 로 돌렸다(runlogs/B-2026-12-14-39/smoke/).
+   - amptToken() → 0xD0001, CG2 balanceOf 값이 0xD0001 에 놓여 반환 0x…0a(= 10), exit normal, H 모두 ok 다.
+6. 문서(경보 규칙):
+   - stop_causes.py 머리말 판정 기준 보충 (마): 9ff79a7c8e15 → f39b19a1226a(CRLF, 머리말 3 줄만, TOOL_VERSION 그대로).
+   - EXPERIMENT_PLAN 0.8-8: f87e5d704870 → b6bfb708e7f6(LF). 고침 (ㄴ)·경보 (ㄱ)·집계 뜻, 사용자 원문을 적었다.
+   - before 는 runlogs/B-2026-12-14-39/before/.
+7. 재실행 셋(같은 케이스, --no-perturb, 묶음 수 밖, 하나씩): t1b_b13_h5(cases_tuning_v1b_b13) → tv2_h5(cases_tuning_v2) → tv3_h5(cases_tuning_v3). 각각 t1b_b13·tv2_hfix4·tv3 와 비교한다.
+8. 상태: 기록 항목(재실행 중).
+
+## B-2026-12-14-40 — 재실행 셋 1 차(h5): 경보 1 건(getter 빠짐) → 고침, 2 차(h6) 시작
+
+1. 1 차 재실행(case_v2 ee00c5f80d32, 하나씩, --no-perturb): t1b_b13_h5 604.0 s·tv2_h5 597.7 s·tv3_h5 634.3 s, 모두 종료 코드 0, 끝난 뒤 anvil·forge 0.
+   - 출력: t1b_b13_h5.jsonl 366fa0aa30a7, tv2_h5.jsonl 7fe2cab78359, tv3_h5.jsonl 1129d42aa039(meta 23978693540a·e87e0aa30a55·5e6e41867fca).
+   - 비교 스크립트: runlogs/B-2026-12-14-39/compare_h5.py. 바뀐 함수는 t1b 3, tv2 6, tv3 3 이다.
+2. 경보가 1 건 울렸다: tv2_h5 CompoundLens.cTokenUnderlyingPrice 가 H2 cg2_receiver_precompile 이다(comptroller.oracle() 수신자 0x…01).
+   - 원인: `comptroller` 는 public 상태변수라 자동 getter(VariableDeclaration 의 functionSelector)다. (ㄴ)의 dyn_default_returns 는 FunctionDefinition 만 보아 getter 의 주소 반환이 기본 1 로 남았다. 고침 (ㄴ)의 빈틈을 경보가 잡은 것이다.
+   - 이 재실행 셋은 묶음 수에 들지 않으므로 셈과 무관하다. 고침의 결함으로 기록하고 고친다.
+3. case_v2 고침 2: ee00c5f80d32 → 0c7737ffb7f9(CRLF). 중간 판 사본은 runlogs/B-2026-12-14-39/intermediate/case_v2_ee00c5f80d32.py 다.
+   - 새 `_decl_returns(idx, decl)`: FunctionDefinition 은 반환 매개변수다. public 상태변수 getter 는 mapping 값·배열 원소를 따라간 타입이고, struct 면 getter 가 돌려주는 멤버(mapping·배열 멤버 뺌)다.
+   - `dyn_default_returns` 는 functionSelector 를 가진 FunctionDefinition·VariableDeclaration 을 모두 본다.
+   - 선언끼리 반환형 비교(sigs)는 타입 이름의 typeString 에서 데이터 위치(memory·calldata·storage)를 뗀 값으로 한다. 함수끼리는 예전과 같은 결과다.
+   - 덧붙는 효과: string·bytes 같은 동적 반환 getter(`name()` 등)도 이제 동적 기본 응답(offset + 길이 0)을 받는다. 예전엔 word 1 이라 디코딩이 실패했다. 결과 차이는 2 차 비교에 함께 나온다.
+4. smoke(정식 결과 아님, runlogs/B-2026-12-14-39/smoke/smoke2_b39.*): tv2 CompoundLens 두 함수.
+   - cTokenUnderlyingPrice: comptroller.oracle() 가 0xD0001 로 풀려 exit normal.
+   - cTokenBalances: exit normal(tv2 최종 판정 ②). underlying.allowance() 가 0xD0001 로 풀렸다.
+5. 2 차 재실행(case_v2 0c7737ffb7f9): t1b_b13_h6 → tv2_h6 → tv3_h6, 하나씩 백그라운드로 시작했다. 같은 케이스, --no-perturb.
+6. 상태: 기록 항목(재실행 중).
+
+## B-2026-12-14-41 — 재실행 셋 2 차(h6) 결과: 프리컴파일 수신자 0·경보 0, 바뀐 함수 13, 다시 판정할 멈춤 2(판정 해시만)
+
+1. 2 차 재실행(case_v2 0c7737ffb7f9, 하나씩, --no-perturb, 묶음 수 밖): t1b_b13_h6 781.9 s, tv2_h6 715.9 s, tv3_h6 844.9 s. 모두 종료 코드 0, 끝난 뒤 anvil·forge 0.
+   - 출력: t1b_b13_h6.jsonl cf7527335c50·meta 66325f1e39e3·log f8ccf3cbe279, tv2_h6.jsonl c17f019bfaf8·meta 318e41270c77·log ae557c96af05, tv3_h6.jsonl b7e0f7d173bb·meta bbda3702f79a·log d868e03d9972.
+   - 시간이 1 차(약 600 s)보다 길다. 같은 낮에 다른 일이 겹친 것으로 보이며, 시간은 결과에 쓰지 않는다.
+2. 비교: runlogs/B-2026-12-14-39/compare_h6.json d8a9d155f59e(compare_h5.py d48038ad6c4b 에 새 실행 이름을 인자로 줌; 1 차는 compare_h5.json 58ac4ecbff88).
+   - 짝은 t1b_b13 ↔ t1b_b13_h6, tv2_hfix4 ↔ tv2_h6, tv3 ↔ tv3_h6 이다. H 사유·exit 꼴·revert 자리·path_sig·depth·n_steps 를 본다.
+   - 프리컴파일 수신자(CG2 mocks·실행 중 수신자·env 호출이 0x01–0x11·0x100)는 옛 실행 1·3·1 → 새 실행 0·0·0 이다. cg2_receiver_precompile 은 0·0·0 이다. 기본 주소 0xD0001 을 쓴 행은 2·4·2 다.
+   - 바뀐 함수는 t1b 3·tv2 7·tv3 3, 합 13 이다. 그 밖 437 은 모두 같다.
+3. 바뀐 13 의 까닭:
+   - (가) 케이스 값이 전달됨(프리컴파일 고침의 목표) 5.
+     - TrancheFactory.deployTranche ×3(t1b 1·tv2 2): underlying.decimals() 행이 0x…01 → 0xD0001 로 풀렸다. exit normal 그대로이고, 바뀐 것은 n_steps +8 뿐이다(path_sig·depth 같음).
+     - CompoundLens.cTokenUnderlyingPrice(tv2): comptroller.oracle() 가 0xD0001 → exit revert → normal(옛 판정 ⑦).
+     - LossProvisionPool.balanceOfAMPT(tv3): amptToken.balanceOf() = 10 이 0xD0001 에서 돌아와 exit revert → normal(옛 판정 ⑦, 반환 0x…0a).
+   - (나) 기본 주소 변경으로 앞 멈춤을 지난 것 3.
+     - CompoundLens.cTokenBalances(tv2): 옛 판정 ② 는 underlying 이 mock 기본 주소 0x…01(코드 없음)이라 호출이 revert 한 것이다. 이제 underlying.allowance() 행이 0xD0001 로 풀려 exit normal 이다.
+     - Pool.redeem(t1b)·Pool.redeemUnderlying(tv3): 옛 판정 ② 는 getBorrowRate 를 0x…01 로 부르다 revert 한 것이다. 이제 0xD0001 로 지나가고 더 뒤의 Lender.sol:2838(76 줄 require(allowed == 0), error "1")에서 멈춘다. 멈춘 자리가 바뀌어 다시 판정해야 한다(아래 4).
+   - (다) mock 안 단계만 늘어난 것 5: PrismProxyImplementation.become(t1b, ②), CDaiDelegate._becomeImplementation(tv2, ②), TokenVault.kickCurator(tv2, ②), DyDxFlashloanBase._getMarketIdFromTokenAddress(tv3, ②, +80 = 호출 10 번).
+     - 바뀐 것은 n_steps +8(호출마다)뿐이다. exit·revert 자리·path_sig·depth 는 같고 판정도 이어진다.
+     - 까닭: 주소 반환 selector 의 기본 응답 word 를 EnvMock storage 에 두게 되어, mock 이 그 word 를 읽는 단계(sload 갈래)가 늘었다. 대상 코드의 실행은 같다.
+   - (라) 반환값만 바뀐 것 1: PoolRegistry.addUserVault(tv2, normal → normal). 반환 첫 word 가 mock 기본 주소 1 → 0xD0001 이다(함수가 mock 이 준 주소를 돌려줌). n_steps +8.
+4. 다시 판정할 멈춤: `stop_causes.py --run <h6> --evidence --carry <최종 판정> --carry-run <옛 실행>`(stop-causes-4).
+   - t1b_h6_evidence/evidence.json 5277f7fb56a3(n 24, carried 23, 판정할 것 1: Pool.redeem).
+   - tv2_h6_evidence/evidence.json f7d03d92e63e(n 25, carried 25, 판정할 것 0).
+   - tv3_h6_evidence/evidence.json 9c93573a27ec(n 28, carried 27, 판정할 것 1: Pool.redeemUnderlying, 원문 못 찾음 1 은 BridgeLogic 로 B-37 과 같음).
+   - 모두 runlogs/B-2026-12-14-41/ 에 있다. carried 의 입력 바뀜 0.
+   - baseline 판정: runlogs/B-2026-12-14-41/baseline_labels_h6.json sha256 c39006b1368cb73d1c6cdf611bfa0ad8f6265c6861f27ef561f59ac118c74a8f(make_baseline_labels_h6.py d333ff2cdb61). 내용은 검증 세션 해시를 받은 뒤 공개한다.
+5. 다음: 대조가 끝나면 h6 세 실행의 최종 판정·분포를 만든다. 그다음 tuning_v4 신호를 기다린다.
+6. 상태: 검증 요청(B-39–41).
+
+## B-2026-12-14-42 — 검증 회신 기록(B-39–41), h6 다시 판정 대조, 실행 중 수신자 = 호출 자리(고침)·cg2_receiver_mismatch 경보, smoke
+
+1. 검증 회신(VERIFY_B-2026-12-14-41): 구현·문서 통과, 보정 1, 새 하네스 결함.
+   - 보정: B-41 3 (가) 의 "TrancheFactory ×3 케이스 값 전달" 은 틀렸다.
+     - decimals 30 은 아직 전달되지 않았다. 최종 실행에서 underlying = a5(0x10005)이고 그 기본 mock 이 1 을 돌려준다(Tranche slot 2 = 0x1).
+     - 0xD0001 은 중간 라운드에만 쓰였다. token() 이 아직 기본 응답이던 라운드에 decimals 행이 그 주소에 묶였다(늦은 라운드 값).
+     - baseline 이 cg2_runtime_resolved 만 보고 최종 실행의 호출 주소를 확인하지 않아 틀리게 적었다.
+   - 0xD0001 을 쓴 행 수는 검증 셈으로 2·4·3 이다(tv3 ChainlinkTokenPairPriceFeed.getRate 는 중간 라운드에만 쓰임). baseline 의 2·4·2 는 최종 실행 env_calls 기준이었다.
+   - 새 하네스 결함(실행 중 수신자를 selector 만으로 정함, DECISIONS 27-37 (3), 옛 실행에도 있던 것):
+     - (가) 늦은 라운드 값: TrancheFactory ×3.
+     - (나) 같은 selector 를 먼저 받은 다른 수신자: tv2 CompoundLens.cTokenBalances.
+     - (다) overload 이름으로 모은 selector: tv2 CDaiDelegate. 판정 ② 는 맞지만 why 를 "잘못 묶인 케이스 값 30" 으로 고친다(h7 최종 판정 때 반영).
+     - 새 결함 종류로 센다. 연속 수는 이미 0 이다.
+   - 참고: return_word_index 는 FunctionDefinition 만 본다. getter CG2 행은 H2 no_function 으로 명시적으로 멈추므로 조용한 오류는 아니다(바꾸지 않음).
+   - h7 시점(사용자 원문): "저녁 6시 30분정도에 시작해줘. 세묶음 전체 재실행은". 시작 신호는 검증 세션이 보낸다. h6 최종 판정은 만들지 않고 h7 뒤에 만든다.
+2. h6 다시 판정 대조:
+   - 검증 판정 evidence/verify/stop_causes_h6/verify_labels_h6.json 의 sha256 b40f8addc561e556a08971cdbcd1f1dfc679be36b2db30b357be85bfba739b77 이 맞음을 열기 전에 확인했다.
+   - 공개: baseline_labels_h6.json c39006b1… = Pool.redeem ②, Pool.redeemUnderlying ②(둘 다 controller.redeemAllowed() 빈 반환을 mock 기본 1 이 정함).
+   - 검증 판정도 둘 다 ② 다. 2/2 같다.
+3. 하네스 고침(before = runlogs/B-2026-12-14-42/before/: case_v2 0c7737ffb7f9, exec_record bdc656238324, stop_causes f39b19a1226a, EXPERIMENT_PLAN b6bfb708e7f6):
+   - exec_record.py bdc656238324 → 5b94db100058(CRLF).
+     - 산출물에 creation_srcmap(생성 bytecode source map)을 더했다.
+     - CodeMap.match_creation(initcode): 생성 코드 길이만큼 앞부분을 근사 일치로 찾는다.
+     - AstIndex.fcalls·call_at(s, l, f): 범위를 감싸는 가장 안쪽 FunctionCall 을 낸다.
+     - analyze_trace(…, create_inits=None):
+       - 주면 CALL·CREATE 명령마다 {step, op, to, src(명령의 source map 범위)} 를 `_calls` 로 낸다.
+       - CREATE 프레임은 initcode map 으로 CALL 명령의 src 만 단다. 문장 대응·방문·path_sig 는 예전처럼 하지 않는다.
+       - initcode 는 CREATE 명령마다 하나씩 소비한다.
+       - create_inits 가 없으면(섭동·옛 도구) 기록 꼴이 그대로다.
+   - case_v2.py 0c7737ffb7f9 → a20436478afe(CRLF).
+     - call_frames: callTracer 선행 순서 프레임 {type, to, sel, input(CREATE 류)}.
+     - cg2_execs: structLog `_calls` 와 callTracer 프레임을 순서로 짝짓는다. 개수·종류·주소가 어긋나면 H3 `call_trace_mismatch` 로 멈춘다. 결과는 (step, 호출 자리 FunctionCall id, to, selector) 다.
+     - cg2_sites: 행의 호출 자리 = MemberAccess.memberName == function 이고 앞 식 원문(공백 무시)이 receiver 와 같은 FunctionCall(원문 일치), 아니면 memberName 만 같은 것(멤버 일치). 빌드의 srcs 는 bytes 다.
+     - 케이스가 준 수신자 행은 원문 일치가 없으면 멤버 일치로 경보만 본다.
+     - 실행 중 수신자 행은 원문 일치가 없으면 H2 `cg2_callsite_unresolved` 다(selector 로 짐작하지 않음, detail 에 멤버 일치 수·원문).
+     - 라운드마다: 놓지 않은 행 가운데 그 호출 자리에서 그 selector 로 실행 순서상 가장 먼저 불린 행 하나만 묶고 다시 실행한다.
+       - 그 행의 호출 주소가 둘 이상이면 cg2_receiver_ambiguous 다. 프리컴파일·has_code 검사는 그대로다.
+       - 예전의 "같은 selector 의 놓지 않은 행끼리 값이 다르면 ambiguous" 검사는 호출 자리로 가르므로 뺐다.
+       - cg2_runtime_resolved 에 round 를 적는다.
+     - 경보: 마지막 실행에서 묶인 행(케이스·실행 중 모두)의 호출 자리가 그 selector 로 실행됐는데 묶인 수신자를 부르지 않았으면 H2 `cg2_receiver_mismatch` 다(detail receiver·called·site_kind).
+     - call_targets 는 남아 있지만 더 쓰지 않는다.
+   - 사전 근사(정적, 케이스 원문 대조): CG2 행 250 중 실행 중 수신자 32 는 모두 원문 일치다. 케이스가 준 수신자 218 중 15 는 원문 불일치다(t1b AaveProtocolDataProvider 의 엔진 표기 `IPool()`).
+4. 문서(경보 넓힘 — 새 사용자 결정이 아니라 검증 세션 제안임을 적음):
+   - stop_causes 머리말 (마)에 3 줄: f39b19a1226a → af530cf102d2. TOOL_VERSION 그대로.
+   - EXPERIMENT_PLAN 0.8-8 에 넓힘 한 줄: b6bfb708e7f6 → 6ecc67cae881.
+5. smoke(정식 결과 아님, runlogs/B-2026-12-14-42/smoke/):
+   - 첫 smoke 는 네 함수 모두 cg2_callsite_unresolved 였다. 빌드의 srcs 가 bytes 인데 문자열로만 받아서다. 고친 뒤 다시 돌렸다.
+   - TrancheFactory.deployTranche(t1b): wpContract.token() → 0x10001(라운드 2), underlying.decimals() → 0x10005(라운드 3). Tranche slot 2 가 0x12 뒤 0x1e(= 30)로 써진다(h6 는 0x1). exit normal. 기대와 같다.
+   - CompoundLens.cTokenBalances(tv2): 두 행 모두 0xD0001. 반환 (0x10001, 1, 1, 1, 0x14, 0xa) = balanceOf 1·tokenBalance 0x14·tokenAllowance 0xa. 기대와 같다.
+   - CDaiDelegate._becomeImplementation(tv2): 실행 중 수신자 0. vat.dai()·pot.chi()·dai.balanceOf() 는 cg2_not_called. dai = 0xD0001(mock sload 0xd0001), 49 줄 revert "DAI must be the same as underlying". 기대와 같다.
+   - CompoundLens.cTokenUnderlyingPrice(tv2): comptroller.oracle() → 0xD0001, exit normal.
+   - 프리컴파일 짝 확인: GovernorAlpha.castVoteBySig(t1b, ecrecover 를 부르고 CG2 행이 있음)에서 call_trace_mismatch 가 없다. exit·path_sig b79fae595b11·n_steps 1157 이 t1b_b13·h6 와 같다.
+6. 다음: 검증 세션 신호(18:30 쯤) 뒤 t1b_b13_h7 → tv2_h7 → tv3_h7 를 하나씩 돌린다(--no-perturb, 같은 케이스). h6·옛 실행 둘 다와 비교한다.
+7. 상태: 검증 요청(3–5).
+
+## B-2026-12-14-43 — 검증 회신 기록(B-42 통과), h7 준비
+
+1. 검증 회신(VERIFY_B-2026-12-14-41 7·8 절): B-42 통과, 보정 없음.
+   - h6 다시 판정은 2/2 같음(Pool 두 멈춤 ②)으로 확정됐다.
+   - 새 판: case_v2 a20436478afe, exec_record 5b94db100058, stop_causes af530cf102d2, EXPERIMENT_PLAN 6ecc67cae881. before 네 파일이 직전 판과 같다.
+   - 라운드 상한: 실행 중 행이 가장 많은 tv3 ChainlinkTokenPairPriceFeed.getRate(7 행)도 11 라운드 안팎이라 MOCK_ROUNDS_MAX 64 에 닿지 않는다. 같은 호출을 공유하는 행을 한 라운드에 함께 묶는 것은 이번에는 하지 않는다.
+   - h7 경보 예측: 멤버 일치로만 보는 15 행(AaveProtocolDataProvider `IPool()`)은 울릴 수 있다. 울리면 detail 과 함께 알린다.
+2. h7 비교 때 함께 보고할 것(검증 세션 요청):
+   - 경보·call_trace_mismatch·cg2_callsite_unresolved 건수.
+   - 실행 중 행마다 round 와 묶인 수신자.
+   - h6 대비 바뀐 함수와 그 까닭(TrancheFactory ×3 값 전달, cTokenBalances·CDaiDelegate).
+   - 멈춤 자리가 바뀐 행의 증거와 판정 해시.
+3. 비교 스크립트: runlogs/B-2026-12-14-42/compare_h7.py — 옛 실행 ↔ h7, h6 ↔ h7 여섯 짝. 경보 셈에 cg2_receiver_mismatch·cg2_callsite_unresolved·call_trace_mismatch 를 넣었다.
+4. 상태: 기록 항목(h7 시작 신호 대기, 18:30 쯤).
+
+## B-2026-12-14-44 — 질문 답: 실행 기반 입력 칸 정답지(SLOT_COMPLETENESS_ORACLE 15판) 구현 일정 추정(구현은 하지 않음)
+
+1. 질문(검증 세션 전달, 사용자 원문 "baseline에 구현 일정 물어보고"): 정답지를 구현하면 일정이 얼마나 드는가. 논문 C2(슬롯 도출, DECISIONS C-33)를 독립 RQ 로 세울지 RQ1 하위 질문으로 둘지가 이것에 달렸다. 지표는 (가) 덮는 비율과 (나) 과대 도출 비율이다.
+2. 지금 있는 것(확인한 사실):
+   - 설계안 15판은 완성돼 있고, 사용자 결정 §7 과 DECISIONS 27-24·27-27 이 있다. 구현 순서 §8(합성 회귀 → exec_record 확장 + harness/oracle_reads.py → 파일럿)은 시작하지 않았다.
+   - 기준 실행 jsonl 의 sloads 는 {address, slot, value, in_case, written_before, by_env_code, stmt(문장 단위), next_sstore} 이고, sstore_seq 는 [주소, slot, 값] 이다.
+   - 식 단위 소스 범위, pc·실행 순서(SSTORE 쪽), 필드 마스크가 없다. 그래서 §3-3 문맥 판정(read·read_write·write·write_support·length·location_only·preserve)과 §3-5 비트 마스크 먼저 쓰임을 기존 기록으로 다시 셀 수 없다.
+   - B-42 에서 CALL 명령에 source map 범위를 다는 길(analyze_trace 의 isrc)과 가장 안쪽 노드 찾기(AstIndex.call_at)를 만들었다. SLOAD·SSTORE 에도 같은 방법을 쓸 수 있어 §3-1·§3-2 의 바탕은 일부 있다.
+   - 엔진 slot_audit 는 규칙 위반 접근(dropped_*)만 남긴다. 칸마다 접근 자리를 주지 않는다.
+3. 답(추정, 작업일 = baseline 세션 하루 + 검증 회신 한 바퀴):
+   - (ㄱ) 구현 작업량: 합 6–9 작업일.
+     - exec_record 확장(SLOAD·SSTORE 마다 식 단위 src·step·SSTORE 값, 기존 필드는 그대로): 0.5 일.
+     - oracle_reads.py:
+       - §3-2 AST 후보 사슬과 §3-3 문맥 분류: 1.5 일.
+       - §3-4 storageLayout 마스크(묶인 struct·mapping·정적·동적 배열 원소, 짧은 bytes/string 은 변수 단위): 1 일.
+       - §3-5 먼저 쓰임 W(p): 0.5 일.
+       - §3-6 엔진 칸 대조(storage_paths.resolve, unfilled 행의 AST 뿌리 이름표, 포인터 번역 합집합, 6-1 길이 인스턴스): 1.5 일.
+     - 합성 회귀 §6(약 25 사례, 계약·케이스·기대 판정, anvil 실행): 1–1.5 일.
+     - 파일럿에 돌리고 inconclusive·missing_confirmed 표본을 손으로 보고 검증 회신을 받는 것: 1–2 일.
+     - 가장 큰 불확실성은 alias_unknown·mask_unknown 비율이다. 높게 나오면 §3-6 이름표 규칙을 더 다듬어야 해서 +2 일이 붙을 수 있다.
+   - (ㄴ) 기존 기록으로는 셀 수 없다. 새 실행이 필요하다.
+     - 다만 실행 자체(하네스 행동)는 바꾸지 않고 기록만 더하는 것이므로, 앞으로 하는 기준 실행(확인 묶음 실행 등)에 기록을 얹으면 그 실행 하나로 정답지도 센다.
+     - 파일럿·튜닝 묶음 jsonl 은 문장 단위라 다시 돌려야 한다(150 함수 약 10–14 분, 묶음마다).
+   - (ㄷ) 코드 작업은 튜닝 묶음과 함께 할 수 있다(엔진·anvil 을 쓰지 않음). anvil 을 쓰는 합성 회귀·파일럿 실행은 튜닝 실행과 하나씩 번갈아 돌려야 한다.
+     - 조건: exec_record 확장은 기록만 더하고 기존 필드·결과가 같아야 한다. 하네스 판이 바뀌므로 튜닝 묶음 사이에 넣고, 바로 앞 묶음 재실행에서 "기존 필드 같음" 회귀를 확인한다.
+     - 같은 baseline 세션이 튜닝 판정·하네스 결함 대응과 나눠 써야 하므로, 실제로는 튜닝 진행 속도가 약 절반으로 느려진다.
+   - (ㄹ) (나) 과대 도출 비율은 같은 장치로 일부만 셀 수 있다.
+     - 셀 수 있는 것: state 행은 storage_paths.resolve 로 (slot, 마스크)가 나오므로, 실행이 그 필드를 한 번도 읽지 않았는지 판정된다.
+     - 문제 1: 케이스는 함수당 B0 하나라 한 경로만 실행한다. 엔진은 모든 경로의 칸을 내므로, "실행이 읽지 않음"에는 과대 도출과 실행되지 않은 경로의 칸이 섞인다. 이것을 가르려면 칸마다 엔진이 본 접근 자리(AST 위치)가 필요하다. 그래야 "접근 자리가 실행됐는데 읽지 않음"만 과대로 셀 수 있다. 지금 엔진은 칸의 접근 자리를 내지 않는다(slot_audit 는 위반만 남김). 구현 세션의 일이다(추정 1–2 일, baseline 쪽은 대조 0.5 일).
+     - 문제 2: 풀 수 없는 unfilled 행(whole_mapping 등)은 (slot, 마스크)가 없어 이 셈에 넣을 수 없다. 따로 센다.
+     - 접근 자리 없이 세면 수치가 실행 경로 덮기에 크게 좌우되어 "과대 도출" 이라는 이름과 맞지 않는다. 그래서 권하지 않는다.
+   - (ㅁ) 1 월 11 일 마감에서 거꾸로 셀 때의 위험(오늘 12 월 14 일, 약 4 주):
+     - 튜닝 멈춤 규칙(새 결함 종류 0 인 묶음 3 연속)이 아직 0 연속이다. 묶음 하나에 생성 약 25 분 + 실행 10–14 분 + 독립 판정·대조·결함 대응으로 반나절–하루가 든다. 결함이 나오면 고침 + 재실행 셋이 붙는다(오늘처럼 하루).
+     - 그 뒤에 확인 묶음 실행·도구 비교(W1·W2·W3b)·시간 측정(RQ)·논문 작성이 남는다.
+     - 정답지는 6–9 일이고, 이것이 같은 세션의 튜닝 시간과 겹친다.
+     - 가장 큰 위험은 정답지가 missing_confirmed(진짜 칸 누락)를 찾는 경우다. 그러면 엔진 고침 → 케이스 재생성 → 튜닝·확인 실행 재실행으로 번진다. 앞 판들(d2-a.12·13·14)에서 실제로 이 연쇄가 있었다.
+     - 반대로 alias_unknown 비율이 높으면 "반례 없음" 의 힘이 약해져(설계안 §4 논문 보고), 독립 RQ 로 세울 근거가 약해진다.
+   - baseline 권고:
+     - (가) 덮는 비율만 독립 RQ 로 세우려면 이번 주(12 월 21 일까지) 구현·합성 회귀·파일럿 1 차를 끝내야 일정이 맞는다. 그러면 튜닝은 그동안 느려진다.
+     - 그게 어렵다면 RQ1 의 하위 질문으로 두고, 범위를 확인 묶음 실행 하나로 좁혀 그 실행에 기록을 얹어 한 번만 세는 편이 안전하다.
+     - (나) 과대 도출은 엔진 칸 접근 자리 없이는 해석이 어려워, 이번 마감에서는 함수당 칸 수(서술 통계)만 보고하는 쪽을 권한다.
+4. 상태: 답 보냄(구현은 시작하지 않음). h7 신호 대기.
+
+## B-2026-12-14-45 — 사용자 결정 기록: 정답지 구현 안 함·슬롯 도출 = RQ1.2, 정적 슬롯 점검 전수를 baseline 이 맡음
+
+1. 사용자 결정(검증 세션 전달): 실행 기반 칸 정답지는 지금 구현하지 않는다. 슬롯 도출은 RQ1 하위 질문(RQ1.2)으로 둔다. 근거로 정적 슬롯 점검을 전수로 돌린다.
+   - 사용자 원문: "모두 그렇게 하자".
+   - 답한 질문: "1: 슬롯 RQ는 RQ1.2로 두고, 오늘 밤 정적 슬롯 점검을 전체 함수로 돌립니다." 등. baseline 권고 B-44 를 함께 전했다.
+   - 정답지 설계 15판은 그대로 보관한다. 과대 도출은 함수당 칸 수 서술 통계만 낸다.
+2. 맡은 일: 구현 세션의 evaluation/Dataset/slot_audit.py(AUDIT_VERSION v6, 84851af9eef7)를 판 바꿈 없이 baseline 의 2,503 목록(sealed/sweep_defs_v1.txt)으로 돌린다.
+   - slot_audit.py 는 `--defs <definition_id 줄 목록>` 을 받는다.
+   - 결과는 2,503 기준으로만 낸다. 함수 목록의 여집합이 확인 묶음을 드러내므로 출력은 sealed/ 아래에 둔다.
+   - dropped(결함 후보)가 나오면 그 함수만 구현 세션에 넘긴다.
+3. 시점: 오늘 밤 h7 → ST(구현, 20:00 이후) 다음이다. 엔진 작업이고 약 1.5 시간(파일럿 100 = 202 s 기준 추정)이 걸린다. 시작 전에 검증 세션에 알린다. 시작 전에 deps 지문을 확인한다(StaleBuild 면 멈추고 알림).
+4. 상태: 기록 항목(h7 신호 대기).
+
+## B-2026-12-14-46 — h7 결과: 경보 0·짝 어긋남 0·호출 자리 못 찾음 0, 케이스 값 전달 확인, 새로 드러난 값 충돌 1(CErc20._addReserves), h7 최종 판정
+
+1. 실행(검증 세션 신호 18:20, 사용자 원문 "지금 시작해도 될 것 같아"; 시작 전 anvil·forge 0, case_v2 a20436478afe·exec_record 5b94db100058·run_exec_v2 551b76eb9e10):
+   - t1b_b13_h7 751.0 s, tv2_h7 656.6 s, tv3_h7 812.9 s. 모두 종료 코드 0, 끝난 뒤 anvil·forge 0.
+   - jsonl: c58ab0e75146·859b883b7187·55ca8bec3319. meta: c0a2c8e1f7f2·8305cad5ec2a·b9fb553cdf5b. log: 9f238cd3d2ff·0f14b2a002b8·c9124d9ba6ea.
+2. 경보·명시 실패(runlogs/B-2026-12-14-42/rt_report_h7.json 1f1069ee47b3, 스크립트 rt_report_h7.py 3429b07f346f):
+   - cg2_receiver_precompile·cg2_receiver_mismatch·cg2_callsite_unresolved·call_trace_mismatch 는 세 실행 모두 0 이다. 멤버 일치로만 보는 Aave `IPool()` 행에서도 경보가 울리지 않았다.
+   - H 실패 사유 전체:
+     - t1b: unimplemented_reached 6.
+     - tv2: unimplemented_reached 5, cg2_receiver_has_code 1(NFTPermit), cg2_value_conflict 1(새로 드러남, 아래 4).
+     - tv3: unimplemented_reached 3, storage_ref_param_external 1.
+   - 프리컴파일 수신자 0·0·0. 0xD0001 을 쓴 행(최종 실행 env 호출·실행 중 수신자)은 1·2·2 다.
+3. 실행 중 행(round, 묶인 수신자):
+   - t1b:
+     - CDaiDelegate.getCashPrior: pot.pie() 0x10001(1), pot.chi() 0x10001(2).
+     - PoolConfigurator.updateAToken: aclManager.isPoolAdmin() 0x10007(2).
+     - PoolConfigurator.enableBorrowingOnReserve: aclManager.isRiskAdmin() 0x10004(2), isPoolAdmin() not_called.
+     - TrancheFactory.deployTranche: wpContract.token() 0x10001(2), underlying.decimals() 0x10005(3), 5 라운드.
+   - tv2:
+     - CDaiDelegate._becomeImplementation: 실행 중 수신자 0. dai.balanceOf()·pot.chi()·vat.dai() 는 not_called.
+     - CompoundLens.cTokenBalances: underlying.balanceOf() 0xD0001(2), underlying.allowance() 0xD0001(3).
+     - cTokenUnderlyingPrice: comptroller.oracle() 0xD0001(2).
+     - Reservoir.drip: token_.balanceOf() 0x10001(1).
+     - PoolConfigurator.setLiquidationProtocolFee: isRiskAdmin() 0x10004(2), isPoolAdmin() not_called.
+     - TrancheFactory ×2: token() 0x10001(2), decimals() 0x10005(3).
+   - tv3:
+     - ChainlinkTokenPairPriceFeed.getRate: ensResolver.addr() 0x10001(2), latestRoundData()[0..4] 0x10002(4–8), decimals() 0x10002(9), 10 라운드(상한 64 안).
+     - PoolConfigurator._onlyEmergencyAdmin: isEmergencyAdmin() 0x10002(2).
+     - updateStableDebtToken: isPoolAdmin() 0x10006(2).
+     - LossProvisionPool.balanceOfAMPT: amptToken.balanceOf() 0xD0001(2).
+     - ConsiderationInternal._fulfillAdvancedOrders: ProxyInterface(proxy).implementation() not_called.
+4. 비교(runlogs/B-2026-12-14-42/compare_h7.json 194b03db1bf5, compare_h7.py e842b97f2e96):
+   - 옛 실행 대비 바뀐 함수: t1b 3·tv2 8·tv3 3. h6 대비: t1b 1·tv2 4·tv3 0.
+   - h6 대비 바뀐 넷:
+     - TrancheFactory ×3(t1b 1·tv2 2): exit·path_sig·depth 는 같고 n_steps +16 이다. Tranche slot 2 가 0x12 뒤 0x1e(= decimals 30)로 써진다(h6 는 0x1). 케이스 값이 이제 전달된다(B-41 3 (가) 의 틀린 문구를 바로잡은 결과).
+     - CompoundLens.cTokenBalances(tv2): exit 의 반환만 바뀌었다. (0x10001, 1, 1, 1, 0x14, 0xa) = balanceOf 1·tokenBalance 0x14·tokenAllowance 0xa 로 케이스 값과 맞다(h6 는 잘못 묶인 값).
+     - CErc20._addReserves(tv2): exit revert(옛 판정 ②) → H2 cg2_value_conflict(⑦).
+   - CDaiDelegate 는 h6 대비 같다. 잘못 묶인 값 30 이든 바른 기본 주소 0xD0001 이든 underlying a6 과 달라 같은 49 줄에서 멈춘다.
+   - 옛 실행 대비 그 밖의 바뀜(n_steps 만 늘어난 PrismProxy·CDaiDelegate·kickCurator·DyDx, 반환 주소만 바뀐 PoolRegistry, ⑦ → normal 인 cTokenUnderlyingPrice·LossProvisionPool, Pool 두 멈춤)은 h6 와 같다(B-41).
+   - CErc20._addReserves 값 충돌(새로 드러난 것, 옛 실행에도 있던 일):
+     - 케이스 CG2 행이 둘이다. `EIP20Interface(underlying).balanceOf()` = 60(수신자 a1 = 0x10001, 163·183 줄 doTransferIn)과 `token.balanceOf()` = 70(수신자 실행 중, 149 줄 getCashPrior)이다. 149 줄의 `token` 은 `EIP20Interface token = EIP20Interface(underlying)` 라 같은 a1 이다.
+     - IQDebug 입력은 호출식마다 칸이 따로라 두 값이 다를 수 있다. 그러나 EnvMock 은 (주소, selector) 마다 값 하나다(인자·호출 순서를 가리지 않음).
+     - 옛 하네스는 그 selector 에 값이 이미 있는 주소를 후보에서 빼서 행 2 를 cg2_not_called 로 넘겼다. 그래서 149 줄이 케이스 값 70 대신 60 을 받았다(조용히 틀린 실행, tv2·tv2_hfix4·h6).
+     - 새 하네스는 호출 자리로 묶어 같은 (주소, selector, word) 에 60·70 을 놓으려다 _put 의 기존 명시 실패 cg2_value_conflict 로 멈춘다.
+     - 규모: h7 세 묶음 450 함수 중 1.
+     - baseline 의견: 하네스의 표현 한계다. mock 이 호출 자리마다 다른 값을 줄 수 없다. 사유 자체는 원래 있던 명시 실패라 새 하네스 결함 종류는 아니다. 다만 옛 실행이 이 꼴을 조용히 넘긴 것은 B-42 고침 전의 같은 결함(selector 만으로 정함)에 든다. 한계로 기록할지는 사용자 결정이다. 대안은 mock 이 호출 순서별 값을 돌려주게 하는 것(상태 있는 mock)이고, 하네스를 크게 바꾼다.
+5. 다시 판정할 멈춤: 없다.
+   - Pool.redeem(t1b)·Pool.redeemUnderlying(tv3)의 exit 꼴은 h6 와 같아, h6 합의 ②(B-42 2)를 그대로 쓴다.
+   - CErc20 은 H 실패라 자동 ⑦ 이다. 그 밖의 손 판정은 옛 판정이 이어진다.
+6. 최종 판정(runlogs/B-2026-12-14-46, make_h7_finals.py 7f93e638819b):
+   - labels_t1b_b13_h7_final.json 725779992698: 정상 119, ①a 3, ①b 1, ② 12, ③ 1, ④ 2, ⑦ 7, ⑧ 5(t1b 옛 최종과 같은 분포).
+   - labels_tv2_h7_final.json 7d0ab9423f16: 정상 113, ①a 2, ①b 4, ② 7, ③ 2, ④ 4, ⑥ 2, ⑦ 7, ⑧ 9.
+     - 옛 v2 대비 cTokenBalances ② → 정상, cTokenUnderlyingPrice ⑦ → 정상, CErc20 ② → ⑦.
+     - CDaiDelegate why 는 h7 실행(기본 주소 0xD0001)에 맞췄다.
+   - labels_tv3_h7_final.json d6bcbb7d3d14: 정상 114, ①a 5, ①b 5, ② 9, ③ 5, ④ 1, ⑥ 2, ⑦ 4, ⑧ 5. 옛 최종 대비 LossProvisionPool ⑦ → 정상이다.
+   - 옛 실행 tv2 판정 정정: labels_tv2_final_v3.json f13a9d3afe90. CDaiDelegate why 만 "잘못 묶인 케이스 값 30" 으로 고쳤고 class 는 그대로다(VERIFY_B-2026-12-14-41 3 (다)). 분포는 v2 와 같다.
+7. 다음: ST(구현 세션, 20:00 이후) → 정적 슬롯 점검 전수(baseline, B-45). h7 은 끝났다.
+8. 상태: 검증 요청(1–6), CErc20 값 충돌의 한계 여부는 사용자 결정.
+
+## B-2026-12-14-47 — 검증 회신 기록(B-46 통과), CErc20 값 충돌은 사용자 결정 대기
+
+1. 검증 회신(VERIFY_B-2026-12-14-46): 통과, 보정 없음. 해시·판·끝난 뒤 anvil·forge 0 이 보고와 같다.
+   - 독립 대조에서 h6 ↔ h7 결과가 바뀐 함수는 1·5·0 이다. 검증 셈의 tv2 5 와 baseline 의 4 의 차이는 round 필드만 붙은 행·CDaiDelegate 의 dai 값 sload·cg2 필드 변화(자리는 같음)를 셈에 넣었는지 차이다.
+   - 실행 중 수신자가 최종 실행에서 안 불린 행은 0·0·0 이다(h6 TrancheFactory 3 해소). 분포 셋을 stop_causes --labels 로 다시 세어 같다.
+2. CErc20._addReserves(검증 세션 판단): 두 키가 실제로 같은 a1·같은 selector·같은 인자 호출을 가리키는 별칭이라 (70, 60)은 실제 실행으로 만들 수 없는 조합이다. 새 하네스가 명시 실패로 드러낸 것은 의도대로다.
+   - 사용자에게 올리는 선택지: (가) 한계 ⑦ 기록(권고) / (나) 생성기에서 별칭 수신자에 같은 값 / (다) 상태 있는 mock.
+   - 답이 오기 전에는 바꾸지 않는다.
+3. 다음 순서: ST(구현, 20:00 이후) → 정적 슬롯 점검 전수(baseline, 검증 세션 시작 신호 뒤) → C3 before·after(구현).
+4. 상태: 기록 항목(신호 대기).
+
+## B-2026-12-14-48 — 대기 알림 수신: ST 진행 중, 정적 슬롯 점검은 시작 신호 뒤
+
+1. 검증 세션 알림(20:02): 구현 세션의 미지원 의미론 조사 ST 가 20:02 에 시작한다. ST 는 엔진·anvil 없이 정적 AST 만 걷지만 직렬 원칙대로 ST 가 끝날 때까지 기다린다.
+2. 정적 슬롯 점검 전수(B-45)는 검증 세션 시작 신호 뒤에 시작한다. 명령은 그대로다: slot_audit.py v6 --defs sealed/sweep_defs_v1.txt → sealed/slot_audit_v6_sweep.json, 1.5 시간 안팎.
+3. 수신 시점 baseline 이 띄운 anvil·forge 는 0 이다. 그 사이 엔진을 쓰지 않는 문서 작업만 한다.
+4. 상태: 기록 항목(신호 대기).
+
+## B-2026-12-14-49 — ST 꼬리표 2,503 집계, 정적 슬롯 점검 전수 시작 — 검증 요청
+
+1. 시작 신호(검증 세션): ST 는 20:04:21 에 끝났다. (1) ST 꼬리표 2,503 집계 → (2) 정적 슬롯 점검 전수 순서로 한다. 20:08:57 baseline 확인에서 anvil·forge·solc·python 은 0 이다.
+2. (1) ST 꼬리표 집계(파일 읽기만, 엔진 없음)
+   - 입력: runlogs/I-2026-12-14-126/sem_tags.jsonl adc5162efca6(2,653 행), 스크립트 같은 폴더 agg_sem.py 77df4faec83c(바꾸지 않음), 목록 sealed/sweep_defs_v1.txt 4a79b991a030.
+   - 명령: agg_sem.py --tags <위> --defs sealed/sweep_defs_v1.txt --examples 3 --out sealed/sem_agg_st_2503.json(068ae21ab4a7, 사례 포함이라 sealed/).
+   - 구현 세션에 넘길 수 있는 사례 없는 사본: runlogs/B-2026-12-14-49/sem_counts_2503.json e239b6dc126c(definition_id 0 건).
+   - 기본 수: 함수 2,503, defs_missing_in_tags 0, 걸음 실패 0. 계층 T1 1,513 · T2 990.
+   - 루프 본문 return(대상 자신의 본문, own): 분자 18(T1 8 · T2 10). 선정 함수 분모로 T1 8/1,513 = 0.53 %, T2 10/990 = 1.01 %, 합 18/2,503 = 0.72 %. own 루프가 있는 함수 분모로 T1 8/140 = 5.7 %, T2 10/94 = 10.6 %, 합 18/234 = 7.7 %.
+   - 항목별 함수 수(2,503 기준, 괄호는 대상 본문 own):
+     - abi_decode 168(62), abi_encode 345(169), address_code 15(3), balance_other 3(2), balance_this 99(22), blockhash 2(2), custom_error_revert 130(80), ecrecover 54(24), function_pointer_call 65(40), hash 137(73), library_external_call 33(33), library_storage_param 104(104), storage_param_nonlibrary 6(6), msg_data 2(2), type_meta 17(13), unchecked 301(122), revert_any 1,712(1,011).
+     - loop 466(234), loop_body_break 68(27), loop_body_return 62(18), loop_nested 25(8), side_effect_nested 94(30), try_catch 33(9), try_nonview_call 33(9), new_contract 20(14), new_contract_salt 6(5).
+     - lowlevel_call 175(41), lowlevel_delegatecall 38(11), lowlevel_staticcall 39(10), yul_any 364(81).
+     - 폐포(closure) 기준만 있는 것: interface_call 674, contract_receiver_call 223, env_lowlevel_result 246, env_nonview_return 204, env_unimplemented_call 81, env_yul_world_read 226, env_calldata_read 5, env_gasleft 2, eth_call_value 40, eth_opt_value 23, eth_transfer 24, eth_yul_call 14, recursion 8, self_cast_call 2, yul_unsupported_control 113, yul_unsupported_pointer 61, yul_unsupported_state_op 228, yul_unsupported_terminate 195.
+   - 계층·자리별(own/modifier/callee/this/closure) 세부는 두 파일에 있다.
+   - 사례: 항목마다 2,503 안에서 3 개까지, agg_sem 이 태그 파일 순서로 처음 만난 함수다. sealed 파일에만 있고 구현 세션에는 넘기지 않는다. 논문 사례로 쓸 때 다시 고를 수 있다.
+   - 눈에 띄는 것(판정 아님): library_storage_param 104 는 모두 own·모두 T2 다. T2 가 라이브러리 함수를 많이 담은 계층이면 자연스럽다. 구현 세션이 태그 정의로 확인할 일이다.
+   - RC(sweep_v2 다시 세기): 구현 세션 RC 스크립트가 아직 없어 오늘 밤은 건너뛴다(검증 세션 허용).
+3. (2) 정적 슬롯 점검 전수(B-45) 시작
+   - 스크립트 evaluation/Dataset/slot_audit.py 84851af9eef7, AUDIT_VERSION v6. 판 바꿈 없음.
+   - 파일럿 v6 와 같은 파일인가: 이 파일은 git 에서 ce923f2(2026-12-12 06:19) 커밋 하나에만 있고, 작업 트리는 그 커밋과 차이가 없다(git diff 빈 결과, CRLF). 파일럿 v6 재실행(I-2026-12-12-68, evidence/slot_audit_pilot_v6_I68.json)은 그 커밋 뒤라 같은 파일이다. 첫 v6 파일럿(I-2026-12-12-45)은 커밋 전이라 git 으로 바이트 같음을 증명할 수는 없다. 다만 I-68 결과가 I-45 v6 와 요약이 같다고 기록돼 있다.
+   - 의존성 빌드 지문: 현재 엔진 지문 105a0027f912, deps 415 타깃의 CURRENT 빌드 manifest engine 이 모두 같다(415/415). StaleBuild 없음.
+   - 명령: PYTHONIOENCODING=utf-8 IQDEBUG_SOLC_DIR=evaluation/solc .venv/Scripts/python.exe evaluation/Dataset/slot_audit.py --defs evaluation/baselines/sealed/sweep_defs_v1.txt --out evaluation/baselines/sealed/slot_audit_v6_sweep.json(저장소 뿌리에서).
+   - 시작 20:09:04(runlogs/B-2026-12-14-49/run_slot_audit.start), 표준 출력 run_slot_audit.stdout. 1.5 시간 안팎 예상.
+   - 참고: 감사의 case_completeness 는 cases_v2(C0 판)를 읽는다. 구현 세션이 I-68 에서 적은 대로 지금 판과 무관하고, dropped 판정에는 영향이 없다.
+4. 끝나면 2,503 기준 요약만 보고하고, dropped 가 있는 함수만 구현 세션에 넘긴다.
+5. 상태: 검증 요청(1–3), 정적 슬롯 점검 진행 중.
+
+## B-2026-12-14-50 — 검증 회신 기록(B-49): ST 집계 통과, 슬롯 점검은 실행 조건만 통과
+
+1. 검증 회신(VERIFY_B-2026-12-14-49): (1) ST 집계 통과, 보정 없음.
+   - 태그별 정의 id 집합 크기로 다시 세어 태그 48 개의 함수 수·자리별·계층별 수, 루프 본문 return 분자 18·분모 234·2,503 이 같다.
+   - LOG 2 번의 항목별 수와 사본 대조 차이 0.
+   - 봉인: 사본은 sealed 파일에서 examples 만 뺀 것과 같고 정의 id·2,653·150 이 없다.
+2. library_storage_param 104 가 모두 own·T2 인 것은 정의대로다. scan_sem 은 이 태그를 늘 own 으로 달고, 2,503 안의 라이브러리 함수 426 개는 모두 T2 다. B-49 2 의 "구현 세션 확인 거리" 는 거둔다.
+3. (2) 정적 슬롯 점검: slot_audit.py 84851af9eef7 = ce923f2 확인, 20:12 실행 중 확인. 결과는 끝난 뒤 검증한다.
+   - dropped 가 있는 함수 목록은 실패 목록이라 27-45 (아) 규칙 안이다. 구현 세션에 넘기기 전에 검증 세션에 먼저 보낸다.
+4. 상태: 기록 항목(슬롯 점검 진행 중).
+
+## B-2026-12-14-51 — 정적 슬롯 점검 전수 끝: 2,503 기준 요약, dropped 19 함수 — 검증 요청
+
+1. 실행: 20:09:04 시작, 21:23:42 끝(4,478 s), exit 0. 412 타깃 처리. 결과 sealed/slot_audit_v6_sweep.json 951f1b2db578, 표준 출력 runlogs/B-2026-12-14-49/run_slot_audit.stdout. 끝난 뒤 baseline 이 띄운 python·anvil·forge·solc 0.
+2. 2,503 기준 요약(summary 그대로)
+   - status ok 2,503(error·no_cfg·worker 실패 0).
+   - records: slot 6,849, via_call 2,751, ireturn 1,883, container 647, covered_by_runtime_unsupported 552, entry_eq 546, write_no_read 412, spurious_binding 387, whole 232, dropped_storage_ref 202, param_root 124, via_storage_call 1. dropped_but_covered 0, dropped_other 0.
+   - 그 kind 가 있는 함수 수: slot 1,502, via_call 831, ireturn 655, container 280, entry_eq 152, write_no_read 134, whole 81, covered_by_runtime_unsupported 57, spurious_binding 43, param_root 39, dropped_storage_ref 19, via_storage_call 1.
+   - functions_with_dropped 19(0.76 %).
+3. 주의: summary 의 functions_with_dropped_in_full_case 0·functions_with_runtime_unsupported_in_full_case 1 은 전수 기준으로 의미가 없다.
+   - 감사는 case_completeness 를 cases_v2(파일럿 C0 판)에서 읽어, 2,503 중 100 함수에만 completeness 가 붙었다. dropped 19 함수에는 하나도 안 붙어 "full 안 0" 이 나왔다.
+   - 그래서 baseline 이 sealed/sweep_v2(manifest a4e64dd6b263, 생성기 커밋 385eb0f, 2,503 모두 있음)의 completeness 로 다시 맞췄다. 현재 생성기 d2-b.14 판은 아니다.
+4. dropped 19 함수(sweep_v2 completeness 로 full 10 · partial 1 · unsupported 8), 세 꼴이다.
+   - (가) Governor receipt, 10 함수·40 기록: Compound GovernorAlpha castVote·castVoteBySig·_castVote, Fei GovernorAlpha 같은 셋, GovernorBravoDelegate castVote·castVoteWithReason·castVoteBySig·castVoteInternal.
+     - 꼴: `Proposal storage proposal = proposals[id]; Receipt storage receipt = proposal.receipts[voter];` 지역 포인터를 다른 지역 포인터에서 묶는다. receipt·receipt.hasVoted·receipt.support·receipt.votes 가 칸도 빈칸 표시도 없다.
+     - callee 쪽(cands [null])은 KNOWN_ISSUES I39 꼴이다. 그런데 대상 자신(_castVote·castVoteInternal, 깊이 0)도 cands "proposal.receipts[voter]" 를 두고 dropped 다. I39 본문은 "대상 함수(깊이 0)에서는 이 꼴이 아니다" 라고 적어, 이 둘은 I39 설명 밖이다. 원인 판단은 구현 세션 몫이다.
+     - completeness: castVoteWithReason 만 partial, 나머지 9 는 full 이다. 말없이 full 후보다.
+   - (나) Aave V3, 8 함수·158 기록: BorrowLogic.executeBorrow, FlashLoanLogic.executeFlashLoan, SupplyLogic executeWithdraw·finalizeTransfer·executeUseReserveAsCollateral, ValidationLogic validateBorrow·validateHealthFactor·validateHFAndLtv.
+     - callee calculateUserAccountData 의 반복 안 `currentReserve`(64 기록), executeBorrow 의 `reserve`, 라이브러리 storage 파라미터 `reserve`(getNormalizedIncome·getNormalizedDebt·cache·updateState·updateInterestRates·_updateIndexes·_accrueToTreasury, cands [] ) 다.
+     - 8 함수 모두 sweep_v2 에서 unsupported 라 말없이 full 은 아니다.
+   - (다) Citrus TimeLock.release, 1 함수·4 기록: 대상 자신의 반복 안 `Locked storage loc = lockedAccount.locked[i]`(lockedAccount 도 지역 포인터). loc·loc.time·loc.lockedAt 등. sweep_v2 full, 말없이 full 후보다.
+   - 기록 수 합: 40 + 158 + 4 = 202.
+5. 실행 증거와의 대조: Fei GovernorAlpha castVoteBySig(t1b_h7, ④ ecrecover)와 _castVote(tv3_h7, ③ state())는 receipt 에 닿기 전에 멈췄다. dropped 칸이 실행에서 드러난 사례는 아직 없다.
+6. 칸 수 통계(오라클 결정: 과대 도출은 함수당 칸 수 통계로만 보고): 2,503 함수 칸 합 19,303, 평균 7.71, 중앙 5, p90 17, p95 24, 최대 64, 칸 0 인 함수 16.
+   - sweep_v2 completeness 별: full 1,350 평균 5.83·중앙 4·p90 12·최대 41, partial 703 평균 10.50·중앙 8·p90 22·최대 64, unsupported 450 평균 9.01·중앙 5·p90 25·최대 53.
+7. 그 밖에 눈에 띄는 것: via_storage_call 1 기록·1 함수. 파일럿 v4 에서 0 이 된 kind 다. 세부는 sealed 결과에 있다.
+8. 구현 세션에 넘길 실패 목록 초안: runlogs/B-2026-12-14-51/slot_audit_dropped_19.json 81dc6f715a34(19 함수, target·definition_id·sweep_v2 completeness·dropped 기록). 검증 세션 확인 전에는 넘기지 않는다(VERIFY_B-2026-12-14-49 5).
+9. 상태: 검증 요청(1–8). 엔진 작업 끝, C3 before 신호는 검증 세션 몫.
+
+## B-2026-12-14-52 — 검증 회신 기록(B-51 통과, 보정 1: 말없이 full 후보 10 → 9), 경로 표기 바로잡기
+
+1. 검증 회신(VERIFY_B-2026-12-14-51 4bc952400e8b): 통과, 보정 1. VERIFY_B-2026-12-14-49 §3 도 채워졌다(4a24228d72e5).
+   - 지문 5 개가 LOG 와 같다. 2,503 정의 id 집합 = sweep_defs_v1, 함수별 kinds 합 = summary 12 kind, 19 목록·sweep_v2 completeness(full 10·partial 1·unsupported 8)·칸 수 통계가 독립 재집계와 같다.
+2. 보정: Citrus TimeLock.release 는 말없이 full 후보가 아니다.
+   - sweep_v2 케이스에 배열 칸 lock[sender].locked 와 원소 0–2 의 time·amount·lockedAt 9 칸이 있다(engine_check ok). baseline 이 케이스 파일(sealed/sweep_v2/CitrusToken_e3cca128/TimeLock.release__66a2a3e3__B0.json)에서 같은 칸을 직접 확인했다.
+   - 감사는 후보 lockedAccount.locked[i] 를 진입 이름으로 옮기지 못해 dropped 로 셌다. 같은 배열을 덮는 칸이 있어도 dropped_but_covered (가) 규칙이 그 칸을 보지 못하는 감사 규칙의 한계다.
+   - 그래서 말없이 full 후보는 Governor full 9 함수다(B-51 4 (다)·요약의 "10" 을 9 로 고친다). 실행에서 loc.time 이 그 원소 값을 읽는지는 아직 확인하지 않았다. 구현 세션이 원인 조사 때 함께 본다.
+   - baseline 의 잘못: completeness 와 dropped 만 맞추고, 케이스에 같은 배열 원소 칸이 있는지는 보지 않았다.
+3. 검증 세션이 덧붙인 것
+   - covered_by_runtime_unsupported 57 함수는 sweep_v2 에서 모두 unsupported 다. G3 전제가 전수에서도 맞다.
+   - spurious_binding 43 함수는 full 18·partial 25 다.
+   - via_storage_call 1 건은 Lido KSM Oracle.softenQuorum(getStakeReport storage 반환)이다. 케이스에 currentReports 원소 필드가 모두 있어 덮였다.
+   - p95 칸 수: full 16·partial 29·unsupported 34.
+4. 실패 목록(evaluation/reviews/runlogs/B-2026-12-14-51/slot_audit_dropped_19.json)은 27-45 (아) 범위 안이다. 검증 세션이 보정과 함께 구현 세션에 직접 넘긴다. 원인 조사 실행은 C3 차례 뒤다. baseline 은 넘기지 않는다.
+5. 경로 표기 바로잡기: B-49·B-51 의 "runlogs/B-…" 는 모두 evaluation/reviews/runlogs/B-2026-12-14-49 와 evaluation/reviews/runlogs/B-2026-12-14-51 이다(baselines/runlogs 아님). sealed/ 는 evaluation/baselines/sealed/ 다.
+6. 상태: 기록 항목. 엔진·anvil 작업은 C3 가 끝날 때까지 기다린다.
+
+## B-2026-12-14-53 — tuning_v4 목록 뽑음(엔진 없음), 생성·실행 예상 시간과 앞선 조건 — 검증 요청
+
+1. 검증 세션 순서 안내(22:49 뒤): C3 적용·after·회귀 끝, VERIFY_I-2026-12-14-134 통과. 엔진 차례는 구현 세션의 결함 국소 재현(tuning_v2 SpaceMonkey._tokenTransfer·AniaLottery.lotteryDraw)과 slot dropped 19 원인 조사다. baseline 은 엔진·anvil 작업을 하지 않는다.
+2. tuning_v4 뽑기(엔진 없음): baselines 폴더에서 `tuning/draw_tuning.py --n 4 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json tuning/tuning_v2.json tuning/tuning_v3.json --exclude-defs sealed/exclude_confirm.txt`. draw_tuning 8983baa5960b 그대로이고, tuning_v3 규칙에 앞 묶음 v3 를 더했다.
+   - tuning/tuning_v4.json sha256 2b0fcc71a336e3969fc931d5686b6e555bab0a19353b6092223c9560bc01af71
+   - sealed/tuning_v4.sealed.json sha256 d53dbb08c8f798a2dbab67aa609de1c1d88e81aacae30891054ad0347c393518(봉인)
+   - tuning/tuning_v4.defs.txt sha256 b4135a3b0208b4b1e3439bb168f9e8aa4b9dbb3a3bb54217accbe1467232756b(LF 150 줄, json functions 순서 그대로)
+   - seed 595664131 = int(sha256("IQDebug tuning_v4")[:8], 16)(json 의 seed 와 같음을 다시 셈).
+   - 모양 채움 0, 무작위 150. 최종 덮음: A12 5, A15 20, A28 6, A34 10, A35 9, A36 4, B7 10.
+3. 자체 점검(엔진 없음): 150 함수, 중복 0. sweep_defs_v1 밖 0, 파일럿·v1b·v2·v3·exclude_confirm 과 겹침 0. 확인 묶음은 sweep_defs_v1 의 여집합이라 겹침 0(confirm_v1.json 은 열지 않음). 116 타깃, 같은 타깃 최대 2.
+   - 목록은 구현 세션에 직접 주지 않는다.
+4. 예상 엔진·anvil 시간(앞 묶음 실측 기준)
+   - 생성: tuning_v2 533 s, tuning_v3 851 s → 10–15 분.
+   - 실행(anvil): tv3 613 s, h7 재실행 657–813 s → 11–14 분.
+   - 판정 근거 파일·판정은 엔진 없음.
+   - 합: 엔진·anvil 25–30 분. 아래 2) 의 deps 재빌드가 필요하면 약 7 분을 더한다.
+5. 생성 전에 정해야 할 것(baseline 판단, 검증 세션 결정 필요)
+   1) 엔진 판: 지금 작업 트리는 C3 로 Interpreter/Engine.py·engine_api.py·engine_server.py·frontend/src/types/result.ts 가 커밋 eacfab2 와 다르다. 엔진 지문은 3ea4639e638e 이고, deps 415 빌드는 105a0027f912 다(B-49 확인). 그래서 지금 생성하면 StaleBuild 로 멈춘다. tv3 때처럼 gen_sweep _git_check 를 쓰면 폐포 경로 dirty 로도 멈춘다.
+   2) 고를 길: (ㄱ) C3 를 커밋하고 deps 를 다시 빌드한 뒤 새 커밋으로 생성한다. (ㄴ) eacfab2 판으로 생성한다(작업 트리를 되돌려야 해서 구현 세션 작업과 부딪친다, 권하지 않음).
+      - C3 가 케이스(칸·값·completeness)를 바꾸는지는 구현 세션이 답할 일이다. 바꾸지 않으면 (ㄱ)에서도 생성기 판은 d2-b.14 그대로다.
+   3) 연속 셈과의 관계: 구현 세션의 국소 재현이 엔진 결함을 고치면 엔진 판이 다시 바뀐다. 그 전에 tv4 를 돌리면 tv4 는 고치기 전 엔진 판의 묶음이 된다. baseline 의견: 조사 결과 엔진을 고칠지 정해진 뒤에 tv4 를 생성하는 쪽이 판을 덜 섞는다. 다만 tuning 은 결함을 찾는 단계라, 결함 수정이 늦어지면 먼저 돌려도 된다.
+   4) 하네스 h7 판(case_v2 a20436478afe·exec_record 5b94db100058·stop-causes af530cf102d2)이 아직 커밋 전이다. tv4 를 이 판으로 돌린다면 그 전에 커밋하면 meta 의 판이 커밋과 맞는다.
+   5) CErc20 값 충돌(사용자 결정 대기)은 tv4 를 막지 않는다. 같은 꼴이 나오면 H2 cg2_value_conflict(⑦)로 드러난다.
+6. 상태: 검증 요청(2·3), 차례 결정 요청(5).
+
+## B-2026-12-14-54 — 검증 회신 기록(B-53 목록 통과, 보정 1: deps 는 이미 지금 엔진 판), tv4 차례
+
+1. 검증 회신(VERIFY_B-2026-12-14-53 9c3db47755bb): 목록 통과.
+   - draw_tuning 을 scratchpad 사본으로 같은 인자로 돌려 tuning_v4.json·sealed 가 바이트 단위로 같다.
+   - 150·중복 0·seed·sweep_defs_v1 밖 0·파일럿·v1b·v2·v3·exclude_confirm 겹침 0·116 타깃·최대 2·defs LF 150 줄·json 순서·최종 덮음이 맞다.
+2. 보정: B-53 5-1) 의 "deps 415 빌드는 105a0027f912, 지금 생성하면 StaleBuild" 는 틀렸다.
+   - 구현 세션이 C3 적용 직후(21:47–21:56) 415 를 다시 빌드했다. baseline 이 다시 보니 415 manifest engine 이 모두 3ea4639e638e 로 지금 엔진 지문과 같다.
+   - baseline 의 잘못: B-49(20:08) 때 확인한 값을 다시 보지 않고 옮겨 적었다. 재빌드 7 분은 들지 않는다. 남는 막힘은 gen_sweep _git_check 의 dirty 뿐이다.
+   - 슬롯 점검(20:09–21:23)은 재빌드 전이라 105a0027f912 판 그대로였다. B-49·B-51 기록은 바뀌지 않는다.
+3. C3 가 케이스를 바꾸는지(검증 세션 비교): I-134 의 t1b 50 C3 엔진 재생성과 필드 단위로 비교해 generator 필드(engine_commit)만 다르고 칸·값·completeness 는 같다. 생성기 판은 d2-b.14 그대로다.
+4. 차례(검증 세션 결정, B-53 5-3) 의견과 같음):
+   - 지금 엔진 차례는 구현 세션 국소 재현이다.
+   - 끝나고 피어 쓰기가 멈추면 검증 세션이 C3·하네스 h7·기록을 커밋·push 한다.
+   - 그다음 코어 수정 승인이 오늘 밤 안에 나면 고친 뒤 tv4, 미뤄지면 커밋한 지금 판으로 tv4 를 먼저 돌린다. 시작 신호는 검증 세션이 준다.
+5. 상태: 기록 항목. 신호 전까지 엔진·anvil 작업 없음. 커밋을 위해 baseline 쓰기는 이 항목에서 멈춘다.

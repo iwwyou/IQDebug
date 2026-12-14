@@ -1,0 +1,4016 @@
+{
+ "source": "sealed/slot_audit_v6_sweep.json",
+ "audit_version": "v6",
+ "functions": [
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|8405:122:0",
+   "contract": "GovernorAlpha",
+   "name": "castVote",
+   "sig": "castVote(uint256,bool)",
+   "sweep_v2_completeness": "full",
+   "slots": 17,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.hasVoted",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".hasVoted",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.support",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".support",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.votes",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".votes",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    }
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|8533:618:0",
+   "contract": "GovernorAlpha",
+   "name": "castVoteBySig",
+   "sig": "castVoteBySig(uint256,bool,uint8,bytes32,bytes32)",
+   "sweep_v2_completeness": "full",
+   "slots": 20,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.hasVoted",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".hasVoted",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.support",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".support",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.votes",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".votes",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    }
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorAlpha.sol|GovernorAlpha|9157:820:0",
+   "contract": "GovernorAlpha",
+   "name": "_castVote",
+   "sig": "_castVote(address,uint256,bool)",
+   "sweep_v2_completeness": "full",
+   "slots": 17,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.hasVoted",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".hasVoted",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.support",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".support",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.votes",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".votes",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    }
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|8361:177:0",
+   "contract": "GovernorBravoDelegate",
+   "name": "castVote",
+   "sig": "castVote(uint256,uint8)",
+   "sweep_v2_completeness": "full",
+   "slots": 19,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.hasVoted",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".hasVoted",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.support",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".support",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.votes",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".votes",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    }
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|8550:215:0",
+   "contract": "GovernorBravoDelegate",
+   "name": "castVoteWithReason",
+   "sig": "castVoteWithReason(uint256,uint8,string)",
+   "sweep_v2_completeness": "partial",
+   "slots": 20,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.hasVoted",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".hasVoted",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.support",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".support",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.votes",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".votes",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    }
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|8775:680:0",
+   "contract": "GovernorBravoDelegate",
+   "name": "castVoteBySig",
+   "sig": "castVoteBySig(uint256,uint8,uint8,bytes32,bytes32)",
+   "sweep_v2_completeness": "full",
+   "slots": 22,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.hasVoted",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".hasVoted",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.support",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".support",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.votes",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".votes",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    }
+   ]
+  },
+  {
+   "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol",
+   "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|9468:1040:0",
+   "contract": "GovernorBravoDelegate",
+   "name": "castVoteInternal",
+   "sig": "castVoteInternal(address,uint256,uint8)",
+   "sweep_v2_completeness": "full",
+   "slots": 19,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.hasVoted",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".hasVoted",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.support",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".support",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "castVoteInternal",
+     "text": "receipt.votes",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".votes",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    }
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/BorrowLogic.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/BorrowLogic.sol|BorrowLogic|1579:3038:19",
+   "contract": "BorrowLogic",
+   "name": "executeBorrow",
+   "sig": "executeBorrow(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteBorrowParams)",
+   "sweep_v2_completeness": "unsupported",
+   "slots": 48,
+   "n_dropped": 16,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration.getParams()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration.getParams()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedIncome()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedIncome()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.aTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedDebt()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedDebt()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/FlashLoanLogic.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/FlashLoanLogic.sol|FlashLoanLogic|2042:3936:22",
+   "contract": "FlashLoanLogic",
+   "name": "executeFlashLoan",
+   "sig": "executeFlashLoan(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,struct DataTypes.FlashloanParams)",
+   "sweep_v2_completeness": "unsupported",
+   "slots": 53,
+   "n_dropped": 46,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "executeBorrow",
+     "text": "reserve.cache()",
+     "detail": {
+      "name": "reserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".cache()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "executeBorrow",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "executeBorrow",
+     "text": "reserve.updateState()",
+     "detail": {
+      "name": "reserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".updateState()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "executeBorrow",
+     "text": "reserve.currentStableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentStableBorrowRate",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "executeBorrow",
+     "text": "reserve.id",
+     "detail": {
+      "name": "reserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".id",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "executeBorrow",
+     "text": "reserve.updateInterestRates()",
+     "detail": {
+      "name": "reserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".updateInterestRates()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "executeBorrow",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "cache",
+     "text": "reserve.configuration",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "cache",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "cache",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "cache",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "cache",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "cache",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "cache",
+     "text": "reserve.aTokenAddress",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "cache",
+     "text": "reserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "cache",
+     "text": "reserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "cache",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "updateState",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "updateInterestRates",
+     "text": "reserve.unbacked",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".unbacked",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "updateInterestRates",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "updateInterestRates",
+     "text": "reserve.interestRateStrategyAddress",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".interestRateStrategyAddress",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "updateInterestRates",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "updateInterestRates",
+     "text": "reserve.currentStableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentStableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "updateInterestRates",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "executeBorrow",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_updateIndexes",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "updateState",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_updateIndexes",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "updateState",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_updateIndexes",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "updateState",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_updateIndexes",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "updateState",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_accrueToTreasury",
+     "text": "reserve.accruedToTreasury",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".accruedToTreasury",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "updateState",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_accrueToTreasury",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "updateState",
+        "arg": "reserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration.getParams()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration.getParams()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedIncome()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedIncome()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.aTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedDebt()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedDebt()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/SupplyLogic.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/SupplyLogic.sol|SupplyLogic|3172:1815:22",
+   "contract": "SupplyLogic",
+   "name": "executeWithdraw",
+   "sig": "executeWithdraw(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteWithdrawParams)",
+   "sweep_v2_completeness": "unsupported",
+   "slots": 41,
+   "n_dropped": 16,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration.getParams()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration.getParams()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedIncome()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedIncome()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.aTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedDebt()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedDebt()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/SupplyLogic.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/SupplyLogic.sol|SupplyLogic|4991:1674:22",
+   "contract": "SupplyLogic",
+   "name": "finalizeTransfer",
+   "sig": "finalizeTransfer(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),mapping(address => struct DataTypes.UserConfigurationMap),struct DataTypes.FinalizeTransferParams)",
+   "sweep_v2_completeness": "unsupported",
+   "slots": 36,
+   "n_dropped": 16,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration.getParams()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration.getParams()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedIncome()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedIncome()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.aTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedDebt()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedDebt()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/SupplyLogic.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/SupplyLogic.sol|SupplyLogic|6669:1565:22",
+   "contract": "SupplyLogic",
+   "name": "executeUseReserveAsCollateral",
+   "sig": "executeUseReserveAsCollateral(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,address,bool,uint256,address,uint8)",
+   "sweep_v2_completeness": "unsupported",
+   "slots": 37,
+   "n_dropped": 16,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration.getParams()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration.getParams()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedIncome()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedIncome()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.aTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedDebt()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedDebt()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ValidationLogic.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ValidationLogic.sol|ValidationLogic|4005:5078:21",
+   "contract": "ValidationLogic",
+   "name": "validateBorrow",
+   "sig": "validateBorrow(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.ValidateBorrowParams)",
+   "sweep_v2_completeness": "unsupported",
+   "slots": 47,
+   "n_dropped": 16,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration.getParams()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration.getParams()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedIncome()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedIncome()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.aTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedDebt()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedDebt()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ValidationLogic.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ValidationLogic.sol|ValidationLogic|16227:960:21",
+   "contract": "ValidationLogic",
+   "name": "validateHealthFactor",
+   "sig": "validateHealthFactor(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,address,uint8,uint256,address)",
+   "sweep_v2_completeness": "unsupported",
+   "slots": 13,
+   "n_dropped": 16,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration.getParams()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration.getParams()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedIncome()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedIncome()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.aTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedDebt()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedDebt()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ValidationLogic.sol",
+   "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/libraries/logic/ValidationLogic.sol|ValidationLogic|17382:892:21",
+   "contract": "ValidationLogic",
+   "name": "validateHFAndLtv",
+   "sig": "validateHFAndLtv(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,address,address,uint256,address,uint8)",
+   "sweep_v2_completeness": "unsupported",
+   "slots": 29,
+   "n_dropped": 16,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration.getParams()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration.getParams()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.configuration",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".configuration",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedIncome()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedIncome()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.aTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".aTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.stableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".stableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.variableDebtTokenAddress",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableDebtTokenAddress",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "calculateUserAccountData",
+     "text": "currentReserve.getNormalizedDebt()",
+     "detail": {
+      "name": "currentReserve",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".getNormalizedDebt()",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.liquidityIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".liquidityIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedIncome",
+     "text": "reserve.currentLiquidityRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentLiquidityRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.lastUpdateTimestamp",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lastUpdateTimestamp",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.variableBorrowIndex",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".variableBorrowIndex",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "getNormalizedDebt",
+     "text": "reserve.currentVariableBorrowRate",
+     "detail": {
+      "name": "reserve",
+      "pointer": false,
+      "param": true,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".currentVariableBorrowRate",
+      "cands": [],
+      "calls": [
+       {
+        "caller": "calculateUserAccountData",
+        "arg": "currentReserve",
+        "storage_arg": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "target": "QuillAudits-Citrus Smart Contract/CitrusTechContract-e50a2a983928c10b76e6bc374ae6267f51af99b6/CitrusToken.sol",
+   "definition_id": "QuillAudits-Citrus Smart Contract/CitrusTechContract-e50a2a983928c10b76e6bc374ae6267f51af99b6|QuillAudits-Citrus Smart Contract/CitrusTechContract-e50a2a983928c10b76e6bc374ae6267f51af99b6/CitrusToken.sol|TimeLock|4218:555:0",
+   "contract": "TimeLock",
+   "name": "release",
+   "sig": "release()",
+   "sweep_v2_completeness": "full",
+   "slots": 3,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "release",
+     "text": "loc.time",
+     "detail": {
+      "name": "loc",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".time",
+      "cands": [
+       "lockedAccount.locked[i]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "release",
+     "text": "loc",
+     "detail": {
+      "name": "loc",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "lockedAccount.locked[i]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "release",
+     "text": "loc.lockedAt",
+     "detail": {
+      "name": "loc",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".lockedAt",
+      "cands": [
+       "lockedAccount.locked[i]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "release",
+     "text": "loc.amount",
+     "detail": {
+      "name": "loc",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".amount",
+      "cands": [
+       "lockedAccount.locked[i]"
+      ],
+      "calls": []
+     }
+    }
+   ]
+  },
+  {
+   "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol",
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|8042:122:0",
+   "contract": "GovernorAlpha",
+   "name": "castVote",
+   "sig": "castVote(uint256,bool)",
+   "sweep_v2_completeness": "full",
+   "slots": 17,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.hasVoted",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".hasVoted",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.support",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".support",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.votes",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".votes",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    }
+   ]
+  },
+  {
+   "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol",
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|8170:603:0",
+   "contract": "GovernorAlpha",
+   "name": "castVoteBySig",
+   "sig": "castVoteBySig(uint256,bool,uint8,bytes32,bytes32)",
+   "sweep_v2_completeness": "full",
+   "slots": 20,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.hasVoted",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".hasVoted",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.support",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".support",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.votes",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".votes",
+      "cands": [
+       null
+      ],
+      "calls": []
+     }
+    }
+   ]
+  },
+  {
+   "target": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol",
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|8779:799:0",
+   "contract": "GovernorAlpha",
+   "name": "_castVote",
+   "sig": "_castVote(address,uint256,bool)",
+   "sweep_v2_completeness": "full",
+   "slots": 17,
+   "n_dropped": 4,
+   "dropped": [
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.hasVoted",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".hasVoted",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": true,
+      "suffix": "",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.support",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".support",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    },
+    {
+     "kind": "dropped_storage_ref",
+     "fn": "_castVote",
+     "text": "receipt.votes",
+     "detail": {
+      "name": "receipt",
+      "pointer": true,
+      "param": false,
+      "named_return": false,
+      "whole_use": false,
+      "suffix": ".votes",
+      "cands": [
+       "proposal.receipts[voter]"
+      ],
+      "calls": []
+     }
+    }
+   ]
+  }
+ ]
+}

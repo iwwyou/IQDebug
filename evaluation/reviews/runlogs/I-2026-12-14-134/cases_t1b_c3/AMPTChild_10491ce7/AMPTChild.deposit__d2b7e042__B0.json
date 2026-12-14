@@ -1,0 +1,510 @@
+{
+ "case_id": "AMPTChild_10491ce7::AMPTChild.deposit(address,bytes)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPTChild.sol|AMPTChild|2340:508:0",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPTChild.sol",
+ "file": "norm_sources/AMPTChild_10491ce7/AMPTChild.sol",
+ "contract": "AMPTChild",
+ "function": "deposit",
+ "sig": "deposit(address,bytes)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "user",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "depositData",
+   "type": "bytes"
+  }
+ ],
+ "state": [
+  {
+   "path": "totalSupply",
+   "slot": "totalSupply",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "childChainManagerProxy",
+   "slot": "childChainManagerProxy",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "balances[a1]",
+   "index_sources": [
+    "user"
+   ],
+   "slot": "balances[user]",
+   "value": 20,
+   "storage": {
+    "slot": "0xbbf8b90d99e7c5d9e58b371467da43114f57564687a98b46cbc2a76bf21e3e90",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "delegates[zero]",
+   "slot": "delegates[address(0)]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x3617319a054d772f909f7c479a2cebe5066e836a939412e32403c99029b92eff",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "delegates[a1]",
+   "index_sources": [
+    "user"
+   ],
+   "slot": "delegates[user]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "numCheckpoints[a3]",
+   "index_sources": [
+    "delegates[address(0)]"
+   ],
+   "slot": "numCheckpoints[delegates[address(0)]]",
+   "value": 1,
+   "storage": {
+    "slot": "0x5f7b12af7df8356afbbee7a3f2e581ae4f68b3e93824da3cbf4724c5a9fd2600",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "numCheckpoints[a4]",
+   "index_sources": [
+    "delegates[user]"
+   ],
+   "slot": "numCheckpoints[delegates[user]]",
+   "value": 30,
+   "storage": {
+    "slot": "0x37f28dec8eac052a146539537c860f77bf50064470ee0408d51e8beee19aa485",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a3][0].votes",
+   "index_sources": [
+    "delegates[address(0)]",
+    "numCheckpoints[delegates[address(0)]]"
+   ],
+   "slot": "checkpoints[delegates[address(0)]][numCheckpoints[delegates[address(0)]] - 1].votes",
+   "value": 40,
+   "storage": {
+    "slot": "0xed59097bfa54123fc04b6505c9abc4067d9a22c412503ba3a81fca9bbe36b692",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a3][0].fromBlock",
+   "index_sources": [
+    "delegates[address(0)]",
+    "numCheckpoints[delegates[address(0)]]"
+   ],
+   "slot": "checkpoints[delegates[address(0)]][numCheckpoints[delegates[address(0)]] - 1].fromBlock",
+   "value": 50,
+   "storage": {
+    "slot": "0xed59097bfa54123fc04b6505c9abc4067d9a22c412503ba3a81fca9bbe36b691",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a4][29].votes",
+   "index_sources": [
+    "delegates[user]",
+    "numCheckpoints[delegates[user]]"
+   ],
+   "slot": "checkpoints[delegates[user]][numCheckpoints[delegates[user]] - 1].votes",
+   "value": 60,
+   "storage": {
+    "slot": "0xb6b8c27bfbd93ae9dd4db5dc1741783bd91cc29339c0273a9409d2da9960be03",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a4][29].fromBlock",
+   "index_sources": [
+    "delegates[user]",
+    "numCheckpoints[delegates[user]]"
+   ],
+   "slot": "checkpoints[delegates[user]][numCheckpoints[delegates[user]] - 1].fromBlock",
+   "value": 70,
+   "storage": {
+    "slot": "0xb6b8c27bfbd93ae9dd4db5dc1741783bd91cc29339c0273a9409d2da9960be02",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "depositData",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "totalSupply",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "balances[user]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "numCheckpoints[delegates[address(0)]]",
+    "kind": "data"
+   },
+   {
+    "slot": "numCheckpoints[delegates[user]]",
+    "kind": "data"
+   },
+   {
+    "slot": "checkpoints[delegates[address(0)]][numCheckpoints[delegates[address(0)]] - 1].votes",
+    "kind": "control"
+   },
+   {
+    "slot": "checkpoints[delegates[address(0)]][numCheckpoints[delegates[address(0)]] - 1].fromBlock",
+    "kind": "control"
+   },
+   {
+    "slot": "checkpoints[delegates[user]][numCheckpoints[delegates[user]] - 1].votes",
+    "kind": "control"
+   },
+   {
+    "slot": "checkpoints[delegates[user]][numCheckpoints[delegates[user]] - 1].fromBlock",
+    "kind": "control"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "user": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "totalSupply": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "childChainManagerProxy": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "balances[user]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "delegates[address(0)]": {
+   "t": "address",
+   "id": 65539
+  },
+  "numCheckpoints[delegates[address(0)]]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "numCheckpoints[delegates[user]]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "checkpoints[delegates[address(0)]][numCheckpoints[delegates[address(0)]] - 1].votes": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "checkpoints[delegates[address(0)]][numCheckpoints[delegates[address(0)]] - 1].fromBlock": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "checkpoints[delegates[user]][numCheckpoints[delegates[user]] - 1].votes": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "checkpoints[delegates[user]][numCheckpoints[delegates[user]] - 1].fromBlock": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "delegates[address(65537)]": {
+   "t": "address",
+   "id": 65540
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "childChainManagerProxy": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "AMPTChild.sol",
+     "line": 101,
+     "src": "AMPTChild.sol:2418:78"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   },
+   "numCheckpoints[delegates[address(0)]]": {
+    "kind": "Conditional",
+    "branch": "plain",
+    "where": {
+     "file": "AMPTChild.sol",
+     "line": 350,
+     "src": "AMPTChild.sol:9016:60"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 7,
+  "unmatched_why": {
+   "not_direct": 6,
+   "written_before": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "childChainManagerProxy",
+   "msg.sender"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 6,
+   "soft_sat": 6,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "call",
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "AMPTChild.sol",
+      "line": 387,
+      "src": "AMPTChild.sol:10580:29"
+     }
+    }
+   ],
+   "arith": {
+    "total": 11,
+    "unresolved": 7,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "block.number": "control",
+   "checkpoints.fromBlock": "control",
+   "checkpoints.votes": "control",
+   "delegates": "direct",
+   "depositData": "control",
+   "numCheckpoints": "data",
+   "user": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "eacfab201e4d029fcc0590e4db45cabc59e3f242+dirty",
+  "slot_fingerprint": "621460858a7e1d0d",
+  "source_sha256": {
+   "AMPTChild.sol": "b1462529a86ac07a38a0e208195fa017c111c0ee0de276d607828966d69195e2"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 11,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

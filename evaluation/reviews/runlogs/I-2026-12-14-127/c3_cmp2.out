@@ -1,0 +1,95 @@
+{
+ "before": 250,
+ "after": 250,
+ "only_before": [],
+ "only_after": [],
+ "compare": {
+  "ok_diff": 223,
+  "error_same": 27
+ },
+ "diff_cases": [
+  "ABDKMath64x64_f7d63bf3::ABDKMath64x64.log_2(int128)#B0",
+  "ABDKMath64x64_f7d63bf3::ABDKMath64x64.mulu(int128,uint256)#B0",
+  "ACLManager_0402c14f::ACLManager.addFlashBorrower(address)#B0",
+  "ACLManager_0402c14f::ACLManager.setRoleAdmin(bytes32,bytes32)#B0",
+  "AOC_BEP_5f9c6dc0::AOC_BEP.transferFrom(address,address,uint256)#B0",
+  "AOC_BEP_5f9c6dc0::AOC_BEP.updateUserInfo(address,uint256,uint256)#B0",
+  "AOC_ERC20_c66d7ee9::AOC_ERC20.increaseAllowance(address,uint256)#B0",
+  "AOC_ERC20_c66d7ee9::AOC_ERC20.unPauseContract()#B0",
+  "AToken_c4caaada::AToken.burn(address,address,uint256,uint256)#B0",
+  "AccessControlEnumerable_25235206::AccessControlEnumerable.grantRole(bytes32,address)#B0",
+  "AccessControl_0d23b5eb::AccessControl._grantRole(bytes32,address)#B0",
+  "AccessControl_3a459df9::AccessControl._grantRole(bytes32,address)#B0",
+  "AccessControl_3a459df9::AccessControl._revokeRole(bytes32,address)#B0",
+  "AccessControl_3bbcd2d5::AccessControl.removeAddressFromAccessControl(address,uint8)#B0",
+  "AccessControl_6fc33656::AccessControl._revokeRole(bytes32,address)#B0",
+  "AccessControl_c7635bbf::AccessControl.renounceRole(bytes32,address)#B0",
+  "AccessControl_c7635bbf::AccessControl.supportsInterface(bytes4)#B0",
+  "Address_e3215d42::Address.sendValue(address payable,uint256)#B0",
+  "Adminnable_e305201d::Adminnable.admin(address)#B0",
+  "AgriUTToken_e7325884::AgriUTToken._burn(address,uint256)#B0",
+  "AgriUTToken_e7325884::AgriUTToken.freezeAccount(address,bool)#B0",
+  "AgriUTToken_efcf52be::AgriUTToken._transfer(address,address,uint256)#B0",
+  "AgriUTToken_efcf52be::AgriUTToken.burnFrom(address,uint256)#B0",
+  "AgriUTToken_efcf52be::AgriUTToken.transfer(address,uint256)#B0",
+  "AlpacaMath_b90a5689::AlpacaMath.sqrt(uint256)#B0",
+  "AniaLottery_2f084b1e::AniaLottery._removeUserFromProject(uint256,address)#B0",
+  "AniaLottery_2f084b1e::AniaLottery.getUserTicketValue(address)#B0",
+  "AniaLottery_2f084b1e::AniaLottery.lotteryDraw(uint256,address[])#B0",
+  "AniaLottery_2f084b1e::AniaLottery.withdraw()#B0",
+  "AniaStake_acba83e8::AniaStake.hasRewards()#B0",
+  "AniaStake_acba83e8::AniaStake.hasStakeWithRewards(address)#B0",
+  "ArthController_a496844e::ArthController.getARTHPrice()#B0",
+  "ArthController_a496844e::ArthController.setETHGMUOracle(address)#B0",
+  "ArthLendingAMO_f944e9ba::ArthLendingAMO.fnxInputCFNXForUnwinding()#B0",
+  "ArthLendingAMO_f944e9ba::ArthLendingAMO.giveCollatBack(uint256)#B0",
+  "ArthLendingAMO_f944e9ba::ArthLendingAMO.recoverERC20(address,uint256)#B0",
+  "ArthPoolRouterWithPermit_1be3f0bf::ArthPoolRouterWithPermit.mint1t1ARTHAndStake(uint256,uint256,uint256)#B0",
+  "ArthPoolRouter_cc6088ae::ArthPoolRouter.mintFractionalARTHAndStakeWithETH(contract IARTHPool,uint256,uint256,uint256,contract IStakingRewards,bool,uint256)#B0",
+  "ArthPoolRouter_cc6088ae::ArthPoolRouter.recollateralizeARTHAndStake(contract IARTHPool,contract IERC20,uint256,uint256,uint256,contract IStakingRewards)#B0",
+  "ArthPool_bebc77b4::ArthPool.toggleCollateralPrice(uint256)#B0",
+  "ArthPool_bebc77b4::ArthPool.toggleRedeeming()#B0",
+  "Arth_d738943e::ARTHStablecoin._burn(address,uint256)#B0",
+  "Arth_d738943e::ARTHStablecoin.poolBurnFrom(address,uint256)#B0",
+  "BEP20_868727ca::BEP20.mint(uint256)#B0",
+  "BEP20_868727ca::BEP20.transfer(address,uint256)#B0",
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.claimDivs()#B0",
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getNumberOfHolders()#B0",
+  "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getRewardsLeft()#B0",
+  "BSB_StakingSoftStakers_f553f17d::BSB_StakingSoftStakers.getTimeToClaim(address)#B0",
+  "BSB_StakingSoftStakers_f553f17d::BSB_StakingSoftStakers.withdraw2(uint256)#B0"
+ ],
+ "by_bundle": {
+  "before": {
+   "pilot:ok": 87,
+   "pilot:error": 13,
+   "tuning_v2:ok": 136,
+   "tuning_v2:error": 14
+  },
+  "after": {
+   "tuning_v2:ok": 136,
+   "pilot:ok": 87,
+   "tuning_v2:error": 14,
+   "pilot:error": 13
+  }
+ },
+ "after_target_may_fail_nodes": {
+  "never_fails": 154,
+  "may_fail": 37,
+  "unreachable": 16
+ },
+ "after_cases_with_c3_value_node": 113,
+ "after_cases_with_may_fail_value": 28,
+ "after_termination_nonnull": 223,
+ "after_modes": {
+  "normal_only": 176,
+  "both": 33,
+  "revert_only": 9,
+  "none": 5
+ },
+ "after_cases_with_unknown": 0,
+ "after_revert_sources": {
+  "target": 37,
+  "callee": 22
+ }
+}

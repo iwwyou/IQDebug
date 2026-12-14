@@ -1,0 +1,192 @@
+{
+ "case_id": "AccessControl_c7635bbf::AccessControl._checkRole(bytes32,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Inspex-SimpliChef, Token, ZapBSC & Broker/simpli-smart-contract-4823d1ebbd84a35dd7e8f9fd7f5207ef5c85c419|Inspex-SimpliChef, Token, ZapBSC & Broker/simpli-smart-contract-4823d1ebbd84a35dd7e8f9fd7f5207ef5c85c419/contracts/timelock/access/AccessControl.sol|AccessControl|951:484:0",
+ "target": "Inspex-SimpliChef, Token, ZapBSC & Broker/simpli-smart-contract-4823d1ebbd84a35dd7e8f9fd7f5207ef5c85c419/contracts/timelock/access/AccessControl.sol",
+ "file": "norm_sources/AccessControl_c7635bbf/access/AccessControl.sol",
+ "contract": "AccessControl",
+ "function": "_checkRole",
+ "sig": "_checkRole(bytes32,address)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "role",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "account",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].members[a1]",
+   "index_sources": [
+    "role",
+    "account"
+   ],
+   "slot": "_roles[role].members[account]",
+   "value": true,
+   "storage": {
+    "slot": "0xe086dc04f788b6575089416b81ed25cf526889ae11e04acd56570353d9610d95",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "role": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "account": {
+   "t": "address",
+   "id": 65537
+  },
+  "_roles[role].members[account]": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {
+   "_roles[role].members[account]": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "access/AccessControl.sol",
+     "line": 96,
+     "src": "access/AccessControl.sol:1026:403"
+    },
+    "getter": true,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "utils/Strings.sol",
+      "line": 64,
+      "src": "utils/Strings.sol:1334:55"
+     }
+    }
+   ],
+   "arith": {
+    "total": 9,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "account": "direct",
+   "role": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "eacfab201e4d029fcc0590e4db45cabc59e3f242+dirty",
+  "slot_fingerprint": "07a8a2c5d0c18468",
+  "source_sha256": {
+   "access/AccessControl.sol": "5fba7625468bc46317113730bb903f55cbf3a30fa8d6432c43a536d69120b18b",
+   "access/IAccessControl.sol": "9770dca372f8053bee74b13026e267d0906f6e345d0d818f62bdd2044ad4d173",
+   "utils/Context.sol": "9da93c7f801b99160e39dda9556f004876053356cabfb2e9f7c75600c1cdc61c",
+   "utils/Strings.sol": "3061a46a248be91e82abfe3a3582391fd3023eeb0eb760c80bb883b3ac147829",
+   "utils/introspection/ERC165.sol": "f69a4bebe9a9798e9f721a7a684dcb4ccd35db38ebc025d131c1d5756c6c79f1",
+   "utils/introspection/IERC165.sol": "0378cc1c666724ffa482495db81114fefe0068eeb5186d7414b9a011bc97c599"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

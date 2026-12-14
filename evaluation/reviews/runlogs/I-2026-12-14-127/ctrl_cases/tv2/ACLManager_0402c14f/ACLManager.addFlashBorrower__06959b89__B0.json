@@ -1,0 +1,196 @@
+{
+ "case_id": "ACLManager_0402c14f::ACLManager.addFlashBorrower(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/ACLManager.sol|ACLManager|2442:113:8",
+ "target": "PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/configuration/ACLManager.sol",
+ "file": "norm_sources/ACLManager_0402c14f/protocol/configuration/ACLManager.sol",
+ "contract": "ACLManager",
+ "function": "addFlashBorrower",
+ "sig": "addFlashBorrower(address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "borrower",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_roles[0x939b8dfb57ecef2aea54a93a15e86768b9d4089f1ba61c245e6ec980695f4ca4].members[a1]",
+   "index_sources": [
+    "borrower"
+   ],
+   "slot": "_roles[FLASH_BORROWER_ROLE].members[borrower]",
+   "value": true,
+   "storage": {
+    "slot": "0x6eed1317f426be2722baf49cbf06ed6f216e64087680b077d51da7aa086130f3",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "_roles[getRoleAdmin(FLASH_BORROWER_ROLE)].members[_msgSender()]",
+   "reason": "index 에 함수 호출이 있어 진입 시점에 칸을 정할 수 없다",
+   "code": "call_index",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "borrower": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_roles[FLASH_BORROWER_ROLE].members[borrower]": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.14",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "dependencies/openzeppelin/contracts/AccessControl.sol",
+      "line": 95,
+      "src": "dependencies/openzeppelin/contracts/AccessControl.sol:939:303"
+     }
+    },
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "dependencies/openzeppelin/contracts/Strings.sol",
+      "line": 63,
+      "src": "dependencies/openzeppelin/contracts/Strings.sol:1162:55"
+     }
+    }
+   ],
+   "arith": {
+    "total": 9,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_roles.adminRole": "direct",
+   "borrower": "direct",
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.14",
+  "engine_commit": "0ede960b9979ba82e3aa7c725c42f3b9514d8271",
+  "slot_fingerprint": "98996f255c3207e4",
+  "source_sha256": {
+   "dependencies/openzeppelin/contracts/AccessControl.sol": "4de169b5684129eb12f016fc64c5ca74035a335705ced498796b1d1862808012",
+   "dependencies/openzeppelin/contracts/Context.sol": "cd6a2d7f00a11041658a2d67b86164d07f55f44e7181f9ef0ef3cf944e1f13ff",
+   "dependencies/openzeppelin/contracts/ERC165.sol": "b516fe46f015fa8e1c3b05bfc2e3485ef2c126989f7f8ed98f08ff00361cd500",
+   "dependencies/openzeppelin/contracts/IAccessControl.sol": "1272736daa447a8018ea4f4f9cbffce0f7483a59216d5433489d7cff938d3b94",
+   "dependencies/openzeppelin/contracts/IERC165.sol": "dd1ebc7fef521eec38c508b7af578ce2dd0be953fb0d19f2fc0851775dcd4ff3",
+   "dependencies/openzeppelin/contracts/Strings.sol": "5fdba9fcc4c5cb0c83e8f4e9dd63665c2d6ae9297f76c3578a884761315d4e88",
+   "interfaces/IACLManager.sol": "6286b6a557e472a8d5bba5a6a87a6a3936394c4e5a689942099ed0b9bd08cd3c",
+   "interfaces/IPoolAddressesProvider.sol": "e6a8f12597fb74dcc4adca7716b00841d7bc38d9b95be451dc8671006799aef9",
+   "protocol/configuration/ACLManager.sol": "353b4fff43f785159b68f147acc8111cf1252d4d2a922e8ef049724ebe08245c"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

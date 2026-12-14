@@ -85,6 +85,7 @@ def build_dir(d):
                 arts[(ast or {}).get("absolutePath", "?") + ":" + name] = {
                     "name": name, "code": code[2:].lower(), "srcmap": a["deployedBytecode"].get("sourceMap", ""),
                     "creation": a.get("bytecode", {}).get("object", ""), "abi": a.get("abi", []),
+                    "creation_srcmap": a.get("bytecode", {}).get("sourceMap", ""),
                     "immutable_refs": a["deployedBytecode"].get("immutableReferences"),
                     "link_refs": a.get("bytecode", {}).get("linkReferences") or {},
                     "deployed_link_refs": a.get("deployedBytecode", {}).get("linkReferences") or {},
@@ -131,6 +132,7 @@ class AstIndex:
         self.contracts = {}   # name → ContractDefinition
         self.by_id = {}
         self.modifiers = []   # (start, len, file id) — ModifierDefinition 범위
+        self.fcalls = {}      # file id → [(start, len, FunctionCall)] — CG2 호출 자리(B-2026-12-14-42)
         for path, ast in b["asts"].items():
             for n, _ in _walk(ast):
                 if "id" in n:                 # Yul AST 노드에는 id 가 없다
@@ -143,6 +145,9 @@ class AstIndex:
                     self.funcs.setdefault(n["name"], []).append(n)
                 elif nt == "ModifierDefinition":
                     self.modifiers.append(_src(n))
+                elif nt == "FunctionCall":
+                    s, l, f = _src(n)
+                    self.fcalls.setdefault(f, []).append((s, l, n))
                 elif nt == "ContractDefinition":
                     self.contracts.setdefault(n["name"], n)
         self._cache = {}
@@ -154,6 +159,20 @@ class AstIndex:
             return self._cache[key]
         best = None
         for (ss, ll, n) in self.stmts.get(f, ()):
+            if ss <= s and s + l <= ss + ll and (best is None or ll < best[1]):
+                best = (ss, ll, n)
+        r = best[2] if best else None
+        self._cache[key] = r
+        return r
+
+    def call_at(self, s, l, f):
+        """(B-2026-12-14-42) 범위 [s, s+l) 을 포함하는 가장 안쪽 FunctionCall 노드. 바깥 호출식이 안쪽 호출을 덮으므로
+        CALL 명령의 source map 범위로 그 호출의 자리를 정한다(if 문 id 처럼 블록 전체를 덮는 문장 단위를 쓰지 않는다)."""
+        key = ("call", s, l, f)
+        if key in self._cache:
+            return self._cache[key]
+        best = None
+        for (ss, ll, n) in self.fcalls.get(f, ()):
             if ss <= s and s + l <= ss + ll and (best is None or ll < best[1]):
                 best = (ss, ll, n)
         r = best[2] if best else None
@@ -286,6 +305,29 @@ class CodeMap:
         self.prep[code_hex] = r
         return r
 
+    def match_creation(self, init_hex):
+        """(B-2026-12-14-42) CREATE 의 initcode(생성 코드 + 생성자 인자) → 생성 코드 산출물의 source map.
+        생성 코드 길이만큼의 앞부분을 match 와 같은 근사 일치(짝수 자리 97 %)로 찾는다. 실행 중 수신자의 호출 자리를 정할 때만 쓴다."""
+        init_hex = init_hex[2:].lower() if init_hex.startswith("0x") else init_hex.lower()
+        key = ("creation", init_hex)
+        if key in self.prep:
+            return self.prep[key]
+        best = None
+        for a in self.arts:
+            cc = (a.get("creation") or "").lower().removeprefix("0x")
+            if not cc or len(cc) > len(init_hex) or not a.get("creation_srcmap"):
+                continue
+            head = init_hex[:len(cc)]
+            same = sum(1 for x, y in zip(cc[::2], head[::2]) if x == y) / max(1, len(cc) // 2)
+            if same >= 0.97 and (best is None or same > best[0] or (same == best[0] and len(cc) > best[2])):
+                best = (same, a, len(cc))
+        r = None
+        if best:
+            a, n = best[1], best[2]
+            r = {"art": a, "pc2i": pc_to_index(init_hex[:n]), "sm": decode_srcmap(a["creation_srcmap"])}
+        self.prep[key] = r
+        return r
+
 
 # ------------------------------------------------------------------ 배포 · 실행
 
@@ -403,9 +445,15 @@ def _word(x):
     return int(x, 16) if isinstance(x, str) else int(x)
 
 
-def analyze_trace(tr, b, idx, cmap, anvil, target_addr, case_slots, target_fd, mock_addrs=()):
+def analyze_trace(tr, b, idx, cmap, anvil, target_addr, case_slots, target_fd, mock_addrs=(), create_inits=None):
     """structLog → 기록 dict. case_slots = 대상 주소의 케이스 칸 slot(int) 집합.
-    mock_addrs = 하네스가 놓은 환경 코드(mock) 주소 — 그 주소로의 호출 반환값은 "환경이 정한 값" 이다."""
+    mock_addrs = 하네스가 놓은 환경 코드(mock) 주소 — 그 주소로의 호출 반환값은 "환경이 정한 값" 이다.
+    create_inits(B-2026-12-14-42) = 같은 호출의 CREATE·CREATE2 initcode 목록(callTracer 선행 순서). 주면 CREATE 프레임의 CALL 명령에도
+    호출 자리(source map 범위)를 단다 — 문장 대응(방문·path_sig)은 예전처럼 하지 않는다. 결과의 `_calls` = CALL·CREATE 명령 목록
+    (실행 순서: step·op·to·src(s, l, f) 또는 None) — case_v2 가 callTracer 와 짝지어 쓰고 기록 전에 뗀다."""
+    inits = iter(create_inits) if create_inits is not None else None
+    calls_rec = []
+    pending_imap = None                          # 바로 앞 CREATE 명령의 initcode map — 다음 프레임에 단다
     mock_addrs = {a.lower() for a in mock_addrs}
     logs = tr.get("structLogs", [])
     code_cache = {}
@@ -447,7 +495,9 @@ def analyze_trace(tr, b, idx, cmap, anvil, target_addr, case_slots, target_fd, m
                 storage = frames[-1]["storage"] if op_prev in ("DELEGATECALL", "CALLCODE") else to
                 frames.append(new_frame(to, storage))
             else:   # CREATE — 코드 주소를 알 수 없다
-                frames.append({"code": None, "storage": None, "map": None, "cur": None, "istack": [], "last_call": None})
+                imap, pending_imap = (pending_imap if op_prev in CREATE_OPS else None), None
+                frames.append({"code": None, "storage": None, "map": None, "cur": None, "istack": [], "last_call": None,
+                               "imap": imap})
         fr = frames[-1]
         if pending_sload is not None and depth == pending_sload[0]:
             st = lg.get("stack", [])
@@ -470,12 +520,18 @@ def analyze_trace(tr, b, idx, cmap, anvil, target_addr, case_slots, target_fd, m
         # 문장 대응
         node = None
         jtype = "-"
+        isrc = None
+        if op in CALL_OPS and fr.get("imap"):           # CREATE 프레임: 호출 자리만(B-2026-12-14-42)
+            i = fr["imap"]["pc2i"].get(pc)
+            if i is not None and i < len(fr["imap"]["sm"]) and fr["imap"]["sm"][i][2] >= 0:
+                isrc = tuple(fr["imap"]["sm"][i][:3])
         if fr["map"]:
             i = fr["map"]["pc2i"].get(pc)
             if i is not None and i < len(fr["map"]["sm"]):
                 s, l, f, jtype = fr["map"]["sm"][i]
                 if f >= 0:
                     node = idx.stmt_at(s, l, f)
+                    isrc = (s, l, f)
         if node is not None and (fr["cur"] is None or node["id"] != fr["cur"]["id"]):
             sid = idx.stmt_id(node)
             visits[sid] = visits.get(sid, 0) + 1
@@ -504,6 +560,7 @@ def analyze_trace(tr, b, idx, cmap, anvil, target_addr, case_slots, target_fd, m
             pending_xcs = (depth, "0x" + format(_word(st[-1]), "040x"), idx.stmt_loc(fr["cur"]) if fr["cur"] else None)
         elif op in CALL_OPS and st:
             to = "0x" + format(_word(st[-2]), "040x")
+            calls_rec.append({"step": k, "op": op, "to": to, "src": isrc})
             nxt = logs[k + 1] if k + 1 < len(logs) else None
             entered = nxt is not None and nxt["depth"] > depth
             here = idx.stmt_loc(fr["cur"]) if fr["cur"] else None
@@ -512,6 +569,11 @@ def analyze_trace(tr, b, idx, cmap, anvil, target_addr, case_slots, target_fd, m
             if to in mock_addrs:
                 env_calls.append({"to": to, "op": op, "stmt": here, "step": k})
             fr["last_call"] = {"stmt": fr["cur"], "child_fail": None}
+        elif op in CREATE_OPS:
+            # callTracer 선행 순서와 짝짓도록 CREATE 도 _calls 에 둔다. initcode 는 명령마다 하나씩 소비한다(프레임이 안 열려도)
+            ic = next(inits, None) if inits is not None else None
+            pending_imap = cmap.match_creation(ic) if ic else None
+            calls_rec.append({"step": k, "op": op, "to": None, "src": isrc})
         elif op in ("REVERT", "INVALID"):
             r = {"depth": depth, "stmt": fr["cur"], "frame_code": fr["code"], "step": k}
             lc = fr.get("last_call")
@@ -528,6 +590,8 @@ def analyze_trace(tr, b, idx, cmap, anvil, target_addr, case_slots, target_fd, m
     failed = tr.get("failed", False)
     rv = (tr.get("returnValue") or "").lower().removeprefix("0x")
     rec = {"n_steps": len(logs), "opcodes": opcount, "_target_push32_pcs": sorted(push32_tgt)}
+    if create_inits is not None:                 # 새 호출 자리 경로(case_v2 기준 실행)에서만 — 다른 호출자의 기록 꼴은 그대로
+        rec["_calls"] = calls_rec
     if not failed:
         rec["exit"] = {"kind": "normal", "return_data": "0x" + rv}
     else:

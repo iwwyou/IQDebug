@@ -1,0 +1,5757 @@
+"""engine_api — IQDebug 프론트(↔ frontend/src/engine/analyzeClient.ts)용 분석 API.
+
+설계 원칙(PROGRESS.md / 설계 논의 확정):
+  * 코어(Interpreter/Engine.py fixpoint, Domain/, Utils/CFG.py, GuardianVerificationEngine,
+    파서·visitor)는 **불변**. 이 모듈은 입력(annotation 적용)·출력(Result 직렬화) 레이어만 신설.
+  * 기존 출력층 ContractAnalyzer.send_report_to_front(print만)은 이 모듈의 export가 대체.
+
+두 레이어로 가른다:
+
+  [결정론 코어]  abstract interpreter, edit-time, 빠름.  EngineSession 안.
+    analyze(records)        → Structure        (CFG 구조 + 빈 debug 슬롯)   ── 코드 편집 트리거
+    evaluate(debug_values)  → CfgWithStates     (fixpoint → states)          ── 값 변경 트리거
+    verify(intents)         → list[VerdictItem] (states 읽어 판정)           ── intent 변경 트리거
+        체인 종속: analyze → evaluate → verify.  verify는 states 없으면 lazy evaluate.
+
+snapshot/restore 제약(중요):
+  현재 debug 분석은 DebugBatchManager.flush 가 restore 로 값을 초기화 → 매 디버깅이 독립적.
+  따라서 evaluate 는 **restore 가 값을 지우기 전에** CFG-with-states 를 Result(불변 스냅샷 사본)로
+  직렬화해 반환한다. 초기화 로직은 그대로 두고, 엔진 객체는 다음 run 을 위해 리셋된 채 남는다.
+
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Literal, Optional, TypedDict, Union
+
+from Analyzer.Declarations import predeclare
+from Utils.Errors import SourceError
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 입력 record (slice_solidity 산출 형태와 동일: Dependencies/main.py:53)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+class _RecordBase(TypedDict):
+    code: str
+    startLine: int
+    endLine: int
+    event: str  # "add" | "update" | "delete"
+
+
+class Record(_RecordBase, total=False):
+    """순수 코드 한 조각. 어노테이션 라인은 포함하지 않는다.
+
+    closeBefore: slice_solidity 가 `} else {`/`} while`/`} catch` 에 붙이는 플래그. update_code 의
+      close_before 인자로 전달돼야 else/do-while/catch 가 직전 블록의 join 을 찾는다(누락 시 빌드 실패)."""
+    closeBefore: bool
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 값 모델 (frontend/src/types/result.ts 와 1:1 계약)
+# ─────────────────────────────────────────────────────────────────────────────
+
+NodeFlag = Literal[
+    "condition", "branch_then", "branch_else", "merge",
+    "fixpoint_evaluation", "loop_exit", "loop_body", "exit",
+    # (K1) for 헤더의 init/incr 블록 — 착지 대상이 아니다(효과는 for_cond 의 IN 에 포함)
+    "loop_init", "loop_incr",
+    # N4: 이 노드에 함수 호출이 있다 / 그 호출로는 들어갈 수 없다
+    "call", "opaque",
+]
+EdgeKind = Literal["normal", "true", "false", "back_edge"]
+# (K3) 루프 탈출 경로의 종류 — 루프 헤더 노드의 `loop_exits` 에 쓰인다.
+LoopExitKind = Literal["normal", "break", "return", "revert", "other"]
+VerdictStatus = Literal["Satisfied", "Warning", "Violated", "Unreachable"]
+DebugKind = Literal["StateVar", "Param", "GlobalVar", "IReturn"]
+ValueKind = Literal["interval", "bool", "address", "array", "bytes", "enum", "location"]
+
+
+# RangeValue — 사용자가 채우는 debug 값. debugValue 캐논(Solidity.g4 329-338)으로 직렬화됨.
+class IntervalValue(TypedDict):
+    t: Literal["interval"]
+    lo: str
+    hi: str
+
+
+class BoolValue(TypedDict):
+    t: Literal["bool"]
+    v: Literal["true", "false", "any"]
+
+
+class AddressValue(TypedDict):
+    t: Literal["address"]
+    id: int  # symbolicAddress N
+
+
+class BytesValue(TypedDict):
+    """(2026-12-02, P1-3) bytesN 값 하나 — 16진수(`0x` 생략 가능). N 바이트보다 짧으면 Solidity `hex"…"` 처럼 **오른쪽을 0 으로** 채운다.
+    엔진에는 정수 `[v,v]` 로 넘어가고 bytesN 칸에서 BytesSet 한 값이 된다(`coerce_to_declared`). 동적 bytes·string 은 입력 형식이 없다."""
+    t: Literal["bytes"]
+    hex: str
+
+
+class NoneValue(TypedDict):
+    t: Literal["none"]
+
+
+RangeValue = Union[IntervalValue, BoolValue, AddressValue, BytesValue, NoneValue]
+SlotKey = str  # "balance" | "a" | "msg.sender" | "token.balanceOf()"
+
+
+@dataclass
+class CalleeRef:
+    """이 노드에서 일어나는 함수 호출 하나 (N4 Step Into 대상 또는 opaque 사유)."""
+    key: str                           # callees 맵 키 = "<호출노드>#<컨트랙트>.<함수>"
+    label: str                         # "Math.mulDiv" — UI 표시용
+    enterable: bool                    # False = opaque
+    contract: Optional[str] = None
+    name: Optional[str] = None
+    reason: Optional[str] = None        # enterable=False 인 이유 (화면에 띄운다)
+    # callee 소스 범위. 같은 파일 callee 는 프론트가 store.functions 로도 찾을 수 있고,
+    # 의존성 pkl callee 는 **그 dep 파일 기준** 라인이라 업로드한 소스(depContents)에 맞다.
+    start_line: Optional[int] = None
+    end_line: Optional[int] = None
+
+
+@dataclass
+class CFGNode:
+    id: str            # 노드 uid (2026-10-22) — 식별자. 줄 이동에도 불변
+    src_line: int
+    # (2026-10-22, U3) 화면 표시·breakpoint 줄. if/else-if join 은 체인을 닫는 `}` 줄, 그 외는 src_line.
+    display_line: int = -1
+    flags: list[NodeFlag] = field(default_factory=list)
+    cond_type: Optional[str] = None  # if | else_if | require | while | for | do_while
+    # 변수명 → 직렬화된 추상값 ("[lo,hi]" | "address(⊤)" | "top" | ...). 구조 단계엔 빈 dict.
+    #   state = 이 노드 실행 **후**(OUT). intent 검증·변화량 표시용.
+    state: dict[str, str] = field(default_factory=dict)
+    # (2026-10-22) 이 노드 실행 **전**(IN) — 프론트 커서 기본 표시("이 줄 실행 직전").
+    #   문장 없는 join/분기 노드는 IN == OUT 이라 state 와 같다. 루프 헤더는 루프 밖에서 들어오는 상태.
+    #   구조 단계엔 빈 dict.
+    in_state: dict[str, str] = field(default_factory=dict)
+    # merge 노드면 join 기여 predecessor id들 (backward 양쪽 하이라이트용)
+    join_from: Optional[list[str]] = None
+    # 루프 헤더 노드면 "루프 진입 전 ↔ 고정점 수렴 후 값이 바뀐 변수" (N3).
+    #   decision #4 가 iteration 별 stepping 을 금지하므로, 루프는 통째로 접고
+    #   그 효과를 이 delta 하나로 보여준다. 루프 내부에서 새로 선언된 변수는 제외.
+    loop_delta: Optional[dict[str, str]] = None
+    # (K3) 루프 헤더 노드면 이 루프의 탈출 경로들 (normal / break / return / revert).
+    loop_exits: Optional[list[LoopExit]] = None
+    # N4: 이 노드에서 일어나는 호출들. enterable 한 것은 `CfgWithStates.callees[key]` 에
+    #     callee CFG(상태 포함)가 들어 있다.
+    callees: Optional[list[CalleeRef]] = None
+    # 엔진 노드 이름(`Assign_4`, `while_join_5` …) — 사람이 읽는 라벨일 뿐 식별자가 아니다(줄 이동 시 중복 가능).
+    name: str = ""
+    # (2026-11-30) 펼쳐 넣은 modifier 본문 노드면 그 modifier 의 출처. `dependency` 면 줄 번호가 그 의존성 파일 기준이다
+    #   — 프론트는 이 노드에서 그 파일을 보여 주고 breakpoint 키도 그 파일로 한다(KNOWN_ISSUES I20-9).
+    origin: Optional["NodeOrigin"] = None
+    # (2026-11-30) modifier 인자 바인딩(`M::ARGS`) 노드면 함수 헤더의 몇 번째 modifier 호출인가 — 한 헤더 줄의 ARGS 를 구별한다.
+    modifier_site: Optional["ModifierSite"] = None
+    # (2026-12-14, DECISIONS C-37) C3 — require·assert 노드와 ERROR 직전 revert 문 노드만: may_fail | never_fails | unreachable | unknown:<사유>
+    may_fail: Optional[str] = None
+
+
+@dataclass
+class NodeOrigin:
+    contract: Optional[str]          # modifier 를 정의한 컨트랙트(조상일 수 있다)
+    name: str                        # modifier 이름
+    dependency: bool                 # 의존성 파일에 정의됐는가
+    start_line: Optional[int] = None  # 그 파일 기준 노드 줄 범위
+    end_line: Optional[int] = None
+
+
+@dataclass
+class ModifierSite:
+    name: str
+    index: int                       # 헤더에서 왼쪽부터 0
+
+
+@dataclass
+class LoopExit:
+    """(K3) 루프 헤더에서 이 루프가 끝날 수 있는 한 가지 경로.
+
+    루프 본문은 navigation 에서 블랙박스이므로(양방향 진입 금지) 루프 헤더가 탈출 경로의
+    유일한 요약 지점이다. `state` 는 **그 경로만의** 환경 — loop-exit 노드의 `in_state` 는
+    모든 경로의 join 이라 normal 탈출과 break 탈출을 구별할 수 없었다.
+    `feasible=False` 면 그 경로는 ⊥ 다(엔진이 join 에서 제외한 것) — 후보로 제시하면 안 된다.
+    """
+    kind: LoopExitKind
+    from_: str                      # 이 경로를 만든 노드 uid (헤더 / break 문 / return 문)
+    to: str                         # 도착 노드 uid (loop exit, 또는 RETURN/ERROR sink)
+    feasible: bool
+    state: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
+class CFGEdge:
+    from_: str
+    to: str
+    kind: EdgeKind = "normal"
+
+
+@dataclass
+class CFG:
+    entry: str
+    exit: str
+    nodes: list[CFGNode] = field(default_factory=list)
+    edges: list[CFGEdge] = field(default_factory=list)
+    return_exit: Optional[str] = None
+    error_exit: Optional[str] = None
+
+
+@dataclass
+class VerdictItem:
+    line: int
+    node: str
+    type: str
+    status: VerdictStatus
+    risk: float  # 0..10
+    region: tuple[int, int]
+    message: str
+    # 위반 영역(엔진 `false_regions`). **출력공간**(비교되는 값의 구간)이지 입력 파라미터 구간이
+    # 아니다 — 입력공간 역전파/분할은 decision #40 (B). warning 이고 단일 절(during)일 때만 채워진다
+    # (복합 절은 _combine_logic_results 가 드롭). 경계는 2^256 까지 가능 → JS number 정밀도 회피 위해
+    # 문자열(IntervalValue 와 동일 규약, 72행). 없으면 None.
+    falseRegions: Optional[dict] = None
+
+
+@dataclass
+class TopVar:
+    var: str
+    kind: str
+    node: str
+    src_line: int
+    scope: str
+    provenance: Optional[str] = None  # ⊤ 출처 태깅 (현재 엔진엔 없음 → None)
+
+
+@dataclass
+class DebugSlot:
+    """분석이 노출하는 디버깅 대상 변수. 사용자는 값만 채운다."""
+    kind: DebugKind
+    key: SlotKey
+    label: str
+    valueKind: ValueKind
+    opaque: bool = False           # @IReturn/외부 등 도출 불가
+    line: Optional[int] = None     # debug는 대체로 함수-스코프 → 보통 None
+    # interval 슬롯의 타입 정보 → 빈 경계(unbounded) 를 타입 min/max 로 치환할 때 사용(Fix B).
+    signed: Optional[bool] = None  # int* → True, uint* → False, 비수치 → None
+    bits: Optional[int] = None     # 정수 비트폭(uint256 → 256)
+    # (2026-10-23, 사용자 결정) 구체 인덱스 지정. 기본은 소스에 쓴 접근식 그대로(`poolInfo[_pid]`)이고, 원하면 인덱스 자리를
+    #   구체값으로 바꾼 키(`poolInfo[1]`)로 입력한다(EngineSession.match_slot 이 템플릿과 대조).
+    specializable: bool = False    # 인덱스 자리가 있는 경로 슬롯
+    requiresIndex: bool = False    # 인덱스가 타깃 **지역변수**(`pegObservations[i]` 의 루프 i) — 진입 시점에 값이 없으므로
+                                   #   이 키 그대로는 입력할 수 없고 구체 인덱스로만 입력한다
+    # (2026-11-27, 3단계 슬롯) 경로의 첫 index 가 고르는 컨테이너 — 화면이 컨테이너별로 묶는다(ROADMAP 결정 3·4·12)
+    container: Optional[str] = None          # `userInfo`, `s[x].list` — 첫 index 앞까지의 경로
+    containerKind: Optional[str] = None      # "mapping" | "array"(동적 = 원소 목록) | "static-array"
+    containerLength: Optional[int] = None    # static-array 의 선언 길이
+    varMode: bool = False                    # 변수 방식(`m[x]` 그대로) 입력이 가능한가 — mapping 이고 index 가 함수 안에서 바뀌지 않을 때만
+    varModeReason: Optional[str] = None      # 불가하면 그 이유(화면 표시)
+    # (2026-11-27) 타깃 자신의 storage 파라미터 — 가리킬 곳 후보(`poolInfo[]` 의 `[]` 는 사용자가 채우는 index). valueKind = "location"
+    locationOptions: Optional[list[str]] = None
+    # 후보별 `[]` 자리마다 키 타입이 맞는 진입 이름(파라미터 → 상태변수 → 전역 순). 제안일 뿐 자동으로 채우지 않는다
+    locationIndexHints: Optional[dict[str, list[list[str]]]] = None
+    # (2026-11-27) valueKind = "enum" 일 때 멤버 이름(선언 순). 입력 = 멤버 하나, 비우면 모름
+    enumMembers: Optional[list[str]] = None
+    # (2026-11-27) @IReturn 키가 덮는 호출 지점 수 — `IFace().f()` 처럼 여러 곳에 같은 입력이 적용될 때 화면이 알린다
+    ireturnSites: Optional[int] = None
+    # (2026-12-01) 배열 **전체** 슬롯(valueKind "array" — 배열을 통째로 callee 에 넘기는 등 원소 접근 슬롯이 없을 때)의 원소 입력 정보.
+    #   {"dynamic": bool, "length": 정적 길이 | None, "leaves": 원소 안의 입력 칸 접미사(원소가 값 타입이면 [""], struct 면 [".a", ".b"])}.
+    #   원소는 `key[0]`, `key[1].a` 처럼 **리터럴 index** 로 입력한다(배열 = 원소 목록, 동적 배열 길이 = 입력한 원소 수).
+    arrayElements: Optional[dict] = None
+    # (2026-12-02, INPUT_KEY_MODEL_DESIGN §3.1 규칙 A) 이 슬롯의 뿌리가 mapping 키 값에 영향을 주는 진입 이름(인덱스 변수)이면 그 경로 —
+    #   "direct"(키 식에 바로 나옴) | "data"(지역변수·callee 반환을 거침) | "control"(키 값을 바꾸는 분기 조건). 값 하나로만 입력한다.
+    indexVar: Optional[str] = None
+    # (2026-12-02, Analyzer/EntryEquiv) 키 안 내부 함수 호출을 진입 시점 식으로 바꾼 키(`userInfo[_msgSender()]` → `userInfo[msg.sender]`).
+    #   호출 대상 본문이 `return E;` 한 문장이고 E 가 진입 시점 식일 때만. 입력은 이 키로 넣으면 된다(match_slot·규칙 B). 원래 key 는 그대로.
+    entryKey: Optional[str] = None
+    # (2026-12-10, DECISIONS 27-18 · KEY_REWRITE_DESIGN §2) index 가 for 반복 변수 — 머리를 구문으로 읽은 것:
+    #   [{var, init, step, op("<"|"<="), bound(정수 리터럴 또는 진입 시점 식)}]. 키 템플릿 = entryKey 가 있으면 그것, 없으면 key.
+    #   사용자는 var 자리에 init, init+step, … (bound 전까지)를 넣은 구체 키로 칸을 만든다(match_slot). 값을 정하지 않는다.
+    loopIndex: Optional[list] = None
+    # (2026-12-10, Tribe) 키 템플릿(entryKey ?? key)이 진입 시점 키인 조건 — [[읽는 경로, 먼저 쓰였을 수 있는 경로], …] 가 **모두 서로 다른 칸**
+    #   일 때만(`checkpoints[B][numCheckpoints[B] - 1]` 은 앞에서 `numCheckpoints[A]` 를 썼으니 A ≠ B 여야). 값은 입력에 달렸으므로 판정은 사용자 몫.
+    distinctFrom: Optional[list] = None
+
+
+@dataclass
+class IntentItem:
+    scopeKind: Literal["During", "Post"]
+    text: str
+    line: Optional[int] = None  # @During = 라인-스코프, @Post = 함수-스코프(None)
+
+
+@dataclass
+class FunctionOutline:
+    """소스에 실제로 존재하는 디버그 가능한 함수 하나.
+
+    프론트 함수 목록이 `mock/workspace.json` 에 고정돼 있어 사용자가 자기 .sol 을 열어도
+    mock 의 함수가 뜨던 문제(§A ①)를 없애기 위한 계약. `frontend/src/state/store.ts`
+    의 `FunctionMeta` 와 1:1 (name / contract / startLine / source) + endLine·signature.
+    """
+    contract: str
+    name: str
+    signature: str          # 예: "(uint256)" — 오버로딩 구분용(프론트는 아직 미사용)
+    startLine: int          # `function f(...) ... {` 선언 라인 (컨트랙트-절대)
+    endLine: int            # 닫는 `}` 라인
+    source: str             # 선언~닫는 괄호까지 원문
+
+
+@dataclass
+class Scope:
+    contract: str
+    function: str
+
+
+@dataclass
+class Diagnostic:
+    """누적 코드 게이트 결과 — ANTLR 문법(update) · solc 컴파일(analyze_source·update, `solc_gate`) · 분석 중 소스 오류."""
+    line: int
+    message: str
+    severity: Literal["error", "warning"] = "error"
+    # (2026-10-22) syntax = 문법(SyntaxValid 게이트), semantic = 사용자 소스 의미 오류(SourceError)
+    # (2026-11-24) compile = solc 오류
+    category: Literal["syntax", "compile", "semantic"] = "syntax"
+    # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.4) 디버그 입력 판정 — 키 단위로 거부된 입력에만.
+    #   inputVerdict: Contradictory | Unsupported | Invalid,  inputReason: contradictory | unsupported | missing_dependency |
+    #   index_var_range | malformed | type_path
+    inputVerdict: Optional[str] = None
+    inputReason: Optional[str] = None
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 단계별 산출물
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+@dataclass
+class Structure:
+    """analyze() 산출 — CFG 구조 + 빈 debug 슬롯. 값/상태 없음.
+    diagnostics 가 비어있지 않으면 누적 코드가 syntax-invalid → 이전 valid 구조 유지하고 표시만."""
+    scope: Scope
+    cfg: CFG                         # nodes.state == {} (구조만)
+    debug_slots: list[DebugSlot] = field(default_factory=list)
+    diagnostics: list[Diagnostic] = field(default_factory=list)
+
+
+@dataclass
+class CfgWithStates:
+    """evaluate() 산출 — fixpoint 후 states 채워진 CFG + ⊤ 변수.
+    restore 전에 직렬화된 불변 스냅샷 사본."""
+    scope: Scope
+    cfg: CFG                         # nodes.state 채워짐 = navigation substrate
+    # N4: Step Into 대상 callee 들의 CFG(상태 포함). 키 = `CalleeRef.key`.
+    #   호출 지점별로 분리된다 — 같은 callee 를 두 곳에서 부르면 **별개 엔트리**다.
+    callees: dict[str, CFG] = field(default_factory=dict)
+    top_vars: list[TopVar] = field(default_factory=list)
+    # debug 값 입력 오류(잘못된 interval 등). 비어있지 않으면 프론트가 슬롯 옆에 표시(Fix A).
+    diagnostics: list[Diagnostic] = field(default_factory=list)
+    # (2026-11-27) 변수 방식 입력(`userInfo[pid][msg.sender].amount`)이 이번 입력에서 고른 칸 — 화면의 "지금 → 칸" 표시
+    slotCells: dict[str, str] = field(default_factory=dict)
+    # (2026-11-27) 이번 해석에 실제로 놓인 입력 수. 0 = 입력 없이 적용 → 모든 진입 값 ⊤ 로 실행(적용 전 = evaluate 를 부르지 않음 과 구분)
+    appliedInputs: int = 0
+    # (2026-12-14, DECISIONS C-37) C3 — 함수 단위 종료 양상(v1 범위 기준): {mode, normal_exit, revert_reach, sources, unknown, tags, scope}
+    termination: Optional[dict] = None
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 의존성 명세 (Root B 입력)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+@dataclass
+class DepSpec:
+    name: str
+    kind: Literal["interface", "library", "contract"]
+    source: Optional[str] = None  # 최초 빌드용 원문 (.sol). 이미 빌드됐으면 None.
+
+
+@dataclass
+class DepInfo:
+    name: str
+    kind: Literal["interface", "library", "contract"]
+    status: Literal["ready", "building", "error"]
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 뷰 직렬화기 (엔진 FunctionCFG → 프론트 CFG). 코어 밖, 순수 함수.
+#   상태 직렬화는 RecordManager._flatten_var/_serialize_val(이미 검증된 interval→str) 재사용.
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def _node_flags(n) -> list[NodeFlag]:
+    """엔진 CFGNode 의 role 플래그 → 프론트 NodeFlag 목록."""
+    flags: list[NodeFlag] = []
+    if getattr(n, "condition_node", False):
+        flags.append("condition")
+    if getattr(n, "branch_node", False):
+        flags.append("branch_then" if getattr(n, "is_true_branch", False) else "branch_else")
+    if getattr(n, "join_point_node", False):
+        flags.append("merge")
+    if getattr(n, "fixpoint_evaluation_node", False):
+        flags.append("fixpoint_evaluation")
+    if getattr(n, "loop_exit_node", False) and not getattr(n, "is_do_exit", False):
+        # (2026-12-04) do-while 출구는 조건과 같은 줄(`} while (c);`)이라 착지 노드로 내지 않는다(S2 — 한 줄 한 착지).
+        #   반복 요약의 착지 대상은 그 다음 노드가 된다.
+        flags.append("loop_exit")
+    if getattr(n, "is_loop_body", False):
+        flags.append("loop_body")
+    if getattr(n, "is_for_init", False):          # (K1)
+        flags.append("loop_init")
+    if getattr(n, "is_for_increment", False):     # (K1)
+        flags.append("loop_incr")
+    if (getattr(n, "function_exit_node", False)
+            or getattr(n, "return_exit_node", False)
+            or getattr(n, "error_exit_node", False)):
+        flags.append("exit")
+    return flags
+
+
+def _serialize_node_state(n, recorder, env=None) -> dict[str, str]:
+    """CFGNode.variables(name→Variables) → {name: "[lo,hi]"/"address(⊤)"/...}. env 를 주면 그 환경(IN 상태 등).
+    RecordManager._flatten_var 는 인스턴스 상태에 의존하지 않는 순수 평탄화라 재사용 가능."""
+    flat: dict[str, str] = {}
+    for name, var in (getattr(n, "variables", {}) if env is None else env).items():
+        if "" in name or "" in name:      # 내부용 키 (shadowing 보관 · storage 참조의 숨은 index)
+            continue
+        recorder._flatten_var(var, name, flat)  # fail-loud: 직렬화 구멍은 그대로 터뜨림
+    from Domain.Variable import StorageRef
+    # (2026-11-27) storage 참조의 표시 — 숨은 index 이름(`pool␞site.k0`)을 그 값으로 바꾼다(`poolInfo[0]`)
+    vars_ = getattr(n, "variables", {}) if env is None else env
+    hidden = {k: v for k, v in vars_.items() if "\x1e" in k}
+    for name, var in vars_.items():
+        if isinstance(var, StorageRef) and getattr(var, "memory", False) and "\x1e" not in name:
+            # (2026-11-27, 4단계) memory 변수 = 가리키는 heap 객체의 값(후보가 여럿이면 합친 값)
+            objs = [vars_.get(getattr(t, "identifier", None)) for t in (var.targets or [])]
+            objs = [o for o in objs if o is not None]
+            if objs:
+                from Utils.Helper import VariableEnv as _VE
+                merged = objs[0]
+                for o in objs[1:]:
+                    merged = _VE._merge_values(merged, o, "join")
+                for k in [k for k in flat if k == name or k.startswith(name + ".") or k.startswith(name + "[")]:
+                    del flat[k]
+                recorder._flatten_var(_display_materialize(merged, vars_), name, flat)
+            continue
+        if isinstance(var, StorageRef) and name in flat and "\x1e" not in name:
+            txt = flat[name]
+            for hk, hv in {**hidden, **(getattr(var, "hidden", None) or {})}.items():
+                if hk in txt:
+                    txt = txt.replace(hk, _index_value_text(hv))
+            flat[name] = txt
+    # ⊥(bottom = 도달 불가 분기) 가독화: "[None,None]" → "⊥"
+    return {k: ("⊥" if v == "[None,None]" else v) for k, v in flat.items()}
+
+
+def _display_materialize(obj, env, depth=0):
+    """(2026-11-27, 4단계) 표시용 — memory 객체 안의 포인터(`s1.arr`)를 가리키는 객체의 값으로 푼 사본."""
+    from Domain.Variable import StorageRef, StructVariable, ArrayVariable
+    from Utils.Helper import VariableEnv as _VE
+    if depth > 4:
+        return obj
+    def resolve(ptr):
+        objs = [env.get(getattr(t, "identifier", None)) for t in (ptr.targets or [])
+                if getattr(t, "context", None) == "IdentifierExpContext"]
+        if not objs or any(o is None for o in objs) or len(objs) != len(ptr.targets or []):
+            return None
+        m = objs[0]
+        for o in objs[1:]:
+            m = _VE._merge_values(m, o, "join")
+        return _display_materialize(m, env, depth + 1)
+    if isinstance(obj, (StructVariable, ArrayVariable)):
+        out = _VE.copy_single_variable(obj)
+        items = out.members if isinstance(out, StructVariable) else out.elements
+        for k, v in list(items.items()):
+            if isinstance(v, StorageRef) and getattr(v, "memory", False):
+                rv = resolve(v)
+                if rv is not None:
+                    rv = _VE.copy_single_variable(rv)
+                    rv.identifier = getattr(v, "identifier", None)
+                    items[k] = rv
+            elif isinstance(v, (StructVariable, ArrayVariable)):
+                items[k] = _display_materialize(v, env, depth + 1)
+        return out
+    return obj
+
+
+def _index_value_text(v) -> str:
+    """숨은 index 값 → 표시: 한 점 interval 은 그 수, 한 주소는 `symbolicAddress N`, 그 밖은 범위 그대로."""
+    val = getattr(v, "value", v)
+    t = str(val)
+    m = _re.fullmatch(r"\[(-?\d+),\s*(-?\d+)\]", t) or _re.fullmatch(r"\w*Interval\(\[(-?\d+),\s*(-?\d+)\]\)", t)
+    if m and m.group(1) == m.group(2):
+        return m.group(1)
+    a = _re.fullmatch(r"AddressSet\(\{(\d+)\}\)", t)
+    if a:
+        return f"symbolicAddress {a.group(1)}"
+    return t
+
+
+_LOOP_COND_TYPES = ("while", "for", "do_while")
+
+
+def _is_loop_head(n) -> bool:
+    return (getattr(n, "condition_node", False)
+            and getattr(n, "condition_node_type", None) in _LOOP_COND_TYPES)
+
+
+def _loop_region(fcfg, head) -> set:
+    """head 에서 전진하며 모은 루프 본문. 절단점은 **자기 false 후속**뿐.
+
+    `Engine.traverse_loop_nodes`(⑮)와 **같은 규칙**이다. 엔진 인스턴스 없이 그래프만으로
+    계산해야 하므로 여기 한 번 더 둔다 — 규칙이 갈라지면 "중첩 판정" 이 엔진과 어긋난다.
+    """
+    G = fcfg.graph
+    own_exit = {s for s in G.successors(head)
+                if G[head][s].get("condition") is False}
+    seen: set = set()
+    stack = [head]
+    while stack:
+        cur = stack.pop()
+        if cur in seen:
+            continue
+        seen.add(cur)
+        for s in G.successors(cur):
+            if s in own_exit:
+                continue
+            stack.append(s)
+    return seen
+
+
+def _nested_loop_heads(fcfg) -> set:
+    """다른 루프 본문 안에 있는 루프 헤더들 = **최외곽이 아닌** 루프.
+
+    ★ `loop_delta` 는 **최외곽 루프 기준**으로만 내보낸다(사용자 결정). 이유:
+      N2 의 step forward 는 최외곽 루프를 통째로 접고 그 **뒤**로 착지하므로, 안쪽 루프는
+      애초에 navigation 착지점이 되지 않는다. 안쪽 delta 는 보여줄 자리가 없다.
+
+    ⚠ 그냥 "안 내보낸다" 가 아니라 **걸러야** 한다. 안쪽 루프의 `loopDelta` 는 증분 빌드
+      도중(아직 바깥 루프 본문에 편입되기 전) `reinterpret_from` 이 안쪽 헤더를 loop head
+      로 만나 `fixpoint(안쪽)` 을 직접 불렀을 때 ledger 에 기록되고, 그 뒤로 갱신되지 않아
+      **낡은 스냅샷**으로 남는다. 없는 것보다 나쁘다.
+      판정을 직렬화 시점에 매번 다시 하므로 ledger 가 낡아도 영향받지 않는다.
+    """
+    heads = [n for n in fcfg.graph.nodes() if _is_loop_head(n)]
+    if len(heads) < 2:
+        return set()
+    nested: set = set()
+    for h in heads:
+        for other in heads:
+            if other is h:
+                continue
+            if h in _loop_region(fcfg, other):
+                nested.add(h)
+                break
+    return nested
+
+
+def _external_call_roots(ccf, interface_names, contract_cfgs) -> dict:
+    """**외부 호출의 루트 식별자** → 그 호출 대상의 선언 타입명.
+
+    두 형태를 모두 덮는다:
+      · 캐스트 `IFoo(a).f()` / `Vault(a).f()` → 루트가 **타입 이름** 자체
+      · 변수  `v.f()`                        → 루트가 변수명, 타입은 `typeInfo.interfaceName`
+
+    ★ (2026-10-23 사용자 결정, F49 폐기) **인터페이스만**. IReturn 은 본문이 없는 인터페이스 호출의 반환값을 입력으로 주는
+      장치다 — 본문이 있는 컨트랙트 타입(`ERC20(x).f()`, `Vault v; v.f()`)은 그 본문을 실행해야 하는 대상이지 입력이 아니다.
+      다른 컨트랙트 인스턴스의 storage 모델링은 future work(그때까지 컨트랙트 타입 외부 호출 반환은 ⊤).
+
+    ⚠ 이 판정은 **@IReturn 슬롯 도출(`_derive_debug_slots`)과 opaque 호출 표시(N4)** 양쪽이
+      쓴다. 두 곳에 각각 적으면 조용히 어긋나므로 여기 한 곳에만 둔다.
+    """
+    from Utils.CFG import LibraryCFG
+    interface_names = interface_names or set()
+    contract_cfgs = contract_cfgs or {}
+    roots: dict = {}
+    # 타입 이름 (캐스트 형태)
+    for nm in interface_names:
+        roots[nm] = nm
+    # 그 타입의 상태변수 (변수 형태) — visitor 는 컨트랙트 타입도 typeCategory "interface" 로 적으므로 이름으로 가른다
+    svn = getattr(ccf, "state_variable_node", None) if ccf is not None else None
+    for nm, var in ((getattr(svn, "variables", {}) if svn is not None else {}) or {}).items():
+        ifc = getattr(getattr(var, "typeInfo", None), "interfaceName", None)
+        if ifc and ifc in interface_names:
+            roots[nm] = ifc
+    return roots
+
+
+def _loop_delta(n, recorder, nested_heads: set) -> Optional[dict[str, str]]:
+    """루프 헤더 노드면 ledger 의 `loopDelta`(진입 전 ↔ 수렴 후 바뀐 변수)를 꺼낸다.
+
+    `Engine.fixpoint` 가 고정점 후 `head.src_line` 에
+    `{"kind": "loopDelta", "vars": {경로: 직렬화값}}` 로 적어둔다. 엔진에는 이미 있었지만
+    `engine_api` 가 `RecordManager.ledger` 를 전혀 보지 않아 웹으로 오지 않았다(N3).
+
+    ⚠ 한 소스 라인에 노드가 여러 개 있을 수 있다(`for (i=0; i<n; i++)` → init/cond/update).
+      그래서 **루프 조건 노드에만** 붙인다. 라인만으로 매칭하면 같은 delta 가 중복된다.
+    ⚠ 중첩 내부 루프는 제외한다 — `_nested_loop_heads` 참조.
+    """
+    if not _is_loop_head(n):
+        return None
+    if n in nested_heads:
+        return None
+    ln = getattr(n, "src_line", None)
+    if ln is None:
+        return None
+    # ledger 는 defaultdict(list) — `.get` 으로 읽어 빈 키 생성을 막는다.
+    for rec in recorder.ledger.get(ln, ()):
+        if rec.get("kind") == "loopDelta":
+            return dict(rec.get("vars") or {})
+    return None
+
+
+def _loop_exits(n, recorder) -> Optional[list["LoopExit"]]:
+    """(K3) 루프 헤더면 `Engine._fixpoint_impl` 이 남긴 탈출 경로 요약을 직렬화한다.
+
+    엔진은 loop-exit 노드의 env 를 **선행별로 계산해 join** 한다. 그 중간 flow 를
+    버리지 않고 `head.loop_exits` 에 (깊은 복사로) 남겨 두므로, 여기서는 직렬화만 한다
+    — 추가 계산도, restore 로 값이 사라질 위험도 없다.
+    """
+    raw = getattr(n, "loop_exits", None)
+    if not raw:
+        return None
+    out: list[LoopExit] = []
+    for d in raw:
+        env = d.get("env")
+        out.append(LoopExit(
+            kind=d["kind"], from_=d["from"], to=d["to"], feasible=bool(d["feasible"]),
+            state=(_serialize_node_state(n, recorder, env) if env is not None else {}),
+        ))
+    return out
+
+
+def _back_edges(fcfg) -> set:
+    """dominator 기반 back edge 집합 {(u, v)}.
+
+    (u, v) 가 back edge  ⟺  v 가 u 를 지배(dominate)한다.
+    = 자연 루프(natural loop)의 retreating edge 정의 그대로. 엔진 flag
+    (`fixpoint_evaluation_node` 등)에 기대지 않으므로 while/for/do-while/중첩을
+    구분 없이 잡고, 플래그가 빠진 구조가 생겨도 깨지지 않는다.
+
+    왜 필요한가: 프론트 `useNavigation` 은 이미 `kind !== 'back_edge'` 로 거르는데
+    (`pred()` = backward, applyTick 의 `succOf()` = run-to-breakpoint) 라벨이 한 번도
+    붙은 적이 없어 **필터가 무효**였다. decision #4 의 "back-edge 는 fixpoint 내부로
+    흡수되어 navigation 에 노출 안 됨" 이 실제로는 안 지켜지고 있었다.
+    """
+    import networkx as nx
+    G = fcfg.graph
+    entry = fcfg.entry_node
+    # entry 에서 도달 못 하는 노드는 idom 에 없다 → 아래 walk 가 즉시 False 로 빠짐.
+    idom = nx.immediate_dominators(G, entry)
+    back = set()
+    for u, v in G.edges():
+        cur = u
+        while True:
+            if cur is v:               # v 가 u 의 dominator 체인에 있음 = v dom u
+                back.add((u, v))
+                break
+            nxt = idom.get(cur)
+            if nxt is None or nxt is cur:   # 루트 도달 or 미지배 노드
+                break
+            cur = nxt
+    return back
+
+
+def _node_line_span(fcfg):
+    """노드 `src_line` 의 min/max. `EngineSession._function_span` 은 세션-로컬
+    `line_info` 를 쓰므로 **pkl 로 로드된 함수에는 None** 을 준다 — 그 폴백."""
+    lns = [n.src_line for n in fcfg.graph.nodes()
+           if getattr(n, "src_line", None) is not None and n.src_line > 0]
+    return (min(lns), max(lns)) if lns else (None, None)
+
+
+def _external_call_nodes(fcfg, ext_roots) -> dict:
+    """노드명 → 그 노드의 **외부 호출** 라벨들.
+
+    판정 규칙은 `_external_call_roots` 와 공유한다(= @IReturn 슬롯과 같은 기준).
+    루트가 외부 호출 대상 타입/핸들이고 **accessor 에 call 이 있을 때만** 호출로 센다
+    (`v` 를 그냥 주소로 읽는 것은 호출이 아니다).
+    """
+    from Domain.IR import Expression
+    out: dict = {}
+
+    def scan(e, acc):
+        if not isinstance(e, Expression):
+            return
+        if _ap_is_access(e):
+            root, accs = _ap_spine(e)
+            nm = (root.identifier if _ap_is_ident(root)
+                  else getattr(root, "typeName", None))
+            if nm in ext_roots and any(k == "call" for k, _ in accs):
+                acc.append(_ap_label(e))
+                for side in _ap_side_exprs(e):
+                    scan(side, acc)
+                return
+        for c in _ap_children(e):
+            scan(c, acc)
+
+    for n in fcfg.graph.nodes():
+        acc: list = []
+        for e in _ap_node_exprs(n):
+            scan(e, acc)
+        if acc:
+            out[n.uid] = sorted(set(acc))
+    return out
+
+
+_OPAQUE_REASON = ("외부 호출 — callee 코드가 타입으로 정해지지 않습니다 "
+                  "(컨트랙트 타입 캐스트는 런타임 검사가 없어 주소에 배포된 코드가 실행됩니다). "
+                  "@IReturn 으로 반환값을 지정하세요.")
+
+
+def _build_callees(fcfg, ca, ext_roots):
+    """S1 이 떠낸 callee 상태 → (callees 맵, 노드명 → CalleeRef 목록).
+
+    ★ **enterable 목록은 실제로 하강한 것**(`Engine._capture_callee_states` 적재분)에서만
+      만든다. 정적 스캔으로 추정하면 "호출처럼 보이지만 하강하지 않은 것" 을 잘못
+      들어갈 수 있다고 표시한다.
+    ★ **opaque 목록은 외부 호출 스캔**에서 만든다 — 외부 호출은 하강 자체가 없어 포착되지 않는다.
+    """
+    cfgs: dict = {}
+    per_node: dict = {}
+    pending = []
+    captured = getattr(ca, "_frozen_callee_states", None) or {}
+    # ── 1차: CalleeRef 를 전부 만든다 (직렬화는 2차에서) ──────────────
+    for (site, ordinal, cname, cfunc), states in captured.items():
+        ccf = ((getattr(ca, "contract_cfgs", None) or {}).get(cname)
+               or (getattr(ca, "library_cfgs", None) or {}).get(cname))     # (2026-10-23) library callee 도 소유자가 잡힌다
+        callee_fcfg = ccf.get_function_cfg(cfunc) if ccf is not None else None
+        if callee_fcfg is None or isinstance(callee_fcfg, dict):
+            continue        # 못 찾음 / 오버로드 모호 → 들어갈 대상에서 제외
+        key = "%s#%d#%s.%s" % (site, ordinal, cname or "?", cfunc)
+        lo, hi = _node_line_span(callee_fcfg)
+        # 의존성 callee 는 소스가 세션에 없다 → 빌드 시점 display_line 만 쓴다(세션 줄로 계산하면 다른 파일 줄이 섞인다)
+        pending.append((key, callee_fcfg, states, None if getattr(ccf, "from_dependency", False)
+                        else ca.sa.full_code_lines))
+        per_node.setdefault(site, []).append(CalleeRef(
+            key=key, label="%s.%s" % (cname or "?", cfunc), enterable=True,
+            contract=cname, name=cfunc, start_line=lo, end_line=hi))
+    for site, labels in _external_call_nodes(fcfg, ext_roots).items():
+        for lb in labels:
+            per_node.setdefault(site, []).append(CalleeRef(
+                key="", label=lb, enterable=False, reason=_OPAQUE_REASON))
+    # ── 2차: 직렬화. callee CFG **에도** `per_node` 를 넘겨 중첩 Step Into 를 가능하게 한다
+    #   (`_pct` 안의 `Math.mulDiv` 호출 지점이 `_pct` 의 CFG 에서도 보여야 한다).
+    #   `per_node` 는 노드 **uid** 키다(2026-10-22 — 예전 노드명 키는 줄 이동·다른 파일 같은 줄에서 겹쳤다).
+    # ⚠ callee 에는 loop_delta 를 붙이지 않는다 — ledger 는 **라인 번호** 키라서
+    #   pkl callee 의 라인이 사용자 파일의 라인과 겹치면 엉뚱한 delta 가 붙는다.
+    for key, callee_fcfg, states, code_lines in pending:
+        cfgs[key] = _serialize_cfg(callee_fcfg, ca.recorder, with_states=True,
+                                   states_override=states["state"],
+                                   in_states_override=states["in_state"], node_callees=per_node,
+                                   with_loop_delta=False, code_lines=code_lines)
+    return cfgs, per_node
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# (2026-12-14, DECISIONS C-37 — LOG_impl I-127·I-128) C3 계측: require·assert 실패 쪽 MayFail + 함수 단위 종료 양상.
+#   추가 정보일 뿐 기존 출력에 끼어들지 않는다 — 대상 쪽은 직렬화가 끝난 뒤, callee 쪽은 엔진 고리(callee_capture_hook)에서
+#   상태를 떠낸 뒤에 계산하고, 계산이 건드릴 수 있는 엔진 상태(_frozen_callee_states·analysis_per_line·호출 지점·기록 스위치)는 되돌린다.
+#   값: unreachable(IN ⊥) | may_fail(refine(IN, ¬cond) ≠ ⊥ ∧ cond 가 거짓일 수 있음) | never_fails | unknown:<사유>.
+#   ERROR 직전의 revert 문 노드는 도달하면 may_fail. 범위 v1(C3_SCOPE) — 다른 revert 원인은 꼬리표(tags)만.
+# ─────────────────────────────────────────────────────────────────────────────
+C3_SCOPE = ("v1: require·assert·revert 문·루프 탈출 revert(K3)·callee 안의 같은 것. "
+            "checked 산술 넘침·0 나누기·배열 범위·외부 호출 revert 는 계산하지 않고 tags 로만 표시")
+
+
+def _c3_iter_ir(x, depth=0, seen=None):
+    """IR(Statement·Expression·목록·dict) 안의 Expression 을 모두 낸다(기록용 꼬리표·호출 검사)."""
+    from Domain.IR import Expression
+    if seen is None:
+        seen = set()
+    if x is None or depth > 80 or id(x) in seen:
+        return
+    if isinstance(x, (list, tuple)):
+        for v in x:
+            yield from _c3_iter_ir(v, depth + 1, seen)
+        return
+    if isinstance(x, dict):
+        for v in x.values():
+            yield from _c3_iter_ir(v, depth + 1, seen)
+        return
+    if not hasattr(x, "__dict__") or isinstance(x, (str, int, float, bool)):
+        return
+    mod = type(x).__module__ or ""
+    if not mod.startswith("Domain.IR"):
+        return
+    seen.add(id(x))
+    if isinstance(x, Expression):
+        yield x
+    for k, v in vars(x).items():
+        if k.startswith("_"):
+            continue
+        yield from _c3_iter_ir(v, depth + 1, seen)
+
+
+def _c3_has_call(expr) -> bool:
+    return any(getattr(e, "function", None) is not None for e in _c3_iter_ir(expr))
+
+
+def _c3_node_values(engine, ca, fcfg, frozen_ctx=None) -> dict:
+    """fcfg(살아 있는 환경) → {노드 uid: 값}. 루프 탈출 요약의 revert 경로는 "<헤더 uid>>loop_exit" 로.
+    frozen_ctx 를 주면(대상 함수, evaluate 뒤) 그 동안 current_target_function_cfg 를 frozen 으로 둔다."""
+    from Domain.Variable import VariableEnv
+    saved = (getattr(ca, "current_target_function_cfg", None), engine._record_enabled,
+             getattr(engine, "_call_site_node", None), getattr(ca, "callee_capture_hook", None))
+    saved_store = dict(getattr(ca, "_frozen_callee_states", None) or {})
+    led = ca.analysis_per_line
+    saved_led = {k: (list(v) if isinstance(v, list) else v) for k, v in led.items()}
+    if frozen_ctx is not None:
+        ca.current_target_function_cfg = frozen_ctx
+    engine._record_enabled = False
+    ca.callee_capture_hook = None
+    G = fcfg.graph
+    err = fcfg.get_error_exit_node()
+    out = {}
+    try:
+        for n in G.nodes():
+            env = getattr(n, "variables", None)
+            dead = (not env) or engine._is_bottom_env(env)
+            if getattr(n, "condition_node", False) and getattr(n, "condition_node_type", None) in ("require", "assert"):
+                if dead:
+                    out[n.uid] = "unreachable"
+                    continue
+                expr = engine._cond_expr(n)
+                if expr is None:
+                    out[n.uid] = "unknown:no_condition"
+                    continue
+                fv = VariableEnv.copy_variables(env)
+                engine._call_site_node = n
+                try:
+                    engine.ref.update_variables_with_condition(fv, expr, False)
+                    ok = engine._branch_feasible(fv, expr, False)
+                except Exception as ex:                      # noqa: BLE001 — 숨기지 않고 사유로 남긴다
+                    out[n.uid] = "unknown:%s" % type(ex).__name__
+                    continue
+                out[n.uid] = "may_fail" if ok else "never_fails"
+            elif err is not None and n is not err and G.has_edge(n, err) and not getattr(n, "condition_node", False):
+                out[n.uid] = "unreachable" if dead else "may_fail"
+            for d in getattr(n, "loop_exits", None) or []:
+                if d.get("kind") == "revert" and d.get("feasible"):
+                    out["%s>loop_exit" % n.uid] = "may_fail"
+    finally:
+        ca.current_target_function_cfg, engine._record_enabled, engine._call_site_node, ca.callee_capture_hook = saved
+        ca._frozen_callee_states = saved_store
+        led.clear()
+        led.update(saved_led)
+    return out
+
+
+def _c3_tags(fcfgs, cfgs) -> list:
+    """다른 revert 원인 꼬리표(사용자 결정: 계산하지 않고 표시만)."""
+    tags = set()
+    for fc in fcfgs:
+        for n in fc.graph.nodes():
+            unchecked = bool(getattr(n, "unchecked_block", False))
+            for e in _c3_iter_ir(list(getattr(n, "statements", None) or []) + [getattr(n, "condition_expr", None)]):
+                op = getattr(e, "operator", None)
+                if op in ("+", "-", "*", "**", "++", "--", "+=", "-=", "*=") and not unchecked:
+                    tags.add("has_checked_arith")
+                elif op in ("/", "%", "/=", "%="):
+                    tags.add("has_div_mod")
+                if getattr(e, "index", None) is not None:
+                    tags.add("has_index_access")
+    for c in cfgs:
+        for n in c.nodes:
+            if any(not r.enterable for r in (n.callees or [])):
+                tags.add("has_external_call")
+    return sorted(tags)
+
+
+
+def _serialize_cfg(fcfg, recorder, with_states: bool, states_override=None,
+                   node_callees=None, with_loop_delta: bool = True, in_states_override=None,
+                   code_lines=None) -> CFG:
+    """엔진 FunctionCFG(graph=networkx DiGraph, 노드=CFGNode) → 프론트 CFG.
+    with_states=False 면 state={} (analyze 구조 단계). True 면 추상상태 채움(evaluate)."""
+    nodes: list[CFGNode] = []
+    # 루프당 한 번만 계산 (노드 루프 안에서 부르면 O(루프²×노드)가 된다)
+    nested_heads = _nested_loop_heads(fcfg) if (with_states and with_loop_delta) else set()
+    node_callees = node_callees or {}
+    from Utils.DisplayLines import join_display_lines
+    disp = join_display_lines(fcfg, code_lines)
+
+    def _in_of(n, st, ist_given):
+        # IN 이 없는 노드: 문장이 없으면 IN == OUT(join·분기), 문장이 있으면 worklist 를 거치지 않은
+        # 루프 본문(fixpoint 가 처리) — 실행 전 상태를 따로 갖지 않으므로 비워 둔다(프론트는 루프에 들어가지 않는다).
+        if ist_given is not None:
+            return ist_given
+        return st if not getattr(n, "statements", None) else {}
+
+    for n in fcfg.graph.nodes():
+        join_from = None
+        if getattr(n, "join_point_node", False):
+            join_from = [p.uid for p in fcfg.graph.predecessors(n)]
+        refs = node_callees.get(n.uid) or None
+        flags = _node_flags(n)
+        if refs:                                    # N4
+            flags.append("call")
+            if not any(r.enterable for r in refs):
+                flags.append("opaque")
+        # states_override = callee 직렬화용. callee 의 live `.variables` 는 restore 로
+        #   baseline 이 복원돼 있으므로, S1 이 복귀 직전에 떠낸 dict 를 써야 한다.
+        if with_states:
+            if states_override is not None:
+                st = states_override.get(n.uid, {})
+                ist = _in_of(n, st, (in_states_override or {}).get(n.uid))
+            else:
+                st = _serialize_node_state(n, recorder)
+                inn = getattr(n, "in_variables", None)
+                ist = _in_of(n, st, None if inn is None else _serialize_node_state(n, recorder, inn))
+        else:
+            st = ist = {}
+        src = n.src_line if getattr(n, "src_line", None) is not None else -1
+        nodes.append(CFGNode(
+            id=n.uid,
+            name=n.name,
+            src_line=src,
+            display_line=disp.get(n.uid, src),
+            flags=flags,
+            cond_type=getattr(n, "condition_node_type", None),
+            state=st,
+            in_state=ist,
+            join_from=join_from,
+            callees=refs,
+            # 구조 단계(analyze)엔 값이 없다 → delta 도 내보내지 않는다. ledger 에 이전
+            # evaluate 의 loopDelta 가 남아 있어도 "값 없는 결과" 계약을 지킨다.
+            loop_delta=(_loop_delta(n, recorder, nested_heads)
+                        if (with_states and with_loop_delta) else None),
+            # (K3) 구조 단계엔 값이 없다 → 탈출 요약도 내보내지 않는다(loop_delta 와 같은 계약).
+            loop_exits=(_loop_exits(n, recorder) if with_states else None),
+            origin=(NodeOrigin(**n.modifier_origin) if getattr(n, "modifier_origin", None) else None),
+            modifier_site=(ModifierSite(**n.modifier_site) if getattr(n, "modifier_site", None) else None),
+        ))
+    back = _back_edges(fcfg)
+    edges: list[CFGEdge] = []
+    for u, v, data in fcfg.graph.edges(data=True):
+        cond = data.get("condition", None)
+        # back_edge 가 true/false 보다 우선한다 — 프론트가 이 라벨로 navigation 에서
+        # 엣지를 제외하기 때문(분기 표시보다 "여긴 되돌아가는 길" 이 더 중요).
+        if (u, v) in back:
+            kind: EdgeKind = "back_edge"
+        else:
+            kind = "true" if cond is True else "false" if cond is False else "normal"
+        edges.append(CFGEdge(from_=u.uid, to=v.uid, kind=kind))
+    ret = getattr(fcfg, "return_exit", None)
+    err = getattr(fcfg, "error_exit", None)
+    return CFG(
+        entry=fcfg.entry_node.uid,
+        exit=fcfg.exit_node.uid,
+        nodes=nodes,
+        edges=edges,
+        return_exit=ret.uid if ret is not None else None,
+        error_exit=err.uid if err is not None else None,
+    )
+
+
+_KIND_KW = {"StateVar": "@StateVar", "Param": "@Param",
+            "GlobalVar": "@GlobalVar", "IReturn": "@IReturn"}
+
+
+def _value_text(v: RangeValue) -> Optional[str]:
+    """RangeValue → debugValue 캐논 텍스트(Solidity.g4 329-338). none → None(스킵)."""
+    t = v.get("t")
+    if t == "interval":
+        return f'[{v["lo"]},{v["hi"]}]'
+    if t == "bool":
+        return v["v"]  # true | false | any
+    if t == "address":
+        return f'symbolicAddress {v["id"]}'
+    if t == "enum":
+        # (2026-11-27) 멤버 이름 하나(`B` 또는 `S.B`). 비우면 미입력(= 모름)
+        m = str(v.get("v") or "").strip()
+        return m or None
+    if t == "bytes":
+        h = str(v.get("hex") or "").strip()
+        return h or None                        # 비우면 미입력
+    return None
+
+
+def _bytes_value_text(v, slot):
+    """(2026-12-02, P1-3) bytesN 값 → (`[n,n]`, None) | (None, 오류). 오른쪽 0 채움(`hex"…"` 의미)."""
+    h = str(v.get("hex") or "").strip()
+    if h.lower().startswith("0x"):
+        h = h[2:]
+    bits = int(getattr(slot, "bits", 0) or 0) if slot is not None else 0
+    if not bits:
+        return None, "동적 bytes·string 칸은 입력 형식이 없다(bytesN 만)"
+    nbytes = bits // 8
+    if not h or len(h) % 2 or any(c not in "0123456789abcdefABCDEF" for c in h):
+        return None, f"bytes 값은 짝수 자리 16진수여야 한다('{v.get('hex')}')"
+    if len(h) > nbytes * 2:
+        return None, f"bytes{nbytes} 보다 길다({len(h) // 2} 바이트)"
+    n = int(h.ljust(nbytes * 2, "0"), 16)
+    return f"[{n},{n}]", None
+
+
+def _debug_value_text(v: RangeValue, slot: Optional["DebugSlot"]):
+    """RangeValue → (캐논 텍스트|None, 에러|None). interval 빈 경계는 슬롯 타입 min/max 로 치환(Fix B).
+      * 양쪽 빈칸 = 미입력 → (None, None) 스킵(무제약=⊤).
+      * 한쪽만 빈칸 = 그 방향 무제약 → 타입 경계(uint256 [0,2²⁵⁶-1] / int256 [-2²⁵⁵,2²⁵⁵-1]).
+      * 숫자 파싱 실패·lo>hi = (None, 에러메시지) → 상위에서 Diagnostic 로 표면화(Fix A)."""
+    t = v.get("t")
+    if t == "interval":
+        lo, hi = str(v.get("lo", "")).strip(), str(v.get("hi", "")).strip()
+        if lo == "" and hi == "":
+            return None, None  # 미입력 슬롯 → seed 안 함
+        signed = bool(getattr(slot, "signed", False)) if slot else False
+        bits = int(getattr(slot, "bits", 256) or 256) if slot else 256
+        if lo == "":
+            lo = str(-(1 << (bits - 1)) if signed else 0)
+        if hi == "":
+            hi = str((1 << (bits - 1)) - 1 if signed else (1 << bits) - 1)
+        try:
+            loi, hii = int(lo, 0), int(hi, 0)
+        except (ValueError, TypeError):
+            return None, f"잘못된 interval 값 (lo='{v.get('lo')}', hi='{v.get('hi')}')"
+        if loi > hii:
+            return None, f"하한이 상한보다 큼 (lo={loi} > hi={hii})"
+        return f"[{loi},{hii}]", None
+    if t == "bool":
+        return v.get("v", "any"), None
+    if t == "address":
+        return f'symbolicAddress {v.get("id", 0)}', None
+    if t == "enum":
+        # (2026-11-27) 멤버 이름 하나. 비우면 미입력(= 모름)
+        return _value_text(v), None
+    if t == "bytes":
+        if slot is not None and getattr(slot, "valueKind", None) != "bytes":
+            return None, "bytes 값은 bytesN 칸에만 넣는다"
+        return _bytes_value_text(v, slot)
+    return None, None
+
+
+
+
+def _norm_type(t: str) -> str:
+    """overload 시그니처 대조용 타입 정규화 — (2026-12-03) 엔진 전체가 쓰는 표준 형태(Utils/TypeKey.canonical_type) 그대로.
+
+    엔진의 `FunctionCFG.parameter_types`(ANTLR visitor 산출)와 외부 하네스가 넘기는 표기
+    (solc AST 기반 manifest 등)는 어휘가 달라 문자열 동등 비교가 깨진다 —
+    `uint`/`uint256`, `IERC20`/`user:IERC20`, `uint[] memory`/`uint256[]`, `struct ExponentialNoError.Exp`/`Exp`."""
+    from Utils.TypeKey import canonical_type
+    return canonical_type(t) or ""
+
+
+def _norm_sig(types) -> str:
+    return "(" + ",".join(_norm_type(t) for t in (types or [])) + ")"
+
+
+def _collect_top_vars(fcfg, scope: str) -> list[TopVar]:
+    """⊤(top) 으로 평가된 변수 수집(provenance 는 현재 엔진에 없어 None).
+    1차: AddressSet/BytesSet.is_top. (interval-top 판별은 후속.)"""
+    out: list[TopVar] = []
+    seen: set[str] = set()
+    for n in fcfg.graph.nodes():
+        for name, var in getattr(n, "variables", {}).items():
+            if "\x1f" in name or "\x1e" in name:      # 내부용 키 (shadowing 보관 · storage 참조의 숨은 index)
+                continue
+            val = getattr(var, "value", None)
+            # AddressSet/BytesSet.is_top 는 bool 속성. interval 의 is_top 은 메서드라
+            #   strict True 비교로 오탐 방지(interval-top 판별은 후속).
+            if getattr(val, "is_top", None) is True and name not in seen:
+                seen.add(name)
+                out.append(TopVar(var=name, kind=type(val).__name__, node=n.uid,
+                                  src_line=n.src_line if getattr(n, "src_line", None) is not None else -1,
+                                  scope=scope, provenance=None))
+    return out
+
+
+# 엔진이 두 어휘를 혼용: 단일 절(_verify_during_clause_dynamic)=success/violation,
+#   복합 절(_combine_logic_results)=satisfied/violated. 둘 다 정규화.
+_VSTATUS: dict[str, VerdictStatus] = {
+    "satisfied": "Satisfied", "success": "Satisfied",
+    "violated": "Violated", "violation": "Violated",
+    "warning": "Warning",
+    "unreachable": "Unreachable",  # A2: 도달불가 노드(BOTTOM env)에 걸린 intent
+}
+
+
+def _extract_verdict(ca) -> list[VerdictItem]:
+    """analysis_per_line(intent 검증 기록)을 프론트 VerdictItem 으로 변환.
+    엔트리 type ∈ {during_intent, post_intent, during, post}, result=combined_result."""
+    out: list[VerdictItem] = []
+    apl = getattr(ca, "analysis_per_line", {}) or {}
+    for line_no, entries in apl.items():
+        for e in entries:
+            etype = e.get("type", "")
+            if etype not in ("during_intent", "post_intent", "during", "post"):
+                continue
+            r = e.get("result", {}) or {}
+            status = _VSTATUS.get(r.get("status"), "Warning")  # error/pending/unknown → Warning
+            det = r.get("details") if isinstance(r.get("details"), dict) else None
+            risk = r.get("risk_score")
+            if risk is None and det is not None:
+                risk = det.get("risk_score")
+            kind = "post" if "post" in etype else "during"
+            out.append(VerdictItem(
+                line=line_no, node="", type=kind, status=status,
+                risk=float(risk or 0.0), region=(line_no, line_no),
+                message=r.get("message", ""),
+                falseRegions=_false_regions_out(det),
+            ))
+    return out
+
+
+def _false_regions_out(details: Optional[dict]) -> Optional[dict]:
+    """엔진 details.false_regions(내부 snake, [lo,hi] 정수) → 프론트 규약(camel, 경계 문자열).
+    셋 다 None 이면 통째로 None(=위반 영역 정보 없음). 경계 문자열화 이유는 VerdictItem 참조."""
+    raw = details.get("false_regions") if details else None
+    if not isinstance(raw, dict):
+        return None
+
+    def _pair(p):
+        if not p:
+            return None
+        return [str(p[0]), str(p[1])]
+
+    lower = _pair(raw.get("lower_violation"))
+    upper = _pair(raw.get("upper_violation"))
+    overlap = _pair(raw.get("overlap_zone"))
+    if lower is None and upper is None and overlap is None:
+        return None
+    return {"lowerViolation": lower, "upperViolation": upper, "overlapZone": overlap}
+
+
+def _cfg_to_dict(cfg: CFG) -> dict:
+    """CFG dataclass → 프론트 JSON dict. CFGEdge.from_ → "from" 으로 키 교정."""
+    d = asdict(cfg)
+    d["edges"] = [{"from": e["from_"], "to": e["to"], "kind": e["kind"]} for e in d["edges"]]
+    return d
+
+
+import re as _re
+import json as _json
+
+_GLOBAL_ADDR = {"msg.sender", "tx.origin", "block.coinbase"}
+
+
+def _bits_from(type_name: str) -> Optional[int]:
+    """'uint128' → 128, 'int' → None(호출부 기본 256)."""
+    digits = "".join(c for c in type_name if c.isdigit())
+    return int(digits) if digits else None
+
+
+def _valuekind_of(typeInfo, class_name: str = "", name: str = ""):
+    """변수 타입 → (valueKind, opaque, signed, bits). msg.sender=address, bool=bool,
+    (u)int=interval(+signed/bits), 매핑·구조체·배열·enum·bytes=opaque(advanced)."""
+    if class_name in ("MappingVariable", "StructVariable", "ArrayVariable"):
+        return "array", True, None, None
+    if class_name == "EnumVariable":
+        return "enum", True, None, None
+    cat = getattr(typeInfo, "typeCategory", None)
+    et = getattr(typeInfo, "elementaryTypeName", None)
+    tbits = getattr(typeInfo, "intTypeLength", None)
+    if cat in ("interface", "contract"):          # 인터페이스/컨트랙트 핸들 = 주소 값
+        return "address", False, None, None
+    if cat in ("mapping", "array", "struct"):
+        return "array", True, None, None
+    if cat == "enum":
+        return "enum", True, None, None
+    if et:
+        e = et.lower()
+        if e.startswith("address"):
+            return "address", False, None, None
+        if e == "bool":
+            return "bool", False, None, None
+        if e.startswith("uint"):
+            return "interval", False, False, (tbits or _bits_from(e) or 256)
+        if e.startswith("int"):
+            return "interval", False, True, (tbits or _bits_from(e) or 256)
+        if e.startswith("bytes") and e[5:].isdigit():
+            return "bytes", False, None, int(e[5:]) * 8   # (2026-12-02, P1-3) bytesN — 값 하나(16진수) 입력, bits = N*8
+        if e.startswith("bytes") or e == "string":
+            return "bytes", True, None, None  # 동적 bytes·string — 입력 형식 없음(이번 판 범위 밖)
+    # typeInfo 없는 글로벌 등 → 이름 기반 폴백
+    if name in _GLOBAL_ADDR:
+        return "address", False, None, None
+    return "interval", False, False, 256  # 기본 수치(uint256)
+
+
+def _referenced(name: str, text: str) -> bool:
+    """변수명이 함수 소스에 단어 경계로 등장하는지(부분문자열 오탐 방지)."""
+    if not name or not text:
+        return False
+    return _re.search(r"\b" + _re.escape(name) + r"\b", text) is not None
+
+
+# ── 통합 접근-경로 스캐너 (decision #34): compound(mapping/struct/array) + @IReturn 슬롯 도출 ──
+#   슬롯 = ROOT + accessor* , key = _ap_label(maximal_expr). node.statements AST 를 정적 순회(재평가 X).
+#   evaluator 가 아닌 이유: 재귀 bottom-up 이라 maximal 경로 경계를 모름 + fixpoint 로 여러 번·값 있을 때만 실행.
+def _ap_member_base(e):
+    b = getattr(e, "base", None)
+    return b if b is not None else getattr(e, "expression", None)
+
+def _ap_unparen(e):
+    """(2026-12-10, KNOWN_ISSUES I35) 원소 하나인 괄호 식 `(x)`(튜플 식) → x. 접근 사슬이 괄호에서 멈춰 `(m[a])[b]` 의 바깥 index 를 잃었다."""
+    while getattr(e, "context", None) in ("TupleExpressionContext", "ParenthesizedExpContext")             and len(getattr(e, "elements", None) or []) == 1 and getattr(e, "base", None) is None:
+        e = e.elements[0]
+    return e
+
+def _ap_is_index(e):  return getattr(e, "base", None) is not None and getattr(e, "index", None) is not None
+def _ap_is_member(e): return getattr(e, "member", None) is not None and _ap_member_base(e) is not None
+def _ap_is_call(e):   return getattr(e, "function", None) is not None
+def _ap_is_ident(e):  return getattr(e, "identifier", None) is not None
+def _ap_is_access(e): return _ap_is_index(e) or _ap_is_member(e) or _ap_is_call(e)
+
+def _ap_label(e) -> str:
+    """접근-경로 → 어노테이션 키 문자열. 메서드 호출 인자는 드롭(`f()`), 캐스트 인자는 유지(`I(a)`)."""
+    from Domain.IR import Expression
+    if not isinstance(e, Expression):
+        return str(e)
+    e = _ap_unparen(e)
+    if _ap_is_index(e):
+        return f"{_ap_label(e.base)}[{_ap_label(e.index)}]"
+    if _ap_is_member(e):
+        return f"{_ap_label(_ap_member_base(e))}.{e.member}"
+    if _ap_is_call(e):
+        fn = e.function
+        if _ap_is_member(fn):                       # 메서드 호출 → 인자 드롭 (token.balanceOf())
+            return f"{_ap_label(fn)}()"
+        args = ",".join(_ap_label(a) for a in (getattr(e, "arguments", None) or []))
+        return f"{_ap_label(fn)}({args})"           # 캐스트 등 → 인자 유지 (IERC20(baseToken))
+    if _ap_is_ident(e):
+        return str(e.identifier)
+    if getattr(e, "literal", None) is not None:
+        return str(e.literal)
+    if getattr(e, "typeName", None) is not None and getattr(e, "expression", None) is not None:
+        return f"{e.typeName}({_ap_label(e.expression)})"
+    return str(e)
+
+def _ap_spine(e):
+    """maximal 접근식 → (root_expr, accessors root→leaf). accessor=('index',None)/('member',name)/('call',None)."""
+    accs = []
+    cur = e
+    while True:
+        cur = _ap_unparen(cur)
+        if _ap_is_index(cur):    accs.append(("index", None)); cur = cur.base
+        elif _ap_is_member(cur): accs.append(("member", cur.member)); cur = _ap_member_base(cur)
+        elif _ap_is_call(cur):   accs.append(("call", None)); cur = cur.function
+        else: break
+    accs.reverse()
+    return cur, accs
+
+def _ap_side_exprs(e):
+    """spine 상의 index 키·call 인자(별도 하위식) 수집 — 중첩 경로 스캔용."""
+    out, cur = [], e
+    while True:
+        cur = _ap_unparen(cur)
+        if _ap_is_index(cur):
+            if cur.index is not None: out.append(cur.index)
+            cur = cur.base
+        elif _ap_is_member(cur):
+            cur = _ap_member_base(cur)
+        elif _ap_is_call(cur):
+            for a in (getattr(cur, "arguments", None) or []):
+                if a is not None: out.append(a)
+            cur = cur.function
+        else: break
+    return out
+
+def _ap_children(e):
+    from Domain.IR import Expression
+    for a in ("left", "right", "base", "index", "function", "expression",
+              "condition", "true_expr", "false_expr", "start_index", "end_index"):
+        v = getattr(e, a, None)
+        if isinstance(v, Expression): yield v
+    for a in ("arguments", "elements"):
+        for x in (getattr(e, a, None) or []):
+            if isinstance(x, Expression): yield x
+
+def _ap_node_exprs(n):
+    for stm in getattr(n, "statements", []) or []:
+        for a in ("init_expr", "left", "right", "operand", "function_expr", "return_expr"):
+            v = getattr(stm, a, None)
+            if v is not None: yield v
+        for a in (getattr(stm, "arguments", None) or []):
+            if a is not None: yield a
+    ce = getattr(n, "condition_expr", None)
+    if ce is not None: yield ce
+
+
+class _Untranslatable(Exception):
+    """callee 지역변수처럼 타깃 진입 시점 이름으로 옮길 수 없는 접근식."""
+
+
+class _EqMap(dict):
+    """(2026-12-10) callee 파라미터 → 진입 시점 동등 라벨. `loops` = 파라미터 → 그 인자 라벨에 남은 호출 쪽 반복 변수(KEY_REWRITE_DESIGN §2)."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.loops = {}
+        self.exprs = {}                 # 파라미터 → (호출 쪽 인자 식, 호출 쪽 프레임) — 구성 식 투영(일반 규칙 (나))
+
+
+def _parse_label(label: str):
+    """슬롯 라벨 → (root, [("member", 이름) | ("index", 텍스트) | ("call", None)]). 괄호 균형으로 자른다."""
+    m = _re.match(r"[A-Za-z_$][\w$]*", label)
+    if not m:
+        return None, []
+    root, i, accs = m.group(0), m.end(), []
+    while i < len(label):
+        c = label[i]
+        if c == ".":
+            m2 = _re.match(r"[A-Za-z_$][\w$]*", label[i + 1:])
+            if not m2:
+                return root, accs + [("call", None)]
+            accs.append(("member", m2.group(0)))
+            i += 1 + m2.end()
+        elif c in "[(":
+            close = "]" if c == "[" else ")"
+            depth, j = 0, i
+            while j < len(label):
+                if label[j] in "[(":
+                    depth += 1
+                elif label[j] in "])":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            accs.append(("index", label[i + 1:j]) if close == "]" else ("call", None))
+            i = j + 1
+        else:
+            break
+    return root, accs
+
+
+def _join_label(root, accs) -> str:
+    """_parse_label 의 역 — (root, 접근자 목록) → 라벨 텍스트(member·index 만)."""
+    out = root
+    for k, x in accs:
+        out += f".{x}" if k == "member" else f"[{x}]"
+    return out
+
+
+def _navigate(obj, accs):
+    """라벨 접근 경로를 따라 값 모양(타입)을 얻는다 — 키 값과 무관한 원소 하나(가상)로 내려간다."""
+    from Domain.Variable import MappingVariable, StructVariable, ArrayVariable
+    cur = obj
+    for kind, key in accs:
+        if cur is None:
+            return None
+        if kind == "member":
+            cur = cur.members.get(key) if isinstance(cur, StructVariable) else None
+        elif kind == "index":
+            if isinstance(cur, MappingVariable):
+                cur = cur._create_value_virtual("0")
+            elif isinstance(cur, ArrayVariable):
+                try:
+                    cur = cur._create_new_array_element(0)
+                except Exception:
+                    cur = None
+            else:
+                cur = None
+        else:
+            return None
+    return cur
+
+
+def _interface_handles(f, interface_names) -> dict:
+    """(2026-10-23, M6) 함수 f 의 파라미터·지역변수 중 **인터페이스 타입**(본문 없는 선언)인 것 → 인터페이스 이름.
+    `ILpIssuerGovernance vg = ILpIssuerGovernance(addr); vg.delayedStrategyParams(n)` 처럼 지역 핸들로 하는 외부 view
+    호출도 @IReturn 입력 대상이다(58_H_02 — SolidityGuardian 케이스가 이렇게 줬다). 컨트랙트 타입은 여기 넣지 않는다
+    (IReturn 은 인터페이스 전용 — 2026-10-23 사용자 결정)."""
+    out = {}
+    def _take(name, ti):
+        nm = getattr(ti, "interfaceName", None)
+        if name and nm and nm in interface_names:
+            out[name] = nm
+    for n in f.graph.nodes():
+        for st in getattr(n, "statements", []) or []:
+            if getattr(st, "statement_type", None) == "variableDeclaration":
+                _take(st.var_name, getattr(st, "type_obj", None))
+    rv = getattr(f, "related_variables", {}) or {}
+    for pn in getattr(f, "parameters", []) or []:
+        _take(pn, getattr(rv.get(pn), "typeInfo", None))
+    return out
+
+
+def _type_sig(t) -> str:
+    """타입의 구조 서명 — 같은 타입의 storage 위치 후보를 찾는 데 쓴다."""
+    cat = getattr(t, "typeCategory", None)
+    if cat == "struct":
+        d = getattr(t, "structDef", None)
+        return f"struct {getattr(d, 'owner', None)}.{getattr(d, 'struct_name', getattr(t, 'structTypeName', '?'))}"
+    if cat == "array":
+        n = "" if t.isDynamicArray else str(t.arrayLength)
+        return f"{_type_sig(t.arrayBaseType)}[{n}]"
+    if cat == "mapping":
+        return f"mapping({_type_sig(t.mappingKeyType)}=>{_type_sig(t.mappingValueType)})"
+    return str(getattr(t, "elementaryTypeName", None) or getattr(t, "interfaceName", None) or cat)
+
+
+def _location_candidates(ptype, statevars) -> list:
+    """storage 파라미터가 가리킬 수 있는 상태변수 위치 — 같은 타입의 상태변수 자신, 그 원소(`m[]`, 중첩 `m[][]`), 한 단계 멤버.
+    `[]` 자리는 사용자가 진입 시점 index 식으로 채운다. [(라벨, [`[]` 자리별 키 타입 서명])]"""
+    want, out = _type_sig(ptype), []
+
+    def walk(t, label, keys, depth):
+        if depth > 3 or t is None:
+            return
+        if _type_sig(t) == want:
+            out.append((label, keys))
+        cat = getattr(t, "typeCategory", None)
+        if cat == "mapping":
+            walk(t.mappingValueType, label + "[]", keys + [_type_sig(t.mappingKeyType)], depth + 1)
+        elif cat == "array":
+            walk(t.arrayBaseType, label + "[]", keys + ["uint256"], depth + 1)
+        elif cat == "struct" and depth == 0 and getattr(t, "structDef", None) is not None:
+            for m, mt in t.structDef.members.items():
+                walk(mt, f"{label}.{m}", keys, depth + 1)
+
+    for name, v in sorted(statevars.items()):
+        walk(getattr(v, "typeInfo", None), name, [], 0)
+    return out
+
+
+def _location_options(ptype, statevars) -> list:
+    return [label for label, _ in _location_candidates(ptype, statevars)]
+
+
+# 진입 시점에 값이 있는 전역 — index 제안용 (이름, 타입 서명)
+_GLOBAL_HINTS = (("msg.sender", "address"), ("tx.origin", "address"), ("msg.value", "uint256"),
+                 ("block.timestamp", "uint256"), ("block.number", "uint256"), ("block.chainid", "uint256"))
+
+
+def _location_index_hints(ptype, statevars, params, param_objs) -> dict:
+    """(2026-11-27) 후보마다 `[]` 자리별로 키 타입이 맞는 진입 이름 — 파라미터(선언 순) → 상태변수(이름 순) → 전역.
+    정수는 폭·부호와 무관하게 정수끼리, address 는 payable 과 무관하게 묶는다(index 식은 암시 변환·캐스트가 흔하다)."""
+    def norm(sig):
+        sig = (sig or "").replace(" payable", "")
+        return "int" if _re.fullmatch(r"u?int\d*", sig) else sig
+
+    def sig_of(v):
+        t = getattr(v, "typeInfo", None)
+        if t is None or getattr(t, "typeCategory", None) in ("struct", "array", "mapping"):
+            return None
+        return norm(_type_sig(t))
+
+    names = [(p, sig_of(param_objs.get(p))) for p in params]
+    names += [(n, sig_of(v)) for n, v in sorted(statevars.items())]
+    names += [(g, norm(t)) for g, t in _GLOBAL_HINTS]
+    out = {}
+    for label, keys in _location_candidates(ptype, statevars):
+        out[label] = [[n for n, s in names if s is not None and s == norm(k)] for k in keys]
+    return out
+
+
+def _ireturn_chain_text(chain) -> str:
+    """@IReturn 반환값 접근 → 키 텍스트: ("member",m)→.m, ("index",k)→[k], ("call",g)→.g()"""
+    out = ""
+    for k, x in chain or ():
+        out += f".{x}" if k == "member" else (f"[{x}]" if k == "index" else f".{x}()")
+    return out
+
+
+def _type_at(t, accs):
+    """타입 t 에서 접근자 accs 를 따라간 타입(모르면 None). index 는 mapping 값·배열 원소, member 는 struct 멤버."""
+    for k, x in accs:
+        if t is None:
+            return None
+        cat = getattr(t, "typeCategory", None)
+        if k == "index":
+            t = t.mappingValueType if cat == "mapping" else (t.arrayBaseType if cat == "array" else None)
+        elif k == "member":
+            d = getattr(t, "structDef", None) if cat == "struct" else None
+            t = d.members.get(x) if d is not None else None
+        else:
+            return None
+    return t
+
+
+def _element_leaves(t, depth=0) -> list:
+    """(2026-12-01) 원소 타입 t 안의 입력 칸 접미사 — 값 타입이면 [""], struct 면 값 타입 멤버마다 ".m"(한 단계 중첩 struct 까지).
+    배열·mapping 멤버는 넣지 않는다(원소 안의 컨테이너 — 입력 대상이 아니다)."""
+    cat = getattr(t, "typeCategory", None)
+    if cat in ("array", "mapping") or t is None:
+        return []
+    if cat == "struct":
+        d = getattr(t, "structDef", None)
+        if d is None or depth > 1:
+            return []
+        return ["." + m + leaf for m, mt in (d.members or {}).items() for leaf in _element_leaves(mt, depth + 1)]
+    return [""]
+
+
+def _array_schema(t, depth=0, mins=None, tmpl=""):
+    """(2026-12-11 사용자 결정, LOG_impl I-27) 배열 타입 t 의 원소 입력 형식 — 원소마다 값 칸(leaves, 접미사 `""`·`.a`·`.s.b`)과
+    원소 안 배열(subArrays, 접미사 → 그 배열의 형식 — 원소마다 다시 + 로 넣는다, INPUT §3.2). 원소 안 mapping·너무 깊은 struct 는
+    형식이 없다(noFormat 접미사). mins = {형식 경로: 최소 원소 수}(리터럴 index 접근), tmpl = 이 배열의 형식 경로(`nested`, `nested[]`).
+    {dynamic, length, leaves, leafKinds, subArrays, noFormat[, minLength]} | None(배열이 4 단계보다 깊다)."""
+    if depth > 3 or getattr(t, "typeCategory", None) != "array":
+        return None
+    dyn = bool(getattr(t, "isDynamicArray", False))
+    out = {"dynamic": dyn,
+           "length": (t.arrayLength if not dyn and isinstance(getattr(t, "arrayLength", None), int) else None),
+           "leaves": [], "leafKinds": {}, "subArrays": {}, "noFormat": []}
+    if dyn and mins and mins.get(tmpl):
+        out["minLength"] = mins[tmpl]
+
+    def walk(bt, suf, sd):
+        cat = getattr(bt, "typeCategory", None)
+        if bt is None:
+            out["noFormat"].append(suf)
+        elif cat == "mapping":
+            out["noFormat"].append(suf)
+        elif cat == "array":
+            sub = _array_schema(bt, depth + 1, mins, f"{tmpl}[]{suf}")
+            if sub is None:
+                out["noFormat"].append(suf)
+            else:
+                out["subArrays"][suf] = sub
+        elif cat == "struct":
+            d = getattr(bt, "structDef", None)
+            if d is None or sd > 1:
+                out["noFormat"].append(suf)
+                return
+            for m, mt in (d.members or {}).items():
+                walk(mt, f"{suf}.{m}", sd + 1)
+        else:
+            vk, _op, sg, bits = _valuekind_of(bt, "", "")
+            kd = {"valueKind": vk, "signed": sg, "bits": bits}
+            if vk == "enum" and getattr(bt, "enumDef", None) is not None:
+                kd["enumMembers"] = list(bt.enumDef.members)
+            out["leaves"].append(suf)
+            out["leafKinds"][suf] = kd
+
+    walk(t.arrayBaseType, "", 0)
+    return out
+
+
+def _container_info(key, roots) -> dict:
+    """경로 슬롯 키의 첫 index 가 고르는 컨테이너. {container, containerKind, containerLength} (모르면 빈 dict)."""
+    root, accs = _parse_label(key)
+    t = getattr(roots.get(root), "typeInfo", None)
+    label = root
+    for k, x in accs:
+        if t is None:
+            return {}
+        if k == "index":
+            cat = getattr(t, "typeCategory", None)
+            if cat == "mapping":
+                return {"container": label, "containerKind": "mapping"}
+            if cat == "array":
+                if t.isDynamicArray:
+                    return {"container": label, "containerKind": "array"}
+                return {"container": label, "containerKind": "static-array", "containerLength": t.arrayLength}
+            return {}
+        if k == "member":
+            d = getattr(t, "structDef", None) if getattr(t, "typeCategory", None) == "struct" else None
+            t = d.members.get(x) if d is not None else None
+            label = f"{label}.{x}"
+        else:
+            return {}
+    return {}
+
+
+def _declared_locals(f) -> set:
+    """함수 안에서 선언된 지역변수 이름 (파라미터 제외). (2026-12-03) 이름 있는 반환 변수도 지역변수다 — 빠뜨리면 callee 의
+    `_orderStatus[orderHash]`(orderHash = named return)가 타깃 진입 키로 새어 나간다(Seaport 5 건)."""
+    names = {getattr(v, "identifier", None) for v in (getattr(f, "return_vars", None) or [])} - {None}
+    for n in f.graph.nodes():
+        for st in getattr(n, "statements", []) or []:
+            if getattr(st, "statement_type", None) == "variableDeclaration":
+                names.add(st.var_name)
+    return names
+
+
+def _index_texts(label: str) -> list:
+    return [x for k, x in _parse_label(label)[1] if k == "index"]
+
+
+def _idents_in(text: str) -> set:
+    return set(_re.findall(r"(?<![\w$])[A-Za-z_$][\w$]*", text or ""))   # 0x1a 의 x1a 는 식별자 아님
+
+
+_TYPE_WORD = _re.compile(r"address|payable|bool|string|bytes\d*|u?int\d*")
+
+
+def _index_has_call(text: str, type_names=()) -> bool:
+    """(2026-11-27) index 텍스트에 함수 호출이 있는가 — 형변환(`uint256(x)`, `IERC20(a)`, `bytes32(0)`)은 호출이 아니다."""
+    for m in _re.finditer(r"([A-Za-z_$][\w$]*)\s*\(", text or ""):
+        nm = m.group(1)
+        if not (_TYPE_WORD.fullmatch(nm) or nm in type_names):
+            return True
+    return False
+
+
+def _constant_index(text: str) -> bool:
+    """(2026-11-27) index 식이 진입 이름을 하나도 쓰지 않는 상수인가 — `0`, `bytes32(0)`, `uint256(uint160(0))`.
+    형변환 이름(`bytes32`·`uint256`·`address` …)은 이름이 아니다."""
+    return not any(not _TYPE_WORD.fullmatch(n) for n in _idents_in(text))
+
+
+_CAST_CALL = _re.compile(r"(address|payable|bool|string|bytes\d*|u?int\d*|[A-Z]\w*)$")
+
+
+def _single_interval(val: dict) -> bool:
+    """(2026-12-02) 구간 입력이 값 하나인가(lo == hi). 빈 경계 = 타입 끝까지(범위)."""
+    lo, hi = str(val.get("lo", "")).strip(), str(val.get("hi", "")).strip()
+    if not lo or not hi:
+        return False
+    try:
+        return int(lo, 0) == int(hi, 0)
+    except ValueError:
+        return lo == hi
+
+
+def _entry_index_ok(text: str, locs: set) -> bool:
+    """바꾼 인덱스가 진입 시점에 부작용 없이 평가될 수 있는 식 모양인가 (지역변수·비-형변환 호출·++/대입 금지).
+    형 변환은 기본 타입과 대문자로 시작하는 타입 이름(인터페이스·컨트랙트 캐스트) — 최종 순수성 검사는 엔진 Storage.resolve."""
+    if _re.search(r"\+\+|--|(?<![=!<>])=(?!=)", text or ""):
+        return False
+    if _idents_in(text) & locs:
+        return False
+    for m in _re.finditer(r"([A-Za-z_$][\w$]*)\s*\(", text or ""):
+        if not _CAST_CALL.match(m.group(1)):
+            return False
+    return True
+
+
+def _all_state_vars(ccf, contract_cfgs) -> dict:
+    """타깃 + 상속 조상의 상태변수 (가까운 쪽 우선). 부모(의존성) 상태변수도 타깃 실행 중 읽힌다."""
+    out, seen, queue = {}, set(), [ccf] if ccf is not None else []
+    while queue:
+        c = queue.pop(0)
+        if c is None or id(c) in seen:
+            continue
+        seen.add(id(c))
+        svn = getattr(c, "state_variable_node", None)
+        for k, v in ((getattr(svn, "variables", {}) if svn is not None else {}) or {}).items():
+            out.setdefault(k, v)
+        pcs = getattr(c, "parent_cfgs", {}) or {}
+        for pn in getattr(c, "parent_contracts", []) or []:
+            queue.append(pcs.get(pn) or (contract_cfgs or {}).get(pn))
+    return out
+
+
+def _is_address_this(b) -> bool:
+    """`address(this)` — 형 변환 식이든 호출 모양이든."""
+    if getattr(b, "typeName", None) == "address":
+        return getattr(getattr(b, "expression", None), "identifier", None) == "this"
+    fn = getattr(b, "function", None)
+    args = getattr(b, "arguments", None) or []
+    return getattr(fn, "identifier", None) == "address" and len(args) == 1 and \
+        getattr(args[0], "identifier", None) == "this"
+
+
+def yul_builtin_kind(name: str) -> Optional[str]:
+    """(2026-12-12 사용자 결정, DECISIONS 27-41·27-42) Yul builtin 이름 → 해석기(YulEvaluator.builtin)가 그 이름을 만나면 내는 결과의 종류.
+    "global" = 전역값으로 읽음(`_ENV_GLOBALS`), None = 해석함(산술·`_VALUE_TOP`·`_NO_EFFECT`), 그 밖은 YulUnsupported kind
+    (state_op | terminate | control). YulEval 의 표와 `_op_*` 를 그대로 가져다 같은 순서로 판정한다 — 어긋나면 회귀
+    `temp/test_yul_static.py` 가 실제 builtin() 결과와 대조해 실패한다."""
+    from Interpreter.Semantics import YulEval as _Y
+    if name in ("return", "stop", "selfdestruct", "tstore", "revert", "invalid"):
+        return "state_op" if name == "tstore" else "terminate"
+    if name in _Y._ENV_GLOBALS:
+        return "global"
+    if name in _Y._MEMORY_STORAGE:
+        return "state_op"
+    if getattr(_Y.YulEvaluator, "_op_%s" % name, None) is not None or name in _Y._VALUE_TOP or name in _Y._NO_EFFECT:
+        return None
+    return "control"
+
+
+def _yul_footprint_items(f):
+    """함수 f 의 CFG 에서 Yul 항목 [(kind, 이름)] — 미지원 표식(`YulUnsupportedStatement`, kind 는 visitor 가 정함)과 builtin 호출
+    (`YulBuiltinContext`) 을 yul_builtin_kind 로 분류. 전역값 builtin 은 ("global", 전역 이름)."""
+    from Interpreter.Semantics import YulEval as _Y
+    out, seen = [], set()
+
+    def walk(x, depth=0):
+        if x is None or depth > 40 or id(x) in seen:
+            return
+        if isinstance(x, (list, tuple)):
+            for y in x:
+                walk(y, depth + 1)
+            return
+        if not hasattr(x, "__dict__"):
+            return
+        seen.add(id(x))
+        ctx = getattr(x, "context", None)
+        if ctx == "YulUnsupportedStatement":
+            out.append((getattr(x, "yul_unsupported_kind", None) or "control", str(getattr(x, "identifier", ""))))
+        elif ctx == "YulBuiltinContext":
+            nm = getattr(x, "identifier", None)
+            k = yul_builtin_kind(nm)
+            if k == "global":
+                out.append(("global", _Y._ENV_GLOBALS[nm]))
+            elif k is not None:
+                out.append((k, nm))
+        for v in vars(x).values():
+            if isinstance(v, (list, tuple)) or hasattr(v, "__dict__"):
+                walk(v, depth + 1)
+
+    gr = getattr(f, "graph", None)
+    for n in (gr.nodes() if gr is not None else []):
+        for st in getattr(n, "statements", None) or []:
+            walk(st)
+    return out
+
+
+def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
+                        interface_names=None, contract_cfgs=None, an=None, intent_texts=(),
+                        conditions_out: Optional[list] = None, audit_out: Optional[list] = None,
+                        yul_out: Optional[list] = None) -> list[DebugSlot]:
+    """구조적 debug 슬롯 도출(값 이전). 디버그 입력 = **타깃 함수 진입 시점**의 값이므로, 이 함수가 실행 중 읽을 수 있는
+    모든 것 — 타깃 본문 + (2026-10-23) 내부 호출·modifier·라이브러리·super/this 로 이어지는 함수들(footprint) — 을 본다.
+      Param     = 파라미터(스칼라) · 복합 파라미터의 접근 경로(`accepted.valuation`, `self.balances[account]`)
+      StateVar  = 참조되는 상태변수(스칼라·인터페이스 핸들 주소) · 접근 경로(`m[k]`, `s[k].f`) — constant 는 값이 정해져 제외
+      GlobalVar = 쓰이는 msg/block/tx · address(this).balance
+      IReturn   = view/pure 외부 호출 반환(튜플이면 원소별)
+    callee 안의 접근식은 호출 지점 인자로 **타깃 진입 이름으로 번역**한다(`_mint(foreignAsset)` 안의 `pairInfo[asset]` →
+    `pairInfo[foreignAsset]`). 엔진도 실행 중 같은 대응을 쓴다(Storage.callee_aliases) — 그래서 이 슬롯 값이 callee 접근에
+    쓰인다. 번역할 수 없는 경로(callee 지역변수 기반)는 슬롯이 아니다. 이름이 가리킬 수 있는 callee 는 오버로드까지 전부
+    따라간다(과대 근사 — 남는 슬롯은 비워 두면 되지만 빠진 슬롯은 입력할 방법이 없다).
+    구조체 값 경로는 멤버 leaf 까지 펼친다."""
+    from Domain.IR import Expression
+    from Domain.Variable import MappingVariable, StructVariable, ArrayVariable
+    interface_names = interface_names or set()
+    contract_cfgs = contract_cfgs or {}
+    slots: list[DebugSlot] = []
+
+    statevars = {k: v for k, v in _all_state_vars(ccf, contract_cfgs).items() if not getattr(v, "isConstant", False)}
+    ext_roots = _external_call_roots(ccf, interface_names, contract_cfgs)
+    params = list(getattr(fcfg, "parameters", []) or [])
+    param_objs = getattr(fcfg, "related_variables", {}) or {}
+    evaluator = getattr(an, "evaluator", None) if an is not None else None
+    libs = dict(getattr(an, "library_cfgs", {}) or {}) if an is not None else {}
+
+    compound: dict[str, str] = {}          # label -> "StateVar" | "Param"
+    scalars: set[str] = set()              # 참조된 상태변수(스칼라 후보)
+    globals_used: set[str] = set()
+    ireturn_labels: set[str] = set()
+    ireturn_meta: dict[str, tuple[str, str]] = {}
+
+    # ── 프레임: 이 함수의 이름 → (타깃 진입 라벨, 분류). 타깃 = 파라미터 그대로.
+    declared_locals = _declared_locals
+    target_locals = _declared_locals(fcfg) - set(params)
+
+    def root_class(name, frame):
+        sub, locs = frame["sub"], frame["locs"]
+        if name in sub:
+            return sub[name][1]
+        if name in frame.get("ifc", {}):
+            return "IReturn"
+        if name in locs:
+            return None
+        if name in ext_roots:
+            return "IReturn"
+        if name in statevars:
+            return "StateVar"
+        return None
+
+    def lab(e, frame, eq=False):
+        """접근식 → 타깃 진입 이름의 라벨 (_ap_label 과 같은 모양). 번역 불가면 _Untranslatable.
+        eq = (2026-12-02) 진입 시점 동등 라벨 — 내부 호출을 그 함수의 `return E;` 로 바꾼다(Analyzer/EntryEquiv). 못 바꾸면 _Untranslatable."""
+        if not isinstance(e, Expression):
+            return str(e)
+        e = _ap_unparen(e)
+        if getattr(e, "context", None) == "InlineArrayExpressionContext":
+            # (2026-12-10) 배열 리터럴 값은 저장 경로가 아니다 — 예전엔 글자로 적혀 `xs[[1]]` 같은 칸이 생겼다. 원소는 아래 투영으로만.
+            raise _Untranslatable("array-literal")
+        if eq and _ap_is_member(e) and not _ap_is_call(e):
+            # (2026-12-10, §2) 지역 memory 구조체 멤버(`vars.i`, `vars.cur`) — 반복 변수면 자리표시자, 반복 안의 한 대입으로 정해지면 그 식
+            pt = _ap_label(e).replace(" ", "")
+            r0 = _ap_spine(e)[0]
+            at = frame.get("_at")
+            if _ap_is_ident(r0) and str(r0.identifier) in frame["locs"] and str(r0.identifier) not in frame["sub"] \
+                    and at is not None and at[0] is frame.get("fn") and _re.fullmatch(r"[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+", pt):
+                loops = frame.get("_loops")
+                if loops is not None:
+                    li = loop_var_info(at[0], pt, at[1])
+                    if li is not None:
+                        if pt not in [x[0] for x in loops]:
+                            loops.append((pt, li, frame))
+                        return pt
+                rhs = member_def(at[0], pt, at[1], frame.get("_at_idx"))
+                if rhs is not None:
+                    seen = frame.get("eqloc", ())
+                    if pt in seen or frame.get("eqd", 0) > 4:
+                        raise _Untranslatable(pt)
+                    return lab(rhs, {**frame, "eqloc": seen + (pt,), "eqd": frame.get("eqd", 0) + 1}, True)
+        if eq and (_ap_is_index(e) or _ap_is_member(e)):
+            # (2026-12-10, 일반 규칙 (나)) 구성 식 투영 — `params.f`(params = S(…, x, …)) → x, `[a, b][1]` → b
+            co = construction_of(e.base if _ap_is_index(e) else _ap_member_base(e), frame)
+            if co is not None:
+                cx, cfr = co
+                if _ap_is_member(e):
+                    sc = struct_ctor(cx)
+                    if sc is not None and e.member in sc[1]:
+                        return lab(sc[1][e.member], cfr, True)
+                elif getattr(cx, "context", None) == "InlineArrayExpressionContext":
+                    k = _int_literal(e.index)
+                    els = getattr(cx, "elements", None) or []
+                    if k is not None and 0 <= k < len(els) and els[k] is not None:
+                        return lab(els[k], cfr, True)
+                raise _Untranslatable("construction")   # 구성 식인데 투영할 수 없다(동적 index·없는 필드)
+        if _ap_is_index(e):
+            return f"{lab(e.base, frame, eq)}[{lab(e.index, frame, eq)}]"
+        if _ap_is_member(e):
+            return f"{lab(_ap_member_base(e), frame, eq)}.{e.member}"
+        if _ap_is_call(e) and eq:
+            return eq_call(e, frame)
+        if _ap_is_call(e):
+            # (2026-11-27) 메서드 호출도 인자를 남긴다 — 예전엔 `holders.at(i)` 를 `holders.at()` 로 적어 인자의 지역변수(`i`)가
+            #   사라졌고, 옮길 수 없는 경로가 `depositedTokens[holders.at()]` 슬롯이 됐다(BSB getRewardsLeft).
+            fn = e.function
+            args = ",".join(lab(a, frame) for a in (getattr(e, "arguments", None) or []))
+            return f"{lab(fn, frame)}({args})"
+        if _ap_is_ident(e):
+            nm = str(e.identifier)
+            if nm in frame["sub"]:
+                lb = (frame.get("subeq") or {}).get(nm) if eq else frame["sub"][nm][0]
+                if lb is None and eq and nm in (frame.get("_ptrs") or ()) and nm in frame["locs"]:
+                    return eq_local(nm, frame)   # (2026-12-10) 지역 storage 포인터(위치) — 한 번만 묶이면 그 위치 식
+                if lb is None:
+                    raise _Untranslatable(nm)
+                if eq and frame.get("_loops") is not None:
+                    for x in getattr(frame.get("subeq"), "loops", {}).get(nm, []):
+                        if x[0] not in [y[0] for y in frame["_loops"]]:
+                            frame["_loops"].append(x)
+                return lb
+            if eq and nm in frame["locs"]:
+                return eq_local(nm, frame)
+            if frame["strict"] and nm in frame["locs"]:
+                raise _Untranslatable(nm)
+            return nm
+        if getattr(e, "literal", None) is not None:
+            return str(e.literal)
+        if getattr(e, "typeName", None) is not None and getattr(e, "expression", None) is not None:
+            return f"{e.typeName}({lab(e.expression, frame, eq)})"
+        if getattr(e, "left", None) is not None and getattr(e, "right", None) is not None:
+            return f"{lab(e.left, frame, eq)} {e.operator} {lab(e.right, frame, eq)}"
+        if eq:
+            raise _Untranslatable("expr")          # 동등 라벨은 아는 모양만
+        return str(e)
+
+    def eq_call(e, frame):
+        """(2026-12-02) 내부 호출 → 진입 시점 동등 라벨. 규칙은 Analyzer/EntryEquiv 머리말."""
+        from Analyzer.EntryEquiv import guarded_return_expr
+        fn = e.function
+        args = list(getattr(e, "arguments", None) or [])
+        # (2026-12-10) 기반 이름 호출 `Base.f(x)`(D2-43) 는 내부 호출이다 — 호출 대상은 candidates 가 같은 규칙으로 정한다
+        q = _qual_name(fn)
+        if q is not None and "." in q and q in enum_names:
+            # (2026-12-10, 일반 규칙 (가)) 한정 enum 형변환 `Lib.E(x)` — 값은 안쪽 값
+            return f"{q}({','.join(lab(a, frame, True) for a in args)})"
+        if q is not None and q in struct_defs:
+            raise _Untranslatable("struct")         # 구조체 생성 자체는 경로가 아니다 — 멤버 접근에서 투영한다(lab)
+        based = _ap_is_member(fn) and _ap_is_ident(_ap_member_base(fn)) \
+            and is_base_name(str(_ap_member_base(fn).identifier), frame)
+        if getattr(e, "named_arguments", None) or not (_ap_is_ident(fn) or based):
+            raise _Untranslatable("call")           # 멤버 호출(this.f()·외부·라이브러리)·이름 붙은 인자는 이번 판 밖
+        nm = str(fn.member) if based else str(fn.identifier)
+        if not based and (_TYPE_WORD.fullmatch(nm) or nm in type_names):
+            return f"{nm}({','.join(lab(a, frame, True) for a in args)})"   # 형변환
+        if frame.get("ext") or frame.get("eqd", 0) > 4:
+            raise _Untranslatable(nm)               # this.f() 를 거친 문맥 — msg.sender 가 타깃 진입 값이 아니다
+        cands = [g for g, _r in candidates(e, frame)
+                 if getattr(g, "graph", None) is not None and len(getattr(g, "parameters", []) or []) == len(args)]
+        if len(cands) != 1:
+            raise _Untranslatable(nm)
+        g = cands[0]
+        body = guarded_return_expr(g)
+        if body is None:
+            raise _Untranslatable(nm)
+        ps = list(getattr(g, "parameters", []) or [])
+        subeq = {pn: lab(a, frame, True) for pn, a in zip(ps, args)}
+        fr = {"sub": {pn: (v, None) for pn, v in subeq.items()}, "subeq": subeq, "locs": declared_locals(g) - set(ps),
+              "lib": lib_of(g), "strict": True, "ifc": {}, "fn": g, "ext": False, "eqd": frame.get("eqd", 0) + 1}
+        return lab(body, fr, True)
+
+    _local_def_memo: dict = {}
+
+    def local_value_def(g, nm):
+        """(2026-12-10 사용자 승인, KEY_REWRITE_DESIGN §1) g 의 지역변수 nm 이 **한 번만 정의되고 다시 쓰이지 않으면** 그 초기화식.
+        값 지역변수는 어떤 쓰기(멤버 쓰기 포함)도 없어야 하고, storage 포인터(위치)는 다시 묶이지(`p = …`) 않아야 한다 — 포인터를 거친 멤버 쓰기는
+        위치를 바꾸지 않는다(그 위치의 값이 바뀌는지는 eq_stale 이 접근 지점에서 본다). 이름 있는 반환 변수·파라미터·루프 index 는 None."""
+        k = (id(g), nm)
+        if k not in _local_def_memo:
+            out = None
+            if g is not None and getattr(g, "graph", None) is not None \
+                    and nm not in (getattr(g, "parameters", None) or []) \
+                    and nm not in {getattr(v, "identifier", None) for v in (getattr(g, "return_vars", None) or [])}:
+                sts = [st for n in g.graph.nodes() for st in (getattr(n, "statements", None) or [])]
+                decls = [st for st in sts if getattr(st, "statement_type", None) == "variableDeclaration" and st.var_name == nm]
+                if len(decls) == 1 and getattr(decls[0], "init_expr", None) is not None:
+                    if _is_storage_composite(getattr(decls[0], "type_obj", None)):
+                        rebound = any(getattr(st, "statement_type", None) == "assignment" and _ap_is_ident(getattr(st, "left", None))
+                                      and str(st.left.identifier) == nm for st in sts)
+                        ok = not rebound
+                    else:
+                        ok = nm not in written_names(g)
+                    if ok:
+                        out = decls[0].init_expr
+            _local_def_memo[k] = out
+        return _local_def_memo[k]
+
+    _loop_memo: dict = {}
+
+    def _int_literal(e):
+        lit = getattr(e, "literal", None) if isinstance(e, Expression) else None
+        try:
+            return int(str(lit).replace("_", ""), 0) if lit is not None else None
+        except ValueError:
+            return None
+
+    def _loop_body(G, cond):
+        """cond 의 참 쪽에서 cond 와 거짓 쪽(출구)을 거치지 않고 닿는 노드 — 반복 본문(+ for 증감 노드)."""
+        tsucc = [v for v in G.successors(cond) if (G.get_edge_data(cond, v) or {}).get("condition") is True]
+        fsucc = {v for v in G.successors(cond) if (G.get_edge_data(cond, v) or {}).get("condition") is False}
+        body, stack = set(), list(tsucc)
+        while stack:
+            v = stack.pop()
+            if v in body or v is cond or v in fsucc:
+                continue
+            body.add(v)
+            stack.extend(G.successors(v))
+        return body
+
+    def _writes_of(g, path):
+        """g 에서 경로 글 path(`i`, `vars.i`)를 쓰는 (노드, 문장, 종류) — 종류 = "inc"(++·+=) | "init"(= 리터럴·선언) | "other".
+        경로의 앞부분(`vars`) 통째 쓰기·선언은 "base" 로 따로 낸다."""
+        out = []
+        base = path.split(".")[0] if "." in path else None
+        for n in g.graph.nodes():
+            for st in getattr(n, "statements", None) or []:
+                t = getattr(st, "statement_type", None)
+                if t == "variableDeclaration" and st.var_name in (path, base):
+                    ie = getattr(st, "init_expr", None)
+                    if st.var_name == path:
+                        v = 0 if ie is None else _int_literal(ie)
+                        out.append((n, st, "init" if v is not None else "other", v))
+                    else:
+                        out.append((n, st, "base_decl" if ie is None else "other", 0))
+                    continue
+                if t == "assignment" and getattr(st, "left", None) is not None:
+                    lt = _ap_label(st.left).replace(" ", "")
+                    if lt == path:
+                        if st.operator == "+=":
+                            out.append((n, st, "inc", None))
+                        elif st.operator == "=" and _int_literal(st.right) is not None:
+                            out.append((n, st, "init", _int_literal(st.right)))
+                        else:
+                            out.append((n, st, "other", None))
+                    elif base is not None and lt == base:
+                        out.append((n, st, "other", None))
+                elif t == "unary" and getattr(st, "operand", None) is not None:
+                    lt = _ap_label(st.operand).replace(" ", "")
+                    if lt == path:
+                        out.append((n, st, "inc" if st.operator == "++" else "other", None))
+                    elif base is not None and lt == base:
+                        out.append((n, st, "other", None))
+        return out
+
+    def loop_var_info(g, nm, at_node):
+        """(2026-12-10 사용자 승인, KEY_REWRITE_DESIGN §2) at_node 를 본문에 둔 for·while 반복의 조건 `nm < B`·`nm <= B`(뒤집힌 꼴)에서,
+        반복 변수 nm(이름 또는 지역 memory 구조체 멤버 `vars.i`)이 **줄지 않는** 경우의 머리. 구문만 본다:
+          - 본문 안의 nm 쓰기는 전부 `++`·`+=`(uint 라 줄지 않는다 — 증가량은 따지지 않는다),
+          - 본문 밖의 쓰기는 정수 리터럴 초기화(선언 `uint i = c`·`uint i;`(0)·`i = c`, 멤버는 초기값 없는 구조체 선언(0) 또는 `vars.i = c`).
+        초기값 = 그 리터럴들 중 가장 작은 값. 키 후보는 1 씩 센다(사용자 결정 2026-12-10 — 증가량이 커도 실제 값은 그 목록 안에 있다).
+        반환 {init, step: 1, op, bound(식), cond(노드)} | None."""
+        k = (id(g), nm, id(at_node))
+        if k in _loop_memo:
+            return _loop_memo[k]
+        out = None
+        G = getattr(g, "graph", None)
+        for cond in (list(G.nodes()) if G is not None else []):
+            if getattr(cond, "condition_node_type", None) not in ("for", "while"):
+                continue
+            ce = getattr(cond, "condition_expr", None)
+            op, bound = getattr(ce, "operator", None), None
+            lt = _ap_label(getattr(ce, "left", None)).replace(" ", "") if getattr(ce, "left", None) is not None else None
+            rt = _ap_label(getattr(ce, "right", None)).replace(" ", "") if getattr(ce, "right", None) is not None else None
+            if op in ("<", "<=") and lt == nm:
+                bound = ce.right
+            elif op in (">", ">=") and rt == nm:
+                bound, op = ce.left, {">": "<", ">=": "<="}[op]
+            if bound is None:
+                continue
+            body = _loop_body(G, cond)
+            if at_node not in body:
+                continue
+            # 이 반복 조건에 닿을 수 있는 노드의 쓰기만 — 반복이 끝난 뒤의 쓰기(같은 이름의 다음 `for (uint i; …)` 등)는 무관하다
+            import networkx as _nx
+            reach = _nx.ancestors(G, cond) | body | {cond}
+            ws = [w for w in _writes_of(g, nm) if w[0] in reach]
+            inits, ok = [], True
+            for wn, _st, kind, v in ws:
+                if wn in body:
+                    ok = ok and kind == "inc"
+                elif kind in ("init", "base_decl"):
+                    inits.append(v)
+                else:
+                    ok = False
+            if ok and inits:
+                out = {"init": min(inits), "step": 1, "op": op, "bound": bound, "cond": cond}
+                break
+        _loop_memo[k] = out
+        return out
+
+    _dom_memo: dict = {}
+
+    def _dominates(g, d, n):
+        import networkx as _nx
+        k = id(g)
+        if k not in _dom_memo:
+            try:
+                _dom_memo[k] = _nx.immediate_dominators(g.graph, g.get_entry_node())
+            except Exception:                   # noqa: BLE001 — 못 구하면 지배 관계를 쓰지 않는다
+                _dom_memo[k] = {}
+        idom = _dom_memo[k]
+        x, seen = n, set()
+        while x in idom and x not in seen:
+            if x is d:
+                return True
+            seen.add(x)
+            nx_ = idom[x]
+            if nx_ is x:
+                break
+            x = nx_
+        return x is d
+
+    def member_def(g, path, at_node, at_idx):
+        """(2026-12-10, §2 (ㄷ)) 지역 memory 구조체 멤버 path(`vars.currentReserveAddress`)를 접근 지점에서 읽을 때, 그 값이 정해지는 대입 —
+        path 에 쓰는 문장이 `=` 한 개뿐이고 그 대입이 접근을 지배하며(같은 노드면 앞 문장), 대입 → 접근 사이(대입에서 닿고 접근에 닿는 노드)에서
+        오른쪽 식이 읽는 지역 경로(`vars.i` 등)가 쓰이지 않을 때 그 오른쪽 식. 아니면 None. 구문만 본다."""
+        ws = [w for w in _writes_of(g, path) if w[2] != "base_decl"]   # 구조체 선언(0) 은 지배하는 대입 앞이라 무관
+        if len(ws) != 1 or getattr(ws[0][1], "statement_type", None) != "assignment" or ws[0][1].operator != "=":
+            return None
+        an, ast_ = ws[0][0], ws[0][1]
+        sts = list(getattr(an, "statements", None) or [])
+        if an is at_node:
+            if at_idx is None or sts.index(ast_) >= at_idx:
+                return None                     # 같은 노드인데 접근 위치를 모르면 앞뒤를 정하지 않는다
+        elif not _dominates(g, an, at_node):
+            return None
+        import networkx as _nx
+        G = g.graph
+        # 같은 반복 안만 — 반복 조건 노드를 지나는 경로(다음 반복)는 사이가 아니다
+        H = G.subgraph([v for v in G.nodes() if getattr(v, "condition_node_type", None) not in ("for", "while", "do_while")])
+        between = (_nx.descendants(H, an) & _nx.ancestors(H, at_node)) if an is not at_node and an in H and at_node in H else set()
+        reads = {_ap_label(x).replace(" ", "") for x in sub_exprs(ast_.right) if _ap_is_member(x) or _ap_is_ident(x)}
+        for v in between | {an}:
+            vs = list(getattr(v, "statements", None) or [])
+            rng = vs[vs.index(ast_) + 1:] if v is an else vs
+            for st in rng:
+                for x, _k in _wl_targets(st):
+                    if _ap_label(x).replace(" ", "") in reads:
+                        return None
+        return ast_.right
+
+    def eq_local(nm, frame):
+        """(2026-12-10) 진입 시점 동등 라벨에서 지역변수 → 그 초기화식의 동등 라벨(구문만 — 값 해석 없음). 초기화식이 읽는 진입 이름이
+        접근 전에 쓰였을 수 있는지는 note_entry_eq 가 접근 지점에서 따로 본다(eq_stale). 못 바꾸면 _Untranslatable.
+        (§2) 접근 지점을 본문에 둔 for 의 반복 변수면 이름을 그대로 둔다(자리표시자) — 머리 정보는 frame["_loops"] 에 모은다."""
+        seen = frame.get("eqloc", ())
+        if nm in seen or frame.get("eqd", 0) > 4:
+            raise _Untranslatable(nm)
+        loops = frame.get("_loops")
+        at = frame.get("_at")
+        if loops is not None and at is not None and at[0] is frame.get("fn"):
+            li = loop_var_info(at[0], nm, at[1])
+            if li is not None:
+                if nm not in [x[0] for x in loops]:
+                    loops.append((nm, li, frame))
+                return nm
+        init = local_value_def(frame.get("fn"), nm)
+        if init is None:
+            raise _Untranslatable(nm)
+        return lab(init, {**frame, "eqloc": seen + (nm,), "eqd": frame.get("eqd", 0) + 1}, True)
+
+    def classify(root, frame):
+        if _ap_is_ident(root):
+            return root_class(root.identifier, frame)
+        tn = getattr(root, "typeName", None)
+        if tn and tn in ext_roots:
+            return "IReturn"
+        return None
+
+    def label_root_name(label):
+        return _parse_label(label)[0]
+
+    # (2026-11-27) @IReturn 키 규칙 — Interpreter/Semantics/IReturnKey.py
+    from Interpreter.Semantics import IReturnKey
+    type_names = set(interface_names or ()) | set(contract_cfgs.keys())
+    # (2026-12-10 사용자 승인, 일반 규칙 (가)·(나)) 구조체·enum 정의 — 컨트랙트·라이브러리의 structDefs/enumDefs(선언 순서 보존).
+    #   enum 이름은 형변환 이름이다(`Status(x)`, `Lib.Status(x)` — 값은 안쪽 값). 구조체 이름은 생성 식(`S(a, b)`)이다(투영).
+    struct_defs: dict = {}
+    enum_names: set = set()
+    for _cn, _c in [("", ccf)] + list(contract_cfgs.items()) + list(libs.items()):
+        for _n, _sd in (getattr(_c, "structDefs", None) or {}).items():
+            struct_defs.setdefault(_n, _sd)
+            if _cn:
+                struct_defs.setdefault(f"{_cn}.{_n}", _sd)
+        for _n in (getattr(_c, "enumDefs", None) or {}):
+            enum_names.add(_n)
+            if _cn:
+                enum_names.add(f"{_cn}.{_n}")
+    type_names |= {n for n in enum_names if "." not in n}
+
+    def _qual_name(fn):
+        """호출 함수 부분의 이름 — `S` 또는 `Lib.S`(라이브러리·컨트랙트 한정). 아니면 None."""
+        if _ap_is_ident(fn):
+            return str(fn.identifier)
+        if _ap_is_member(fn) and _ap_is_ident(_ap_member_base(fn)):
+            return f"{_ap_member_base(fn).identifier}.{fn.member}"
+        return None
+
+    def struct_ctor(x):
+        """x 가 구조체 생성 식이면 (정의, {필드: 인자 식}), 아니면 None. 위치 인자는 정의의 선언 순서로 짝짓는다."""
+        x = _ap_unparen(x)
+        if not _ap_is_call(x):
+            return None
+        q = _qual_name(x.function)
+        sd = struct_defs.get(q) if q else None
+        if sd is None:
+            return None
+        named = dict(getattr(x, "named_arguments", None) or {})
+        args = list(getattr(x, "arguments", None) or [])
+        fields = list(sd.members.keys())
+        if named:
+            return sd, {k: v for k, v in named.items() if k in fields}
+        if len(args) != len(fields):
+            return None
+        return sd, dict(zip(fields, args))
+
+    def construction_of(x, frame, depth=0):
+        """(나) x 가 가리키는 구성 식 — 구조체 생성·배열 리터럴 — 과 그 식을 읽을 프레임. 이름이면 따라간다: callee 파라미터 →
+        호출 쪽 인자(bind_eq 가 기억), 한 번만 정의된 지역 → 초기화식. 아니면 None. 구문만 본다."""
+        x = _ap_unparen(x)
+        if depth > 6:
+            return None
+        if struct_ctor(x) is not None or getattr(x, "context", None) == "InlineArrayExpressionContext":
+            return x, frame
+        if _ap_is_ident(x):
+            nm = str(x.identifier)
+            sq = frame.get("subeq")
+            ex = getattr(sq, "exprs", {}).get(nm) if nm in frame["sub"] else None
+            if ex is not None:
+                return construction_of(ex[0], {**ex[1], "_loops": frame.get("_loops")}, depth + 1)
+            if nm in frame["locs"] and nm not in frame["sub"]:
+                init = local_value_def(frame.get("fn"), nm)
+                if init is not None:
+                    return construction_of(init, frame, depth + 1)
+        return None
+
+    def iface_of(recv, frame):
+        """외부 호출 수신자의 인터페이스 이름(본문 없는 인터페이스만). 캐스트 → 그 타입, 경로 → 그 프레임 함수의 선언 타입,
+        호출 결과(`getPool()`, `a.b()`) → 정적 반환 타입."""
+        if IReturnKey.is_cast(recv, type_names):
+            nm = getattr(recv, "typeName", None) or getattr(getattr(recv, "function", None), "identifier", None)
+            return nm if nm in interface_names else None
+        fn = frame.get("fn")
+        env = getattr(fn, "related_variables", {}) or {}
+        if IReturnKey.has_method_call(recv, type_names):
+            if evaluator is None:
+                return None
+            try:
+                st = evaluator._static_type_of(recv, env)
+            except Exception:                   # noqa: BLE001 — 정적 타입을 못 정하면 IReturn 지점이 아니다
+                return None
+            nm = getattr(st, "interfaceName", None) if getattr(st, "typeCategory", None) == "interface" else None
+            return nm if nm in interface_names else None
+        r, accs = _parse_label(IReturnKey.label(recv))
+        if r is None:
+            return None
+        if not accs and r in frame.get("ifc", {}):
+            return frame["ifc"][r]
+        if not accs and r in ext_roots and r not in frame["locs"]:
+            return ext_roots[r] if ext_roots[r] in interface_names else None
+        rv = env.get(r) or statevars.get(r)
+        t = _type_at(getattr(rv, "typeInfo", None), accs) if rv is not None else None
+        nm = getattr(t, "interfaceName", None) if getattr(t, "typeCategory", None) == "interface" else None
+        return nm if nm in interface_names else None
+
+    site_ids: dict = {}                    # 키 → 덮는 호출 지점(호출식 id)
+    entry_eq: dict = {}                    # (2026-12-02) 슬롯 라벨 → 진입 시점 동등 라벨 | None(어느 문맥에서든 못 바꾸면 None)
+    _ENTRY_OK = set(params) | set(_all_state_vars(ccf, contract_cfgs)) | {"msg", "block", "tx", "this", "true", "false"}
+
+    # (2026-12-10 사용자 승인, KEY_REWRITE_DESIGN §1) 동등 라벨이 읽는 진입 이름이 그 접근 **전에 쓰였을 수 있으면** 동등이 아니다 —
+    #   입력은 진입 시점 칸에 대한 제약이라 건전성은 그대로지만, 실제 접근은 다른 칸을 읽으므로 그 칸을 채워도 접근을 덮지 못한다.
+    #   판정(호출 쪽 문맥 포함)은 모든 문맥이 모인 뒤 끝에서 한다(eq_checks → finalize_entry_eq).
+    eq_checks: list = []                   # (슬롯 라벨 | None, 동등 라벨, 접근 지점 쓰기 뿌리, 호출 쪽 pre, 새 칸 분류 | None)
+
+    loop_meta: dict = {}                   # (§2) 동등 라벨 → [{var, init, step, op, bound(진입 시점 식 라벨)}] | None(문맥마다 다름)
+
+    def _entry_shape_ok(t):
+        names = set(_re.findall(r"(?<![\w$.])[A-Za-z_$][\w$]*", t)) - set(type_names)
+        names = {n for n in names if not _TYPE_WORD.fullmatch(n)}
+        return not _index_has_call(t, type_names) and _entry_index_ok(t, target_locals) and names <= _ENTRY_OK
+
+    def _mask(t, names):
+        for nm in names:
+            t = _re.sub(r"(?<![\w$.])%s(?![\w$])" % _re.escape(nm), "0", t)
+        return t
+
+    def entry_eq_label(e, frame):
+        """접근 e 의 진입 시점 동등 라벨 — index 가 모두 진입 시점 식(호출·지역·대입 없음)일 때만, 아니면 None.
+        (§2) 반복 변수는 자리표시자로 남기고(그 for 의 끝 값도 진입 시점 식이어야 한다), 머리 정보를 loop_meta 에 싣는다.
+        반환 (라벨, 반복 목록[(이름, 머리, 끝 값 라벨, 끝 값 검사 문맥)])."""
+        loops: list = []
+        at = frame.get("_at")
+        try:
+            eqv = lab(e, {**frame, "_loops": loops, "_at_idx": stmt_index(at[1], e) if at is not None else None}, True)
+        except _Untranslatable:
+            return None, []
+        lv = [nm for nm, _li, _fr in loops]
+        for t in _index_texts(eqv):
+            if not _entry_shape_ok(_mask(t, lv)):
+                return None, []
+        if loops and not any(_re.search(r"(?<![\w$.])%s(?![\w$])" % _re.escape(nm), "".join(_index_texts(eqv))) for nm in lv):
+            loops = []
+        out = []
+        for nm, li, fr in loops:
+            b = _int_literal(li["bound"])
+            if b is not None:
+                out.append((nm, li, str(b), None))
+                continue
+            try:
+                bl = lab(li["bound"], {**fr, "_loops": None}, True)
+            except _Untranslatable:
+                return None, []
+            if not _entry_shape_ok(bl):
+                return None, []
+            g = fr.get("fn")
+            try:
+                bown = to_target(before(g, li["cond"], len(getattr(li["cond"], "statements", None) or [])), fr)
+            except Exception:                   # noqa: BLE001 — 판정을 못 하면 쓰였다고 본다
+                bown = {"*"}
+            out.append((nm, li, bl, bown))
+        return eqv, out
+
+    def note_loops(eqv, loops):
+        meta = [{"var": nm, "init": li["init"], "step": li["step"], "op": li["op"], "bound": bl} for nm, li, bl, _b in loops]
+        prev = loop_meta.get(eqv, "\0")
+        loop_meta[eqv] = meta if prev in ("\0", meta) else None
+
+    def access_writes(e, frame):
+        """접근 e 의 지점(같은 함수 안)에서 그 전에 쓰였을 수 있는 타깃 진입 이름 뿌리."""
+        at = frame.get("_at")
+        if at is None:
+            return set()
+        g, n = at
+        try:
+            return to_target(before(g, n, stmt_index(n, e)), frame)
+        except Exception:                       # noqa: BLE001 — 판정을 못 하면 쓰였다고 본다(동등으로 쓰지 않는다)
+            return {"*"}
+
+    def access_wlabels(e, frame):
+        """(Tribe) 접근 e 의 지점에서 그 전에 쓰였을 수 있는 (타깃 뿌리, 쓰기 키 동등 라벨 | None)."""
+        at = frame.get("_at")
+        if at is None:
+            return set()
+        g, n = at
+        try:
+            return wl_to_target(wl_before(g, n, stmt_index(n, e)), frame)
+        except Exception:                       # noqa: BLE001 — 키를 모르면 뿌리 단위(None)로
+            return {(r, None) for r in access_writes(e, frame) if r != "*"}
+
+    def note_entry_eq(label, e, frame, trunc=False):
+        eqv, loops = entry_eq_label(e, frame)
+        if trunc and eqv is not None:
+            # (I-25) 동적 배열 칸으로 자른 접근 — 동등 라벨도 같은 자리에서 자른다(원소 index 와 그 반복 변수는 칸 키가 아니다)
+            dt = dyn_trunc(eqv, "StateVar")
+            eqv = dt[0] if dt is not None else None
+            loops = [lp for lp in loops if any(_re.search(r"(?<![\w$])%s(?![\w$])" % _re.escape(lp[0]), t)
+                                               for t in _index_texts(label))]
+        if eqv is not None:
+            eq_checks.append((label, eqv, (access_writes(e, frame), access_wlabels(e, frame)), frame.get("pre"), None, loops))
+            note_loops(eqv, loops)
+        prev = entry_eq.get(label, "\0")
+        entry_eq[label] = eqv if prev in ("\0", eqv) else None    # 문맥마다 다르면 바꾸지 않는다
+
+    def _reads(text):
+        return _idents_in(text) & (set(statevars) | set(params))
+
+    def _paths_with_root(text, r):
+        """index 글 안에서 뿌리 r 로 시작하는 접근 경로들(`numCheckpoints[delegates[dst]]`)."""
+        out = []
+        for m in _re.finditer(r"(?<![\w$.])%s(?![\w$])" % _re.escape(r), text):
+            i, depth = m.end(), 0
+            while i < len(text):
+                ch = text[i]
+                if ch == "[":
+                    depth, j = 1, i + 1
+                    while j < len(text) and depth:
+                        depth += {"[": 1, "]": -1}.get(text[j], 0)
+                        j += 1
+                    i = j
+                elif ch == "." and _re.match(r"\.[A-Za-z_$][\w$]*", text[i:]):
+                    i += len(_re.match(r"\.[A-Za-z_$][\w$]*", text[i:]).group(0))
+                else:
+                    break
+            if i > m.end():
+                out.append(text[m.start():i])
+        return out
+
+    def eq_stale(eqv, own, pre, loops=()):
+        """동등 라벨이 진입 시점 값이 아닐 수 있는가 → (거절, [(읽는 경로, 쓴 경로)]). 거절 = True 면 쌍은 의미 없다.
+        쌍이 있으면 '그 쌍이 모두 서로 다른 칸일 때만' 동등이다(생성기가 자기 값으로 확인)."""
+        own, own_l = own
+        reads = set()
+        for t in _index_texts(eqv):
+            reads |= _reads(t)
+        pw = flatten_pre(pre) if pre is not None else set()
+        w = set(own) | pw
+        if "*" in w:
+            return True, []
+        # (§2) 반복 끝 값이 반복 전·중에 쓰였을 수 있으면(`xs.push` 로 길이가 바뀜 등) 진입 시점 값으로 키를 정할 수 없다
+        for _nm, _li, bl, bown in loops:
+            if bown is not None and ("*" in bown or _reads(bl) & (set(bown) | pw)):
+                return True, []
+        pairs = []
+        wlab = set(own_l) | flatten_pre_labels(pre)
+        for r in sorted(reads & w):
+            wl = {lb for rr, lb in wlab if rr == r}
+            if not wl or None in wl:
+                return True, []                 # 그 뿌리에 키를 모르는 쓰기가 먼저 있을 수 있다
+            rp = [p for t in _index_texts(eqv) for p in _paths_with_root(t, r)]
+            if not rp:
+                return True, []                 # 뿌리를 통째로 읽는다(`xs.length` 등) — 키로 비교할 수 없다
+            if any(a.replace(" ", "") == b.replace(" ", "") for a in rp for b in wl):
+                return True, []                 # 읽는 키 = 먼저 쓴 키(글 그대로) — 값과 무관하게 같은 칸
+            pairs += [[a, b] for a in rp for b in sorted(wl)]
+        return False, pairs
+
+    def finalize_entry_eq():
+        checked = []
+        for label, eqv, own, pre, cls, loops in eq_checks:
+            stale, pairs = eq_stale(eqv, own, pre, loops)
+            checked.append((label, eqv, cls, stale))
+            if not stale and pairs:
+                prev = eq_distinct.setdefault(eqv, [])
+                prev += [p for p in pairs if p not in prev]   # 문맥마다 모은다 — 모두 서로 달라야 한다
+        for label, eqv, cls, stale in checked:
+            if stale and eqv in loop_meta:
+                loop_meta[eqv] = None           # 먼저 쓰인 문맥이 있으면 반복 머리로 키를 정하지 않는다(어느 문맥이든)
+            if label is not None:
+                if stale:
+                    entry_eq[label] = None
+            elif not stale:
+                compound.setdefault(eqv, cls)   # 옮길 수 없던 callee 접근 → 동등 라벨 칸(scan 참고)
+            else:
+                # 먼저 쓰여 동등이 아닌 문맥 — 그 접근은 어느 칸으로도 덮이지 않는다 → 전체 칸으로 표시(I33)
+                untranslatable_roots.add(label_root_name(eqv))
+                stale_roots.add(label_root_name(eqv))   # (2026-12-11, I-29) 27-22 먼저 쓰임으로 남은 전체 칸 — 빈칸 사유를 따로(I37 집계)
+
+    eq_distinct: dict = {}                 # (2026-12-10, Tribe) 동등 라벨 → [(읽는 경로, 쓴 경로)] — 서로 다른 칸일 때만 동등
+    pure_lhs: set = set()                  # (2026-12-10, I33) `=` 대입 왼쪽 접근식 id
+    untranslatable_roots: set = set()      # (2026-12-10, I33) 옮길 수 없는 접근이 남은 상태변수 뿌리 — 키 칸이 있어도 전체 칸을 남긴다
+    stale_roots: set = set()               # (2026-12-11, I-29) 그중 27-22(키의 index 가 접근 전에 쓰였을 수 있음)로 들어온 뿌리
+    untrans_genuine: set = set()           # (2026-12-11, I-29) 그중 키를 진입 이름으로 옮길 수 없어 들어온 뿌리(I33)
+    dyn_min_len: dict = {}                 # (2026-12-11, I-25) 동적 배열 칸 → 리터럴 index 로 접근한 가장 큰 원소 + 1
+
+    def audit(kind, e, frame, detail=None):
+        """(2026-12-11 사용자 승인, LOG_impl I-31 — evaluation/SLOT_COVERAGE_DEFINITION.md §4) 칸 덮기 감사 기록.
+        footprint 의 storage 접근 하나마다 결과 하나: 덮음(slot·container·entry_eq·whole·param_root·ireturn·via_call) |
+        읽지 않음(write_no_read) | **버려짐(dropped_*)** — 정의 §3 의 덮기 규칙을 어긴 자리. 칸 도출 결과에는 영향이 없다."""
+        if audit_out is None:
+            return
+        try:
+            txt = _ap_label(e)
+        except Exception:                       # noqa: BLE001
+            txt = str(e)
+        g = frame.get("fn")
+        rec = {"kind": kind, "fn": getattr(g, "function_name", None) or getattr(g, "name", None), "text": txt, "detail": detail}
+        audit_out.append(rec)
+        return rec
+
+    pending_refs: list = []                # (I-31 보완, VERIFY_I-2026-12-11-31 §9·10·14) 끝에서 판정할 storage 참조 접근
+    pending_calls: list = []               # (감사 v4) 끝에서 판정할 storage 반환 호출 뒤 직접 접근(`_get(k).a`)
+
+    def audit_ref(e, frame, nm, whole_use=False):
+        """(I-31 보완) 묶인 위치가 없는 storage 참조 nm 을 거친 접근 — 판정(spurious_binding / dropped_but_covered / dropped_storage_ref)은
+        모든 호출 문맥이 모인 뒤(finalize_audit) 한다. scan 시점의 bind_fail 로 정하면 같은 frame 키로 뒤늦게 온 진짜 호출이 빠진다."""
+        try:
+            txt = _ap_label(e)
+        except Exception:                       # noqa: BLE001
+            txt = str(e)
+        rec = audit("_pending_ref", e, frame,
+                    {"name": nm, "pointer": nm in (frame.get("_ptrs") or ()), "param": nm in (frame.get("sub") or {}),
+                     "named_return": nm in named_returns(frame.get("fn")), "whole_use": whole_use,
+                     "suffix": txt[len(nm):] if txt.startswith(nm) else "", "cands": ref_cands(nm, frame)})
+        if rec is not None:
+            pending_refs.append((rec, id(frame.get("fn")), nm, frame))
+
+    def binding_rhs(nm, g):
+        """지역 storage 포인터·이름 있는 storage 반환 nm 에 묶이는 식(초기화식·`nm = …` 오른쪽) 목록."""
+        out = []
+        for n in (getattr(getattr(g, "graph", None), "nodes", lambda: [])() if getattr(g, "graph", None) is not None else []):
+            for st in getattr(n, "statements", None) or []:
+                t = getattr(st, "statement_type", None)
+                rhs = None
+                if t == "variableDeclaration" and getattr(st, "var_name", None) == nm:
+                    rhs = getattr(st, "init_expr", None)
+                elif t == "assignment" and getattr(st, "operator", "=") == "=" and _ap_is_ident(getattr(st, "left", None)) \
+                        and str(st.left.identifier) == nm:
+                    rhs = getattr(st, "right", None)
+                if rhs is not None:
+                    out.append(rhs)
+        return out
+
+    def ref_cands(nm, frame):
+        """(I-31 보완) 지역 storage 포인터·이름 있는 storage 반환 nm 에 묶이는 위치 후보(초기화식·`nm = …` 오른쪽)의 라벨 — 못 옮기면 None."""
+        out = []
+        for rhs in binding_rhs(nm, frame.get("fn")):
+            try:
+                out.append(lab(rhs, frame))
+            except _Untranslatable:
+                out.append(None)
+        return out
+
+    _yul_fn_memo: dict = {}
+
+    def yul_slot_fn(g):
+        """(2026-12-12 사용자 승인, LOG_impl I-35 G3) 함수 g 에 Yul storage 참조 `.slot`/`.offset` 문장이 있는가 — 실행이 그 문장에 닿으면
+        `YulUnsupported("pointer")` 로 멈춘다(DECISIONS 27-21, EnhancedYulVisitor 의 미지원 표식)."""
+        k = id(g)
+        if k not in _yul_fn_memo:
+            hit = False
+            gr = getattr(g, "graph", None)
+            for n in (gr.nodes() if gr is not None else []):
+                for st in getattr(n, "statements", None) or []:
+                    fe = getattr(st, "function_expr", None)
+                    if getattr(fe, "context", None) == "YulUnsupportedStatement" and getattr(fe, "yul_unsupported_kind", None) == "pointer":
+                        hit = True
+            _yul_fn_memo[k] = hit
+        return _yul_fn_memo[k]
+
+    def yul_expr(x, frame, seen):
+        """(I-35 G3) 위치 식 x 의 값이 Yul `.slot` 으로 정해진 storage 참조에서 오는가 — 뿌리가 그런 함수의 호출(`stakeStorage()`,
+        `_getMapping(p)[who]`)이거나, 그렇게 정해진 지역 포인터·파라미터."""
+        cur = _ap_unparen(x)
+        while _ap_is_index(cur) or _ap_is_member(cur):
+            cur = _ap_unparen(cur.base if _ap_is_index(cur) else _ap_member_base(cur))
+        if _ap_is_call(cur):
+            try:
+                cs = [g for g, _r in candidates(cur, frame) if getattr(g, "graph", None) is not None]
+            except Exception:                   # noqa: BLE001
+                return False
+            return bool(cs) and all(yul_ret_fn(g, seen) for g in cs)
+        if _ap_is_ident(cur):
+            return yul_name(str(cur.identifier), frame, seen)
+        return False
+
+    def yul_ret_fn(g, seen):
+        """(I-35 G3) 함수 g 가 돌려주는 storage 참조가 Yul `.slot` 유래 — g 안에 `.slot` 문장이 있거나(`data.slot := offset`),
+        g 의 `return E;` 가 모두 Yul 유래 위치다(`return Storage.mappingAddressToPackedAddressUint("deposits");` — LockingVault `_deposits`,
+        한 단계 감싼 꼴). 정의 §2-1 의 6(callee `return` 위치 전파)을 Yul 유래 판정에만 쓴다."""
+        if yul_slot_fn(g):
+            return True
+        key = ("ret", id(g))
+        if key in seen:
+            return False
+        seen = seen | {key}
+        rets = [getattr(st, "return_expr", None) for n in g.graph.nodes() for st in (getattr(n, "statements", None) or [])
+                if getattr(st, "statement_type", None) == "return" and getattr(st, "return_expr", None) is not None]
+        fr = {"sub": {}, "locs": declared_locals(g), "lib": lib_of(g), "strict": True, "ifc": {}, "fn": g,
+              "subeq": {}, "uroot": {}}                # g 자신의 문맥(파라미터는 묶음 없음 — Yul 유래 판정에는 호출 대상만 본다)
+        # (2026-12-12 사용자 승인, 감사 v4 — VERIFY_I-2026-12-12-36 (f) 반례 2) 이름 있는 storage 반환의 묶음(`s = _raw();`)도 돌려주는
+        #   위치다(G1 과 같은 규칙). `return E;` 가 있으면 묶음 없는 이름 있는 반환은 값이 return 식에서 오므로 보지 않는다.
+        named = [nm for nm in named_returns(g) if storage_ref_name(nm, fr) and (binding_rhs(nm, g) or not rets)]
+        if not rets and not named:
+            return False
+        return all(yul_expr(x, fr, seen) for x in rets) and all(yul_name(nm, fr, seen) for nm in named)
+
+    def yul_name(nm, frame, seen, skip=None):
+        """(I-35 G3) 프레임의 storage 참조 nm 이 Yul `.slot` 으로 정해진다 — 그 참조를 거친 접근에 닿기 전에 실행이 YulUnsupported 로 멈춘다.
+        지역 포인터·이름 있는 storage 반환: 옮겨지지 않은 묶음(skip 이 아닌 것)이 모두 Yul 유래, 묶음이 없으면 g 안의 `.slot` 대입
+        (solc 는 대입 전 storage 포인터 사용을 거부한다). 파라미터: 옮기지 못한 호출 인자가 모두 Yul 유래."""
+        g = frame.get("fn")
+        key = (id(g), nm)
+        if key in seen:
+            return False
+        seen = seen | {key}
+        if nm in (getattr(g, "parameters", None) or []):
+            ents = bind_args.get(key) or []
+            return bool(ents) and all(yul_expr(a, fr, seen) for a, fr in ents)
+        rhs = [x for i, x in enumerate(binding_rhs(nm, g)) if not (skip and i in skip)]
+        if not binding_rhs(nm, g):
+            return storage_ref_name(nm, frame) and yul_slot_fn(g)
+        return bool(rhs) and all(yul_expr(x, frame, seen) for x in rhs)
+
+    def finalize_audit(slot_keys):
+        """(I-31 보완) 끝에서 판정. 파라미터는 그것을 지역값으로 묶은 호출들(bind_fail)의 인자가 모두 storage 참조가 아니면 잘못 고른
+        호출 문맥(spurious_binding). 아니면 위치 후보(ref_cands)가 모두 옮겨지고 그 칸(또는 그것을 덮는 칸)이 있으면 dropped_but_covered
+        (접근 단위로는 버려졌지만 칸 단위로는 덮였다 — VERIFY_I-31 §14), 아니면 dropped_storage_ref."""
+        keys = set(slot_keys)
+
+        def covered(lbl):
+            if lbl in keys:
+                return True
+            dt = dyn_trunc(lbl, "StateVar")
+            if dt is not None and dt[0] in keys:
+                return True
+            return any(lbl.startswith(k + ".") or lbl.startswith(k + "[") or k.startswith(lbl + ".") for k in keys)
+
+        def via_call_ok(x, fr):
+            """(I-35) 묶음 x 가 storage 참조를 돌려주는 내부 호출이고 그 callee 가 Yul `.slot` 함수가 아니다 — 직접 쓴 `_get(k).a` 와 같이
+            callee 의 `return E;`(·이름 있는 반환의 오른쪽)를 값으로 읽은 칸이 덮는다(via_storage_call, 정의 §2-1 과대 근사)."""
+            if not (_ap_is_call(_ap_unparen(x)) and call_returns_storage(x, fr)):
+                return False
+            try:
+                cs = [g for g, _r in candidates(_ap_unparen(x), fr) if getattr(g, "graph", None) is not None]
+            except Exception:                   # noqa: BLE001
+                return False
+            return bool(cs) and not any(yul_ret_fn(g, frozenset()) for g in cs)   # Yul 유래(감싼 꼴 포함)는 값 읽기 칸이 없다
+
+        for rec, e, fr in pending_calls:
+            # (감사 v4, 반례 1) 직접 꼴 `_get(k).a` — callee 후보가 모두 Yul 유래면 실행 시 미지원 표시가 덮고, 하나도 아니면 callee
+            #   `return` 식의 값 읽기 칸이 덮는다(via_storage_call). 섞이면(후보마다 다름) 어느 쪽으로도 덮였다고 하지 않는다.
+            cur = _ap_unparen(e)
+            while _ap_is_index(cur) or _ap_is_member(cur):
+                cur = _ap_unparen(cur.base if _ap_is_index(cur) else _ap_member_base(cur))
+            try:
+                cs = [g for g, _r in candidates(cur, fr) if getattr(g, "graph", None) is not None]
+            except Exception:                   # noqa: BLE001
+                cs = []
+            ys = [yul_ret_fn(g, frozenset()) for g in cs]
+            if not cs:
+                # (감사 v5 — VERIFY_I-39 (f) 작은 점) 본문 있는 후보가 없으면 callee `return` 식 칸도 Yul 판정도 없다 — 덮였다고 하지 않는다
+                rec["kind"] = "dropped_other"
+                rec["detail"] = {"why": "storage 반환 호출의 본문 있는 후보가 없다"}
+            elif all(ys):
+                rec["kind"] = "covered_by_runtime_unsupported"
+            elif not any(ys):
+                rec["kind"] = "via_storage_call"
+            else:
+                rec["kind"] = "dropped_other"
+                rec["detail"] = {"why": "storage 반환 호출 후보 일부만 Yul .slot 유래"}
+
+        for rec, fid, nm, fr in pending_refs:
+            d = rec["detail"]
+            bf = bind_fail.get((fid, nm)) or []
+            d["calls"] = bf[:3]
+            rhs = binding_rhs(nm, fr.get("fn")) if not d["param"] else []
+            ok = {i for i, c in enumerate(d["cands"])
+                  if (c is not None and covered(c + d["suffix"])) or (i < len(rhs) and via_call_ok(rhs[i], fr))}
+            if d["param"] and bf and not any(x["storage_arg"] for x in bf):
+                rec["kind"] = "spurious_binding"
+            elif d["cands"] and len(ok) == len(d["cands"]):
+                rec["kind"] = "dropped_but_covered"
+            elif d["param"] and bind_args.get((fid, nm)) and all(via_call_ok(a, afr) for a, afr in bind_args[(fid, nm)]):
+                # (2026-12-12 사용자 승인, 감사 v6 — LOG_impl I-45) storage 파라미터를 묶은 storage 인자(`_hN(_getN(k))`)가 모두 Yul 아닌
+                #   storage 반환 호출이면, 지역 포인터의 묶음(위 ok)과 같은 규칙으로 callee `return` 위치를 값으로 읽은 칸이 덮는다 — 칸 단위로는
+                #   덮임. 예전엔 파라미터 쪽에 이 판정이 없어 칸이 있는데도 dropped_storage_ref 였다(5판 전에는 spurious_binding 으로 숨음).
+                rec["kind"] = "dropped_but_covered"
+            elif yul_name(nm, fr, frozenset(), skip=ok):
+                # (2026-12-12 사용자 승인, LOG_impl I-35 G3) 덮이지 않은 묶음이 모두 Yul `.slot` 유래 — 그 접근에 닿기 전에 실행이
+                #   YulUnsupported("pointer") 로 멈춘다(27-21: 케이스 unsupported). 칸 대신 실행 시 미지원 표시가 덮는다(정의 §3).
+                rec["kind"] = "covered_by_runtime_unsupported"
+            else:
+                rec["kind"] = "dropped_storage_ref"
+
+    bind_fail: dict = {}                   # (I-31) (callee id, 파라미터) → 옮기지 못한 호출 [{caller, arg, why}]
+    bind_args: dict = {}                   # (I-35 G3) 같은 키 → [(인자 식, 호출 쪽 프레임)] — storage 인자의 Yul 유래 판정용(출력에 넣지 않음)
+
+    def storage_ref_name(nm, frame):
+        """(I-31) nm 이 이 프레임의 storage 참조(지역 storage 포인터·storage 파라미터)인가."""
+        if nm in (frame.get("_ptrs") or ()):
+            return True
+        g = frame.get("fn")
+        if nm not in (getattr(g, "parameters", None) or []) and nm not in named_returns(g):
+            return False                        # 지역 값 변수(상태변수와 이름이 같아도 — `uint compAccrued`) 는 storage 참조가 아니다
+        t = getattr((getattr(g, "related_variables", {}) or {}).get(nm), "typeInfo", None)
+        return getattr(t, "dataLocation", None) == "storage" and getattr(t, "typeCategory", None) in ("struct", "array", "mapping")
+
+    def arg_is_storage(a, frame):
+        """(I-31) 인자 식 a 가 storage 위치를 가리키는가 — 뿌리가 상태변수·storage 참조(포인터·파라미터·이름 있는 storage 반환)이거나
+        storage 참조를 돌려주는 호출."""
+        root, _chain = access_chain(a)
+        if _ap_is_call(root) or (_ap_is_call(a)):
+            return call_returns_storage(a, frame) or call_returns_storage(root, frame)
+        if not _ap_is_ident(root):
+            return False
+        nm = str(root.identifier)
+        b = (frame.get("sub") or {}).get(nm)
+        if b is not None:
+            if b[1] == "StateVar":
+                return True
+            if b == (None, None):
+                up = bind_fail.get((id(frame.get("fn")), nm))
+                return any(x["storage_arg"] for x in up) if up else storage_ref_name(nm, frame)   # 호출 쪽도 잘못 고른 문맥이면 전파
+            return False
+        if nm in (frame.get("locs") or ()):
+            return storage_ref_name(nm, frame)
+        return nm in statevars
+
+    def named_returns(g):
+        out = set()
+        for v in (getattr(g, "return_vars", None) or getattr(g, "named_returns", None) or []):
+            out.add(getattr(v, "identifier", None) or getattr(v, "name", None) or str(v))
+        return out
+
+    def call_returns_storage(e, frame):
+        """(I-31) 접근 e 의 뿌리가 storage 참조를 돌려주는 내부 함수 호출인가(`_get(k).x`)."""
+        cur = e
+        while _ap_is_index(cur) or _ap_is_member(cur):
+            cur = cur.base if _ap_is_index(cur) else _ap_member_base(cur)
+        if not _ap_is_call(cur):
+            return False
+        try:
+            cands = candidates(cur, frame)
+        except Exception:                       # noqa: BLE001
+            return False
+        for g, _r in cands:
+            for t in (getattr(g, "return_types", None) or []):
+                if getattr(t, "dataLocation", None) == "storage":
+                    return True
+            # (2026-12-12 사용자 승인, 감사 v5 — VERIFY_I-2026-12-12-39 §6) 이름 있는 반환은 return_types 가 아니라 return_vars 에만 들어간다
+            #   (StaticCFGFactory) — `returns (S storage r)`(OZ StorageSlot.getAddressSlot)·`returns (Q storage q)` 를 storage 반환으로 보지 못해
+            #   직접 꼴 `f(..).x` 의 감사 기록이 없었고, 그 호출을 넘긴 storage 파라미터가 spurious_binding 으로 잘못 분류됐다.
+            for v in (getattr(g, "return_vars", None) or []):
+                t = getattr(v, "typeInfo", None)
+                if getattr(t, "dataLocation", None) == "storage" and getattr(t, "typeCategory", None) in ("struct", "array", "mapping"):
+                    return True
+        return False
+
+
+    def dyn_trunc(label, cls):
+        """(2026-12-11 사용자 승인, LOG_impl I-25·I-27) 경로 라벨이 **동적 배열 원소**를 지나면 그 배열 칸 (라벨, [(형식 경로, 최소 원소 수)]).
+        동적 배열은 어디에 있든 원소 목록으로 입력한다(DECISIONS A-29) — 칸은 바깥 배열 하나이고 원소 index 는 칸 키가 아니다.
+        원소 안의 배열(`nested[i][k]`, `ps[i].arr[k]`)도 그 원소의 원소 목록이다(INPUT §3.2 "원소가 배열이면 그 배열도 + 로", I-27).
+        원소 안에 mapping 이 있으면(`ps[i].m[k]`) 원소 입력 형식(`_array_schema`)이 그 안을 받지 못하므로 자르지 않는다(예전 원소 칸, KNOWN_ISSUES I38).
+        리터럴 index(`values[5]`, `nested[i][5]`)는 그 배열이 그만큼 원소를 가져야 범위 안이다 — 형식 경로(`nested[]`)마다 index + 1.
+        상태변수와 타깃 파라미터(memory·calldata) 배열 — storage 참조 파라미터는 가리킬 곳 칸이라 제외. 정적 배열에서 시작하는 경로는 그대로."""
+        if not label:
+            return None
+        r, accs = _parse_label(label)
+        if cls == "StateVar":
+            ro = statevars.get(r)
+        elif cls == "Param":
+            ro = param_objs.get(r)
+            if getattr(getattr(ro, "typeInfo", None), "dataLocation", None) == "storage":
+                return None
+        else:
+            return None
+        t = getattr(ro, "typeInfo", None)
+        for i, (k, x) in enumerate(accs):
+            if t is None:
+                return None
+            if k == "index" and getattr(t, "typeCategory", None) == "array" and getattr(t, "isDynamicArray", False):
+                sch = _array_schema(t)
+                if sch is None:
+                    return None
+                cont = _join_label(r, accs[:i])
+                lits, tmpl, cur, suf = [], cont, sch, ""
+
+                def lit(tp, ix):
+                    xs = str(ix).replace(" ", "")
+                    if xs.isdigit():
+                        lits.append((tp, int(xs) + 1))
+                lit(tmpl, x)
+                tmpl += "[]"
+                rem = accs[i + 1:]
+                for j, (kk, xx) in enumerate(rem):
+                    if kk == "member":
+                        if xx == "length" and j == len(rem) - 1 and suf in cur["subArrays"]:
+                            break               # 원소 안 배열의 길이 읽기 — 그 배열의 원소 목록이 정한다
+                        suf += "." + str(xx)
+                        tmpl += "." + str(xx)
+                    elif kk == "index":
+                        if suf not in cur["subArrays"]:
+                            return None         # 원소 안 mapping(또는 형식 밖) — 자르지 않는다
+                        cur = cur["subArrays"][suf]
+                        lit(tmpl, xx)
+                        tmpl += "[]"
+                        suf = ""
+                    else:
+                        return None
+                else:
+                    if not (suf == "" or any(lf == suf or lf.startswith(suf + ".") for lf in cur["leaves"])
+                            or any(sa == suf or sa.startswith(suf + ".") for sa in cur["subArrays"])):
+                        return None             # 원소 형식이 받지 않는 칸(깊은 struct 등)
+                return cont, lits
+            t = _type_at(t, [(k, x)])
+        return None
+
+    def dyn_prefix(e, frame, cls):
+        """(I-25) 원소 index 를 진입 이름으로 옮길 수 없는 접근(`values[j]`, j = callee 지역)의 배열 칸 — 배열 앞부분을 옮길 수 있을 때만."""
+        if cls != "StateVar":
+            return None
+        chain, cur = [], e
+        while _ap_is_index(cur) or _ap_is_member(cur):
+            chain.append(cur)
+            cur = cur.base if _ap_is_index(cur) else _ap_member_base(cur)
+        chain.reverse()                         # 뿌리 쪽 접근부터
+        for i, n in enumerate(chain):
+            if not _ap_is_index(n):
+                continue
+            try:
+                plab = lab(n.base, frame)
+            except _Untranslatable:
+                return None                     # 앞부분(mapping 키 등)을 옮길 수 없다 — I33 / 1 번 규칙(scan)
+            rest = "".join("[_]" if _ap_is_index(m) else "." + str(m.member) for m in chain[i + 1:])
+            dt = dyn_trunc(plab + "[_]" + rest, cls)
+            if dt is not None and dt[0] == plab:
+                try:
+                    ix = lab(n.index, frame).replace(" ", "")
+                except _Untranslatable:
+                    ix = ""
+                return plab, ([(plab, int(ix) + 1)] if ix.isdigit() else [])
+        return None
+
+    def note_dyn_literal(dt):
+        for tp, n in dt[1]:
+            dyn_min_len[tp] = max(dyn_min_len.get(tp, 0), n)
+
+    dyn_nofmt: set = set()                 # (I-27) 원소 형식으로 받지 못하는 접근이 옮길 수 없게 남은 동적 배열 뿌리 — 전체 칸에 형식을 붙이지 않는다
+
+    def access_chain(e):
+        chain, cur = [], e
+        while _ap_is_index(cur) or _ap_is_member(cur):
+            chain.append(cur)
+            cur = cur.base if _ap_is_index(cur) else _ap_member_base(cur)
+        chain.reverse()                         # 뿌리 쪽 접근부터
+        return cur, chain
+
+    def walk_dyn(t, steps, seen, mapafter):
+        """타입 t 에서 접근 단계들(("index"|"member", 이름))을 따라가며 (끝 타입, 동적 배열 index 를 지났나, 그 뒤 mapping index 가 있나)."""
+        for k, x in steps:
+            if t is None:
+                break
+            cat = getattr(t, "typeCategory", None)
+            if k == "index":
+                if cat == "array" and getattr(t, "isDynamicArray", False):
+                    seen = True
+                elif cat == "mapping" and seen:
+                    mapafter = True
+                t = _type_at(t, [("index", "0")])
+            else:
+                t = _type_at(t, [("member", str(x))])
+        return t, seen, mapafter
+
+    def uroot_of(a, frame):
+        """(2026-12-11 사용자 결정 (가), LOG_impl I-29) 옮길 수 없는 storage 위치 식 a 의 (뿌리 상태변수, 동적 배열을 지나는가, 그 뒤 mapping)
+        — 뿌리가 상태변수이거나, 이미 옮길 수 없는 위치에 묶인 파라미터일 때. 못 정하면 None(예전처럼 지역값)."""
+        root, chain = access_chain(a)
+        if not _ap_is_ident(root):
+            return None
+        nm = str(root.identifier)
+        steps = [("index", None) if _ap_is_index(n) else ("member", n.member) for n in chain]
+        ur = (frame.get("uroot") or {}).get(nm)
+        if ur is not None:
+            t = getattr((getattr(frame.get("fn"), "related_variables", {}) or {}).get(nm), "typeInfo", None)
+            rn, seen, ma = ur
+        else:
+            try:
+                rl = lab(root, frame)
+            except _Untranslatable:
+                return None
+            r0, a0 = _parse_label(rl)
+            if r0 not in statevars:
+                return None
+            t, seen, ma = walk_dyn(getattr(statevars[r0], "typeInfo", None), a0, False, False)
+            rn = r0
+        _t, seen, ma = walk_dyn(t, steps, seen, ma)
+        return rn, seen, ma
+
+    def dyn_path_info(e, frame, root):
+        """(2026-12-11 사용자 결정, LOG_impl I-27) 옮길 수 없는 접근 e 의 (뿌리 상태변수 이름 | None, 동적 배열 index 를 지나는가,
+        원소 형식으로 받지 못하는가). 뿌리가 callee storage 파라미터면 묶인 위치의 뿌리."""
+        rn, t = None, None
+        if _ap_is_ident(root) and str(root.identifier) in (frame.get("uroot") or {}):
+            ur = uroot_of(e, frame)         # (I-29) 옮길 수 없는 위치에 묶인 storage 파라미터를 거친 접근
+            if ur is not None:
+                return ur[0], ur[1], bool(ur[1] and ur[2])
+        if _ap_is_ident(root):
+            try:
+                rl = lab(root, frame)
+            except _Untranslatable:
+                rl = None
+            if rl is not None:
+                r0, a0 = _parse_label(rl)
+                if r0 in statevars:
+                    rn, t = r0, _type_at(getattr(statevars[r0], "typeInfo", None), a0)
+        if rn is None:
+            return None, False, False
+        chain, cur = [], e
+        while _ap_is_index(cur) or _ap_is_member(cur):
+            chain.append(cur)
+            cur = cur.base if _ap_is_index(cur) else _ap_member_base(cur)
+        chain.reverse()
+        seen = False
+        pseudo = rl
+        for n in chain:
+            if t is None:
+                break
+            if _ap_is_index(n):
+                if getattr(t, "typeCategory", None) == "array" and getattr(t, "isDynamicArray", False):
+                    seen = True
+                t = _type_at(t, [("index", "0")])
+                pseudo += "[_]"
+            else:
+                t = _type_at(t, [("member", str(n.member))])
+                pseudo += "." + str(n.member)
+        nofmt = seen and dyn_trunc(pseudo, "StateVar") is None
+        return rn, seen, nofmt
+
+    def ireturn_sites(e, frame):
+        """접근 사슬 e 의 메서드 호출마다, 수신자가 인터페이스이고 그 함수를 선언했으면 (키, 인터페이스, 함수).
+        키 = `<수신자>.f()` + 그 호출 바로 바깥의 멤버·index 접근(struct 멤버·튜플 원소)."""
+        out, cur, top = [], e, e
+        while True:
+            if _ap_is_index(cur):
+                cur = cur.base
+            elif _ap_is_member(cur):
+                cur = _ap_member_base(cur)
+            elif _ap_is_call(cur) and _ap_is_member(cur.function):
+                recv = _ap_member_base(cur.function)
+                fname = cur.function.member
+                iface = iface_of(recv, frame)
+                if iface is not None and evaluator is not None and \
+                        evaluator._type_declares_member(iface, fname) is True:
+                    key = IReturnKey.call_key(cur, iface, type_names) + \
+                        IReturnKey.label(top)[len(IReturnKey.label(cur)):]
+                    out.append((key, iface, fname))
+                    site_ids.setdefault(IReturnKey.call_key(cur, iface, type_names), set()).add(id(cur))
+                # (2026-12-13 사용자 승인, LOG_impl I-102) 수신자가 괄호 하나로 싼 식이면 풀고 내려간다 — `(x.f(a)).mul(b)` 의 안쪽 호출 지점
+                #   `x.f()` 를 찾지 못해 아래 대체 갈래가 사슬 전체(`x.f().mul()`)를 IReturn 칸으로 등록하던 결함(sweep_v1 showAllocations).
+                #   다른 접근 사슬과 같은 규칙(_ap_unparen, KNOWN_ISSUES I35).
+                cur = top = _ap_unparen(recv)
+            else:
+                break
+        return out
+
+    def scan(e, frame):
+        if not isinstance(e, Expression):
+            return
+        # 전역(msg.sender 등)·address(this).balance
+        if _ap_is_member(e):
+            b = _ap_member_base(e)
+            if getattr(b, "identifier", None) in ("msg", "block", "tx"):
+                globals_used.add(f"{b.identifier}.{e.member}")
+            elif e.member == "balance" and _is_address_this(b):
+                globals_used.add("address(this).balance")
+        if _ap_is_ident(e) and e.identifier in statevars and root_class(e.identifier, frame) in ("StateVar", "IReturn"):
+            scalars.add(e.identifier)
+        if _ap_is_ident(e) and root_class(str(e.identifier), frame) is None and str(e.identifier) not in (frame.get("ptrb") or {}) \
+                and str(e.identifier) not in (frame.get("ptru") or {}) \
+                and str(e.identifier) not in (frame.get("uroot") or {}) and storage_ref_name(str(e.identifier), frame):
+            audit_ref(e, frame, str(e.identifier), whole_use=True)   # (I-31) 묶인 위치가 없는 storage 참조를 통째로 쓴다(`p.push(v)`, 다시 넘김)
+        if _ap_is_ident(e) and id(e) not in pure_lhs:
+            # (I-29) 옮길 수 없는 위치에 묶인 storage 파라미터를 값으로 쓴다(`arr.push(v)`·`arr.length` 밖의 통째 사용·다시 넘김) —
+            #   어느 칸으로도 옮길 수 없으므로 뿌리 전체 칸(보수적). (I-35 G2) 옮길 수 없는 위치에 묶일 수 있는 지역 포인터도 같다.
+            nm_ = str(e.identifier)
+            urs = ([frame["uroot"][nm_]] if nm_ in (frame.get("uroot") or {}) else []) + list((frame.get("ptru") or {}).get(nm_, ()))
+            for _rn, _seen, _ma in urs:
+                untranslatable_roots.add(_rn)
+                untrans_genuine.add(_rn)
+                scalars.add(_rn)
+                if _seen and _ma:
+                    dyn_nofmt.add(_rn)
+            if urs and nm_ not in (frame.get("uroot") or {}):
+                audit("whole", e, frame, sorted({u[0] for u in urs}))
+        if _ap_is_access(e):
+            ptrb = frame.get("ptrb") or {}
+            ptru = frame.get("ptru") or {}
+            used = sorted(_idents_in(_ap_label(e)) & (set(ptrb) | set(ptru))) if (ptrb or ptru) else []
+            if used:
+                # (2026-12-04 사용자 승인, D1) 지역 storage 포인터가 든 접근(`c.key`, `m[c.key]`) = 포인터가 묶일 수 있는 위치마다의 접근
+                #   (`cfgs[id].key`, `m[cfgs[id].key]`) — callee 의 storage 파라미터(frame["sub"])와 같은 번역. 예전엔 번역하지 않아 칸이
+                #   없었고, 초기화식을 값으로 읽어 struct 멤버 전부를 칸으로 만든 것이 그걸 가렸다.
+                #   (I-35 G2) 옮길 수 없는 묶음(ptru)은 그 뿌리를 기억한 묶음 하나로 — storage 파라미터의 uroot 와 같은 꼴.
+                for k in used:
+                    if k in (frame.get("_ptrx") or ()):
+                        # (I-35) 다른 묶음은 옮겨졌지만 옮기지 못한 묶음도 있다 — 그 묶음의 접근은 버려지므로 감사에 남긴다(판정은 끝에서)
+                        audit_ref(e, frame, k)
+                rest = {k: v for k, v in ptrb.items() if k not in used}
+                restu = {k: v for k, v in ptru.items() if k not in used}
+                for v in pointer_variants({**frame, "ptrb": {k: ptrb[k] for k in used if k in ptrb},
+                                           "ptru": {k: ptru[k] for k in used if k in ptru}},
+                                          [Expression(identifier=k, context="IdentifierExpContext") for k in used]):
+                    scan(e, {**v, "ptrb": rest, "ptru": restu})
+                return
+        if _ap_is_access(e):
+            root, accs = _ap_spine(e)
+            cls = classify(root, frame)
+            has_call = any(k == "call" for k, _ in accs)
+            sites = ireturn_sites(e, frame) if has_call else []
+            for key, iface, fname in sites:
+                ireturn_labels.add(key)
+                ireturn_meta[key] = (iface, fname)
+            untrans_write = False               # (I33) 옮길 수 없는 순수 대입 왼쪽인가 — 아래 scalars 참고
+            if cls is None:
+                rnm = str(root.identifier) if _ap_is_ident(root) else None
+                if rnm is not None and storage_ref_name(rnm, frame):
+                    # (I-31) storage 참조인데 묶인 위치가 없다(옮길 수 없는 초기화식의 지역 포인터, 이름 있는 storage 반환, 지역값으로 묶인
+                    #   storage 파라미터) — 판정은 끝에서(finalize_audit): 잘못 고른 호출 문맥 / 칸 단위로는 덮임 / 버려짐
+                    audit_ref(e, frame, rnm)
+                elif has_call and call_returns_storage(e, frame):
+                    # (I-31) storage 참조를 돌려주는 내부 호출 뒤의 접근(`_get(k).a`) — callee 의 `return qm[k];` 를 값 읽기로 스캔해
+                    #   그 위치 전체가 칸이 되므로 덮인다(과대 근사). 버려짐이 아니라 따로 센다(정의 §2-1 의 위치 전파와 다른 경로).
+                    #   (2026-12-12 사용자 승인, 감사 v4 — VERIFY_I-2026-12-12-36 (f) 반례 1) callee 가 Yul `.slot` 유래면 값 읽기 칸이 없다 —
+                    #   via_call_ok 와 같은 규칙으로 끝(finalize_audit)에서 판정한다(yul_ret_fn 은 bind_args 가 다 모인 뒤가 안전).
+                    rec = audit("_pending_call", e, frame)
+                    if rec is not None:
+                        pending_calls.append((rec, e, frame))
+            elif cls == "IReturn":
+                audit("ireturn", e, frame)
+            elif has_call:
+                audit("via_call", e, frame)     # 상태변수 뿌리의 멤버 호출(using-for 등) — callee 안의 접근이 따로 기록된다
+            if cls is not None and not (cls != "IReturn" and has_call):
+                if cls == "IReturn" and not has_call:
+                    # (2026-10-25) 호출 없이 함수 멤버만 참조(`I.f.selector`)는 외부 호출이 아니다 — 컴파일 시점 상수, 슬롯 없음(29_H_08).
+                    pass
+                elif cls == "IReturn" and sites:
+                    pass                        # (2026-11-27) 위에서 키 규칙대로 등록했다
+                elif cls == "IReturn":
+                    # IReturn 값은 **호출 지점 원문**(callee 안이면 callee 의 이름)으로 조회된다(ireturn_registry 키) —
+                    #   슬롯 키는 원문이라 타깃 이름으로 번역할 필요가 없다(지역 핸들 `vg.f()` 도). 타입은 루트에서 찾는다.
+                    raw = _ap_label(e)
+                    rn = getattr(root, "identifier", None) if _ap_is_ident(root) else None
+                    _tn = (frame.get("ifc", {}).get(rn) if rn else None) or ext_roots.get(rn) \
+                        or ext_roots.get(getattr(root, "typeName", None))
+                    _fn = next((k for kind, k in accs if kind == "member"), None)
+                    ireturn_labels.add(raw)
+                    if _tn and _fn:
+                        ireturn_meta[raw] = (_tn, _fn)
+                else:
+                    dyn = False                 # (2026-12-11 사용자 승인, LOG_impl I-25) 동적 배열 칸으로 자른 접근인가
+                    try:
+                        label = lab(e, frame)
+                        dt = dyn_trunc(label, cls) if accs else None
+                        if dt is not None:
+                            # 동적 배열은 어디에 있든 원소 목록(+ 추가, 길이 = 넣은 원소 수, DECISIONS A-29) — 칸은 배열 하나다.
+                            #   원소 index(`values[i]`·`values[j]`)마다 칸을 내지 않고, 키 판정(진입 키·먼저 쓰임)은 배열 앞부분에만 한다.
+                            label, dyn = dt[0], True
+                            note_dyn_literal(dt)
+                    except _Untranslatable:
+                        label = None
+                        dp = dyn_prefix(e, frame, cls) if accs else None
+                        if dp is not None:
+                            # (I-25) 원소 index 를 옮길 수 없어도(callee 지역 `values[j] = v`) 배열 앞부분을 옮길 수 있으면 그 배열 칸 —
+                            #   쓰기만 해도 solc 가 경계 검사로 길이를 읽는다. 예전엔 순수 대입 왼쪽이라 칸이 없어 길이가 ⊤ 로 남았다.
+                            label, dyn = dp[0], True
+                            note_dyn_literal(dp)
+                    if label is None:
+                        # (2026-12-10 사용자 승인, KEY_REWRITE_DESIGN §1) callee 지역변수 키 — 진입 시점 동등 라벨로 바꿀 수 있으면
+                        #   (`uint c = _balance(_to); m[_to][c]` → `m[_to][ownerToNFTokenCount[_to]]`) 그 라벨을 칸으로(끝에서 "먼저 쓰임" 판정).
+                        #   상태변수 뿌리만 — 파라미터 뿌리(calldata·memory 배열·struct)는 파라미터 칸(원소 입력)이 이미 덮는다.
+                        pure_write = id(e) in pure_lhs      # `m[k] = v` 의 왼쪽 — 읽지 않으므로 입력 칸이 필요 없다
+                        rn, thru_dyn, nofmt = dyn_path_info(e, frame, root) if accs and cls == "StateVar" else (None, False, False)
+                        if pure_write and thru_dyn:
+                            # (2026-12-11 사용자 결정, LOG_impl I-27) 동적 배열 index 를 지나는 순수 대입은 읽지 않는 쓰기가 아니다 —
+                            #   solc 가 경계 검사로 길이를 읽는다. 옮길 수 없으면 읽기와 같이 전체 칸을 남긴다(케이스 partial).
+                            #   mapping 만 지나는 순수 대입(`m[c] = v`)은 기존 값을 읽지 않으므로 그대로 칸이 없다.
+                            pure_write = False
+                        eqv, loops = entry_eq_label(e, frame) if accs and cls == "StateVar" and not pure_write else (None, [])
+                        if pure_write:
+                            untrans_write = True
+                        elif eqv is not None:
+                            eq_checks.append((None, eqv, (access_writes(e, frame), access_wlabels(e, frame)), frame.get("pre"), cls, loops))
+                            note_loops(eqv, loops)
+                        elif cls == "StateVar" and _ap_is_ident(root):
+                            rname = rn or str(root.identifier)
+                            untranslatable_roots.add(rname)   # (I33) 이 접근은 어느 칸으로도 옮겨지지 않는다
+                            untrans_genuine.add(rname)
+                            if rn is not None:
+                                scalars.add(rn)                 # (I-27) callee storage 파라미터를 거친 뿌리도 전체 칸이 나오게
+                            if nofmt:
+                                dyn_nofmt.add(rname)            # (I-27) 원소 안 mapping 등 — 전체 칸에 원소 형식을 붙이면 말없이 full 이 된다
+                    if label is not None:
+                        audit("container" if dyn else "slot", e, frame, label)
+                    elif untrans_write:
+                        audit("write_no_read", e, frame)
+                    elif cls == "StateVar" and eqv is not None:
+                        audit("entry_eq", e, frame, eqv)
+                    elif cls == "StateVar" and _ap_is_ident(root):
+                        audit("whole", e, frame, rname)
+                    elif cls == "Param":
+                        audit("param_root", e, frame)   # 타깃 파라미터 뿌리 — 파라미터 칸이 원소까지 덮는다
+                    else:
+                        audit("dropped_other", e, frame, cls)
+                    if label is not None and accs:
+                        compound.setdefault(label, cls)
+                        if any(_index_has_call(t, type_names) or _idents_in(t) & target_locals
+                               or (not frame["strict"] and _idents_in(t) & frame["locs"])
+                               for t in _index_texts(label)):
+                            note_entry_eq(label, e, frame, trunc=dyn)
+                        elif cls == "StateVar" and (id(e) not in pure_lhs or dyn) and \
+                                any(_reads(t) for t in _index_texts(label)):
+                            # (2026-12-11 사용자 승인, LOG_impl I-11) 진입 이름만으로 적힌 키(`ids[cnt]`)도 그 index 가 읽는 진입 이름이
+                            #   이 접근 전에 쓰였을 수 있으면(`cnt++` 뒤, storage 포인터로 `p.end = …` 뒤) 칸(= 진입 시점 칸)이 이 접근을
+                            #   덮지 않는다. 바꿔 쓴 키(note_entry_eq)와 같은 "먼저 쓰임" 판정을 끝에서 하고, 먼저 쓰였으면 그 뿌리를
+                            #   옮길 수 없는 접근으로 표시해 전체 칸을 남긴다(I33 — 케이스가 말없이 full 이 되지 않게). 쓰기만 하는 왼쪽은 제외.
+                            eq_checks.append((None, label, (access_writes(e, frame), access_wlabels(e, frame)),
+                                              frame.get("pre"), cls, ()))
+                for side in _ap_side_exprs(e):
+                    scan(side, frame)
+                # (2026-12-10, I33) 옮길 수 없는 순수 대입 왼쪽(`m[k] = v`, k = callee 지역)은 읽지 않으므로 뿌리를 참조로 세지 않는다 —
+                #   예전엔 그 뿌리의 "전체" 칸이 생겨(키 칸이 없을 때) 쓰기만 하는 함수가 partial 이 됐다(ve `_addTokenToOwnerList`).
+                # (2026-12-10) 뿌리 이름이 이 프레임의 파라미터·지역이면 상태변수가 아니다 — 라이브러리 파라미터 `list` 가 같은 이름의
+                #   상태변수 `list` 의 전체 칸으로 새던 결함(이름 충돌)
+                if _ap_is_ident(root) and root.identifier in statevars and cls in ("StateVar", "IReturn") and not untrans_write                         and root.identifier not in frame["sub"] and root.identifier not in frame["locs"]:
+                    scalars.add(root.identifier)
+                if not has_call:
+                    return
+        if _ap_is_call(e):
+            # 호출: 수신자·인자만 따로 본다 — 함수 부분(`x.add`)은 값 접근이 아니다
+            follow_call(e, frame)
+            fn = e.function
+            locs_ = location_args(e, frame)
+            if _ap_is_member(fn):
+                b_ = _ap_member_base(fn)
+                (scan_location if id(b_) in locs_ else scan)(b_, frame)
+            for a in (getattr(e, "arguments", None) or []):
+                (scan_location if id(a) in locs_ else scan)(a, frame)
+            for a in (getattr(e, "named_arguments", None) or {}).values():
+                (scan_location if id(a) in locs_ else scan)(a, frame)
+            return
+        for c in _ap_children(e):
+            scan(c, frame)
+
+    def scan_location(e, frame):
+        """(2026-12-04 사용자 승인, D1) 저장 **위치**로만 쓰이는 식(storage 참조 파라미터의 인자·using-for 수신자, storage 포인터의
+        초기화·재대입) — 그 식 자체는 값을 읽지 않으므로 입력 칸이 아니다. 안의 index·호출 인자만 값으로 읽는다. 실제로 읽는 칸은
+        callee·포인터 쪽 접근이 위치를 거쳐 번역돼 따로 잡힌다(`r.bearer[a]` → `roles[_role].bearer[_operator]`).
+        예전엔 값 접근으로 봐 `roles[_role]`(struct 라 멤버 mapping `roles[_role].bearer` 까지)이 칸이 됐고, 채울 수 없는 컨테이너
+        칸으로 남아 케이스가 partial 이 됐다."""
+        if _ap_is_access(e) and not any(k == "call" for k, _ in _ap_spine(e)[1]):
+            for side in _ap_side_exprs(e):
+                scan(side, frame)
+            return
+        # (2026-12-12, LOG_impl I-64 — VERIFY_R-03 §2 BSB) 맨 상태변수 이름이 위치로만 쓰이면(`holders.contains(x)` 의 using-for 수신자,
+        #   `_f(holders)` 의 storage 인자) 읽는 것이 없다 — callee 쪽 접근이 위치를 거쳐 번역된다. 예전엔 scan 으로 넘겨 상태변수 식별자
+        #   규칙이 뿌리 전체 칸(`holders._inner._indexes` 등)을 만들어, 키 칸이 있어도 채울 수 없는 전체 칸이 남았다.
+        #   지역 포인터·파라미터 이름은 그대로 scan 한다(I-29 — 옮길 수 없는 위치에 묶인 포인터를 다시 넘기면 뿌리 전체 칸).
+        if _ap_is_ident(e) and str(e.identifier) in statevars and root_class(str(e.identifier), frame) in ("StateVar", "IReturn") \
+                and str(e.identifier) not in frame["sub"] and str(e.identifier) not in frame["locs"]:
+            return
+        scan(e, frame)
+
+    def _is_storage_composite(t):
+        return (getattr(t, "dataLocation", None) == "storage"
+                and getattr(t, "typeCategory", None) in ("struct", "array", "mapping"))
+
+    def location_args(e, frame):
+        """호출 e 의 인자(using-for 수신자 포함) 중 **모든** 후보 callee 에서 storage 참조 파라미터에 묶이는 것의 id 집합."""
+        args = list(getattr(e, "arguments", None) or [])
+        named = dict(getattr(e, "named_arguments", None) or {})
+        try:
+            cands = [(c, r) for c, r in (type_fit(candidates(e, frame), args, frame) if not named else candidates(e, frame))
+                     if getattr(c, "graph", None) is not None]
+        except Exception:                       # noqa: BLE001 — 후보를 못 정하면 위치로 보지 않는다(값으로 스캔 = 예전 동작)
+            return set()
+        if not cands:
+            return set()
+        per = None
+        for callee, recv in cands:
+            ps = list(getattr(callee, "parameters", []) or [])
+            rv = getattr(callee, "related_variables", {}) or {}
+            exprs = [None] * len(ps)
+            off = 0
+            if recv is not None and len(ps) == len(args) + len(named) + 1:
+                exprs[0], off = recv, 1
+            for i, a in enumerate(args):
+                if off + i < len(exprs):
+                    exprs[off + i] = a
+            for k, a in named.items():
+                if k in ps:
+                    exprs[ps.index(k)] = a
+            mine = {id(a) for p, a in zip(ps, exprs)
+                    if a is not None and _is_storage_composite(getattr(rv.get(p), "typeInfo", None))}
+            per = mine if per is None else (per & mine)
+        return per or set()
+
+    def pointer_bindings(f, frame):
+        """(2026-12-04 사용자 승인, D1) 함수 f 의 지역 storage 포인터 → 묶일 수 있는 위치 라벨들 {(라벨, 분류)} — 초기화식과 재대입의
+        오른쪽 전부(흐름 무관 합집합 = 건전한 과대 근사). 위치를 진입 이름으로 옮길 수 없으면(지역 index 등) 그 묶음은 빠진다."""
+        ptrs = {st.var_name for g in f.graph.nodes() for st in (getattr(g, "statements", None) or [])
+                if getattr(st, "statement_type", None) == "variableDeclaration"
+                and _is_storage_composite(getattr(st, "type_obj", None))}
+        # (2026-12-12 사용자 승인, LOG_impl I-35 G1) 이름 있는 storage 반환(`returns (Q storage q)`)도 지역 storage 포인터다 —
+        #   `q = qm[k]; q.a += 1;` 의 `q.a` 를 묶인 위치 `qm[k].a` 로 옮긴다. 예전엔 묶음이 없어 감사에서 버려짐(덮임은 오른쪽을 값으로
+        #   읽은 과대 근사 덕) 이었다. 오른쪽은 계속 값으로도 읽는다(scan_node) — 호출 쪽 `_get(k).a` 가 그것으로 덮인다(via_storage_call).
+        rets = {nm for nm in named_returns(f)
+                if _is_storage_composite(getattr((getattr(f, "related_variables", {}) or {}).get(nm), "typeInfo", None))}
+        ptrs |= rets
+        out = {}
+        unt = {}
+        lost = set()
+        for g in f.graph.nodes():
+            for st in getattr(g, "statements", None) or []:
+                t = getattr(st, "statement_type", None)
+                if t == "variableDeclaration" and st.var_name in ptrs:
+                    rhs = getattr(st, "init_expr", None)
+                elif t == "assignment" and getattr(st, "operator", "=") == "=" and _ap_is_ident(getattr(st, "left", None)) \
+                        and st.left.identifier in ptrs:
+                    rhs, = (st.right,)
+                else:
+                    continue
+                if rhs is None:
+                    continue
+                nm = st.var_name if t == "variableDeclaration" else st.left.identifier
+                try:
+                    lb = lab(rhs, frame)
+                except _Untranslatable:
+                    # (2026-12-12 사용자 승인, LOG_impl I-35 G2) 옮길 수 없는 위치(`p = lu[c]`, c = callee 지역)에 묶여도 뿌리 상태변수는
+                    #   기억한다 — storage 파라미터(27-26)와 같은 규칙: 그 포인터를 거친 접근은 옮길 수 없는 접근(I33)으로 뿌리 전체 칸을 남긴다.
+                    #   예전엔 묶음이 빠져 그 접근이 칸도 빈칸 표시도 없이 버려졌다(감사 dropped_storage_ref, Pool calculateUserAccountData).
+                    ur = uroot_of(rhs, frame)
+                    if ur is not None:
+                        unt.setdefault(nm, set()).add(ur)
+                    else:
+                        lost.add(nm)
+                    continue
+                r = _ap_spine(rhs)[0] if _ap_is_access(rhs) else rhs
+                cls = classify(r, frame) if (_ap_is_ident(r) or getattr(r, "typeName", None)) else None
+                if cls is not None:
+                    out.setdefault(nm, set()).add((lb, cls))
+                else:
+                    lost.add(nm)
+        # lost = 묶음 중 하나라도 칸으로 옮기지 못한(뿌리도 모르는) 포인터 — 다른 묶음이 옮겨져도 감사에 남긴다(scan 의 포인터 갈래)
+        return ptrs, {k: sorted(v) for k, v in out.items()}, {k: sorted(v) for k, v in unt.items()}, rets, lost
+
+    def scan_node(n, frame, f):
+        """노드의 식 스캔 — storage 포인터 선언·재대입의 오른쪽은 위치(scan_location)."""
+        ptrs = frame.get("_ptrs")
+        if ptrs is None:
+            ptrs, frame["ptrb"], frame["ptru"], frame["_rets"], frame["_ptrx"] = pointer_bindings(f, frame)
+            frame["_ptrs"] = ptrs
+        frame["_at"] = (f, n)                   # 호출 지점 — "먼저 쓰인" 판정(B-27-12)
+        handled = set()
+        for st in getattr(n, "statements", []) or []:
+            t = getattr(st, "statement_type", None)
+            if t == "assignment" and getattr(st, "operator", None) == "=" and getattr(st, "left", None) is not None:
+                pure_lhs.add(id(st.left))       # (2026-12-10, I33) 순수 대입의 왼쪽 접근 — 옮길 수 없어도 "읽지 못한 칸" 표시가 아니다
+            if t == "variableDeclaration" and _is_storage_composite(getattr(st, "type_obj", None))                     and getattr(st, "init_expr", None) is not None:
+                scan_location(st.init_expr, frame)
+                handled.add(id(st.init_expr))
+            elif t == "assignment" and getattr(st, "operator", "=") == "=" and _ap_is_ident(getattr(st, "left", None))                     and st.left.identifier in ptrs and st.left.identifier not in frame["_rets"] \
+                    and getattr(st, "right", None) is not None:
+                # 이름 있는 storage 반환(G1)의 오른쪽은 위치이면서 돌려주는 값 — `return E;` 처럼 값으로도 읽는다(아래 scan)
+                scan_location(st.right, frame)
+                handled.add(id(st.right))
+        for e in _ap_node_exprs(n):
+            if id(e) not in handled:
+                scan(e, frame)
+
+    # ── 호출 따라가기 ────────────────────────────────────────────
+    visited: set = set()
+    queue: list = []
+
+    def lib_of(f):
+        for lib in libs.values():
+            if any(g is f for _, g in lib.iter_all_functions()):
+                return lib
+        return None
+
+    def candidates(e, frame):
+        """(callee FunctionCFG, 수신자 식 | None) 후보 — 엔진(evaluate_function_call_context)이 고를 수 있는 것 전부."""
+        fn = e.function
+        out = []
+        if _ap_is_ident(fn):
+            name = fn.identifier
+            owner = frame["lib"]
+            if owner is not None and name in owner.functions:
+                out += [(g, None) for g in owner.functions[name].values()]
+            elif evaluator is not None and ccf is not None:
+                ov = evaluator.find_function_overloads_in_hierarchy(ccf, name) or {}
+                out += [(g, None) for g in ov.values()]
+        elif _ap_is_member(fn):
+            base, member = _ap_member_base(fn), fn.member
+            bname = getattr(base, "identifier", None)
+            if bname == "super" and ccf is not None:
+                for pn in getattr(ccf, "parent_contracts", []) or []:
+                    pc = (getattr(ccf, "parent_cfgs", {}) or {}).get(pn) or contract_cfgs.get(pn)
+                    if pc is not None and evaluator is not None:
+                        out += [(g, None) for g in (evaluator.find_function_overloads_in_hierarchy(pc, member) or {}).values()]
+            elif bname == "this" and evaluator is not None and ccf is not None:
+                out += [(g, None) for g in (evaluator.find_function_overloads_in_hierarchy(ccf, member) or {}).values()]
+            elif bname in libs:
+                out += [(g, None) for g in (libs[bname].functions.get(member) or {}).values()]
+            elif bname is not None and evaluator is not None and is_base_name(bname, frame):
+                # (2026-12-07 사용자 승인) `Base.f()` — Base 에서 시작하는 정적(비가상) 호출. 해석기(Evaluation 0-1b,
+                #   `_is_qualifying_contract`)와 같은 규칙: Base 가 타깃 컨트랙트 자신·조상이면 Base 의 C3 선형화에서 시그니처별 첫 정의.
+                #   예전엔 이 갈래가 없어 callee 가 읽는 칸(OZ ERC721Enumerable 의 `ERC721.balanceOf(owner)` → `_balances[owner]`)이
+                #   입력 칸이 되지 않았다 — 해석은 본문을 따라가므로 IQDebug 에선 ⊤, baseline 에선 0 으로 어긋났다(입력 생성기 2 판 AST 완전성 검사가 찾음).
+                L = evaluator.linearize(contract_cfgs[bname])
+                out += [(fs_[0], None) for fs_ in evaluator._functions_named(L, member).values()]
+            elif ccf is not None:
+                # (2026-12-12, VERIFY_I-2026-12-12-67 결함 1 — LOG_impl I-68) using-for 범위 = 실행 중인 함수의 소속(Solidity: using 은
+                #   선언된 컨트랙트·라이브러리 안에서만 유효, 해석기 `Evaluation._executing_contract_cfg` 와 같다). 라이브러리 본문이면 그
+                #   라이브러리의 using — 예전엔 늘 타깃 컨트랙트의 using 을 봐서 SafeBEP20 안의 `address(token).functionCall(..)`
+                #   (`using Address for address` 는 SafeBEP20 의 선언)을 따라가지 못해 footprint 가 끊겼다(Payment.approve 의
+                #   `verifyCallResult` Yul 이 정적 판정에서 빠짐).
+                scope = frame["lib"] if frame["lib"] is not None else ccf
+                using = [l for ls in (getattr(scope, "using_libraries", {}) or {}).values() for l in ls]
+                using += list(getattr(scope, "using_all_libraries", []) or [])
+                if frame["lib"] is not None:
+                    using.append(frame["lib"])
+                seen = set()
+                rt = recv_type(base, frame)
+                for l in using:
+                    if id(l) in seen:
+                        continue
+                    seen.add(id(l))
+                    for g in (l.functions.get(member) or {}).values():
+                        # (2026-11-27) 수신자 타입을 알면 첫 파라미터 타입이 같은 것만 — 예전엔 `_tokenOwners.length()` 에
+                        #   EnumerableSet.length(UintSet) 까지 따라가 `_tokenOwners._inner._values` 같은 없는 경로 슬롯이 생겼다
+                        if rt is not None:
+                            ps = list(getattr(g, "parameters", []) or [])
+                            pt = getattr((getattr(g, "related_variables", {}) or {}).get(ps[0]), "typeInfo", None) if ps else None
+                            if pt is not None and _type_sig(pt) != _type_sig(rt):
+                                continue
+                        out.append((g, base))
+        return out
+
+    def is_base_name(name, frame):
+        """`name.f()` 의 name 이 정적 호출의 시작 컨트랙트인가 — 이름이 지역·파라미터가 아니고, 타깃 컨트랙트 자신이거나 그 조상
+        (해석기 `_is_qualifying_contract` 와 같은 기준; 실행 중인 함수의 컨트랙트도 타깃의 조상이므로 타깃 조상으로 충분하다)."""
+        if name not in contract_cfgs or ccf is None or name in frame["sub"] or name in frame["locs"]:
+            return False
+        stack, seen = [ccf], set()
+        while stack:
+            c = stack.pop()
+            cn = getattr(c, "contract_name", None)
+            if cn in seen:
+                continue
+            seen.add(cn)
+            if cn == name:
+                return True
+            stack.extend((getattr(c, "parent_cfgs", None) or {}).values())
+            stack.extend(contract_cfgs[p] for p in (getattr(c, "parent_contracts", None) or []) if p in contract_cfgs)
+        return False
+
+    def recv_type(base, frame):
+        """using-for 수신자 식의 타입 — 타깃 진입 이름(상태변수·파라미터) 경로로 옮길 수 있을 때만. 모르면 None."""
+        try:
+            label = lab(base, frame)
+        except _Untranslatable:
+            return None
+        r, accs = _parse_label(label)
+        root = statevars.get(r) or param_objs.get(r)
+        return _type_at(getattr(root, "typeInfo", None), accs) if root is not None else None
+
+    def bind(callee, recv, args, named, frame, uroot=None):
+        ps = list(getattr(callee, "parameters", []) or [])
+        exprs = [None] * len(ps)
+        off = 0
+        if recv is not None and len(ps) == len(args) + len(named) + 1:
+            exprs[0], off = recv, 1
+        for i, a in enumerate(args):
+            if off + i < len(exprs):
+                exprs[off + i] = a
+        for k, a in named.items():
+            if k in ps:
+                exprs[ps.index(k)] = a
+        sub = {}
+        for p, a in zip(ps, exprs):
+            if a is None:
+                sub[p] = (None, None)
+                continue
+            # (2026-12-03 사용자 승인) 복합 타입(struct·배열·mapping) 파라미터가 **호출 결과**(형변환 아님)에 묶이면 그 파라미터는 callee 의
+            #   지역값이다 — 호출 결과는 저장 위치가 아니라 새 값이라, 그 위의 멤버·index 경로(`self._x`)는 입력 키가 될 수 없다. 예전엔
+            #   호출식을 문자열로 옮겨 `price0Average.mul(amountIn)._x` 같은 키가 생겼다(UniswapPairOracle). 값 타입 파라미터(index 에
+            #   쓰이는 `m[f(x)]`)는 그대로 — 그쪽은 값 방식 키 규칙(2026-11-27 결정 (가))이 다룬다.
+            pcat = getattr(getattr((getattr(callee, "related_variables", {}) or {}).get(p), "typeInfo", None), "typeCategory", None)
+            if pcat in ("struct", "array", "mapping") and _ap_is_call(a)                     and not (_ap_is_ident(a.function) and (_TYPE_WORD.fullmatch(str(a.function.identifier))
+                                                           or a.function.identifier in type_names)):
+                sub[p] = (None, None)
+                continue
+            try:
+                lb = lab(a, frame)
+            except _Untranslatable:
+                sub[p] = (None, None)
+                ur = uroot_of(a, frame) if pcat in ("struct", "array", "mapping") and getattr(
+                    getattr((getattr(callee, "related_variables", {}) or {}).get(p), "typeInfo", None), "dataLocation", None) == "storage" else None
+                if ur is not None:
+                    # (2026-12-11 사용자 결정 (가), LOG_impl I-29) storage 참조 파라미터가 옮길 수 없는 위치(`_h(lists[c])`, c = callee 지역)에
+                    #   묶여도 뿌리 상태변수는 기억한다 — 그 파라미터를 거친 접근은 옮길 수 없는 접근(I33·27-25 (다))으로 전체 칸을 남긴다.
+                    #   예전엔 (None, None) 이라 callee 안에서 지역값으로 보여 칸도 I33 표시도 없었다(케이스가 말없이 full).
+                    sub[p] = (None, "StateVar")
+                    if uroot is not None:
+                        uroot[p] = ur
+                continue
+            r = _ap_spine(a)[0]
+            sub[p] = (lb, classify(r, frame) if (_ap_is_ident(r) or getattr(r, "typeName", None)) else None)
+        for p, a in zip(ps, exprs):
+            # (I-31) 감사 진단 — storage 참조 파라미터가 지역값으로 묶인 호출마다 (호출한 함수, 인자, 인자가 storage 참조인가).
+            #   인자가 storage 참조가 아니면(지역 uint·호출 결과 값) 잘못 고른 호출 후보의 문맥이다(`i.add(1)` → EnumerableSet.add).
+            if sub.get(p) is not None and sub[p][1] is None and _is_storage_composite(
+                    getattr((getattr(callee, "related_variables", {}) or {}).get(p), "typeInfo", None)):
+                bind_fail.setdefault((id(callee), p), []).append(
+                    {"caller": getattr(frame.get("fn"), "function_name", None),
+                     "arg": None if a is None else (_ap_label(a) if _ap_is_access(a) or _ap_is_ident(a) else str(a)),
+                     "storage_arg": a is not None and arg_is_storage(a, frame)})
+                if a is not None and bind_fail[(id(callee), p)][-1]["storage_arg"]:
+                    bind_args.setdefault((id(callee), p), []).append((a, frame))
+        return sub
+
+    frames_by_key: dict = {}
+
+    def enqueue(f, sub, lib, depth, subeq=None, ext=False, argt=None, pre=None, uroot=None):
+        argt = {p: t for p, t in (argt or {}).items() if p not in written_names(f)}
+        key = (id(f), tuple(sorted((k, v) for k, v in sub.items())), bool(ext),
+               _json.dumps(argt, sort_keys=True) if argt else "", tuple(sorted((uroot or {}).items())))
+        if key in visited:
+            # 같은 문맥으로 이미 따라간 callee — 이 호출 지점의 "먼저 쓰인" 집합을 합친다(조건 기록은 끝에서 펼친다)
+            if pre is not None and key in frames_by_key:
+                frames_by_key[key]["pre"]["parents"].append(pre)
+            return
+        if depth > 6:
+            return
+        visited.add(key)
+        locs = declared_locals(f) | {p for p, (lb, _c) in sub.items() if lb is None}
+        ifc = {k: v for k, v in _interface_handles(f, interface_names).items() if k not in sub}
+        fr = {"sub": sub, "locs": locs, "lib": lib, "strict": depth > 0, "ifc": ifc, "fn": f,
+              "subeq": subeq if subeq is not None else {k: v[0] for k, v in sub.items()}, "ext": ext,
+              "argt": argt, "pre": {"own": set(), "parents": [pre] if pre is not None else []},
+              "uroot": dict(uroot or {})}         # (I-29) 옮길 수 없는 위치에 묶인 storage 파라미터 → (뿌리 상태변수, 앞부분이 동적 배열을 지남, 그 뒤 mapping)
+        frames_by_key[key] = fr
+        queue.append((f, fr, depth))
+
+    # (2026-12-06 사용자 승인, B-27-12 (다)) 조건보다 **먼저 쓰였을 수 있는** 진입 이름 뿌리(상태변수·타깃 파라미터) — 그 이름을
+    #   읽는 조건은 진입 값에 대한 조건이 아니다(Compound: accrueInterest 가 accrualBlockNumber 를 쓴 뒤 mintFresh 가
+    #   `accrualBlockNumber != getBlockNumber()` 를 본다). 순서로 판정한다: 같은 함수에서 그 노드에 닿는 노드(루프면 자기 자신 포함)의
+    #   쓰기 + 같은 노드의 앞 문장 + 그 문장들이 부르는 callee 의 쓰기(전이적) + modifier 의 쓰기 + 호출 쪽에서 그 callee 를 부르기
+    #   전까지의 쓰기(호출 문맥마다 합집합). 뿌리 단위(`balances[a]` 를 쓰면 `balances[*]`)라 과대 근사다. 같은 문장 안에서 이 호출보다
+    #   먼저 평가되는 다른 호출의 쓰기는 보지 않는다. 외부 호출(본문 없음)의 재진입 쓰기도 보지 않는다.
+    from Interpreter.Semantics.SideEffects import purify_statement, purify_expr
+    _eff_memo: dict = {}
+    _anc_memo: dict = {}
+    _stmt_idx_memo: dict = {}
+
+    def mini_frame(g):
+        return {"sub": {}, "locs": declared_locals(g), "lib": lib_of(g), "strict": True, "ifc": {}, "fn": g}
+
+    def sub_exprs(e):
+        if not isinstance(e, Expression):
+            return
+        yield e
+        for c in _ap_children(e):
+            yield from sub_exprs(c)
+        for v in (getattr(e, "named_arguments", None) or {}).values():
+            yield from sub_exprs(v)
+
+    def stmt_exprs(st):
+        for a in ("init_expr", "left", "right", "operand", "function_expr", "return_expr"):
+            v = getattr(st, a, None)
+            if v is not None:
+                yield v
+        for a in (getattr(st, "arguments", None) or []):
+            if a is not None:
+                yield a
+
+    def mods_of(f):
+        out = []
+        for name, _margs in (getattr(f, "modifier_invocations", None) or []):
+            mod = ccf.get_function_cfg(name) if ccf is not None else None
+            if mod is None and an is not None and ccf is not None:
+                mod = an._find_in_ancestors(ccf, name)
+            if mod is not None and getattr(mod, "function_type", None) == "modifier":
+                out.append(mod)
+        return out
+
+    def is_state(g, nm):
+        return nm in statevars and nm not in declared_locals(g) and nm not in (getattr(g, "parameters", None) or [])
+
+    def local_root(g, nm, seen=()):
+        """g 안의 이름 → 쓰기가 닿는 뿌리: 상태변수·g 의 파라미터는 그대로, 지역 storage 포인터는 묶이는 위치의 뿌리. 그 밖(값 지역변수)은 없음."""
+        if nm in (getattr(g, "parameters", None) or []) or is_state(g, nm):
+            return {nm}
+        sts = [st for n in g.graph.nodes() for st in (getattr(n, "statements", None) or [])]
+        if nm in seen or not any(getattr(st, "statement_type", None) == "variableDeclaration" and st.var_name == nm
+                                 and _is_storage_composite(getattr(st, "type_obj", None)) for st in sts):
+            return set()                        # 값 지역변수(memory 포함) — 쓰기가 진입 이름에 닿지 않는다
+        out = set()
+        for st in sts:
+            t = getattr(st, "statement_type", None)
+            if t == "variableDeclaration" and st.var_name == nm:
+                rhs = getattr(st, "init_expr", None)
+            elif t == "assignment" and getattr(st, "operator", "=") == "=" and _ap_is_ident(getattr(st, "left", None)) \
+                    and str(st.left.identifier) == nm:
+                rhs = st.right
+            else:
+                continue
+            r = _ap_spine(rhs)[0] if rhs is not None and _ap_is_access(rhs) else rhs
+            if r is not None and _ap_is_ident(r):
+                out |= local_root(g, str(r.identifier), seen + (nm,))
+        return out
+
+    def _flat(effs):
+        for x in effs:
+            if getattr(x, "statement_type", None) == "guarded":
+                yield from _flat(x.effects)
+            else:
+                yield x
+
+    def write_roots(g, sts):
+        out = set()
+        for x in sts:
+            t = getattr(x, "statement_type", None)
+            if t == "assignment":
+                roots = _lhs_roots(x.left)
+            elif t == "unary" and x.operator in ("++", "--", "delete"):
+                roots = _lhs_roots(x.operand)
+            else:
+                continue
+            for r in roots:
+                out |= local_root(g, str(r))
+        return out
+
+    def call_eff(g, c):
+        """g 안의 호출 c 가 (전이적으로) 쓰는 g 의 이름 뿌리. callee 의 파라미터 쓰기는 참조 타입(struct·배열·mapping) 파라미터만 인자로 옮긴다."""
+        args = list(getattr(c, "arguments", None) or [])
+        named = dict(getattr(c, "named_arguments", None) or {})
+        fr = mini_frame(g)
+        try:
+            cands = type_fit(candidates(c, fr), args, fr) if not named else candidates(c, fr)
+        except Exception:                       # noqa: BLE001 — callee 를 못 정하면 쓰기 없음(외부 호출과 같게)
+            return set()
+        out = set()
+        for h, recv in cands:
+            if getattr(h, "graph", None) is None:
+                continue
+            hp = list(getattr(h, "parameters", []) or [])
+            exprs = [None] * len(hp)
+            off = 0
+            if recv is not None and len(hp) == len(args) + len(named) + 1:
+                exprs[0], off = recv, 1
+            for i, a in enumerate(args):
+                if off + i < len(exprs):
+                    exprs[off + i] = a
+            for k, a in named.items():
+                if k in hp:
+                    exprs[hp.index(k)] = a
+            hrv = getattr(h, "related_variables", {}) or {}
+            for nm in eff(h):
+                if nm in hp:
+                    a = exprs[hp.index(nm)]
+                    tcat = getattr(getattr(hrv.get(nm), "typeInfo", None), "typeCategory", None)
+                    if a is None or tcat not in ("struct", "array", "mapping"):
+                        continue
+                    r = _ap_spine(a)[0] if _ap_is_access(a) else a
+                    if _ap_is_ident(r):
+                        out |= local_root(g, str(r.identifier))
+                elif nm in statevars:
+                    out.add(nm)
+        return out
+
+    def stmt_eff(g, st):
+        sts = [st]
+        try:
+            sts += list(_flat(purify_statement(st)[0]))
+        except ValueError:                      # 미지원 부수효과 — 해석 때 오류로 드러난다
+            pass
+        out = write_roots(g, sts)
+        for e in stmt_exprs(st):
+            for c in sub_exprs(e):
+                if _ap_is_call(c):
+                    out |= call_eff(g, c)
+                    fn = getattr(c, "function", None)
+                    if _ap_is_member(fn) and fn.member in ("push", "pop"):
+                        # (2026-12-10) storage 배열의 push·pop 도 그 배열(길이·원소) 쓰기다 — 예전엔 호출로만 봐 빠졌다
+                        for r in _lhs_roots(_ap_member_base(fn)):
+                            out |= local_root(g, str(r))
+        return out
+
+    def node_eff(g, n, upto=None):
+        """노드 n 의 문장 [:upto] 가 쓰는 뿌리. upto = None 이면 조건식까지 전부."""
+        sts = list(getattr(n, "statements", None) or [])
+        out = set()
+        for st in (sts if upto is None else sts[:upto]):
+            out |= stmt_eff(g, st)
+        ce = getattr(n, "condition_expr", None)
+        if upto is None and ce is not None:
+            try:
+                out |= write_roots(g, list(_flat(purify_expr(ce)[1])))
+            except ValueError:
+                pass
+            for c in sub_exprs(ce):
+                if _ap_is_call(c):
+                    out |= call_eff(g, c)
+        return out
+
+    def eff(g):
+        k = id(g)
+        if k not in _eff_memo:
+            _eff_memo[k] = set()                # 재귀 호출 가드
+            out = set()
+            for n in g.graph.nodes():
+                out |= node_eff(g, n)
+            for m in mods_of(g):
+                out |= {x for x in eff(m) if x in statevars}
+            _eff_memo[k] = out
+        return _eff_memo[k]
+
+    def before(g, n, upto):
+        """g 의 노드 n(문장 upto 앞)에 닿기 전에 쓰였을 수 있는 g 의 이름 뿌리."""
+        import networkx as _nx
+        k = (id(g), id(n))
+        if k not in _anc_memo:
+            G = g.graph
+            s = set()
+            for u in _nx.ancestors(G, n):
+                s |= node_eff(g, u)
+            if any(_nx.has_path(G, v, n) for v in G.successors(n)):
+                s |= node_eff(g, n)             # 루프 안 — 앞 반복의 자기 노드
+            if getattr(g, "function_type", None) != "modifier":
+                for m in mods_of(g):
+                    s |= {x for x in eff(m) if x in statevars}
+            _anc_memo[k] = s
+        return _anc_memo[k] | node_eff(g, n, upto)
+
+    def to_target(names, frame):
+        out = set()
+        for nm in names:
+            if nm in frame["sub"]:
+                lb = frame["sub"][nm][0]
+                r = _parse_label(lb)[0] if lb else None
+                if r:
+                    out.add(r)
+            elif nm in statevars and nm not in frame["locs"]:
+                out.add(nm)
+            if nm in (frame.get("uroot") or {}):
+                out.add(frame["uroot"][nm][0])  # (I-29) 옮길 수 없는 위치에 묶인 storage 파라미터를 거친 쓰기 = 그 뿌리의 쓰기
+        return out
+
+    def stmt_index(n, e):
+        k = id(n)
+        if k not in _stmt_idx_memo:
+            m = {}
+            for i, st in enumerate(getattr(n, "statements", None) or []):
+                for ex in stmt_exprs(st):
+                    for x in sub_exprs(ex):
+                        m.setdefault(id(x), i)
+            _stmt_idx_memo[k] = m
+        return _stmt_idx_memo[k].get(id(e), len(getattr(n, "statements", None) or []))
+
+    def flatten_pre(pre, seen=None):
+        seen = set() if seen is None else seen
+        if id(pre) in seen:
+            return set()
+        seen.add(id(pre))
+        out = set(pre_own(pre))
+        for p in pre["parents"]:
+            out |= flatten_pre(p, seen)
+        return out
+
+    def call_site_pre(e, frame):
+        """호출 e 로 들어가는 callee 의 "먼저 쓰인" 노드 — 호출 쪽 것 + 이 호출 지점 전의 쓰기."""
+        at = frame.get("_at")
+        if at is None:
+            return None
+        g, n = at
+        # (2026-12-10) 슬롯 도출의 동등 키 판정(eq_stale)도 쓰므로 조건 수집과 무관하게 만든다 — 계산은 쓰일 때(pre_own) 한 번만
+        return {"own": None, "_lazy": (g, n, stmt_index(n, e), {"sub": frame["sub"], "locs": frame["locs"],
+                                                                 "subeq": frame.get("subeq")}),
+                "parents": [frame["pre"]]}
+
+    def pre_own(pre):
+        if pre.get("own") is None:
+            g, n, i, fr = pre["_lazy"]
+            try:
+                pre["own"] = to_target(before(g, n, i), fr)
+            except Exception:                   # noqa: BLE001 — 판정은 보조(조건 수집과 같은 처리)
+                pre["own"] = set()
+        return pre["own"]
+
+    # ── (2026-12-10 사용자 승인, Tribe) 쓰기 **키** 채널 — before/pre 와 같은 순서 규칙으로 (뿌리, 키 라벨 | None) 을 나른다.
+    #   키 라벨 = 그 함수 이름으로 적은 쓰기 경로(`numCheckpoints[delegatee]`) → 호출 문맥을 따라 타깃 진입 이름(동등 라벨)으로 옮긴다.
+    #   못 옮기면 None(= 그 뿌리 어느 칸이든). push/pop/delete 통째·이름 쓰기도 None.
+    _wl_memo: dict = {}
+    _wl_anc_memo: dict = {}
+
+    def _wl_targets(st):
+        t = getattr(st, "statement_type", None)
+        out = []
+        if t == "assignment" and getattr(st, "left", None) is not None:
+            out.append((st.left, True))
+        elif t == "unary" and getattr(st, "operator", None) in ("++", "--", "delete") and getattr(st, "operand", None) is not None:
+            out.append((st.operand, st.operator != "delete"))
+        for e in stmt_exprs(st):
+            for c in sub_exprs(e):
+                fn = getattr(c, "function", None) if _ap_is_call(c) else None
+                if _ap_is_member(fn) and fn.member in ("push", "pop"):
+                    out.append((_ap_member_base(fn), False))
+        return out
+
+    def wl_stmt(g, st):
+        out = set()
+        fr = mini_frame(g)
+        for x, keyed in _wl_targets(st):
+            for r in _lhs_roots(x):
+                for rr in local_root(g, str(r)):
+                    lbl = None
+                    if keyed and _ap_is_access(x):
+                        try:
+                            lbl = lab(x, fr)
+                        except _Untranslatable:
+                            lbl = None
+                        if lbl is not None and label_root_name(lbl) != rr:
+                            lbl = None
+                    out.add((rr, lbl))
+        for e in stmt_exprs(st):
+            for c in sub_exprs(e):
+                if _ap_is_call(c):
+                    out |= wl_call(g, c)
+        return out
+
+    def wl_call(g, c):
+        args = list(getattr(c, "arguments", None) or [])
+        named = dict(getattr(c, "named_arguments", None) or {})
+        fr = mini_frame(g)
+        try:
+            cands = type_fit(candidates(c, fr), args, fr) if not named else candidates(c, fr)
+        except Exception:                       # noqa: BLE001 — call_eff 와 같게
+            return set()
+        out = set()
+        for h, recv in cands:
+            if getattr(h, "graph", None) is None:
+                continue
+            hp = list(getattr(h, "parameters", []) or [])
+            exprs = [None] * len(hp)
+            off = 0
+            if recv is not None and len(hp) == len(args) + len(named) + 1:
+                exprs[0], off = recv, 1
+            for i, a in enumerate(args):
+                if off + i < len(exprs):
+                    exprs[off + i] = a
+            for k, a in named.items():
+                if k in hp:
+                    exprs[hp.index(k)] = a
+            argl = {}
+            for p, a in zip(hp, exprs):
+                try:
+                    argl[p] = lab(a, fr) if a is not None else None
+                except _Untranslatable:
+                    argl[p] = None
+            hloc = declared_locals(h)
+            for r, lbl in wl_eff(h):
+                if r in hp:
+                    a = exprs[hp.index(r)]
+                    ra = _ap_spine(a)[0] if a is not None and _ap_is_access(a) else a
+                    roots = local_root(g, str(ra.identifier)) if ra is not None and _ap_is_ident(ra) else set()
+                elif r in statevars:
+                    roots = {r}
+                else:
+                    continue
+                nl = None
+                if lbl is not None:
+                    nl = lbl
+                    for nm in sorted(_idents_in(lbl), key=len, reverse=True):
+                        if nm in hp:
+                            if argl.get(nm) is None:
+                                nl = None
+                                break
+                            nl = _re.sub(r"(?<![\w$.])%s(?![\w$])" % _re.escape(nm), argl[nm], nl)
+                        elif nm in hloc:
+                            nl = None
+                            break
+                for rr in roots:
+                    out.add((rr, nl if nl is not None and label_root_name(nl) == rr else None))
+        return out
+
+    def wl_node(g, n, upto=None):
+        sts = list(getattr(n, "statements", None) or [])
+        out = set()
+        for st in (sts if upto is None else sts[:upto]):
+            out |= wl_stmt(g, st)
+        ce = getattr(n, "condition_expr", None)
+        if upto is None and ce is not None:
+            for c in sub_exprs(ce):
+                if _ap_is_call(c):
+                    out |= wl_call(g, c)
+        return out
+
+    def wl_eff(g):
+        k = id(g)
+        if k not in _wl_memo:
+            _wl_memo[k] = set()
+            out = set()
+            for n in g.graph.nodes():
+                out |= wl_node(g, n)
+            for m in mods_of(g):
+                out |= {x for x in wl_eff(m) if x[0] in statevars}
+            _wl_memo[k] = out
+        return _wl_memo[k]
+
+    def wl_before(g, n, upto):
+        import networkx as _nx
+        k = (id(g), id(n))
+        if k not in _wl_anc_memo:
+            G = g.graph
+            s = set()
+            for u in _nx.ancestors(G, n):
+                s |= wl_node(g, u)
+            if any(_nx.has_path(G, v, n) for v in G.successors(n)):
+                s |= wl_node(g, n)
+            if getattr(g, "function_type", None) != "modifier":
+                for m in mods_of(g):
+                    s |= {x for x in wl_eff(m) if x[0] in statevars}
+            _wl_anc_memo[k] = s
+        return _wl_anc_memo[k] | wl_node(g, n, upto)
+
+    def wl_to_target(pairs, frame):
+        """(뿌리, g 이름 키 라벨) → (타깃 뿌리, 진입 시점 동등 라벨 | None). 파라미터 = 호출 쪽 동등 라벨(subeq), 지역 = None."""
+        out = set()
+        sub, subeq, locs = frame["sub"], frame.get("subeq") or {}, frame["locs"]
+        for r, lbl in pairs:
+            for tr in to_target({r}, frame):
+                nl = lbl
+                if nl is not None:
+                    for nm in sorted(_idents_in(nl), key=len, reverse=True):
+                        if nm in sub:
+                            v = subeq.get(nm)
+                            if v is None:
+                                nl = None
+                                break
+                            nl = _re.sub(r"(?<![\w$.])%s(?![\w$])" % _re.escape(nm), v, nl)
+                        elif nm in locs:
+                            nl = None
+                            break
+                out.add((tr, nl if nl is not None and label_root_name(nl) == tr else None))
+        return out
+
+    def pre_own_labels(pre):
+        if "own_labels" not in pre:
+            lz = pre.get("_lazy")
+            if lz is None:
+                pre["own_labels"] = set()
+            else:
+                g, n, i, fr = lz
+                try:
+                    pre["own_labels"] = wl_to_target(wl_before(g, n, i), fr)
+                except Exception:               # noqa: BLE001 — 못 정하면 그 뿌리의 키를 모른다
+                    pre["own_labels"] = {(r, None) for r in pre_own(pre)}
+        return pre["own_labels"]
+
+    def flatten_pre_labels(pre, seen=None):
+        seen = set() if seen is None else seen
+        if pre is None or id(pre) in seen:
+            return set()
+        seen.add(id(pre))
+        out = set(pre_own_labels(pre))
+        for p in pre["parents"]:
+            out |= flatten_pre_labels(p, seen)
+        return out
+
+    # (2026-12-06 사용자 승인, B-27-12 (가)) callee 조건 번역용 — 파라미터 → **호출 쪽 인자 트리**. 라벨(sub)로 옮기지 못하는 인자
+    #   (호출 결과 `totalRewards.sub(totalClaimedRewards)`·식)만 담는다 — 라벨로 옮겨지는 인자는 지금처럼 ref 다. callee 안에서 다시
+    #   대입되는 파라미터는 뺀다(대입 뒤의 조건에서는 호출 쪽 값이 아니다). 슬롯 도출에는 쓰지 않는다.
+    _written_cache: dict = {}
+
+    def written_names(f):
+        if id(f) not in _written_cache:
+            out = set()
+            for n in f.graph.nodes():
+                for st in _written(n):
+                    t = getattr(st, "statement_type", None)
+                    if t == "assignment":
+                        out |= set(_lhs_roots(st.left))
+                    elif t == "unary" and st.operator in ("++", "--", "delete"):
+                        out |= set(_lhs_roots(st.operand))
+            _written_cache[id(f)] = out
+        return _written_cache[id(f)]
+
+    def arg_trees(callee, recv, args, named, sub, frame):
+        if conditions_out is None:
+            return None
+        ps = list(getattr(callee, "parameters", []) or [])
+        exprs = [None] * len(ps)
+        off = 0
+        if recv is not None and len(ps) == len(args) + len(named) + 1:
+            exprs[0], off = recv, 1
+        for i, a in enumerate(args):
+            if off + i < len(exprs):
+                exprs[off + i] = a
+        for k, a in named.items():
+            if k in ps:
+                exprs[ps.index(k)] = a
+        out = {}
+        for p, a in zip(ps, exprs):
+            lb = sub.get(p, (None, None))[0]
+            if a is None or (lb is not None and "(" not in lb):
+                continue
+            try:
+                t = tree(a, frame)
+            except Exception:                   # noqa: BLE001 — 번역은 보조
+                continue
+            if t.get("t") != "opaque":
+                out[p] = t
+        return out
+
+    def bind_eq(callee, recv, args, named, frame):
+        """(2026-12-02) bind 와 같은 대응의 진입 시점 동등 라벨(못 바꾸면 None)."""
+        ps = list(getattr(callee, "parameters", []) or [])
+        exprs = [None] * len(ps)
+        off = 0
+        if recv is not None and len(ps) == len(args) + len(named) + 1:
+            exprs[0], off = recv, 1
+        for i, a in enumerate(args):
+            if off + i < len(exprs):
+                exprs[off + i] = a
+        for k, a in named.items():
+            if k in ps:
+                exprs[ps.index(k)] = a
+        out = _EqMap()
+        for pn, a in zip(ps, exprs):
+            loops: list = []
+            try:
+                out[pn] = lab(a, {**frame, "_loops": loops}, True) if a is not None else None
+            except _Untranslatable:
+                out[pn] = None
+            if out[pn] is not None and loops:
+                out.loops[pn] = loops          # (2026-12-10, §2) 인자에 호출 쪽 반복 변수 — callee 접근의 동등 라벨로 넘긴다
+            if a is not None:
+                out.exprs[pn] = (a, {**frame})   # (2026-12-10, (나)) 구성 식 인자 투영용 — 인자 식과 호출 쪽 프레임
+        return out
+
+    def type_fit(cands, args, frame):
+        """(2026-11-27) 오버로드 후보를 인자 정적 타입으로 거른다 — 인자 개수만 보면 `div_(uint, Exp)` 호출에
+        `div_(Exp a, ..)` 까지 따라가 `compAccrued[x].mantissa` 같은 없는 경로 슬롯이 생겼다(Compound). 인자 타입을 모르면 그 자리는
+        아무 타입이나 받는다. (2026-12-03 사용자 승인) 타입 이름은 표준 형태로 비교하고(Utils/TypeKey — 예전 문자열 비교는 `uint`/`uint256`·
+        한정자 표기 차이로 후보가 전부 걸러졌다) 엔진의 암시적 변환 규칙을 쓰고, 다 걸러지면 따라가지 않는다(예전엔 원래 후보를 그대로 둬 `mul_(uint, Exp b)` 까지 따라가
+        `borrowers[b].ratingMantissa.mantissa` 같은 없는 위치 키가 생겼다 — Controller)."""
+        if len(cands) < 2 or evaluator is None:
+            return cands
+        env = getattr(frame.get("fn"), "related_variables", {}) or {}
+        def tn(t):
+            try:
+                return evaluator._type_name(t)
+            except Exception:                   # noqa: BLE001
+                return None
+        at = []
+        for a in args:
+            try:
+                at.append(tn(evaluator._static_type_of(a, env)))
+            except Exception:                   # noqa: BLE001
+                at.append(None)
+        def fits(g, recv):
+            ps = list(getattr(g, "parameters", []) or [])
+            if recv is not None and len(ps) == len(args) + 1:
+                ps = ps[1:]
+            rv = getattr(g, "related_variables", {}) or {}
+            pt = [tn(getattr(rv.get(p), "typeInfo", None)) for p in ps]
+            # 엔진의 overload 선택과 같은 규칙(같은 계열의 확장·표준 형태 — Evaluation._implicitly_convertible)
+            return len(pt) == len(at) and all(evaluator._implicitly_convertible(a, t) for a, t in zip(at, pt))
+        return [(g, r) for g, r in cands if fits(g, r)]
+
+    def pointer_variants(frame, exprs):
+        """(2026-12-04, D1) 인자로 넘기는 지역 storage 포인터(`h(c)`, `c.f()`)마다 묶일 수 있는 위치 하나씩 고른 프레임들 — 위치가 여럿이면
+        그 조합마다 callee 를 따로 따라간다(포인터가 그 위치일 때의 callee 접근)."""
+        ptrb = frame.get("ptrb") or {}
+        ptru = frame.get("ptru") or {}
+        names = sorted({str(a.identifier) for a in exprs if a is not None and _ap_is_ident(a)
+                        and (a.identifier in ptrb or a.identifier in ptru)})
+        variants = [frame]
+        for nm in names:
+            nxt = []
+            for v in variants:
+                ur0 = {k: x for k, x in (v.get("uroot") or {}).items() if k != nm}
+                nxt += [{**v, "sub": {**v["sub"], nm: b}, "uroot": ur0} for b in ptrb.get(nm, ())]
+                # (I-35 G2) 옮길 수 없는 위치 묶음 — 파라미터의 (None, "StateVar") + uroot 와 같은 꼴(bind 27-26)
+                nxt += [{**v, "sub": {**v["sub"], nm: (None, "StateVar")}, "uroot": {**ur0, nm: u}} for u in ptru.get(nm, ())]
+            variants = nxt
+        return variants
+
+    def follow_call(e, frame):
+        args = list(getattr(e, "arguments", None) or [])
+        named = dict(getattr(e, "named_arguments", None) or {})
+        fnx = e.function
+        is_this = _ap_is_member(fnx) and getattr(_ap_member_base(fnx), "identifier", None) == "this"
+        recv_e = _ap_member_base(fnx) if _ap_is_member(fnx) else None
+        pre = call_site_pre(e, frame)
+        for callee, recv in (type_fit(candidates(e, frame), args, frame) if not named else candidates(e, frame)):
+            if getattr(callee, "graph", None) is None:
+                continue
+            for fr in pointer_variants(frame, args + list(named.values()) + [recv_e]):
+                ur = {}
+                sub = bind(callee, recv, args, named, fr, ur)
+                enqueue(callee, sub, lib_of(callee), frame_depth[0] + 1,
+                        subeq=bind_eq(callee, recv, args, named, fr), ext=bool(frame.get("ext")) or is_this,
+                        argt=arg_trees(callee, recv, args, named, sub, fr), pre=pre, uroot=ur)
+
+    def modifiers_of(f, frame, depth):
+        for name, margs in (getattr(f, "modifier_invocations", None) or []):
+            mod = ccf.get_function_cfg(name) if ccf is not None else None
+            if mod is None and an is not None and ccf is not None:
+                mod = an._find_in_ancestors(ccf, name)
+            if mod is None or getattr(mod, "function_type", None) != "modifier":
+                continue
+            ur = {}
+            sub = bind(mod, None, list(margs or []), {}, frame, ur)
+            enqueue(mod, sub, None, depth + 1, uroot=ur,
+                    subeq=bind_eq(mod, None, list(margs or []), {}, frame), ext=bool(frame.get("ext")),
+                    argt=arg_trees(mod, None, list(margs or []), {}, sub, frame),
+                    pre={"own": set(), "parents": [frame["pre"]]})   # modifier = 함수 진입 시점(호출 쪽 것만)
+
+    # (2026-11-27) 함수 실행 중 값이 바뀌는 진입 이름 — 그 이름을 index 로 쓰는 변수 방식 슬롯은 진입 값과 접근 시점 값이 다를 수 있다
+    from Interpreter.Semantics.Update import _lhs_roots
+
+    def _written(n):
+        """노드가 바꾸는 자리들 — 문장 자체 + (2026-11-30) 식 안의 부수효과(`nonces[o]++`, `(x = e)`, 조건식 안 포함)."""
+        from Interpreter.Semantics.SideEffects import purify_statement, purify_expr
+        def flat(effs):
+            for x in effs:
+                if getattr(x, "statement_type", None) == "guarded":   # 조건부 효과
+                    yield from flat(x.effects)
+                else:
+                    yield x
+        sts = list(getattr(n, "statements", []) or [])
+        for st in list(sts):
+            try:
+                sts.extend(flat(purify_statement(st)[0]))
+            except ValueError:                  # 미지원 부수효과 — 해석 때 오류로 드러난다
+                pass
+        if getattr(n, "condition_expr", None) is not None:
+            try:
+                sts.extend(flat(purify_expr(n.condition_expr)[1]))
+            except ValueError:
+                pass
+        return sts
+
+    # (2026-12-01, D1 경계값 분석) 조건식 수집 — 타깃·modifier·내부 callee 의 조건 노드를 원자 비교로 쪼개 **타깃 진입 이름**으로 번역한다.
+    #   입력 생성기가 슬롯 값의 중심을 정하는 재료다(엔진 해석에는 쓰지 않는다). `&&` 는 쪼개고, `||`·번역 불가(지역변수 등)는 unresolved.
+    _CMP = {"==", "!=", "<", "<=", ">", ">="}
+    order = [0]
+
+    def collect_conditions(n, frame, depth, f):
+        ce = getattr(n, "condition_expr", None)
+        kind = getattr(n, "condition_node_type", None)
+        if ce is None or kind is None or not getattr(n, "condition_node", False):
+            return
+        base = {"kind": kind, "fn": getattr(f, "function_name", None),
+                "modifier": getattr(f, "function_type", None) == "modifier", "depth": depth,
+                "line": getattr(n, "src_line", None), "order": order[0]}
+        order[0] += 1
+        try:
+            base["_wb"] = (frame["pre"], to_target(before(f, n, len(getattr(n, "statements", None) or [])), frame))
+        except Exception:                       # noqa: BLE001 — 판정은 보조
+            base["_wb"] = (frame["pre"], set())
+        if kind in ("if", "else if", "else_if"):
+            # 갈래가 합류 전에 revert 로 가는가 — 입력 생성기는 revert 하지 않는 갈래를 고른다.
+            # (2026-12-05, d1-c.7) `*_reverts` = 그 갈래의 **모든** 길이 합류 전에 revert(반드시). `*_may_revert` = 어떤 길이 revert(할 수도).
+            #   예전엔 할 수도 = 반드시로 써서 `if (x > 0) { if (y == 0) revert(); z = 1; }` 의 바깥 참 갈래 전체를 피했다(본문을 건너뛰는 입력).
+            #   합류점·함수 출구·return 출구에 닿거나 탐색 상한(64 노드)을 넘으면 그 길은 revert 가 아니다(반드시 판정에서는 보수적으로 아니다).
+            G, err = f.graph, f.get_error_exit_node()
+            normal_ends = {x for x in (f.get_exit_node(), f.get_return_exit_node()) if x is not None}
+            for want, name in ((True, "true"), (False, "false")):
+                start = [v for v in G.successors(n) if (G.get_edge_data(n, v) or {}).get("condition") is want]
+                seen, stack, hit, escape = set(), list(start), False, not start
+                while stack:
+                    u = stack.pop()
+                    if u in seen:
+                        continue
+                    seen.add(u)
+                    if u is err:
+                        hit = True
+                        continue
+                    if u in normal_ends or getattr(u, "join_point_node", False) or len(seen) > 64:
+                        escape = True
+                        continue
+                    succ = list(G.successors(u))
+                    if not succ:
+                        escape = True
+                    stack.extend(succ)
+                base[name + "_reverts"] = hit and not escape
+                base[name + "_may_revert"] = hit
+
+        def side(e):
+            try:
+                return lab(e, frame)
+            except _Untranslatable:
+                return None
+
+        def atoms(e, neg=False):
+            op = getattr(e, "operator", None)
+            l, r = getattr(e, "left", None), getattr(e, "right", None)
+            if op == "!" and getattr(e, "expression", None) is not None and l is None and r is None:
+                yield from atoms(e.expression, not neg)
+                return
+            if op == "!" and r is not None and l is None:
+                yield from atoms(r, not neg)
+                return
+            if getattr(e, "context", None) in ("TupleExpressionContext", "ParenthesizedExpContext") and                     len(getattr(e, "elements", None) or []) == 1:
+                yield from atoms(e.elements[0], neg)
+                return
+            if op == "&&" and not neg and l is not None and r is not None:
+                yield from atoms(l)
+                yield from atoms(r)
+                return
+            if op in _CMP and l is not None and r is not None:
+                a, b = side(l), side(r)
+                yield {"op": op, "left": a, "right": b, "neg": neg, "text": str(e),
+                       "resolved": a is not None and b is not None}
+                return
+            a = side(e)
+            yield {"op": "bool", "left": a, "right": None, "neg": neg, "text": str(e), "resolved": a is not None
+                   and op not in ("||", "&&")}
+
+        try:
+            base["expr"] = tree(ce, frame)
+        except Exception:                       # noqa: BLE001  번역은 보조 — 모르면 통째로 opaque
+            base["expr"] = {"t": "opaque", "text": str(ce)}
+        for at in atoms(ce):
+            conditions_out.append({**base, **at})
+
+    # (2026-12-05, d1-c.7 2 단계 — DECISIONS B-27-10) 조건식 전체를 **타깃 진입 이름** 트리로 — 입력 생성기의 z3 계획기 재료.
+    #   잎 = ref(진입 이름 라벨: 파라미터·상태변수 경로·전역·상수 이름) · lit(리터럴) · opaque(지역변수·호출·모르는 모양 — 번역 안 함).
+    #   ref 라벨이 슬롯·상수·전역 중 무엇인지는 생성기가 판단한다(여기서는 이름만 옮긴다).
+    _TREE_BIN = _CMP | {"&&", "||", "+", "-", "*", "/", "%", "**"}
+
+    def tree(e, frame, env=None, depth=0):
+        """env = (2026-12-06) 펼친 callee 본문 안: 파라미터·지역변수 이름 → 호출 쪽 트리. 그 안의 다른 이름·경로는 opaque."""
+        if not isinstance(e, Expression):
+            return {"t": "lit", "v": str(e)}
+        if getattr(e, "context", None) in ("TupleExpressionContext", "ParenthesizedExpContext"):
+            els = getattr(e, "elements", None) or []
+            return tree(els[0], frame, env, depth) if len(els) == 1 else {"t": "opaque", "text": str(e)}
+        if env is not None and not _ap_is_call(e) and (_ap_is_ident(e) or _ap_is_index(e) or _ap_is_member(e)):
+            nm = str(e.identifier) if _ap_is_ident(e) else None
+            if nm in env:
+                return env[nm]
+            lb = body_path(e, frame, env, depth)
+            return {"t": "ref", "label": lb} if lb is not None and "(" not in lb else {"t": "opaque", "text": str(e)}
+        if env is None and _ap_is_ident(e) and str(e.identifier) in (frame.get("argt") or {}):
+            return frame["argt"][str(e.identifier)]
+        if not _ap_is_call(e) and (_ap_is_ident(e) or _ap_is_index(e) or _ap_is_member(e)):
+            try:
+                lb = lab(e, frame)
+            except _Untranslatable:
+                return {"t": "opaque", "text": str(e)}
+            if "(" in lb:
+                return {"t": "opaque", "text": lb}       # 경로 안에 호출 — 진입 시점 칸이 아니다
+            return {"t": "ref", "label": lb}
+        if _ap_is_call(e):
+            # (2026-12-06) 호출식은 operator 가 '()' 라 연산자 판정보다 먼저 — 예전엔 부수효과 갈래로 빠져 형변환 호출(`uint256(x)`)도
+            #   번역되지 않았다
+            fn, args = e.function, list(getattr(e, "arguments", None) or [])
+            nm = str(fn.identifier) if _ap_is_ident(fn) else None
+            if nm is not None and len(args) == 1 and not getattr(e, "named_arguments", None) and \
+                    (_TYPE_WORD.fullmatch(nm) or nm in type_names):
+                return {"t": "cast", "type": nm, "a": tree(args[0], frame, env, depth)}
+            g = inline_call(e, frame, env, depth)
+            return g if g is not None else {"t": "opaque", "text": str(e)}
+        op = getattr(e, "operator", None)
+        l, r = getattr(e, "left", None), getattr(e, "right", None)
+        inner = getattr(e, "expression", None)
+        if op in ("!", "-") and l is None and (r is not None or inner is not None) and \
+                getattr(e, "typeName", None) is None:
+            a = tree(r if r is not None else inner, frame, env, depth)
+            return {"t": "not" if op == "!" else "neg", "a": a}
+        if op is not None and l is not None and r is not None:
+            if op not in _TREE_BIN:
+                return {"t": "opaque", "text": str(e)}
+            return {"t": "bin", "op": op, "l": tree(l, frame, env, depth), "r": tree(r, frame, env, depth)}
+        if op is not None:
+            return {"t": "opaque", "text": str(e)}      # ++·--·delete·대입 등 부수효과
+        if getattr(e, "literal", None) is not None:
+            return {"t": "lit", "v": str(e.literal)}
+        if getattr(e, "typeName", None) is not None and inner is not None:
+            return {"t": "cast", "type": str(e.typeName), "a": tree(inner, frame, env, depth)}
+        return {"t": "opaque", "text": str(e)}
+
+    # (2026-12-06 사용자 승인, B-27-12 (나)) 펼친 본문 안의 이름·경로 → 진입 이름 라벨. 파라미터는 호출 쪽 트리(ref 일 때만 경로의
+    #   뿌리·index 로 쓴다), 상태변수(상수 포함)는 callee 가 컨트랙트 함수일 때만(라이브러리는 상태변수가 없다), `msg`/`block`/`tx` 전역은
+    #   `this.f()` 를 거친 문맥이 아닐 때만(eq_call 과 같은 규칙). 그 밖은 None(= opaque).
+    _ALL_SV = set(_all_state_vars(ccf, contract_cfgs))
+
+    def body_path(e, frame, env, depth):
+        g = frame.get("fn")
+
+        def label_of(t, lit_ok=True):
+            while t.get("t") == "guard" and not t.get("conds"):
+                t = t["v"]                      # require 없는 펼친 호출(`_msgSender()`) = 그 값. require 가 있으면 곁조건을 잃으므로 안 푼다
+            if t.get("t") == "ref":
+                return t["label"]
+            return t["v"] if lit_ok and t.get("t") == "lit" else None
+
+        if _ap_is_ident(e):
+            nm = str(e.identifier)
+            if nm in env:
+                return label_of(env[nm], lit_ok=False)
+            if nm in _ALL_SV and lib_of(g) is None and nm not in declared_locals(g) \
+                    and nm not in (getattr(g, "parameters", None) or []):
+                return nm
+            return None
+        if _ap_is_member(e):
+            b = _ap_member_base(e)
+            bn = str(b.identifier) if _ap_is_ident(b) else None
+            if bn in ("msg", "block", "tx") and bn not in env:
+                return None if frame.get("ext") else f"{bn}.{e.member}"
+            bl = body_path(b, frame, env, depth)
+            return f"{bl}.{e.member}" if bl is not None else None
+        if _ap_is_index(e):
+            bl = body_path(e.base, frame, env, depth)
+            if bl is None:
+                return None
+            il = label_of(tree(e.index, frame, env, depth))
+            return f"{bl}[{il}]" if il is not None else None
+        return None
+
+    # (2026-12-06 사용자 승인 — 본문 펼치기) 내부·라이브러리 호출을 **엔진이 고르는 callee 의 본문**으로 펼친다. 이름(`sub`)으로 뜻을
+    #   짐작하지 않는다. callee 후보가 하나(오버로드는 인자 타입으로 거른 뒤)이고 modifier 가 없고, 본문이 갈래 없는 직선 —
+    #   지역변수 선언·지역변수 재대입·require/assert·마지막 return — 일 때만:
+    #   {"t": "guard", "fn", "conds": [require/assert 조건 트리 — 참이어야 callee 가 revert 하지 않는다], "v": return 식 트리}.
+    #   파라미터 = 호출 쪽 인자 트리(using-for 수신자 = 첫 파라미터). 본문 안 상태변수·경로·그 밖의 이름은 opaque(진입 값이 아닐 수 있다).
+    #   중첩 펼치기는 깊이 4 까지(`sub(a, b)` → `sub(a, b, msg)`).
+    def inline_call(e, frame, env, depth):
+        if depth >= 4 or getattr(e, "named_arguments", None):
+            return None
+        args = list(getattr(e, "arguments", None) or [])
+        try:
+            cands = [(g, r) for g, r in type_fit(candidates(e, frame), args, frame) if getattr(g, "graph", None) is not None]
+        except Exception:                       # noqa: BLE001 — callee 를 못 정하면 펼치지 않는다
+            return None
+        if len(cands) != 1:
+            return None
+        g, recv = cands[0]
+        if getattr(g, "modifier_invocations", None):
+            return None
+        ps = list(getattr(g, "parameters", []) or [])
+        exprs = ([recv] if recv is not None and len(ps) == len(args) + 1 else []) + args
+        if len(exprs) != len(ps):
+            return None
+        benv = {p: tree(a, frame, env, depth) for p, a in zip(ps, exprs)}
+        bframe = {**frame, "lib": lib_of(g), "fn": g}
+        G, err = g.graph, g.get_error_exit_node()
+        ends = {x for x in (g.get_exit_node(), g.get_return_exit_node()) if x is not None}
+        n, conds, steps = g.get_entry_node(), [], 0
+        while n is not None and steps < 64:
+            steps += 1
+            for st in getattr(n, "statements", None) or []:
+                t = getattr(st, "statement_type", None)
+                if t == "variableDeclaration" and getattr(st, "init_expr", None) is not None:
+                    benv[st.var_name] = tree(st.init_expr, bframe, benv, depth + 1)
+                elif t == "assignment" and getattr(st, "operator", "=") == "=" and _ap_is_ident(getattr(st, "left", None)) \
+                        and str(st.left.identifier) in benv and str(st.left.identifier) not in ps:
+                    benv[str(st.left.identifier)] = tree(st.right, bframe, benv, depth + 1)
+                elif t == "return" and getattr(st, "return_expr", None) is not None:
+                    return {"t": "guard", "fn": getattr(g, "function_name", None), "conds": conds,
+                            "v": tree(st.return_expr, bframe, benv, depth + 1)}
+                else:
+                    return None                 # 그 밖의 문장(상태 쓰기·emit·지역 선언만 등) — 펼치지 않는다
+            succ = list(G.successors(n))
+            if getattr(n, "condition_node", False):
+                if getattr(n, "condition_node_type", None) not in ("require", "assert"):
+                    return None                 # 갈래·루프
+                conds.append(tree(n.condition_expr, bframe, benv, depth + 1))
+                succ = [v for v in succ if (G.get_edge_data(n, v) or {}).get("condition") is True]
+            else:
+                succ = [v for v in succ if v is not err]
+            if len(succ) != 1 or succ[0] in ends:
+                return None                     # return 없이 끝나는 본문·여러 갈래
+            n = succ[0]
+        return None
+
+    frame_depth = [0]
+    cond_start = len(conditions_out) if conditions_out is not None else 0
+    enqueue(fcfg, {p: (p, "Param") for p in params}, lib_of(fcfg), 0)
+    _yul_seen: set = set()
+    while queue:
+        f, frame, depth = queue.pop(0)
+        frame_depth[0] = depth
+        if id(f) not in _yul_seen:
+            # (2026-12-12 사용자 결정, DECISIONS 27-41·27-42 — LOG_impl I-61) footprint 함수의 Yul: 해석기가 거부할 종류(정적 unsupported)와
+            #   전역값 builtin(chainid 등 — GlobalVar 칸). 판정은 YulEval 과 같은 표·순서(yul_builtin_kind)로 한다.
+            _yul_seen.add(id(f))
+            for _kind, _name in _yul_footprint_items(f):
+                if _kind == "global":
+                    globals_used.add(_name)
+                elif yul_out is not None:
+                    yul_out.append({"fn": getattr(f, "function_name", None) or getattr(f, "name", None), "kind": _kind, "what": _name})
+        for n in f.graph.nodes():
+            scan_node(n, frame, f)
+            if conditions_out is not None:
+                try:
+                    collect_conditions(n, frame, depth, f)
+                except Exception:               # noqa: BLE001  수집은 보조 — 슬롯 도출을 막지 않는다
+                    pass
+        modifiers_of(f, frame, depth)
+    finalize_entry_eq()                         # (2026-12-10) 모든 호출 문맥이 모인 뒤 — 동등 키의 "먼저 쓰임" 판정
+    if conditions_out is not None:
+        # (B-27-12) 호출 문맥이 모두 모인 뒤에 펼친다 — 같은 callee 문맥을 나중에 다른 지점에서 부른 것도 합쳐진다
+        for c in conditions_out[cond_start:]:
+            w = c.pop("_wb", None)
+            if w is not None:
+                c["written_before"] = sorted(flatten_pre(w[0]) | w[1])
+
+    # ── intent 가 참조하는 진입 값 (2026-10-23, M8) ───────────────────
+    #   함수가 읽지 않고 intent 만 참조하는 상태변수도 진입 값이 있어야 한다 — 버그가 "함수가 그 변수를 갱신하지 않는다"
+    #   이면 그 변수는 @Post 에만 나온다(SwordCrowdsale `weiRaised(Entry) > weiRaised(Exit)`). 슬롯이 없으면 진입 값이 ⊤ 라
+    #   Entry/Exit 가 같은 값이라는 것을 도메인이 모른다. 대상: 상태변수(스칼라·접근 경로)·전역. 지역변수는 입력이 아니다.
+    _AP = _re.compile(r"(?<![\w$.])([A-Za-z_]\w*)((?:\[[^\[\]]+\]|\.[A-Za-z_]\w*)*)")
+    _ok_index = set(params) | set(statevars) | {"msg", "block", "tx", "this", "address", "true", "false"}
+    for text in intent_texts or ():
+        t = _re.sub(r"\(\s*(?:Entry|Exit|Before|After)\s*\)", "", text or "")
+        if _re.search(r"address\s*\(\s*this\s*\)\s*\.\s*balance", t):
+            globals_used.add("address(this).balance")
+        for m in _AP.finditer(t):
+            root, tail = m.group(1), m.group(2).replace(" ", "")
+            if root in ("msg", "block", "tx"):
+                mm = _re.match(r"\.([A-Za-z_]\w*)", tail)
+                if mm:
+                    globals_used.add(f"{root}.{mm.group(1)}")
+                continue
+            if root not in statevars:
+                continue
+            if not tail:
+                scalars.add(root)
+                continue
+            if not all(_idents_in(ix) <= _ok_index for ix in _index_texts(root + tail)):
+                continue                       # 인덱스가 지역변수 등 — 진입 시점 입력 경로가 아니다
+            compound.setdefault(root + tail, "StateVar")
+
+    # ── 슬롯 만들기 ───────────────────────────────────────────────
+    def root_obj(label, cls):
+        r = label_root_name(label)
+        return statevars.get(r) if cls == "StateVar" else param_objs.get(r)
+
+    compound_members: set = set()          # (I-35) compound 라벨을 펼친 멤버 칸 — distinctFrom 출력 조건(`key in compound`)에 같이 본다
+
+    def emit_path(label, cls, obj, depth=0):
+        """경로 슬롯 + 구조체면 멤버 leaf 로 펼침."""
+        kind = "StateVar" if cls == "StateVar" else "Param"
+        if isinstance(obj, StructVariable) and depth < 3 and obj.members:
+            # (2026-12-04 사용자 승인, D1) struct 의 값 = 멤버들 — 멤버 leaf 만 칸이다. 예전엔 struct 자체도 칸(opaque "array")으로
+            #   남아 채울 수 없는 컨테이너 칸이 됐고 케이스가 partial 이 됐다. 3 단계보다 깊으면 예전처럼 통째 칸.
+            for mname, mobj in obj.members.items():
+                ml = f"{label}.{mname}"
+                # (2026-12-12 사용자 승인, LOG_impl I-35 — 검증 세션 의견) struct 라벨의 키 메타를 멤버 칸에 넘긴다: 동등 키(entry_eq,
+                #   None = 일부러 안 바꿈도 그대로)·반복 머리(loop_meta)·키 단위 먼저 쓰임 조건(eq_distinct — 쌍은 index 안 경로라 멤버와
+                #   무관해 그대로). 예전엔 add() 가 멤버 키로만 찾아 `…configuration` 의 loopIndex 가 `…configuration.data` 에서 빠졌고,
+                #   생성기가 callee 지역 자리표시자(`vars.i`) 키를 엔진에 넘겼다(Pool, d2-a.14 첫 생성). 멤버 이름만 붙이므로 index 판정은 그대로다.
+                if label in entry_eq and ml not in entry_eq:
+                    entry_eq[ml] = (entry_eq[label] + "." + mname) if entry_eq[label] else None
+                ekl = entry_eq.get(label) or label
+                ekm = entry_eq.get(ml) or ml
+                if ekl in loop_meta and ekm not in loop_meta:
+                    loop_meta[ekm] = loop_meta[ekl]
+                if ekl in eq_distinct and ekm not in eq_distinct:
+                    eq_distinct[ekm] = eq_distinct[ekl]
+                if label in compound or label in compound_members:
+                    compound_members.add(ml)
+                emit_path(ml, cls, mobj, depth + 1)
+            return
+        if obj is None:
+            vk = ("interval", False, False, 256)
+        else:
+            vk = _valuekind_of(getattr(obj, "typeInfo", None), type(obj).__name__)
+        add(kind, label, vk)
+
+    seen_keys: set = set()
+
+    def add_slot(s):
+        if s.key not in seen_keys:
+            seen_keys.add(s.key)
+            slots.append(s)
+
+    def add(kind, key, vk):
+        if key in seen_keys:
+            return
+        seen_keys.add(key)
+        v, opaque, signed, bits = vk
+        idx = _index_texts(key) if kind in ("StateVar", "Param") else []
+        req = any(_idents_in(t) & target_locals for t in idx)
+        info = _container_info(key, statevars if kind == "StateVar" else param_objs) if idx else {}
+        # (2026-12-10, §2) 반복 index — 키 = 반복 머리(init·step·op·끝 값)로 정해지는 값마다의 칸. 사용자는 (+)로, 생성기는 그 값들로 만든다.
+        ek0 = entry_eq.get(key) or key
+        lm = loop_meta.get(ek0) if ek0 in loop_meta else None
+        if lm:
+            req = True
+            info["loopIndex"] = lm
+            if ek0 != key:
+                info["entryKey"] = ek0
+        if eq_distinct.get(ek0) and (ek0 != key or key in compound or key in compound_members):
+            info["distinctFrom"] = eq_distinct[ek0]     # (Tribe) 동등 키의 조건 — 읽는 경로 ≠ 먼저 쓰인 경로
+        if info and all(_constant_index(t) for t in idx):
+            pass                        # index 가 전부 리터럴(`nodes[1]`, `xs[1]`) — 이미 구체 칸이다(값 방식의 칸)
+        elif info.get("containerKind") == "mapping":
+            # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.1) 키 = **진입 시점에 그 식이 가리키는 칸** — index 가 함수 안에서 바뀌어도
+            #   제약은 진입 칸에 남으므로 거부하지 않는다(예전: "index 가 함수 안에서 바뀐다" 로 변수 방식 거부).
+            if req and lm:
+                info.update(varMode=False, varModeReason="index 가 반복 변수다 — 반복 값마다 구체 키로 입력한다(loopIndex)")
+            elif req:
+                info.update(varMode=False, varModeReason="index 가 함수 지역변수라 진입 시점 값이 없다")
+                if entry_eq.get(key) and entry_eq[key] != key:
+                    info["entryKey"] = entry_eq[key]    # (2026-12-10) 지역변수 정의를 따라간 진입 시점 동등 키
+            elif any(_index_has_call(t, type_names) for t in idx):
+                # (2026-11-27 사용자 결정 (가)) index 에 함수 호출 — 진입 시점에 칸을 정하지 않는다(값 방식으로만)
+                info.update(varMode=False, varModeReason="index 에 함수 호출이 있어 진입 시점에 칸을 정할 수 없다")
+                if entry_eq.get(key):
+                    info["entryKey"] = entry_eq[key]    # (2026-12-02) 진입 시점 동등 키 — 이 키로 넣으면 된다
+            else:
+                info.update(varMode=True)
+        elif info.get("containerKind") in ("array", "static-array"):
+            info.update(varMode=False, varModeReason="배열은 원소 목록으로 입력한다")
+        if v == "enum" and kind in ("StateVar", "Param"):
+            r0, accs0 = _parse_label(key)
+            root0 = (statevars if kind == "StateVar" else param_objs).get(r0)
+            et = _type_at(getattr(root0, "typeInfo", None), accs0) if root0 is not None else None
+            ed = getattr(et, "enumDef", None)
+            if ed is not None:
+                info["enumMembers"] = list(ed.members)
+        if kind == "IReturn":
+            _sk = IReturnKey.split_key(key)
+            n_sites = len(site_ids.get(f"{_sk[0]}.{_sk[1]}()", ())) if _sk else 0
+            if n_sites > 1:
+                info["ireturnSites"] = n_sites
+        slots.append(DebugSlot(kind=kind, key=key, label=key, valueKind=v,
+                               opaque=bool(opaque), signed=signed, bits=bits,
+                               specializable=bool(idx), requiresIndex=req, **info))
+
+    # 1) 파라미터 — 타입대로, 복합이면 멤버 leaf 까지
+    for p in params:
+        po = param_objs.get(p)
+        pt = getattr(po, "typeInfo", None)
+        if getattr(pt, "dataLocation", None) == "storage" and getattr(pt, "typeCategory", None) in ("struct", "array", "mapping"):
+            # (2026-11-27) 타깃 자신의 storage 파라미터 — 가리킬 곳(기본 = 별도 칸). 별도 칸이면 아래 멤버 슬롯이 그 칸의 값이다
+            add_slot(DebugSlot(kind="Param", key=p, label=p, valueKind="location",
+                               locationOptions=_location_options(pt, statevars),
+                               locationIndexHints=_location_index_hints(pt, statevars, params, param_objs)))
+        if isinstance(po, StructVariable):
+            emit_path(p, "Param", po)
+        else:
+            add("Param", p, _valuekind_of(getattr(po, "typeInfo", None), type(po).__name__, p) if po is not None
+                else ("interval", False, False, 256))
+
+    # 2) 상태변수 스칼라 — 타깃 본문 텍스트 참조 ∪ footprint 참조. 인터페이스 핸들은 주소 값 슬롯
+    compound_roots = {label_root_name(l) for l, c in compound.items() if c == "StateVar"}
+    for name, var in statevars.items():
+        # (2026-12-10, KNOWN_ISSUES I33) 원소 접근 칸이 있어도, 어느 칸으로도 옮길 수 없는 접근이 남은 뿌리는 전체 칸을 남긴다 — 그 칸이
+        #   "옮길 수 없는 접근이 있다" 는 표시다(생성기는 채우지 못해 partial). 예전엔 구체 키 칸(죽은 코드의 것이라도)이 생기면 사라졌다.
+        if name in compound_roots and name not in untranslatable_roots and not isinstance(var, StructVariable) and \
+                getattr(getattr(var, "typeInfo", None), "typeCategory", None) in ("mapping", "array"):
+            continue
+        # (2026-12-12, LOG_impl I-64 — VERIFY_R-03 §2 BSB) struct 뿌리도 같다: 번역된 멤버 접근 칸이 있고, 옮길 수 없는 접근이 없고, 통째로
+        #   읽지도 않으면(scalars 아님) 본문 글자 참조만으로 모든 멤버 전체 칸을 내지 않는다. 예전엔 타깃 본문의 `holders.contains(x)`
+        #   글자 때문에 `holders._inner._indexes`·`_values` 전체 칸이 생겼다(키 칸은 따로 있음 — 채울 수 없는 칸으로 partial).
+        if isinstance(var, StructVariable) and name in compound_roots and name not in untranslatable_roots and name not in scalars:
+            continue
+        if not (name in scalars or (func_src and _referenced(name, func_src))):
+            continue
+        if isinstance(var, StructVariable):
+            emit_path(name, "StateVar", var)
+            continue
+        add("StateVar", name, _valuekind_of(getattr(var, "typeInfo", None), type(var).__name__, name))
+
+    # 3) 접근 경로 슬롯
+    for label, cls in list(compound.items()):
+        dt = dyn_trunc(label, cls)
+        if dt is not None:
+            # (I-25) scan 밖에서 들어온 라벨(intent 경로·옮길 수 없던 callee 접근의 동등 라벨)도 동적 배열 칸으로
+            note_dyn_literal(dt)
+            if entry_eq.get(label) and dt[0] not in entry_eq:
+                et = dyn_trunc(entry_eq[label], cls)
+                entry_eq[dt[0]] = et[0] if et is not None else None
+            label = dt[0]
+            if label in seen_keys:
+                continue
+        r, accs = _parse_label(label)
+        ro = root_obj(label, cls)
+        if not isinstance(ro, (StructVariable, MappingVariable, ArrayVariable)):
+            continue                    # 스칼라 루트의 멤버(`to.balance` 등)는 저장소 경로가 아니다
+        # (2026-12-03 사용자 승인) 저장 위치는 struct 필드 멤버와 mapping·배열 index 로만 이어진다 — 인터페이스·주소·함수 값의 멤버
+        #   (`pool.token.transfer.selector`, `.code`)에서 위치가 끝난다. 타입을 따라 위치인 가장 긴 앞부분까지만 남긴다.
+        #   `.length` 는 아래에서 따로 다룬다.
+        keep, t = 0, getattr(ro, "typeInfo", None)
+        for i, (k, x) in enumerate(accs):
+            if k == "member" and x == "length" and i == len(accs) - 1:
+                keep = len(accs)
+                break
+            nt = _type_at(t, [(k, x)])
+            if nt is None:
+                break
+            t, keep = nt, i + 1
+        if keep < len(accs):
+            if keep == 0:
+                continue
+            label = _join_label(r, accs[:keep])
+            accs = accs[:keep]
+            if label in compound or label in seen_keys:
+                continue
+        if accs and accs[-1] == ("member", "length"):
+            # (2026-11-27) 동적 배열의 길이 = 입력한 원소 수 — 따로 입력하지 않는다(ROADMAP 결정 4).
+            #   값이 아니라 **타입**으로 판정한다 — mapping 을 지나는 경로(`h[o]._inner._entries.length`)는 칸이 없어 값으로 못 찾는다.
+            bt = _type_at(getattr(ro, "typeInfo", None), accs[:-1])
+            if getattr(bt, "typeCategory", None) == "array" and bt.isDynamicArray:
+                # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.2) 길이만 읽어도 그 배열은 입력 대상이다 — 배열 슬롯(원소 추가·"빈 배열")을 낸다.
+                #   예전엔 슬롯이 없어 원소도 빈 배열도 넣을 수 없었다(진입 길이는 입력이 있으면 0, 없으면 ⊤ 로 갈렸다).
+                arr_label = label[: label.rfind(".length")]
+                emit_path(arr_label, cls, _navigate(ro, accs[:-1]))
+                continue
+        emit_path(label, cls, _navigate(ro, accs))
+
+    # 4) 글로벌 — 기존 등록(usage_sites) ∪ footprint 에서 쓰인 것
+    globs = (getattr(ccf, "globals", {}) if ccf is not None else {}) or {}
+    for g, gvar in (globs.items() if hasattr(globs, "items") else ((x, None) for x in globs)):
+        sites = getattr(gvar, "usage_sites", None)
+        if (func_name in sites) if sites else _referenced(g, func_src):
+            globals_used.add(g)
+    for g in sorted(globals_used):
+        gvar = globs.get(g) if hasattr(globs, "get") else None
+        add("GlobalVar", g, _valuekind_of(getattr(gvar, "typeInfo", None), type(gvar).__name__, g))
+
+    # 5) @IReturn — 스캔 ∪ registry. 튜플 반환이면 원소별 `[k]`
+    _handles = _interface_handles(fcfg, interface_names)
+    for key in getattr(fcfg, "ireturn_registry", {}) or {}:
+        # (2026-11-27) 입력 키 = (수신자 원문 | `IFace(..)`, 함수 이름, 반환값 접근)
+        recv, fname, chain = key[0], key[1], (key[2] if len(key) > 2 else ())
+        label = f"{recv}.{fname}()" + _ireturn_chain_text(chain)
+        ireturn_labels.add(label)
+        if label not in ireturn_meta:
+            m = _re.fullmatch(r"([A-Za-z_$][\w$]*)\(.*\)", recv)
+            tn = (m.group(1) if m and m.group(1) in interface_names else None) or ext_roots.get(recv) or \
+                _handles.get(recv) or (getattr(fcfg, "interface_var_types", None) or {}).get(recv)
+            if tn:
+                ireturn_meta[label] = (tn, fname)
+
+    def ireturn_rejected(label: str) -> bool:
+        """IReturn 슬롯이 **아닌가**: 받는 쪽 타입(부모 포함)이 그 이름의 view/pure 함수를 선언하지 않았다.
+        (2026-10-23, M5) 예전엔 fail-open(못 찾으면 통과)이라 using-for 라이브러리 함수
+        `ERC20(token).safeTransfer(..)`(62_H_10) 가 IReturn 슬롯이 됐다 — 그 타입의 멤버가 아니므로 외부 호출이 아니다."""
+        fcs = ireturn_cands(label)
+        if not fcs:
+            return True
+        return all(getattr(c, "mutability", None) not in ("view", "pure") for c in fcs)
+
+    def ireturn_cands(label):
+        meta = ireturn_meta.get(label)
+        if meta is None:
+            return []
+        tn, fn = meta
+        out, seen, todo = [], set(), [tn]
+        while todo:                                  # 인터페이스 상속 체인(IVaultGovernance ← ILpIssuerGovernance)
+            nm = todo.pop(0)
+            if nm in seen:
+                continue
+            seen.add(nm)
+            cfg = contract_cfgs.get(nm)
+            if cfg is None:
+                continue
+            sub = (getattr(cfg, "functions", {}) or {}).get(fn) or {}
+            out.extend(sub.values() if isinstance(sub, dict) else [sub])
+            todo.extend(getattr(cfg, "parent_contracts", None) or [])
+        return out
+
+    def ret_struct_def(t):
+        """struct 반환 타입의 정의."""
+        return t.structDef if getattr(t, "typeCategory", None) == "struct" else None
+
+    def add_ireturn(label, t, depth=0):
+        """(2026-10-23, M6) struct 반환은 멤버 leaf 까지 펼친다 — `p = vg.delayedStrategyParams(n); p.managementFee` 처럼
+        반환값을 통째로 받으면 접근식에 멤버가 없어 struct 전체 슬롯 하나만 생겼다(58_H_02). leaf 값 종류는 타입대로
+        (예전엔 언제나 interval — 주소 반환도)."""
+        sd = ret_struct_def(t)
+        if sd is not None and depth < 4 and isinstance(getattr(sd, "members", None), dict):
+            for m, mt in sd.members.items():
+                add_ireturn(f"{label}.{m}", mt, depth + 1)
+            return
+        add("IReturn", label, _valuekind_of(t, "", label) if t is not None else ("interval", True, None, None))
+
+    for label in sorted(ireturn_labels):
+        if ireturn_rejected(label):
+            continue
+        cands = ireturn_cands(label)
+        arity = max((len(getattr(c, "return_types", []) or []) for c in cands), default=1)
+        if arity > 1 and not label.endswith("]"):
+            # (2026-11-27) 원소 슬롯은 그 원소의 반환 타입대로(폭·부호·값 종류) — 예전엔 언제나 256 비트 interval 이라
+            #   `uint40` 원소에 전 범위 입력이 들어가면 변환 오류였다(BorrowLogic getSupplyData)
+            rts_ = list(getattr(cands[0], "return_types", []) or []) if cands else []
+            for k in range(arity):
+                tk = rts_[k] if k < len(rts_) else None
+                add_ireturn(f"{label}[{k}]", tk)
+            continue
+        # 반환 타입 → 라벨의 호출 뒤 멤버 체인(`().a.b`)을 따라간 타입. 그 뒤에 또 호출이 있으면 타입을 정하지 않는다.
+        rts = list(getattr(cands[0], "return_types", []) or []) if cands else []
+        t = rts[0] if len(rts) == 1 else None
+        # (2026-11-27) 수신자의 `()`(`IFace().f()`) 와 구분 — 키 규칙대로 자른다
+        _sk = IReturnKey.split_key(label)
+        tail = _sk[2] if _sk else ""
+        if t is not None and _re.fullmatch(r"(?:\.[A-Za-z_]\w*)*", tail):
+            for m in [x for x in tail.split(".") if x]:
+                sd = ret_struct_def(t)
+                t = sd.members.get(m) if sd is not None and isinstance(sd.members, dict) else None
+                if t is None:
+                    break
+        else:
+            t = None
+        add_ireturn(label, t)
+    # (2026-12-11, I-25) 동적 배열 칸이 리터럴 index(`values[5]`)로 접근되면 원소를 그만큼 넣어야 그 접근이 범위 안이다 —
+    #   structure() 가 원소 입력 정보(arrayElements)에 `minLength` 로 합친다(생성기 원소 수 = max(기본, minLength)).
+    finalize_audit([x.key for x in slots])      # (I-31 보완) 감사 기록의 끝 판정 — 칸 목록은 바꾸지 않는다
+    for s in slots:
+        if s.valueKind != "array":
+            continue
+        if s.kind == "StateVar" and s.key in stale_roots and s.key not in untrans_genuine and                 getattr(getattr(statevars.get(s.key), "typeInfo", None), "typeCategory", None) == "mapping" and not s.varModeReason:
+            # (2026-12-11 사용자 결정, LOG_impl I-29) 27-22 의 먼저 쓰임 판정으로만 남은 mapping 전체 칸 — whole_mapping 과 구별되는 빈칸 사유로
+            #   센다(KNOWN_ISSUES I37 — must-write 없이 생기는 과대 partial 이 섞여 있다. 전체 데이터셋에서 건수를 보고 고칠지 정한다).
+            s.varModeReason = "진입 시점 키의 index 가 접근 전에 쓰였을 수 있다 — 진입 칸이 그 접근을 덮지 않는다(DECISIONS 27-22)"
+        if s.key in dyn_nofmt:
+            s.arrayElements = {"noFormat": True}    # (I-27) structure() 가 원소 형식을 붙이지 않는다 → 생성기 unfilled(tool)
+            s.varModeReason = "배열 원소 안에 mapping 이 있고 그 접근을 진입 이름으로 옮길 수 없다 — 원소 입력 형식이 받지 못한다(KNOWN_ISSUES I38)"
+            continue
+        mins = {tp: n for tp, n in dyn_min_len.items() if tp == s.key or tp.startswith(s.key + "[]")}
+        if mins:
+            s.arrayElements = {"minLengths": mins}
+    return slots
+
+
+def _is_condition_header(code: str) -> bool:
+    """body 를 가진 조건 헤더(if/while/for/else-if) — modify 시 in-place(body 보존) 대상.
+    require/assert(body 없음)·단순 statement 는 delete+add 로 처리하므로 제외."""
+    t = code.strip()
+    # (2026-12-04, I27) do-while 꼬리 `} while (c);` — 조건만 바뀐 수정은 in-place. delete+add 로 가면 그 줄의 첫 노드인
+    #   do_end 를 지워 루프가 깨진다.
+    if _re.match(r"^\}?\s*while\s*\(.*\)\s*;$", t):
+        return True
+    return ("{" in t) and t.startswith(
+        ("if ", "if(", "while ", "while(", "for ", "for(", "else if", "} else if"))
+
+
+def _struct_enum_body_lines(source: str) -> set:
+    """(2026-11-30) source 에서 struct·enum 본문 안(헤더 줄 제외)의 줄 번호(1부터). 문자열·주석 안의 괄호는 건너뛴다."""
+    import re as _re
+    out, stack, depth_line = set(), [], []
+    in_block_comment = False
+    for ln, line in enumerate(source.split("\n"), 1):
+        if stack and stack[-1]:
+            out.add(ln)
+        header = bool(_re.match(r"\s*(struct|enum)\b", line))
+        i, n = 0, len(line)
+        while i < n:
+            ch = line[i]
+            if in_block_comment:
+                if line.startswith("*/", i):
+                    in_block_comment = False
+                    i += 1
+            elif line.startswith("//", i):
+                break
+            elif line.startswith("/*", i):
+                in_block_comment = True
+                i += 1
+            elif ch in "\"'":
+                j = line.find(ch, i + 1)
+                i = n if j < 0 else j
+            elif ch == "{":
+                stack.append(header)
+                header = False
+            elif ch == "}" and stack:
+                stack.pop()
+            i += 1
+    return out
+
+
+def _op_line(op) -> int:
+    if op is None:
+        return -1
+    return op["startLine"] if isinstance(op, dict) else op.start
+
+
+def _op_where(op) -> str:
+    if op is None:
+        return "?"
+    if isinstance(op, dict):
+        return f"line {op['startLine']} `{op['code'].strip()[:60]}`"
+    return f"{op.event} line {op.start} ({op.kind}) `{op.code.strip()[:60]}`"
+
+
+class IncrementalSurgeryError(RuntimeError):
+    """증분 편집(CFG 수술) 실패 또는 미지원 — fail loud (2026-10-22 사용자 결정: 전체 재빌드 폴백 폐기).
+    변경은 후보(세션 사본)에만 적용되므로 실패해도 마지막 정상 상태는 그대로다(EngineSession._run_transaction)."""
+
+
+def _is_risky_op(op) -> bool:
+    """증분 수술 **미지원** 편집 — try-catch / do-while(통삭제 전제) + break/continue 삭제·수정.
+    (예전엔 full-rebuild 안전망으로 보냈다. 지금은 IncrementalSurgeryError 로 거부한다.)"""
+    t = op.code.strip()
+    if op.kind in ("break", "continue", "catch"):
+        return True
+    return t.startswith(("do ", "do{", "try ", "try{", "} catch", "catch"))
+
+
+def _values_key(debug_values: dict[str, RangeValue], scope: Optional["Scope"] = None) -> str:
+    """(타깃 함수, debug 값 묶음) → states 캐시 키. evaluate 가 심고 verify 가 찾는다.
+    ★ (Phase 1a) 스코프 포함 — 예전 키는 값만이라, 다른 함수를 같은 값으로 돌린 states 를 재사용했다."""
+    sc = (scope.contract, scope.function) if scope is not None else ("", "")
+    return repr((sc, sorted((k, tuple(sorted(v.items()))) for k, v in debug_values.items())))
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Root A — 타겟 분석 세션 (결정론 코어)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+class EngineSession:
+    """타겟 1개에 대한 분석 세션.
+
+    내부: SolidityAnalyzer 1개 보유(Analyzer/SolidityAnalyzer.py:13) +
+          프로젝트 deps 1회 로드(Dependencies.main.load_project_deps — CLI 와 공용).
+          debug 적용은 DebugBatchManager(Analyzer/DebugUnitAnalyzer.py:33) snapshot/restore 로 감쌈.
+    """
+
+    def __init__(self, deps_root: Optional[str] = None, exclude: tuple[str, ...] = ()) -> None:
+        from Analyzer.SolidityAnalyzer import SolidityAnalyzer
+        from Analyzer.DebugUnitAnalyzer import DebugBatchManager
+
+        self._sa = SolidityAnalyzer()
+        self._ca = self._sa.contract_analyzer
+        self._batch = DebugBatchManager(self._ca, self._ca.snapman)
+        # states 보존: interpret_function_cfg_for_debug 내부 restore(Engine.py) 직전에
+        #   Engine 이 계산된 states fcfg 를 freeze 하도록 게이트 on.
+        self._ca._capture_debug_fcfg = True
+
+        self._scope: Optional[Scope] = None
+        # (2026-10-28, 6차 검토 C9) overload 지정용 타깃 파라미터 타입. None 이면 이름만으로 고른다
+        #   (= 먼저 등록된 overload). `_last_resolution` 에 무엇이 선택됐는지 남는다.
+        self._target_param_types: Optional[list[str]] = None
+        self._last_resolution: Optional[dict] = None
+        self._slots: dict[str, DebugSlot] = {}  # key → slot (evaluate 가 kind 조회)
+        self._last_debug_values: dict[str, RangeValue] = {}  # 마지막 적용 debug 값(verify 재해석용)
+        self._last_value_errors: list[Diagnostic] = []       # 마지막 debug 값 입력 오류(Fix A)
+        self._last_intent_errors: list[Diagnostic] = []      # 마지막 intent 파싱/처리 오류(Fix B, crash 대신)
+        self._intents: list[IntentItem] = []                 # 현재 등록된 intent
+        # values_version → freeze 된 fcfg (Stage1 states 캐시). 키는 debug 값 직렬화 해시.
+        self._states_cache: dict[str, object] = {}
+        self._prev_records: list[dict] = []  # B1 증분 diff 기준 (마지막 적용 records)
+        # 프로젝트 단위 deps 로드(@IReturn/cross-contract 해소) — CLI(main.load_dependencies)와 같은 로더.
+        #   2026-10-22: DepSpec 이름으로 전역 objectfile 에서 선별 로드하던 방식 폐기(전역 공용 트리 삭제).
+        #   deps_root 가 없으면 의존성 없이 동작(타깃이 의존성을 참조하면 분석 시점에 명시적 오류).
+        self._deps_root = deps_root
+        self._deps_exclude = tuple(exclude)
+        self._solc_project = None            # solc 게이트용 의존성 원본 (첫 검사 때 읽는다)
+        # (2026-10-22) 에디터의 **현재** 소스 오류. 비어 있지 않으면 엔진 CFG 는 마지막 정상(committed) 버전이고
+        #   현재 소스와 다르다 → evaluate/verify 거부. 성공한 업데이트에서 비운다.
+        self._editor_errors: list[Diagnostic] = []
+        self._load_deps()
+        # (2026-10-22) 의존성만 올린 빈 세션 — **직접 바꾸지 않고 사본만 만든다**. 컨트랙트 수준 선언을 지우거나 고친
+        #   업데이트는 이 사본 위에서 현재 소스 전체를 새로 분석한다(_run_transaction(fresh=True)).
+        self._pristine = (self._sa, self._batch)
+        self._sa, self._batch = self._copy_pair(self._pristine)
+        self._ca = self._sa.contract_analyzer
+
+    def close(self) -> None:
+        """세션 리소스 해제. (현재는 참조 해제만.)"""
+        self._states_cache.clear()
+        self._scope = None
+
+    # ── 내부 드라이버 (simulate_inputs 의 코드-라인 경로, 콘솔 print 제거) ──────────
+
+    def _apply_code_record(self, code: str, s: int, e: int, ev: str,
+                           close_before: bool = False) -> None:
+        from Utils.Helper import ParserHelpers
+        from Utils.YulHelper import YulParserHelpers
+        from Analyzer.EnhancedSolidityVisitor import EnhancedSolidityVisitor
+        from Analyzer.EnhancedYulVisitor import EnhancedYulVisitor
+
+        # 프론트 event("update") → 엔진("modify") 매핑
+        ev = "modify" if ev == "update" else ev
+        self._sa.update_code(s, e, code, ev, close_before)
+
+        if not code.strip():
+            return
+        ctx = self._ca.get_current_context_type()
+        if ctx == "assembly":
+            tree = YulParserHelpers.generate_parse_tree(code)
+            EnhancedYulVisitor(self._ca).visit(tree)
+        else:
+            tree = ParserHelpers.generate_parse_tree(code, ctx, True)
+            EnhancedSolidityVisitor(self._ca).visit(tree)
+
+    def _select_overload(self, ccf, func: str, param_types: Optional[list[str]]):
+        """이름이 같은 FunctionCFG 들 중 하나를 고르고, **어떻게 골랐는지**를 함께 돌려준다.
+
+        `Utils/CFG` 의 저장 구조는 `name → {signature → FunctionCFG}` 라 overload 를 이미 구분하지만,
+        `get_function_cfg(name)` 을 param_types 없이 부르면 `next(iter(...))` 로 **먼저 등록된 하나**가
+        조용히 선택된다. 호출자가 모호성을 감지할 수 있도록 후보 목록을 항상 싣는다."""
+        sub = dict((getattr(ccf, "functions", {}) or {}).get(func) or {})
+        if len(sub) <= 1:
+            return ccf.get_function_cfg(func), {
+                "function": func, "signature": next(iter(sub), None),
+                "candidates": list(sub), "selected_by": "unique" if sub else "fallback"}
+        if param_types is None:
+            sig, fcfg = next(iter(sub.items()))
+            return fcfg, {"function": func, "signature": sig, "candidates": list(sub),
+                          "selected_by": "first_registered_ambiguous"}
+        want = _norm_sig(param_types)
+        hits = [(sig, fcfg) for sig, fcfg in sub.items() if _norm_sig(getattr(fcfg, "parameter_types", None) or []) == want]
+        if len(hits) == 1:
+            sig, fcfg = hits[0]
+            return fcfg, {"function": func, "signature": sig, "candidates": list(sub),
+                          "selected_by": "param_types"}
+        if len(hits) > 1:
+            raise ValueError(f"target function '{func}{want}' is ambiguous after type normalization — "
+                             f"candidates: {', '.join(s for s, _ in hits)}")
+        # 타입 어휘가 달라 못 맞춘 경우라도 인자 개수로 유일하게 좁혀지면 그걸로 본다.
+        by_arity = [(s, f) for s, f in sub.items()
+                    if len(getattr(f, "parameter_types", None) or []) == len(param_types)]
+        if len(by_arity) == 1:
+            sig, fcfg = by_arity[0]
+            return fcfg, {"function": func, "signature": sig, "candidates": list(sub),
+                          "selected_by": "arity"}
+        raise ValueError(f"target function '{func}{want}' matches no overload — "
+                         f"candidates: {', '.join(sub) or '(none)'}")
+
+    def _resolve_fcfg(self, contract: Optional[str], func: Optional[str],
+                      param_types: Optional[list[str]] = None):
+        """타겟 FunctionCFG 회수. contract/func 미지정 시 단일 후보를 추정.
+
+        ★ (2026-10-28, 6차 검토 C9) 예전엔 이름만 넘겨 overload 중 먼저 등록된 하나가 **조용히**
+          선택됐다. 데이터셋 실측(DAppSCAN 옵션 2′): T1 2,602 중 26개 이름에 56개 정의가 몰려 있어
+          30개 정의는 이름만으로 도달할 수 없고, 결과가 엉뚱한 시그니처에 귀속된다.
+          `param_types`(없으면 세션에 설정된 `_target_param_types`)로 시그니처를 지정할 수 있다."""
+        if param_types is None:
+            param_types = self._target_param_types
+        cfgs = self._ca.contract_cfgs
+        # (2026-10-23) 명시한 컨트랙트·함수가 없으면 오류. 예전엔 fcfg=None 을 돌려 evaluate/verify 가 **빈 결과**(노드 0개)를
+        #   냈다 — 케이스 메타데이터의 컨트랙트 이름이 틀린 51_H_02·60_H_01 이 오류 없이 판정 None 이었다.
+        if contract is not None and contract not in cfgs:
+            raise ValueError(f"target contract '{contract}' is not defined in the analyzed source")
+        if contract is not None and func is not None:
+            ccf0 = cfgs[contract]
+            if ccf0.get_function_cfg(func) is None:
+                raise ValueError(f"target function '{contract}.{func}' is not defined")
+        if contract is None:
+            # 의존성으로 로드된 ifc_/lib_/con_ 제외하고, 입력으로 빌드된 컨트랙트 우선.
+            candidates = [c for c in cfgs if c not in getattr(self._ca, "interface_names", set())]
+            contract = candidates[-1] if candidates else (next(iter(cfgs), None))
+        ccf = cfgs.get(contract)
+        if ccf is None:
+            self._last_resolution = None
+            return contract, func, None
+        if func is None:
+            names = [n for n, _ in ccf.iter_all_functions()] if hasattr(ccf, "iter_all_functions") else list(getattr(ccf, "functions", {}))
+            func = names[-1] if names else None
+        if not func:
+            self._last_resolution = None
+            return contract, func, None
+        fcfg, res = self._select_overload(ccf, func, param_types)
+        self._last_resolution = {"contract": contract, **res}
+        return contract, func, fcfg
+
+    def target_resolution(self) -> Optional[dict]:
+        """마지막 타깃 해석 기록 — `{contract, function, signature, candidates, selected_by}`.
+        `selected_by == "first_registered_ambiguous"` 면 overload 가 여럿인데 이름만으로 골랐다는 뜻이다
+        (실험 하네스가 이 경우를 결과에 표시해야 한다)."""
+        return self._last_resolution
+
+    def _set_context(self, fcfg, contract: str, func: str) -> None:
+        """타겟 함수 컨텍스트 수동 설정 (어노테이션을 소스에 삽입하지 않음 = 라인 밀림 없음)."""
+        self._ca.current_target_contract = contract
+        self._ca.current_target_function = func
+        self._ca.current_target_function_param_types = getattr(fcfg, "parameter_types", None)
+        self._ca.current_target_function_cfg = fcfg
+        self._ca.current_edit_event = "add"
+        body_lines = [n.src_line for n in fcfg.graph.nodes() if getattr(n, "src_line", None)]
+        line = max(body_lines) if body_lines else 1
+        self._ca.current_start_line = line
+        self._sa.current_start_line = line
+
+    def _attach_intents(self, fcfg, intents: list[IntentItem]) -> None:
+        """intent 를 live CFG 노드에 등록(파싱→process_during/process_post). 매번 fresh.
+        @During = 라인의 노드, @Post = exit 노드. 소스 삽입 없음(컨텍스트 수동)."""
+        from Utils.Helper import ParserHelpers
+        from Analyzer.EnhancedSolidityVisitor import EnhancedSolidityVisitor
+
+        # 기존 intent 비우기 (노드 + exit)
+        for n in fcfg.graph.nodes():
+            if hasattr(n, "intents"):
+                n.intents = []
+        # Fix B: intent 하나의 파싱/처리 실패가 전체 요청을 500 으로 죽이지 않게 per-intent 격리.
+        #   (debug 값 경로 _queue_debug_values 와 대칭 — 실패는 diagnostic 으로 수집·skip.)
+        errors: list[Diagnostic] = []
+        for it in intents:
+            kw = "@During" if it.scopeKind == "During" else "@Post"
+            if it.line is not None:
+                self._ca.current_start_line = it.line
+            code = f"{kw} {it.text}"
+            try:
+                tree = ParserHelpers.generate_parse_tree(code, "intentUnit")
+                v = EnhancedSolidityVisitor(self._ca)
+                v.intent_target = fcfg          # (2026-10-22) @Post = 이 함수의 EXIT, @During = 이 함수 안의 그 줄 노드
+                v.visit(tree)
+            except Exception as e:  # 파싱실패(문법위반)·처리실패 모두 흡수
+                errors.append(Diagnostic(line=(it.line or 0),
+                                         message=f"intent 무시됨 ({kw} {it.text}): {e}"))
+        self._last_intent_errors = errors
+
+    def _queue_debug_values(self, debug_values: dict[str, RangeValue]) -> int:
+        """debug 값 → 캐논 어노테이션 라인 → batch. 적용 개수 반환.
+        빈 경계는 슬롯 타입으로 치환(Fix B), 파싱 실패는 _last_value_errors 에 수집(Fix A, crash 대신)."""
+        from Utils.Helper import ParserHelpers
+        self._batch.reset()
+        applied = 0
+        errors: list[Diagnostic] = []
+        self._ca._pending_ref_bindings = {}
+        self._queued_keys = []
+        # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.4) "한 mapping 에 한 방식(섞기 금지)" 폐지 — 모든 키가 진입 시점의 구체 칸 하나로
+        #   풀리므로(규칙 B, Storage.assume_select) 섞어도 두 키는 반드시 같은 칸이거나 반드시 다른 칸이다. 같은 칸이면 값 검사.
+        # (2026-10-23) 디버그 입력은 **동시에** 성립하는 진입 제약이다 — 인덱스 슬롯(`m[i]`)이 위치를 고를 때 선택자(`i`)의
+        #   입력값이 이미 놓여 있어야 한다. 접근 경로가 얕은 것부터(`[` 개수) 놓아 입력 순서와 무관하게 만든다.
+        for key, val in sorted((debug_values or {}).items(), key=lambda kv: kv[0].count("[")):
+            slot = self.match_slot(key)
+            if slot is not None and slot.valueKind == "location":
+                if val.get("t") == "none" or (val.get("t") == "location" and not str(val.get("path") or "").strip()):
+                    continue            # 비움 = 별도 칸(기본)
+                path = str(val.get("path") or "").strip() if val.get("t") == "location" else None
+                err = None if path is not None else "storage 파라미터에는 위치를 준다"
+                if path:
+                    pr, pa = _parse_label(path)
+                    tmpl = [o for o in (slot.locationOptions or []) if _parse_label(o)[0] == pr
+                            and [(k, x if k != "index" else "") for k, x in _parse_label(o)[1]] == [(k, x if k != "index" else "") for k, x in pa]]
+                    locs = getattr(self, "_slot_locals", set()) or set()
+                    if not tmpl:
+                        err = f"`{path}` 는 이 파라미터가 가리킬 수 있는 위치(같은 타입의 상태변수)가 아니다"
+                    elif not all(_entry_index_ok(x, locs) and x for k, x in pa if k == "index"):
+                        err = f"`{path}` 의 index 는 진입 시점에 정해지는 식이어야 한다(파라미터·상태변수·리터럴)"
+                    else:
+                        # index 식의 이름 = 이 함수의 진입 이름(슬롯 루트)이거나 전역·타입 이름
+                        known = {_parse_label(k)[0] for k in self._slots} | {"msg", "block", "tx", "this", "address"}
+                        unknown = sorted(n for k, x in pa if k == "index" for n in _re.findall(r"(?<![\w$.])[A-Za-z_$][\w$]*", x)
+                                         if n not in known and not _re.fullmatch(r"u?int\d*|bytes\d*", n))
+                        if unknown:
+                            err = f"`{path}` 의 index 에 모르는 이름이 있다: {', '.join(unknown)}"
+                if err:
+                    errors.append(Diagnostic(line=0, severity="error", message=f"{key}: {err}"))
+                elif path:
+                    self._ca._pending_ref_bindings[key] = path
+                    applied += 1
+                continue
+            if _value_text(val) is None or (val.get("t") == "interval" and not str(val.get("lo", "")).strip()
+                                            and not str(val.get("hi", "")).strip()):
+                continue                                  # 빈 칸 = 입력 안 함
+            if slot is None:
+                errors.append(Diagnostic(line=0, message=f"{key}: 이 함수의 디버그 슬롯이 아니다", severity="error"))
+                continue
+            if slot.container and key == slot.key and not slot.varMode and slot.varModeReason:
+                errors.append(Diagnostic(line=0, severity="error",
+                                         message=f"{key}: 변수 방식으로 입력할 수 없다 ({slot.varModeReason}) — 칸을 지정해 입력"))
+                continue
+            if slot.key == key and slot.requiresIndex:
+                errors.append(Diagnostic(line=0, severity="error",
+                                         message=f"{key}: 인덱스가 함수 지역변수라 진입 시점 값이 없다 — 구체 인덱스로 지정"))
+                continue
+            # (2026-12-02, 규칙 A) 인덱스 변수(mapping 키 값에 영향을 주는 진입 이름)는 값 하나로만 — 범위면 이 입력만 거부
+            _ivn = key if slot.kind == "GlobalVar" else _parse_label(key)[0]
+            _ivk = None
+            if slot.kind in ("StateVar", "Param", "GlobalVar") and val.get("t") == "interval" and not _single_interval(val):
+                self._ensure_index_vars()               # (2026-12-02) 지연 계산 — 범위 입력이 실제로 올 때만
+                _ivk = self._index_kind_of(key, slot.kind)
+            if _ivk:
+                errors.append(Diagnostic(line=0, severity="error", inputVerdict="Invalid", inputReason="index_var_range",
+                                         message=f"{key}: `{_ivn}` 는 mapping 키 값에 영향을 주는 인덱스 변수라 값 하나로만 입력한다"
+                                                 f"(규칙 A, 경로: {_ivk})"))
+                continue
+            text, err = _debug_value_text(val, slot)
+            if err is not None:
+                errors.append(Diagnostic(line=(slot.line if slot and slot.line else 0),
+                                         message=f"{key}: {err}", severity="error"))
+                continue
+            if text is None:
+                continue
+            kw = _KIND_KW.get(slot.kind if slot else "Param", "@Param")
+            line = f"{kw} {key} = {text}"
+            # (2026-10-25) 입력 문법으로 읽을 수 없는 키는 그 슬롯의 입력 오류 — 예전엔 파서가 출력만 하고 진행해 visitor 가 죽었다.
+            syn = ParserHelpers.annotation_syntax_errors(line)
+            if syn:
+                errors.append(Diagnostic(line=(slot.line if slot and slot.line else 0), severity="error",
+                                         message=f"{key}: 디버그 입력 문법으로 읽을 수 없는 키다 ({'; '.join(syn)})"))
+                continue
+            self._batch.add(line)
+            self._queued_keys.append(key)
+            applied += 1
+        self._last_value_errors = errors
+        return applied
+
+    def _interpret(self):
+        """현재 _last_debug_values + _intents 로 1회 해석(P1) → freeze 된 states fcfg 반환.
+        intent 는 노드에 attach 돼 해석 중 inline 검증 → analysis_per_line 에 verdict 기록.
+        debug 값이 하나도 없으면 (None, None) — states/verdict 없음(프론트는 auto-fill 유도)."""
+        sc = self._scope or Scope(contract="", function="")
+        contract, func, fcfg = self._resolve_fcfg(sc.contract or None, sc.function or None)
+        if fcfg is None:
+            return None, None
+        self._scope = Scope(contract=contract or "", function=func or "")
+        self._set_context(fcfg, contract, func)
+        self._attach_intents(fcfg, self._intents)
+
+        applied = self._queue_debug_values(self._last_debug_values)
+        self._last_applied = applied
+        if applied == 0 and self._last_value_errors:
+            # 넣은 값이 전부 입력 오류 — 조용히 ⊤ 로 실행하지 않는다(오류만 보인다)
+            return fcfg, None
+        _w = self._index_warning() if getattr(self, "_index_vars", None) is not None else None
+        if _w is not None:
+            self._last_value_errors.append(_w)
+        # (2026-11-27) 입력 0개(오류 없음) = 모든 진입 값 ⊤ 로 해석한다. 예전엔 해석하지 않았다.
+
+        self._ca._frozen_debug_fcfg = None
+        self._batch.flush(target=fcfg)  # interpret(P1): states 계산 + inline intent 검증 → (restore 직전 freeze)
+        # (2026-12-01) 키 단위로 거부된 입력 → 진단(판정·사유). 나머지 입력은 적용된 상태로 해석됐다.
+        rej = getattr(self._batch, "rejected", {}) or {}
+        for i in sorted(rej):
+            ex = rej[i]
+            key = self._queued_keys[i] if i < len(self._queued_keys) else "?"
+            self._last_value_errors.append(Diagnostic(line=0, severity="error", message=f"{key}: {ex}",
+                                                      inputVerdict=ex.verdict, inputReason=ex.reason))
+        self._last_applied = applied - len(rej)
+        frozen = getattr(self._ca, "_frozen_debug_fcfg", None)
+        if frozen is None:
+            # fail-loud: freeze 안 됐으면 states 없음 → baseline 으로 덮지 않고 에러.
+            raise RuntimeError(
+                "interpret: 계산된 states freeze 실패(_frozen_debug_fcfg=None). "
+                "_capture_debug_fcfg 게이트 확인.")
+        return fcfg, frozen
+
+    # ── 결정론 코어 ──────────────────────────────────────────────────────────
+
+    def set_target_param_types(self, param_types: Optional[list[str]]) -> None:
+        """타깃 overload 를 시그니처로 못박는다(6차 검토 C9). `None` 이면 이름만으로 고른다
+        (= 먼저 등록된 overload). 세션 상태라 명시적으로 지워야 하므로, 요청마다 타깃을 싣는
+        호출자(HTTP 서버·실험 하네스)는 **매 요청 호출**해 이전 타깃의 값이 남지 않게 한다."""
+        self._target_param_types = list(param_types) if param_types is not None else None
+
+    def analyze(self, records: list[Record],
+                contract: Optional[str] = None, func: Optional[str] = None,
+                intents: Optional[list] = None,
+                param_types: Optional[list[str]] = None, source: Optional[str] = None) -> Structure:
+        """편집 delta records 를 누적 적용 → CFG 구조 + 빈 debug 슬롯. 값/상태 없음. [코드 편집 트리거]
+
+        입력 모델 (delta fragment, full-slice 아님):
+          * records = 최신 편집 delta (Monaco onChange → (startLine,endLine,code,event) 어댑터 산출).
+            키 입력 = 작은 fragment, paste = multi-line record 여러 개. 세션이 누적 코드를 보유.
+          * 통일 경로: slice_solidity(Dependencies/main.py:53) record 형식과 동일 → update_code 증분 적용.
+            = SolQDebug 증분("quick") 강점 유지. full-slice-per-change 는 그 강점을 버리므로 안 함.
+
+        게이트: 이 진입점에는 없다(전체 소스가 아니라 records 를 받는다) — `analyze_source`·`update` 가 검사한다.
+
+        실배선:
+          * records 를 update_code(SolidityAnalyzer.py:40) 경로로 적용해 visitor 가 CFG 구성.
+          * CFG 구조 추출: line_info[ln]["cfg_nodes"], CFGNode flags/cond_type/edges(Utils/CFG.py).
+          * debug_slots 도출(값 이전, 구조적):
+              StateVar = 상태변수 선언, Param = 함수 파라미터,
+              GlobalVar = static 화이트리스트, IReturn = 인터페이스 호출 statement 등장.
+          * 이 단계 nodes.state 는 빈 dict (값은 evaluate 가 채움).
+        주의: 어노테이션 라인은 records 에 없음. 슬롯 line 부착점은 CFGNode.src_line 으로 프론트가 유도.
+        """
+        # fail-loud: 드라이버 에러는 그대로 전파. 유저 코드 syntax 검증은 별도(추후 ANTLR
+        #   게이트가 누적 코드 파스 실패를 diagnostics 로 산출 — 버그 숨기는 catch-all 아님).
+        def apply(cur):
+            if source is not None:              # 줄 분석 전에 선언을 모은다(records 만 받으면 뒤에 선언된 타입을 모른다)
+                predeclare(self._sa, source)
+            for rec in records:
+                cur["op"] = rec
+                self._apply_code_record(rec["code"], rec["startLine"], rec["endLine"], rec["event"],
+                                        rec.get("closeBefore", False))
+        if intents is not None:
+            self._intents = list(intents)       # (2026-10-23, M8) 슬롯 도출이 intent 가 참조하는 진입 값도 본다
+        if param_types is not None:
+            self.set_target_param_types(param_types)
+        errs = self._run_transaction(apply)
+        if errs:
+            # 사용자 소스 오류 — 아무것도 반영하지 않는다(committed = 빈 세션). 다음 update 가 [] 와 diff 한다.
+            self._editor_errors = errs
+            return self.structure(contract, func, errs)
+        self._prev_records = list(records)  # B1 증분 diff 기준 (= committed records)
+        self._editor_errors = []
+        # 코드 변경 → 이전 states 캐시 전부 무효화 (analyze→evaluate→verify 체인 종속).
+        self._states_cache.clear()
+        return self.structure(contract, func, [])
+
+    def analyze_source(self, source: str, contract: Optional[str] = None,
+                       func: Optional[str] = None, intents: Optional[list] = None,
+                       param_types: Optional[list[str]] = None) -> Structure:
+        """전체 소스 → slice → analyze. 슬라이스 단계의 입력 전제 위반(SourceError)도 진단으로 돌려준다."""
+        from Dependencies.main import slice_solidity
+        if param_types is not None:
+            self.set_target_param_types(param_types)
+        errs = self._compile_errors(source)
+        if errs:
+            self._editor_errors = errs
+            return self.structure(contract, func, errs)
+        try:
+            records = slice_solidity(source)
+        except SourceError as ex:
+            self._editor_errors = [Diagnostic(line=ex.line if ex.line is not None else -1,
+                                              message=str(ex), category="semantic")]
+            return self.structure(contract, func, self._editor_errors)
+        return self.analyze(records, contract=contract, func=func, intents=intents, source=source)
+
+    def set_intents(self, intents: list, contract: Optional[str] = None, func: Optional[str] = None) -> Structure:
+        """(2026-10-23, M8) intent 만 바뀌었을 때 — CFG 는 그대로, 슬롯만 다시 도출한다(intent 가 참조하는 진입 값 슬롯)."""
+        self._intents = list(intents or [])
+        return self.structure(contract, func, list(getattr(self, "_editor_errors", []) or []))
+
+    def structure(self, contract: Optional[str] = None, func: Optional[str] = None,
+                  diagnostics: Optional[list] = None) -> Structure:
+        """현재 세션 상태(fcfg)를 Structure 로 직렬화. analyze/update 후 공용."""
+        if diagnostics and contract is not None and contract not in self._ca.contract_cfgs:
+            # 소스 오류로 아무것도 반영되지 않은 상태(빈 committed) — 대상이 없는 이유는 진단이 설명한다
+            self._scope = Scope(contract=contract, function=func or "")
+            return Structure(scope=self._scope, cfg=CFG(entry="ENTRY", exit="EXIT"),
+                             debug_slots=[], diagnostics=list(diagnostics))
+        contract, func, fcfg = self._resolve_fcfg(contract, func)
+        self._scope = Scope(contract=contract or "", function=func or "")
+        diags = diagnostics or []
+        if fcfg is None:
+            return Structure(scope=self._scope, cfg=CFG(entry="ENTRY", exit="EXIT"),
+                             debug_slots=[], diagnostics=diags)
+        cfg = _serialize_cfg(fcfg, self._ca.recorder, with_states=False,
+                             code_lines=self._sa.full_code_lines)
+        ccf = self._ca.contract_cfgs.get(contract) if contract else None
+        # 이 함수의 소스 텍스트만 슬라이스(상태변수/글로벌 사용 판정용) — 함수 CFG 라인 스팬 기준.
+        body_lines = [n.src_line for n in fcfg.graph.nodes() if getattr(n, "src_line", None)]
+        lo_ln, hi_ln = (min(body_lines), max(body_lines)) if body_lines else (0, 1 << 30)
+        func_src = "\n".join(r.get("code", "") for r in self._prev_records
+                             if lo_ln <= r.get("startLine", -1) <= hi_ln)
+        self._entry_conditions = []
+        self._slot_audit = []                   # (2026-12-11, I-31) 칸 덮기 감사 — slot_audit()
+        self._yul_static = []                   # (2026-12-12, DECISIONS 27-41) footprint 의 해석기 거부 Yul — yul_static()
+        slots = _derive_debug_slots(fcfg, ccf, func_src, func or "",
+                                    interface_names=getattr(self._ca, "interface_names", None),
+                                    contract_cfgs=getattr(self._ca, "contract_cfgs", None), an=self._ca,
+                                    intent_texts=[getattr(i, "text", "") for i in (getattr(self, "_intents", None) or [])],
+                                    conditions_out=self._entry_conditions, audit_out=self._slot_audit,
+                                    yul_out=self._yul_static)
+        # (2026-12-01) 배열 전체 슬롯에 원소 입력 정보 — match_slot 이 `key[0]`·`key[1].a` 를 원소 슬롯으로 받는다
+        self._whole_types = {}
+        self._root_types = {}
+        roots ={**{k: v for k, v in _all_state_vars(ccf, getattr(self._ca, "contract_cfgs", None)).items()},
+                 **(getattr(fcfg, "related_variables", {}) or {})} if ccf is not None else                 dict(getattr(fcfg, "related_variables", {}) or {})
+        for _r, _o in roots.items():
+            _t = getattr(_o, "typeInfo", None)
+            if _t is not None and getattr(_t, "typeCategory", None) in ("array", "mapping", "struct"):
+                self._root_types[_r] = _t
+        for sl in slots:
+            if sl.valueKind != "array":
+                continue
+            pre = sl.arrayElements or {}        # (I-25) 칸 도출이 붙인 `minLength`(리터럴 index 접근)
+            sl.arrayElements = None
+            _r, _accs = _parse_label(sl.key)
+            if _accs:
+                # (2026-12-04 사용자 승인, D1) 경로 끝의 배열(`accountAssets[redeemer]`, `s.members._inner._values`)에도 원소·길이 입력 —
+                #   match_slot(_element_slot)은 이미 그 원소 키를 받는다. 예전엔 루트 배열에만 붙여 경로 배열은 채울 수 없는 칸
+                #   ("mapping 전체 슬롯" 사유)으로 남았다. 경로의 index 가 진입 시점에 정해질 때만(지역변수·호출 index 는 기존 사유).
+                if sl.requiresIndex or getattr(sl, "varModeReason", None) or _r not in self._root_types:
+                    continue
+                t = _type_at(self._root_types[_r], _accs)
+            else:
+                t = getattr(roots.get(sl.key), "typeInfo", None)
+                if t is not None and getattr(t, "typeCategory", None) in ("array", "mapping"):
+                    self._whole_types[sl.key] = t
+            if t is not None and getattr(t, "typeCategory", None) == "array" and not pre.get("noFormat"):
+                # (I-27) 원소 입력 형식 — 원소 안 배열까지(subArrays, 원소마다 다시 + 로), 리터럴 index 접근의 최소 원소 수(minLength)
+                sch = _array_schema(t, mins=pre.get("minLengths") or {}, tmpl=sl.key)
+                if sch is not None and (sch["leaves"] or sch["subArrays"]):
+                    sl.arrayElements = sch
+        # (2026-12-02, 사용자 승인) 규칙 A 인덱스 변수 분석은 지연 계산 — structure 에서 돌리지 않는다.
+        #   범위 입력이 정수 슬롯에 실제로 들어올 때(_queue_debug_values) 또는 index_vars_info() 를 부를 때 한 번 계산해 캐시한다.
+        #   생성기는 index_vars_info() 를 오프라인으로 불러 결과를 케이스와 함께 저장한다(디버깅 지연 측정에 넣지 않는다).
+        self._index_ctx = (fcfg, ccf, slots)
+        self._index_vars = None
+        self._index_kinds = False
+        self._index_unknown = []
+        self._index_ms = 0.0
+        self._slots = {s.key: s for s in slots}
+        self._slot_locals = _declared_locals(fcfg) - set(getattr(fcfg, "parameters", []) or [])
+        return Structure(scope=self._scope, cfg=cfg, debug_slots=slots, diagnostics=diags)
+
+    def yul_static(self) -> list:
+        """(2026-12-12 사용자 결정, DECISIONS 27-41) 마지막 structure() 의 footprint(칸 도출이 따라간 callee, 깊이 ≤ 6)에서 해석기가
+        거부할 Yul 항목 [{fn, kind, what}] — 같은 (fn, kind, what) 은 한 번. 비어 있지 않으면 그 함수는 정적으로 unsupported(yul)."""
+        seen, out = set(), []
+        for r in getattr(self, "_yul_static", None) or []:
+            k = (r["fn"], r["kind"], r["what"])
+            if k not in seen:
+                seen.add(k)
+                out.append(dict(r))
+        return out
+
+    def slot_audit(self) -> list:
+        """(2026-12-11 사용자 승인, LOG_impl I-31 — evaluation/SLOT_COVERAGE_DEFINITION.md §4) 마지막 structure() 의 칸 덮기 감사 기록.
+        [{kind, fn, text, detail}] — kind 가 `dropped_` 로 시작하면 정의 §3 의 덮기 규칙을 어긴 자리(칸도 빈칸 표시도 없는 storage 접근).
+        같은 (kind, fn, text) 는 한 번만(호출 문맥·포인터 변형마다 같은 접근이 여러 번 기록된다)."""
+        seen, out = set(), []
+        for r in getattr(self, "_slot_audit", None) or []:
+            k = (r["kind"], r["fn"], r["text"])
+            if k not in seen:
+                seen.add(k)
+                out.append(dict(r))
+        return out
+
+    def index_vars_info(self) -> dict:
+        """(2026-12-02) 마지막 structure 함수의 규칙 A 인덱스 변수 — {"vars": {이름: direct|data|control}, "unknown": [...], "ms": 계산 시간}.
+        경로 종류까지 계산하고 슬롯에 `indexVar` 를 표시한다. 생성기·화면용(지연 계산, 결과 캐시)."""
+        self._ensure_index_vars(kinds=True)
+        return {"vars": dict(self._index_vars or {}), "unknown": list(self._index_unknown or []), "ms": self._index_ms}
+
+    def _index_warning(self) -> Optional[Diagnostic]:
+        if not getattr(self, "_index_unknown", None):
+            return None
+        # (2026-12-02, 검토 라운드 11) 규칙 A 분류가 완전하지 않다 — 인덱스 변수 표시·범위 거부가 빠졌을 수 있다
+        return Diagnostic(line=0, severity="warning", category="semantic",
+                          message="규칙 A 인덱스 변수 분석이 따라가지 못한 곳이 있다(인덱스 변수가 빠졌을 수 있음): "
+                                  + "; ".join(self._index_unknown[:5]) + (" …" if len(self._index_unknown) > 5 else ""))
+
+    def _ensure_index_vars(self, kinds: bool = False) -> None:
+        """지연 계산. kinds=False 면 입력 거부에 필요한 전체 분석만, True 면 경로 종류(직접·데이터)까지."""
+        ctx = getattr(self, "_index_ctx", None)
+        if ctx is None:
+            self._index_vars = self._index_vars or {}
+            return
+        if self._index_vars is not None and (self._index_kinds or not kinds):
+            return
+        self._mark_index_vars(*ctx, kinds=kinds)
+
+    def _mark_index_vars(self, fcfg, ccf, slots, kinds: bool = True) -> None:
+        """(2026-12-02, INPUT_KEY_MODEL_DESIGN §3.1 규칙 A) 인덱스 변수 분석(Analyzer/IndexDeps — 함수 단위 요약) → 슬롯에 `indexVar` 표시.
+        전체(제어 포함) 분석 하나로 인덱스 변수를 정한다. kinds 면 직접(지역변수를 따라가지 않음)·데이터(제어 없음)도 돌려 경로 종류를
+        가장 앞 단계로 매긴다(전체가 비면 건너뜀). kinds 가 아니면 종류는 "index". 캐시는 이 structure 안에서만."""
+        import time as _time
+        from Analyzer.IndexDeps import IndexDepAnalyzer, entry_name
+        t0 = _time.perf_counter()
+        prev_full = None if self._index_vars is None else set(self._index_vars)
+        self._index_vars = {}
+        if fcfg is None:
+            self._index_kinds = True
+            return
+        cfgs = getattr(self._ca, "contract_cfgs", None) or {}
+        statevars = {k: v for k, v in _all_state_vars(ccf, cfgs).items() if not getattr(v, "isConstant", False)}
+        libs = dict(getattr(self._ca, "library_cfgs", {}) or {})
+        ev = getattr(self._ca, "evaluator", None)
+
+        def find_mod(name):
+            if ccf is None:
+                return None
+            m = ccf.get_function_cfg(name)
+            if m is None:
+                m = self._ca._find_in_ancestors(ccf, name)
+            return m if getattr(m, "function_type", None) == "modifier" else None
+
+        cache: dict = getattr(self, "_index_cache", None) if prev_full is not None else None
+        if cache is None:
+            cache = self._index_cache = {}
+        unknown = set(self._index_unknown or [])
+
+        def run(follow, ctl):
+            a = IndexDepAnalyzer(ccf, cfgs, libs, ev, statevars, find_modifier=find_mod, cache=cache,
+                                 follow_locals=follow, with_control=ctl)
+            r = {entry_name(n) for n in a.index_vars(fcfg)}
+            unknown.update(a.unknown)
+            return r
+        # 전체(입력 거부에 필요한 것) 먼저 — 비면 경로 종류 분석(직접·데이터)은 건너뛴다
+        full = prev_full if prev_full is not None else run(True, True)
+        direct = run(False, False) if (full and kinds) else set()
+        data = run(True, False) if (full and kinds) else set()
+        for nm in sorted(full):                 # (I-71) 키 순서 = 이름순 — set 순회(해시 시드)를 따르지 않게(케이스 바이트 재현)
+            self._index_vars[nm] = ("index" if not kinds else
+                                    "direct" if nm in direct else ("data" if nm in data else "control"))
+        self._index_kinds = kinds
+        if kinds:
+            for s in slots:
+                if s.kind in ("StateVar", "Param", "GlobalVar"):
+                    k = self._index_kind_of(s.key, s.kind)
+                    if k:
+                        s.indexVar = k
+        self._index_unknown = sorted(unknown)
+        self._index_ms = (self._index_ms or 0.0) + (_time.perf_counter() - t0) * 1000
+
+    def _index_kind_of(self, key: str, kind: str) -> Optional[str]:
+        """(2026-12-02) 키가 인덱스 변수(경로 단위 — `markets.isListed`, `x`, `msg.sender`) 의 일부이거나 그것을 품으면 그 경로 종류.
+        index 는 무시하고 멤버 경로로 비교한다(`markets[a].isListed` ~ `markets.isListed`)."""
+        ivs = getattr(self, "_index_vars", {}) or {}
+        if not ivs:
+            return None
+        if kind == "GlobalVar":
+            return ivs.get(key)
+        r, accs = _parse_label(key)
+        if r is None:
+            return None
+        path = r + "".join("." + x for k, x in accs if k == "member")
+        best = None
+        for nm, k in ivs.items():
+            if path == nm or path.startswith(nm + ".") or nm.startswith(path + "."):
+                if best is None or ("direct", "data", "control", "index").index(k) < ("direct", "data", "control", "index").index(best):
+                    best = k
+        return best
+
+    def entry_conditions(self) -> list:
+        """(2026-12-01, D1) 마지막 structure 가 모은 조건식 원자들(타깃 진입 이름) — 입력 생성기의 경계값 분석 재료."""
+        return list(getattr(self, "_entry_conditions", []) or [])
+
+
+    def match_slot(self, key: str) -> Optional[DebugSlot]:
+        """디버그 입력 키 → 슬롯. 슬롯 키 그대로이거나, 경로 슬롯의 **인덱스 자리만** 바꾼 키면 그 템플릿 슬롯
+        (2026-10-23 사용자 결정 — 진입 시점 이름 허용). 바꾼 인덱스 = 타깃 함수 **진입 시점에 부작용 없이 평가되는 식**:
+        리터럴·파라미터·상태변수·전역·형 변환과 그 접근식(`[0]`, `[_token]`, `[address(vaderPairs[0])]`). 지역변수(진입 시점에
+        값이 없다)·형 변환이 아닌 호출·`++`/대입은 거부. 의미: 그 식의 **진입 시점 값**이 고르는 위치에 대한 제약이다
+        (프로그램이 뒤에 선택자를 바꿔도 제약은 원래 위치에 남는다 — Storage 의 선택자 무효화). 순수성은 값을 놓을 때
+        엔진이 실제 식으로 다시 검사한다(Storage.resolve → 부수효과면 오류)."""
+        slots = getattr(self, "_slots", {}) or {}
+        if key in slots:
+            return slots[key]
+        root, accs = _parse_label(key)
+        if root is None:
+            return None
+        locs = getattr(self, "_slot_locals", set()) or set()
+        for slot in slots.values():
+            if not slot.specializable:
+                continue
+            r2, a2 = _parse_label(slot.key)
+            if r2 != root or len(a2) != len(accs):
+                continue
+            if all(k1 == k2 and (k1 != "member" or x1 == x2) and (k1 != "index" or _entry_index_ok(x1, locs))
+                   for (k1, x1), (k2, x2) in zip(accs, a2)):
+                return slot
+        return self._element_slot(key, root, accs)
+
+    def _element_slot(self, key, root, accs) -> Optional[DebugSlot]:
+        """(2026-12-01) 배열·mapping **전체** 슬롯(`assets`)의 원소 키(`assets[0]`, `assets[1].amount`, `m[address(1001)]`) → 원소 슬롯.
+        배열은 리터럴 index 만(원소 목록 — 길이 = 입력한 원소 수), mapping 은 진입 시점 식 index(값 방식 칸).
+        원소 타입이 값 타입(정수·주소·bool·enum·bytes)이어야 한다."""
+        slots = getattr(self, "_slots", {}) or {}
+        whole = slots.get(root)
+        t0 = (getattr(self, "_whole_types", {}) or {}).get(root)
+        # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.2) 전체 슬롯이 없어도 **footprint 의 뿌리**(어떤 슬롯의 뿌리인 상태변수·파라미터)면
+        #   그 아래 컨테이너에 키·원소를 추가할 수 있다 — `arr.length` 만 읽는 함수의 `arr[0]`, `h[k].length` 를 읽는 함수의 `h[3][0]`.
+        if whole is None:
+            whole = next((s for k, s in slots.items() if _parse_label(k)[0] == root and s.kind in ("StateVar", "Param")), None)
+        if t0 is None:
+            t0 = (getattr(self, "_root_types", {}) or {}).get(root)
+        if whole is None or t0 is None or not accs:
+            return None
+        if not any(k == "index" for k, _x in accs) and accs[-1] != ("member", "length"):
+            return None                     # 원소·키 없는 멤버 경로는 여기서 다루지 않는다(일반 슬롯)
+        locs = getattr(self, "_slot_locals", set()) or set()
+        for n, (k, x) in enumerate(accs):
+            if k == "index":
+                tk = _type_at(t0, accs[:n])
+                cat = getattr(tk, "typeCategory", None)
+                if cat == "array" and not _re.fullmatch(r"\d+", x.strip()):
+                    return None             # 배열은 원소 위치(리터럴)로만 — 원소 목록
+                if cat not in ("array", "mapping") or not _entry_index_ok(x, locs):
+                    return None
+            elif k != "member":
+                return None
+        # (2026-12-01) `<동적 배열 경로>.length` — "빈 배열" 은 `.length = 0`(미설정 = 길이 ⊤ 와 구분, §3.2)
+        if accs[-1] == ("member", "length"):
+            tb = _type_at(t0, accs[:-1])
+            if getattr(tb, "typeCategory", None) != "array" or not getattr(tb, "isDynamicArray", False):
+                return None
+            return DebugSlot(kind=whole.kind, key=key, label=key, valueKind="interval", opaque=False, signed=False, bits=256,
+                             container=root)
+        t = _type_at(t0, accs)
+        if t is None:
+            return None
+        vk, opaque, signed, bits = _valuekind_of(t, "", key)
+        if vk == "array":
+            return None
+        info = {}
+        if vk == "enum" and getattr(t, "enumDef", None) is not None:
+            info["enumMembers"] = list(t.enumDef.members)
+        cat0 = getattr(t0, "typeCategory", None)
+        return DebugSlot(kind=whole.kind, key=key, label=key, valueKind=vk, opaque=bool(opaque), signed=signed, bits=bits,
+                         container=root,
+                         containerKind=("mapping" if cat0 == "mapping"
+                                        else ("array" if t0.isDynamicArray else "static-array")), **info)
+
+    # ── 함수 목록(아웃라인) ────────────────────────────────────────────────
+    def _function_span(self, fcfg) -> Optional[tuple[int, int]]:
+        """함수의 `function ... {` 선언 라인 ~ 닫는 `}` 라인.
+
+        시작 = entry 노드가 등록된 라인(`line_info[ln]["cfg_nodes"]`).
+        끝   = **실제 소스 텍스트의 중괄호 균형**으로 찾는다.
+
+        ★ `line_info` 의 open/close 카운트를 쓰면 안 된다: slice 가 `} else {` 의 닫는
+          괄호를 `closeBefore` 로 소비해 **어느 라인에도 close 로 기록되지 않는다**
+          (실측: `else {` 라인이 open=1, close=0). 그래서 balance 가 1씩 부풀어
+          함수 끝을 지나쳐 다음 함수까지 삼켰다. full_code_lines 원문을 세면 정확하다.
+
+        ★★ 예전에는 `full_code_lines` 에 `} else {` 가 `else {` 로 들어있어(닫는 괄호는 record 의
+          `closeBefore` 로 이동) 여기서 close 1개를 되돌려줬다. Phase 4b 부터 저장소가 `} else {`
+          원문을 보관하므로(`SolidityAnalyzer._stored_text`) 그대로 센다.
+
+        한계: 문자열 리터럴·블록 주석 안의 중괄호는 구분하지 않는다(라인 주석은 제거).
+              아웃라인 용도라 허용 가능하며, 어긋나도 최대 span 으로 폴백한다.
+        """
+        li = self._sa.line_info or {}
+        entry = fcfg.entry_node
+        start = None
+        for ln, info in li.items():
+            if entry in (info.get("cfg_nodes") or []):
+                start = ln
+                break
+        if start is None:
+            return None
+        lines = self._sa.full_code_lines or {}
+        max_ln = max(lines.keys()) if lines else start
+        bal = 0
+        opened = False
+        for ln in range(start, max_ln + 1):
+            text = lines.get(ln, "").split("//", 1)[0]   # 라인 주석 제거
+            bal += text.count("{") - text.count("}")
+            if bal > 0:
+                opened = True
+            elif opened:
+                return (start, ln)
+        return (start, max_ln)
+
+    def outline(self) -> list[FunctionOutline]:
+        """이 소스에 있는 디버그 가능한 함수 전체를 열거.
+
+        `analyze` 는 스코프와 무관하게 record 를 전부 적용하므로(스코프는 `structure()`
+        에서만 쓰인다) 세션 하나로 모든 컨트랙트·함수를 열거할 수 있다.
+
+        제외: ① interface 컨트랙트의 함수(본문이 없어 디버그 대상 아님)
+              ② 본문 노드가 없는 함수(선언만 있는 경우)
+        오버로딩: 프론트 세션 키가 "contract.func" 라 이름당 하나만 낸다(첫 시그니처).
+        """
+        out: list[FunctionOutline] = []
+        iface = set(getattr(self._ca, "interface_names", None) or ())
+        lines = self._sa.full_code_lines or {}
+        for cname, ccf in (self._ca.contract_cfgs or {}).items():
+            if cname in iface:
+                continue
+            for fname, subs in (getattr(ccf, "functions", {}) or {}).items():
+                for sig, fcfg in subs.items():
+                    body = [n for n in fcfg.graph.nodes()
+                            if getattr(n, "src_line", None) is not None]
+                    if not body:
+                        continue
+                    span = self._function_span(fcfg)
+                    if span is None:
+                        continue
+                    lo, hi = span
+                    src = "\n".join(lines.get(ln, "") for ln in range(lo, hi + 1))
+                    out.append(FunctionOutline(contract=cname, name=fname, signature=sig,
+                                               startLine=lo, endLine=hi, source=src))
+                    break  # 이름당 첫 시그니처만
+        out.sort(key=lambda f: (f.contract, f.startLine))
+        return out
+
+    # ── B1 증분 편집 (§5.6 5단계) ───────────────────────────────────────────
+    def update(self, new_source: str,
+               contract: Optional[str] = None, func: Optional[str] = None) -> dict:
+        """새 풀소스로 증분 갱신. SyntaxValid 게이트 → record-space diff → 변경분만 적용.
+
+        적용 순서 = modify(무이동) → delete(아래부터) → add(위부터) 로 라인 좌표 정합 유지.
+        invalid 면 {"ok": False, diagnostics} 반환하고 상태 유지(잘못된 부분삭제 CFG 손상 차단).
+        """
+        from incremental import BlockExtentError, diff_records, syntax_valid
+        from Dependencies.main import slice_solidity
+
+        ok, diags = syntax_valid(new_source)
+        if not ok:
+            self._editor_errors = [Diagnostic(line=d["line"], message=d["message"]) for d in diags]
+            return {"ok": False, "diagnostics": diags}
+        errs = self._compile_errors(new_source)
+        if errs:
+            self._editor_errors = errs
+            return {"ok": False, "diagnostics": [asdict(d) for d in errs]}
+
+        try:
+            new_records = slice_solidity(new_source)
+        except SourceError as ex:          # 입력 전제 위반(한 입력 = 한 문장) — 소스 오류로 진단
+            self._editor_errors = [Diagnostic(line=ex.line if ex.line is not None else -1,
+                                              message=str(ex), category="semantic")]
+            return {"ok": False, "diagnostics": [asdict(d) for d in self._editor_errors]}
+        try:
+            ops = diff_records(self._prev_records, new_records)
+        except BlockExtentError as ex:      # (2026-11-13) 감싸기·벗기기 판정 불가 — 조용히 진행하지 않는다
+            raise IncrementalSurgeryError(f"증분 편집 미지원: {ex} (세션 상태는 변경 전 그대로)") from ex
+        mods = [o for o in ops if o.event == "modify"]
+        dels = sorted((o for o in ops if o.event == "delete"), key=lambda o: o.start, reverse=True)
+        adds = sorted((o for o in ops if o.event == "add"), key=lambda o: o.start)
+
+        # (2026-10-22, 사용자 결정) **컨트랙트 수준 선언**(상태변수·struct/멤버·enum/멤버·event·modifier·함수 헤더 등)의
+        #   삭제·수정은 증분 수술 대신 현재 소스 전체를 새로 분석한다. 이런 선언은 여러 함수의 해석(변수 환경 주입·
+        #   타입)에 쓰이는데, 수술은 CFG 노드만 떼어 내고 등록된 정의는 지우지 않았다(struct P 를 지워도 f(P) 가 옛 P 로
+        #   정상 처리됨). 새로 분석하면 지워진 선언을 참조하는 곳이 SourceError 로 드러나고 남는 정의도 없다.
+        #   함수 본문 문장 편집과 선언 추가는 증분 그대로.
+        # (2026-11-30, KNOWN_ISSUES I20-8) struct·enum **본문 안의 추가**(멤버 추가)도 같은 경로 — 증분으로 넣으면 이미 만든
+        #   상태변수 객체가 옛 멤버만 가져 `Member 'w' not in struct 's'`. 추가 연산의 좌표 = 새 소스 줄(삭제 뒤 위에서부터 적용).
+        in_decl_body = _struct_enum_body_lines(new_source)
+        if any(self._is_declaration_level(o.start) for o in (dels + mods)) or \
+                any(o.start in in_decl_body for o in adds):
+            def rebuild(cur):
+                predeclare(self._sa, new_source)
+                for rec in new_records:
+                    cur["op"] = rec
+                    self._apply_code_record(rec["code"], rec["startLine"], rec["endLine"], rec["event"],
+                                            rec.get("closeBefore", False))
+            errs = self._run_transaction(rebuild, fresh=True)
+            if errs:
+                self._editor_errors = errs
+                return {"ok": False, "diagnostics": [asdict(d) for d in errs]}
+            self._prev_records = list(new_records)
+            self._editor_errors = []
+            self._states_cache.clear()
+            return {"ok": True, "diagnostics": []}
+
+        # (2026-10-22) fail loud — 예전엔 미지원 구조(try/do-while/catch/break/continue)는 full-rebuild 로,
+        #   수술 중 예외도 full-rebuild 로 덮었다(수술 버그가 결과에 드러나지 않음). 지금은 둘 다 오류다.
+        #   미지원 판정은 수술 시작 **전**에 하므로 이 경우 세션 상태는 그대로다.
+        risky = [o for o in (dels + mods) if _is_risky_op(o)]
+        if risky:
+            o = risky[0]
+            raise IncrementalSurgeryError(
+                f"증분 편집 미지원: {o.event} line {o.start} ({o.kind}) `{o.code.strip()[:60]}` — "
+                f"이 구조의 CFG 수술은 아직 구현되지 않았다 (세션 상태는 변경 전 그대로)")
+        def apply(cur):
+            predeclare(self._sa, new_source)
+            # (2026-12-04 사용자 승인, KNOWN_ISSUES I27) do-while 의 루프 앞 사본 B′ 는 본문 B 만으로 정해진다. 수술은 B′ 를
+            #   뗀(`} while` 을 읽기 전 while 모양) 그래프 위에서 B 만 고치고, 끝나면 B′ 를 B 에서 다시 만든다. 예전엔 B′ 가
+            #   옛 문장 그대로 남아 본문 편집이 조용히 틀렸다. 이번 편집이 새로 만든 do-while 은 `} while` 레코드에서 스스로 만든다.
+            sc = self._scope or Scope(contract="", function="")
+            _, _, fcfg = self._resolve_fcfg(sc.contract or None, sc.function or None)
+            peeled = self._ca.builder.peeled_do_bodies(fcfg) if fcfg is not None else []
+            for b in peeled:                                    # 바깥부터
+                self._ca.builder.unpeel_do_while(b, fcfg)
+            for o in mods:
+                cur["op"] = o; self._apply_modify(o)
+            for o in dels:
+                cur["op"] = o; self._apply_delete(o.start, o.end, o.kind)
+            for o in adds:
+                cur["op"] = o; self._apply_code_record(o.code, o.start, o.end, "add", o.close_before)
+            cur["op"] = None
+            for b in reversed(peeled):                          # 안쪽부터 — 바깥 B′ 가 안쪽 B′ 까지 복제하도록
+                if b in fcfg.graph and getattr(b, "peel_head", None) is None:
+                    self._ca.builder.peel_do_while(b, fcfg)
+        errs = self._run_transaction(apply)
+        if errs:
+            self._editor_errors = errs
+            return {"ok": False, "diagnostics": [asdict(d) for d in errs]}
+        self._prev_records = list(new_records)      # committed records 는 성공했을 때만 갱신
+        self._editor_errors = []
+        self._states_cache.clear()
+        return {"ok": True, "diagnostics": []}
+
+    # ── (2026-10-22) 업데이트 트랜잭션 ─────────────────────────────────────────
+    #   한 번의 analyze/update 가 만드는 연산 전체를 **후보(세션 사본)** 에 적용하고, 전부 성공하면 후보로 교체한다.
+    #   실패하면 후보를 버린다 → 마지막 정상(committed) 상태는 한 번도 바뀌지 않는다. 그래서
+    #     · 사용자 소스 오류(SourceError) = 진단으로 돌려주고 세션은 계속 쓴다(편집 중 흔한 상태).
+    #     · 그 밖의 예외 = 엔진 내부 실패 — 숨기지 않고 올린다(전체 재빌드로 덮지 않는다). 세션은 오염되지 않는다.
+    #   사본은 deepcopy 이되 의존성 CFG(로드 후 불변)는 공유한다 — 측정상 6~10ms (의존성까지 복사하면 수백 ms).
+    _DECL_BLOCKS = ("contract", "abstract contract", "interface", "library", "struct", "enum")
+
+    def _is_declaration_level(self, line: int) -> bool:
+        """committed 소스에서 line 이 함수 본문 밖(파일·컨트랙트·struct·enum 블록 직속)인가."""
+        ln = self._ca._enclosing_open_brace_line(line, inclusive=False)
+        if ln is None:
+            return True
+        ctx = self._ca.determine_top_level_context(self._sa.full_code_lines.get(ln, ""))
+        return ctx in self._DECL_BLOCKS
+
+    @staticmethod
+    def _copy_pair(pair):
+        """(SolidityAnalyzer, DebugBatchManager) deepcopy — 의존성 CFG(로드 후 불변, from_dependency)는 공유."""
+        import copy
+        ca = pair[0].contract_analyzer
+        shared = {}
+        for v in list(ca.contract_cfgs.values()) + list(ca.library_cfgs.values()):
+            if getattr(v, "from_dependency", False):
+                shared[id(v)] = v
+        return copy.deepcopy(pair, shared)
+
+    def _run_transaction(self, apply_fn, fresh: bool = False) -> list:
+        """fresh=False: 현재(committed) 세션 사본에 증분 적용. fresh=True: 의존성만 올린 빈 세션 사본에서 시작
+        (컨트랙트 수준 선언의 삭제·수정 — 그 선언을 참조하던 곳까지 새로 해석해야 하므로 현재 소스 전체를 다시 분석)."""
+        committed = (self._sa, self._ca, self._batch)
+        cand_sa, cand_batch = self._copy_pair(self._pristine if fresh else (self._sa, self._batch))
+        self._sa, self._ca, self._batch = cand_sa, cand_sa.contract_analyzer, cand_batch
+        cur: dict = {"op": None}
+        try:
+            apply_fn(cur)
+        except SourceError as ex:
+            self._sa, self._ca, self._batch = committed
+            return [Diagnostic(line=ex.line if ex.line is not None else _op_line(cur["op"]),
+                               message=str(ex), category="semantic")]
+        except Exception as ex:
+            self._sa, self._ca, self._batch = committed
+            raise IncrementalSurgeryError(
+                f"증분 분석 실패: {_op_where(cur['op'])}: {type(ex).__name__}: {ex} "
+                f"— 이 변경은 반영되지 않았다(직전 정상 상태 유지)") from ex
+        return []
+
+    def _compile_errors(self, source: str) -> list:
+        """(2026-11-24) solc 게이트 — 컴파일되지 않는 소스는 해석하지 않는다(세션은 직전 정상 상태 그대로)."""
+        import solc_gate
+        if self._solc_project is None:
+            self._solc_project = (solc_gate.Project.load(self._deps_root, self._deps_exclude)
+                                  if self._deps_root is not None else solc_gate.Project())
+        return [Diagnostic(line=e["line"], message=e["message"], category="compile")
+                for e in solc_gate.check(source, self._solc_project)]
+
+    def _load_deps(self) -> None:
+        if self._deps_root is not None:
+            from Dependencies.main import load_project_deps
+            load_project_deps(self._sa, self._ca, self._deps_root, self._deps_exclude, verbose=False)
+
+    def _apply_delete(self, start: int, end: int, kind: str) -> None:
+        """CFG surgery(delete_cfg_range, line_info 사용) → 소스 라인 장부(update_code delete) 순.
+
+        ★ 수술 대상 fcfg 는 반드시 현재 타겟 스코프로 지정. 생략하면 _resolve_fcfg 폴백이
+          "컨트랙트의 마지막 함수"를 집어 **엉뚱한 CFG 를 수술**한다 → 타겟 함수엔 지운 문장
+          노드가 그대로 남고(유령 노드) 소스 장부만 줄어 소스/CFG 가 어긋난다.
+        """
+        sc = self._scope or Scope(contract="", function="")
+        _, _, fcfg = self._resolve_fcfg(sc.contract or None, sc.function or None)
+        if fcfg is not None:
+            self._ca.builder.delete_cfg_range(fcfg=fcfg, start_line=start, kind=kind)
+        # (2026-11-16, KNOWN_ISSUES I15) `} else {` / `} else if (…) {` 레코드는 그 줄의 `}` 가 **앞 블록을 닫는다** —
+        #   그 `}` 는 남아야 한다. 헤더 레코드의 endLine 은 가짜 `}` 줄이고, 본문이 먼저(아래부터) 지워진 뒤에는 그 줄이
+        #   이 절의 실제 닫는 `}`(또는 다음 `} else {`)와 겹친다. 일반 헤더는 그 줄까지 지우는 게 맞지만, 앞 블록을
+        #   닫는 레코드는 헤더 줄만 지우고 남은 `}` 가 앞 블록을 닫게 둔다. 예전엔 한 줄을 더 지워 줄 공간이 어긋났다.
+        if kind in ("else", "else if", "else_if") and end > start:
+            end -= 1
+        self._sa.update_code(start, end, "", "delete")
+
+    def _apply_modify(self, op) -> None:
+        """조건 헤더 변경 = in-place(body 보존); 단순 statement = delete+add."""
+        if _is_condition_header(op.code):
+            # update_code(modify)+visitor → process_* modify 분기에서 condition_expr in-place swap
+            self._apply_code_record(op.code, op.start, op.end, "modify", op.close_before)
+        else:
+            self._apply_delete(op.start, op.end, op.kind)
+            self._apply_code_record(op.code, op.start, op.end, "add", op.close_before)
+
+    def evaluate(self, debug_values: dict[SlotKey, RangeValue],
+                 contract: Optional[str] = None, func: Optional[str] = None) -> CfgWithStates:
+        """debug 값 seed → fixpoint → CFG-with-states. [값 변경 트리거]
+
+        실배선:
+          * debug_values 를 캐논 텍스트로 직렬화(serialize.ts 형식) 후
+            process_*_for_debug(ContractAnalyzer.py:2710~2876)로 등록.
+          * snapshot → Engine.fixpoint(Interpreter/Engine.py:409) → states 가 CFGNode 에 채워짐.
+          * ★ DebugBatchManager.flush(restore) 로 값 초기화되기 **직전**에
+            CFGNode.variables/before_envs(Utils/CFG.py:47-48)를
+            RecordManager 직렬화(Analyzer/RecordManager.py:292-325)로 떠서 CfgWithStates 로 복사.
+          * 반환은 불변 스냅샷. 엔진 객체는 리셋된 채 다음 run 대기.
+          * top_vars: ⊤(top) 으로 평가된 변수 수집(provenance 는 현재 None).
+        """
+        self._require_valid_source()
+        if contract or func:
+            sc = self._scope or Scope(contract="", function="")
+            self._scope = Scope(contract=contract or sc.contract, function=func or sc.function)
+        self._last_debug_values = debug_values
+
+        # (C-37) callee 상태를 떠낼 때마다 그 callee 의 MayFail 을 계산해 둔다 — 기존 출력에는 끼어들지 않는다(_c3_node_values)
+        self._c3_callee, _eng = {}, self._ca.engine
+
+        def _c3_hook(engine, cfcg, key):
+            self._c3_callee[key] = _c3_node_values(engine, self._ca, cfcg)
+        self._ca.callee_capture_hook = _c3_hook
+        try:
+            fcfg, frozen = self._interpret()
+        finally:
+            self._ca.callee_capture_hook = None
+        # 값 입력 오류(Fix A) + intent 파싱 오류(Fix B) — 모든 반환 경로에 부착
+        diags = list(self._last_value_errors) + list(self._last_intent_errors)
+        if fcfg is None:
+            return CfgWithStates(scope=self._scope or Scope("", ""),
+                                 cfg=CFG(entry="ENTRY", exit="EXIT"), diagnostics=diags)
+        if frozen is None:
+            # 값 없음(또는 전부 미입력/오류) → 구조만. 프론트는 슬롯 입력/오류표시.
+            cfg = _serialize_cfg(fcfg, self._ca.recorder, with_states=False,
+                             code_lines=self._sa.full_code_lines)
+            return CfgWithStates(scope=self._scope, cfg=cfg, top_vars=[], diagnostics=diags)
+
+        self._states_cache[_values_key(debug_values, self._scope)] = frozen
+        cells = {}
+        placed = {k.replace(" ", ""): ident for k, ident in (getattr(self._ca, "_slot_cells", None) or [])}
+        for k in getattr(self, "_queued_keys", []) or []:
+            sl = self._slots.get(k)
+            ident = placed.get(k.replace(" ", ""))
+            if sl is not None and sl.containerKind == "mapping" and ident and ident.replace(" ", "") != k.replace(" ", ""):
+                # 내부 주소 표기(`AddressSet({1})`)를 입력 표기로
+                cells[k] = _re.sub(r"AddressSet\(\{(\d+)\}\)", r"symbolicAddress \1", ident)
+
+        # ★ N4. callee 상태(S1 포착) → callee CFG 맵 + 노드별 CalleeRef.
+        #   `fcfg`(live)로 호출 지점을 스캔하고, `frozen`(states 스냅샷)으로 CFG 를 직렬화한다.
+        _ccf = (self._ca.contract_cfgs or {}).get(self._scope.contract)
+        _ext = _external_call_roots(_ccf, getattr(self._ca, "interface_names", None),
+                                    getattr(self._ca, "contract_cfgs", None))
+        callee_cfgs, node_callees = _build_callees(frozen, self._ca, _ext)
+        cfg = _serialize_cfg(frozen, self._ca.recorder, with_states=True,
+                             code_lines=self._sa.full_code_lines,
+                             node_callees=node_callees)
+        top_vars = _collect_top_vars(frozen, scope=self._scope.function)
+        termination = self._c3_fill(frozen, cfg, callee_cfgs)
+        return CfgWithStates(scope=self._scope, cfg=cfg, callees=callee_cfgs,
+                             top_vars=top_vars, diagnostics=diags, slotCells=cells,
+                             appliedInputs=getattr(self, "_last_applied", 0), termination=termination)
+
+    def _c3_fill(self, frozen, cfg, callee_cfgs) -> dict:
+        """(C-37) 직렬화가 끝난 뒤 — 대상 노드 MayFail 계산, callee 값(고리에서 모은 것)과 함께 노드에 싣고 termination 을 만든다."""
+        engine = self._ca.engine
+        sc = self._scope
+        _, _, live = self._resolve_fcfg(sc.contract or None, sc.function or None)
+        if live is not None:
+            self._set_context(live, sc.contract, sc.function)
+        vals = _c3_node_values(engine, self._ca, frozen, frozen_ctx=frozen)
+        for n in cfg.nodes:
+            n.may_fail = vals.get(n.id)
+        sources = sorted(u for u, v in vals.items() if v == "may_fail")
+        unknown = sorted(u for u, v in vals.items() if v.startswith("unknown"))
+        for (site, ordinal, cname, fname), cv in sorted((getattr(self, "_c3_callee", None) or {}).items(), key=str):
+            key = "%s#%d#%s.%s" % (site, ordinal, cname or "?", fname)
+            c = callee_cfgs.get(key)
+            if c is not None:
+                for n in c.nodes:
+                    n.may_fail = cv.get(n.id)
+            sources += ["%s:%s" % (key, u) for u, v in sorted(cv.items()) if v == "may_fail"]
+            unknown += ["%s:%s" % (key, u) for u, v in sorted(cv.items()) if v.startswith("unknown")]
+
+        def live_exit(x):
+            v = getattr(x, "variables", None) if x is not None else None
+            return bool(v) and not engine._is_bottom_env(v)
+        err = frozen.get_error_exit_node()
+        normal = any(live_exit(x) for x in (frozen.get_exit_node(), frozen.get_return_exit_node())
+                     if x is not None and x is not err)
+        rev = bool(sources)
+        mode = "both" if normal and rev else "normal_only" if normal else "revert_only" if rev else "none"
+        return {"mode": mode, "normal_exit": normal, "revert_reach": rev, "sources": sources, "unknown": unknown,
+                "tags": _c3_tags([frozen], [cfg] + list(callee_cfgs.values())), "scope": C3_SCOPE}
+
+    def _require_valid_source(self) -> None:
+        """(2026-10-22) 에디터의 현재 소스에 오류가 있으면 디버깅 거부 — 엔진 CFG 는 마지막 정상 버전이라
+        현재 코드에 대한 결과가 아니다."""
+        if self._editor_errors:
+            first = self._editor_errors[0]
+            raise SourceError(f"현재 코드에 오류가 있어 디버깅할 수 없음 — L{first.line}: {first.message}",
+                              line=first.line)
+
+    def verify(self, intents: list[IntentItem],
+               contract: Optional[str] = None, func: Optional[str] = None,
+               debug_values: Optional[dict[str, RangeValue]] = None) -> list[VerdictItem]:
+        """intent 판정 → verdict. [intent 변경 트리거]
+
+        Stage 1(inline verify): intent 를 노드에 등록 후 debug 값으로 재해석 →
+          해석 중 inline 검증이 analysis_per_line 에 verdict 기록 → 그걸 VerdictItem 으로 변환.
+          (Stage 2 에서 보존 states 에 guardian 사후 호출하는 standalone P2 로 재해석 제거 예정.)
+
+        소프트 게이트(결정 22): debug 값이 없으면 verdict 없음([]) — 프론트가 auto-fill 유도.
+
+        ★ 세션은 "소스의 캐시"일 뿐 클라이언트 상태의 주인이 아니다: debug 값은 항상 호출자가
+          싣고 온 것(debug_values)을 쓴다. 서버 기억(_last_debug_values)에 기대면, 값을 persist
+          하지 않는 프론트(세션성, decision #32)가 재접속했을 때 **이전 생애의 유령 값**으로
+          verdict 가 나와 위 소프트 게이트가 무력화된다.
+        """
+        self._require_valid_source()
+        if contract or func:
+            sc = self._scope or Scope(contract="", function="")
+            self._scope = Scope(contract=contract or sc.contract, function=func or sc.function)
+        if debug_values is not None:
+            self._last_debug_values = debug_values
+        self._intents = intents or []
+
+        if not self._last_debug_values:
+            return []  # debug 컨텍스트 없음 → auto-fill 유도
+
+        # Stage 2 standalone P2: 이번 값으로 계산된 보존 states 가 있으면 재해석 없이 사후 검증.
+        #   (직전 evaluate 의 키가 아니라 "이번 요청 값"의 키로 조회 — Apply 흐름에선 동일 키라 적중.)
+        frozen = self._states_cache.get(_values_key(self._last_debug_values, self._scope))
+        if frozen is not None:
+            return self._verify_standalone(frozen, self._intents)
+
+        # fallback(Stage 1 inline): states 캐시 없으면 전체 재해석.
+        self._ca.analysis_per_line.clear()
+        _, frozen = self._interpret()
+        if frozen is None:
+            return []
+        return _extract_verdict(self._ca)
+
+    def _verify_standalone(self, frozen_fcfg, intents: list[IntentItem]) -> list[VerdictItem]:
+        """Stage 2: 보존 states(frozen_fcfg)에 guardian 사후 호출 → **재해석 없이** verdict.
+        intent 파싱은 live fcfg 에 attach(파서 재사용) 후 node 이름으로 frozen 에 미러링.
+        frozen states 는 읽기만(불변) → 캐시 재사용 유효."""
+        sc = self._scope or Scope(contract="", function="")
+        _, _, live_fcfg = self._resolve_fcfg(sc.contract or None, sc.function or None)
+        if live_fcfg is None:
+            return []
+        self._set_context(live_fcfg, sc.contract, sc.function)
+        self._attach_intents(live_fcfg, intents)
+
+        # live node.intents → frozen node.intents (uid 매칭 — frozen 은 live 의 pickle 사본이라 uid 가 같다.
+        #   예전 이름 매칭은 줄 이동으로 이름이 중복되면 intent 를 다른 노드에 붙였다). exit 노드(post) 포함.
+        live_by_uid = {n.uid: list(getattr(n, "intents", []) or [])
+                       for n in live_fcfg.graph.nodes()}
+        for fn in frozen_fcfg.graph.nodes():
+            fn.intents = list(live_by_uid.get(fn.uid, []))
+
+        engine = self._ca.engine
+        prev = getattr(self._ca, "current_target_function_cfg", None)
+        self._ca.current_target_function_cfg = frozen_fcfg
+        engine._record_enabled = True
+        self._ca.analysis_per_line.clear()
+        try:
+            for node in frozen_fcfg.graph.nodes():
+                if getattr(node, "intents", None):
+                    engine._process_node_intents(node, node.variables, node.src_line)
+            engine._process_post_annotations(frozen_fcfg)
+        finally:
+            self._ca.current_target_function_cfg = prev
+        return _extract_verdict(self._ca)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 결합 export — send_report_to_front(print) 대체. 프론트 AnalysisResult 계약으로 직렬화.
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+class AnalysisResultDict(TypedDict):
+    """frontend/src/types/result.ts AnalysisResult 와 동일. analyzeClient 가 그대로 소비."""
+    scope: dict
+    cfg: dict
+    verdict: list[dict]
+    top_vars: list[dict]
+    intents: list[dict]
+    debugSlots: list[dict]
+
+
+def to_analysis_result(
+    structure: Structure,
+    states: CfgWithStates,
+    verdict: list[VerdictItem],
+    intents: list[IntentItem],
+) -> AnalysisResultDict:
+    """3단계 산출 + intent 를 프론트 1개 객체로 합성(states.cfg 를 navigation substrate 로 사용).
+
+    ContractAnalyzer.send_report_to_front(print만, ContractAnalyzer.py:2934)를 대체하는 출력층.
+    """
+    # states 가 있으면 그 cfg(=navigation substrate, states 채워짐), 없으면 구조 cfg.
+    cfg = states.cfg if (states and states.cfg.nodes) else structure.cfg
+    scope = (states.scope if states else None) or structure.scope
+    top_vars = states.top_vars if states else []
+    return {
+        "scope": asdict(scope),
+        "cfg": _cfg_to_dict(cfg),
+        # N4: Step Into 대상 callee 들의 CFG. 키 = CFGNode.callees[].key
+        "callees": {k: _cfg_to_dict(v) for k, v in ((states.callees if states else None) or {}).items()},
+        "verdict": [asdict(v) for v in verdict],
+        "top_vars": [asdict(t) for t in top_vars],
+        "intents": [asdict(i) for i in intents],
+        "debugSlots": [asdict(s) for s in structure.debug_slots],
+    }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Root B — Dependency 관리 (생애주기: 첨부 1회 빌드 → pkl 캐시 영속)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+class DependencyStore:
+    """첨부 .sol 의존성을 slice → analyze_file → pkl 로 빌드/캐시.
+
+    실배선: Dependencies/main.py slice_solidity(:53), analyze_file(→ ifc_/lib_/con_*.pkl).
+            임의 첨부 순서 해석엔 자동 topo-sort 필요(현재 _con_order 하드코딩, 미구현).
+    """
+
+    def build(self, name: str, source: str) -> DepInfo:
+        """.sol 원문 → slice → analyze_file → ifc_/lib_/con_*.pkl 저장. building → ready."""
+        raise NotImplementedError("DependencyStore.build")
+
+    def list(self) -> list[DepInfo]:
+        """빌드된 의존성 목록."""
+        raise NotImplementedError("DependencyStore.list")
+
+    def remove(self, name: str) -> None:
+        """의존성 pkl 제거."""
+        raise NotImplementedError("DependencyStore.remove")

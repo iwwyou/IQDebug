@@ -1,0 +1,296 @@
+{
+ "t1b_b13_h7": {
+  "jsonl_sha256_12": "c58ab0e75146",
+  "n": 150,
+  "h_fail_reasons": {
+   "H3_execute:unimplemented_reached": 6
+  },
+  "watch": [],
+  "runtime_rows": [
+   {
+    "case_id": "CDaiDelegate_e70ffc25::CDaiDelegate.getCashPrior()#B0",
+    "resolved": [
+     {
+      "slot": "pot.pie()",
+      "receiver": "0x0000000000000000000000000000000000010001",
+      "round": 1
+     },
+     {
+      "slot": "pot.chi()",
+      "receiver": "0x0000000000000000000000000000000000010001",
+      "round": 2
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 3,
+    "exit": "normal"
+   },
+   {
+    "case_id": "PoolConfigurator_4832e4e1::PoolConfigurator.updateAToken(struct ConfiguratorInputTypes.UpdateATokenInput)#B0",
+    "resolved": [
+     {
+      "slot": "aclManager.isPoolAdmin()",
+      "receiver": "0x0000000000000000000000000000000000010007",
+      "round": 2
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 3,
+    "exit": "normal"
+   },
+   {
+    "case_id": "PoolConfigurator_4832e4e1::PoolConfigurator.enableBorrowingOnReserve(address,uint256,bool)#B0",
+    "resolved": [
+     {
+      "slot": "aclManager.isRiskAdmin()",
+      "receiver": "0x0000000000000000000000000000000000010004",
+      "round": 2
+     }
+    ],
+    "not_called": [
+     "aclManager.isPoolAdmin()"
+    ],
+    "mock_rounds": 3,
+    "exit": "normal"
+   },
+   {
+    "case_id": "TrancheFactory_4737042c::TrancheFactory.deployTranche(uint256,address)#B0",
+    "resolved": [
+     {
+      "slot": "wpContract.token()",
+      "receiver": "0x0000000000000000000000000000000000010001",
+      "round": 2
+     },
+     {
+      "slot": "underlying.decimals()",
+      "receiver": "0x0000000000000000000000000000000000010005",
+      "round": 3
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 5,
+    "exit": "normal"
+   }
+  ]
+ },
+ "tv2_h7": {
+  "jsonl_sha256_12": "859b883b7187",
+  "n": 150,
+  "h_fail_reasons": {
+   "H2_materialize:cg2_receiver_has_code": 1,
+   "H2_materialize:cg2_value_conflict": 1,
+   "H3_execute:unimplemented_reached": 5
+  },
+  "watch": [],
+  "runtime_rows": [
+   {
+    "case_id": "CDaiDelegate_e70ffc25::CDaiDelegate._becomeImplementation(address,address)#B0",
+    "resolved": [],
+    "not_called": [
+     "dai.balanceOf()",
+     "pot.chi()",
+     "vat.dai()"
+    ],
+    "mock_rounds": 2,
+    "exit": "revert"
+   },
+   {
+    "case_id": "CompoundLens_abf584a1::CompoundLens.cTokenBalances(contract CToken,address payable)#B0",
+    "resolved": [
+     {
+      "slot": "underlying.balanceOf()",
+      "receiver": "0x00000000000000000000000000000000000d0001",
+      "round": 2
+     },
+     {
+      "slot": "underlying.allowance()",
+      "receiver": "0x00000000000000000000000000000000000d0001",
+      "round": 3
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 4,
+    "exit": "normal"
+   },
+   {
+    "case_id": "CompoundLens_abf584a1::CompoundLens.cTokenUnderlyingPrice(contract CToken)#B0",
+    "resolved": [
+     {
+      "slot": "comptroller.oracle()",
+      "receiver": "0x00000000000000000000000000000000000d0001",
+      "round": 2
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 4,
+    "exit": "normal"
+   },
+   {
+    "case_id": "Reservoir_6ac33396::Reservoir.drip()#B0",
+    "resolved": [
+     {
+      "slot": "token_.balanceOf()",
+      "receiver": "0x0000000000000000000000000000000000010001",
+      "round": 1
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 2,
+    "exit": "normal"
+   },
+   {
+    "case_id": "PoolConfigurator_4832e4e1::PoolConfigurator.setLiquidationProtocolFee(address,uint256)#B0",
+    "resolved": [
+     {
+      "slot": "aclManager.isRiskAdmin()",
+      "receiver": "0x0000000000000000000000000000000000010004",
+      "round": 2
+     }
+    ],
+    "not_called": [
+     "aclManager.isPoolAdmin()"
+    ],
+    "mock_rounds": 3,
+    "exit": "normal"
+   },
+   {
+    "case_id": "TrancheFactory_80101efa::TrancheFactory.deployTranche(uint256,address)#B0",
+    "resolved": [
+     {
+      "slot": "wpContract.token()",
+      "receiver": "0x0000000000000000000000000000000000010001",
+      "round": 2
+     },
+     {
+      "slot": "underlying.decimals()",
+      "receiver": "0x0000000000000000000000000000000000010005",
+      "round": 3
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 5,
+    "exit": "normal"
+   },
+   {
+    "case_id": "TrancheFactory_670178de::TrancheFactory.deployTranche(uint256,address)#B0",
+    "resolved": [
+     {
+      "slot": "wpContract.token()",
+      "receiver": "0x0000000000000000000000000000000000010001",
+      "round": 2
+     },
+     {
+      "slot": "underlying.decimals()",
+      "receiver": "0x0000000000000000000000000000000000010005",
+      "round": 3
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 5,
+    "exit": "normal"
+   }
+  ]
+ },
+ "tv3_h7": {
+  "jsonl_sha256_12": "55ca8bec3319",
+  "n": 150,
+  "h_fail_reasons": {
+   "H1_build:storage_ref_param_external": 1,
+   "H3_execute:unimplemented_reached": 3
+  },
+  "watch": [],
+  "runtime_rows": [
+   {
+    "case_id": "ChainlinkTokenPairPriceFeed_fb38b49e::ChainlinkTokenPairPriceFeed.getRate(bytes32)#B0",
+    "resolved": [
+     {
+      "slot": "ensResolver.addr()",
+      "receiver": "0x0000000000000000000000000000000000010001",
+      "round": 2
+     },
+     {
+      "slot": "chainLinkAggregator.latestRoundData()[0]",
+      "receiver": "0x0000000000000000000000000000000000010002",
+      "round": 4
+     },
+     {
+      "slot": "chainLinkAggregator.latestRoundData()[1]",
+      "receiver": "0x0000000000000000000000000000000000010002",
+      "round": 5
+     },
+     {
+      "slot": "chainLinkAggregator.latestRoundData()[2]",
+      "receiver": "0x0000000000000000000000000000000000010002",
+      "round": 6
+     },
+     {
+      "slot": "chainLinkAggregator.latestRoundData()[3]",
+      "receiver": "0x0000000000000000000000000000000000010002",
+      "round": 7
+     },
+     {
+      "slot": "chainLinkAggregator.latestRoundData()[4]",
+      "receiver": "0x0000000000000000000000000000000000010002",
+      "round": 8
+     },
+     {
+      "slot": "chainLinkAggregator.decimals()",
+      "receiver": "0x0000000000000000000000000000000000010002",
+      "round": 9
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 10,
+    "exit": "normal"
+   },
+   {
+    "case_id": "PoolConfigurator_4832e4e1::PoolConfigurator._onlyEmergencyAdmin()#B0",
+    "resolved": [
+     {
+      "slot": "aclManager.isEmergencyAdmin()",
+      "receiver": "0x0000000000000000000000000000000000010002",
+      "round": 2
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 3,
+    "exit": "normal"
+   },
+   {
+    "case_id": "PoolConfigurator_4832e4e1::PoolConfigurator.updateStableDebtToken(struct ConfiguratorInputTypes.UpdateDebtTokenInput)#B0",
+    "resolved": [
+     {
+      "slot": "aclManager.isPoolAdmin()",
+      "receiver": "0x0000000000000000000000000000000000010006",
+      "round": 2
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 3,
+    "exit": "normal"
+   },
+   {
+    "case_id": "LossProvisionPool_f7b03572::LossProvisionPool.balanceOfAMPT()#B0",
+    "resolved": [
+     {
+      "slot": "amptToken.balanceOf()",
+      "receiver": "0x00000000000000000000000000000000000d0001",
+      "round": 2
+     }
+    ],
+    "not_called": [],
+    "mock_rounds": 3,
+    "exit": "normal"
+   },
+   {
+    "case_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._fulfillAdvancedOrders(struct AdvancedOrder[],struct Fulfillment[])#B0",
+    "resolved": [],
+    "not_called": [
+     "ProxyInterface(proxy).implementation()"
+    ],
+    "mock_rounds": 1,
+    "exit": "revert"
+   }
+  ]
+ }
+}
