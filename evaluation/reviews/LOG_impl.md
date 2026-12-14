@@ -3687,3 +3687,35 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
     - 커밋 대상: Interpreter/Engine.py, evaluation/DECISIONS.md, temp/test_loop_return.py, runlogs/I-2026-12-14-137/.
     - cases_gen137/ 은 58 케이스 생성물이다. 커밋할지는 검증 세션이 ignore 분류로 정해 주기 바란다.
     - CLAUDE.md 테스트 목록에 test_loop_return 을 더하는 것은 CLAUDE.md 수정이라 하지 않았다.
+
+
+## I-2026-12-14-138 — I-137 검증 통과 반영(상태 갱신만) (2026-12-15 01:4x)
+
+1. 검증 회신: VERIFY_I-2026-12-14-137.md 3ab95df88880 은 통과이고 보정은 없다. 커밋은 3d9ab37 "261215 0143 push" 다.
+   - 범위 판단 (본문 끝 도달 경로, modifier `_` 건너뜀의 0 값): 검증 세션도 사용자 결정 문구 안이라고 보았다. 사용자 보고에 그 판단을 적는다고 했다.
+   - cases_gen137 은 추적한다.
+2. 차례: 지금은 baseline 이 엔진·anvil 을 쓴다(AniaLottery 1 함수 → tv4 생성 → tv4 실행).
+   - 이 세션은 엔진을 쓰지 않는다. 엔진 없는 코드 읽기만 한다.
+   - (가) slot dropped 19 원인 조사는 tv4 가 끝난 뒤 검증 세션 신호를 받고 시작한다.
+3. 남은 사용자 확인: CLAUDE.md 테스트 목록에 test_loop_return 을 더할지, "탐색" 문단에 navCore.ts 를 넣을지. 둘 다 사용자 직접 승인 사항이다.
+
+
+## I-2026-12-14-139 — CLAUDE.md 탐색 문단(navCore.ts·형식 모델 한 줄)·테스트 목록(test_loop_return) (2026-12-15)
+
+근거: 사용자가 이 세션 창에서 직접 답했다(2026-12-15 "제안한대로 해줘").
+- 답한 질문은 "CLAUDE.md 테스트 목록에 test_loop_return 을 더할까요? 그리고 탐색 문단에 navCore.ts 를 넣을지, 형식 모델 한 줄도 함께 넣을지 알려 주세요" 였다.
+- navCore.ts 를 넣는 것은 그 전에 이미 사용자 결정이었다("navCore.ts도 넣어줘", 검증 세션 전달). 형식 모델 한 줄은 그때 선택 사항이었는데, 이번 답으로 넣기로 했다.
+- 문서만 바꾸므로 엔진 실행은 없다. 폴더는 runlogs/I-2026-12-14-139/ 다.
+
+1. 사본: before/CLAUDE.md 86b1207777be. 바꾼 뒤는 28bcab695792 이고, diff 는 claude_md.diff 다(7 줄 더하고 3 줄 뺌). CRLF 를 지키는 도우미로 고쳤다.
+2. 탐색 문단(아키텍처 절): 세 파일의 역할을 코드에서 확인해 적었다.
+   - navGraph.ts: 순수 그래프 규칙. 착지 노드·feasibility·land closure·NG 간선.
+   - navCore.ts: 탐색 연산의 의미론. 설정 C 에서 C' 로 가는 순수 함수다. Config·Frame, step·select·Into/Out·Continue·breakpoint 를 담고, frontend/test/ 에서 Node 로 단독 시험한다. 근거는 navCore.ts 머리말이다.
+   - useNavigation.ts: React 훅. 설정 하나를 상태로 들고 navCore 연산을 적용할 뿐이다. 근거는 useNavigation.ts 머리말의 2026-11-30 B1 주석과 import * as N from './navCore' 다.
+   - 형식 모델 한 줄: 설정은 C = (stack, bps) 다. 구현 Config 의 표시 마크(hiSuccs·hiPreds·folded·msg)는 전이의 화면 출력으로만 다룬다. 출처는 사용자 결정 2026-12-14 "형식 모델은 형식 모델만 넣어야지" 와 SEMANTICS_AUDIT G15(닫힘)다.
+3. 테스트 목록: "통과" 줄 끝(프론트 npm run test:nav 앞)에 test_loop_return 을 넣었다. 설명은 다음과 같다.
+   - 2026-12-15 추가
+   - callee 반환값 = 실행된 모든 return 의 join: 루프 본문 안 return, 본문 끝 도달(이름 있는 반환 변수·0 값), modifier 가 `_` 를 건너뛴 경로의 0 값
+   - 같은 callee 두 번 호출 사이 누수 없음
+   - DECISIONS D2-46
+4. 끝: 쓰기 멈춤.

@@ -4967,3 +4967,41 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
      - meta.json 은 하네스·생성기가 쓰는 파일이라 고쳐 쓰지 않는다. 대신 같은 이름 옆에 `<이름>.shared_measure.txt` 표시 파일을 둔다. LOG 에도 적는다.
    - 계획에 없는 실행은 하지 않는다.
 3. 상태: 기록 항목(신호 대기).
+
+## B-2026-12-15-03 — 시작 신호: AniaLottery b14 실제 실행(panic 0x32 확인), tuning_v4 생성 시작
+
+1. 시작 신호(검증 세션): 코어 수정 D2-46 검증 통과, 커밋 3d9ab37("261215 0143 push"). 엔진·anvil 은 baseline 차례다. 순서는 (1) tv2b14_ania → (2) tv4 생성 → (3) tv4 실행, 모두 직렬이다. 생성기 판은 d2-b.14 그대로다(I-137 생성 표본 58 에서 케이스 불변).
+2. 시작 전 확인(01:44:16): HEAD 3d9ab37, 추적 파일 변경 0, anvil·forge·solc·python 0. 엔진 지문 e32a4ad4ff28 = deps 415/415. 입력 b2d424883743·manifest e1c7e5db74c6 이 B-15-01 과 같다.
+3. (1) AniaLottery.lotteryDraw, tuning_v2 d2-b.14 입력(공유 중 측정)
+   - 명령: B-2026-12-15-01 4 그대로, 하네스 case_v2 a20436478afe·exec_record 5b94db100058·run_exec_v2 551b76eb9e10.
+   - 결과 results/exec/tv2b14_ania.jsonl adb3f26d0963, meta d5a87e1367b3, 표시 tv2b14_ania.shared_measure.txt 75175e4f550c(공유 시작 01:12, 실행 01:44:24–01:44:31, 종료 코드 0).
+   - H1–H4 모두 ok. exit.kind = panic, panic_code = 0x32, cause target, 자리 AniaLottery.sol 390 행(IfStatement, 14733:104). n_steps 578.
+   - 구현 세션 판단(390 행 `projectsWhitelist[10][180]` 범위 밖)과 검증 세션 기대(panic 0x32)대로다. b14 입력의 첫 실행 증거다.
+   - 실행이 엔진의 "정상 끝 없음" 과 맞는다. 결함은 생성기 쪽이다. mapping 값(projectUserIndex)을 거쳐 배열 index 로 쓰이는 칸이 배열 길이를 넘는다. 생성기는 d2-b.14 로 동결이라 기록만 한다(구현 세션 기록과 같음).
+4. (2) tuning_v4 생성 시작(공유 중 측정)
+   - gen_sweep 의 _git_check(HEAD 3d9ab3722a88, 폐포 경로 dirty 0)·_deps_check(e32a4ad4ff28, 415) 통과.
+   - 명령(저장소 뿌리, 백그라운드): `gen_cases.py --boundary --defs evaluation/baselines/tuning/tuning_v4.defs.txt --out evaluation/baselines/tuning/cases_tuning_v4 --commit 3d9ab3722a884899f2fb4485a493db612750ff11 --timeout 1800`, env PYTHONIOENCODING=utf-8·IQDEBUG_SOLC_DIR=evaluation/solc·IQDEBUG_GEN_FUNC_TIMEOUT=1200(v3 와 같음).
+   - 로그 tuning/cases_tuning_v4.gen.log, 시작·끝 시각 tuning/cases_tuning_v4.gen.start·.gen.end. 한 프로세스 직렬(병렬 옵션 없음).
+5. 다음: 생성이 끝나면 (3) `run_exec_v2.py --sample ../tuning/tuning_v4.json --cases ../tuning/cases_tuning_v4 --first 150 --no-perturb --out tv4` 를 돌린다. 그다음 판정 근거 파일(stop-causes-4)과 판정 해시를 만든다.
+6. 상태: 기록 항목(생성 중).
+
+## B-2026-12-15-04 — tuning_v4 생성이 메모리 부족으로 멈춤(Claude Code 가 중단), 재시작은 지시 대기
+
+1. 사건: 01:44:51 에 시작한 tuning_v4 생성(B-2026-12-15-03 4)을 Claude Code 가 01:48 무렵 멈췄다. 사유는 "시스템 메모리가 매우 부족함" 이다. 명령 자체의 실패가 아니고, 세션이 쉬는 동안 컴퓨터 전체 메모리가 모자라 백그라운드 작업을 거둔 것이다. 사용자가 01:12 부터 이 컴퓨터로 다른 작업을 함께 하고 있다.
+2. 상태(01:49 확인)
+   - 남은 python·anvil·forge·solc 프로세스 0. 사용 가능 메모리 약 3.5 GB / 16 GB.
+   - gen.log 는 0 바이트다(첫 진행 줄 전). gen.end 는 없다(감싼 명령째로 멈춤).
+   - 임시 폴더 tuning/cases_tuning_v4.building 에 10 타깃 폴더가 남았다. 최종 폴더 cases_tuning_v4 는 만들어지지 않았다. gen_cases.py 는 다시 시작할 때 .building 을 먼저 지우므로 손으로 지우지 않았다.
+   - AniaLottery 결과(B-15-03 3)는 그 전에 끝나 영향이 없다.
+3. 다시 시작하지 않는다. Claude Code 안내가 "요청이 있을 때만 다시 시작" 이고, 공유 중이라 메모리가 여전히 모자랄 수 있다.
+   - 다시 시작하면 같은 명령(B-15-03 4)을 그대로 쓴다.
+   - 대안: 사용자 작업이 끝난 뒤 돌린다. 또는 생성을 앞으로 당기지 않고 다음 낮 이전(밤) 차례로 미룬다.
+4. 상태: 검증 세션·사용자 판단 대기.
+
+## B-2026-12-15-05 — 사용자 결정 기록: tv4 재시작은 사용자 작업이 끝난 뒤
+
+1. 사용자 결정(2026-12-15 01:5x, 검증 세션 전달): 질문 "같은 명령으로 언제 다시 돌릴까요?" 에 선택 "하시는 작업 끝나면 (추천)". 선택지 설명: "끝났다고 말씀해 주시면 그때 baseline에 시작 신호를 보냅니다. 그때까지 엔진·anvil은 아무것도 돌리지 않습니다."
+2. 검증 세션 지시: cases_tuning_v4.building 은 그대로 둔다(다시 시작할 때 생성기가 지운다). 중단 경위는 B-15-03·04 에 적힌 대로 둔다.
+3. AniaLottery panic 0x32 @390 은 엔진 판단(배열 범위 밖)과 맞다는 검증 세션 확인. tv4 검증 요청 때 같이 본다.
+4. 다음: 검증 세션 시작 신호 → B-15-03 4 의 같은 명령으로 생성 → tv4 실행 → 판정 근거 파일. 그 전까지 엔진·anvil 없음.
+5. 상태: 기록 항목(신호 대기).

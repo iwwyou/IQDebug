@@ -1,0 +1,146 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+프로젝트 = **IQDebug (ISSTA '27 제출용)**. 엔진·프론트는 `IntentKeeper`(학위논문 세션)에서
+2026-10-26 복사해 왔고, 목표는 **interpretation-driven debugger 의 operation 의미론**을 중심으로 한 논문이다.
+배경 문서는 `paper/SEMANTICS_AUDIT.md`(의미론 정식화 대상·서술↔구현 대조)와
+`paper/ISSTA_PLAN.md`(기여 경계·RQ 초안·계측·데이터셋).
+
+**이 저장소를 두 세션이 병행한다** (2026-10-26 사용자 지정).
+- **논문 세션** — 조판·본문. `paper/` 만 수정한다. 지침은 `paper/CLAUDE.md` 를 먼저 읽을 것.
+- **구현 세션** — 탐색 모듈 추출·계측·실험 하네스·데이터셋. 엔진·프론트·`evaluation/` 을 수정한다.
+
+`paper/` 의 두 배경 문서(`SEMANTICS_AUDIT.md`·`ISSTA_PLAN.md`)는 양쪽이 공유하는 계약이다.
+`paper/` 는 전체가 `.gitignore` 되어 있다(`paper/.gitignore`).
+
+⚠ **`C:\Users\isjeon\PycharmProjects\pythonProject\IntentKeeper` 는 읽기 전용이다.** 학위논문 세션이
+계속 사용 중이므로 그 경로의 파일을 수정·생성·삭제하지 않는다(참고용으로만 읽는다).
+`...\pythonProject\SolidityGuardian`(IntentChecker 투고본) 역시 **어떤 경우에도 수정 금지**.
+
+## 작업 원칙 (사용자가 명시한 규칙)
+
+1. **항상 객관적이고 비판적으로 검토한다.** 사용자의 의견·아이디어에 무비판적으로 동조하지 않는다.
+   약하거나 문제가 있는 부분은 분명히 지적하고 더 나은 대안을 제시한다.
+2. **제안 도구이며 최종 판단은 사용자가 한다.** 코드를 임의로 수정하지 않는다 — 수정·생성·삭제는
+   실행 전에 먼저 묻고 승인을 받는다. (논문 작업 문서 작성은 예외로 취급해 왔다.)
+3. **모호하면 먼저 묻는다.**
+4. **코어 수정은 승인 후에만.** 코어 = `Interpreter/`(Engine + Semantics), `Domain/`, `Utils/CFG.py`,
+   `Analyzer/GuardianVerificationEngine.py`, 파서·visitor. 회귀 가드가 약하다(아래 테스트).
+
+## 실행 (Windows / PowerShell)
+
+**반드시 `.venv\Scripts\python.exe` 로 실행한다** (Python 3.10.11, networkx ≥3.4 — 글로벌 Python310 은
+networkx 2.5.1 이라 CFG 백엔드가 깨진다). 의존성은 2026-10-26 `requirements.txt` 로 설치 완료.
+
+```powershell
+.venv\Scripts\python.exe engine_server.py          # 엔진 HTTP 서버 (uvicorn 127.0.0.1:8000)
+.venv\Scripts\python.exe temp\smoke_engine_api.py  # 스모크 (analyze→evaluate→verify)
+antlr4 -v 4.13.2 -Dlanguage=Python3 -visitor Solidity.g4   # Parser/ 에서 재생성. -v 를 빼면 네트워크가 안 될 때
+                                                          # 4.12.0 으로 내려가 runtime(4.13.2)과 어긋난다
+```
+
+프론트엔드 (`npm install` 완료, `npx tsc --noEmit` 통과 확인):
+
+```powershell
+cd frontend; npm run dev     # Vite 5173
+npx tsc --noEmit             # 타입체크
+```
+
+레거시 CLI(`main.py`, `run_case.py`)는 **주석 기반** 경로(SolQDebug/IntentChecker 방식)로, 비교·회귀용으로만
+남겨 두었다. 옛 데이터셋(`evaluation/Dataset/deps`, `cases_rebuilt` 등)은 가져오지 않았으므로 케이스 실행
+스크립트는 그대로 돌지 않는다.
+
+## 테스트
+
+정식 프레임워크 없음. `temp/` 의 단독 실행 스크립트가 회귀 가드다 (각자 `sys.path` 조정 + 자체 `check()`).
+2026-10-26 새 프로젝트에서 확인한 상태:
+
+- 통과: `test_session_flow`, `test_update`, `test_delete_cfg`, `test_try_catch`, `test_sparse_array`,
+  `test_set_intents`, `test_ireturn_cast`, `test_blank_during`, `smoke_engine_api`(의존성 로드 단계 제외),
+  `test_overload_target`(2026-10-28 추가 — overload 타깃 지정), `test_try_catch`, `test_nav_symmetry`, `test_registry`, `test_normalize_source`·`test_multiline`(2026-11-06 추가), `test_intent_keywords`(2026-11-13 추가), `test_delete_fallthrough`(2026-11-16 추가 — 증분 update ≡ 새 analyze 차분), `test_this_context`(2026-11-16 추가 — `this.f()` 의 msg.sender/msg.value), `test_input_model`(2026-12-01 추가 — 규칙 B·키 단위 거부·미설정 배열, `evaluation/INPUT_KEY_MODEL_DESIGN.md`), `test_index_deps`(2026-12-02 추가 — 규칙 A 인덱스 변수 분석 `Analyzer/IndexDeps.py`), `test_storage_paths`(2026-12-02 추가 — 케이스 storage 경로 → 실제 slot, `evaluation/Dataset/storage_paths.py`, Foundry `cast` 대조), `test_entry_equiv`(2026-12-02 추가 — 키 안 내부 호출의 진입 시점 동등 키 `entryKey`, `Analyzer/EntryEquiv.py`), `test_memory_model`(2026-12-03 추가 — memory 객체 모델 34 경우, forge 실측값 포함 검사, `temp/memory_model/MemCases.sol`), `test_state_root`(2026-12-03 추가 — storage 참조 뿌리 = 상태변수, 이름 가로채기), `test_bottom_strict`(2026-12-03 추가 — ⊥ 환경 strictness: refine·분기 판정·문장 실행), `test_block_scope_join`·`test_library_overload`·`test_literal_overload`·`test_local_defaults`(2026-12-04 추가 — 블록 닫기는 합류 전·라이브러리 오버로드·리터럴 오버로드·지역변수 0 기본값, DECISIONS D2-24–27), `test_do_while`(2026-12-04 추가 — do-while = 본문 한 번 + while, forge 실측·S1–S4, D2-28), `test_grammar_gap`(2026-12-04 추가 — 코드 줄 구문 오류 = GrammarGapError, 단독 블록, 키워드 단어 경계, D2-29), `test_slot_containers`(2026-12-04 추가 — 입력 칸 = 실제로 읽는 칸: 위치 전용 식·지역 포인터 번역·경로 배열 원소, D2-30), `test_do_while_incremental`(2026-12-04 추가 — do-while 본문 증분 편집 ≡ 새 분석, B′ 떼기·다시 만들기, D2-34), `test_assoc`(2026-12-04 추가 — `**`·삼항·대입 오른쪽 결합, forge 실측값, D2-35), `test_expr_fixes`(2026-12-04 추가 — 의존성 빌드 엔진 지문·`this.f()` 미구현 요약·40 자리 hex = address·문장 반환값 = 노드 OUT·대입 오른쪽 읽기 순서, D2-36–40), `test_determinism`(2026-12-05 추가 — 같은 입력이면 프로세스·해시 시드가 달라도 작업량·상태 동일, 숨은 index 변수가 반복으로 늘지 않음, D2-42 — 별도 프로세스 24 회라 약 25 s), `test_ref_semantics`(2026-12-05 추가 — memory 참조 재바인딩·복사·약한 쓰기 건전성, forge 실측 6 경우, `temp/ref_semantics/RefSem.sol`), `test_dataset_regressions`(2026-12-05 추가 — 고친 데이터셋 함수 8 개를 F0 워커로 다시: 의존성 빌드 필요, 약 15 s), `test_base_name_call`(2026-12-07 추가 — 기반 이름 호출 `B.f()`, D2-43), `test_gen_cases`(2026-12-07 추가 — 입력 생성기 2 판 C0·C2·C3·CR, `evaluation/Dataset/gen_cases.py` · 케이스 키에 반복 자리표시자가 남지 않고 엔진이 입력을 받는다는 검출 단언, I-35 · 같은 칸 겹침 원인 — 구체 키마다 다른 주소·이미 채운 구체 키 경로 수용·외부 반환 수신자·같은 키 값 하나, I-39, DECISIONS 27-30 · 외부 반환값: 인자가 달라지는 IReturn 칸 비우기(반복·두 인자·칸 묶음 사이)·컨트랙트 타입 수신자 빈칸 행·public getter, I-48·I-51, DECISIONS 27-34·27-35 · 반복마다 바뀌는 수신자 비우기·수신자 주소 풀기(memory struct 필드 복사·지역 storage 포인터·상수 주소), I-52, DECISIONS 27-37 · 경계 중심 기준점 B0(`base_point.py`): 검사 통과 쪽·조기 return 회피·guard_equal·bool·payable msg.value·폭 [v−w, v+w] 밀기·폭 0 고정(반복 상한·배열 index·정수 mapping 키, 별칭·callee 반환·struct 생성식 따라감)·판단 기준 B·조건 앞 쓰기·기준점 겹침 옮기기·reinstantiate 재계산, I-54·I-56, DECISIONS 27-31–27-39), `test_ast_constants`(2026-12-10 추가 — constant 값 = solc AST 초기식·string 키 slot, DECISIONS 27-16, `IQDEBUG_SOLC_DIR=evaluation/solc` 필요), `test_i33_dynamic_key`(2026-12-10 추가 — 옮길 수 없는 키에 구체 키 칸을 더하면 실행이 그 값을 쓴다), `test_bytes_keys`(2026-12-10 추가 — bytesN 키 정규형, KNOWN_ISSUES I34), `test_key_rewrite`(2026-12-10 추가 — 키 식 바꿔 쓰기·반복 index loopIndex·먼저 쓰임 판정·I33 전체 칸·I35 괄호 접근, DECISIONS 27-18 · struct 멤버 칸이 loopIndex 를 물려받음 poolCfg, 27-29), `test_yul_unsupported`(2026-12-11 추가 — Yul 미지원 = `YulUnsupported(kind)`, DECISIONS 27-21), `test_entry_cell`(2026-12-11 추가 — 진입 칸 키의 index 가 접근 전에 쓰이면 전체 칸을 남긴다, DECISIONS 27-22), `test_dyn_array_slot`(2026-12-11 추가 — 동적 배열 = 배열 칸 하나·원소 안 배열도 원소 목록·파라미터 배열·리터럴 index minLength·동적 배열을 지나는 옮길 수 없는 쓰기 = 전체 칸·원소 안 mapping·정적 배열은 그대로, 생성기 길이 행까지, DECISIONS 27-23·27-25), `test_slot_audit`(2026-12-11 추가 — 칸 덮기 감사 `EngineSession.slot_audit`: 덮이는 접근은 dropped 없음·이름 있는 storage 반환 = 지역 포인터(G1)·옮길 수 없는 초기화식의 지역 포인터 = 뿌리 전체 칸(G2)·Yul `.slot` 유래 = covered_by_runtime_unsupported(G3)·남은 버려짐(포인터를 포인터로 묶음, I39)을 잡음·callee 안 getter 사각(I40) 고정·잘못 고른 호출 문맥은 spurious_binding, `evaluation/SLOT_COVERAGE_DEFINITION.md`, 2026-12-12 갱신 I-35 · 감사 v4: 감싼 Yul 함수 호출 뒤 직접 접근 ys3·이름 있는 storage 반환으로만 감싼 꼴 ys4 = covered_by_runtime_unsupported, I-39 · 감사 v5: 이름 있는 storage 반환 직접 꼴 ys5(OZ StorageSlot)·nr2, 그 호출을 넘긴 파라미터 sp 는 spurious 아님, I-42 · 감사 v6: sp 의 p.b = dropped_but_covered(파라미터도 via_call_ok), I-45). 프론트 `npm run test:nav` 에 `test/slotTemplate.test.ts`((+) 칸 키 후보) 추가. `test_nav_symmetry` 에 중첩 루프 착지(D2-32)·한 줄 빈 블록(D2-33) 사례 추가
+- ⚠ 여러 스크립트가 `⊤`·`—` 를 출력해 **cp949 콘솔에서 UnicodeEncodeError 로 죽는다**(단언 자체는 통과).
+  `PYTHONIOENCODING=utf-8` 로 실행할 것.
+- 부분 실패(데이터셋 의존): `test_transaction` T8 — 옛 데이터셋 파일(`evaluation/Dataset/target_contraction_auto/*.sol`)이
+  없어서 2026-12-11 부터 SKIP 으로 건너뛴다(예전엔 FileNotFoundError 로 스크립트가 멈춰 T9·T10 이 실행되지 않았다). 나머지 T1–T7·T9·T10 통과
+  (2026-12-11 기대값 갱신: 2026-11-24 solc 게이트 이후 컴파일 안 되는 소스는 `category="compile"` 로 먼저 거부되므로 T1·T9 는 compile 진단을
+  기대하고, T5 는 컴파일되는 삭제 편집으로 `_apply_delete` 를 탄다 — 그 전까지 T1·T5 는 실패하고 있었다, LOG_impl I-10·I-13).
+- `test_slot_roundtrip.py` 는 옛 48 케이스에 묶여 있어 새 데이터셋 기준으로 다시 써야 한다.
+  `test_http`/`test_vault` 는 서버 실행이 필요하다.
+
+## 아키텍처
+
+### 분석 파이프라인 (한 줄씩 증분 소비)
+
+`.sol` → `Dependencies.main.slice_solidity()` 가 **record**(`{code, startLine, endLine, event, closeBefore?}`)
+로 슬라이스 → `SolidityAnalyzer.update_code()` (라인 저장소·시프트) → 라인마다 현재 컨텍스트에 맞춰 ANTLR
+부분 파싱(`Utils/Helper.ParserHelpers`; assembly 는 `Utils/YulHelper`) → `EnhancedSolidityVisitor`
+(Yul 은 `EnhancedYulVisitor`) → `ContractAnalyzer` → `DynamicCFGBuilder` 가 `Utils/CFG.FunctionCFG` 를
+**점진적으로** 구성 → `Interpreter/Engine.py` 가 CFG 위에서 abstract interpretation(worklist fixpoint) →
+(선택) `Analyzer/GuardianVerificationEngine.py` 가 @During/@Post intent 검증 → 결과는
+`RecordManager.ledger` + `ContractAnalyzer.analysis_per_line`.
+
+핵심은 파일 단위 컴파일이 아니라 **에디터 이벤트(add/modify/delete) 단위 증분 분석**이라는 점이다.
+
+### 트리거 분리 (ISSTA 논문의 구조적 전제)
+
+| 호출 | 트리거 | 결과 |
+|---|---|---|
+| `analyze` / `analyze_source` | 코드 (최초) | `Structure` = CFG 구조 + 빈 debug 슬롯 + diagnostics |
+| `update(new_source)` | 코드 편집 | SyntaxValid 게이트 → record diff(`incremental.py`, 순수 함수) → CFG 수술. 미지원 = `IncrementalSurgeryError`(폴백 없음) |
+| `set_intents` | intent 변경 | CFG 유지, 슬롯만 재도출 |
+| `evaluate(debug_values)` | 디버깅 입력 | fixpoint 후 states 채워진 CFG(frozen) + callee CFG + ⊤ 변수 |
+| `verify(intents)` | intent | 보존된 states 위 standalone 검증 |
+| navigation (프론트) | 사용자 operation | **엔진 호출 0** — 받은 CFG-with-states 위 커서 이동 |
+
+dataclass 들은 `frontend/src/types/result.ts` 와 1:1 계약이므로 한쪽만 바꾸면 조용히 깨진다.
+
+### 탐색 (논문의 주 대상)
+
+`frontend/src/debug/navGraph.ts`(순수 규칙: 착지 노드·feasibility·land closure) +
+`useNavigation.ts`(설정 전이: 프레임 스택·breakpoint·Continue). 규칙 요약은 `useNavigation.ts` 머리말,
+정식화 대상과 서술↔구현 차이는 `paper/SEMANTICS_AUDIT.md`.
+
+### 어노테이션 두 종류 (혼동 주의)
+
+- **debug 값**(`@StateVar/@Param/@GlobalVar/@IReturn`) = 슬롯 채우기. 엔진이 슬롯을 도출
+  (`engine_api._derive_debug_slots`), 사용자는 값만 넣는다. `DebugBatchManager.flush()` 가 해석 후
+  **restore 로 값을 지우므로** `engine_api` 는 restore 전에 states 를 freeze 해야 한다.
+- **intent**(`@During/@Post`) = 코드의 영구 일부. 문법은 `Parser/Solidity.g4`이고 decision #37 이후
+  어노테이션에 `'//'` 접두어가 없다.
+
+### 추상 도메인·transfer function
+
+`Domain/`(Interval, AddressSet, BytesSet, Variable, IR, Type, FunctionRef, Annotation),
+`Interpreter/Semantics/`(Evaluation=식, Update=대입·상태갱신, Refine=조건 pruning, Storage=접근 경로,
+DebugInitializer=입력→추상값, YulEval).
+
+## 함정 (겪어본 것들)
+
+- `EngineSession` 에 `analyze` 를 두 번 호출하면 record 가 이중 적용돼 세션이 손상된다 →
+  `engine_server._build` 는 항상 새 세션을 만든다.
+- `sess.structure()` 를 스코프 없이 호출하면 폴백이 **컨트랙트의 마지막 함수**를 집는다. 항상
+  `contract`, `func` 를 명시할 것.
+- 분석 실패가 예외가 아니라 **조용한 오분석**으로 나타나는 경우가 많다 → 결과가 이상하면 diagnostics 부터.
+  코드 줄의 ANTLR 구문 오류는 2026-12-04 부터 `GrammarGapError` 로 멈춘다(`KNOWN_ISSUES.md` I9 해결) — 이 오류가 나면 문법·문맥 판정의 결손이다.
+- 렉서는 `ParserHelpers.new_lexer(src, intent=…)` 로만 만든다. intent 전용 단어(`array`, `Entry`, `not` …)는
+  `intent=True` 일 때만 키워드이고 코드에서는 `Identifier` 다(2026-11-13).
+- 의존성 로드는 `Dependencies.main.load_project_deps(sa, ca, deps_root, exclude)` 하나다. 데이터셋 deps 는
+  `evaluation/Dataset/build_deps.py` 가 타깃 import 폐포마다 `deps/<타깃 id>/` 로 만든다(생성물, git 제외).
+  빌드는 만든 엔진 코드의 지문을 갖는다 — 엔진(`Parser`·`Analyzer`·`Interpreter`·`Domain`·`Utils`·`Dependencies`)을 고치면 로드가
+  `StaleBuild` 로 멈추므로 `build_deps.py --jobs 1` 로 다시 빌드한다(415 타깃 약 7 분, 2026-12-04 D2-36).
+  재현된 미해결 오류는 `evaluation/KNOWN_ISSUES.md`.
+
+## 참고 문서
+
+- **`evaluation/DECISIONS.md` — 확정 결정 모음(논문 소스: 입력 모델·입력 생성기·실험 설정·연산 의미론, 2026-12-02~).** 확정된 결정만, 출처(파일 §절) 필수.
+  새 결정이 확정되면 여기에도 한 줄 추가한다. F 절 = 사용자 확인이 필요한 충돌·모호.
+- `paper/SEMANTICS_AUDIT.md`, `paper/ISSTA_PLAN.md` — 이번 논문 작업 문서.
+- `docs_ref/` — IntentKeeper 에서 가져온 사본: `CLAUDE.md`(원본), `REFACTOR_PLAN.md`(§1 설계결정 D1–D11,
+  §7 future work·§7.5 환경 구조 설계안), `PROGRESS.md`(단일 진실원 로그),
+  `(to_solidityguardian)_engine_fixes.md`(엔진 수정 이력 F1–F74), `PROMPT_frontend_impl.md`·`PROMPT_frontend_paper.md`.
+- 학위논문 원문(읽기 전용): `...\IntentKeeper\paper\Phd_thesis\main.tex` — Design 864–3099행
+  (디버깅 설계 2957–3099), Evaluation 3102–4583행. ACM 템플릿은 `...\IntentKeeper\paper\acmart-primary\`.
+- 데이터셋: `evaluation/DAppSCAN/repo`(sparse checkout — `DAppSCAN-source/contracts` + `SWCsource`),
+  선정 파이프라인 정본은 `evaluation/Dataset/DATASET_SELECTION.md`(원천 → 415 파일 · 2,653 함수, 재현 방법). 옛 조사 도구·이전 판 산출물
+  (`scan_pragma.py`, `targets_v2–v4`, `targets_final.json` 등)은 2026-11-19 `temp/dataset_legacy/` 로 옮겼다.
