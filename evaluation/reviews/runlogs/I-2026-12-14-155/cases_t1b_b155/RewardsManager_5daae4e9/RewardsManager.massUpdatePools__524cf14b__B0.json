@@ -1,0 +1,1353 @@
+{
+ "case_id": "RewardsManager_5daae4e9::RewardsManager.massUpdatePools()#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|7941:142:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol",
+ "file": "norm_sources/RewardsManager_5daae4e9/RewardsManager.sol",
+ "contract": "RewardsManager",
+ "function": "massUpdatePools",
+ "sig": "massUpdatePools()",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [],
+ "state": [
+  {
+   "path": "poolInfo",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "struct RewardsManager.PoolInfo[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "rewardTokensPerBlock",
+   "slot": "rewardTokensPerBlock",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalAllocPoint",
+   "slot": "totalAllocPoint",
+   "value": 20,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].token",
+   "slot": "poolInfo[0].token",
+   "value": "a1",
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee3",
+    "offset": 0,
+    "type": "contract IERC20Extended",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].allocPoint",
+   "slot": "poolInfo[0].allocPoint",
+   "value": 30,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee4",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].lastRewardBlock",
+   "slot": "poolInfo[0].lastRewardBlock",
+   "value": 40,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee5",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].accRewardsPerShare",
+   "slot": "poolInfo[0].accRewardsPerShare",
+   "value": 50,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee6",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].vestingPercent",
+   "slot": "poolInfo[0].vestingPercent",
+   "value": 60,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee7",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].vestingPeriod",
+   "slot": "poolInfo[0].vestingPeriod",
+   "value": 70,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee7",
+    "offset": 4,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].vestingCliff",
+   "slot": "poolInfo[0].vestingCliff",
+   "value": 80,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee7",
+    "offset": 6,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].totalStaked",
+   "slot": "poolInfo[0].totalStaked",
+   "value": 90,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].vpForDeposit",
+   "slot": "poolInfo[0].vpForDeposit",
+   "value": true,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee9",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[0].vpForVesting",
+   "slot": "poolInfo[0].vpForVesting",
+   "value": true,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ee9",
+    "offset": 1,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].token",
+   "slot": "poolInfo[1].token",
+   "value": "a2",
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636eea",
+    "offset": 0,
+    "type": "contract IERC20Extended",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].allocPoint",
+   "slot": "poolInfo[1].allocPoint",
+   "value": 100,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636eeb",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].lastRewardBlock",
+   "slot": "poolInfo[1].lastRewardBlock",
+   "value": 110,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636eec",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].accRewardsPerShare",
+   "slot": "poolInfo[1].accRewardsPerShare",
+   "value": 120,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636eed",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].vestingPercent",
+   "slot": "poolInfo[1].vestingPercent",
+   "value": 130,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636eee",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].vestingPeriod",
+   "slot": "poolInfo[1].vestingPeriod",
+   "value": 140,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636eee",
+    "offset": 4,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].vestingCliff",
+   "slot": "poolInfo[1].vestingCliff",
+   "value": 150,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636eee",
+    "offset": 6,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].totalStaked",
+   "slot": "poolInfo[1].totalStaked",
+   "value": 160,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636eef",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].vpForDeposit",
+   "slot": "poolInfo[1].vpForDeposit",
+   "value": true,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef0",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[1].vpForVesting",
+   "slot": "poolInfo[1].vpForVesting",
+   "value": true,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef0",
+    "offset": 1,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].token",
+   "slot": "poolInfo[2].token",
+   "value": "a3",
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef1",
+    "offset": 0,
+    "type": "contract IERC20Extended",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].allocPoint",
+   "slot": "poolInfo[2].allocPoint",
+   "value": 170,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef2",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].lastRewardBlock",
+   "slot": "poolInfo[2].lastRewardBlock",
+   "value": 180,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef3",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].accRewardsPerShare",
+   "slot": "poolInfo[2].accRewardsPerShare",
+   "value": 190,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef4",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].vestingPercent",
+   "slot": "poolInfo[2].vestingPercent",
+   "value": 200,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef5",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].vestingPeriod",
+   "slot": "poolInfo[2].vestingPeriod",
+   "value": 210,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef5",
+    "offset": 4,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].vestingCliff",
+   "slot": "poolInfo[2].vestingCliff",
+   "value": 220,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef5",
+    "offset": 6,
+    "type": "uint16",
+    "bytes": 2,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].totalStaked",
+   "slot": "poolInfo[2].totalStaked",
+   "value": 230,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef6",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].vpForDeposit",
+   "slot": "poolInfo[2].vpForDeposit",
+   "value": true,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef7",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "poolInfo[2].vpForVesting",
+   "slot": "poolInfo[2].vpForVesting",
+   "value": true,
+   "storage": {
+    "slot": "0xf3f7a9fe364faab93b216da50a3214154f22a0a2b415b23a84c8169e8b636ef7",
+    "offset": 1,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "rewardTokensPerBlock",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "totalAllocPoint",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[0].allocPoint",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[0].lastRewardBlock",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[0].accRewardsPerShare",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[0].vestingPercent",
+    "center": 60,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[0].vestingPeriod",
+    "center": 70,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[0].vestingCliff",
+    "center": 80,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[0].totalStaked",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[1].allocPoint",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[1].lastRewardBlock",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[1].accRewardsPerShare",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[1].vestingPercent",
+    "center": 130,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[1].vestingPeriod",
+    "center": 140,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[1].vestingCliff",
+    "center": 150,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      149,
+      151
+     ],
+     "2": [
+      148,
+      152
+     ],
+     "3": [
+      147,
+      153
+     ],
+     "4": [
+      146,
+      154
+     ],
+     "5": [
+      145,
+      155
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[1].totalStaked",
+    "center": 160,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      159,
+      161
+     ],
+     "2": [
+      158,
+      162
+     ],
+     "3": [
+      157,
+      163
+     ],
+     "4": [
+      156,
+      164
+     ],
+     "5": [
+      155,
+      165
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[2].allocPoint",
+    "center": 170,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      169,
+      171
+     ],
+     "2": [
+      168,
+      172
+     ],
+     "3": [
+      167,
+      173
+     ],
+     "4": [
+      166,
+      174
+     ],
+     "5": [
+      165,
+      175
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[2].lastRewardBlock",
+    "center": 180,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      179,
+      181
+     ],
+     "2": [
+      178,
+      182
+     ],
+     "3": [
+      177,
+      183
+     ],
+     "4": [
+      176,
+      184
+     ],
+     "5": [
+      175,
+      185
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[2].accRewardsPerShare",
+    "center": 190,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      189,
+      191
+     ],
+     "2": [
+      188,
+      192
+     ],
+     "3": [
+      187,
+      193
+     ],
+     "4": [
+      186,
+      194
+     ],
+     "5": [
+      185,
+      195
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[2].vestingPercent",
+    "center": 200,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      199,
+      201
+     ],
+     "2": [
+      198,
+      202
+     ],
+     "3": [
+      197,
+      203
+     ],
+     "4": [
+      196,
+      204
+     ],
+     "5": [
+      195,
+      205
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[2].vestingPeriod",
+    "center": 210,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      209,
+      211
+     ],
+     "2": [
+      208,
+      212
+     ],
+     "3": [
+      207,
+      213
+     ],
+     "4": [
+      206,
+      214
+     ],
+     "5": [
+      205,
+      215
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[2].vestingCliff",
+    "center": 220,
+    "signed": false,
+    "bits": 16,
+    "bounds": {
+     "1": [
+      219,
+      221
+     ],
+     "2": [
+      218,
+      222
+     ],
+     "3": [
+      217,
+      223
+     ],
+     "4": [
+      216,
+      224
+     ],
+     "5": [
+      215,
+      225
+     ]
+    }
+   },
+   {
+    "slot": "poolInfo[2].totalStaked",
+    "center": 230,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      229,
+      231
+     ],
+     "2": [
+      228,
+      232
+     ],
+     "3": [
+      227,
+      233
+     ],
+     "4": [
+      226,
+      234
+     ],
+     "5": [
+      225,
+      235
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "rewardTokensPerBlock": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "totalAllocPoint": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "poolInfo[0].token": {
+   "t": "address",
+   "id": 65537
+  },
+  "poolInfo[0].allocPoint": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "poolInfo[0].lastRewardBlock": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "poolInfo[0].accRewardsPerShare": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "poolInfo[0].vestingPercent": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "poolInfo[0].vestingPeriod": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "poolInfo[0].vestingCliff": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "poolInfo[0].totalStaked": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "poolInfo[0].vpForDeposit": {
+   "t": "bool",
+   "v": "true"
+  },
+  "poolInfo[0].vpForVesting": {
+   "t": "bool",
+   "v": "true"
+  },
+  "poolInfo[1].token": {
+   "t": "address",
+   "id": 65538
+  },
+  "poolInfo[1].allocPoint": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "poolInfo[1].lastRewardBlock": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "poolInfo[1].accRewardsPerShare": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "poolInfo[1].vestingPercent": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "poolInfo[1].vestingPeriod": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "poolInfo[1].vestingCliff": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  },
+  "poolInfo[1].totalStaked": {
+   "t": "interval",
+   "lo": "160",
+   "hi": "160"
+  },
+  "poolInfo[1].vpForDeposit": {
+   "t": "bool",
+   "v": "true"
+  },
+  "poolInfo[1].vpForVesting": {
+   "t": "bool",
+   "v": "true"
+  },
+  "poolInfo[2].token": {
+   "t": "address",
+   "id": 65539
+  },
+  "poolInfo[2].allocPoint": {
+   "t": "interval",
+   "lo": "170",
+   "hi": "170"
+  },
+  "poolInfo[2].lastRewardBlock": {
+   "t": "interval",
+   "lo": "180",
+   "hi": "180"
+  },
+  "poolInfo[2].accRewardsPerShare": {
+   "t": "interval",
+   "lo": "190",
+   "hi": "190"
+  },
+  "poolInfo[2].vestingPercent": {
+   "t": "interval",
+   "lo": "200",
+   "hi": "200"
+  },
+  "poolInfo[2].vestingPeriod": {
+   "t": "interval",
+   "lo": "210",
+   "hi": "210"
+  },
+  "poolInfo[2].vestingCliff": {
+   "t": "interval",
+   "lo": "220",
+   "hi": "220"
+  },
+  "poolInfo[2].totalStaked": {
+   "t": "interval",
+   "lo": "230",
+   "hi": "230"
+  },
+  "poolInfo[2].vpForDeposit": {
+   "t": "bool",
+   "v": "true"
+  },
+  "poolInfo[2].vpForVesting": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 3
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "RewardsManager.sol",
+      "line": 337,
+      "src": "RewardsManager.sol:8190:73"
+     }
+    }
+   ],
+   "arith": {
+    "total": 8,
+    "unresolved": 8,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac+dirty",
+  "slot_fingerprint": "2f587f0c8efac57c",
+  "source_sha256": {
+   "RewardsManager.sol": "ce81bf495631c6712191763ccb7a6f123bc72402dc242c8fa27eefc9e36b6f3c",
+   "interfaces/IERC20.sol": "7b278a001d98a4a12511abaa9c8f3253c09722d2df207bc12266b3ee6aac4514",
+   "interfaces/IERC20Burnable.sol": "1efe34303e38189a00fca5a21cfe70d1e9a060b3f0c25a958a185f8de0a8caf4",
+   "interfaces/IERC20Extended.sol": "475685de4443c6af8b3c6c4a508ecd9af734e773652f92b9a2cda778913c3d00",
+   "interfaces/IERC20Metadata.sol": "577d1d5bcb01c1fa399eecfe1d7e1cf0439840954b8acee9d3b56bb11542d866",
+   "interfaces/IERC20Mintable.sol": "fb351cedff91a9df2b0e746464055e61aa96797d7dcd99aabc667545d065a7f1",
+   "interfaces/IERC20Permit.sol": "884cad6f4a3a3db2793eed5d6cbf7ad0ac9802bfbae871812c8ed600b7d0b473",
+   "interfaces/IERC20SafeAllowance.sol": "20d592ccadf358bc2912e227dc10373de22017d0ac9d81fd9fa56cfea89d0a51",
+   "interfaces/IERC20TransferWithAuth.sol": "f1f7502daec4a7553a87895f975086846d25fd8e5672e0e468fb3e8096282a53",
+   "interfaces/ILockManager.sol": "881cc2062ff3ee79e93a018556c5f2c152bf69c3a7648e1c1b745f3bd37e670a",
+   "interfaces/IMasterChef.sol": "276200028feb0178007f92182b65abe128c9ef06454e4d186e9594893ec9e403",
+   "interfaces/IVault.sol": "b7fad9fc8342609f8f61093701210d7d163f90f72e7bf3fb0d2d4a058f4b8634",
+   "lib/Address.sol": "17478a2bb5c0a7a392213abc7382769452b608e45bc563354ac10234b8077a4a",
+   "lib/ReentrancyGuard.sol": "08e49b47ea1540f175430bdaee1219108d0a974091406a0e299e93c6d1034a0f",
+   "lib/SafeERC20.sol": "6880ee2f1db7a707fb57261b743ee876d6a331a94894968e3d5cdf89871acd3b"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 33,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

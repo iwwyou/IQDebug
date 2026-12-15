@@ -1,7 +1,8 @@
 """(2026-12-15, LOG_impl I-147, evaluation/ADDRESS_INPUT_DESIGN.md) 화면 주소 입력 — engine_api 쪽 시험.
 주소 id 를 글로 받는다(`0xA1`·`161`·20 바이트 주소, 체크섬 대소문자 포함), 빈칸 = 미입력(⊤), 읽을 수 없는 값 = Diagnostic 오류(0 으로 바꾸지 않음),
 정수 id(생성기·하네스 길)의 엔진 입력 글은 예전과 같다. HTTP 경로는 engine_server 의 라우트 함수를 JSON 왕복한 요청으로 부른다(소켓 없이).
-msg.sender 빈칸은 ⊤ 가 아니라 기호 호출자 주소 101 이다(지금 엔진 그대로 — 사용자 결정 2026-12-15 안 A, 기록용 단언).
+msg.sender·tx.origin 빈칸 = 제약 없음(⊤) — 사용자 결정 2026-12-16 안 B(LOG_impl I-155, ADDRESS_INPUT_DESIGN §7). 예전 기본값 101·100 은 화면이
+미리 채우는 값이 되었고, 그 값을 넣으면 예전 빈칸과 같다(2c·2d). 2026-12-15 판(안 A)은 빈칸 = 기호 호출자 101 을 단언했다.
 실행: PYTHONIOENCODING=utf-8 IQDEBUG_SOLC_DIR=evaluation/solc .venv\\Scripts\\python.exe temp\\test_address_input.py"""
 import contextlib, io, json, os, sys
 
@@ -28,6 +29,10 @@ contract A {
     function useOwner(uint256 k) public {
         require(owner != address(0), "zero");
         x = grants[owner] + k;
+    }
+    function eoa() public {
+        require(msg.sender == tx.origin, "eoa");
+        x = 2;
     }
 }
 """
@@ -89,12 +94,26 @@ check("1f (예전) Number 반올림 값은 다른 주소", rounded != S)
 ev = run("onlyConst", {"msg.sender": A(rounded)})
 check("1g (예전) 반올림 값이면 revert_only — 고치기 전 화면이 보이던 결과", mode(ev) == "revert_only", mode(ev))
 
-# 2. msg.sender 빈칸 = 기호 호출자 101(⊤ 아님, 안 A 의 사실 기록) — 손대지 않은 칸과 지운 칸이 같다
+# 2. msg.sender·tx.origin 빈칸 = ⊤(안 B, 2026-12-16) — 손대지 않은 칸과 지운 칸이 같고, 같은 검사의 두 갈래가 모두 열린다.
+#    화면이 미리 채우는 101·100 을 넣으면 예전(2026-12-15 까지) 빈칸 결과와 같다.
 ev0 = run("onlyConst", {})
 ev1 = run("onlyConst", {"msg.sender": A("")})
-check("2a msg.sender 손대지 않음 → revert_only(기호 호출자 101 은 상수와 다른 주소)", mode(ev0) == "revert_only", mode(ev0))
-check("2b msg.sender 지운 칸('') = 손대지 않은 칸", mode(ev1) == mode(ev0) and ev1.appliedInputs == ev0.appliedInputs == 0,
+check("2a msg.sender 손대지 않음 → both(⊤ 는 상수와 같을 수도 다를 수도)", mode(ev0) == "both", mode(ev0))
+check("2b msg.sender 지운 칸('') = 손대지 않은 칸, 입력 수 0", mode(ev1) == mode(ev0) and ev1.appliedInputs == ev0.appliedInputs == 0,
       (mode(ev1), ev1.appliedInputs, ev0.appliedInputs))
+for raw in (101, "101", "0x65"):
+    ev = run("onlyConst", {"msg.sender": A(raw)})
+    check(f"2c msg.sender = 미리 채운 {raw!r} → revert_only(예전 빈칸과 같음), 오류 없음",
+          mode(ev) == "revert_only" and errs(ev) == [] and ev.appliedInputs == 1, (mode(ev), errs(ev), ev.appliedInputs))
+ev = run("eoa", {})
+check("2d eoa 두 칸 빈칸 → both(예전엔 101 ≠ 100 이라 늘 revert)", mode(ev) == "both", mode(ev))
+ev = run("eoa", {"msg.sender": A("0x65"), "tx.origin": A("0x64")})
+check("2e eoa 미리 채운 두 값(101·100) → revert_only(예전 빈칸과 같음)", mode(ev) == "revert_only" and ev.appliedInputs == 2,
+      (mode(ev), ev.appliedInputs))
+ev = run("eoa", {"msg.sender": A("0x64"), "tx.origin": A("0x64")})
+check("2f eoa 두 칸 같은 값 → normal_only", mode(ev) == "normal_only", mode(ev))
+ev = run("eoa", {"msg.sender": A("0x65")})
+check("2g eoa msg.sender 만 넣고 tx.origin 빈칸 → both", mode(ev) == "both", mode(ev))
 
 # 3. 같은 주소의 여러 표기 — 0x00…a1(40 자리)·0xA1·161 은 같은 id
 pad = "0x" + "a1".rjust(40, "0")

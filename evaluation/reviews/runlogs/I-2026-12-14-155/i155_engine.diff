@@ -1,0 +1,15 @@
+diff --git a/Analyzer/StaticCFGFactory.py b/Analyzer/StaticCFGFactory.py
+index c79deb1..75d1d4f 100644
+--- a/Analyzer/StaticCFGFactory.py
++++ b/Analyzer/StaticCFGFactory.py
+@@ -84,0 +85,4 @@ class StaticCFGFactory:
++            # ★ (2026-12-16, 사용자 결정 안 B, LOG_impl I-2026-12-14-155, ADDRESS_INPUT_DESIGN §7) 빈 msg.sender·tx.origin = 제약 없음(⊤).
++            #   예전엔 기호 주소 101·100 이라 다른 모든 주소와 달랐다 — `require(msg.sender == owner)` 가 빈칸이어도 늘 거짓,
++            #   `require(msg.sender == tx.origin)` 도 늘 거짓이었다. 빈 주소 상태변수·파라미터(아래 AddressSet.top())와 같게 한다.
++            #   101·100 은 화면이 두 칸에 미리 채우는 값으로 옮겼다(엔진 입력 글은 그대로 `symbolicAddress 101`·`100`).
+@@ -87 +91 @@ class StaticCFGFactory:
+-                value=_addr_fixed(101),
++                value=AddressSet.top(),
+@@ -109 +113 @@ class StaticCFGFactory:
+-                value=_addr_fixed(100),
++                value=AddressSet.top(),  # (2026-12-16, I-155) 위 msg.sender 와 같은 이유

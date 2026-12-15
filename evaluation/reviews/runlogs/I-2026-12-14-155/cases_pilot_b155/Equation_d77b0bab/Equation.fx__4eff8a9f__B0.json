@@ -1,0 +1,200 @@
+{
+ "case_id": "Equation_d77b0bab::Equation.fx(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088|BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/pools/bond/Equation.sol|Equation|51:178:0",
+ "target": "BlockSec-blocksec_stnd_v1.7_signed/standard-evm-d7c016ca098a4e5a554583c499fc0cead4db7088/contracts/pools/bond/Equation.sol",
+ "file": "norm_sources/Equation_d77b0bab/Equation.sol",
+ "contract": "Equation",
+ "function": "fx",
+ "sig": "fx(uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "x",
+   "type": "uint256",
+   "value": 100000000
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "x",
+    "center": 100000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99999999,
+      100000001
+     ],
+     "2": [
+      99999998,
+      100000002
+     ],
+     "3": [
+      99999997,
+      100000003
+     ],
+     "4": [
+      99999996,
+      100000004
+     ],
+     "5": [
+      99999995,
+      100000005
+     ]
+    },
+    "boundary": {
+     "op": "<",
+     "c": 100000000,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "Equation.sol",
+      "line": 7,
+      "src": "Equation.sol:126:97"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "x": {
+   "t": "interval",
+   "lo": "100000000",
+   "hi": "100000000"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "x": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "Equation.sol",
+     "line": 7,
+     "src": "Equation.sol:126:97"
+    },
+    "op": "<",
+    "c": 100000000,
+    "truth": false
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "x",
+    "kept": 100000000,
+    "wanted": 4,
+    "where": {
+     "file": "Equation.sol",
+     "line": 16,
+     "src": "Equation.sol:299:223"
+    }
+   },
+   {
+    "slot": "x",
+    "kept": 100000000,
+    "wanted": 1,
+    "where": {
+     "file": "Equation.sol",
+     "line": 23,
+     "src": "Equation.sol:480:42"
+    }
+   }
+  ],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 7,
+    "unresolved": 3,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac+dirty",
+  "slot_fingerprint": "e423b239fc723a59",
+  "source_sha256": {
+   "Equation.sol": "7c5edd1125c61d87efb684149aec38be4837e95182fd4bace221997ad28237f4"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,183 @@
+{
+ "case_id": "CErc20Delegator_b72f0db4::CErc20Delegator.redeem(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20Delegator.sol|CErc20Delegator|2302:228:0",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CErc20Delegator.sol",
+ "file": "norm_sources/CErc20Delegator_b72f0db4/CErc20Delegator.sol",
+ "contract": "CErc20Delegator",
+ "function": "redeem",
+ "sig": "redeem(uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "redeemTokens",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "implementation",
+   "slot": "implementation",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000012",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "callee.delegatecall",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  },
+  {
+   "slot": "returndatasize() in delegateTo",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "delegateTo: 미지원 Yul `if` at `CErc20Delegator.delegateTo line 424`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "redeemTokens": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "implementation": {
+   "t": "address",
+   "id": 65537
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": [
+   "delegateTo: 미지원 Yul `if` at `CErc20Delegator.delegateTo line 424`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac+dirty",
+  "slot_fingerprint": "d351a449a5a8808a",
+  "source_sha256": {
+   "CErc20Delegator.sol": "2db2ddc3e7c6b16ee054e4929c47696f3f9168d794d8918ac463de1e0f687348",
+   "CTokenInterfaces.sol": "79074fca0a0cac8562c7e1f58955cd83868b910cb501ca087a7ea7b9d66973c4",
+   "ComptrollerInterface.sol": "a1925546b30c19268eae8415064157e96df7934bb0644636bf2f93dc4268da53",
+   "EIP20NonStandardInterface.sol": "a85637ccae29646451c6736c48077329f4e9be2d983403beb482b9acd1221190",
+   "ErrorReporter.sol": "5422b15627d16426a2b1af512734d80c1b200e0d3781978425a8bc0a149aff80",
+   "InterestRateModel.sol": "676dc864c66bdcf236cd5fe443bf0ce70977ee65dd27bcca1c02dbf238f95808"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "control",
+  "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateTo line 424` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+ },
+ "yul_static": [
+  [
+   "control",
+   "if` at `CErc20Delegator.delegateTo line 424",
+   "delegateTo"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "control"
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore, keyOf } from '../state/store'
 import type { AnalysisResult, DebugKind, DebugSlot, RangeValue } from '../types/result'
-import { emptyValue, slotToAnnotation } from './serialize'
+import { callerPrefill, emptyValue, slotToAnnotation } from './serialize'
 import { addrText, parseAddress } from './address'
 import { differentSelector, indexesOf, matchesTemplate, parseLabel, suggestKeys, withIndexes } from './slotTemplate'
 
@@ -370,18 +370,23 @@ function ValueInput({
   if (slot.valueKind === 'address') {
     // (2026-12-15, LOG_impl I-147, evaluation/ADDRESS_INPUT_DESIGN.md) 친 글 그대로 들고 보인다. 0x 16진수(40 자리까지)·십진수.
     //   빈칸·지운 칸 = 미입력(⊤). 읽을 수 없는 글은 0 으로 바꾸지 않고 오류로 보인다(engine_api 도 같은 규칙으로 거부).
-    //   msg.sender·tx.origin 은 비우면 ⊤ 가 아니라 엔진의 기호 호출자 주소(101·100)다 — 사실대로 안내한다(사용자 결정 2026-12-15 안 A).
+    //   (2026-12-16, I-155 안 B, ADDRESS_INPUT_DESIGN §7) msg.sender·tx.origin 도 빈칸 = ⊤ 다. 두 칸은 미리 채운 0x65·0x64 로 시작하고
+    //   (serialize emptyValue — 손대지 않으면 그 값을 보낸다), 지우면 ⊤. 두 칸에서는 100·101 경고를 띄우지 않는다(§7-3).
     const raw = value.t === 'address' ? (value.id === undefined || value.id === null ? '' : String(value.id)) : ''
-    const p = parseAddress(raw)
-    const caller = slot.key === 'msg.sender' || slot.key === 'tx.origin'
-    const hint = caller ? '비우면 다른 모든 주소와 다른 호출자' : '모름(⊤)'
+    const p = parseAddress(raw, slot.kind === 'GlobalVar' ? slot.key : undefined)
+    const prefill = callerPrefill(slot)
+    const hint = '모름(⊤)'
     return (
       <span className="interval-in">
         <input
           className={'num addr' + (p.kind === 'error' ? ' bad' : '')}
           value={raw}
           placeholder={hint}
-          title={caller ? `비우면 엔진은 ${slot.key} 를 다른 모든 주소와 다른 기호 주소로 둔다(모름 ⊤ 이 아니다)` : '0x 16진수(40 자리까지) 또는 십진수 — 비우면 모름(⊤)'}
+          title={
+            prefill
+              ? `처음엔 기본 호출자 주소 ${prefill} 를 채워 둔다(손대지 않으면 이 값으로 실행). 지우면 모름(⊤) — 어떤 주소든 될 수 있다`
+              : '0x 16진수(40 자리까지) 또는 십진수 — 비우면 모름(⊤)'
+          }
           spellCheck={false}
           onChange={(e) => onChange({ t: 'address', id: e.target.value })}
         />

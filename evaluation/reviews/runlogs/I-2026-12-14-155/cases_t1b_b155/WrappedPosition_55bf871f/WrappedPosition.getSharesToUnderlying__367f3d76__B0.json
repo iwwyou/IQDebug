@@ -1,0 +1,166 @@
+{
+ "case_id": "WrappedPosition_55bf871f::WrappedPosition.getSharesToUnderlying(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol|WrappedPosition|969:169:0",
+ "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/WrappedPosition.sol",
+ "file": "norm_sources/WrappedPosition_55bf871f/WrappedPosition.sol",
+ "contract": "WrappedPosition",
+ "function": "getSharesToUnderlying",
+ "sig": "getSharesToUnderlying(uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_shares",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "_underlying()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_shares",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_shares": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac+dirty",
+  "slot_fingerprint": "f8352092019a1568",
+  "source_sha256": {
+   "WrappedPosition.sol": "0704835dd3629085793a33467f5f848e260308d5aa7532823ab74137efeb4c0c",
+   "interfaces/IERC20.sol": "38e5f66587c37d41ffe28c09d367a07a4a681de76846bd351ac68a0818098456",
+   "interfaces/IERC20Permit.sol": "977ef39a985489184da53d812c297680170a7730538716511d5dc122138575f2",
+   "interfaces/IWETH.sol": "a1475bab6660dd804a16dff2b3db549c9c48aee0c4f5fe0dcde6182b03719763",
+   "interfaces/IWrappedPosition.sol": "6b5a389e7d196c91af2897549afdd03543d6394e780519e7a5d058ceebba9805",
+   "libraries/ERC20Permit.sol": "2822d459f38e2f913c77e0c7b0447dc3bce6edb4d013e86f7f6c4f0c9de2e7e3"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "note": "선정 2,653 함수, 엔진 없음, AST 걸음 근사. pairs = (함수, 자리) 쌍, distinct_places = 서로 다른 (파일, src). A elserev = I-153 (다) 꼴 정정판(고리의 참 갈래가 늘 revert 면 제외). B yulrev_plain = 참 갈래가 늘 revert 인데 plain 으로 적힌 if — sub none(거짓 갈래 없음, if-revert 꼴)·cont(거짓 갈래가 늘 revert 아님, 검사 꼴)·both(두 갈래 모두 revert, 검사 아님). resolved = 진입 이름 전부를 변수로 본 번역에서 opaque 없음 + 고정값 아닌 진입 이름(위쪽 근사). static_unsupported = AST 쪽 정적 Yul 미지원 또는 ETH 전송.",
+ "functions": 2653,
+ "error_or_no_walk": 0,
+ "A_elserev": {
+  "counts": {
+   "distinct_places": 8,
+   "fn": 26,
+   "fn_resolved_and_not_static_unsupported": 2,
+   "fn_resolved_any": 7,
+   "fn_static_unsupported": 13,
+   "pairs": 39,
+   "pairs_resolved": 9
+  },
+  "pairs_by_links": {
+   "12": 4,
+   "2": 35
+  },
+  "distinct_places_by_links": {
+   "12": 1,
+   "2": 7
+  },
+  "fn_by_links": {
+   "12": 4,
+   "2": 22
+  },
+  "fn_resolved_by_links": {
+   "12": 0,
+   "2": 7
+  },
+  "fn_resolved_supported_by_links": {
+   "12": 0,
+   "2": 2
+  },
+  "unresolved_whys": {
+   "path_unresolved": 16,
+   "local_no_init": 6,
+   "no_entry_name": 4,
+   "cast:enum": 2,
+   "ternary": 2
+  }
+ },
+ "B_yulrev_plain": {
+  "counts": {
+   "distinct_places": 16,
+   "fn": 56,
+   "fn_resolved_and_not_static_unsupported": 0,
+   "fn_resolved_any": 6,
+   "fn_static_unsupported": 54,
+   "pairs": 71,
+   "pairs_resolved": 6
+  },
+  "pairs_by_sub": {
+   "both": 26,
+   "none": 45
+  },
+  "distinct_places_by_sub": {
+   "both": 9,
+   "none": 7
+  },
+  "fn_by_sub": {
+   "both": 26,
+   "none": 30
+  },
+  "fn_resolved_by_sub": {
+   "both": 4,
+   "none": 2
+  },
+  "fn_resolved_supported_by_sub": {
+   "both": 0,
+   "none": 0
+  },
+  "unresolved_whys": {
+   "path_unresolved": 22,
+   "call": 16,
+   "local_no_init": 14,
+   "local_written": 11,
+   "loop_varying": 2
+  }
+ }
+}

@@ -3,7 +3,7 @@
 // Parser/Solidity.g4 의 debugInput / debugValue 규칙과 1:1.
 
 import type { DebugSlot, RangeValue } from '../types/result'
-import { parseAddress } from './address.ts'
+import { CALLER_PREFILL, parseAddress } from './address.ts'
 
 export function valueToText(v: RangeValue): string {
   switch (v.t) {
@@ -44,6 +44,25 @@ export function slotToAnnotation(slot: DebugSlot, value: RangeValue): string {
   }
 }
 
+/** (2026-12-16, I-155) 호출자 칸이면 미리 채운 주소 글, 아니면 undefined. */
+export function callerPrefill(slot: DebugSlot): string | undefined {
+  if (slot.kind !== 'GlobalVar' || slot.valueKind !== 'address') return undefined
+  return Object.prototype.hasOwnProperty.call(CALLER_PREFILL, slot.key) ? CALLER_PREFILL[slot.key] : undefined
+}
+
+/** (2026-12-16, I-155, ADDRESS_INPUT_DESIGN §7-2) 요청 입력 = 사용자 입력 + 손대지 않은 호출자 칸의 미리 채운 값.
+ *  화면이 보이는 값(`values[key] ?? emptyValue(slot)`)과 같은 값을 보낸다. 지운 칸(`id: ''`)은 사용자 입력이라 그대로 둔다(빈칸 = ⊤).
+ *  store 의 removeDebugValue 로 칸 키가 지워지면 "손대지 않음" 으로 돌아가 미리 채운 값이 다시 보이고 다시 보내진다. */
+export function withCallerDefaults(slots: readonly DebugSlot[], inputs: Record<string, RangeValue>): Record<string, RangeValue> {
+  let out: Record<string, RangeValue> | undefined
+  for (const slot of slots) {
+    if (callerPrefill(slot) === undefined || Object.prototype.hasOwnProperty.call(inputs, slot.key)) continue
+    out ??= { ...inputs }
+    out[slot.key] = emptyValue(slot)
+  }
+  return out ?? inputs
+}
+
 // 기본값: 슬롯 타입별 빈 값
 export function emptyValue(slot: DebugSlot): RangeValue {
   switch (slot.valueKind) {
@@ -52,7 +71,9 @@ export function emptyValue(slot: DebugSlot): RangeValue {
     case 'bool':
       return { t: 'bool', v: 'any' }
     case 'address':
-      return { t: 'address', id: '' } // (2026-12-15, I-147) 빈칸 = 미입력(⊤). 예전엔 id 0 = address(0) 으로 보였다
+      // (2026-12-15, I-147) 빈칸 = 미입력(⊤). 예전엔 id 0 = address(0) 으로 보였다.
+      // (2026-12-16, I-155 안 B) 호출자 칸(GlobalVar msg.sender·tx.origin)은 미리 채운 값으로 시작한다 — withCallerDefaults 가 같은 값을 보낸다.
+      return { t: 'address', id: callerPrefill(slot) ?? '' }
     case 'location':
       return { t: 'location', path: '' } // 비우면 별도 칸
     case 'enum':

@@ -1,6 +1,8 @@
 // (2026-12-15, LOG_impl I-146·I-147, evaluation/ADDRESS_INPUT_DESIGN.md) 주소 입력 읽기와 화면 표기.
 // 엔진의 주소 id 는 정수다 — 소스 주소 리터럴의 id 는 그 160 비트 값, 예약 id 는 0 address(0) · 1 address(this) ·
-// 100 tx.origin 기본값 · 101 msg.sender 기본값(DECISIONS 26). 같은 읽기 규칙이 engine_api `_parse_address_id` 에 있다.
+// 100 tx.origin · 101 msg.sender(DECISIONS 26). 같은 읽기 규칙이 engine_api `_parse_address_id` 에 있다.
+// (2026-12-16, 사용자 결정 안 B, LOG_impl I-155, ADDRESS_INPUT_DESIGN §7) 엔진은 빈 msg.sender·tx.origin 을 ⊤ 로 두고,
+// 화면이 두 칸에 101·100 을 미리 채운다(CALLER_PREFILL — 표시값과 보내는 값이 이 상수 하나에서 나온다).
 // 엔진 출력 글(`address({161})`, `AddressSet({161})`, `symbolicAddress 161`)은 바꾸지 않고 화면에서만 16진수로 바꿔 쓴다.
 
 export const ADDRESS_LIMIT = 1n << 160n
@@ -14,15 +16,23 @@ export type AddressParse =
 export const RESERVED_ADDRESS: Record<string, string> = { '1': 'this', '100': 'tx.origin', '101': 'msg.sender' }
 const RESERVED_LONG: Record<string, string> = {
   '1': 'address(this)',
-  '100': 'tx.origin 기본값',
-  '101': 'msg.sender 기본값',
+  '100': 'tx.origin 칸에 미리 채우는 주소',
+  '101': 'msg.sender 칸에 미리 채우는 주소',
 }
+
+/** (2026-12-16, I-155) 호출자 칸에 미리 채우는 값 — 칸 키 → 주소 글. 손대지 않은 칸은 이 값을 보이고 그대로 보낸다
+ *  (serialize `emptyValue`·`withCallerDefaults`). 지운 칸(`''`)은 빈칸 = 제약 없음(⊤). */
+export const CALLER_PREFILL: Readonly<Record<string, string>> = Object.freeze({ 'msg.sender': '0x65', 'tx.origin': '0x64' })
+
+/** 호출자 칸(msg.sender·tx.origin)에서는 100·101 경고를 띄우지 않는다 — 자기 칸의 미리 채운 값은 잡음이고,
+ *  서로의 값(msg.sender = 0x64)은 "호출자 = 원 발신자" 를 뜻하는 흔한 값이다. 1(this)은 경고한다(ADDRESS_INPUT_DESIGN §7-3). */
+const CALLER_QUIET = new Set(['100', '101'])
 
 const HEX = /^0[xX][0-9a-fA-F]{1,40}$/
 const DEC = /^(0|[1-9][0-9]*)$/
 
-/** 주소 칸의 글 → 값. 빈 글 = 미입력(⊤). 옛 숫자 id(number)도 받는다. */
-export function parseAddress(raw: string | number | null | undefined): AddressParse {
+/** 주소 칸의 글 → 값. 빈 글 = 미입력(⊤). 옛 숫자 id(number)도 받는다. slotKey 는 경고 범위에만 쓴다(§7-3). */
+export function parseAddress(raw: string | number | null | undefined, slotKey?: string): AddressParse {
   if (raw === null || raw === undefined) return { kind: 'empty' }
   if (typeof raw === 'number') {
     if (!Number.isSafeInteger(raw) || raw < 0) return { kind: 'error', message: `주소 id 가 정수가 아니다(${raw})` }
@@ -40,7 +50,10 @@ export function parseAddress(raw: string | number | null | undefined): AddressPa
       message: `주소로 읽을 수 없다 — '${t}' (0x 뒤 16진수 40 자리까지, 또는 앞자리 0 없는 십진수)`,
     }
   if (value >= ADDRESS_LIMIT) return { kind: 'error', message: `주소는 160 비트다 — '${t}' 는 2^160 이상` }
-  const r = RESERVED_LONG[value.toString()]
+  const r =
+    slotKey !== undefined && slotKey in CALLER_PREFILL && CALLER_QUIET.has(value.toString())
+      ? undefined
+      : RESERVED_LONG[value.toString()]
   return r
     ? {
         kind: 'ok',

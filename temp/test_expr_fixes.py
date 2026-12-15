@@ -104,8 +104,11 @@ def test_address_literal():
         check("분기 합류(주소 ⊔ 주소) — 예외 없음", st["who"].startswith("address("), st["who"])
     except Exception as e:                                       # noqa: BLE001
         check("분기 합류(주소 ⊔ 주소) — 예외 없음", False, e)
+    # (2026-12-16, LOG_impl I-155 안 B) 빈 msg.sender = ⊤ → 두 갈래. 화면이 미리 채우는 101(예전 빈칸 기본값)을 주면 리터럴과 다른 주소라 거짓.
+    st = exit_state(W("if (msg.sender == %s) {\n    total = 1;\n}" % LIT), {**U, "msg.sender": {"t": "address", "id": 101}})
+    check("msg.sender(기호 주소 101) == 리터럴 → 거짓", st["total"] == "[0,0]", st["total"])
     st = exit_state(W("if (msg.sender == %s) {\n    total = 1;\n}" % LIT), U)
-    check("msg.sender(기호 주소) == 리터럴 → 거짓", st["total"] == "[0,0]", st["total"])
+    check("빈 msg.sender(⊤) == 리터럴 → 두 갈래", st["total"] == "[0,1]", st["total"])
     st = exit_state(W("bal[%s] = 5;\ntotal = bal[%s];" % (LIT, LIT)), U)
     check("mapping 키 쓰기 → 같은 리터럴로 읽기", st["total"] == "[5,5]", st["total"])
     st = exit_state(W("total = uint160(address(%s));" % LIT), U)

@@ -1,0 +1,496 @@
+diff --git a/Analyzer/StaticCFGFactory.py b/Analyzer/StaticCFGFactory.py
+index c79deb1..75d1d4f 100644
+--- a/Analyzer/StaticCFGFactory.py
++++ b/Analyzer/StaticCFGFactory.py
+@@ -82,9 +82,13 @@ class StaticCFGFactory:
+                 typeInfo=_sol_elem("uint")),
+ 
+             # --- msg ---
++            # ★ (2026-12-16, 사용자 결정 안 B, LOG_impl I-2026-12-14-155, ADDRESS_INPUT_DESIGN §7) 빈 msg.sender·tx.origin = 제약 없음(⊤).
++            #   예전엔 기호 주소 101·100 이라 다른 모든 주소와 달랐다 — `require(msg.sender == owner)` 가 빈칸이어도 늘 거짓,
++            #   `require(msg.sender == tx.origin)` 도 늘 거짓이었다. 빈 주소 상태변수·파라미터(아래 AddressSet.top())와 같게 한다.
++            #   101·100 은 화면이 두 칸에 미리 채우는 값으로 옮겼다(엔진 입력 글은 그대로 `symbolicAddress 101`·`100`).
+             "msg.sender": GlobalVariable(
+                 identifier="msg.sender",
+-                value=_addr_fixed(101),
++                value=AddressSet.top(),
+                 typeInfo=_sol_elem("address")),
+             "msg.value": GlobalVariable(
+                 identifier="msg.value",
+@@ -106,7 +110,7 @@ class StaticCFGFactory:
+                 typeInfo=_sol_elem("uint")),
+             "tx.origin": GlobalVariable(
+                 identifier="tx.origin",
+-                value=_addr_fixed(100),
++                value=AddressSet.top(),  # (2026-12-16, I-155) 위 msg.sender 와 같은 이유
+                 typeInfo=_sol_elem("address")),
+         }
+ 
+diff --git a/evaluation/ADDRESS_INPUT_DESIGN.md b/evaluation/ADDRESS_INPUT_DESIGN.md
+index e357b29..24c9e22 100644
+--- a/evaluation/ADDRESS_INPUT_DESIGN.md
++++ b/evaluation/ADDRESS_INPUT_DESIGN.md
+@@ -101,3 +101,36 @@ debug 값 문법에는 주소 ⊤ 를 적을 글이 없어서 화면만으로는
+ 2. 변수 창 주소 표기: 화면에서만 16진수, 예약 id 는 이름, 변수 이름 안의 주소 포함(§2-8, 보정 1). 엔진 출력 글은 그대로.
+ 3. msg.sender·tx.origin 빈칸: A 지금 + B 영향 조사(§3).
+ 4. 구현 파일(§4)은 그대로다. 다만 `serialize.ts` 는 `./address.ts` 를 확장자까지 적어 가져온다(Node 단독 시험이 같은 모듈을 읽도록, navCore 와 같은 관례).
++
++## 7. ★ 안 B 결정(2026-12-16): 빈 msg.sender·tx.origin = 제약 없음, 화면에 지금 주소를 미리 채움 (LOG_impl I-2026-12-14-155)
++
++사용자 원문: "1번으로 하되 기본 주소는 지금처럼 하는건 어때? 반대로 require (msg.sender != tx.origin) 일수도 있짢아" → 검증 세션 정리 → "그렇게 하자"
++(검증 세션 전달, 코어 인접 수정 승인은 검증 세션 창에서 사용자가 직접). §3 의 안 A 를 대체한다.
++
++1. 엔진. `Analyzer/StaticCFGFactory.py` 의 `msg.sender`(예전 `_addr_fixed(101)`)·`tx.origin`(예전 `_addr_fixed(100)`) 기본값을 `AddressSet.top()` 으로 바꾼다
++   — 빈 주소 상태변수·파라미터와 같다. `this`(1)·`address(0)`·`block.coinbase` 는 그대로다. `this.f()` 문맥의 msg.sender = this(Engine 1621)도 그대로다.
++   빈 msg.sender 로 `balances[msg.sender]` 를 읽으면 키는 기존 ⊤ 키 길(`"msg.sender"` 이름 키, Evaluation 2525–2540)을 탄다 — 새 길이 아니다.
++   예약 id 체계(DECISIONS 26)와 주소 → 정수 형변환의 1·100·101 = ⊤(26-2)는 그대로다. 100·101 은 이제 "엔진 기본값" 이 아니라 "화면이 미리 채우는 값" 이다.
++2. 화면 — 미리 채우기. 칸 키가 `msg.sender` 인 GlobalVar 주소 칸은 `0x65`(101), `tx.origin` 은 `0x64`(100)을 미리 채운 값으로 시작한다.
++   - 손대지 않은 칸 = 미리 채운 값. 이 값은 evaluate 요청에 실제로 실려 간다(엔진 입력 글 `symbolicAddress 101`·`100` — 예전 기본값과 같은 주소).
++     구현: `serialize.ts` `emptyValue` 가 두 칸에 미리 채운 값을 내고, 새 순수 함수 `withCallerDefaults(slots, inputs)` 가 손대지 않은 두 칸을 요청 입력에 더한다
++     (`store.ts` evaluate 호출 한 자리). 다른 칸은 지금처럼 손대지 않으면 보내지 않는다.
++   - 고친 칸 = 친 값. 지운 칸(`id: ''`) = 빈칸 = 제약 없음(⊤) — 이미 있는 "빈 글은 보내도 엔진이 건너뛴다" 길.
++   - 자리표시자는 다른 주소 칸과 같은 "모름(⊤)" 으로 바꾸고, title 에 "처음엔 기본 호출자 주소 0x65(tx.origin 0x64)를 채워 둔다. 지우면 어떤 주소든 될 수 있다(⊤)" 를 적는다.
++3. ★ 예약 id 경고 범위(검증 세션 확인 요청). I-146 결정 "받고 경고 띄우기" 를 이렇게 좁힌다.
++   - msg.sender·tx.origin 칸: 100·101 에는 경고를 띄우지 않는다. 자기 칸의 미리 채운 값이면 사용자가 친 값이 아니라 잡음이고,
++     다른 칸의 값(msg.sender 칸에 0x64)은 "호출자 = 원 발신자" 를 뜻하려고 일부러 넣는 흔한 값이라 경고가 뜻을 더하지 않는다. 1(this)에는 지금처럼 띄운다.
++   - 그 밖 주소 칸(상태변수·파라미터·배열 원소·IReturn): 1·100·101 모두 지금처럼 띄운다. 문구의 100·101 설명만 "tx.origin 기본값" → "tx.origin 칸에 미리 채우는 주소",
++     "msg.sender 기본값" → "msg.sender 칸에 미리 채우는 주소" 로 바꾼다(엔진 기본값이 아니게 되었으므로). 예: owner 칸에 0x65 를 넣으면 "msg.sender 칸의 기본 주소와 같다" 가 뜬다 — 의도한 값이면 확인용, 아니면 실수 경고다.
++   - 겹침 자체(소스 상수 0x…64/65 와 같은 주소, KNOWN_ISSUES I46)는 그대로 남는다. 미리 채운 값을 쓰는 한 예전과 같은 겹침이다.
++4. 변수 창 표기(§2-8)의 이름 `tx.origin(0x64)`·`msg.sender(0x65)` 는 그대로 둔다(미리 채운 값에서 왔음을 보인다).
++5. 실험 길. 생성기 케이스는 msg.sender 칸이 있으면 늘 값을 준다(I-151: 칸 있는데 값 없음 0). 그래서 케이스 실행은 바뀌지 않아야 한다 — 250 재생성 비교로 확인한다(바뀐 케이스 0 이 아니면 멈춤).
++6. 시험. `temp/test_address_input.py` 2a·2b(빈 msg.sender)의 기대를 "기호 호출자 101 기록" 에서 "⊤ — 같은 검사의 두 갈래" 로 바꾸고, "msg.sender 에 101 을 넣으면 예전 빈칸과 같다" 사례를 더한다.
++   `frontend/test/address.test.ts` 에 미리 채우기(손대지 않음 → 101 전송, 지움 → 안 보냄, 고침 → 친 값)와 경고 범위를 더한다.
++7. (검증 회신 반영, 2026-12-16) 구현 확인 셋.
++   - (가) 미리 채운 값은 `address.ts` `CALLER_PREFILL` 상수 하나에서 정한다. `emptyValue`(표시)와 `withCallerDefaults`(전송)가 같은 상수를 쓰고(전송은 `emptyValue` 를 그대로 부른다),
++     시험이 "손대지 않은 칸의 표시값(`values[key] ?? emptyValue(slot)`) == 보내는 값" 을 단언한다.
++   - (나) `withCallerDefaults` 는 값을 쓰는 요청(evaluate·verify — 서버에서 inputs 를 읽는 라우트는 이 둘뿐)의 입력을 만드는 `store.ts` 한 자리에서 부른다.
++     structure 를 먼저 도는 길(첫 분석·코드 편집 뒤)에서도 갱신된 마지막 슬롯으로 만든다.
++   - (다) `removeDebugValue` 로 호출자 칸의 키가 지워지면 그 칸은 "손대지 않음" 으로 돌아가 미리 채운 값이 다시 보이고 다시 보내진다 — 의도한 동작이다(표시와 전송이 맞는다).
++     빈칸(⊤)은 글을 지운 `id: ''` 로만 만들어진다.
+diff --git a/evaluation/DECISIONS.md b/evaluation/DECISIONS.md
+index db9c620..2a36577 100644
+--- a/evaluation/DECISIONS.md
++++ b/evaluation/DECISIONS.md
+@@ -48,13 +48,15 @@
+ 23. **서로의 칸 값에 기대는 키**(`a[b[0]]` 와 `b[a[1]]` 처럼 해결 순서가 없는 경우)는 모순이라는 근거가 없으므로 Contradictory 로 판정하지 않고 **거부**한다. 설계는 Unsupported 였고, 구현(2026-12-02 P1-3)은 둘 다 `missing_dependency`(Invalid)로 거부한다 — 거부라는 결과는 같다. — INPUT §3.4·§14·§10 P1-3
+ 24. **결과는 입력 순서와 무관하다.** 설계는 해결과 적용을 나눈다(제약 수집 → 키 사이 의존 → 위치 해석 → 같은 위치 병합·모순 검사 → 초기 상태). 구현은 키 단위 거부 + 되돌림·재적용 반복으로 같은 결과를 낸다(`m[n[0]]` 과 `n[0]` 을 어느 순서로 넣어도 같은 칸 — 회귀 `test_input_model` P1-3). — INPUT §3.4·§14·§10 P1-3
+ 25. **같은 칸 판정은 정규화된 위치로 한다**(storage 뿌리·typed path·구체 키, 주소는 id, storage 참조는 펼친 위치). 같은 칸에 겹치지 않는 값이 오면 두 키 모두 Contradictory 로 거부한다. — INPUT §3.4-4·§13, SLOTS §6.1
+-26. **주소 id 불변식:** 같은 id 는 같은 주소, 다른 id 는 다른 주소다. 예약 id 는 0 `address(0)` · 1 `address(this)` · 100 `tx.origin` · 101 `msg.sender` 다. 주소 리터럴의 id 는 그 160 비트 값이다. — INPUT §3.4, SCHEMA §3 `addresses`
++26. **주소 id 불변식:** 같은 id 는 같은 주소, 다른 id 는 다른 주소다. 예약 id 는 0 `address(0)` · 1 `address(this)` · 100 `tx.origin` · 101 `msg.sender` 다. 주소 리터럴의 id 는 그 160 비트 값이다. — INPUT §3.4, SCHEMA §3 `addresses` [2026-12-16 26-3: 100·101 은 엔진 기본값이 아니라 화면이 미리 채우는 값이다 — 빈 msg.sender·tx.origin = ⊤]
+ 27. **하위 호환은 허용되는 부분집합에 한한다.** 기존 입력 중 새 언어에서도 허용되는 것은 의미를 보존하고, 조건부 선택자 입력(`x=[3,4]`, `m[x]=5`)은 명시적으로 Invalid(`index_var_range`)로 처리한다. 회귀 검사는 입력 수용성과 의미 보존을 나눠 본다. — INPUT §5·§10
+ 28. **입력 안전성이 규칙 A 분석의 완전성에 기대지 않게 한다.** 규칙 B 가 사용자 키를 정확히 검증하므로, 규칙 A 분석이 무언가를 놓쳐도 불명확한 위치에 값이 놓이지 않는다. — INPUT §10(외부 검토 3 회 수용)
+ 
+ 26-1. **keccak256 은 인자가 컴파일 시점 상수 바이트열일 때만 계산한다**(문자열·hex 리터럴, 그 abi.encodePacked, bytes(...)). 그 밖의 keccak256 은 ⊤ (RM 구현결정 2 의 좁은 예외). 근거: AccessControl 역할 상수 `ROLE = keccak256("ROLE")` 가 ⊤ 라 `_roles[ROLE]` 키가 칸 하나로 정해지지 않았다(입력 거부 52). 값은 정확하다(cast 대조). — 2026-12-03 사용자 승인, `Evaluation._const_bytes`, `Utils/Keccak.py`, 회귀 `test_input_model`
+ 26-2. **주소 → 정수 형변환은 주소 id 를 그 160 비트 값으로 본다** — 단 예약 기호 id(1 `this`·100 `tx.origin`·101 `msg.sender` 기본값)는 실제 값이 아니므로 ⊤. 근거: 리터럴 주소 id = 값, 생성기 별칭 id = hex 값과 같은 체계(A-26). EnumerableSet `bytes32(uint256(uint160(account)))` 키가 ⊤ 라 입력 거부 67. 생성기는 `msg.sender`·`tx.origin` 별칭도 id = hex 값으로 준다. — 2026-12-03 사용자 승인, `Evaluation.evaluate_type_conversion_context`
+ 
++26-3. **빈 `msg.sender`·`tx.origin` 은 제약 없음(⊤)이다 — 빈 주소 상태변수·파라미터와 같다. 화면은 두 칸에 지금까지의 기본 주소 101·100(`0x65`·`0x64`)을 미리 채운다.** 예전 엔진 기본값은 기호 주소 101·100 이라 다른 모든 주소와 달랐다 — 관리자 주소만 넣고 호출자를 비우면 `require(msg.sender == owner)` 가 늘 거짓, `require(msg.sender == tx.origin)` 도 늘 거짓이었다(건전성 문제, 논문 세션 지적). 손대지 않은 칸은 미리 채운 값을 보이고 그 값을 보낸다(`symbolicAddress 101`·`100`, 예전 빈칸과 같은 실행), 지운 칸 = ⊤, 고친 칸 = 친 값. 예약 id 경고는 두 칸에서 100·101 에 띄우지 않고 1 과 다른 주소 칸에는 띄운다. `this`(1)·`address(0)`·`this.f()` 문맥의 msg.sender = this 는 그대로다. 생성기 케이스는 msg.sender 칸이 있으면 늘 값을 주므로(I-151) 실험 실행은 바뀌지 않아야 한다 — 250 재생성 비교로 확인(I-155). — 사용자 결정 2026-12-16("1번으로 하되 기본 주소는 지금처럼 하는건 어때? 반대로 require (msg.sender != tx.origin) 일수도 있짢아" → 검증 세션 정리 → "그렇게 하자", 코어 인접 수정 승인은 검증 세션 창에서 직접), 2026-12-15 "A 지금 + B 영향 조사"(I-146)를 잇는다. `Analyzer/StaticCFGFactory.py`, `frontend/src/debug/address.ts` `CALLER_PREFILL`·`serialize.ts` `withCallerDefaults`, `evaluation/ADDRESS_INPUT_DESIGN.md` §7, KNOWN_ISSUES I46, 회귀 `test_address_input` 2a–2g·`frontend/test/address.test.ts`
++
+ ### A.4 컨테이너·값 종류
+ 
+ 29. **동적 배열은 어디에 있든 + 버튼으로 원소를 추가한다.** 길이는 넣은 원소 수(가장 큰 index + 1)이고, `arr[*]` 기본값은 두지 않는다. 원소가 struct 이면 멤버별로, 배열이면 다시 +로, mapping 이면 mapping 규칙으로 넣는다. — INPUT §3.2(2026-12-01 사용자 결정), SLOTS §6.2
+@@ -190,6 +192,7 @@ override 에서 틀리지 않는다. 논문에서는 새 기여가 아니라 슬
+ 27-62. **생성기 d2-b.14 — internal 대상의 calldata 직접 읽기 = 빈칸 사유, 생성기 결함 둘(호출 자리 치환·bool 조건 사슬 callee).** (가) 대상 함수가 internal·private 이고 같은 실행 맥락(대상 본문·내부 호출·modifier·super·기반 이름 호출·라이브러리 internal 호출 — `this.f()` 본문과 다른 컨트랙트로 가는 외부 호출 본문은 아님)에서 Yul `calldataload`·`calldatasize` 나 `msg.sig` 를 읽으면 빈칸 사유 `calldata_read`(by tool)를 남긴다 — 케이스 partial. 하네스는 internal 대상을 감싸개(`__exposed`)로 부르므로 calldata 배치가 원래 외부 입구와 다르고, 엔진은 calldataload 를 ⊤(YulEval)로 안전하게 해석하므로 unsupported 가 아니라 partial 이다(27-40 (다)의 gas·extcodesize 와 같은 꼴). external·public 대상은 calldata 가 파라미터로 정해지므로 그대로 둔다(정밀도 문제 — 27-40 (다) ecrecover 와 같은 취지). msg.data 는 이미 dynamic_bytes 칸으로 잡히고, `calldatacopy` 는 엔진이 이미 명시적 미지원(memory 쓰기)이라 그대로다. 정적 꼴 수(AST 걸음, 2,653 함수, internal 891·private 123 = 1,014 중): calldata_read 가 생기는 함수 5 — 4 는 AST 쪽 정적 Yul 미지원(Proxy._delegate 둘·Proxy._fallback·Seaport ConsiderationInternal._prepareBasicFulfillmentFromCalldata)이라 이미 unsupported, Seaport ConsiderationPure._assertValidBasicOrderParameterOffsets 1 함수만 full → partial(t1b·파일럿·tuning_v2 밖). msg.data 만 읽는 2 함수(ContextMixin.msgSender·PrismProxy)는 dynamic_bytes 로 이미 잡혀 세지 않는다 — 검증 세션 AST 걸음의 7 = 5 + 2. 같은 실행 맥락에서 calldata 를 읽지만 대상이 external·public 이라 세지 않는 함수 9. (나) (생성기 결함, VERIFY tv2 독립 판정 ARTHStablecoin.poolBurnFrom) Walk 는 내부 호출의 callee 반환식을 호출 노드마다 하나만 기억해, 같은 노드를 다른 치환으로 여러 번 걸으면(modifier `onlyNonBlacklisted` 안 getter `getIsBlacklisted(who)` 를 `_msgSender()`·`account` 로) 마지막 치환만 남았다 — 첫 자리 검사가 `_blacklisted[msg.sender]` 대신 `_blacklisted[who]` 로 풀려 `_blacklisted[sender]` 가 기준점 없이 bool 기본값 true 가 되었다. 반환식을 쓰는 곳(기준점 getter 펼치기·칸 키 render·z3 번역·진입 읽기)은 저장된 callee 치환에서 그 호출의 인자(using-for 수신자 포함)를 가리키는 칸을 지금 자리의 치환으로 다시 묶어 쓴다(`Walk.call_ret`·`rebind`, 지역 값 별칭으로 넘어갈 때도 같게). (다) (생성기 결함, VERIFY tv2 독립 판정 AniaLottery.lotteryDraw) bool 하나를 돌려주고 modifier 가 없으며 몸이 bool 리터럴 return 갈래만으로 된 조건 사슬(`if (C1) return L1; … return L;`, 마지막이 `if (C) return a; else return b;` 도 됨)인 callee 는 반환식을 같은 조건식으로 본다(뒤에서부터 접음: Li 참 → `Ci || 나머지`, 거짓 → `!Ci && 나머지`, 리터럴 꼬리는 줄임) — 직선 getter 처럼 펼쳐 호출 쪽 검사(require·if-revert 등)가 C 의 쪽을 정하고, 사슬의 if 는 callee 로 걸을 때 검사(조기 return 회피)로 적지 않는다. 예전엔 그 if 를 조기 return 회피로 보아 `projects[projectId].id` 를 0 으로 두어 false 를 돌려받았고, 호출 쪽 require 는 branchy_call 로 번역되지 않았다. 지역 선언 등이 끼는 몸(`_checkUserExistInProject`)은 대상이 아니다(예전 규칙 그대로). 정적 꼴 수(AST 걸음, 2,653 함수, 값 아닌 근사): (나) 직선 callee 호출 노드를 서로 다른 인자 풀이로 두 번 이상 걷는 함수 80, 그 노드가 검사 조건 안에 있는 함수 7. (다) bool 조건 사슬 callee 를 부르는 함수 20, 20 모두 그 호출이 검사 조건 안. 실측(옛 = d2-b.13: t1b·파일럿은 LOG_impl I-116 케이스, tuning_v2 는 baseline tuning/cases_tuning_v2 manifest d2d38b0ce4f9): t1b 150 중 바뀐 함수 1 — ConsiderationInternal._prepareBasicFulfillmentFromCalldata 에 calldata_read 행 2 가 더해짐(이미 unsupported, 값·completeness·엔진 판정 그대로). 파일럿 100 중 0. tuning_v2 150 중 4 — 값이 바뀐 함수 2: ARTHStablecoin.poolBurnFrom((나), `_blacklisted[sender]` true → false, 검사 기준점 `_blacklisted[msg.sender]` 가 더해짐), AniaLottery.lotteryDraw((다), `projects[10].id` 0 → 1; 185 줄 `require(!_checkOpenProject(id))` 는 기준점이 id 를 0 으로 원해 conflicts 에 남지만 `endDate`(120) < block.timestamp 라 통과, z3 kept 7/7). 기록만 바뀐 함수 2: EdenNetwork.slotDelegate·_claimSlot((다), `slotExpiration[slot]` 기준점 자리가 callee if 에서 호출 쪽 검사로 옮고 branchy_call untranslated 가 빠짐, 값은 같음). completeness·엔진 판정 변화 0. 회귀 test_gen_cases ok 232(calldata_part — 양성 _offs·_viaHelper(내부 호출 calldatasize)·_sigOf(msg.sig), 음성 extOffs·pubCallsInternal·_viaThis(this.f()); callsite_part — (나) 양성 burnFrom 2·음성 burnSelf, (다) 양성 draw·drawRev·drawClosed, 음성 peek(반환값이 검사에 쓰이지 않음)·drawLocal(지역 선언 낀 callee)). 조건마다 끈 돌연변이에서 깨짐: visibility 조건 → 음성 2, this 조건 → 음성 1, Yul 기록 → 양성 2, msg.sig 기록 → 양성 1, (나) 다시 묶기 → 양성 2, (다) 사슬 인식 → 양성 4·음성 peek 1(drawClosed 는 옛 규칙도 같은 쪽이라 깨지지 않음), (다) 사슬 if 건너뛰기 → 음성 peek 1. — 사용자 결정 2026-12-14((가) 질문 "internal 대상이 calldata 를 직접 읽는 경우를, 빈칸 사유를 적어 partial 로 표시할까요?(권장 partial, 바뀌는 함수 1)" 에 "제안한대로 해줘", 검증 세션 전달), (나)(다)는 검증 세션 tv2 독립 판정의 생성기 결함 요청(tv2.jsonl 3ad2a4f5e2e0, runlogs/B-2026-12-14-25/tv2_evidence), LOG_impl I-120
+ 27-63. **생성기 d2-b.15 — 호출 전에 다시 쓰인 상태 변수가 뿌리인 외부 호출 수신자(27-37 (2) 보완).** 외부 호출 수신자 식(형변환·괄호·callee 파라미터 치환을 벗긴 식)의 뿌리 상태 변수가 그 호출 전에(순회 순서 — 앞서 부른 callee 안 쓰기 포함) 대상 몸 안에서 쓰였으면 진입 저장값으로 풀지 않는다. 벗긴 식이 상태 변수 이름 하나이고, 마지막 쓰기가 호출을 지배하는 직선 경로의 `v = e;` 이며, e 를 진입 이름 식으로 풀 수 있으면 e 의 주소를 `receiver_address` 로 쓴다. 지배 판정은 범위로 한다: if 의 참·거짓 몸, 반복 문장 전체, 삼항 갈래, `&&`·`||` 오른쪽, try 절 안에서 만든 별칭은 그 범위를 나오면 지운다. callee 를 그 범위 안에서 불렀으면 callee 안 별칭도 지운다. 그 뒤 호출은 뿌리가 쓰였으므로 주소 없음이고, 다른 갈래의 호출도 보수적으로 주소 없음이다(VERIFY_I-2026-12-14-140 보정 1). 별칭은 만든 자리에서 오른쪽 값을 푼 글로 남긴다. 오른쪽 뿌리가 이미 다시 쓰인 상태 변수면 그 별칭을 따라가고(사슬), 오른쪽 안 다른 곳에 이미 쓰인 상태 변수 이름이 있거나 sstore 뒤면 못 푼다. 그래서 `tokW = cfgW; cfgW = nt;` 뒤 수신자는 진입 cfgW 다(LOG_impl I-142 v3 — ArthController.setETHGMUOracle `ethGMUConsumerAddress = _p; _ETHGMUPricer = IChainlinkOracle(ethGMUConsumerAddress);` 에서 드러남). 아니면 주소를 비운다(27-37 처럼 값은 ⊤ 로 비우지 않는다 — 하네스가 실행 때 정하고, 주소 없는 행끼리 값이 다르면 27-61 (나)의 receiver_unresolved). 쓰기 판정은 27-61 의 `_written_any` 와 같은 뿌리 규칙이다. 값 타입 상태 변수(정수·bool·주소·bytesN·enum·컨트랙트 타입)는 이름으로 쓰인 것만 세고, 그 밖은 storage 지역·파라미터를 거친 쓰기도 센다. Yul sstore 를 지나면 모든 뿌리를 쓰인 것으로 본다. 다른 쓰기(복합 대입·증감·delete·튜플·포인터 거침)는 별칭을 지운다. 반복 뒤쪽 쓰기는 27-37 (1)의 반복마다 바뀌는 수신자(⊤)가 맡는다. 엔진은 호출 시점 값을 쓰므로 엔진 문제가 아니고, 케이스의 수신자 주소만 틀렸다. 드러난 곳: tuning_v4 CErc20.initialize(`super.initialize(…); underlying = underlying_; EIP20Interface(underlying).totalSupply();`) — 예전엔 수신자를 진입 저장값 underlying(a4)으로 풀어 하네스 H2 cg2_receiver_mismatch(실제 수신자 = 파라미터 a1). 고친 뒤 AST 걸음에서 이 호출 지점의 수신자는 `underlying_` 로 풀린다. 구현: `ast_conds.Walk` 의 `_note_state_alias`·`_recv_written`·`recv_written()`, `make_cases.Builder._call_info`, `gen_cases` kw `recv_written`. 회귀 test_gen_cases 에 wroteRecv(쓰고 부름 = 파라미터 주소)·readRecv(부른 뒤 씀 = 진입 저장값, 음성)·wroteViaCallee(callee 안 쓰기)·wroteUnres(삼항 — 주소 없음)를 더했다. 보정 뒤 wroteInBranch(갈래 안 쓰기 뒤 밖 호출)·wroteThenElse(else 갈래 호출)·wroteInLoop(반복 안 쓰기 뒤 밖 호출)는 주소 없음이고, wroteInBranchUse(같은 갈래 안에서 쓰고 부름)는 nt 다. v3 뒤 wroteChain(사슬)은 nt, wroteStale 은 진입 cfgW 다. 실측(I-142, 옛 = I-120 b14): t1b 150 은 모두 같다. 파일럿 100 은 99 가 같고, 바뀐 1 은 ArthController.setETHGMUOracle 의 `_ETHGMUPricer.getDecimals()` receiver_address 하나뿐이다(a2 진입 _ETHGMUPricer -> a1 파라미터 `_ethGMUConsumerAddress`). CErc20.initialize 는 a1(`underlying_`)이다. test_gen_cases ok 242. — 검증 세션 전달 2026-12-15(생성기 결함, tuning_v4 실패 목록 27-45 (아), 고칠 방향은 구현 세션 판단), LOG_impl I-140
+ 27-64. **지역 storage 포인터를 다른 지역 포인터(의 접근)에 묶으면 묶음을 전이적으로 옮긴다 — D2-30 (b) 의 전이 확장(생성기 d2-b.16).** `P storage p = pm[id]; R storage r = p.rs[u];` 처럼 묶음 오른쪽의 뿌리가 다른 지역 포인터 p 면, p 가 묶일 수 있는 위치 b 마다 p := b 로 오른쪽을 다시 옮겨 r 의 묶음으로 삼는다(callee storage 파라미터의 치환과 같은 번역). 옮길 수 없으면(callee 지역 키 등) 뿌리 상태 변수 전체 칸이다(27-29 G2). p 가 옮길 수 없는 묶음이면 그 뿌리를 물려받고, p 의 묶음 중 하나라도 뿌리를 모르면 r 도 감사에 남긴다. 서로 닿는 순환(`r = p; p = r;`)은 예전처럼 묶음 없음(감사 dropped_storage_ref). 예전엔 깊이 0 에서는 라벨 뿌리가 지역 이름이라 분류가 없고, callee 에서는 옮길 수 없어 묶음이 빠졌다. 그래서 `r.v` 가 칸 없이 ⊤ 로 읽혔다(엔진은 0 이 아니라 [0,1] 로 읽어 건전하지만 입력 자리가 없다). 드러난 곳: 칸 덮기 감사 v6 의 dropped 19 중 GovernorAlpha 6·GovernorBravoDelegate 4 의 receipt.hasVoted·support·votes(그중 9 함수가 full 로 세어졌다). Citrus TimeLock.release 의 `loc = lockedAccount.locked[i]` 는 배열 칸이 이미 원소를 덮어 감사 기록만 사라진다(실행이 원소 값을 읽음을 확인). KNOWN_ISSUES I39 의 "깊이 0 에서는 이 꼴이 아니다" 는 틀렸다(LOG_impl I-143 재현). 구현: `engine_api.py` `pointer_bindings`. 회귀 `test_slot_audit` alias(기대값 뒤집음)·gv·gvc·gu·cy. — 사용자 결정 2026-12-15 "고친다 (추천)"(검증 세션 창, 검증 세션 전달), VERIFY 회신 I-2026-12-14-143, LOG_impl I-143·I-144
++27-65. **한계(생성기 검사 인식): 기준점·z3 단계는 검사를 문장 꼴로 알아보고, 갈래가 늘 revert 하는지를 의미로 판정하지 않는다.** 알아보는 꼴은 require·assert, 참 갈래가 revert 문 하나(또는 else 없는 탈출 if 뒤 탈출문)인 if(27-31·I-110), 참 return + 거짓 늘 revert 인 if(27-60 (가))다. 그 밖 꼴(참 갈래가 보통 문장 뒤 revert·Yul revert 로 끝나는 if, else-if 사슬 끝 else revert 등)의 검사는 통과 값을 고르지 못해 기준 실행이 revert 로 멈출 수 있고, 그 멈춤은 ⑧(생성기가 통과 값을 고르지 못함)으로 집계한다. 정적 규모(선정 2,653 함수, 엔진 없음, 위쪽 근사 — 논문 수치로 쓰지 않는다): else 사슬 26 함수(비교 영향 많아야 2), 참 갈래가 늘 revert 인데 plain 으로 적히는 if 30 함수(비교 영향 0). 꼴별로 더하지 않는다(사용자: 케이스 바이 케이스 대응이 아니라 고친다면 일반화된 방식으로). 나중에 고친다면 일반 규칙 하나로 바꾼다: 모든 if 의 두 갈래에 `_always_revert` 를 적용해 늘 revert 인 갈래를 피하는 조건을 검사로 보고, 두 갈래가 모두 늘 revert 면 검사가 아니다(기존 세 꼴을 이 규칙이 대체). 생성기 코드는 바꾸지 않았다(tv5 생성기 그대로). — 사용자 결정 2026-12-16("지금은 너무 케이스 바이 케이스 대응처럼 느껴지고 고칠라면 근본적인 일반화된 방식으로 해야될 것 같은데 아니라면 어짜피 엔진이 아니고 생성기 문제니까 revert가 난 트랜잭션이라고 보던지 하는게 어때?" → 검증 세션 문안 → "그렇게 하자", 검증 세션 전달), LOG_impl I-2026-12-14-152–154(정정 포함), VERIFY_I-2026-12-14-152·153
+ 27-4. **의존성 빌드(`deps/*/builds`)는 엔진(visitor) 변경 뒤 다시 만든다** — 2025-11-25 빌드가 12-01 immutable 처리 전 것이라 상수 immutable 이 슬롯으로 샜다(2026-12-03 발견, 전체 재빌드). — 이 문서(구현 세션 기록)
+ 28. 기본 케이스에서는 키를 정할 수 있는 칸을 추가해 채운다. 나머지는 ⊤(IQDebug) / 0(baseline) 인 "부분 구체화" 로 두고 따로 집계한다. — INPUT §6
+ 
+diff --git a/evaluation/KNOWN_ISSUES.md b/evaluation/KNOWN_ISSUES.md
+index 28da427..ef9f07d 100644
+--- a/evaluation/KNOWN_ISSUES.md
++++ b/evaluation/KNOWN_ISSUES.md
+@@ -515,6 +515,9 @@ F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1
+ 엔진에서 this·tx.origin·msg.sender 기본값과 같은 주소가 된다. 26-2 는 주소 → 정수 변환에서 예약 id 를 ⊤ 로 보지만, 같음 비교·mapping 키는 같은 주소로 본다.
+ 화면은 이런 값을 받되 경고를 띄운다(사용자 결정 2026-12-15, `evaluation/ADDRESS_INPUT_DESIGN.md` §2-7, LOG_impl I-147). 겹침 자체를 없애려면 엔진 id 체계(코어)를 바꿔야 한다.
+ 표본 데이터셋의 소스 상수 중 이 값은 아직 세지 않았다.
++(2026-12-16 갱신, 사용자 결정 안 B, LOG_impl I-2026-12-14-155, ADDRESS_INPUT_DESIGN §7) 엔진은 빈 msg.sender·tx.origin 을 이제 ⊤ 로 둔다 — 100·101 은 엔진 기본값이 아니라
++화면이 두 칸에 미리 채우는 값(그리고 생성기 이전 판·사용자가 넣는 값)이다. 겹침은 이 값을 쓸 때 그대로 남는다(미리 채운 값을 지우지 않으면 예전과 같은 겹침).
++화면 경고는 호출자 두 칸에서 100·101 에 띄우지 않고(자기 칸 기본값·"호출자 = 원 발신자" 는 뜻 있는 값), 다른 주소 칸과 1(this)에는 띄운다(§7-3).
+ 
+ ### I45. 루프 노드 방문마다 환경 전체를 깊은 복사한다 — ve.merge evaluate ≈ 300 s (2026-12-12) — ⏸ 기록(사용자 결정: 일단 설계상 비용)
+ 
+diff --git a/frontend/src/debug/DebugInputPanel.tsx b/frontend/src/debug/DebugInputPanel.tsx
+index 961417b..05288b9 100644
+--- a/frontend/src/debug/DebugInputPanel.tsx
++++ b/frontend/src/debug/DebugInputPanel.tsx
+@@ -1,7 +1,7 @@
+ import { useState } from 'react'
+ import { useStore, keyOf } from '../state/store'
+ import type { AnalysisResult, DebugKind, DebugSlot, RangeValue } from '../types/result'
+-import { emptyValue, slotToAnnotation } from './serialize'
++import { callerPrefill, emptyValue, slotToAnnotation } from './serialize'
+ import { addrText, parseAddress } from './address'
+ import { differentSelector, indexesOf, matchesTemplate, parseLabel, suggestKeys, withIndexes } from './slotTemplate'
+ 
+@@ -370,18 +370,23 @@ function ValueInput({
+   if (slot.valueKind === 'address') {
+     // (2026-12-15, LOG_impl I-147, evaluation/ADDRESS_INPUT_DESIGN.md) 친 글 그대로 들고 보인다. 0x 16진수(40 자리까지)·십진수.
+     //   빈칸·지운 칸 = 미입력(⊤). 읽을 수 없는 글은 0 으로 바꾸지 않고 오류로 보인다(engine_api 도 같은 규칙으로 거부).
+-    //   msg.sender·tx.origin 은 비우면 ⊤ 가 아니라 엔진의 기호 호출자 주소(101·100)다 — 사실대로 안내한다(사용자 결정 2026-12-15 안 A).
++    //   (2026-12-16, I-155 안 B, ADDRESS_INPUT_DESIGN §7) msg.sender·tx.origin 도 빈칸 = ⊤ 다. 두 칸은 미리 채운 0x65·0x64 로 시작하고
++    //   (serialize emptyValue — 손대지 않으면 그 값을 보낸다), 지우면 ⊤. 두 칸에서는 100·101 경고를 띄우지 않는다(§7-3).
+     const raw = value.t === 'address' ? (value.id === undefined || value.id === null ? '' : String(value.id)) : ''
+-    const p = parseAddress(raw)
+-    const caller = slot.key === 'msg.sender' || slot.key === 'tx.origin'
+-    const hint = caller ? '비우면 다른 모든 주소와 다른 호출자' : '모름(⊤)'
++    const p = parseAddress(raw, slot.kind === 'GlobalVar' ? slot.key : undefined)
++    const prefill = callerPrefill(slot)
++    const hint = '모름(⊤)'
+     return (
+       <span className="interval-in">
+         <input
+           className={'num addr' + (p.kind === 'error' ? ' bad' : '')}
+           value={raw}
+           placeholder={hint}
+-          title={caller ? `비우면 엔진은 ${slot.key} 를 다른 모든 주소와 다른 기호 주소로 둔다(모름 ⊤ 이 아니다)` : '0x 16진수(40 자리까지) 또는 십진수 — 비우면 모름(⊤)'}
++          title={
++            prefill
++              ? `처음엔 기본 호출자 주소 ${prefill} 를 채워 둔다(손대지 않으면 이 값으로 실행). 지우면 모름(⊤) — 어떤 주소든 될 수 있다`
++              : '0x 16진수(40 자리까지) 또는 십진수 — 비우면 모름(⊤)'
++          }
+           spellCheck={false}
+           onChange={(e) => onChange({ t: 'address', id: e.target.value })}
+         />
+diff --git a/frontend/src/debug/address.ts b/frontend/src/debug/address.ts
+index 323f825..b008529 100644
+--- a/frontend/src/debug/address.ts
++++ b/frontend/src/debug/address.ts
+@@ -1,6 +1,8 @@
+ // (2026-12-15, LOG_impl I-146·I-147, evaluation/ADDRESS_INPUT_DESIGN.md) 주소 입력 읽기와 화면 표기.
+ // 엔진의 주소 id 는 정수다 — 소스 주소 리터럴의 id 는 그 160 비트 값, 예약 id 는 0 address(0) · 1 address(this) ·
+-// 100 tx.origin 기본값 · 101 msg.sender 기본값(DECISIONS 26). 같은 읽기 규칙이 engine_api `_parse_address_id` 에 있다.
++// 100 tx.origin · 101 msg.sender(DECISIONS 26). 같은 읽기 규칙이 engine_api `_parse_address_id` 에 있다.
++// (2026-12-16, 사용자 결정 안 B, LOG_impl I-155, ADDRESS_INPUT_DESIGN §7) 엔진은 빈 msg.sender·tx.origin 을 ⊤ 로 두고,
++// 화면이 두 칸에 101·100 을 미리 채운다(CALLER_PREFILL — 표시값과 보내는 값이 이 상수 하나에서 나온다).
+ // 엔진 출력 글(`address({161})`, `AddressSet({161})`, `symbolicAddress 161`)은 바꾸지 않고 화면에서만 16진수로 바꿔 쓴다.
+ 
+ export const ADDRESS_LIMIT = 1n << 160n
+@@ -14,15 +16,23 @@ export type AddressParse =
+ export const RESERVED_ADDRESS: Record<string, string> = { '1': 'this', '100': 'tx.origin', '101': 'msg.sender' }
+ const RESERVED_LONG: Record<string, string> = {
+   '1': 'address(this)',
+-  '100': 'tx.origin 기본값',
+-  '101': 'msg.sender 기본값',
++  '100': 'tx.origin 칸에 미리 채우는 주소',
++  '101': 'msg.sender 칸에 미리 채우는 주소',
+ }
+ 
++/** (2026-12-16, I-155) 호출자 칸에 미리 채우는 값 — 칸 키 → 주소 글. 손대지 않은 칸은 이 값을 보이고 그대로 보낸다
++ *  (serialize `emptyValue`·`withCallerDefaults`). 지운 칸(`''`)은 빈칸 = 제약 없음(⊤). */
++export const CALLER_PREFILL: Readonly<Record<string, string>> = Object.freeze({ 'msg.sender': '0x65', 'tx.origin': '0x64' })
++
++/** 호출자 칸(msg.sender·tx.origin)에서는 100·101 경고를 띄우지 않는다 — 자기 칸의 미리 채운 값은 잡음이고,
++ *  서로의 값(msg.sender = 0x64)은 "호출자 = 원 발신자" 를 뜻하는 흔한 값이다. 1(this)은 경고한다(ADDRESS_INPUT_DESIGN §7-3). */
++const CALLER_QUIET = new Set(['100', '101'])
++
+ const HEX = /^0[xX][0-9a-fA-F]{1,40}$/
+ const DEC = /^(0|[1-9][0-9]*)$/
+ 
+-/** 주소 칸의 글 → 값. 빈 글 = 미입력(⊤). 옛 숫자 id(number)도 받는다. */
+-export function parseAddress(raw: string | number | null | undefined): AddressParse {
++/** 주소 칸의 글 → 값. 빈 글 = 미입력(⊤). 옛 숫자 id(number)도 받는다. slotKey 는 경고 범위에만 쓴다(§7-3). */
++export function parseAddress(raw: string | number | null | undefined, slotKey?: string): AddressParse {
+   if (raw === null || raw === undefined) return { kind: 'empty' }
+   if (typeof raw === 'number') {
+     if (!Number.isSafeInteger(raw) || raw < 0) return { kind: 'error', message: `주소 id 가 정수가 아니다(${raw})` }
+@@ -40,7 +50,10 @@ export function parseAddress(raw: string | number | null | undefined): AddressPa
+       message: `주소로 읽을 수 없다 — '${t}' (0x 뒤 16진수 40 자리까지, 또는 앞자리 0 없는 십진수)`,
+     }
+   if (value >= ADDRESS_LIMIT) return { kind: 'error', message: `주소는 160 비트다 — '${t}' 는 2^160 이상` }
+-  const r = RESERVED_LONG[value.toString()]
++  const r =
++    slotKey !== undefined && slotKey in CALLER_PREFILL && CALLER_QUIET.has(value.toString())
++      ? undefined
++      : RESERVED_LONG[value.toString()]
+   return r
+     ? {
+         kind: 'ok',
+diff --git a/frontend/src/debug/serialize.ts b/frontend/src/debug/serialize.ts
+index e1bcce1..d841d71 100644
+--- a/frontend/src/debug/serialize.ts
++++ b/frontend/src/debug/serialize.ts
+@@ -3,7 +3,7 @@
+ // Parser/Solidity.g4 의 debugInput / debugValue 규칙과 1:1.
+ 
+ import type { DebugSlot, RangeValue } from '../types/result'
+-import { parseAddress } from './address.ts'
++import { CALLER_PREFILL, parseAddress } from './address.ts'
+ 
+ export function valueToText(v: RangeValue): string {
+   switch (v.t) {
+@@ -44,6 +44,25 @@ export function slotToAnnotation(slot: DebugSlot, value: RangeValue): string {
+   }
+ }
+ 
++/** (2026-12-16, I-155) 호출자 칸이면 미리 채운 주소 글, 아니면 undefined. */
++export function callerPrefill(slot: DebugSlot): string | undefined {
++  if (slot.kind !== 'GlobalVar' || slot.valueKind !== 'address') return undefined
++  return Object.prototype.hasOwnProperty.call(CALLER_PREFILL, slot.key) ? CALLER_PREFILL[slot.key] : undefined
++}
++
++/** (2026-12-16, I-155, ADDRESS_INPUT_DESIGN §7-2) 요청 입력 = 사용자 입력 + 손대지 않은 호출자 칸의 미리 채운 값.
++ *  화면이 보이는 값(`values[key] ?? emptyValue(slot)`)과 같은 값을 보낸다. 지운 칸(`id: ''`)은 사용자 입력이라 그대로 둔다(빈칸 = ⊤).
++ *  store 의 removeDebugValue 로 칸 키가 지워지면 "손대지 않음" 으로 돌아가 미리 채운 값이 다시 보이고 다시 보내진다. */
++export function withCallerDefaults(slots: readonly DebugSlot[], inputs: Record<string, RangeValue>): Record<string, RangeValue> {
++  let out: Record<string, RangeValue> | undefined
++  for (const slot of slots) {
++    if (callerPrefill(slot) === undefined || Object.prototype.hasOwnProperty.call(inputs, slot.key)) continue
++    out ??= { ...inputs }
++    out[slot.key] = emptyValue(slot)
++  }
++  return out ?? inputs
++}
++
+ // 기본값: 슬롯 타입별 빈 값
+ export function emptyValue(slot: DebugSlot): RangeValue {
+   switch (slot.valueKind) {
+@@ -52,7 +71,9 @@ export function emptyValue(slot: DebugSlot): RangeValue {
+     case 'bool':
+       return { t: 'bool', v: 'any' }
+     case 'address':
+-      return { t: 'address', id: '' } // (2026-12-15, I-147) 빈칸 = 미입력(⊤). 예전엔 id 0 = address(0) 으로 보였다
++      // (2026-12-15, I-147) 빈칸 = 미입력(⊤). 예전엔 id 0 = address(0) 으로 보였다.
++      // (2026-12-16, I-155 안 B) 호출자 칸(GlobalVar msg.sender·tx.origin)은 미리 채운 값으로 시작한다 — withCallerDefaults 가 같은 값을 보낸다.
++      return { t: 'address', id: callerPrefill(slot) ?? '' }
+     case 'location':
+       return { t: 'location', path: '' } // 비우면 별도 칸
+     case 'enum':
+diff --git a/frontend/src/state/store.ts b/frontend/src/state/store.ts
+index f5eba4d..7680543 100644
+--- a/frontend/src/state/store.ts
++++ b/frontend/src/state/store.ts
+@@ -7,6 +7,7 @@ import { create } from 'zustand'
+ import { persist } from 'zustand/middleware'
+ import type { AnalysisResult, RangeValue, DepItem, IntentItem } from '../types/result'
+ import { analyzeStructure, evaluate, verify, setIntents, outline as fetchOutline } from '../engine/analyzeClient'
++import { withCallerDefaults } from '../debug/serialize'
+ import workspace from '../mock/workspace.json'
+ 
+ export interface FunctionMeta {
+@@ -328,8 +329,11 @@ export const useStore = create<AppState>()(
+             // cfg/debugSlots 는 직전(마지막 유효) 구조다.
+             syntaxErrors = (st.diagnostics ?? []).map((d) => ({ line: d.line, message: d.message }))
+           }
++          // (2026-12-16, I-155 안 B, ADDRESS_INPUT_DESIGN §7-2) 값을 쓰는 요청(evaluate·verify)의 입력을 만드는 단 한 곳 —
++          //   손대지 않은 호출자 칸(msg.sender·tx.origin)에 화면이 보이는 미리 채운 값을 더한다. 슬롯은 위에서 갱신된 마지막 구조의 것.
++          const valueReq = { ...req, inputs: withCallerDefaults(debugSlots, req.inputs) }
+           if (needEvaluate) {
+-            const ev = await evaluate(req)
++            const ev = await evaluate(valueReq)
+             if (ev) {
+               scope = ev.scope
+               cfg = ev.cfg // states 채워진 CFG = navigation substrate
+@@ -343,7 +347,7 @@ export const useStore = create<AppState>()(
+           // verify 는 states 가 의미있을 때만(Apply=evaluate 또는 intent 변경). structure-only 진입엔 스킵.
+           let verdict = cur?.verdict ?? []
+           if (needVerify) {
+-            const vf = await verify(req)
++            const vf = await verify(valueReq)
+             verdict = vf.verdict
+           }
+ 
+diff --git a/frontend/test/address.test.ts b/frontend/test/address.test.ts
+index cf0b5e8..2bf88ff 100644
+--- a/frontend/test/address.test.ts
++++ b/frontend/test/address.test.ts
+@@ -3,8 +3,9 @@
+ 
+ import { test } from 'node:test'
+ import assert from 'node:assert/strict'
+-import { ADDRESS_LIMIT, addrText, formatAddressId, parseAddress } from '../src/debug/address.ts'
+-import { emptyValue, valueToText } from '../src/debug/serialize.ts'
++import { ADDRESS_LIMIT, CALLER_PREFILL, addrText, formatAddressId, parseAddress } from '../src/debug/address.ts'
++import { callerPrefill, emptyValue, valueToText, withCallerDefaults } from '../src/debug/serialize.ts'
++import type { RangeValue } from '../src/types/result.ts'
+ 
+ const val = (s: string) => {
+   const p = parseAddress(s)
+@@ -75,3 +76,62 @@ test('화면 표기 — 값·변수 이름·slotCells 안의 주소 id 를 16진
+   const big = BigInt('0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266')
+   assert.equal(addrText(`address({${big}})`), 'address(0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266)')
+ })
++
++// (2026-12-16, LOG_impl I-155, ADDRESS_INPUT_DESIGN §7 — 사용자 결정 안 B) 엔진은 빈 msg.sender·tx.origin 을 ⊤ 로 두고,
++// 화면이 두 칸에 0x65·0x64 를 미리 채운다. 화면에 보이는 값 = 엔진에 가는 값.
++const SENDER = { kind: 'GlobalVar', key: 'msg.sender', label: 'msg.sender', valueKind: 'address' } as never
++const ORIGIN = { kind: 'GlobalVar', key: 'tx.origin', label: 'tx.origin', valueKind: 'address' } as never
++const OWNER = { kind: 'StateVar', key: 'owner', label: 'owner', valueKind: 'address' } as never
++const shown = (slot: { key: string }, inputs: Record<string, RangeValue>) => inputs[slot.key] ?? emptyValue(slot as never)
++
++test('미리 채우기 — 상수 하나(CALLER_PREFILL)가 표시값과 보내는 값을 정한다', () => {
++  assert.deepEqual(CALLER_PREFILL, { 'msg.sender': '0x65', 'tx.origin': '0x64' })
++  assert.equal(val(CALLER_PREFILL['msg.sender']), 101n)
++  assert.equal(val(CALLER_PREFILL['tx.origin']), 100n)
++  assert.equal(callerPrefill(SENDER), '0x65')
++  assert.equal(callerPrefill(OWNER), undefined)
++  // 같은 키라도 GlobalVar 주소 칸이 아니면 미리 채우지 않는다
++  assert.equal(callerPrefill({ kind: 'StateVar', key: 'msg.sender', label: '', valueKind: 'address' } as never), undefined)
++  assert.deepEqual(emptyValue(SENDER), { t: 'address', id: '0x65' })
++  assert.deepEqual(emptyValue(ORIGIN), { t: 'address', id: '0x64' })
++})
++
++test('withCallerDefaults — 손대지 않음 → 미리 채운 값을 보냄, 지움 → 빈 글(⊤), 고침 → 친 값, 다른 칸은 그대로', () => {
++  const slots = [SENDER, ORIGIN, OWNER]
++  const cases: Record<string, RangeValue>[] = [
++    {},
++    { 'msg.sender': { t: 'address', id: '' } },
++    { 'msg.sender': { t: 'address', id: '0xA1' }, 'tx.origin': { t: 'address', id: '' } },
++    { owner: { t: 'address', id: '0x65' } },
++  ]
++  for (const inputs of cases) {
++    const sent = withCallerDefaults(slots, inputs)
++    for (const s of slots as { key: string }[]) {
++      // 화면이 보이는 값과 보내는 값이 같다(owner 는 손대지 않으면 보내지 않고, 빈 값을 보인다)
++      if (s.key === 'owner' && !('owner' in inputs)) assert.ok(!('owner' in sent))
++      else assert.deepEqual(sent[s.key], shown(s, inputs), `${s.key} ${JSON.stringify(inputs)}`)
++    }
++    for (const k of Object.keys(inputs)) assert.deepEqual(sent[k], inputs[k]) // 사용자 입력은 그대로
++  }
++  const t0 = withCallerDefaults(slots, {})
++  assert.equal(valueToText(t0['msg.sender']), 'symbolicAddress 101')
++  assert.equal(valueToText(t0['tx.origin']), 'symbolicAddress 100')
++  assert.equal(valueToText(withCallerDefaults(slots, cases[1])['msg.sender']), '') // 지운 칸 = 보내지 않음(⊤)
++  const noCaller = { owner: { t: 'address', id: '0x1' } } as Record<string, RangeValue>
++  assert.equal(withCallerDefaults([OWNER], noCaller), noCaller) // 호출자 칸이 없으면 같은 객체
++})
++
++test('경고 범위 — 호출자 칸에서 100·101 은 경고 없음, 1 은 경고, 다른 칸은 1·100·101 모두 경고(새 문구)', () => {
++  for (const key of ['msg.sender', 'tx.origin']) {
++    for (const s of ['0x65', '0x64', '101', '100']) {
++      const p = parseAddress(s, key)
++      assert.ok(p.kind === 'ok' && !p.warning, `${key} ${s}`)
++    }
++    const t = parseAddress('0x1', key)
++    assert.ok(t.kind === 'ok' && t.warning && t.warning.includes('address(this)'), key)
++  }
++  const o = parseAddress('0x65', 'owner')
++  assert.ok(o.kind === 'ok' && o.warning && o.warning.includes('msg.sender 칸에 미리 채우는 주소'))
++  const g = parseAddress('0x64')
++  assert.ok(g.kind === 'ok' && g.warning && g.warning.includes('tx.origin 칸에 미리 채우는 주소'))
++})
+diff --git a/temp/test_address_input.py b/temp/test_address_input.py
+index baa82b5..b412992 100644
+--- a/temp/test_address_input.py
++++ b/temp/test_address_input.py
+@@ -1,7 +1,8 @@
+ """(2026-12-15, LOG_impl I-147, evaluation/ADDRESS_INPUT_DESIGN.md) 화면 주소 입력 — engine_api 쪽 시험.
+ 주소 id 를 글로 받는다(`0xA1`·`161`·20 바이트 주소, 체크섬 대소문자 포함), 빈칸 = 미입력(⊤), 읽을 수 없는 값 = Diagnostic 오류(0 으로 바꾸지 않음),
+ 정수 id(생성기·하네스 길)의 엔진 입력 글은 예전과 같다. HTTP 경로는 engine_server 의 라우트 함수를 JSON 왕복한 요청으로 부른다(소켓 없이).
+-msg.sender 빈칸은 ⊤ 가 아니라 기호 호출자 주소 101 이다(지금 엔진 그대로 — 사용자 결정 2026-12-15 안 A, 기록용 단언).
++msg.sender·tx.origin 빈칸 = 제약 없음(⊤) — 사용자 결정 2026-12-16 안 B(LOG_impl I-155, ADDRESS_INPUT_DESIGN §7). 예전 기본값 101·100 은 화면이
++미리 채우는 값이 되었고, 그 값을 넣으면 예전 빈칸과 같다(2c·2d). 2026-12-15 판(안 A)은 빈칸 = 기호 호출자 101 을 단언했다.
+ 실행: PYTHONIOENCODING=utf-8 IQDEBUG_SOLC_DIR=evaluation/solc .venv\\Scripts\\python.exe temp\\test_address_input.py"""
+ import contextlib, io, json, os, sys
+ 
+@@ -29,6 +30,10 @@ contract A {
+         require(owner != address(0), "zero");
+         x = grants[owner] + k;
+     }
++    function eoa() public {
++        require(msg.sender == tx.origin, "eoa");
++        x = 2;
++    }
+ }
+ """
+ 
+@@ -89,12 +94,26 @@ check("1f (예전) Number 반올림 값은 다른 주소", rounded != S)
+ ev = run("onlyConst", {"msg.sender": A(rounded)})
+ check("1g (예전) 반올림 값이면 revert_only — 고치기 전 화면이 보이던 결과", mode(ev) == "revert_only", mode(ev))
+ 
+-# 2. msg.sender 빈칸 = 기호 호출자 101(⊤ 아님, 안 A 의 사실 기록) — 손대지 않은 칸과 지운 칸이 같다
++# 2. msg.sender·tx.origin 빈칸 = ⊤(안 B, 2026-12-16) — 손대지 않은 칸과 지운 칸이 같고, 같은 검사의 두 갈래가 모두 열린다.
++#    화면이 미리 채우는 101·100 을 넣으면 예전(2026-12-15 까지) 빈칸 결과와 같다.
+ ev0 = run("onlyConst", {})
+ ev1 = run("onlyConst", {"msg.sender": A("")})
+-check("2a msg.sender 손대지 않음 → revert_only(기호 호출자 101 은 상수와 다른 주소)", mode(ev0) == "revert_only", mode(ev0))
+-check("2b msg.sender 지운 칸('') = 손대지 않은 칸", mode(ev1) == mode(ev0) and ev1.appliedInputs == ev0.appliedInputs == 0,
++check("2a msg.sender 손대지 않음 → both(⊤ 는 상수와 같을 수도 다를 수도)", mode(ev0) == "both", mode(ev0))
++check("2b msg.sender 지운 칸('') = 손대지 않은 칸, 입력 수 0", mode(ev1) == mode(ev0) and ev1.appliedInputs == ev0.appliedInputs == 0,
+       (mode(ev1), ev1.appliedInputs, ev0.appliedInputs))
++for raw in (101, "101", "0x65"):
++    ev = run("onlyConst", {"msg.sender": A(raw)})
++    check(f"2c msg.sender = 미리 채운 {raw!r} → revert_only(예전 빈칸과 같음), 오류 없음",
++          mode(ev) == "revert_only" and errs(ev) == [] and ev.appliedInputs == 1, (mode(ev), errs(ev), ev.appliedInputs))
++ev = run("eoa", {})
++check("2d eoa 두 칸 빈칸 → both(예전엔 101 ≠ 100 이라 늘 revert)", mode(ev) == "both", mode(ev))
++ev = run("eoa", {"msg.sender": A("0x65"), "tx.origin": A("0x64")})
++check("2e eoa 미리 채운 두 값(101·100) → revert_only(예전 빈칸과 같음)", mode(ev) == "revert_only" and ev.appliedInputs == 2,
++      (mode(ev), ev.appliedInputs))
++ev = run("eoa", {"msg.sender": A("0x64"), "tx.origin": A("0x64")})
++check("2f eoa 두 칸 같은 값 → normal_only", mode(ev) == "normal_only", mode(ev))
++ev = run("eoa", {"msg.sender": A("0x65")})
++check("2g eoa msg.sender 만 넣고 tx.origin 빈칸 → both", mode(ev) == "both", mode(ev))
+ 
+ # 3. 같은 주소의 여러 표기 — 0x00…a1(40 자리)·0xA1·161 은 같은 id
+ pad = "0x" + "a1".rjust(40, "0")
+diff --git a/temp/test_expr_fixes.py b/temp/test_expr_fixes.py
+index e9bd159..48d6eed 100644
+--- a/temp/test_expr_fixes.py
++++ b/temp/test_expr_fixes.py
+@@ -104,8 +104,11 @@ def test_address_literal():
+         check("분기 합류(주소 ⊔ 주소) — 예외 없음", st["who"].startswith("address("), st["who"])
+     except Exception as e:                                       # noqa: BLE001
+         check("분기 합류(주소 ⊔ 주소) — 예외 없음", False, e)
++    # (2026-12-16, LOG_impl I-155 안 B) 빈 msg.sender = ⊤ → 두 갈래. 화면이 미리 채우는 101(예전 빈칸 기본값)을 주면 리터럴과 다른 주소라 거짓.
++    st = exit_state(W("if (msg.sender == %s) {\n    total = 1;\n}" % LIT), {**U, "msg.sender": {"t": "address", "id": 101}})
++    check("msg.sender(기호 주소 101) == 리터럴 → 거짓", st["total"] == "[0,0]", st["total"])
+     st = exit_state(W("if (msg.sender == %s) {\n    total = 1;\n}" % LIT), U)
+-    check("msg.sender(기호 주소) == 리터럴 → 거짓", st["total"] == "[0,0]", st["total"])
++    check("빈 msg.sender(⊤) == 리터럴 → 두 갈래", st["total"] == "[0,1]", st["total"])
+     st = exit_state(W("bal[%s] = 5;\ntotal = bal[%s];" % (LIT, LIT)), U)
+     check("mapping 키 쓰기 → 같은 리터럴로 읽기", st["total"] == "[5,5]", st["total"])
+     st = exit_state(W("total = uint160(address(%s));" % LIT), U)
+diff --git a/temp/test_this_context.py b/temp/test_this_context.py
+index f1af810..adfe0e3 100644
+--- a/temp/test_this_context.py
++++ b/temp/test_this_context.py
+@@ -52,7 +52,10 @@ CASES = [
+         t1 = this.g();
+     }
+ }""", "t1", "[0,0]"),
+-    ("this 프레임: 호출자가 owner 여도 this 는 owner 가 아님 → revert", """contract C {
++    # (2026-12-16, LOG_impl I-155 안 B) 빈 msg.sender 는 이제 ⊤ 다. "호출자가 owner 여도 this 는 owner 가 아님" 은 호출자가 this 와 다른
++    #   주소일 때의 이야기라, 호출자를 화면이 미리 채우는 101 로 준다(예전 빈칸과 같은 실행). 빈칸이면 owner = this = 호출자인 실행
++    #   (컨트랙트가 자기 자신을 부름)이 가능하므로 [1,1] 이 건전한 답이다 — 그 사례를 따로 둔다.
++    ("this 프레임: 호출자(101)가 owner 여도 this 는 owner 가 아님 → revert", """contract C {
+     uint256 public t1;
+     address public owner;
+     function g() external returns (uint256) {
+@@ -63,7 +66,19 @@ CASES = [
+         require(msg.sender == owner);
+         t1 = this.g();
+     }
+-}""", "t1", "⊥"),
++}""", "t1", "⊥", {"msg.sender": {"t": "address", "id": 101}}),
++    ("this 프레임: 빈 호출자(⊤)면 owner = this 인 실행이 남는다", """contract C {
++    uint256 public t1;
++    address public owner;
++    function g() external returns (uint256) {
++        require(msg.sender == owner);
++        return 1;
++    }
++    function f() public {
++        require(msg.sender == owner);
++        t1 = this.g();
++    }
++}""", "t1", "[1,1]"),
+     ("내부 호출은 호출자 msg.sender 공유", """contract C {
+     uint256 public t1;
+     function g() internal view returns (uint256) {
+@@ -76,13 +91,14 @@ CASES = [
+ }""", "t1", "[3,3]"),
+ ]
+ 
+-for name, src, var, expect in CASES:
++for name, src, var, expect, *extra in CASES:
+     try:
+         with contextlib.redirect_stdout(io.StringIO()):
+             s = engine_api.EngineSession()
+             st = s.analyze(slice_solidity(src), contract="C", func="f")
+             vals = {d.key: {"t": "interval", "lo": "0", "hi": "0"} for d in st.debug_slots
+                     if d.kind == "StateVar" and d.valueKind == "interval"}
++            vals.update(extra[0] if extra else {})
+             ev = s.evaluate(vals, contract="C", func="f")
+         ex = next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit)
+         got = str(ex.state.get(var))

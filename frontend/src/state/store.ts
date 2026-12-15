@@ -7,6 +7,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { AnalysisResult, RangeValue, DepItem, IntentItem } from '../types/result'
 import { analyzeStructure, evaluate, verify, setIntents, outline as fetchOutline } from '../engine/analyzeClient'
+import { withCallerDefaults } from '../debug/serialize'
 import workspace from '../mock/workspace.json'
 
 export interface FunctionMeta {
@@ -328,8 +329,11 @@ export const useStore = create<AppState>()(
             // cfg/debugSlots 는 직전(마지막 유효) 구조다.
             syntaxErrors = (st.diagnostics ?? []).map((d) => ({ line: d.line, message: d.message }))
           }
+          // (2026-12-16, I-155 안 B, ADDRESS_INPUT_DESIGN §7-2) 값을 쓰는 요청(evaluate·verify)의 입력을 만드는 단 한 곳 —
+          //   손대지 않은 호출자 칸(msg.sender·tx.origin)에 화면이 보이는 미리 채운 값을 더한다. 슬롯은 위에서 갱신된 마지막 구조의 것.
+          const valueReq = { ...req, inputs: withCallerDefaults(debugSlots, req.inputs) }
           if (needEvaluate) {
-            const ev = await evaluate(req)
+            const ev = await evaluate(valueReq)
             if (ev) {
               scope = ev.scope
               cfg = ev.cfg // states 채워진 CFG = navigation substrate
@@ -343,7 +347,7 @@ export const useStore = create<AppState>()(
           // verify 는 states 가 의미있을 때만(Apply=evaluate 또는 intent 변경). structure-only 진입엔 스킵.
           let verdict = cur?.verdict ?? []
           if (needVerify) {
-            const vf = await verify(req)
+            const vf = await verify(valueReq)
             verdict = vf.verdict
           }
 

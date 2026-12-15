@@ -1,0 +1,316 @@
+{
+ "case_id": "EdenToken_3ee14fc3::EdenToken.mint(address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenToken.sol|EdenToken|2022:508:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/EdenToken.sol",
+ "file": "norm_sources/EdenToken_3ee14fc3/EdenToken.sol",
+ "contract": "EdenToken",
+ "function": "mint",
+ "sig": "mint(address,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "dst",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "totalSupply",
+   "slot": "totalSupply",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "balanceOf[a1]",
+   "index_sources": [
+    "dst"
+   ],
+   "slot": "balanceOf[dst]",
+   "value": 30,
+   "storage": {
+    "slot": "0x30d9b230475fcb8f66038f03c5e7ba3b7bbf88349338d3a1a388e0f288dec178",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6].members[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_roles[MINTER_ROLE].members[msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0x8162c320ba4d6a86874063b43f81c4f0e2ab8e9423fb9fc832a61cf319bd42a1",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "totalSupply",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "balanceOf[dst]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "dst": {
+   "t": "address",
+   "id": 65537
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "totalSupply": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "balanceOf[dst]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_roles[MINTER_ROLE].members[msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "_roles[MINTER_ROLE].members[msg.sender]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "EdenToken.sol",
+     "line": 95,
+     "src": "EdenToken.sol:2108:78"
+    },
+    "getter": true,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 6,
+   "soft_sat": 6,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 3,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "dst": "direct",
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac+dirty",
+  "slot_fingerprint": "48c3ae28c07bc9ba",
+  "source_sha256": {
+   "EdenToken.sol": "ee298028d92ec6cc01acee2716d8018b2ecf48e3e4c56ad391db779991b7aa76",
+   "interfaces/IAccessControl.sol": "9d47cf6e9cfbfd73f8c4639ddf6c9a6f45002df3cd0e3725c2179bf779073cc8",
+   "interfaces/IERC165.sol": "5dcb02e609556b862c2035ded4a64c69d7af7ca30bd6a59b9ebf6dfedb4f25c5",
+   "interfaces/IERC20.sol": "7b278a001d98a4a12511abaa9c8f3253c09722d2df207bc12266b3ee6aac4514",
+   "interfaces/IERC20Burnable.sol": "1efe34303e38189a00fca5a21cfe70d1e9a060b3f0c25a958a185f8de0a8caf4",
+   "interfaces/IERC20Extended.sol": "475685de4443c6af8b3c6c4a508ecd9af734e773652f92b9a2cda778913c3d00",
+   "interfaces/IERC20Metadata.sol": "577d1d5bcb01c1fa399eecfe1d7e1cf0439840954b8acee9d3b56bb11542d866",
+   "interfaces/IERC20Mintable.sol": "fb351cedff91a9df2b0e746464055e61aa96797d7dcd99aabc667545d065a7f1",
+   "interfaces/IERC20Permit.sol": "884cad6f4a3a3db2793eed5d6cbf7ad0ac9802bfbae871812c8ed600b7d0b473",
+   "interfaces/IERC20SafeAllowance.sol": "20d592ccadf358bc2912e227dc10373de22017d0ac9d81fd9fa56cfea89d0a51",
+   "interfaces/IERC20TransferWithAuth.sol": "f1f7502daec4a7553a87895f975086846d25fd8e5672e0e468fb3e8096282a53",
+   "interfaces/IEdenToken.sol": "1b0d32432b4a4901fa76bf337d79aab2804f7266b1ac42f4775031ed7f18bd7d",
+   "lib/AccessControl.sol": "5842572179b79bd1c21e00b93b437a29e0485294004a680f41cd6d3192cf0a0f",
+   "lib/Context.sol": "ba6e1aefe32364d0d7bacdb00e06b336b6e7a4eafc7d20929f4f514836646bdb",
+   "lib/ERC165.sol": "073335e8222717258585b6c4261e0741a5b6bfe27ed795dbf4ec348424ff4ccd",
+   "lib/Strings.sol": "fbf0f45ed1b1006dd6e363a317b97355c8c450d4f64283508dd3c46278f93450"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

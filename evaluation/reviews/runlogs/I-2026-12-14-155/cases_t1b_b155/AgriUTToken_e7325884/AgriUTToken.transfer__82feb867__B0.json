@@ -1,0 +1,386 @@
+{
+ "case_id": "AgriUTToken_e7325884::AgriUTToken.transfer(address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-AgriUT Smart Contract/AgriUT-2b175e68240e67cfebe30272cb374555f2a460fb|QuillAudits-AgriUT Smart Contract/AgriUT-2b175e68240e67cfebe30272cb374555f2a460fb/AgriUTToken.sol|AgriUTToken|2240:162:0",
+ "target": "QuillAudits-AgriUT Smart Contract/AgriUT-2b175e68240e67cfebe30272cb374555f2a460fb/AgriUTToken.sol",
+ "file": "norm_sources/AgriUTToken_e7325884/AgriUTToken.sol",
+ "contract": "AgriUTToken",
+ "function": "transfer",
+ "sig": "transfer(address,uint256)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_to",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "_value",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_totalSupply",
+   "slot": "_totalSupply",
+   "value": 50,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_balances[msg.sender]",
+   "value": 30,
+   "storage": {
+    "slot": "0xc50c4d60f8bbb6a70920d195c8852bc6d816d9f7bc643b500261fc4d9a03f08c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[a1]",
+   "index_sources": [
+    "_to"
+   ],
+   "slot": "_balances[_to]",
+   "value": 40,
+   "storage": {
+    "slot": "0x30d9b230475fcb8f66038f03c5e7ba3b7bbf88349338d3a1a388e0f288dec178",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_frozenAccounts[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_frozenAccounts[msg.sender]",
+   "value": false,
+   "storage": {
+    "slot": "0x42c9ecb41bbf615df9e85456012d62643406d811e5d8213a8a93f8f518fb8e47",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_frozenAccounts[a1]",
+   "index_sources": [
+    "_to"
+   ],
+   "slot": "_frozenAccounts[_to]",
+   "value": false,
+   "storage": {
+    "slot": "0x2315feaa6f79c5eeee7b098c1c9b27884f1f765b1aac939e32698d1a80bcd4d8",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_value",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_totalSupply",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "_balances[msg.sender]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "_balances[_to]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_to": {
+   "t": "address",
+   "id": 65537
+  },
+  "_value": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_totalSupply": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "_balances[msg.sender]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_balances[_to]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "_frozenAccounts[msg.sender]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "_frozenAccounts[_to]": {
+   "t": "bool",
+   "v": "false"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "_frozenAccounts[msg.sender]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "AgriUTToken.sol",
+     "line": 79,
+     "src": "AgriUTToken.sol:1977:32"
+    },
+    "truth": false
+   },
+   "_frozenAccounts[_to]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "AgriUTToken.sol",
+     "line": 80,
+     "src": "AgriUTToken.sol:2019:30"
+    },
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 3,
+  "unmatched_why": {
+   "slot_vs_slot": 1,
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 9,
+   "soft_sat": 9,
+   "changed": [
+    {
+     "slot": "_totalSupply",
+     "from": 20,
+     "to": 50
+    }
+   ],
+   "untranslated": [],
+   "arith": {
+    "total": 4,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 18
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_to": "direct",
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac+dirty",
+  "slot_fingerprint": "13c8b3269e08de12",
+  "source_sha256": {
+   "AgriUTToken.sol": "831e2e9eea7e56fe48745bbb94144c9f0d779818a89a21d283ad1bbede01bf87",
+   "ERC20Interface.sol": "77fffed7c5728a3d9a2e4d5d2547dd2124d2c5c93c5ab8ae1446de1ee3c8f4ae",
+   "OwnableToken.sol": "700474ffc1a1f63644a2dbdd4e1018dc749a9689a9c62f849322a24044a3913e"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 5,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

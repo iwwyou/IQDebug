@@ -1,0 +1,200 @@
+{
+ "case_id": "ProxyFactory_eeefebd5::ProxyFactory._newInstance(uint256,bytes)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-MapleFinance/proxy-factory-0b5968b9d7def2426b4f84cc08e9c77b79e26f1c|Trail_of_Bits-MapleFinance/proxy-factory-0b5968b9d7def2426b4f84cc08e9c77b79e26f1c/contracts/ProxyFactory.sol|ProxyFactory|830:370:1",
+ "target": "Trail_of_Bits-MapleFinance/proxy-factory-0b5968b9d7def2426b4f84cc08e9c77b79e26f1c/contracts/ProxyFactory.sol",
+ "file": "norm_sources/ProxyFactory_eeefebd5/ProxyFactory.sol",
+ "contract": "ProxyFactory",
+ "function": "_newInstance",
+ "sig": "_newInstance(uint256,bytes)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "version_",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "arguments_",
+   "type": "bytes"
+  }
+ ],
+ "state": [
+  {
+   "path": "_implementationOf[10]",
+   "index_sources": [
+    "version_"
+   ],
+   "slot": "_implementationOf[version_]",
+   "value": "a1",
+   "storage": {
+    "slot": "0x3e9abaca0aad9ede81f4474766c846d8539f70688e1c8f521bbe1597874e3dc4",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_migratorForPath[10][10]",
+   "index_sources": [
+    "version_",
+    "version_"
+   ],
+   "slot": "_migratorForPath[version_][version_]",
+   "value": "a2",
+   "storage": {
+    "slot": "0xef4dc92e0c090fe31d253ef337c674f505cfebf44639bc0719d856e66cd35da7",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "arguments_",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "proxy_.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "version_",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "version_": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_implementationOf[version_]": {
+   "t": "address",
+   "id": 65537
+  },
+  "_migratorForPath[version_][version_]": {
+   "t": "address",
+   "id": 65538
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "version_": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac+dirty",
+  "slot_fingerprint": "01fd76478262fda6",
+  "source_sha256": {
+   "Proxy.sol": "76a4232534fd52305be1c53ab1fa07f0556e8d94e110821248bd3638ddfd4a09",
+   "ProxyFactory.sol": "fd35158ee2ab222203d01a84899cbbf1600eecb93f51c6df408b9f54fb33844f",
+   "SlotManipulatable.sol": "c5fc98ec7cd9f5f8f1d7c5853c44a33af133df81ee6fc1ecc0f5372a2549124c",
+   "interfaces/IProxied.sol": "91f64bdc816bb8edfff399f1c6338b349ca4a11bbf2a77e87fca179980728294"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

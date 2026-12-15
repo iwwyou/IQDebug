@@ -52,7 +52,10 @@ CASES = [
         t1 = this.g();
     }
 }""", "t1", "[0,0]"),
-    ("this 프레임: 호출자가 owner 여도 this 는 owner 가 아님 → revert", """contract C {
+    # (2026-12-16, LOG_impl I-155 안 B) 빈 msg.sender 는 이제 ⊤ 다. "호출자가 owner 여도 this 는 owner 가 아님" 은 호출자가 this 와 다른
+    #   주소일 때의 이야기라, 호출자를 화면이 미리 채우는 101 로 준다(예전 빈칸과 같은 실행). 빈칸이면 owner = this = 호출자인 실행
+    #   (컨트랙트가 자기 자신을 부름)이 가능하므로 [1,1] 이 건전한 답이다 — 그 사례를 따로 둔다.
+    ("this 프레임: 호출자(101)가 owner 여도 this 는 owner 가 아님 → revert", """contract C {
     uint256 public t1;
     address public owner;
     function g() external returns (uint256) {
@@ -63,7 +66,19 @@ CASES = [
         require(msg.sender == owner);
         t1 = this.g();
     }
-}""", "t1", "⊥"),
+}""", "t1", "⊥", {"msg.sender": {"t": "address", "id": 101}}),
+    ("this 프레임: 빈 호출자(⊤)면 owner = this 인 실행이 남는다", """contract C {
+    uint256 public t1;
+    address public owner;
+    function g() external returns (uint256) {
+        require(msg.sender == owner);
+        return 1;
+    }
+    function f() public {
+        require(msg.sender == owner);
+        t1 = this.g();
+    }
+}""", "t1", "[1,1]"),
     ("내부 호출은 호출자 msg.sender 공유", """contract C {
     uint256 public t1;
     function g() internal view returns (uint256) {
@@ -76,13 +91,14 @@ CASES = [
 }""", "t1", "[3,3]"),
 ]
 
-for name, src, var, expect in CASES:
+for name, src, var, expect, *extra in CASES:
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             s = engine_api.EngineSession()
             st = s.analyze(slice_solidity(src), contract="C", func="f")
             vals = {d.key: {"t": "interval", "lo": "0", "hi": "0"} for d in st.debug_slots
                     if d.kind == "StateVar" and d.valueKind == "interval"}
+            vals.update(extra[0] if extra else {})
             ev = s.evaluate(vals, contract="C", func="f")
         ex = next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit)
         got = str(ex.state.get(var))

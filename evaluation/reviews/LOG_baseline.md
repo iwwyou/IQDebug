@@ -5420,3 +5420,97 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
 2. 생성기 불변 지적(B-28 4)이 전달됐다. 구현 세션이 I-147 engine_api 수정이 칸 도출·생성기 출력을 바꾸는지 LOG 에 판단을 적고, 주소 입력 케이스 몇 개를 고치기 전후로 대조한다.
 3. tv5 신호 때 검증 세션이 I-147 커밋 뒤의 HEAD 를 함께 준다. 재sweep v6_b16 이 그 고침 앞의 것이라는 점은 구현 세션 판단을 받아 검증 세션이 기록한다("바뀌지 않음" 이면 영향 없음).
 4. 상태: 기록 항목. 엔진 0, anvil 0. tv5 는 사용자 요청·신호 대기.
+
+## B-2026-12-15-30 — tv5 신호(사용자 요청), 생성기 불변 판단 기록, 생성·실행 준비(엔진 없음) — 엔진 차례 대기
+
+1. 신호(검증 세션, 사용자 결정 원문 그대로 "그 나갔다 올거라서 구현세션하고 baseline 세션 필요한거 작업 시작해도 될 것 같아."): tuning_v5 생성·실행을 진행한다. 엔진 차례는 구현 세션 sender_slot_count(짧음) 다음이고, 검증 세션이 "엔진 차례 = baseline" 을 알린다. 사용자가 자리를 비웠으므로 사용자 결정이 필요한 쟁점이 나오면 멈추고 검증 세션에 알린다.
+   - HEAD 885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac("261215 2029 push", I-146–150 주소 칸 고침 포함, push 완료, 미커밋 0). tv5 --commit 은 이 HEAD.
+2. 생성기 불변 판단(구현 세션 판단, 검증 세션 전달 — B-15-28 4 에 대한 답): 이번 고침은 frontend 와 engine_api 의 주소 글 읽기(_parse_address_id·_debug_value_text)뿐이다. 생성기(make_cases.py·gen_cases.py)와 슬롯 도출은 바뀌지 않았다. 정수 id 입력 글도 바뀌지 않음을 test_address_input 6 번과 I-147 prepost 비교(tuning 5 케이스 SAME)가 확인했다. 따라서 세 묶음 생성기 불변 규칙이 지켜지고, 재sweep v6_b16(7b14f4891e49)도 영향이 없다.
+   - baseline 확인(git 만): 6886987 → 885aecc 사이 엔진 경로·evaluation/Dataset·evaluation/baselines 의 변경은 engine_api.py(+49 −3, 덩어리 4 개: 82·950·958·1012 행 근처) 하나다. base_point VERSION d2-b.16, gen_cases VERSION d2-a.17.
+3. 준비(엔진 없음, runlogs/B-2026-12-15-30/)
+   - pre_gen.py 904a65bd0845: gen_sweep 의 _gen_closure·_git_check·_deps_check 를 그대로 부르고, tuning_v5.json 52c016adad4b·defs 657a47749fe3(B-15-18 값)·defs 150 줄·LF·출력 폴더와 gen.* 없음·VERSION 을 본다.
+   - 마른 실행: `pre_gen.py --commit 885aecc…` → exit 0, errors 없음. git head 885aecc·22 경로 dirty 0, deps 엔진 지문 e32a4ad4ff28·415. 출력 pre_gen_dry.out 08fd4d24087b.
+   - run_tv5.sh 789ff584ee12(LF, bash -n 통과): pre_gen → 하네스 6 파일 sha256 기록 → 생성 → 실행을 직렬로 한다.
+     - 생성(저장소 뿌리): `gen_cases.py --boundary --defs evaluation/baselines/tuning/tuning_v5.defs.txt --out evaluation/baselines/tuning/cases_tuning_v5 --commit <HEAD> --timeout 1800`, env PYTHONIOENCODING=utf-8·IQDEBUG_SOLC_DIR=evaluation/solc·IQDEBUG_GEN_FUNC_TIMEOUT=1200(B-15-12 4 와 같은 꼴). 로그 tuning/cases_tuning_v5.gen.log·.gen.start·.gen.end.
+     - 실행(harness 폴더): `run_exec_v2.py --sample ../tuning/tuning_v5.json --cases ../tuning/cases_tuning_v5 --first 150 --no-perturb --out tv5`, IQDEBUG_SOLC_DIR=../../solc(B-15-17 3 tv4hf 와 같은 꼴). 로그 results/exec/tv5.log, 시작·끝 runlogs/B-2026-12-15-30/exec.start·exec.end.
+     - 생성이 실패하면 실행하지 않고 멈춘다.
+4. 끝난 뒤: 증거 파일(--evidence) → 독립 판정(증거 sha256 먼저 보냄) 순서는 tv4 와 같다. 생성·실행 시작과 끝을 검증 세션에 알린다.
+5. 상태: 엔진 차례 대기. 엔진 0, anvil 0.
+
+## B-2026-12-15-31 — 엔진 차례 = baseline, tv5 생성 시작
+
+1. 신호(검증 세션): 엔진 차례 = baseline, HEAD 885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac. 구현 세션은 20:40:46 에 "엔진 끝"(sender_slot_count rc=0)을 알렸다. 검증 세션이 run_tv5.sh 789ff584ee12 를 읽고 그대로 진행하라고 했다. 그동안 구현 세션은 엔진을 쓰지 않는다.
+2. 시작 전 확인(20:41:32): HEAD 885aecc. 미커밋은 LOG_baseline·runlogs/B-2026-12-15-30(이 세션 기록)과 구현 세션 sender_slot_count 출력 4 파일이고, 엔진·생성기 경로는 깨끗하다. python·anvil 0.
+3. 실행: `bash evaluation/reviews/runlogs/B-2026-12-15-30/run_tv5.sh 885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac`(백그라운드). pre_gen 통과(errors 없음, runlogs/B-2026-12-15-30/pre_gen.out), 하네스 sha256 은 harness.sha256. 생성 시작 20:41:40.
+4. 상태: 생성 중(엔진 사용 중), 뒤이어 실행.
+5. (덧붙임) 생성 끝 20:50:58, exit 0(약 9 분 18 초). cases_tuning_v5/manifest.json 901b81e36aa3. 요약: 150 함수 stage ok 150, 케이스 150(B0 하나씩), invalid 0, functions_without_case 0. completeness full 88·partial 35·unsupported 27(yul 14·library_storage_param 8·eth_transfer 5). engine_check ok 138·yul_unsupported 12. 생성기 d2-b.16, engine_commit 885aecc. 실행 시작 20:50:58(exec.start).
+
+## B-2026-12-15-32 — tv5 실행 끝, 손 판정 증거 30 케이스(해시 먼저) — 검증 요청
+
+1. 실행 끝: run_tv5.sh exit 0. 실행 20:50:58 시작(meta started 20:51:00), 21:01:50 끝, done 645.5 s. 끝난 뒤 python·anvil 0. 사용자 부재 중이라 공유 아님(shared_measure 표시 없음).
+   - results/exec/tv5.jsonl e975344bb349, tv5.meta.json 9efd7ccc04db, tv5.log 80cafe515290, tv5.plans/ 150 개.
+   - meta: 하네스 case_v2 c48b4f24ebe4·exec_record fd48c6a9be79·run_exec_v2 551b76eb9e10·common 141a284dc6ba, 생성기 d2-b.16, manifest 901b81e36aa3, sample tuning_v5.json 52c016adad4b n 150, forge·anvil 1.9.0, perturb false.
+2. 하네스 단계: 150 케이스 중 OK 145, BAD 5(모두 H3_execute:unimplemented_reached — CToken._reduceReserves·MintBatchViaSig.mintBatchEditionViaSig·Rewards.getBorrowReward·WrappedPosition.deposit·WrappedPosition.getSharesToUnderlying). H1·H2·H4 실패 0. 구현 없는 함수에 닿은 멈춤은 앞 묶음에도 있던 꼴이고, 판정은 손 판정·집계에서 한다.
+3. 손 판정 증거: harness 폴더에서 `stop_causes.py --run tv5 --evidence --out ../../reviews/runlogs/B-2026-12-15-32/tv5_evidence`(stop-causes-4 af530cf102d2) → evidence.json 595a3220e75c. n 30, carried 0(새 함수 묶음이라 이을 판정 없음), n_to_judge 30. jsonl_sha e975344bb349·manifest 901b81e36aa3 가 실행과 같다.
+   - 원문 못 찾음 1: ConfiguratorLogic._initTokenWithProxy(Aave). 되돌림이 대상이 `new` 로 만든 프록시 컨트랙트 안에서 일어나 revert_location 이 없다(error_string "Cannot set a proxy implementation to a non-contract address", revert_at_top 은 대상 214 행 proxy.initialize 문). 앞 묶음에서는 0 이었다. 도구 결함인지 판정 중 본다.
+4. 독립 판정 절차(tv4 와 같음): 양쪽이 따로 판정 → sha256 교환 → 공개. 이 증거 해시를 먼저 보낸다. baseline 판정은 이제 시작한다.
+5. 상태: 검증 요청(1–3). 엔진 작업 끝, 엔진 0, anvil 0.
+
+## B-2026-12-15-33 — tv5 baseline 독립 판정 끝(해시만 보냄, 내용 공개는 교환 뒤)
+
+1. baseline 독립 판정(검증 세션 판정을 보기 전): runlogs/B-2026-12-15-32/make_baseline_labels_tv5.py 39da7255cada → baseline_labels_tv5.json 4087ffdb6c1e(evidence 595a3220e75c 에 묶음, 30 케이스). 판정 기준은 stop_causes 머리말 분류표와 판정 기준 보충 (가)–(마), 앞 묶음 판례.
+   - 분류별 수와 함수별 판정은 해시 교환 뒤에 적는다(독립 판정 절차).
+2. 판정 중 본 것(판정 내용 아님, 검증 세션이 함께 볼 거리)
+   - 증거의 "원문 못 찾음 1"(ConfiguratorLogic._initTokenWithProxy)은 되돌림이 대상이 `new` 로 만든 컨트랙트 안에서 일어난 경우다. exit.cause 는 environment, error_string 과 revert_at_top(대상 214 행)은 남아 있어 판정에는 지장이 없었다. 도구가 만든 컨트랙트의 원문 자리를 잇지 못하는 것이고, 결과값이 틀린 것은 아니다. 이것을 새 결함 종류로 셀지는 baseline 이 정하지 않고 검증 세션에 올린다.
+   - H3 unimplemented_reached 5 건은 앞 묶음에도 있던 꼴(구현 없는 함수에 닿음)이다.
+3. 상태: 검증 세션 판정 해시를 기다린다. 엔진 0, anvil 0.
+
+## B-2026-12-15-34 — tv5 판정 해시 교환·공개: 30 건 중 29 일치, 1 건(#10) 갈림
+
+1. 검증 세션 판정: evaluation/reviews/evidence/verify/stop_causes_tv5/verify_labels_tv5.json f887d9cf03c8(baseline 이 받은 해시와 같음, evidence 595a3220e75c, 30 건). 검증 세션은 판정 전에 baseline 파일을 열지 않았다고 알렸다. baseline 도 검증 세션 파일을 해시 교환 뒤에 처음 열었다.
+2. 공개한 baseline 판정(baseline_labels_tv5.json 4087ffdb6c1e): ①a 1 · ①b 1 · ② 12 · ③ 2 · ④ 4 · ⑥ 1 · ⑧ 9.
+   - 검증 세션: ①a 1 · ①b 1 · ② 11 · ③ 2 · ④ 5 · ⑥ 1 · ⑧ 9.
+3. 대조(증거 순서·function_id 짝 확인): 29 일치, 1 갈림.
+   - #10 ConsiderationInternalView._verifySignature: baseline ②, 검증 세션 ④.
+     - 공통 사실: signature 가 빈칸(dynamic_bytes)이라 길이 0 → _verifySignatureViaERC1271 → offerer a1(env mock)의 staticcall 결과가 magic 값이 아님 → InvalidSigner.
+     - baseline 근거: 멈춘 검사는 mock 이 정한 외부 반환이다(판정 기준 보충 (나)). 서명 칸을 65 바이트로 채워도 ecrecover 결과가 offerer 와 다르면 다시 ERC-1271 경로로 가서 같은 mock 반환이 정한다. 그래서 두 경우 모두 통과를 정하는 것은 mock 반환이라고 봤다.
+     - 검증 세션 근거: 서명 칸을 채워도 offerer 의 유효 서명이 필요하므로 통과에 필요한 것은 서명(④). 다른 읽기로 ② 를 함께 적었다.
+     - baseline 판단: 둘 다 규칙 안의 읽기다. 분류표 끝 규칙("그 검사를 통과시키려면 무엇을 풀어야 하나")으로는 offerer 가 EOA 인 실제 쓰임에서 풀어야 할 것은 서명이라는 검증 세션 읽기가 더 설득력 있다고 본다. 합의 판정은 검증 세션 회신(VERIFY_B-2026-12-15-32)을 따른다.
+4. 검증 세션이 "결함 후보" 로 적은 4 건: #0 AOC_ERC20.initialize(삼항 조건 안 bool 가드), #11·#12 ConsiderationInternal._transferERC20/721(conduit 주소 상수 비교), #29 betting.setEndPrice(시각 같음 검사). baseline 판정도 네 건 모두 "생성기가 기준점을 잡지 않음" 을 why 에 적었다. 새 결함 종류로 셀지(연속 0 규칙)는 검증 세션 판단을 기다린다.
+5. 파일은 고치지 않았다(검증 세션 요청). 상태: VERIFY_B-2026-12-15-32 대기. 엔진 0, anvil 0.
+
+## B-2026-12-15-35 — 검증 회신 기록(B-15-32·33·34 통과, #10 합의 ②), tv5 최종 집계, 연속 수 보류 — 검증 요청
+
+1. 검증 회신(evaluation/reviews/VERIFY_B-2026-12-15-32.md): 생성·실행·증거·손 판정 대조 통과.
+   - 다시 계산: manifest 901b81e36aa3, tv5.jsonl e975344bb349, meta 9efd7ccc04db, exit normal 113·revert 33·panic 4, OK 145·BAD 5, 손 판정 대상 30(revert 28 + cause≠target panic 2)이 evidence n 과 같다.
+   - BAD 5(unimplemented_reached)는 새 결함 종류가 아니다: tv3 3 건, tv4·tv4b15·tv4hf 각 7 건에 같은 꼴(getCashPrior·getPoolInfo·_deposit·_underlying 은 이름까지 같음), 27-56 의 기록된 꼴.
+   - #10 _verifySignature 합의 ②(검증 세션 ④ 철회): 멈춘 검사는 isValidSignature mock 반환(빈칸 lowlevel_result) → 보충 (나). magic 값 수신자 검사(onERC1155Received·onERC721Received, 이번 #16)가 ② 였던 것과 같은 꼴이고, "무엇을 풀어야 통과하나" 의 대상은 멈춘 검사다. 검증 세션 판정 파일은 해시 교환 뒤라 고치지 않고 VERIFY 에 정정으로 적었다.
+     - baseline 이 B-34 3 에서 "검증 세션 읽기가 더 설득력 있다" 고 적은 것은 이 합의로 거둔다. 기준은 멈춘 검사다.
+   - "원문 못 찾음 1"(#9)은 새 결함 종류가 아니다. 측정값·분류·집계 영향 없음. carry 키(exit_shape)가 loc None 끼리 같다고 보지만 error_string 이 함께 묶여 위험이 작아 기록만 남긴다.
+   - 새 결함 종류: 기준점·z3 단계가 잡지 않은 #0·#11·#12·#29(같은 물음이 걸리는 #13 포함)를 검증 세션이 구현 세션에 진단 요청한다. 기록된 한계인지 놓친 결함인지에 따라 연속 수가 1 또는 0 이 되고, 새 꼴이면 사용자에게 묻는다.
+2. 최종 판정 파일(runlogs/B-2026-12-15-35/): make_tv5_final.py 5535aed95a03 → labels_tv5_final.json f3f944bc3fa0.
+   - assert 로 확인: 입력 해시(baseline 4087ffdb6c1e·verify f887d9cf03c8·evidence 595a3220e75c), 증거 순서·function_id 짝, 두 판정이 갈린 곳이 #10 하나뿐이고 baseline 이 ② 임, stop_causes.status 에서 needs_label·stale_label 0.
+   - src: agree 29, consensus 1(#10, why 에 합의 근거 덧붙임). 손 판정 분포 ①a 1·①b 1·② 12·③ 2·④ 4·⑥ 1·⑧ 9(검증 세션이 적은 합의 분포와 같음).
+3. 최종 집계: harness 폴더에서 `stop_causes.py --run tv5 --labels ../../reviews/runlogs/B-2026-12-15-35/labels_tv5_final.json --out ../../reviews/runlogs/B-2026-12-15-35/tv5_classes` → classes.jsonl 537a745cf7ff, summary.json c7bb0785eb19.
+   - 150 함수: normal 113, 멈춤 37 = ①a 1 · ①b 2 · ② 12 · ③ 2 · ④ 4 · ⑥ 2 · ⑦ 5 · ⑧ 9. class_by label 30·auto 7(⑦ 5 + panic 자동 ①b 1·⑥ 1).
+4. 튜닝 멈춤 규칙의 연속 수: 보류(검증 세션 지시). #0·#11·#12·#29·#13 구현 세션 진단 뒤 1 또는 0 으로 적는다.
+5. 상태: 검증 요청(2–3). 엔진 0, anvil 0.
+
+## B-2026-12-15-36 — 검증 회신 기록(B-15-35 통과), 연속 수 보류 유지, baseline 엔진 일 없음
+
+1. 검증 회신(VERIFY_B-2026-12-15-32.md §6): 통과. labels_tv5_final f3f944bc3fa0·make_tv5_final 5535aed95a03·classes.jsonl 537a745cf7ff·summary c7bb0785eb19 를 다시 계산해 같다. 최종 판정 30 건을 검증 세션 판정과 짝지어 #10 만 ② 이고 나머지 같다(불일치 0). classes.jsonl 150 행 재집계 normal 113, ①a 1·①b 2·② 12·③ 2·④ 4·⑥ 2·⑦ 5·⑧ 9, 출처 label 30 이 summary 와 같다.
+2. 연속 수: 구현 세션 진단(기준점 미포착 5 건: #0·#11·#12·#29·#13)을 받은 뒤 정한다. 그때까지 "보류".
+3. baseline 쪽 다음 엔진 일 없음. 사용자 결정이 필요한 것은 검증 세션이 묻는다.
+4. 상태: 기록 항목. 엔진 0, anvil 0.
+
+## B-2026-12-15-37 — 사용자 결정 기록: tv5 새 결함 종류 0, 연속 수 1, tv6 는 엔진 수정 커밋 뒤 신호 대기
+
+1. 사용자 결정(검증 세션 전달): 생성기는 고치지 않고 일반화된 한계 한 줄로 기록하며, 그 꼴의 멈춤은 ⑧ 로 집계한다.
+   - 사용자 원문: "지금은 너무 케이스 바이 케이스 대응처럼 느껴지고 고칠라면 근본적인 일반화된 방식으로 해야될 것 같은데 아니라면 어짜피 엔진이 아니고 생성기 문제니까 revert가 난 트랜잭션이라고 보던지 하는게 어때?" → 검증 세션 제안(위 내용) → "그렇게 하자".
+   - 구현 세션 진단(I-152–154, VERIFY_B-2026-12-15-32 §4-1): #0·#13·#29 는 기록된 한계(가), #11·#12 는 이번에 기록하는 일반 한계에 든다. (나) 놓친 결함은 0 건.
+   - DECISIONS 문안(생성기의 검사 인식은 문장 꼴 기반, 그 밖 꼴은 통과 값을 못 골라 revert 로 멈출 수 있고 ⑧ 로 집계)은 구현 세션이 넣는다. baseline 은 DECISIONS 를 고치지 않는다.
+2. tv5 새 결함 종류 = 0, 튜닝 멈춤 규칙의 연속 수 = 1(B-35 4·B-36 2 의 "보류" 를 이것으로 바꾼다).
+3. 집계 영향 없음: 최종 판정(labels_tv5_final f3f944bc3fa0)에서 #11·#12 는 이미 ⑧(agree), #0 도 ⑧, #13 은 ⑥, #29 는 ①a 다. 결정은 #11·#12 를 ⑧ 로 두는 것이라 판정·classes.jsonl 537a745cf7ff·summary c7bb0785eb19 를 다시 만들지 않는다.
+4. 함께 정해진 것(참고): 빈 msg.sender·tx.origin 을 제약 없음으로 바꾸는 엔진 수정(안 B)을 구현 세션이 한다. 케이스는 이 칸을 늘 채우므로 생성 결과가 같아야 하고, 250 재생성 비교로 확인한다. 같으면 연속 수에 영향 없음.
+5. tv6: 위 엔진 수정이 검증·커밋된 뒤 그 HEAD 로 뽑는다. 시작은 검증 세션 신호를 기다린다. 그때까지 엔진·anvil 을 쓰지 않는다(지금 엔진 차례는 구현 세션).
+6. 상태: 기록 항목. 엔진 0, anvil 0.

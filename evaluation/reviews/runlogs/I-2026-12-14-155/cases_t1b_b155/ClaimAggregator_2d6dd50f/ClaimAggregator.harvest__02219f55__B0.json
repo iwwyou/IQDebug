@@ -1,0 +1,256 @@
+{
+ "case_id": "ClaimAggregator_2d6dd50f::ClaimAggregator.harvest()#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-MetaGameStarter Smart Contract/Tokenomics-Contracts-f3899d0a31dbb7386eacb7efefbff2ac32ce7cbb|QuillAudits-MetaGameStarter Smart Contract/Tokenomics-Contracts-f3899d0a31dbb7386eacb7efefbff2ac32ce7cbb/contracts/IFO/ClaimAggregator.sol|ClaimAggregator|674:273:0",
+ "target": "QuillAudits-MetaGameStarter Smart Contract/Tokenomics-Contracts-f3899d0a31dbb7386eacb7efefbff2ac32ce7cbb/contracts/IFO/ClaimAggregator.sol",
+ "file": "norm_sources/ClaimAggregator_2d6dd50f/ClaimAggregator.sol",
+ "contract": "ClaimAggregator",
+ "function": "harvest",
+ "sig": "harvest()",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "lit1": {
+   "hex": "0x14d9178cdf1cb3f156da2acc5b0f2b8d9828028a",
+   "id": 119021128643232612167694778843518226699513234058
+  },
+  "lit2": {
+   "hex": "0x1f3972f87581c0ea59e0483e14253ee3afc0889c",
+   "id": 178259871718671882422587035960356462998713305244
+  },
+  "lit3": {
+   "hex": "0xcf4bc9ca41064e7b47bce84fec4e1bcd59fbe3c7",
+   "id": 1183451223843367545393407178184173979662808769479
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [
+  {
+   "path": "hasHarvested[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "hasHarvested[msg.sender]",
+   "value": false,
+   "storage": {
+    "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "add1.viewUserOfferingAmount()",
+   "value": 10,
+   "call": {
+    "receiver": "add1",
+    "receiver_address": "lit1",
+    "function": "viewUserOfferingAmount",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "viewUserOfferingAmount(address)",
+      "0x52d276d8"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "add2.viewUserOfferingAmount()",
+   "value": 20,
+   "call": {
+    "receiver": "add2",
+    "receiver_address": "lit2",
+    "function": "viewUserOfferingAmount",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "viewUserOfferingAmount(address)",
+      "0x52d276d8"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "add3.viewUserOfferingAmount()",
+   "value": 30,
+   "call": {
+    "receiver": "add3",
+    "receiver_address": "lit3",
+    "function": "viewUserOfferingAmount",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "viewUserOfferingAmount(address)",
+      "0x52d276d8"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "MGH.transfer()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "hasHarvested[msg.sender]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "add1.viewUserOfferingAmount()": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "add2.viewUserOfferingAmount()": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "add3.viewUserOfferingAmount()": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "hasHarvested[msg.sender]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ClaimAggregator.sol",
+     "line": 23,
+     "src": "ClaimAggregator.sol:710:42"
+    },
+    "op": "==",
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "ClaimAggregator.sol",
+      "line": 26,
+      "src": "ClaimAggregator.sol:857:41"
+     }
+    }
+   ],
+   "arith": {
+    "total": 2,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "885aeccbe9cc3c01ec2beabab8ae60c2cd2b5fac+dirty",
+  "slot_fingerprint": "462ac563433eeb97",
+  "source_sha256": {
+   "ClaimAggregator.sol": "a94d4351d088ecd0d2cdfffa44accf6eac7086f53e26c303ad1cae5972ca5dcb"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

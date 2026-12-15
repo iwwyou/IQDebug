@@ -4121,3 +4121,224 @@ CLAUDE.md 28bcab695792 -> 498728a09d06 (before/ 사본: runlogs/I-2026-12-14-150
 1. test_slot_audit 설명: "남은 버려짐(포인터를 포인터로 묶음, I39)을 잡음" -> "포인터를 포인터로 묶음은 전이적으로 옮김(I39 해결, 순환만 감사가 잡음, DECISIONS 27-64)". I-144 로 틀린 설명이 된 것을 고쳤다.
 2. test_loop_return 뒤에 test_address_input 을 더했다. 내용: 2026-12-15 추가, 화면 주소 칸, 글 id·빈칸·지운 칸 = 미입력·잘못된 값 = Diagnostic·정수 id 입력 글 불변·HTTP 경로, msg.sender 빈칸 = 기호 호출자 101 기록, ADDRESS_INPUT_DESIGN.md, I-147·I-149.
 3. 프론트 test:nav 문장에 test/address.test.ts 를 더했다(주소 칸 읽기 규칙·엔진에 보내는 글·변수 창 16진수 표기).
+
+## I-2026-12-14-151 — B 영향 조사 2단계: msg.sender·tx.origin 칸이 있는데 값이 없는 케이스 수 (2026-12-15 20:30:21–20:40:46, 밤 측정)
+
+근거: 사용자 결정 "A 지금 + B 영향 조사"(VERIFY_I-2026-12-14-146 §4), 검증 세션의 엔진 차례 전달(사용자 "필요한거 작업 시작해도 될 것 같아").
+폴더: evaluation/reviews/runlogs/I-2026-12-14-147/ (I-147 준비분과 같은 폴더).
+스크립트 sender_slot_count.py 7687ae376832(I-147 때 준비한 그대로). 결과 sender_slot_count.jsonl 364152af2f36(케이스 행 550 + 요약 1), 함수 행 sender_slot_count.err f5dd0fa1f9f6. 시작·끝 시각은 .start·.end 에 있다.
+방법: 생성기와 같은 방식이다. 함수(definition_id)마다 새 세션을 열어 analyze_source -> set_target_param_types(케이스 params 타입) -> structure 를 한다. 그렇게 얻은 지금 엔진(engine_api 6132d89f167d)의 칸 목록에서 GlobalVar msg.sender·tx.origin 을 케이스 iqdebug 와 맞췄다.
+범위는 볼 수 있는 묶음만이다: 파일럿 d2-b.16(I-144), t1b d2-b.16(I-144), tuning_v4_b14, tuning_v4. sealed 는 읽지 않았다.
+함수 400 개(파일럿 100 + t1b 150 + tuning 150, tuning 두 판은 같은 함수), 엔진 오류 0. structure 시간 합 621 s, p50 0.89 s, 최대 12.41 s.
+
+1. 결과(케이스 수).
+   - 파일럿 100: msg.sender 칸 있음·값 줌 39, 칸 없음·값 없음 61. tx.origin 칸 없음 100.
+   - t1b 150: msg.sender 칸 있음·값 줌 67, 칸 없음 83. tx.origin 칸 있음·값 줌 2, 칸 없음 148.
+   - tuning_v4_b14 150: msg.sender 칸 있음·값 줌 64, 칸 없음 86. tx.origin 칸 없음 150.
+   - tuning_v4 150: tuning_v4_b14 와 같다.
+   - "칸이 있는데 값을 주지 않은" 케이스는 네 묶음 모두 0 이다(msg.sender·tx.origin 둘 다). 반대로 "칸이 없는데 값을 준" 케이스도 0 이다.
+   - 1단계(I-147 6 번, 생성기 구조상 0)와 맞는다. 생성 때 칸 목록과 지금 엔진의 칸 목록이 이 두 칸에 대해 같다.
+2. 검증 세션이 본 후보 2 개(tuning_v4_b14)는 둘 다 칸이 없고, 본문도 읽지 않는다(엔진 없이 소스 글로 확인).
+   - InterestToken.totalSupply: 본문은 return uint256(tranche.interestSupply()) 뿐이다. msg.sender 는 바로 아래 modifier onlyMintAuthority 의 글이다.
+   - Rewards.claimAMPT: 케이스는 claimAMPT(address,address[]) 이다. msg.sender 는 다른 overload claimAMPT(address) 의 글이다.
+     부르는 4 인자 overload 본문에도 msg.sender·tx.origin 이 없다. 그 본문이 부르는 distribute·update·grant 함수의 첫 블록 글에도 없다(정규식으로 거칠게 본 것).
+   - 둘 다 같은 이름의 이웃 글과 섞인 것이다.
+3. 해석(안 B 의 실험 영향).
+   - 칸 목록 기준으로, 이 묶음들에서 빈 msg.sender·tx.origin 으로 도는 케이스는 없다. 생성기가 칸이 있으면 늘 값을 주기 때문이다.
+   - 그래서 엔진 기본값을 101·100 에서 ⊤ 로 바꿔도, 칸이 있는 케이스의 엔진 입력은 그대로다.
+   - 바뀔 수 있는 것은 칸이 없는 케이스뿐이다. 칸 도출이 놓쳐 엔진이 msg.sender 를 읽는데 칸이 없다면, 예전엔 101 이었고 이제 ⊤ 가 된다. 이 조사는 칸 목록 기준이라 그런 놓침은 세지 않았다.
+     안 B 를 정하면 그 변경 뒤 250 재생성 비교(I-145 와 같은 방식)로 바뀐 케이스가 없는지 확인하는 것을 추천한다.
+   - 실험 밖(화면) 영향은 크다. 사용자가 호출자를 비우면 require(msg.sender == 관리자) 가 늘 거짓이고, require(msg.sender == tx.origin) 도 늘 거짓이다(I-146 §3, 논문 세션 지적).
+4. 엔진 끝 20:40:46. 엔진 코드는 바꾸지 않았다. 안 B 는 사용자 결정을 기다린다(코어 인접, 승인 필요).
+
+## I-2026-12-14-152 — tv5 에서 기준점·z3 가 잡지 않은 검사 5 건 진단 (2026-12-15 21:0x, 엔진 사용 없음, 진단만)
+
+요청: 검증 세션(27-45 (아) 전달, 사용자 부재). 대상 tuning_v5(manifest 901b81e36aa3, d2-b.16, HEAD 885aecc)의 B0 케이스 5 개.
+방법: 케이스의 base_point 기록(centers·unmatched_why·z3.untranslated), 대상 소스(deps sources), 생성기 코드(ast_conds.py·base_point.py), DECISIONS 를 대조했다. 생성기 코드는 고치지 않았다.
+
+1. AOC_ERC20.initialize (partial) — (가) 기록된 한계.
+   - 검사는 modifier initializer 의 require(_initializing ? _isConstructor() : !_initialized) 다(Initializable.sol 53 행).
+   - z3.untranslated 의 why 는 ternary 다. 27-55 (마)가 번역하지 못하는 사유 목록에 ternary 를 명시한다.
+   - 기준점은 unmatched not_direct 3 이다. 27-31 (가)·(라)의 기준점은 칸과 상수의 직접 비교와 직접 검사되는 bool(require(x)·require(!x)·if (x) revert)만 맞춘다. 삼항 안의 bool 은 직접 검사가 아니라 27-31 (라)의 "그 밖은 true" 를 받는다. 그래서 _initializing·_initialized 가 둘 다 true 다.
+   - 27-58 의 정적 분류에도 "삼항만 235" 가 자료흐름 한계 안에 있다(산술 원자 분류지만 같은 결정).
+2. ConsiderationInternal._transferERC20 (unsupported yul) — (다) 새 꼴.
+   - 꼴은 if (conduit == address(0)) {…} else if (conduit == address(1)) {…} else { revert(…); } 다. 뜻으로는 require(conduit == 0 || conduit == 1) 이다.
+   - 이 if 는 검사로 적히지 않는다. centers·unmatched·z3.untranslated 어디에도 없다.
+     ast_conds._if_branch(1501 행)는 참 갈래의 꼴만 본다(revert | return | plain). 예외는 27-60 (가)의 "참 갈래 return + 거짓 갈래 늘 revert" 하나다. 참 갈래가 plain 이고 거짓 갈래(else if 사슬 끝)가 revert 인 꼴은 plain 이다(Walk 404 행 _note_check(…, "plain")). 그래서 기준점·z3 가 검사로 보지 않는다.
+   - 결정 대조: 27-31 (가)는 if (c) revert = require(!c) 꼴을, 27-60 (가)는 return/else-revert 꼴을 다룬다. 27-60 (가)는 내부 함수로 감싼 revert 만 한계로 적었다. "참 갈래는 계속, else 가 revert" 꼴은 다루기로 한 적도, 한계로 적은 적도 없다. 그래서 (나)가 아니라 (다)로 본다.
+   - 다룬다면 조건은 else 사슬의 모든 조건의 or 이다. 이 케이스는 conduit 를 0 주소 별칭으로 두면 통과한다(주소 상수 같음은 기준점 규칙 안).
+   - 이 케이스는 이미 unsupported(yul) 라 비교에서 빠진다. 영향은 기준 실행 멈춤 집계뿐이다.
+3. ConsiderationInternal._transferERC721 (unsupported yul) — (다), 2 와 같은 꼴.
+   - amount != 1 은 기준점이 잡았다(centers amount, IfStatement revert).
+   - conduit 사슬은 2 와 같이 plain 이다. 역시 unsupported(yul) 다.
+4. Consideration.fulfillAvailableAdvancedOrders (unsupported yul) — (가) 기록된 한계.
+   - 검사는 _applyCriteriaResolvers(ConsiderationPure.sol 90 행)의 반복 안 if (orderIndex >= advancedOrders.length) revert 다. orderIndex 는 반복 변수 i 로 고르는 criteriaResolvers[i].orderIndex 의 지역 별칭이다.
+   - z3.untranslated 의 why 는 loop_varying 이다(27-55 (마) 목록). 27-58 의 "갈래·반복·경로 조건이 필요한 것 — 반복 안에서 바뀌는 이름" 부류다.
+   - 기준점은 unmatched not_direct 다. 칸 대 파라미터 배열 길이는 상수 비교가 아니다. 27-43 (나)의 길이 규칙은 길이 대 상수만 다룬다.
+   - 값 730 은 정수 칸의 기본 순번 값이다(27-31 밖).
+   - 이 케이스도 unsupported(yul) 다.
+5. betting.setEndPrice (full) — (가) 기록된 한계.
+   - 검사는 require(matchInfo[matchLength-1].endTime > block.timestamp-1 && matchInfo[matchLength-1].endTime < block.timestamp+1) 이다. 뜻은 endTime == block.timestamp 다.
+   - 기준점: 비교 상대가 block.timestamp±1 이라 unmatched context_expr 2 다. 27-54 (나)가 "그 전역이 식 안에 있는 쪽(block.timestamp + d)은 정하지 않고 unmatched context_expr 로 남긴다" 고 명시한다.
+   - z3: why 는 path_unresolved 다(27-55 (마) 목록). index 가 지역 matchLength(= matchInfo.length) 에서 1 을 뺀 식이다. 27-54 (가)가 "index 가 식(idx[x] - 1)이면 넣지 않는다" 고 적었다. z3 쪽은 27-58 의 "z3 단계 쪽 한계(storage 포인터 경로…)"·일반 자료흐름 한계에 든다.
+   - 그래서 matchInfo[2].endTime 은 순번 값 160 이다.
+6. 요약: (가) 3 건(1·4·5), (다) 2 건(2·3, 같은 꼴), (나) 0 건.
+   - (다) 의 꼴은 "if (A) {계속} else if (B) {계속} … else revert" — 거짓 쪽 끝이 늘 revert 인 if-else 사슬이다(참 갈래 plain).
+   - 다룬다면 고칠 자리는 ast_conds._if_branch 다. 사슬 전체를 하나의 검사(조건 = 모든 갈래 조건의 or, 통과 쪽 참)로 보는 규칙이 필요하다.
+   - 규모는 세지 않았다. 2,653 정적 꼴 수는 AST 걸음이 필요하고, 2,503 기준 집계는 baseline 몫이다. 필요하면 볼 수 있는 묶음(파일럿·t1b·tuning)에서 AST 로 셀 수 있다.
+   - 이번 두 케이스는 모두 unsupported(yul) 라 비교 수치에는 닿지 않는다.
+
+## I-2026-12-14-153 — (다) 꼴(if–else if 사슬 끝 else 만 revert)의 정적 규모 (2026-12-15 21:16:33–21:18:21, 엔진 사용 없음)
+
+요청: 검증 세션(VERIFY_I-2026-12-14-152 2 번). 사용자에게 "다룰지 / 한계로 둘지" 를 묻기 전에 규모를 잰다. 생성기 코드는 고치지 않았다.
+폴더: evaluation/reviews/runlogs/I-2026-12-14-153/
+방법: 27-45 (가)와 같은 방식이다. solc AST 걸음(ast_conds.Walk)으로 선정 2,653 함수를 타깃 40 개 묶음 하위 프로세스로 직렬로 돌렸다. 확인 묶음·성공 목록은 쓰지 않았다.
+- scan_elserev.py fa718be1796f, run_elserev.py 895d262fa0e3. 결과 elserev_static.json b3affba29bd7(집계), elserev_rows.json af564c71d5b9(함수별 행), run_elserev.log 8ea7770b6198(11 묶음 모두 rc=0).
+- 꼴 판정: Walk._note_check 를 가로채 IfStatement 노드를 함께 받는다(대상·modifier·callee 폐포, this.f() 본문 제외 — 생성기가 보는 범위와 같다).
+  머리의 참 갈래가 탈출이 아니다(_body_exit None). 거짓 갈래가 IfStatement 이고 그 참 갈래도 탈출이 아니면 사슬을 잇는다. 끝 거짓 갈래가 _always_revert 면 꼴이다.
+  다른 if 의 거짓 갈래인 if 는 머리로 세지 않는다. 자리는 소스 위치(src) 단위다.
+- 풀림 근사((3)): 칸 집합이 없으므로 진입 이름 전부를 변수로 본다(z3_ast.Tr is_var 참, 머리 자리의 치환·시점). 사슬의 모든 조건이 opaque 없이 번역되고, 고정값(문맥 전역·msg.sender·tx.origin·this) 아닌 진입 이름을 하나 이상 쓰면 풀림이다. 위쪽 근사다.
+- 확인(check_known.py 2d56670311e8): tv5 의 양성 _transferERC20·_transferERC721 은 각각 ConsiderationInternal.sol 1883·2084 행에서 고리 2 로 잡혔고, 조건은 conduit 로 풀렸다. 음성 betting.setEndPrice 는 0 이다.
+
+1. 결과(함수 단위, 2,653 중, 걸음 오류·no_walk 0).
+   - (1) 꼴이 호출 폐포 안에 있는 함수 52, 자리 65.
+     그중 AST 쪽 정적 Yul 미지원 또는 ETH 전송이 있는 함수 39(이미 unsupported 일 근사). 나머지 13.
+   - (2) 사슬 길이(고리 수 = else if 수 + 1, 자리 기준): 고리 1(가장 단순한 if (c) {…} else revert) 26, 고리 2 35, 고리 12 4.
+   - (3) 조건이 진입 칸으로 풀리는 자리 13, 함수 11. 그중 정적 unsupported 가 아닌 함수 2.
+     풀리지 않는 자리의 사유: path_unresolved 38, local_no_init 6, 고정값만 씀 4, cast:enum 2, ternary 2.
+   - (4) 비교용 27-60 (가) 꼴(참 return + 거짓 늘 revert) 함수 27, 자리 27. 27-60 의 정적 꼴 수 "(가) 27 함수" 와 같다(걸음 판정이 같은 기준임을 보이는 대조).
+2. 해석.
+   - 다룬다면 값이 실제로 바뀔 수 있는 함수는 위쪽 근사로 11 이다. 비교에 들 수 있는(정적 unsupported 가 아닌) 함수는 2 다.
+   - 꼴이 있는 함수의 3/4(39/52)은 이미 정적 unsupported 다. Seaport 계열의 conduit·itemType 사슬이 많다(고리 12 의 4 자리 포함, 행 파일 기준).
+   - 정적 근사라 실제 수는 칸 집합·생성기 규칙(이미 다른 검사가 정한 값, 0 대안 등)으로 더 줄 수 있다. 논문 수치로 쓰지 않는다.
+3. 함수 이름은 집계에 적지 않았다(요청대로 함수 단위 수만). 행 파일 elserev_rows.json 에는 있다.
+
+### I-2026-12-14-153 정정 (같은 날 21:2x)
+
+2 번 둘째 줄 "Seaport 계열의 conduit·itemType 사슬이 많다(고리 12 의 4 자리 포함, 행 파일 기준)" 는 확인하지 않고 쓴 문장이었고 틀렸다.
+행 파일로 다시 세면, 꼴이 있는 함수 52 중 Seaport(Consideration 계열 파일의 자리) 13, 그 밖 39 다. 자리는 65 중 Seaport 26, 그 밖 39 다.
+고리 12 의 4 자리는 모두 Seaport 가 아니다. 나머지 수치는 그대로다.
+
+### I-2026-12-14-153 정정 2 (VERIFY_I-2026-12-14-153 반영, 21:2x)
+
+1. 거짓 양성: 고리 1 의 26 쌍은 모두 OZ 계열 Address.sol 의 "되돌림 사유 전달" if 다(Address.sol 200·204·239·148 행 등, 파일 이름 행 파일로 확인).
+   - 꼴: if (returndata.length > 0) { assembly { … revert(…) } } else { revert(errorMessage); }. 두 갈래 모두 revert 라 검사가 아니다.
+   - 원인: _body_exit·_exit_kind 가 Yul revert 를 탈출로 보지 않아 참 갈래가 비탈출로 판정됐다(_always_revert 는 Yul revert 를 본다). scan_elserev 의 꼴 정의가 참 갈래가 늘 revert 인 경우를 빼지 않았다.
+2. 고친 규모(I-154 정정판 집계로 다시 셈, 검증 세션 수치와 같다): (다) 꼴이 있는 함수 26, (함수, 자리) 쌍 39, 서로 다른 소스 위치 8.
+   - 고리 2 쌍 35(함수 22), 고리 12 쌍 4(함수 4, 위치 1).
+   - 정적 unsupported 함수 13. 풀리는 함수 7, 그중 정적 unsupported 아닌 함수 2.
+3. 뜻 정정: I-153 의 "자리 65" 는 서로 다른 소스 위치가 아니라 (함수, 자리) 쌍이다. 서로 다른 (파일, src) 는 17 이고, 정정판에서는 8 이다.
+
+## I-2026-12-14-154 — 참 갈래가 Yul revert 인 if 가 plain 으로 적히는 자리의 정적 규모 + I-153 정정판 (2026-12-15 21:21:51–21:23:35, 엔진 사용 없음)
+
+요청: VERIFY_I-2026-12-14-153 4 번(관찰: _exit_kind 가 Yul revert 를 못 보면 if (c) { assembly { revert(…) } } 이 if-revert 가 아니라 plain 으로 적힐 수 있다). 생성기 코드는 고치지 않았다.
+폴더: evaluation/reviews/runlogs/I-2026-12-14-154/
+- scan_yulrev.py 44fe59f585e2, run_yulrev.py 5804fa154adf. 결과 yulrev_static.json 884aa7158717, yulrev_rows.json d279eccb23bf, run_yulrev.log 930350974f4f(11 묶음 rc=0). 선정 2,653 함수, 걸음 오류·no_walk 0.
+- 방법은 I-153 과 같다(Walk._note_check 가로채기, 같은 풀림 근사).
+
+1. A — I-153 (다) 꼴 정정판. 사슬의 모든 고리에서 참 갈래가 늘 revert 하지 않아야 꼴로 센다.
+   - 결과는 I-153 정정 2 의 2 번과 같다(함수 26, 쌍 39, 위치 8, unsupported 13, 풀림 7, 지원 2). 검증 세션이 행 파일로 고쳐 읽은 수와 같다.
+2. B — 참 갈래가 늘 revert(_always_revert 참)인데 Walk 가 plain 으로 적은 if 자리. 원인은 _exit_kind 가 Yul revert 를 탈출로 보지 않아서다.
+   - none(거짓 갈래 없음, if (c) { assembly { … revert(…) } } — 27-31 if-revert 꼴인데 검사로 안 적힘): 함수 30, 쌍 45, 위치 7.
+     - 정적 unsupported 함수 28(모두 Seaport Consideration 계열 — yul_ast control·state_op·terminate). 나머지 2 함수는 Multicall.sol 자리다.
+     - 풀리는 함수 2, 둘 다 정적 unsupported. 정적 unsupported 가 아니면서 풀리는 함수는 0 이다.
+   - cont(거짓 갈래가 있고 늘 revert 하지 않음): 0.
+   - both(두 갈래 모두 revert — 검사가 아님, Address.sol 의 그 if): 함수 26, 쌍 26, 위치 9. 검사가 아니므로 놓친 것이 아니다.
+   - B 전체 풀리지 않는 사유(쌍 기준): path_unresolved 22, call 16, local_no_init 14, local_written 11, loop_varying 2.
+3. 해석.
+   - B-none 은 27-31 이 다루는 if-revert 꼴을 생성기가 Yul revert 때문에 놓치는 것이라 분류로는 (나) 에 가깝다.
+   - 다만 정적 근사에서 값을 정할 수 있는 함수 중 비교에 드는 것(정적 unsupported 아님)은 0 이다. 2 개(Multicall)는 조건이 풀리지 않는다.
+     그래서 고쳐도 지금 데이터셋의 케이스 값은 바뀌지 않을 것으로 본다(근사).
+   - 고친다면 자리는 ast_conds._exit_kind 다. InlineAssembly 의 마지막 Yul 문장이 revert 호출이면 revert 로 본다(_always_revert 의 같은 판정을 쓴다).
+     그러면 B-both(Address.sol)는 두 갈래 모두 revert 인 if 가 된다. 지금 규칙으로는 참 갈래 revert 이므로 if-revert(조건 거짓 쪽 통과)로 분류되는데, 거짓 갈래도 revert 라 통과 쪽이 없다. 그래서 _exit_kind 만 고치면 Address.sol 의 if 를 if-revert 검사로 잘못 적게 된다. 함께 "거짓 갈래도 늘 revert 면 검사 아님" 을 넣어야 한다.
+     지금 코드에서 Solidity revert 로 된 같은 꼴(if (c) revert A; else revert B;)이 어떻게 적히는지도 같은 문제다. 셌다면 이 집계의 범위 밖이다.
+   - 판단: 사용자 결정 전이라 고치지 않았다. 생성기 결함(27-31 적용 누락)으로 보아 고칠지, 영향 0 근사로 기록만 할지는 검증 세션과 사용자 몫이다.
+
+### I-2026-12-14-154 정정 (VERIFY_I-2026-12-14-153 §4 반영, 21:3x)
+
+2 번의 원인 서술 "_exit_kind 가 Yul revert 를 탈출로 보지 않아서다" 는 B 전체의 원인이 아니다.
+- Multicall.sol 24 행(src 508:267)은 Yul revert 가 아니다. 참 갈래가 if (result.length < 68) { revert(); } · assembly { result := add(result, 0x04) } · revert(abi.decode(result, (string))) 이다.
+  마지막은 Solidity revert 인데, 앞 문장 assembly 가 탈출 if 가 아니라서 _body_exit 가 None 을 낸다. 원문을 직접 확인했다.
+- 그래서 B-none 의 뿌리는 "_if_branch 가 참 갈래가 늘 revert 하는지를 _always_revert 가 아니라 _body_exit(좁은 모양)로 본다" 이다. Yul 마지막 revert(Seaport)는 그 한 경우다.
+- 고친다면 자리는 _if_branch 의 참 갈래 판정이고, "두 갈래 모두 늘 revert 면 검사 아님"(both)을 함께 다룬다. (다) 꼴도 같은 자리다. 수치는 그대로다.
+
+## I-2026-12-14-155 — 사용자 결정 둘: 생성기 검사 인식 한계(27-65) · 빈 msg.sender·tx.origin = ⊤ + 화면 미리 채우기(안 B) (2026-12-16 00:1x–01:1x, 사용자 병행 작업 중 — 시간 측정 아님)
+
+결정(검증 세션 전달, 2026-12-16 0시대):
+- 결정 1: 사용자 "지금은 너무 케이스 바이 케이스 대응처럼 느껴지고 고칠라면 근본적인 일반화된 방식으로 해야될 것 같은데 아니라면 어짜피 엔진이 아니고 생성기 문제니까 revert가 난 트랜잭션이라고 보던지 하는게 어때?" → 검증 세션 문안 → "그렇게 하자".
+- 결정 2: 사용자 "1번으로 하되 기본 주소는 지금처럼 하는건 어때? 반대로 require (msg.sender != tx.origin) 일수도 있짢아" → 검증 세션 정리 → "그렇게 하자". 코어 인접 수정 승인은 검증 세션 창에서 사용자가 직접 했다.
+- 경고 범위(ADDRESS_INPUT_DESIGN §7-3)는 검증 세션이 동의했다. 구현 확인 셋 (가)(나)(다)도 받았다.
+폴더: evaluation/reviews/runlogs/I-2026-12-14-155/ (before/, build_deps.*, run_gen.sh, cases_*_b155, cmp_*, regress_after/, i155.diff a60fe74382f4, i155_engine.diff).
+
+1. 결정 1 — DECISIONS 27-65(193 행, 27-64 뒤) "한계(생성기 검사 인식)".
+   - 검증 세션 제안 문안 그대로 넣었다. 덧붙인 것은 둘이다: "꼴별로 더하지 않는다(사용자: …일반화된 방식으로)" 한 구절, "생성기 코드는 바꾸지 않았다(tv5 생성기 그대로)".
+   - 출처: 사용자 원문, LOG_impl I-152–154(정정 포함), VERIFY_I-152·153. 생성기 코드 변경 0.
+
+2. 결정 2 엔진 — Analyzer/StaticCFGFactory.py bec057bb36eb (+6/−2).
+   - msg.sender 의 기본값 _addr_fixed(101), tx.origin 의 기본값 _addr_fixed(100) 을 AddressSet.top() 으로 바꿨다. 빈 주소 상태변수·파라미터와 같다.
+   - address(0)(_addr_fixed(0))·this(1)·this.f() 문맥의 msg.sender = this(Engine 1621)는 그대로다.
+   - 빈 msg.sender 를 mapping 키로 쓰면 기존 ⊤ 키 길("msg.sender" 이름 키, Evaluation 2525–2540·Update 510–520·DebugInitializer 316–330)을 탄다. 새 길은 없다.
+   - 주소 → 정수의 예약 id 1·100·101 = ⊤(Evaluation 4092, DECISIONS 26-2)는 그대로다.
+   - deps 재빌드(StaleBuild): build_deps --jobs 1, 00:23:37–00:30:45, 415/415 폐포 전부 Complete, 미해소 import 0, rc=0.
+
+3. 결정 2 화면 — 칸 미리 채우기와 경고 범위(ADDRESS_INPUT_DESIGN §7).
+   - address.ts 539722171648.
+     - 상수 CALLER_PREFILL = {msg.sender: 0x65, tx.origin: 0x64} 하나를 둔다(검증 (가)).
+     - parseAddress(raw, slotKey?) 는 호출자 두 칸에서 100·101 경고를 띄우지 않는다. 1 에는 띄운다.
+     - 다른 칸 문구는 "msg.sender 기본값" → "msg.sender 칸에 미리 채우는 주소" 로 바꿨다(tx.origin 도 같음).
+   - serialize.ts 7c6ecd575bd2.
+     - callerPrefill(slot) 은 GlobalVar 주소 칸이고 키가 두 호출자일 때만 값을 낸다.
+     - emptyValue 는 호출자 칸에서 미리 채운 값을 낸다.
+     - withCallerDefaults(slots, inputs) 는 손대지 않은 호출자 칸에 emptyValue(slot) 을 더한다. 지운 칸(id '')은 사용자 입력이라 그대로 둔다.
+   - store.ts 2ad3805ccf4d.
+     - structure 단계 뒤 valueReq = {...req, inputs: withCallerDefaults(debugSlots, req.inputs)} 를 한 곳에서 만든다. evaluate·verify 가 이것을 쓴다(검증 (나)).
+     - 서버에서 inputs 를 읽는 라우트는 /evaluate·/verify 둘뿐이다(engine_server 208·226).
+   - DebugInputPanel.tsx a66ef4e528a4.
+     - 자리표시자는 "모름(⊤)" 이다.
+     - title 은 "처음엔 기본 호출자 주소 0x65 를 채워 둔다(손대지 않으면 이 값으로 실행). 지우면 모름(⊤)" 이다.
+     - parseAddress 에 GlobalVar 키를 넘긴다.
+   - removeDebugValue 동작은 §7-7 (다)에 적었다. 칸 키를 지우면 손대지 않음으로 돌아가 미리 채운 값이 다시 보이고 다시 보내진다. 표시와 전송이 맞는다.
+
+4. 기록.
+   - DECISIONS 8c89b7d77d95: 27-65(결정 1)와 26-3(결정 2, 원문·근거·파일·시험)을 새로 넣었다. 26 끝에 "[2026-12-16 26-3: …]" 꼬리표를 달았다.
+   - KNOWN_ISSUES 5c5b4eb5cb81: I46 에 2026-12-16 갱신 셋째 줄을 넣었다(100·101 은 이제 화면 미리 채운 값, 겹침은 그 값을 쓸 때 남음, 경고 범위).
+   - ADDRESS_INPUT_DESIGN 10437406009a: §7(1–7)을 넣었다.
+
+5. 시험(직렬, deps 불필요한 것 먼저).
+   - test_address_input: 2a·2b 기대를 바꾸고 2c–2g 를 더했다(2b62d77697f2). ALL PASSED 50 검사(00:23, 재빌드 전 — deps 불필요).
+     - 빈 msg.sender → both.
+     - 지운 칸 = 손대지 않은 칸, 입력 수 0.
+     - 101·"101"·"0x65" → revert_only(예전 빈칸과 같음).
+     - eoa(require(msg.sender == tx.origin)): 두 칸 빈칸 both, 101·100 revert_only, 0x64·0x64 normal_only, msg.sender 만 넣으면 both.
+   - frontend: tsc rc=0. test:nav 35/35(예전 32 + 새 3 — 28029f77c5ee).
+     - 상수 하나가 표시값·전송값을 정한다.
+     - withCallerDefaults 네 경우에서 "표시값(values[key] ?? emptyValue) == 보내는 값" 을 단언한다. 손대지 않은 칸은 symbolicAddress 101·100, 지운 칸은 '' 이다.
+     - 경고 범위를 시험한다.
+
+6. 250 재생성 비교(I-145 방식, run_gen.sh 0ca65d7f12f0 = I-144 run_gen.sh 의 폴더·이름표만 바꿈, 같은 defs).
+   - t1b 00:31:11–00:46:11, 파일럿 00:46:11–00:57:05, 둘 다 rc=0.
+   - 비교 cmp_b155.py(= I-144 cmp_b16.py, 370075089c1f), 기준 I-144 cases_*_b16.
+   - t1b 150 같음(cmp_t1b.json c1d441699c6b), 파일럿 100 같음(cmp_pilot.json c6865225ab41). 바뀐 케이스 0.
+   - 해석: 케이스는 msg.sender 칸이 있으면 늘 값을 준다(I-151). 그래서 엔진 기본값이 실험 입력에 닿지 않는다. tv5·연속 수 영향 없음.
+
+7. temp 회귀 전체(I-144 run_regress.sh, 60 스크립트, 00:57:21–01:10:07). _summary.txt 2275e9db8d25.
+   - rc≠0 은 셋이다.
+     - test_slot_roundtrip: 기존 실패(옛 48 케이스 묶임).
+     - test_expr_fixes "msg.sender(기호 주소) == 리터럴 → 거짓": 빈 msg.sender = 101 을 전제한 단언이다.
+     - test_this_context "호출자가 owner 여도 this 는 owner 가 아님 → revert": 빈 호출자 = 101 을 전제한 단언이다.
+   - I-144 대비 다른 것은 위 둘과 새 test_address_input(rc=0)뿐이다.
+   - 기대 고침(결정이 바꾼 동작, 판단 근거):
+     - test_expr_fixes 8b7df4a2c186.
+       - 원래 단언은 msg.sender=101 을 준 사례로 남겼다(예전 빈칸과 같은 실행 → [0,0]).
+       - "빈 msg.sender(⊤) == 리터럴 → 두 갈래 [0,1]" 을 더했다.
+     - test_this_context 4a6cbe2127fe.
+       - 원래 사례에 msg.sender=101 을 주었다 → ⊥. 이 사례의 뜻(외부 호출자 ≠ this)을 지킨다.
+       - "빈 호출자(⊤)면 [1,1]" 사례를 더했다.
+       - 빈칸이면 owner = this = 호출자인 실행(컨트랙트가 자기 자신을 부름)이 실제로 가능하므로 [1,1] 이 건전하다. 예전 ⊥ 은 101 ≠ 1 에서 온 것이다.
+       - CASES 튜플에 선택 입력(다섯째 원소)을 더했다.
+     - 나머지 this 문맥 사례("복귀 후 msg.sender 복원"·"내부 호출 공유")는 ⊤ 에서도 회귀를 가른다. 복원이 깨지면 msg.sender = this 가 되어 require(msg.sender != this) 가 ⊥ 가 된다.
+   - 다시 돌린 결과: 두 스크립트 모두 rc=0(regress_after/*.rerun.log).
+
+8. 남은 것.
+   - CLAUDE.md 의 test_address_input 설명("msg.sender 빈칸 = 기호 호출자 101 기록")이 낡았다. 고침은 구현 세션 창에서 사용자 직접 승인 뒤에 한다(검증 세션 전달은 승인이 아님).
+   - 엔진 끝 01:1x. 남은 프로세스 없음.
