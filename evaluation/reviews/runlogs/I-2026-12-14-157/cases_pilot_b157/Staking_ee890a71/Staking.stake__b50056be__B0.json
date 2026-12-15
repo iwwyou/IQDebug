@@ -1,0 +1,412 @@
+{
+ "case_id": "Staking_ee890a71::Staking.stake(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f|Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol|Staking|1350:258:0",
+ "target": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol",
+ "file": "norm_sources/Staking_ee890a71/Staking.sol",
+ "contract": "Staking",
+ "function": "stake",
+ "sig": "stake(address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "payable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  }
+ },
+ "sender": "sender",
+ "value": 2000000000000000000000000,
+ "context": {
+  "msg.value": 2000000000000000000000000
+ },
+ "params": [
+  {
+   "name": "_validatorNode",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_validators",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "_stakedAmount",
+   "slot": "_stakedAmount",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_addressToStakedAmount[a1]",
+   "index_sources": [
+    "_validatorNode"
+   ],
+   "slot": "_addressToStakedAmount[_validatorNode]",
+   "value": 20,
+   "storage": {
+    "slot": "0xbbf8b90d99e7c5d9e58b371467da43114f57564687a98b46cbc2a76bf21e3e90",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_addressToIsValidator[a1]",
+   "index_sources": [
+    "_validatorNode"
+   ],
+   "slot": "_addressToIsValidator[_validatorNode]",
+   "value": true,
+   "storage": {
+    "slot": "0xafe19be124faae6f721a112099d25efe1d69ae114c63b753019bebfad9b530af",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_addressToValidatorIndex[a1]",
+   "index_sources": [
+    "_validatorNode"
+   ],
+   "slot": "_addressToValidatorIndex[_validatorNode]",
+   "value": 30,
+   "storage": {
+    "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_validators[0]",
+   "slot": "_validators[0]",
+   "value": "a2",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_validators[1]",
+   "slot": "_validators[1]",
+   "value": "a3",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e564",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_validators[2]",
+   "slot": "_validators[2]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e565",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_delegatedStaker[a1]",
+   "index_sources": [
+    "_validatorNode"
+   ],
+   "slot": "_delegatedStaker[_validatorNode]",
+   "value": "a5",
+   "storage": {
+    "slot": "0x0814057b0c72793e8e66637117938fe79a85f830e0f14979ee31acc34b0576c0",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_stakedAmount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_addressToStakedAmount[_validatorNode]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_addressToValidatorIndex[_validatorNode]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_validatorNode": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "msg.value": {
+   "t": "interval",
+   "lo": "2000000000000000000000000",
+   "hi": "2000000000000000000000000"
+  },
+  "_stakedAmount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_addressToStakedAmount[_validatorNode]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_addressToIsValidator[_validatorNode]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_addressToValidatorIndex[_validatorNode]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_validators[0]": {
+   "t": "address",
+   "id": 65538
+  },
+  "_validators[1]": {
+   "t": "address",
+   "id": 65539
+  },
+  "_validators[2]": {
+   "t": "address",
+   "id": 65540
+  },
+  "_delegatedStaker[_validatorNode]": {
+   "t": "address",
+   "id": 65541
+  }
+ },
+ "base_point": {
+  "version": "d2-b.17",
+  "centers": {
+   "msg.value": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Staking.sol",
+     "line": 64,
+     "src": "Staking.sol:1431:117"
+    },
+    "op": ">=",
+    "c": 2000000000000000000000000,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "written_before": 1
+  },
+  "early_return": 0,
+  "payable": true,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 2,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_validatorNode": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.17",
+  "engine_commit": "e640ca5e8dd12efe42539f94504d9e2c39f2ecd7+dirty",
+  "slot_fingerprint": "79f4834af00ffd95",
+  "source_sha256": {
+   "Staking.sol": "2ac2bfd4526d2734e4a97bb5ee2ecd661de26e362a96f6b837f54fa7fc09df1a"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 9,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

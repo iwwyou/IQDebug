@@ -1,0 +1,586 @@
+{
+ "case_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol|ConsiderationInternal|33785:981:8",
+ "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternal.sol",
+ "file": "norm_sources/ConsiderationInternal_1aec7f11/lib/ConsiderationInternal.sol",
+ "contract": "ConsiderationInternal",
+ "function": "_transfer",
+ "sig": "_transfer(struct ReceivedItem,address,address)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  },
+  "a8": {
+   "hex": "0x0000000000000000000000000000000000010008",
+   "id": 65544
+  },
+  "a9": {
+   "hex": "0x0000000000000000000000000000000000010009",
+   "id": 65545
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "item",
+   "type": "struct ReceivedItem",
+   "fields": [
+    {
+     "path": "item.itemType",
+     "slot": "item.itemType",
+     "value": "NATIVE"
+    },
+    {
+     "path": "item.token",
+     "slot": "item.token",
+     "value": "a1"
+    },
+    {
+     "path": "item.identifier",
+     "slot": "item.identifier",
+     "value": 10
+    },
+    {
+     "path": "item.amount",
+     "slot": "item.amount",
+     "value": 1
+    },
+    {
+     "path": "item.recipient",
+     "slot": "item.recipient",
+     "value": "a2"
+    }
+   ]
+  },
+  {
+   "name": "offerer",
+   "type": "address",
+   "value": "a3"
+  },
+  {
+   "name": "conduit",
+   "type": "address",
+   "value": "a4"
+  }
+ ],
+ "state": [
+  {
+   "path": "_LEGACY_PROXY_REGISTRY",
+   "slot": "_LEGACY_PROXY_REGISTRY",
+   "value": "a5",
+   "immutable": {
+    "code_refs": null,
+    "name": "_LEGACY_PROXY_REGISTRY",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_LEGACY_TOKEN_TRANSFER_PROXY",
+   "slot": "_LEGACY_TOKEN_TRANSFER_PROXY",
+   "value": "a6",
+   "immutable": {
+    "code_refs": null,
+    "name": "_LEGACY_TOKEN_TRANSFER_PROXY",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_REQUIRED_PROXY_IMPLEMENTATION",
+   "slot": "_REQUIRED_PROXY_IMPLEMENTATION",
+   "value": "a7",
+   "immutable": {
+    "code_refs": null,
+    "name": "_REQUIRED_PROXY_IMPLEMENTATION",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "ProxyInterface(proxy).implementation()",
+   "value": "a8",
+   "call": {
+    "receiver": "ProxyInterface(proxy)",
+    "receiver_address": null,
+    "function": "implementation",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "implementation()",
+      "0x5c60da1b"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "_LEGACY_PROXY_REGISTRY.proxies()",
+   "value": "a9",
+   "call": {
+    "receiver": "_LEGACY_PROXY_REGISTRY",
+    "receiver_address": "a5",
+    "function": "proxies",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "proxies(address)",
+      "0xc4552791"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "gas() in _transferEth",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "returndatasize() in _revertWithReasonIfOneIsReturned",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "returndatasize() in _performDirectERC20Transfer",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "extcodesize() in _performDirectERC20Transfer",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "gas() in _performDirectERC20Transfer",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "_LEGACY_TOKEN_TRANSFER_PROXY.transferFrom()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  },
+  {
+   "slot": "returndatasize() in _transferERC721",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "gas() in _transferERC721",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "extcodesize() in _transferERC721",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "proxy.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  },
+  {
+   "slot": "returndatasize() in _assertContractIsDeployed",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "returndatasize() in _transferERC1155",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "gas() in _transferERC1155",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "extcodesize() in _transferERC1155",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "_performDirectERC20Transfer: Yul `call`",
+   "_performDirectERC20Transfer: Yul `mstore`",
+   "_performDirectERC20Transfer: 미지원 Yul `if` at `ConsiderationInternal._performDirectERC20Transfer line 1964`",
+   "_revertWithReasonIfOneIsReturned: 미지원 Yul `if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258`",
+   "_transferERC1155: Yul `call`",
+   "_transferERC1155: Yul `mstore`",
+   "_transferERC1155: 미지원 Yul `if` at `ConsiderationInternal._transferERC1155 line 2206`",
+   "_transferERC1155: 미지원 Yul `if` at `ConsiderationInternal._transferERC1155 line 2243`",
+   "_transferERC721: Yul `call`",
+   "_transferERC721: Yul `mstore`",
+   "_transferERC721: 미지원 Yul `if` at `ConsiderationInternal._transferERC721 line 2088`",
+   "_transferERC721: 미지원 Yul `if` at `ConsiderationInternal._transferERC721 line 2117`",
+   "_transferEth: Yul `call`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "item.itemType": {
+   "t": "enum",
+   "v": "NATIVE"
+  },
+  "item.token": {
+   "t": "address",
+   "id": 65537
+  },
+  "item.identifier": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "item.amount": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "item.recipient": {
+   "t": "address",
+   "id": 65538
+  },
+  "offerer": {
+   "t": "address",
+   "id": 65539
+  },
+  "conduit": {
+   "t": "address",
+   "id": 65540
+  },
+  "_LEGACY_PROXY_REGISTRY": {
+   "t": "address",
+   "id": 65541
+  },
+  "_LEGACY_TOKEN_TRANSFER_PROXY": {
+   "t": "address",
+   "id": 65542
+  },
+  "_REQUIRED_PROXY_IMPLEMENTATION": {
+   "t": "address",
+   "id": 65543
+  },
+  "ProxyInterface(proxy).implementation()": {
+   "t": "address",
+   "id": 65544
+  },
+  "_LEGACY_PROXY_REGISTRY.proxies()": {
+   "t": "address",
+   "id": 65545
+  }
+ },
+ "base_point": {
+  "version": "d2-b.17",
+  "centers": {
+   "item.amount": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "lib/ConsiderationPure.sol",
+     "line": 1354,
+     "src": "lib/ConsiderationPure.sol:28337:68"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 7,
+  "unmatched_why": {
+   "not_direct": 7
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationInternal.sol",
+      "line": 1896,
+      "src": "lib/ConsiderationInternal.sol:35707:214"
+     }
+    },
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationInternal.sol",
+      "line": 2403,
+      "src": "lib/ConsiderationInternal.sol:48396:172"
+     }
+    },
+    {
+     "why": [
+      "local_no_init",
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "lib/ConsiderationInternalView.sol",
+      "line": 162,
+      "src": "lib/ConsiderationInternalView.sol:2221:104"
+     }
+    }
+   ],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": [
+   "_performDirectERC20Transfer: Yul `call`",
+   "_performDirectERC20Transfer: Yul `mstore`",
+   "_performDirectERC20Transfer: 미지원 Yul `if` at `ConsiderationInternal._performDirectERC20Transfer line 1964`",
+   "_revertWithReasonIfOneIsReturned: 미지원 Yul `if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258`",
+   "_transferERC1155: Yul `call`",
+   "_transferERC1155: Yul `mstore`",
+   "_transferERC1155: 미지원 Yul `if` at `ConsiderationInternal._transferERC1155 line 2206`",
+   "_transferERC1155: 미지원 Yul `if` at `ConsiderationInternal._transferERC1155 line 2243`",
+   "_transferERC721: Yul `call`",
+   "_transferERC721: Yul `mstore`",
+   "_transferERC721: 미지원 Yul `if` at `ConsiderationInternal._transferERC721 line 2088`",
+   "_transferERC721: 미지원 Yul `if` at `ConsiderationInternal._transferERC721 line 2117`",
+   "_transferEth: Yul `call`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.17",
+  "engine_commit": "e640ca5e8dd12efe42539f94504d9e2c39f2ecd7+dirty",
+  "slot_fingerprint": "cdde92a8cfbbc170",
+  "source_sha256": {
+   "interfaces/AbridgedProxyInterfaces.sol": "e35d0c1b7aff4c121975d2282a04ded61d2b4daf24f202af82441c0c5b3c2feb",
+   "interfaces/AbridgedTokenInterfaces.sol": "100bc2d682fd31c2277040c4cb363a7ebcf24454ecb44231d8a8d20b0fa81ea4",
+   "interfaces/ConsiderationEventsAndErrors.sol": "887d51b3861d3db847e85a03aa2c54fb3c6ffdaa5a1b0f079650c3ae8902c85f",
+   "interfaces/EIP1271Interface.sol": "f1bbd574e9616ff3a8689f87827d91c408b3a1aa050879ec4f5f3775490db6b7",
+   "interfaces/ZoneInterface.sol": "6551c94577bb326e183350ef1d123cb80b88e6ced046cfba5e2ecf03141c9588",
+   "lib/ConsiderationBase.sol": "167dae4123bad1709e091225135dbe2b00f03cfebd55fb1f6bb238adb4c60f08",
+   "lib/ConsiderationConstants.sol": "511d698b612d838cb6355fdc4ce86ef70cf1d904feeab467f477fc9fe6e9ce0e",
+   "lib/ConsiderationEnums.sol": "50fd789f09899570584f759001ee8e320ff21fece2615a1771e17167eb11b399",
+   "lib/ConsiderationInternal.sol": "5b1b9bb3521bfb8320fc80e697a851bd20fa6df4f965d3cc5dea94ea5ed578f3",
+   "lib/ConsiderationInternalView.sol": "adee50246d49dfb52ec5f692e2b122187229cfa06a80bd8130cbf2ff6f958885",
+   "lib/ConsiderationPure.sol": "6f29bb3fa0210bd0f66e9ffeb5a1195970db75fd64d9373849e2447f8bd77d1f",
+   "lib/ConsiderationStructs.sol": "325a3c9738da63f59ba3668b161b599905005be0b15291af9e8cb82ef065d671"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 3,
+  "immutable_harness": 3,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 1,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `call` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "control",
+   "if` at `ConsiderationInternal._performDirectERC20Transfer line 1964",
+   "_performDirectERC20Transfer"
+  ],
+  [
+   "control",
+   "if` at `ConsiderationInternal._transferERC1155 line 2206",
+   "_transferERC1155"
+  ],
+  [
+   "control",
+   "if` at `ConsiderationInternal._transferERC1155 line 2243",
+   "_transferERC1155"
+  ],
+  [
+   "control",
+   "if` at `ConsiderationInternal._transferERC721 line 2088",
+   "_transferERC721"
+  ],
+  [
+   "control",
+   "if` at `ConsiderationInternal._transferERC721 line 2117",
+   "_transferERC721"
+  ],
+  [
+   "control",
+   "if` at `ConsiderationPure._revertWithReasonIfOneIsReturned line 1258",
+   "_revertWithReasonIfOneIsReturned"
+  ],
+  [
+   "state_op",
+   "call",
+   "_performDirectERC20Transfer"
+  ],
+  [
+   "state_op",
+   "call",
+   "_transferERC1155"
+  ],
+  [
+   "state_op",
+   "call",
+   "_transferERC721"
+  ],
+  [
+   "state_op",
+   "call",
+   "_transferEth"
+  ],
+  [
+   "state_op",
+   "mload",
+   "_performDirectERC20Transfer"
+  ],
+  [
+   "state_op",
+   "mload",
+   "_transferERC1155"
+  ],
+  [
+   "state_op",
+   "mload",
+   "_transferERC721"
+  ],
+  [
+   "state_op",
+   "mstore",
+   "_performDirectERC20Transfer"
+  ],
+  [
+   "state_op",
+   "mstore",
+   "_transferERC1155"
+  ],
+  [
+   "state_op",
+   "mstore",
+   "_transferERC721"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul",
+  "eth_transfer"
+ ],
+ "eth_transfer": [
+  [
+   "yul_call",
+   "call(…, value) in _transferEth"
+  ]
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

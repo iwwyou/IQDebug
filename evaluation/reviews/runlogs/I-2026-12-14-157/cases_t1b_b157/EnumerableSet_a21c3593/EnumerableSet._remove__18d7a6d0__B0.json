@@ -1,0 +1,222 @@
+{
+ "case_id": "EnumerableSet_a21c3593::EnumerableSet._remove(struct EnumerableSet.Set,bytes32)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/structs/EnumerableSet.sol|EnumerableSet|493:600:0",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/structs/EnumerableSet.sol",
+ "file": "norm_sources/EnumerableSet_a21c3593/EnumerableSet.sol",
+ "contract": "EnumerableSet",
+ "function": "_remove",
+ "sig": "_remove(struct EnumerableSet.Set,bytes32)",
+ "tier": "T2",
+ "visibility": "private",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "set",
+   "type": "struct EnumerableSet.Set",
+   "fields": [
+    {
+     "path": "set._values",
+     "length": 3
+    },
+    {
+     "path": "set._values[0]",
+     "slot": "set._values[0]",
+     "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "set._values[1]",
+     "slot": "set._values[1]",
+     "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "set._values[2]",
+     "slot": "set._values[2]",
+     "value": "0x1300000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "path": "set._indexes[0x1400000000000000000000000000000000000000000000000000000000000000]",
+     "index_sources": [
+      "value"
+     ],
+     "slot": "set._indexes[value]",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "name": "value",
+   "type": "bytes32",
+   "value": "0x1400000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "set",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "set._indexes",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "set._indexes[lastvalue]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "write_only": true,
+   "code": "local_index",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "set._indexes[value]",
+    "kind": "data"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "set._values[0]": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "set._values[1]": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "set._values[2]": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  },
+  "value": {
+   "t": "bytes",
+   "hex": "0x1400000000000000000000000000000000000000000000000000000000000000"
+  },
+  "set._indexes[value]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.17",
+  "centers": {
+   "set._indexes[value]": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "EnumerableSet.sol",
+     "line": 76,
+     "src": "EnumerableSet.sol:627:460"
+    },
+    "via_local": true,
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 3,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "set._indexes": "data",
+   "set._values": "data",
+   "set._values.length": "data",
+   "value": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.17",
+  "engine_commit": "e640ca5e8dd12efe42539f94504d9e2c39f2ecd7+dirty",
+  "slot_fingerprint": "7ede6e5e809f5142",
+  "source_sha256": {
+   "EnumerableSet.sol": "d19451408bc1290ee7f9ac6f3c189aee0d06f634567da1c165ec2de98ef82f99"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "library_storage_param"
+ ],
+ "unsupported_reason": "library_storage_param"
+}

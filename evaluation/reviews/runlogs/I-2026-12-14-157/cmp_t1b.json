@@ -1,0 +1,52 @@
+{
+ "counts": {
+  "same": 148,
+  "diff": 2
+ },
+ "changed": [
+  {
+   "case_id": "Staking_ee890a71::Staking._unstake(address)#B0",
+   "definition_id": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f|Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol|Staking|2369:707:0",
+   "paths": [
+    {
+     "path": "eth_transfer",
+     "b15": [
+      [
+       "transfer",
+       "address(delegator).transfer(amount)"
+      ]
+     ],
+     "b16": [
+      [
+       "transfer",
+       "payable(delegator).transfer(amount)"
+      ]
+     ]
+    }
+   ],
+   "only_receiver_address": false
+  },
+  {
+   "case_id": "mynft_f11b0ff6::TestNFT.withdrawOwner()#B0",
+   "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|3163:147:12",
+   "paths": [
+    {
+     "path": "eth_transfer",
+     "b15": [
+      [
+       "transfer",
+       "address(_msgSender()).transfer(balance)"
+      ]
+     ],
+     "b16": [
+      [
+       "transfer",
+       "payable(_msgSender()).transfer(balance)"
+      ]
+     ]
+    }
+   ],
+   "only_receiver_address": false
+  }
+ ]
+}

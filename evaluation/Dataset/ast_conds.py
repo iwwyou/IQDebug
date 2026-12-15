@@ -1103,8 +1103,8 @@ class Walk:
         if e.get("nodeType") != "MemberAccess":
             return None
         base = e.get("expression") or {}
-        if base.get("nodeType") != "Identifier" or base.get("name") != "this":
-            return None
+        if not (base.get("nodeType") == "Identifier" and base.get("name") == "this") and not _self_cast(base):
+            return None                                  # (d2-b.17, I-157) 자기 캐스트 `I(address(this)).f()` 도 this.f() — 엔진과 같다
         d = self.ast.nodes.get(e.get("referencedDeclaration"))
         if d is None or d.get("nodeType") != "FunctionDefinition":
             return None
@@ -1261,8 +1261,9 @@ class Walk:
         if kind not in ("interface", "contract"):
             return
         base = e.get("expression") or {}
-        if base.get("nodeType") == "Identifier" and base.get("name") in ("this", "super"):
-            if base.get("name") == "this" and d.get("nodeType") == "FunctionDefinition" and self._most_derived(d) is None:
+        self_cast = _self_cast(base)                     # (d2-b.17, I-157) `I(address(this)).f()` = this.f()(엔진과 같다) — 외부 호출 기록에서 뺀다
+        if (base.get("nodeType") == "Identifier" and base.get("name") in ("this", "super")) or self_cast:
+            if (self_cast or base.get("name") == "this") and d.get("nodeType") == "FunctionDefinition" and self._most_derived(d) is None:
                 # (I-106) `this.f()` 로 부른 미구현 함수 — 엔진은 같은 미구현 요약(D2-37, evaluate_this_function_call_context)
                 self.env_reads.append({"code": "unimplemented_call", "text": "this.%s()" % d.get("name"),
                                        "mutability": d.get("stateMutability"), "where": self.ast.where(call)})
@@ -1271,6 +1272,14 @@ class Walk:
         if bd is not None and bd.get("nodeType") == "ContractDefinition":
             return                                   # Base.f(...) — 기반 이름 내부 호출
         text = "%s.%s()" % (_raw(base), e.get("memberName"))
+        if kind == "interface" and _has_engine_call(base):
+            # (d2-b.17, I-157 — 사용자 결정 "생성기 고침", DECISIONS 8) 엔진 IReturn 키 규칙(IReturnKey.receiver_key): 수신자 식에 형변환이 아닌
+            #   호출이 있으면 `<수신자 정적 타입>().f()`. 예전엔 원문 키로 모아 엔진 칸 키와 닿지 않아 27-35·27-37 (1) 비우기가 빠졌다
+            #   (tv6 CompoundLens.cTokenMetadataAll `EIP20Interface(cErc20.underlying()).decimals()`).
+            ts = str((base.get("typeDescriptions") or {}).get("typeString") or "")
+            m = re.fullmatch(r"contract (\S+)", ts)
+            if m:
+                text = "%s().%s()" % (m.group(1), e.get("memberName"))
         if kind == "contract":
             self.contract_calls.append({"text": text, "callee": "%s.%s" % (dc.get("name"), d.get("name")),
                                         "mutability": "view(getter)" if getter else d.get("stateMutability"),
@@ -1283,8 +1292,10 @@ class Walk:
         args = call.get("arguments") or []
         written = set().union(*self._loops) if self._loops else set()
         # (27-35) 인자, (27-37 (1)) 수신자 — 반복 안에서 쓰이는 이름을 쓰면 반복마다 바뀔 수 있다
-        varying = bool(written) and (any(_names(a, subst, self.ast) & written for a in args)
-                                     or bool(_names(base, subst, self.ast) & written))
+        # (d2-b.17, I-157) 이름은 지역 값 별칭(27-53 `_val_alias`)도 초기화식으로 따라간다 — callee 지역 `cErc20 = CErc20(address(cToken))` →
+        #   cToken = 호출 쪽 `cTokens[i]`. 새 자료흐름은 아니다(별칭이 지워졌거나 갈래 있는 callee 반환식이면 그 이름만)
+        varying = bool(written) and (any(self._names_v(a, subst) & written for a in args)
+                                     or bool(self._names_v(base, subst) & written))
         recv = self._render_alias(base, subst) or self._recv_via_return(base, subst)
         wr = self._recv_written(base, subst)
         if wr is not None:
@@ -1297,6 +1308,29 @@ class Walk:
         ident = ((recv or ("raw", _raw(base))),) + tuple(self.render(a, subst) or ("raw", _raw(a), id(subst)) for a in args)
         self.iface_calls.append({"text": text, "args": ident, "recv": recv, "loop_varying": varying,
                                  "where": self.ast.where(call)})
+
+    def _names_v(self, n, subst):
+        """(d2-b.17, I-157) _names + 지역 값 별칭(_val_alias, 갈래 있는 callee 반환식 제외)을 초기화식과 그 치환으로 따라간 이름."""
+        out, seen, stack = set(), set(), [(n, subst)]
+        while stack:
+            x, s = stack.pop()
+            if isinstance(x, dict):
+                if x.get("nodeType") == "Identifier":
+                    out.add(x.get("name"))
+                    d = self.ast.nodes.get(x.get("referencedDeclaration"))
+                    if d is not None and d["id"] in s:
+                        stack.append(s[d["id"]])
+                    elif d is not None and d["id"] in self._val_alias and d["id"] not in self._val_branchy and d["id"] not in seen:
+                        seen.add(d["id"])
+                        al = self._val_alias[d["id"]]
+                        if al and al[0] is not None:
+                            stack.append((al[0], al[1]))
+                for v in x.values():
+                    if isinstance(v, (dict, list)):
+                        stack.append((v, s))
+            elif isinstance(x, list):
+                stack.extend((v, s) for v in x)
+        return out
 
     def iface_args(self):
         """(27-35, 칸을 넘는 인자 차이) IReturn 칸 키(공백 없는 호출 지점 원문) → 그 칸이 덮는 호출 지점들의 인자 꼴 집합."""
@@ -1474,6 +1508,32 @@ class Walk:
         return None
 
 
+def _self_cast(n):
+    """(d2-b.17, I-157) 수신자 식이 형변환(한 인자)·괄호를 벗기면 `this` 인가 — 엔진 IReturnKey.self_cast_receiver 와 같은 판정. 형변환이 하나 이상."""
+    cast = False
+    while isinstance(n, dict):
+        if n.get("nodeType") == "TupleExpression" and len(n.get("components") or []) == 1:
+            n = n["components"][0]
+        elif n.get("nodeType") == "FunctionCall" and n.get("kind") == "typeConversion" and len(n.get("arguments") or []) == 1:
+            n, cast = n["arguments"][0], True
+        else:
+            break
+    return cast and isinstance(n, dict) and n.get("nodeType") == "Identifier" and n.get("name") == "this"
+
+
+def _has_engine_call(n):
+    """(d2-b.17, I-157) 엔진 IReturnKey.has_method_call 과 같은 판정 — 식 안에 형변환이 아닌 호출이 있는가. 엔진은 `payable(x)` 를
+    호출 모양(PayableFunctionCallContext)으로 만들어 형변환으로 보지 않으므로 여기서도 호출로 센다."""
+    if isinstance(n, dict):
+        if n.get("nodeType") == "FunctionCall" and (n.get("kind") != "typeConversion"
+                                                    or _conv_name(n.get("expression") or {}) == "payable"):
+            return True
+        return any(_has_engine_call(v) for k, v in n.items() if isinstance(v, (dict, list)) and k != "typeName")
+    if isinstance(n, list):
+        return any(_has_engine_call(v) for v in n)
+    return False
+
+
 def _conv_name(e):
     """형변환 식의 타입 이름(엔진 키의 원문 꼴, 공백 없음). (I-115 (나)) `payable(x)` 는 solc AST 에서 address 에 stateMutability payable 이라
     예전엔 `address(x)` 로 적혀 엔진 키 `payable(x)` 와 어긋났다."""
@@ -1583,9 +1643,8 @@ def _raw(n):
     if t == "FunctionCall":
         e = n.get("expression") or {}
         if n.get("kind") == "typeConversion":
-            tn = e.get("typeName")
-            nm = e.get("name") or (tn.get("name") if isinstance(tn, dict) else tn) or "?"
-            return "%s(%s)" % (str(nm).replace(" ", ""), ",".join(_raw(a) for a in n.get("arguments") or []))
+            nm = _conv_name(e) or "?"                    # (d2-b.17, I-157) `payable(x)` 는 엔진처럼 payable(예전엔 address(x) 로 적혀 엔진 키와 어긋남)
+            return "%s(%s)" % (nm, ",".join(_raw(a) for a in n.get("arguments") or []))
         return "%s(%s)" % (_raw(e), ",".join(_raw(a) for a in n.get("arguments") or []))
     return "?"
 

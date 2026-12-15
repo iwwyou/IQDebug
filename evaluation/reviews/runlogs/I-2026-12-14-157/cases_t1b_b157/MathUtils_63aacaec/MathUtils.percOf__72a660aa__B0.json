@@ -1,0 +1,230 @@
+{
+ "case_id": "MathUtils_63aacaec::MathUtils.percOf(uint256,uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62|Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/libs/MathUtils.sol|MathUtils|233:216:0",
+ "target": "Hacken-Tenderize/tender-core-1fd606141625171fe792045ae9233890262d2d62/contracts/libs/MathUtils.sol",
+ "file": "norm_sources/MathUtils_63aacaec/MathUtils.sol",
+ "contract": "MathUtils",
+ "function": "percOf",
+ "sig": "percOf(uint256,uint256,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_amount",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "_fracNum",
+   "type": "uint256",
+   "value": 20
+  },
+  {
+   "name": "_fracDenom",
+   "type": "uint256",
+   "value": 30
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_fracNum",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_fracDenom",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_fracNum": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_fracDenom": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.17",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 4,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.17",
+  "engine_commit": "e640ca5e8dd12efe42539f94504d9e2c39f2ecd7+dirty",
+  "slot_fingerprint": "c303e6127c5c5d55",
+  "source_sha256": {
+   "MathUtils.sol": "b115e0bdc84de62907e2a27a608815bbe5f49d27ec942d0c2a517f2a017adbc3"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

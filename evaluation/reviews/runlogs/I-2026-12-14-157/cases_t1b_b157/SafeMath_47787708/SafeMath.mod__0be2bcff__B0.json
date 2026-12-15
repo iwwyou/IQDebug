@@ -1,0 +1,228 @@
+{
+ "case_id": "SafeMath_47787708::SafeMath.mod(uint256,uint256,string)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/SafeMath.sol|SafeMath|2377:200:0",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/math/SafeMath.sol",
+ "file": "norm_sources/SafeMath_47787708/SafeMath.sol",
+ "contract": "SafeMath",
+ "function": "mod",
+ "sig": "mod(uint256,uint256,string)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "a",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "b",
+   "type": "uint256",
+   "value": 1
+  },
+  {
+   "name": "errorMessage",
+   "type": "string"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "errorMessage",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "a",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "b",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "SafeMath.sol",
+      "line": 226,
+      "src": "SafeMath.sol:2506:28"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "a": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "b": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.17",
+  "centers": {
+   "b": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "SafeMath.sol",
+     "line": 226,
+     "src": "SafeMath.sol:2506:28"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.17",
+  "engine_commit": "e640ca5e8dd12efe42539f94504d9e2c39f2ecd7+dirty",
+  "slot_fingerprint": "478b8c6fbb852fd1",
+  "source_sha256": {
+   "SafeMath.sol": "a68db76466b845e2a46510100992f95a9092eaab55c49b8daa7018ba78f744e1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

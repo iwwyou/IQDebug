@@ -1,0 +1,5583 @@
+{
+ "tool": "stop-causes-4",
+ "run": "tv6",
+ "jsonl_sha": "f7c2da2acf93",
+ "generator": "d2-b.16",
+ "manifest_sha256": "a51737277f129c4a0eb980de12633ecdb6162c36c0cb57ca013b76949f606904",
+ "carry": null,
+ "n": 29,
+ "n_carried": 0,
+ "n_carried_inputs_changed": 0,
+ "n_to_judge": 29,
+ "cases": [
+  {
+   "function_id": "ACLManager_0402c14f::ACLManager.addRiskAdmin(address)",
+   "case_id": "ACLManager_0402c14f::ACLManager.addRiskAdmin(address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "revert_location": {
+     "id": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259",
+     "file": "dependencies/openzeppelin/contracts/AccessControl.sol",
+     "line": 96,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259",
+     "file": "dependencies/openzeppelin/contracts/AccessControl.sol",
+     "line": 96,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "revert(\n        string(\n          abi.encodePacked(\n            'AccessControl: account ',\n            Strings.toHexString(uint160(account), 20),\n            ' is missing role ',\n            Strings.toHexString(uint256(role), 32)\n          )\n        )\n      )",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_checkRole",
+    "file": "dependencies/openzeppelin/contracts/AccessControl.sol",
+    "first_line": 94,
+    "text": "function _checkRole(bytes32 role, address account) internal view {\n    if (!hasRole(role, account)) {\n      revert(\n        string(\n          abi.encodePacked(\n            'AccessControl: account ',\n            Strings.toHexString(uint160(account), 20),\n            ' is missing role ',\n            Strings.toHexString(uint256(role), 32)\n          )\n        )\n      );\n    }\n  }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "ACLManager",
+      "file": "protocol/configuration/ACLManager.sol",
+      "first_line": 76,
+      "text": "function addRiskAdmin(address admin) external override {\n    grantRole(RISK_ADMIN_ROLE, admin);\n  }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "admin",
+      "type": "address",
+      "value": "a1"
+     }
+    ],
+    "state": [
+     {
+      "path": "_roles[0x8aa855a911518ecfbe5bc3088c8f3dda7badf130faaf8ace33fdc33828e18167].members[a1]",
+      "value": true
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "_roles[getRoleAdmin(RISK_ADMIN_ROLE)].members[_msgSender()]",
+      "reason": "index 에 함수 호출이 있어 진입 시점에 칸을 정할 수 없다",
+      "code": "call_index",
+      "by": "generator"
+     }
+    ]
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": 116,
+     "file": "dependencies/openzeppelin/contracts/AccessControl.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xa2630211c42039a24e17727bf18ec344681c4916090d2a50e04b9b6e50b7feaa",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 84,
+     "file": "dependencies/openzeppelin/contracts/AccessControl.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x25ef4724465a730631953512e5276faca131f1eb4d6aa575c6a27e5c8ffa020a",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "AMPTChild_506988c1::AMPTChild._delegate(address,address)",
+   "case_id": "AMPTChild_506988c1::AMPTChild._delegate(address,address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AMPT::_moveVotes: vote amount underflows",
+    "revert_location": {
+     "id": "AMPTChild.sol:10100:29",
+     "file": "AMPTChild.sol",
+     "line": 379,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "AMPTChild.sol:10100:29",
+     "file": "AMPTChild.sol",
+     "line": 379,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(b <= a, errorMessage)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "safeSub",
+    "file": "AMPTChild.sol",
+    "first_line": 377,
+    "text": "function safeSub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {\n        unchecked {\n            require(b <= a, errorMessage);\n            return a - b;\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "AMPTChild",
+      "file": "AMPTChild.sol",
+      "first_line": 317,
+      "text": "function _delegate(address delegator, address delegatee) internal {\n        address currentDelegate = delegates[delegator];\n        uint256 delegatorBalance = balances[delegator];\n        delegates[delegator] = delegatee;\n\n        emit DelegateChanged(delegator, currentDelegate, delegatee);\n\n        _moveDelegates(currentDelegate, delegatee, delegatorBalance);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.number": 18000000
+    },
+    "params": [
+     {
+      "name": "delegator",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "delegatee",
+      "type": "address",
+      "value": "a2"
+     }
+    ],
+    "state": [
+     {
+      "path": "delegates[a1]",
+      "value": "a3"
+     },
+     {
+      "path": "balances[a1]",
+      "value": 10
+     },
+     {
+      "path": "numCheckpoints[a2]",
+      "value": 1
+     },
+     {
+      "path": "checkpoints[a2][0].votes",
+      "value": 20
+     },
+     {
+      "path": "checkpoints[a2][0].fromBlock",
+      "value": 30
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "checkpoints",
+      "reason": "진입 시점 키의 index 가 접근 전에 쓰였을 수 있다 — 진입 칸이 그 접근을 덮지 않는다(DECISIONS 27-22)",
+      "code": "entry_index_written",
+      "by": "generator"
+     },
+     {
+      "slot": "numCheckpoints[currentDelegate]",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "numCheckpoints[delegatee]": {
+     "kind": "Conditional",
+     "branch": "plain",
+     "where": {
+      "file": "AMPTChild.sol",
+      "line": 349,
+      "src": "AMPTChild.sol:8932:60"
+     },
+     "via_local": true,
+     "op": ">",
+     "c": 0,
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 318,
+     "file": "AMPTChild.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 319,
+     "file": "AMPTChild.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xbbf8b90d99e7c5d9e58b371467da43114f57564687a98b46cbc2a76bf21e3e90",
+     "value": "0xa",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 320,
+     "file": "AMPTChild.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x93e4bbafa345a4fb75145766f74e76b11acbf6312909e4f034ca770a37276c38",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 341,
+     "file": "AMPTChild.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xf89dfe76252c0c13a035d727cee782f65f0ee95030fca39ccb1f3983989e73b3",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "AccessControlEnumerable_a9f1e7cc::AccessControlEnumerable.grantRole(bytes32,address)",
+   "case_id": "AccessControlEnumerable_a9f1e7cc::AccessControlEnumerable.grantRole(bytes32,address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "revert_location": {
+     "id": "lib/AccessControl.sol:1371:349",
+     "file": "lib/AccessControl.sol",
+     "line": 122,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "lib/AccessControl.sol:1371:349",
+     "file": "lib/AccessControl.sol",
+     "line": 122,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "revert(\n                string(\n                    abi.encodePacked(\n                        \"AccessControl: account \",\n                        Strings.toHexString(uint160(account), 20),\n                        \" is missing role \",\n                        Strings.toHexString(uint256(role), 32)\n                    )\n                )\n            )",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_checkRole",
+    "file": "lib/AccessControl.sol",
+    "first_line": 120,
+    "text": "function _checkRole(bytes32 role, address account) internal view {\n        if (!hasRole(role, account)) {\n            revert(\n                string(\n                    abi.encodePacked(\n                        \"AccessControl: account \",\n                        Strings.toHexString(uint160(account), 20),\n                        \" is missing role \",\n                        Strings.toHexString(uint256(role), 32)\n                    )\n                )\n            );\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "AccessControlEnumerable",
+      "file": "lib/AccessControlEnumerable.sol",
+      "first_line": 51,
+      "text": "function grantRole(bytes32 role, address account) public virtual override {\n        super.grantRole(role, account);\n        _roleMembers[role].add(account);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "role",
+      "type": "bytes32",
+      "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "account",
+      "type": "address",
+      "value": "a1"
+     }
+    ],
+    "state": [
+     {
+      "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values",
+      "value": null
+     },
+     {
+      "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].members[a1]",
+      "value": true
+     },
+     {
+      "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values[0]",
+      "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values[1]",
+      "value": "0x1300000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values[2]",
+      "value": "0x1400000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._indexes[0x0000000000000000000000000000000000000000000000000000000000010001]",
+      "value": 0
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "_roles[getRoleAdmin(role)].members[_msgSender()]",
+      "reason": "index 에 함수 호출이 있어 진입 시점에 칸을 정할 수 없다",
+      "code": "call_index",
+      "by": "generator"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "_roleMembers[role]._inner._indexes[bytes32(uint256(uint160(account)))]": {
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "lib/EnumerableSet.sol",
+      "line": 53,
+      "src": "lib/EnumerableSet.sol:272:200"
+     },
+     "getter": true,
+     "op": "!=",
+     "c": 0,
+     "truth": false
+    }
+   },
+   "sloads": [
+    {
+     "line": 142,
+     "file": "lib/AccessControl.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014901",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 110,
+     "file": "lib/AccessControl.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x25ef4724465a730631953512e5276faca131f1eb4d6aa575c6a27e5c8ffa020a",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "AccessControlEnumerable_a9f1e7cc::AccessControlEnumerable.revokeRole(bytes32,address)",
+   "case_id": "AccessControlEnumerable_a9f1e7cc::AccessControlEnumerable.revokeRole(bytes32,address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "revert_location": {
+     "id": "lib/AccessControl.sol:1371:349",
+     "file": "lib/AccessControl.sol",
+     "line": 122,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "lib/AccessControl.sol:1371:349",
+     "file": "lib/AccessControl.sol",
+     "line": 122,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "revert(\n                string(\n                    abi.encodePacked(\n                        \"AccessControl: account \",\n                        Strings.toHexString(uint160(account), 20),\n                        \" is missing role \",\n                        Strings.toHexString(uint256(role), 32)\n                    )\n                )\n            )",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_checkRole",
+    "file": "lib/AccessControl.sol",
+    "first_line": 120,
+    "text": "function _checkRole(bytes32 role, address account) internal view {\n        if (!hasRole(role, account)) {\n            revert(\n                string(\n                    abi.encodePacked(\n                        \"AccessControl: account \",\n                        Strings.toHexString(uint160(account), 20),\n                        \" is missing role \",\n                        Strings.toHexString(uint256(role), 32)\n                    )\n                )\n            );\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "AccessControlEnumerable",
+      "file": "lib/AccessControlEnumerable.sol",
+      "first_line": 59,
+      "text": "function revokeRole(bytes32 role, address account) public virtual override {\n        super.revokeRole(role, account);\n        _roleMembers[role].remove(account);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "role",
+      "type": "bytes32",
+      "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "account",
+      "type": "address",
+      "value": "a1"
+     }
+    ],
+    "state": [
+     {
+      "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values",
+      "value": null
+     },
+     {
+      "path": "_roles[0x1100000000000000000000000000000000000000000000000000000000000000].members[a1]",
+      "value": true
+     },
+     {
+      "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._indexes[0x0000000000000000000000000000000000000000000000000000000000010001]",
+      "value": 1
+     },
+     {
+      "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values[0]",
+      "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values[1]",
+      "value": "0x1300000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_roleMembers[0x1100000000000000000000000000000000000000000000000000000000000000]._inner._values[2]",
+      "value": "0x1400000000000000000000000000000000000000000000000000000000000000"
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "_roles[getRoleAdmin(role)].members[_msgSender()]",
+      "reason": "index 에 함수 호출이 있어 진입 시점에 칸을 정할 수 없다",
+      "code": "call_index",
+      "by": "generator"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "_roleMembers[role]._inner._indexes[bytes32(uint256(uint160(account)))]": {
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "lib/EnumerableSet.sol",
+      "line": 74,
+      "src": "lib/EnumerableSet.sol:624:523"
+     },
+     "via_local": true,
+     "op": "!=",
+     "c": 0,
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 142,
+     "file": "lib/AccessControl.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014901",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 110,
+     "file": "lib/AccessControl.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x25ef4724465a730631953512e5276faca131f1eb4d6aa575c6a27e5c8ffa020a",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "CitrusToken_e3cca128::TimeLock.release()",
+   "case_id": "CitrusToken_e3cca128::TimeLock.release()#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "CitrusToken.sol:1535:87",
+     "file": "CitrusToken.sol",
+     "line": 48,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "CitrusToken.sol:4604:47",
+     "file": "CitrusToken.sol",
+     "line": 134,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "full",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require (balances[msg.sender]>=_amount&&_amount>0&&balances[_to]+_amount>balances[_to])",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "transfer",
+    "file": "CitrusToken.sol",
+    "first_line": 47,
+    "text": "function transfer(address _to, uint256 _amount) public returns (bool success) {\n        require (balances[msg.sender]>=_amount&&_amount>0&&balances[_to]+_amount>balances[_to]);\n        balances[msg.sender]-=_amount;\n        balances[_to]+=_amount;\n        emit Transfer(msg.sender,_to,_amount);\n        return true;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "TimeLock",
+      "file": "CitrusToken.sol",
+      "first_line": 127,
+      "text": "function release() public returns (bool) {\n        LockedAccounts storage lockedAccount = lock[msg.sender];\n\n        for(uint i = 0; i < lockedAccount.locked.length; i++) {\n            Locked storage loc = lockedAccount.locked[i];\n            require(block.timestamp >= (loc.time + loc.lockedAt), \"TimeLock: Release time not reached\");\n            uint amount = loc.amount;\n            BEP(address(this)).transfer(msg.sender, amount);\n            loc.amount = 0;\n            loc.time = 0;\n            loc.lockedAt = 0;\n        }\n        return true;\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000
+    },
+    "params": [],
+    "state": [
+     {
+      "path": "lock[sender].locked",
+      "value": null
+     },
+     {
+      "path": "lock[sender].locked[0].time",
+      "value": 10
+     },
+     {
+      "path": "lock[sender].locked[0].amount",
+      "value": 20
+     },
+     {
+      "path": "lock[sender].locked[0].lockedAt",
+      "value": 30
+     },
+     {
+      "path": "lock[sender].locked[1].time",
+      "value": 40
+     },
+     {
+      "path": "lock[sender].locked[1].amount",
+      "value": 50
+     },
+     {
+      "path": "lock[sender].locked[1].lockedAt",
+      "value": 60
+     },
+     {
+      "path": "lock[sender].locked[2].time",
+      "value": 70
+     },
+     {
+      "path": "lock[sender].locked[2].amount",
+      "value": 80
+     },
+     {
+      "path": "lock[sender].locked[2].lockedAt",
+      "value": 90
+     }
+    ],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": 130,
+     "file": "CitrusToken.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x42c9ecb41bbf615df9e85456012d62643406d811e5d8213a8a93f8f518fb8e4a",
+     "value": "0x3",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 131,
+     "file": "CitrusToken.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x42c9ecb41bbf615df9e85456012d62643406d811e5d8213a8a93f8f518fb8e4a",
+     "value": "0x3",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 132,
+     "file": "CitrusToken.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6c9",
+     "value": "0x1e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 132,
+     "file": "CitrusToken.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6c7",
+     "value": "0xa",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 133,
+     "file": "CitrusToken.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6c8",
+     "value": "0x14",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 48,
+     "file": "CitrusToken.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x5b73d48b791c26f7604ff04a0145391dd81bd70b649cb4626b8ddb5b0ac03a24",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "CompoundLens_abf584a1::CompoundLens.getGovProposals(contract GovernorAlpha,uint256[])",
+   "case_id": "CompoundLens_abf584a1::CompoundLens.getGovProposals(contract GovernorAlpha,uint256[])#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "Lens/CompoundLens.sol:9004:277",
+     "file": "Lens/CompoundLens.sol",
+     "line": 251,
+     "kind": "VariableDeclarationStatement"
+    },
+    "revert_at_top": {
+     "id": "Lens/CompoundLens.sol:9004:277",
+     "file": "Lens/CompoundLens.sol",
+     "line": 251,
+     "kind": "VariableDeclarationStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": true
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "(\n            ,\n            address proposer,\n            uint eta,\n            uint startBlock,\n            uint endBlock,\n            uint forVotes,\n            uint againstVotes,\n            bool canceled,\n            bool executed\n        ) = governor.proposals(proposalId)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "setProposal",
+    "file": "Lens/CompoundLens.sol",
+    "first_line": 250,
+    "text": "function setProposal(GovProposal memory res, GovernorAlpha governor, uint proposalId) internal view {\n        (\n            ,\n            address proposer,\n            uint eta,\n            uint startBlock,\n            uint endBlock,\n            uint forVotes,\n            uint againstVotes,\n            bool canceled,\n            bool executed\n        ) = governor.proposals(proposalId);\n        res.proposalId = proposalId;\n        res.proposer = proposer;\n        res.eta = eta;\n        res.startBlock = startBlock;\n        res.endBlock = endBlock;\n        res.forVotes = forVotes;\n        res.againstVotes = againstVotes;\n        res.canceled = canceled;\n        res.executed = executed;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "CompoundLens",
+      "file": "Lens/CompoundLens.sol",
+      "first_line": 273,
+      "text": "function getGovProposals(GovernorAlpha governor, uint[] calldata proposalIds) external view returns (GovProposal[] memory) {\n        GovProposal[] memory res = new GovProposal[](proposalIds.length);\n        for (uint i = 0; i < proposalIds.length; i++) {\n            (\n                address[] memory targets,\n                uint[] memory values,\n                string[] memory signatures,\n                bytes[] memory calldatas\n            ) = governor.getActions(proposalIds[i]);\n            res[i] = GovProposal({\n                proposalId: 0,\n                proposer: address(0),\n                eta: 0,\n                targets: targets,\n                values: values,\n                signatures: signatures,\n                calldatas: calldatas,\n                startBlock: 0,\n                endBlock: 0,\n                forVotes: 0,\n                againstVotes: 0,\n                canceled: false,\n                executed: false\n            });\n            setProposal(res[i], governor, proposalIds[i]);\n        }\n        return res;\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "governor",
+      "type": "contract GovernorAlpha",
+      "value": "a1"
+     },
+     {
+      "name": "proposalIds",
+      "type": "uint256[]",
+      "fields": [
+       {
+        "path": "proposalIds",
+        "length": 3
+       },
+       {
+        "path": "proposalIds[0]",
+        "slot": "proposalIds[0]",
+        "value": 10
+       },
+       {
+        "path": "proposalIds[1]",
+        "slot": "proposalIds[1]",
+        "value": 20
+       },
+       {
+        "path": "proposalIds[2]",
+        "slot": "proposalIds[2]",
+        "value": 30
+       }
+      ]
+     }
+    ],
+    "state": [],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "governor.getActions()",
+      "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, GovernorAlpha.getActions view)",
+      "code": "contract_receiver_return",
+      "by": "tool"
+     },
+     {
+      "slot": "governor.proposals()",
+      "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, GovernorAlpha.proposals view(getter))",
+      "code": "contract_receiver_return",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xb1fcbf915f4d65dd712782cdcdc2067053d0856775cd307096ef2aed8574facc",
+     "value": "0x8",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xb1fcbf915f4d65dd712782cdcdc2067053d0856775cd307096ef2aed8574facd",
+     "value": "0x80",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xb1fcbf915f4d65dd712782cdcdc2067053d0856775cd307096ef2aed8574face",
+     "value": "0xa0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xb1fcbf915f4d65dd712782cdcdc2067053d0856775cd307096ef2aed8574facf",
+     "value": "0xc0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xb1fcbf915f4d65dd712782cdcdc2067053d0856775cd307096ef2aed8574fad0",
+     "value": "0xe0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xb1fcbf915f4d65dd712782cdcdc2067053d0856775cd307096ef2aed8574fad1",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xb1fcbf915f4d65dd712782cdcdc2067053d0856775cd307096ef2aed8574fad2",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xb1fcbf915f4d65dd712782cdcdc2067053d0856775cd307096ef2aed8574fad3",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xb1fcbf915f4d65dd712782cdcdc2067053d0856775cd307096ef2aed8574fad4",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0x145d4bde0c7d47302a9174dfb68db199ad610203128fef877170e1b13f716bfd",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 276,
+     "file": "Lens/CompoundLens.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 251,
+     "file": "Lens/CompoundLens.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "Comptroller_7c2ded7e::Comptroller.liquidateCalculateSeizeTokens(address,address,uint256)",
+   "case_id": "Comptroller_7c2ded7e::Comptroller.liquidateCalculateSeizeTokens(address,address,uint256)#B0",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x12",
+    "error_string": null,
+    "revert_location": {
+     "id": "ExponentialNoError.sol:4508:12",
+     "file": "ExponentialNoError.sol",
+     "line": 165,
+     "kind": "Return"
+    },
+    "revert_at_top": {
+     "id": "ExponentialNoError.sol:4508:12",
+     "file": "ExponentialNoError.sol",
+     "line": 165,
+     "kind": "Return"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "return a / b",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "div_",
+    "file": "ExponentialNoError.sol",
+    "first_line": 164,
+    "text": "function div_(uint a, uint b) pure internal returns (uint) {\n        return a / b;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "Comptroller",
+      "file": "Comptroller.sol",
+      "first_line": 781,
+      "text": "function liquidateCalculateSeizeTokens(address cTokenBorrowed, address cTokenCollateral, uint actualRepayAmount) override external view returns (uint, uint) {\n\n        uint priceBorrowedMantissa = oracle.getUnderlyingPrice(CToken(cTokenBorrowed));\n        uint priceCollateralMantissa = oracle.getUnderlyingPrice(CToken(cTokenCollateral));\n        if (priceBorrowedMantissa == 0 || priceCollateralMantissa == 0) {\n            return (uint(Error.PRICE_ERROR), 0);\n        }\n\n\n\n\n\n\n\n        uint exchangeRateMantissa = CToken(cTokenCollateral).exchangeRateStored();\n        uint seizeTokens;\n        Exp memory numerator;\n        Exp memory denominator;\n        Exp memory ratio;\n\n        numerator = mul_(Exp({mantissa: liquidationIncentiveMantissa}), Exp({mantissa: priceBorrowedMantissa}));\n        denominator = mul_(Exp({mantissa: priceCollateralMantissa}), Exp({mantissa: exchangeRateMantissa}));\n        ratio = div_(numerator, denominator);\n\n        seizeTokens = mul_ScalarTruncate(ratio, actualRepayAmount);\n\n        return (uint(Error.NO_ERROR), seizeTokens);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "cTokenBorrowed",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "cTokenCollateral",
+      "type": "address",
+      "value": "a2"
+     },
+     {
+      "name": "actualRepayAmount",
+      "type": "uint256",
+      "value": 10
+     }
+    ],
+    "state": [
+     {
+      "path": "oracle",
+      "value": "a3"
+     },
+     {
+      "path": "liquidationIncentiveMantissa",
+      "value": 20
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "oracle.getUnderlyingPrice()",
+      "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, PriceOracle.getUnderlyingPrice view)",
+      "code": "contract_receiver_return",
+      "by": "tool"
+     },
+     {
+      "slot": "CToken(cTokenCollateral).exchangeRateStored()",
+      "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, CToken.exchangeRateStored view)",
+      "code": "contract_receiver_return",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": 783,
+     "file": "Comptroller.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x4",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0xc9b35c33b5177a26e556bc423bf86ab20dac8ef1902723b1b4726cff3f44c3cc",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 784,
+     "file": "Comptroller.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x4",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0xc9b35c33b5177a26e556bc423bf86ab20dac8ef1902723b1b4726cff3f44c3cc",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0xbfd7cc7e3ce68fb53ccb28d77465c1e7a05d80d2d969c713f5b0cf72770ff974",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 801,
+     "file": "Comptroller.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x6",
+     "value": "0x14",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 783,
+     "file": "Comptroller.sol",
+     "to": "0x0000000000000000000000000000000000010003",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 784,
+     "file": "Comptroller.sol",
+     "to": "0x0000000000000000000000000000000000010003",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 795,
+     "file": "Comptroller.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "CumulativeNormalDistribution_4665c0e7::CumulativeNormalDistribution.getInverseCDF(int128)",
+   "case_id": "CumulativeNormalDistribution_4665c0e7::CumulativeNormalDistribution.getInverseCDF(int128)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "ABDKMath64x64.sol:4038:15",
+     "file": "ABDKMath64x64.sol",
+     "line": 230,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "ABDKMath64x64.sol:4038:15",
+     "file": "ABDKMath64x64.sol",
+     "line": 230,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 1,
+   "case_completeness": "full",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(y != 0)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "div",
+    "file": "ABDKMath64x64.sol",
+    "first_line": 228,
+    "text": "function div(int128 x, int128 y) internal pure returns (int128) {\n        unchecked {\n            require(y != 0);\n            int256 result = (int256(x) << 64) / y;\n            require(result >= MIN_64x64 && result <= MAX_64x64);\n            return int128(result);\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "CumulativeNormalDistribution",
+      "file": "CumulativeNormalDistribution.sol",
+      "first_line": 64,
+      "text": "function getInverseCDF(int128 p) internal pure returns (int128) {\n        if (p >= ONE_INT || p <= 0) {\n            revert InverseOutOfBounds(p);\n        }\n\n        if (p <= HIGH_TAIL && p >= LOW_TAIL) {\n            return central(p);\n        } else if (p < LOW_TAIL) {\n            return tail(p);\n        } else {\n            int128 negativeTail = -tail(ONE_INT.sub(p));\n            return negativeTail;\n        }\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "p",
+      "type": "int128",
+      "value": 18446744073709551615
+     }
+    ],
+    "state": [],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {
+    "p": {
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "CumulativeNormalDistribution.sol",
+      "line": 65,
+      "src": "CumulativeNormalDistribution.sol:1894:81"
+     },
+     "op": ">=",
+     "c": 18446744073709551616,
+     "truth": false
+    }
+   },
+   "sloads": [],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "ERC721TokenVault_a6ab271f::TokenVault.updateAuctionLength(uint256)",
+   "case_id": "ERC721TokenVault_a6ab271f::TokenVault.updateAuctionLength(uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "update:invalid auction length",
+    "revert_location": {
+     "id": "ERC721TokenVault.sol:2358:144",
+     "file": "ERC721TokenVault.sol",
+     "line": 151,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "ERC721TokenVault.sol:2358:144",
+     "file": "ERC721TokenVault.sol",
+     "line": 151,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": true
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 2,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(_length >= ISettings(settings).minAuctionLength() && _length <= ISettings(settings).maxAuctionLength(), \"update:invalid auction length\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "updateAuctionLength",
+    "file": "ERC721TokenVault.sol",
+    "first_line": 149,
+    "text": "function updateAuctionLength(uint256 _length) external {\n        require(msg.sender == curator, \"update:not curator\");\n        require(_length >= ISettings(settings).minAuctionLength() && _length <= ISettings(settings).maxAuctionLength(), \"update:invalid auction length\");\n\n        auctionLength = _length;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "TokenVault",
+      "file": "ERC721TokenVault.sol",
+      "first_line": 149,
+      "text": "function updateAuctionLength(uint256 _length) external {\n        require(msg.sender == curator, \"update:not curator\");\n        require(_length >= ISettings(settings).minAuctionLength() && _length <= ISettings(settings).maxAuctionLength(), \"update:invalid auction length\");\n\n        auctionLength = _length;\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "_length",
+      "type": "uint256",
+      "value": 10
+     }
+    ],
+    "state": [
+     {
+      "path": "auctionLength",
+      "value": 20
+     },
+     {
+      "path": "settings",
+      "value": "a1"
+     },
+     {
+      "path": "curator",
+      "value": "sender"
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "ISettings(settings).minAuctionLength()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     },
+     {
+      "slot": "ISettings(settings).maxAuctionLength()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "curator": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "ERC721TokenVault.sol",
+      "line": 150,
+      "src": "ERC721TokenVault.sol:2296:52"
+     },
+     "op": "==",
+     "truth": true,
+     "same_as": "msg.sender"
+    }
+   },
+   "sloads": [
+    {
+     "line": 150,
+     "file": "ERC721TokenVault.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xe",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 151,
+     "file": "ERC721TokenVault.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd",
+     "value": "0x10001",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xf50271aa22a13ba0c8b8422d1c1efbb967c265c263de208b9551ccf4d1dd3a57",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 151,
+     "file": "ERC721TokenVault.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd",
+     "value": "0x10001",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xb427722ab7ef49b11e7bda29f8a1261be29f63bbe013227a4400de94b31420fc",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 151,
+     "file": "ERC721TokenVault.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "CALL"
+    },
+    {
+     "line": 151,
+     "file": "ERC721TokenVault.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "CALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "ERC721TokenVault_a6ab271f::TokenVault.updateFee(uint256)",
+   "case_id": "ERC721TokenVault_a6ab271f::TokenVault.updateFee(uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "update:cannot increase fee this high",
+    "revert_location": {
+     "id": "ERC721TokenVault.sol:2665:92",
+     "file": "ERC721TokenVault.sol",
+     "line": 160,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "ERC721TokenVault.sol:2665:92",
+     "file": "ERC721TokenVault.sol",
+     "line": 160,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": true
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 2,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(_fee <= ISettings(settings).maxCuratorFee(), \"update:cannot increase fee this high\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "updateFee",
+    "file": "ERC721TokenVault.sol",
+    "first_line": 158,
+    "text": "function updateFee(uint256 _fee) external {\n        require(msg.sender == curator, \"update:not curator\");\n        require(_fee <= ISettings(settings).maxCuratorFee(), \"update:cannot increase fee this high\");\n\n        _claimFees();\n\n        fee = _fee;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "TokenVault",
+      "file": "ERC721TokenVault.sol",
+      "first_line": 158,
+      "text": "function updateFee(uint256 _fee) external {\n        require(msg.sender == curator, \"update:not curator\");\n        require(_fee <= ISettings(settings).maxCuratorFee(), \"update:cannot increase fee this high\");\n\n        _claimFees();\n\n        fee = _fee;\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000
+    },
+    "params": [
+     {
+      "name": "_fee",
+      "type": "uint256",
+      "value": 10
+     }
+    ],
+    "state": [
+     {
+      "path": "basePrice",
+      "value": 20
+     },
+     {
+      "path": "reservePrice",
+      "value": 30
+     },
+     {
+      "path": "auctionLive",
+      "value": true
+     },
+     {
+      "path": "settings",
+      "value": "a1"
+     },
+     {
+      "path": "curator",
+      "value": "sender"
+     },
+     {
+      "path": "fee",
+      "value": 40
+     },
+     {
+      "path": "lastClaimed",
+      "value": 50
+     },
+     {
+      "path": "vaultClosed",
+      "value": true
+     },
+     {
+      "path": "_totalSupply",
+      "value": 60
+     },
+     {
+      "path": "_balances[sender]",
+      "value": 70
+     },
+     {
+      "path": "userPrices[zero]",
+      "value": 80
+     },
+     {
+      "path": "userPrices[sender]",
+      "value": 0
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "userPrices",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     },
+     {
+      "slot": "_balances",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     },
+     {
+      "slot": "ISettings(settings).maxCuratorFee()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     },
+     {
+      "slot": "ISettings(settings).feeReceiver()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     },
+     {
+      "slot": "ISettings(settings).governanceFee()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     },
+     {
+      "slot": "ISettings(settings).minReserveFactor()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     },
+     {
+      "slot": "ISettings(settings).maxReserveFactor()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "curator": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "ERC721TokenVault.sol",
+      "line": 159,
+      "src": "ERC721TokenVault.sol:2603:52"
+     },
+     "op": "==",
+     "truth": true,
+     "same_as": "msg.sender"
+    },
+    "userPrices[curator]": {
+     "kind": "Conditional",
+     "branch": "plain",
+     "where": {
+      "file": "ERC721TokenVault.sol",
+      "line": 219,
+      "src": "ERC721TokenVault.sol:4226:53"
+     },
+     "op": "==",
+     "c": 0,
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 159,
+     "file": "ERC721TokenVault.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xe",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 160,
+     "file": "ERC721TokenVault.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd",
+     "value": "0x10001",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0x60b44e11f7d36a127e6557681ffe19831df4480d476218583bcabeae7d211675",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 160,
+     "file": "ERC721TokenVault.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "CALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "ERC721_11a83c96::ERC721.safeTransferFrom(address,address,uint256)",
+   "case_id": "ERC721_11a83c96::ERC721.safeTransferFrom(address,address,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "ERC721.sol:7026:519",
+     "file": "ERC721.sol",
+     "line": 379,
+     "kind": "TryStatement"
+    },
+    "revert_at_top": {
+     "id": "ERC721.sol:7026:519",
+     "file": "ERC721.sol",
+     "line": 379,
+     "kind": "TryStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": true
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "try IERC721Receiver(to).onERC721Received(_msgSender(), from, tokenId, _data) returns (bytes4 retval) {\n                return retval == IERC721Receiver.onERC721Received.selector;\n            } catch (bytes memory reason) {\n                if (reason.length == 0) {\n                    revert(\"ERC721: transfer to non ERC721Receiver implementer\");\n                } else {\n                    assembly {\n                        revert(add(32, reason), mload(reason))\n                    }\n                }\n            }",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_checkOnERC721Received",
+    "file": "ERC721.sol",
+    "first_line": 372,
+    "text": "function _checkOnERC721Received(\n        address from,\n        address to,\n        uint256 tokenId,\n        bytes memory _data\n    ) private returns (bool) {\n        if (to.isContract()) {\n            try IERC721Receiver(to).onERC721Received(_msgSender(), from, tokenId, _data) returns (bytes4 retval) {\n                return retval == IERC721Receiver.onERC721Received.selector;\n            } catch (bytes memory reason) {\n                if (reason.length == 0) {\n                    revert(\"ERC721: transfer to non ERC721Receiver implementer\");\n                } else {\n                    assembly {\n                        revert(add(32, reason), mload(reason))\n                    }\n                }\n            }\n        } else {\n            return true;\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "ERC721",
+      "file": "ERC721.sol",
+      "first_line": 169,
+      "text": "function safeTransferFrom(\n        address from,\n        address to,\n        uint256 tokenId\n    ) public virtual override {\n        safeTransferFrom(from, to, tokenId, \"\");\n    }"
+     },
+     {
+      "contract": "ERC721",
+      "file": "ERC721.sol",
+      "first_line": 180,
+      "text": "function safeTransferFrom(\n        address from,\n        address to,\n        uint256 tokenId,\n        bytes memory _data\n    ) public virtual override {\n        require(_isApprovedOrOwner(_msgSender(), tokenId), \"ERC721: transfer caller is not owner nor approved\");\n        _safeTransfer(from, to, tokenId, _data);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "from",
+      "type": "address",
+      "value": "a3"
+     },
+     {
+      "name": "to",
+      "type": "address",
+      "value": "a2"
+     },
+     {
+      "name": "tokenId",
+      "type": "uint256",
+      "value": 10
+     }
+    ],
+    "state": [
+     {
+      "path": "_owners[10]",
+      "value": "a3"
+     },
+     {
+      "path": "_tokenApprovals[10]",
+      "value": "sender"
+     },
+     {
+      "path": "_balances[a3]",
+      "value": 20
+     },
+     {
+      "path": "_balances[a2]",
+      "value": 30
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "_operatorApprovals",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     },
+     {
+      "slot": "extcodesize() in isContract",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "IERC721Receiver(to).onERC721Received()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "from": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "ERC721.sol",
+      "line": 337,
+      "src": "ERC721.sol:6236:85"
+     },
+     "getter": true,
+     "op": "==",
+     "truth": true,
+     "same_as": "_owners[tokenId]"
+    }
+   },
+   "sloads": [
+    {
+     "line": 227,
+     "file": "ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 73,
+     "file": "ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 227,
+     "file": "ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 132,
+     "file": "ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 73,
+     "file": "ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 358,
+     "file": "ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 73,
+     "file": "ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 345,
+     "file": "ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x9aa69eb4ae7106b2e84495b89012bb327fc83b3cd46adf18c3be907c7230511e",
+     "value": "0x14",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 346,
+     "file": "ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x32e4ac8014c747273ec29b3bcbd22342c9bba88e0748cb8ef85a1da61c89904",
+     "value": "0x1e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 347,
+     "file": "ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0xe9ad22e1c924f02e59e96d9eda34e909827d3c154be7add1fc9c059a7d188d43",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 379,
+     "file": "ERC721.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "CALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "ERC721_311ca4b3::ERC721.safeTransferFrom(address,address,uint256,bytes)",
+   "case_id": "ERC721_311ca4b3::ERC721.safeTransferFrom(address,address,uint256,bytes)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "erc721/ERC721.sol:6845:524",
+     "file": "erc721/ERC721.sol",
+     "line": 344,
+     "kind": "TryStatement"
+    },
+    "revert_at_top": {
+     "id": "erc721/ERC721.sol:6845:524",
+     "file": "erc721/ERC721.sol",
+     "line": 344,
+     "kind": "TryStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": true
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 1,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "try IERC721Receiver(to).onERC721Received(_msgSender(), from, tokenId, _data) returns (bytes4 retval) {\n                return retval == IERC721Receiver(to).onERC721Received.selector;\n            } catch (bytes memory reason) {\n                if (reason.length == 0) {\n                    revert(\"ERC721: transfer to non ERC721Receiver implementer\");\n                } else {\n\n                    assembly {\n                        revert(add(32, reason), mload(reason))\n                    }\n                }\n            }",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_checkOnERC721Received",
+    "file": "erc721/ERC721.sol",
+    "first_line": 340,
+    "text": "function _checkOnERC721Received(address from, address to, uint256 tokenId, bytes memory _data)\n        private returns (bool)\n    {\n        if (to.isContract()) {\n            try IERC721Receiver(to).onERC721Received(_msgSender(), from, tokenId, _data) returns (bytes4 retval) {\n                return retval == IERC721Receiver(to).onERC721Received.selector;\n            } catch (bytes memory reason) {\n                if (reason.length == 0) {\n                    revert(\"ERC721: transfer to non ERC721Receiver implementer\");\n                } else {\n\n                    assembly {\n                        revert(add(32, reason), mload(reason))\n                    }\n                }\n            }\n        } else {\n            return true;\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "ERC721",
+      "file": "erc721/ERC721.sol",
+      "first_line": 162,
+      "text": "function safeTransferFrom(address from, address to, uint256 tokenId) public virtual override {\n        safeTransferFrom(from, to, tokenId, \"\");\n    }"
+     },
+     {
+      "contract": "ERC721",
+      "file": "erc721/ERC721.sol",
+      "first_line": 169,
+      "text": "function safeTransferFrom(address from, address to, uint256 tokenId, bytes memory _data) public virtual override {\n        require(_isApprovedOrOwner(_msgSender(), tokenId), \"ERC721: transfer caller is not owner nor approved\");\n        _safeTransfer(from, to, tokenId, _data);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "from",
+      "type": "address",
+      "value": "a3"
+     },
+     {
+      "name": "to",
+      "type": "address",
+      "value": "a2"
+     },
+     {
+      "name": "tokenId",
+      "type": "uint256",
+      "value": 10
+     },
+     {
+      "name": "_data",
+      "type": "bytes"
+     }
+    ],
+    "state": [
+     {
+      "path": "_owners[10]",
+      "value": "a3"
+     },
+     {
+      "path": "_tokenApprovals[10]",
+      "value": "sender"
+     },
+     {
+      "path": "_balances[a3]",
+      "value": 20
+     },
+     {
+      "path": "_balances[a2]",
+      "value": 30
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "_data",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "_operatorApprovals",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     },
+     {
+      "slot": "extcodesize() in isContract",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "IERC721Receiver(to).onERC721Received()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "from": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "erc721/ERC721.sol",
+      "line": 305,
+      "src": "erc721/ERC721.sol:6081:85"
+     },
+     "getter": true,
+     "op": "==",
+     "truth": true,
+     "same_as": "_owners[tokenId]"
+    }
+   },
+   "sloads": [
+    {
+     "line": 206,
+     "file": "erc721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 70,
+     "file": "erc721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 206,
+     "file": "erc721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 129,
+     "file": "erc721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 70,
+     "file": "erc721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 326,
+     "file": "erc721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 70,
+     "file": "erc721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 313,
+     "file": "erc721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x9aa69eb4ae7106b2e84495b89012bb327fc83b3cd46adf18c3be907c7230511e",
+     "value": "0x14",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 314,
+     "file": "erc721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x32e4ac8014c747273ec29b3bcbd22342c9bba88e0748cb8ef85a1da61c89904",
+     "value": "0x1e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 315,
+     "file": "erc721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0xe9ad22e1c924f02e59e96d9eda34e909827d3c154be7add1fc9c059a7d188d43",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 344,
+     "file": "erc721/ERC721.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "CALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "EdenNetwork_88104f3e::EdenNetwork.setSlotDelegate(uint8,address)",
+   "case_id": "EdenNetwork_88104f3e::EdenNetwork.setSlotDelegate(uint8,address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "not slot owner",
+    "revert_location": {
+     "id": "EdenNetwork.sol:1125:56",
+     "file": "EdenNetwork.sol",
+     "line": 78,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "EdenNetwork.sol:1125:56",
+     "file": "EdenNetwork.sol",
+     "line": 78,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": false,
+   "E2": false,
+   "guard_prefix_len": 1,
+   "case_completeness": "full",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(msg.sender == slotOwner(slot), \"not slot owner\")",
+   "enclosing": {
+    "kind": "ModifierDefinition",
+    "name": "onlySlotOwner",
+    "file": "EdenNetwork.sol",
+    "first_line": 77,
+    "text": "modifier onlySlotOwner(uint8 slot) {\n        require(msg.sender == slotOwner(slot), \"not slot owner\");\n        _;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "EdenNetwork",
+      "file": "EdenNetwork.sol",
+      "first_line": 306,
+      "text": "function setSlotDelegate(uint8 slot, address delegate) external onlySlotOwner(slot) {\n        require(delegate != address(0), \"cannot delegate to 0 address\");\n        emit SlotDelegateUpdated(slot, msg.sender, delegate, slotDelegate(slot));\n        _slotDelegate[slot] = delegate;\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000
+    },
+    "params": [
+     {
+      "name": "slot",
+      "type": "uint8",
+      "value": 10
+     },
+     {
+      "name": "delegate",
+      "type": "address",
+      "value": "a1"
+     }
+    ],
+    "state": [
+     {
+      "path": "_slotDelegate[10]",
+      "value": "a2"
+     },
+     {
+      "path": "slotExpiration[10]",
+      "value": 1700000001
+     },
+     {
+      "path": "_slotOwner[10]",
+      "value": "a3"
+     }
+    ],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {
+    "slotExpiration[slot]": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "EdenNetwork.sol",
+      "line": 154,
+      "src": "EdenNetwork.sol:2779:67"
+     },
+     "getter": true,
+     "context_const": "block.timestamp",
+     "op": "<=",
+     "c": 1700000000,
+     "truth": false
+    }
+   },
+   "sloads": [
+    {
+     "line": 245,
+     "file": "EdenNetwork.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7b",
+     "value": "0x6553f101",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 157,
+     "file": "EdenNetwork.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x9dcb9783ba5cd0b54745f65f4f918525e461e91888c334e5342cb380ac558d53",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "GovernorAlpha_d86ca7f9::GovernorAlpha.castVoteBySig(uint256,bool,uint8,bytes32,bytes32)",
+   "case_id": "GovernorAlpha_d86ca7f9::GovernorAlpha.castVoteBySig(uint256,bool,uint8,bytes32,bytes32)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha::castVoteBySig: invalid signature",
+    "revert_location": {
+     "id": "GovernorAlpha.sol:9003:83",
+     "file": "GovernorAlpha.sol",
+     "line": 268,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "GovernorAlpha.sol:9003:83",
+     "file": "GovernorAlpha.sol",
+     "line": 268,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 5,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(signatory != address(0), \"GovernorAlpha::castVoteBySig: invalid signature\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "castVoteBySig",
+    "file": "GovernorAlpha.sol",
+    "first_line": 263,
+    "text": "function castVoteBySig(uint proposalId, bool support, uint8 v, bytes32 r, bytes32 s) public {\n        bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), address(this)));\n        bytes32 structHash = keccak256(abi.encode(BALLOT_TYPEHASH, proposalId, support));\n        bytes32 digest = keccak256(abi.encodePacked(\"\\x19\\x01\", domainSeparator, structHash));\n        address signatory = ecrecover(digest, v, r, s);\n        require(signatory != address(0), \"GovernorAlpha::castVoteBySig: invalid signature\");\n        return _castVote(signatory, proposalId, support);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "GovernorAlpha",
+      "file": "GovernorAlpha.sol",
+      "first_line": 263,
+      "text": "function castVoteBySig(uint proposalId, bool support, uint8 v, bytes32 r, bytes32 s) public {\n        bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), address(this)));\n        bytes32 structHash = keccak256(abi.encode(BALLOT_TYPEHASH, proposalId, support));\n        bytes32 digest = keccak256(abi.encodePacked(\"\\x19\\x01\", domainSeparator, structHash));\n        address signatory = ecrecover(digest, v, r, s);\n        require(signatory != address(0), \"GovernorAlpha::castVoteBySig: invalid signature\");\n        return _castVote(signatory, proposalId, support);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000,
+     "block.number": 18000000,
+     "block.chainid": 1
+    },
+    "params": [
+     {
+      "name": "proposalId",
+      "type": "uint256",
+      "value": 1
+     },
+     {
+      "name": "support",
+      "type": "bool",
+      "value": true
+     },
+     {
+      "name": "v",
+      "type": "uint8",
+      "value": 10
+     },
+     {
+      "name": "r",
+      "type": "bytes32",
+      "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "s",
+      "type": "bytes32",
+      "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+     }
+    ],
+    "state": [
+     {
+      "path": "timelock",
+      "value": "a1"
+     },
+     {
+      "path": "comp",
+      "value": "a2"
+     },
+     {
+      "path": "proposalCount",
+      "value": 20
+     },
+     {
+      "path": "proposals[1].startBlock",
+      "value": 17999999
+     },
+     {
+      "path": "proposals[1].forVotes",
+      "value": 400000000000000000000000
+     },
+     {
+      "path": "proposals[1].againstVotes",
+      "value": 399999999999999999999960
+     },
+     {
+      "path": "proposals[1].canceled",
+      "value": false
+     },
+     {
+      "path": "proposals[1].endBlock",
+      "value": 17999999
+     },
+     {
+      "path": "proposals[1].eta",
+      "value": 1
+     },
+     {
+      "path": "proposals[1].executed",
+      "value": false
+     }
+    ],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "comp.getPriorVotes()",
+      "value": 40,
+      "call": {
+       "receiver": "comp",
+       "receiver_address": "a2",
+       "function": "getPriorVotes",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "getPriorVotes(address,uint256)",
+         "0x782d6fe1"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "timelock.GRACE_PERIOD()",
+      "value": 50,
+      "call": {
+       "receiver": "timelock",
+       "receiver_address": "a1",
+       "function": "GRACE_PERIOD",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "GRACE_PERIOD()",
+         "0xc1a287e2"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": [
+     {
+      "slot": "proposals[proposalId].receipts[signatory].hasVoted",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[proposalId].receipts[signatory].support",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "proposals[proposalId].receipts[signatory].votes",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "proposalId": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 238,
+      "src": "GovernorAlpha.sol:7452:99"
+     },
+     "op": ">",
+     "c": 0,
+     "truth": true
+    },
+    "proposals[proposalId].startBlock": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 242,
+      "src": "GovernorAlpha.sol:7703:690"
+     },
+     "via_local": true,
+     "context_const": "block.number",
+     "op": ">=",
+     "c": 18000000,
+     "truth": false
+    },
+    "proposals[proposalId].endBlock": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 244,
+      "src": "GovernorAlpha.sol:7803:590"
+     },
+     "via_local": true,
+     "context_const": "block.number",
+     "op": ">=",
+     "c": 18000000,
+     "truth": false
+    },
+    "proposals[proposalId].forVotes": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 246,
+      "src": "GovernorAlpha.sol:7900:493"
+     },
+     "getter": true,
+     "via_local": true,
+     "op": "<",
+     "c": 400000000000000000000000,
+     "truth": false
+    },
+    "proposals[proposalId].eta": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 248,
+      "src": "GovernorAlpha.sol:8045:348"
+     },
+     "via_local": true,
+     "op": "==",
+     "c": 0,
+     "truth": false
+    }
+   },
+   "sloads": [],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "GovernorAlpha_ee535697::GovernorAlpha.cancel(uint256)",
+   "case_id": "GovernorAlpha_ee535697::GovernorAlpha.cancel(uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha: can only cancel Active or Pending Proposal",
+    "revert_location": {
+     "id": "GovernorAlpha.sol:5901:133",
+     "file": "GovernorAlpha.sol",
+     "line": 213,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "GovernorAlpha.sol:5901:133",
+     "file": "GovernorAlpha.sol",
+     "line": 213,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 4,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(state == ProposalState.Active || state == ProposalState.Pending, \"GovernorAlpha: can only cancel Active or Pending Proposal\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "cancel",
+    "file": "GovernorAlpha.sol",
+    "first_line": 211,
+    "text": "function cancel(uint proposalId) public {\n        ProposalState state = state(proposalId);\n        require(state == ProposalState.Active || state == ProposalState.Pending, \"GovernorAlpha: can only cancel Active or Pending Proposal\");\n\n        Proposal storage proposal = proposals[proposalId];\n        require(msg.sender == guardian || tribe.getPriorVotes(proposal.proposer, sub256(block.number, 1)) < proposalThreshold(), \"GovernorAlpha: proposer above threshold\");\n\n        proposal.canceled = true;\n        for (uint i = 0; i < proposal.targets.length; i++) {\n            timelock.cancelTransaction(proposal.targets[i], proposal.values[i], proposal.signatures[i], proposal.calldatas[i], proposal.eta);\n        }\n\n        emit ProposalCanceled(proposalId);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "GovernorAlpha",
+      "file": "GovernorAlpha.sol",
+      "first_line": 211,
+      "text": "function cancel(uint proposalId) public {\n        ProposalState state = state(proposalId);\n        require(state == ProposalState.Active || state == ProposalState.Pending, \"GovernorAlpha: can only cancel Active or Pending Proposal\");\n\n        Proposal storage proposal = proposals[proposalId];\n        require(msg.sender == guardian || tribe.getPriorVotes(proposal.proposer, sub256(block.number, 1)) < proposalThreshold(), \"GovernorAlpha: proposer above threshold\");\n\n        proposal.canceled = true;\n        for (uint i = 0; i < proposal.targets.length; i++) {\n            timelock.cancelTransaction(proposal.targets[i], proposal.values[i], proposal.signatures[i], proposal.calldatas[i], proposal.eta);\n        }\n\n        emit ProposalCanceled(proposalId);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000,
+     "block.number": 18000000
+    },
+    "params": [
+     {
+      "name": "proposalId",
+      "type": "uint256",
+      "value": 1
+     }
+    ],
+    "state": [
+     {
+      "path": "proposals[1].targets",
+      "value": null
+     },
+     {
+      "path": "proposals[1].values",
+      "value": null
+     },
+     {
+      "path": "proposals[1].signatures",
+      "value": null
+     },
+     {
+      "path": "proposals[1].calldatas",
+      "value": null
+     },
+     {
+      "path": "timelock",
+      "value": "a1"
+     },
+     {
+      "path": "tribe",
+      "value": "a2"
+     },
+     {
+      "path": "guardian",
+      "value": "sender"
+     },
+     {
+      "path": "proposalCount",
+      "value": 10
+     },
+     {
+      "path": "proposals[1].proposer",
+      "value": "a4"
+     },
+     {
+      "path": "proposals[1].canceled",
+      "value": false
+     },
+     {
+      "path": "proposals[1].targets[0]",
+      "value": "a5"
+     },
+     {
+      "path": "proposals[1].targets[1]",
+      "value": "a6"
+     },
+     {
+      "path": "proposals[1].targets[2]",
+      "value": "a7"
+     },
+     {
+      "path": "proposals[1].values[0]",
+      "value": 20
+     },
+     {
+      "path": "proposals[1].values[1]",
+      "value": 30
+     },
+     {
+      "path": "proposals[1].values[2]",
+      "value": 40
+     },
+     {
+      "path": "proposals[1].eta",
+      "value": 1
+     },
+     {
+      "path": "proposals[1].startBlock",
+      "value": 17999999
+     },
+     {
+      "path": "proposals[1].endBlock",
+      "value": 17999999
+     },
+     {
+      "path": "proposals[1].forVotes",
+      "value": 25000000000000000000000000
+     },
+     {
+      "path": "proposals[1].againstVotes",
+      "value": 50
+     },
+     {
+      "path": "proposals[1].executed",
+      "value": false
+     }
+    ],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "timelock.GRACE_PERIOD()",
+      "value": 1700000000,
+      "call": {
+       "receiver": "timelock",
+       "receiver_address": "a1",
+       "function": "GRACE_PERIOD",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "GRACE_PERIOD()",
+         "0xc1a287e2"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "tribe.getPriorVotes()",
+      "value": 70,
+      "call": {
+       "receiver": "tribe",
+       "receiver_address": "a2",
+       "function": "getPriorVotes",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "getPriorVotes(address,uint256)",
+         "0x782d6fe1"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": [
+     {
+      "slot": "proposals[proposalId].signatures[0]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[proposalId].signatures[1]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[proposalId].signatures[2]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[proposalId].calldatas[0]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[proposalId].calldatas[1]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "proposals[proposalId].calldatas[2]",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "proposalId": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 236,
+      "src": "GovernorAlpha.sol:7096:92"
+     },
+     "op": ">",
+     "c": 0,
+     "truth": true
+    },
+    "proposals[proposalId].startBlock": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 240,
+      "src": "GovernorAlpha.sol:7340:690"
+     },
+     "via_local": true,
+     "context_const": "block.number",
+     "op": ">=",
+     "c": 18000000,
+     "truth": false
+    },
+    "proposals[proposalId].endBlock": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 242,
+      "src": "GovernorAlpha.sol:7440:590"
+     },
+     "via_local": true,
+     "context_const": "block.number",
+     "op": ">=",
+     "c": 18000000,
+     "truth": false
+    },
+    "proposals[proposalId].forVotes": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 244,
+      "src": "GovernorAlpha.sol:7537:493"
+     },
+     "getter": true,
+     "via_local": true,
+     "op": "<",
+     "c": 25000000000000000000000000,
+     "truth": false
+    },
+    "proposals[proposalId].eta": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 246,
+      "src": "GovernorAlpha.sol:7682:348"
+     },
+     "via_local": true,
+     "op": "==",
+     "c": 0,
+     "truth": false
+    },
+    "guardian": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorAlpha.sol",
+      "line": 216,
+      "src": "GovernorAlpha.sol:6104:163"
+     },
+     "op": "==",
+     "truth": true,
+     "same_as": "msg.sender"
+    }
+   },
+   "sloads": [
+    {
+     "line": 236,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x3",
+     "value": "0xa",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 238,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe10",
+     "value": "0x0",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 240,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0c",
+     "value": "0x112a87f",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 242,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0d",
+     "value": "0x112a87f",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 244,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0f",
+     "value": "0x32",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 244,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0e",
+     "value": "0x14adf4b7320334b9000000",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 244,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe0e",
+     "value": "0x14adf4b7320334b9000000",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 246,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe07",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 248,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe10",
+     "value": "0x0",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 250,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xabd6e7cb50984ff9c2f3e18a2660c3353dadf4e3291deeb275dae2cd1e44fe07",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 250,
+     "file": "GovernorAlpha.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x0",
+     "value": "0x10001",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0x8250278264e818eda097ba4bf4a33f5d2bdb4a912e262c93d81e81ab48a12168",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0x8250278264e818eda097ba4bf4a33f5d2bdb4a912e262c93d81e81ab48a12169",
+     "value": "0x6553f100",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 250,
+     "file": "GovernorAlpha.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.castVoteInternal(address,uint256,uint8)",
+   "case_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.castVoteInternal(address,uint256,uint8)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorBravo::castVoteInternal: voting is closed",
+    "revert_location": {
+     "id": "GovernorBravoDelegate.sol:9577:103",
+     "file": "GovernorBravoDelegate.sol",
+     "line": 260,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "GovernorBravoDelegate.sol:9577:103",
+     "file": "GovernorBravoDelegate.sol",
+     "line": 260,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 5,
+   "case_completeness": "full",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(state(proposalId) == ProposalState.Active, \"GovernorBravo::castVoteInternal: voting is closed\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "castVoteInternal",
+    "file": "GovernorBravoDelegate.sol",
+    "first_line": 259,
+    "text": "function castVoteInternal(address voter, uint proposalId, uint8 support) internal returns (uint96) {\n        require(state(proposalId) == ProposalState.Active, \"GovernorBravo::castVoteInternal: voting is closed\");\n        require(support <= 2, \"GovernorBravo::castVoteInternal: invalid vote type\");\n        Proposal storage proposal = proposals[proposalId];\n        Receipt storage receipt = proposal.receipts[voter];\n        require(receipt.hasVoted == false, \"GovernorBravo::castVoteInternal: voter already voted\");\n        uint96 votes = comp.getPriorVotes(voter, proposal.startBlock);\n\n        if (support == 0) {\n            proposal.againstVotes = add256(proposal.againstVotes, votes);\n        } else if (support == 1) {\n            proposal.forVotes = add256(proposal.forVotes, votes);\n        } else if (support == 2) {\n            proposal.abstainVotes = add256(proposal.abstainVotes, votes);\n        }\n\n        receipt.hasVoted = true;\n        receipt.support = support;\n        receipt.votes = votes;\n\n        return votes;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "GovernorBravoDelegate",
+      "file": "GovernorBravoDelegate.sol",
+      "first_line": 259,
+      "text": "function castVoteInternal(address voter, uint proposalId, uint8 support) internal returns (uint96) {\n        require(state(proposalId) == ProposalState.Active, \"GovernorBravo::castVoteInternal: voting is closed\");\n        require(support <= 2, \"GovernorBravo::castVoteInternal: invalid vote type\");\n        Proposal storage proposal = proposals[proposalId];\n        Receipt storage receipt = proposal.receipts[voter];\n        require(receipt.hasVoted == false, \"GovernorBravo::castVoteInternal: voter already voted\");\n        uint96 votes = comp.getPriorVotes(voter, proposal.startBlock);\n\n        if (support == 0) {\n            proposal.againstVotes = add256(proposal.againstVotes, votes);\n        } else if (support == 1) {\n            proposal.forVotes = add256(proposal.forVotes, votes);\n        } else if (support == 2) {\n            proposal.abstainVotes = add256(proposal.abstainVotes, votes);\n        }\n\n        receipt.hasVoted = true;\n        receipt.support = support;\n        receipt.votes = votes;\n\n        return votes;\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000,
+     "block.number": 18000000
+    },
+    "params": [
+     {
+      "name": "voter",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "proposalId",
+      "type": "uint256",
+      "value": 21
+     },
+     {
+      "name": "support",
+      "type": "uint8",
+      "value": 2
+     }
+    ],
+    "state": [
+     {
+      "path": "initialProposalId",
+      "value": 20
+     },
+     {
+      "path": "proposalCount",
+      "value": 30
+     },
+     {
+      "path": "timelock",
+      "value": "a2"
+     },
+     {
+      "path": "comp",
+      "value": "a3"
+     },
+     {
+      "path": "proposals[21].receipts[a1].hasVoted",
+      "value": false
+     },
+     {
+      "path": "proposals[21].startBlock",
+      "value": 17999999
+     },
+     {
+      "path": "proposals[21].againstVotes",
+      "value": 40
+     },
+     {
+      "path": "proposals[21].forVotes",
+      "value": 400000000000000000000000
+     },
+     {
+      "path": "proposals[21].abstainVotes",
+      "value": 1699999921
+     },
+     {
+      "path": "proposals[21].receipts[a1].support",
+      "value": 60
+     },
+     {
+      "path": "proposals[21].receipts[a1].votes",
+      "value": 70
+     },
+     {
+      "path": "proposals[21].canceled",
+      "value": false
+     },
+     {
+      "path": "proposals[21].endBlock",
+      "value": 17999999
+     },
+     {
+      "path": "proposals[21].eta",
+      "value": 1
+     },
+     {
+      "path": "proposals[21].executed",
+      "value": false
+     }
+    ],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "comp.getPriorVotes()",
+      "value": 80,
+      "call": {
+       "receiver": "comp",
+       "receiver_address": "a3",
+       "function": "getPriorVotes",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "getPriorVotes(address,uint256)",
+         "0x782d6fe1"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "timelock.GRACE_PERIOD()",
+      "value": 90,
+      "call": {
+       "receiver": "timelock",
+       "receiver_address": "a2",
+       "function": "GRACE_PERIOD",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "GRACE_PERIOD()",
+         "0xc1a287e2"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": []
+   },
+   "base_point_centers": {
+    "proposals[proposalId].startBlock": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 203,
+      "src": "GovernorBravoDelegate.sol:7656:688"
+     },
+     "via_local": true,
+     "context_const": "block.number",
+     "op": ">=",
+     "c": 18000000,
+     "truth": false
+    },
+    "proposals[proposalId].endBlock": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 205,
+      "src": "GovernorBravoDelegate.sol:7756:588"
+     },
+     "via_local": true,
+     "context_const": "block.number",
+     "op": ">=",
+     "c": 18000000,
+     "truth": false
+    },
+    "proposals[proposalId].forVotes": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 207,
+      "src": "GovernorBravoDelegate.sol:7853:491"
+     },
+     "via_local": true,
+     "op": "<",
+     "c": 400000000000000000000000,
+     "truth": false
+    },
+    "proposals[proposalId].eta": {
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 209,
+      "src": "GovernorBravoDelegate.sol:7996:348"
+     },
+     "via_local": true,
+     "op": "==",
+     "c": 0,
+     "truth": false
+    },
+    "support": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 261,
+      "src": "GovernorBravoDelegate.sol:9690:75"
+     },
+     "op": "<=",
+     "c": 2,
+     "truth": true
+    },
+    "proposals[proposalId].receipts[voter].hasVoted": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 264,
+      "src": "GovernorBravoDelegate.sol:9894:90"
+     },
+     "via_local": true,
+     "op": "==",
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 199,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7",
+     "value": "0x1e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 199,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x6",
+     "value": "0x14",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 201,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de537592",
+     "value": "0x0",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 203,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de53758d",
+     "value": "0x112a87f",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 205,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de53758e",
+     "value": "0x112a87f",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 207,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de537590",
+     "value": "0x28",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 207,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de53758f",
+     "value": "0x54b40b1f852bda000000",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 207,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de53758f",
+     "value": "0x54b40b1f852bda000000",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 209,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de537588",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 211,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de537592",
+     "value": "0x0",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 213,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7206804eee71b1705b2ebdc98e703bf07b0f4c0f02e3e11e04bfaa74de537588",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 213,
+     "file": "GovernorBravoDelegate.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x8",
+     "value": "0x10002",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x8250278264e818eda097ba4bf4a33f5d2bdb4a912e262c93d81e81ab48a12168",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x8250278264e818eda097ba4bf4a33f5d2bdb4a912e262c93d81e81ab48a12169",
+     "value": "0x5a",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 213,
+     "file": "GovernorBravoDelegate.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "IndexERC721_a03b7cf4::IndexERC721.withdrawETH()",
+   "case_id": "IndexERC721_a03b7cf4::IndexERC721.withdrawETH()#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "withdraw:not allowed",
+    "revert_location": {
+     "id": "IndexERC721.sol:1334:66",
+     "file": "IndexERC721.sol",
+     "line": 56,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "IndexERC721.sol:1334:66",
+     "file": "IndexERC721.sol",
+     "line": 56,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 1,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "eth_transfer"
+   ],
+   "revert_stmt": "require(_isApprovedOrOwner(msg.sender, 0), \"withdraw:not allowed\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "withdrawETH",
+    "file": "IndexERC721.sol",
+    "first_line": 55,
+    "text": "function withdrawETH() external {\n        require(_isApprovedOrOwner(msg.sender, 0), \"withdraw:not allowed\");\n\n        payable(msg.sender).transfer(address(this).balance);\n\n        emit WithdrawETH(msg.sender);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "IndexERC721",
+      "file": "IndexERC721.sol",
+      "first_line": 55,
+      "text": "function withdrawETH() external {\n        require(_isApprovedOrOwner(msg.sender, 0), \"withdraw:not allowed\");\n\n        payable(msg.sender).transfer(address(this).balance);\n\n        emit WithdrawETH(msg.sender);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "address(this).balance": 10
+    },
+    "params": [],
+    "state": [
+     {
+      "path": "_tokenOwners._inner._entries",
+      "value": null
+     },
+     {
+      "path": "_tokenApprovals[0]",
+      "value": "a1"
+     },
+     {
+      "path": "_tokenOwners._inner._indexes[0x0000000000000000000000000000000000000000000000000000000000000000]",
+      "value": 1
+     },
+     {
+      "path": "_tokenOwners._inner._entries[0]._key",
+      "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_tokenOwners._inner._entries[0]._value",
+      "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_tokenOwners._inner._entries[1]._key",
+      "value": "0x1300000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_tokenOwners._inner._entries[1]._value",
+      "value": "0x1400000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_tokenOwners._inner._entries[2]._key",
+      "value": "0x1500000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "_tokenOwners._inner._entries[2]._value",
+      "value": "0x1600000000000000000000000000000000000000000000000000000000000000"
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "_operatorApprovals",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "_tokenOwners._inner._indexes[bytes32(0)]": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "OpenZeppelin/token/ERC721/ERC721.sol",
+      "line": 253,
+      "src": "OpenZeppelin/token/ERC721/ERC721.sol:5473:73"
+     },
+     "getter": true,
+     "op": "!=",
+     "c": 0,
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 119,
+     "file": "OpenZeppelin/utils/EnumerableMap.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x3617319a054d772f909f7c479a2cebe5066e836a939412e32403c99029b92eff",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 178,
+     "file": "OpenZeppelin/utils/EnumerableMap.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x3617319a054d772f909f7c479a2cebe5066e836a939412e32403c99029b92eff",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 180,
+     "file": "OpenZeppelin/utils/EnumerableMap.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x2",
+     "value": "0x3",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 180,
+     "file": "OpenZeppelin/utils/EnumerableMap.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5acf",
+     "value": "0x1200000000000000000000000000000000000000000000000000000000000000",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 119,
+     "file": "OpenZeppelin/utils/EnumerableMap.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x3617319a054d772f909f7c479a2cebe5066e836a939412e32403c99029b92eff",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 165,
+     "file": "OpenZeppelin/token/ERC721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x17ef568e3e12ab5b9c7254a8d58478811de00f9e6eb34345acd53bf8fd09d3ec",
+     "value": "0x10001",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 182,
+     "file": "OpenZeppelin/token/ERC721/ERC721.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x7209615df805bf811d73896dc5cfb563d76e4e05ab53fc5f9c04fcbdf50c0e63",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "MerkleDistributor_549ef288::MerkleDistributor.claim(uint256,address,uint256,bytes32[])",
+   "case_id": "MerkleDistributor_549ef288::MerkleDistributor.claim(uint256,address,uint256,bytes32[])#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "MerkleDistributor: Invalid proof",
+    "revert_location": {
+     "id": "MerkleDistributor.sol:3911:94",
+     "file": "MerkleDistributor.sol",
+     "line": 194,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "MerkleDistributor.sol:3911:94",
+     "file": "MerkleDistributor.sol",
+     "line": 194,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 1,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(MerkleProof.verify(merkleProof, merkleRoot, node), \"MerkleDistributor: Invalid proof\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "claim",
+    "file": "MerkleDistributor.sol",
+    "first_line": 177,
+    "text": "function claim(uint256 index, address account, uint256 totalEarned, bytes32[] calldata merkleProof) external override {\n        require(governance != address(0), \"MerkleDistributor: Governance not set\");\n\n\n        address beneficiary = msg.sender;\n        if (msg.sender != account) {\n            address collector = IGovernance(governance).rewardCollector(account);\n\n            if (!hasRole(DISTRIBUTOR_ROLE, msg.sender)) {\n                require(msg.sender == collector, \"MerkleDistributor: Cannot collect rewards\");\n            } else {\n                beneficiary = collector == address(0) ? account : collector;\n            }\n        }\n\n\n        bytes32 node = keccak256(abi.encodePacked(index, account, totalEarned));\n        require(MerkleProof.verify(merkleProof, merkleRoot, node), \"MerkleDistributor: Invalid proof\");\n\n\n        uint256 alreadyDistributed = accountState[account].totalClaimed + accountState[account].totalSlashed;\n        require(totalEarned > alreadyDistributed, \"MerkleDistributor: Nothing claimable\");\n        uint256 claimable = totalEarned - alreadyDistributed;\n        emit Claimed(index, totalEarned, account, claimable);\n\n\n        _increaseAccount(account, claimable, 0);\n        require(token.mint(beneficiary, claimable), \"MerkleDistributor: Mint failed\");\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "MerkleDistributor",
+      "file": "MerkleDistributor.sol",
+      "first_line": 177,
+      "text": "function claim(uint256 index, address account, uint256 totalEarned, bytes32[] calldata merkleProof) external override {\n        require(governance != address(0), \"MerkleDistributor: Governance not set\");\n\n\n        address beneficiary = msg.sender;\n        if (msg.sender != account) {\n            address collector = IGovernance(governance).rewardCollector(account);\n\n            if (!hasRole(DISTRIBUTOR_ROLE, msg.sender)) {\n                require(msg.sender == collector, \"MerkleDistributor: Cannot collect rewards\");\n            } else {\n                beneficiary = collector == address(0) ? account : collector;\n            }\n        }\n\n\n        bytes32 node = keccak256(abi.encodePacked(index, account, totalEarned));\n        require(MerkleProof.verify(merkleProof, merkleRoot, node), \"MerkleDistributor: Invalid proof\");\n\n\n        uint256 alreadyDistributed = accountState[account].totalClaimed + accountState[account].totalSlashed;\n        require(totalEarned > alreadyDistributed, \"MerkleDistributor: Nothing claimable\");\n        uint256 claimable = totalEarned - alreadyDistributed;\n        emit Claimed(index, totalEarned, account, claimable);\n\n\n        _increaseAccount(account, claimable, 0);\n        require(token.mint(beneficiary, claimable), \"MerkleDistributor: Mint failed\");\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "index",
+      "type": "uint256",
+      "value": 10
+     },
+     {
+      "name": "account",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "totalEarned",
+      "type": "uint256",
+      "value": 71
+     },
+     {
+      "name": "merkleProof",
+      "type": "bytes32[]",
+      "fields": [
+       {
+        "path": "merkleProof",
+        "length": 3
+       },
+       {
+        "path": "merkleProof[0]",
+        "slot": "merkleProof[0]",
+        "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "merkleProof[1]",
+        "slot": "merkleProof[1]",
+        "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "path": "merkleProof[2]",
+        "slot": "merkleProof[2]",
+        "value": "0x1300000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    ],
+    "state": [
+     {
+      "path": "token",
+      "value": "a2"
+     },
+     {
+      "path": "merkleRoot",
+      "value": "0x1400000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "path": "governance",
+      "value": "a3"
+     },
+     {
+      "path": "accountState[a1].totalClaimed",
+      "value": 30
+     },
+     {
+      "path": "accountState[a1].totalSlashed",
+      "value": 40
+     },
+     {
+      "path": "_roles[0xfbd454f36a7e1a388bd6fc3ab10d434aa4578f811acbbcf33afb1c697486313c].members[sender]",
+      "value": true
+     }
+    ],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "IGovernance(governance).rewardCollector()",
+      "value": "sender",
+      "call": {
+       "receiver": "IGovernance(governance)",
+       "receiver_address": "a3",
+       "function": "rewardCollector",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "rewardCollector(address)",
+         "0x6cd8830c"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": [
+     {
+      "slot": "token.mint()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "IGovernance(governance).rewardCollector()": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "MerkleDistributor.sol",
+      "line": 186,
+      "src": "MerkleDistributor.sol:3619:77"
+     },
+     "via_local": true,
+     "op": "==",
+     "truth": true,
+     "same_as": "msg.sender"
+    }
+   },
+   "sloads": [
+    {
+     "line": 178,
+     "file": "MerkleDistributor.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xf",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 183,
+     "file": "MerkleDistributor.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xf",
+     "value": "0x10003",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x1ad693d71e008a4943ddb29f53d0bf6984e8268b9510bb703e9e31e3a46de71f",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010003",
+     "slot": "0x1ad693d71e008a4943ddb29f53d0bf6984e8268b9510bb703e9e31e3a46de720",
+     "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": 110,
+     "file": "lib/AccessControl.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x49b6762fa27c0cf5ca107d974c87eb0b678fb2d4612f4b5f6d975fbbbbc35e45",
+     "value": "0x1",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 194,
+     "file": "MerkleDistributor.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xc",
+     "value": "0x1400000000000000000000000000000000000000000000000000000000000000",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 183,
+     "file": "MerkleDistributor.sol",
+     "to": "0x0000000000000000000000000000000000010003",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.checkRiskyBalance(uint256)",
+   "case_id": "PrimitiveEngine_58facc56::PrimitiveEngine.checkRiskyBalance(uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "PrimitiveEngine.sol:3133:52",
+     "file": "PrimitiveEngine.sol",
+     "line": 119,
+     "kind": "RevertStatement"
+    },
+    "revert_at_top": {
+     "id": "PrimitiveEngine.sol:3133:52",
+     "file": "PrimitiveEngine.sol",
+     "line": 119,
+     "kind": "RevertStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 2,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "revert RiskyBalanceError(expectedRisky, actualRisky)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "checkRiskyBalance",
+    "file": "PrimitiveEngine.sol",
+    "first_line": 116,
+    "text": "function checkRiskyBalance(uint256 expectedRisky)internal view {\n        uint256 actualRisky = balanceRisky();\n        if (actualRisky < expectedRisky) {\n            revert RiskyBalanceError(expectedRisky, actualRisky);\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "PrimitiveEngine",
+      "file": "PrimitiveEngine.sol",
+      "first_line": 116,
+      "text": "function checkRiskyBalance(uint256 expectedRisky)internal view {\n        uint256 actualRisky = balanceRisky();\n        if (actualRisky < expectedRisky) {\n            revert RiskyBalanceError(expectedRisky, actualRisky);\n        }\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "expectedRisky",
+      "type": "uint256",
+      "value": 10
+     }
+    ],
+    "state": [
+     {
+      "path": "risky",
+      "value": "a1"
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "risky.staticcall",
+      "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+      "code": "lowlevel_result",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4d",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 95,
+     "file": "PrimitiveEngine.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "STATICCALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "PrismProxy_d6d2540b::PrismProxy.setPendingProxyImplementation(address)",
+   "case_id": "PrismProxy_d6d2540b::PrismProxy.setPendingProxyImplementation(address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Prism::setPendingProxyImp: caller must be admin",
+    "revert_location": {
+     "id": "PrismProxy.sol:1091:81",
+     "file": "PrismProxy.sol",
+     "line": 59,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "PrismProxy.sol:1091:81",
+     "file": "PrismProxy.sol",
+     "line": 59,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 2,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "yul"
+   ],
+   "revert_stmt": "require(msg.sender == s.admin, \"Prism::setPendingProxyImp: caller must be admin\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "setPendingProxyImplementation",
+    "file": "PrismProxy.sol",
+    "first_line": 57,
+    "text": "function setPendingProxyImplementation(address newPendingImplementation) public returns (bool) {\n        ProxyStorage storage s = proxyStorage();\n        require(msg.sender == s.admin, \"Prism::setPendingProxyImp: caller must be admin\");\n\n        address oldPendingImplementation = s.pendingImplementation;\n\n        s.pendingImplementation = newPendingImplementation;\n\n        emit NewPendingImplementation(oldPendingImplementation, s.pendingImplementation);\n\n        return true;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "PrismProxy",
+      "file": "PrismProxy.sol",
+      "first_line": 57,
+      "text": "function setPendingProxyImplementation(address newPendingImplementation) public returns (bool) {\n        ProxyStorage storage s = proxyStorage();\n        require(msg.sender == s.admin, \"Prism::setPendingProxyImp: caller must be admin\");\n\n        address oldPendingImplementation = s.pendingImplementation;\n\n        s.pendingImplementation = newPendingImplementation;\n\n        emit NewPendingImplementation(oldPendingImplementation, s.pendingImplementation);\n\n        return true;\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "newPendingImplementation",
+      "type": "address",
+      "value": "a1"
+     }
+    ],
+    "state": [],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": 59,
+     "file": "PrismProxy.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xe44922e752e5aec2c0503d75bafd73ddc558f76127cf1484a1819fd3dfb6b90",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "PublishingLogic_1718839c::PublishingLogic.createProfile(struct DataTypes.CreateProfileData,uint256,mapping(bytes32 => uint256),mapping(uint256 => struct DataTypes.ProfileStruct),mapping(address => bool))",
+   "case_id": "PublishingLogic_1718839c::PublishingLogic.createProfile(struct DataTypes.CreateProfileData,uint256,mapping(bytes32 => uint256),mapping(uint256 => struct DataTypes.ProfileStruct),mapping(address => bool))#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "libraries/PublishingLogic.sol:11046:35",
+     "file": "libraries/PublishingLogic.sol",
+     "line": 409,
+     "kind": "RevertStatement"
+    },
+    "revert_at_top": {
+     "id": "__harness__/H.sol:397:55",
+     "file": "__harness__/H.sol",
+     "line": 10,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "library_storage_param"
+   ],
+   "revert_stmt": "revert Errors.HandleLengthInvalid()",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_validateHandle",
+    "file": "libraries/PublishingLogic.sol",
+    "first_line": 406,
+    "text": "function _validateHandle(string calldata handle) private pure {\n        bytes memory byteHandle = bytes(handle);\n        if (byteHandle.length == 0 || byteHandle.length > Constants.MAX_HANDLE_LENGTH) {\n            revert Errors.HandleLengthInvalid();\n        }\n\n        for (uint256 i = 0; i < byteHandle.length; i++) {\n            if (\n                (byteHandle[i] < '0' ||\n                    byteHandle[i] > 'z' ||\n                    (byteHandle[i] > '9' && byteHandle[i] < 'a')) && byteHandle[i] != '.'\n            ) {\n                revert Errors.HandleContainsInvalidCharacters();\n            }\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "PublishingLogic",
+      "file": "libraries/PublishingLogic.sol",
+      "first_line": 39,
+      "text": "function createProfile(\n        DataTypes.CreateProfileData calldata vars,\n        uint256 profileId,\n        mapping(bytes32 => uint256) storage _profileIdByHandleHash,\n        mapping(uint256 => DataTypes.ProfileStruct) storage _profileById,\n        mapping(address => bool) storage _followModuleWhitelisted\n    ) external {\n        _validateHandle(vars.handle);\n\n        bytes32 handleHash = keccak256(bytes(vars.handle));\n\n        if (_profileIdByHandleHash[handleHash] != 0) {\n            revert Errors.HandleTaken();\n        }\n        _profileIdByHandleHash[handleHash] = profileId;\n\n        _profileById[profileId].handle = vars.handle;\n        _profileById[profileId].imageURI = vars.imageURI;\n        _profileById[profileId].followNFTURI = vars.followNFTURI;\n\n        if (vars.followModule != address(0)) {\n            _profileById[profileId].followModule = vars.followModule;\n        }\n\n        bytes memory followModuleReturnData = _initFollowModule(\n            profileId,\n            vars.followModule,\n            vars.followModuleData,\n            _followModuleWhitelisted\n        );\n\n        _emitProfileCreated(profileId, vars, followModuleReturnData);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000
+    },
+    "params": [
+     {
+      "name": "vars",
+      "type": "struct DataTypes.CreateProfileData",
+      "fields": [
+       {
+        "path": "vars.to",
+        "slot": "vars.to",
+        "value": "a1"
+       },
+       {
+        "path": "vars.followModule",
+        "slot": "vars.followModule",
+        "value": "a2"
+       }
+      ]
+     },
+     {
+      "name": "profileId",
+      "type": "uint256",
+      "value": 10
+     },
+     {
+      "name": "_profileIdByHandleHash",
+      "type": "mapping(bytes32 => uint256)"
+     },
+     {
+      "name": "_profileById",
+      "type": "mapping(uint256 => struct DataTypes.ProfileStruct)",
+      "fields": [
+       {
+        "path": "_profileById[10].followModule",
+        "index_sources": [
+         "profileId"
+        ],
+        "slot": "_profileById[profileId].followModule",
+        "value": "a3"
+       }
+      ]
+     },
+     {
+      "name": "_followModuleWhitelisted",
+      "type": "mapping(address => bool)",
+      "fields": [
+       {
+        "path": "_followModuleWhitelisted[a2]",
+        "index_sources": [
+         "vars.followModule"
+        ],
+        "slot": "_followModuleWhitelisted[vars.followModule]",
+        "value": true
+       }
+      ]
+     }
+    ],
+    "state": [],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "vars.handle",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "vars.imageURI",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "vars.followModuleData",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "vars.followNFTURI",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "_profileIdByHandleHash",
+      "reason": "storage 참조 파라미터의 후보 위치가 없다",
+      "code": "storage_ref_no_location",
+      "by": "tool"
+     },
+     {
+      "slot": "_profileById",
+      "reason": "storage 참조 파라미터의 후보 위치가 없다",
+      "code": "storage_ref_no_location",
+      "by": "tool"
+     },
+     {
+      "slot": "_followModuleWhitelisted",
+      "reason": "storage 참조 파라미터의 후보 위치가 없다",
+      "code": "storage_ref_no_location",
+      "by": "tool"
+     },
+     {
+      "slot": "_profileIdByHandleHash[handleHash]",
+      "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+      "code": "local_index",
+      "by": "generator"
+     },
+     {
+      "slot": "_profileById[profileId].handle",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "write_only": true,
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "_profileById[profileId].imageURI",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "write_only": true,
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "_profileById[profileId].followNFTURI",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "write_only": true,
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "IFollowModule(followModule).initializeFollowModule()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "_followModuleWhitelisted[vars.followModule]": {
+     "kind": "IfStatement",
+     "branch": "revert",
+     "where": {
+      "file": "libraries/PublishingLogic.sol",
+      "line": 355,
+      "src": "libraries/PublishingLogic.sol:9396:120"
+     },
+     "truth": true
+    }
+   },
+   "sloads": [],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "ReplicationMath_a4f3f880::ReplicationMath.getStableGivenRisky(int128,uint256,uint256,uint256,uint256,uint256,uint256)",
+   "case_id": "ReplicationMath_a4f3f880::ReplicationMath.getStableGivenRisky(int128,uint256,uint256,uint256,uint256,uint256,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "ABDKMath64x64.sol:4038:15",
+     "file": "ABDKMath64x64.sol",
+     "line": 230,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "ABDKMath64x64.sol:4038:15",
+     "file": "ABDKMath64x64.sol",
+     "line": 230,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "full",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(y != 0)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "div",
+    "file": "ABDKMath64x64.sol",
+    "first_line": 228,
+    "text": "function div(int128 x, int128 y) internal pure returns (int128) {\n        unchecked {\n            require(y != 0);\n            int256 result = (int256(x) << 64) / y;\n            require(result >= MIN_64x64 && result <= MAX_64x64);\n            return int128(result);\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "ReplicationMath",
+      "file": "ReplicationMath.sol",
+      "first_line": 41,
+      "text": "function getStableGivenRisky(\n        int128 invariantLastX64,\n        uint256 scaleFactorRisky,\n        uint256 scaleFactorStable,\n        uint256 riskyPerLiquidity,\n        uint256 strike,\n        uint256 sigma,\n        uint256 tau\n    ) internal pure returns (uint256 stablePerLiquidity) {\n        int128 strikeX64 = strike.scaleToX64(scaleFactorStable);\n        int128 volX64 = getProportionalVolatility(sigma, tau);\n        int128 riskyX64 = riskyPerLiquidity.scaleToX64(scaleFactorRisky);\n        int128 phi = ONE_INT.sub(riskyX64).getInverseCDF();\n        int128 input = phi.sub(volX64);\n        int128 stableX64 = strikeX64.mul(input.getCDF()).add(invariantLastX64);\n        stablePerLiquidity = stableX64.scalefromX64(scaleFactorStable);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "invariantLastX64",
+      "type": "int128",
+      "value": 10
+     },
+     {
+      "name": "scaleFactorRisky",
+      "type": "uint256",
+      "value": 20
+     },
+     {
+      "name": "scaleFactorStable",
+      "type": "uint256",
+      "value": 30
+     },
+     {
+      "name": "riskyPerLiquidity",
+      "type": "uint256",
+      "value": 40
+     },
+     {
+      "name": "strike",
+      "type": "uint256",
+      "value": 50
+     },
+     {
+      "name": "sigma",
+      "type": "uint256",
+      "value": 60
+     },
+     {
+      "name": "tau",
+      "type": "uint256",
+      "value": 70
+     }
+    ],
+    "state": [],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {},
+   "sloads": [],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "SpaceMonkey_84e54382::SpaceMonkey._transferToExcluded(address,address,uint256)",
+   "case_id": "SpaceMonkey_84e54382::SpaceMonkey._transferToExcluded(address,address,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Amount must be less than total reflections",
+    "revert_location": {
+     "id": "SPMK/SpaceMonkey.sol:3975:73",
+     "file": "SPMK/SpaceMonkey.sol",
+     "line": 168,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "SPMK/SpaceMonkey.sol:3975:73",
+     "file": "SPMK/SpaceMonkey.sol",
+     "line": 168,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "full",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(rAmount <= _rTotal, 'Amount must be less than total reflections')",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "tokenFromReflection",
+    "file": "SPMK/SpaceMonkey.sol",
+    "first_line": 167,
+    "text": "function tokenFromReflection(uint256 rAmount) public view returns (uint256) {\n    require(rAmount <= _rTotal, 'Amount must be less than total reflections');\n    uint256 currentRate = _getRate();\n    return rAmount/(currentRate);\n  }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "SpaceMonkey",
+      "file": "SPMK/SpaceMonkey.sol",
+      "first_line": 292,
+      "text": "function _transferToExcluded(\n    address sender,\n    address recipient,\n    uint256 tAmount\n  )internal {\n    (\n      uint256 rAmount,\n      uint256 rTransferAmount,\n      uint256 rFee,\n      uint256 tTransferAmount,\n      uint256 tFee,\n      uint256 tLiquidity\n    ) = _getValues(tAmount);\n    _rOwned[sender] = _rOwned[sender]-(rAmount);\n\n    uint256 _recipientBalBefore = balanceOf(recipient);\n    uint256 _deadBalBefore = balanceOf(deadAddress);\n\n    _adjustTotalBalanceRefs(recipient, tTransferAmount, rTransferAmount);\n    (uint256 rBurnAmount, ) = _adjustReflectBalanceRefs(\n      recipient,\n      rTransferAmount\n    );\n    _takeLiquidityReflectAndEmitTransfers(\n      sender,\n      recipient,\n      _recipientBalBefore,\n      _deadBalBefore,\n      rBurnAmount,\n      tLiquidity,\n      rFee,\n      tFee\n    );\n  }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "sender",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "recipient",
+      "type": "address",
+      "value": "a2"
+     },
+     {
+      "name": "tAmount",
+      "type": "uint256",
+      "value": 9
+     }
+    ],
+    "state": [
+     {
+      "path": "_excluded",
+      "value": null
+     },
+     {
+      "path": "marketingAddress",
+      "value": "a3"
+     },
+     {
+      "path": "teamAddress",
+      "value": "a4"
+     },
+     {
+      "path": "_tTotal",
+      "value": 20
+     },
+     {
+      "path": "_rTotal",
+      "value": 30
+     },
+     {
+      "path": "_tFeeTotal",
+      "value": 40
+     },
+     {
+      "path": "_taxFee",
+      "value": 50
+     },
+     {
+      "path": "_liquidityFee",
+      "value": 60
+     },
+     {
+      "path": "_teamLiquidityFee",
+      "value": 70
+     },
+     {
+      "path": "_marketingLiquidityFee",
+      "value": 80
+     },
+     {
+      "path": "_burnFee",
+      "value": 90
+     },
+     {
+      "path": "_rOwned[a1]",
+      "value": 100
+     },
+     {
+      "path": "_isExcluded[a2]",
+      "value": false
+     },
+     {
+      "path": "_tOwned[a2]",
+      "value": 110
+     },
+     {
+      "path": "_rOwned[a2]",
+      "value": 120
+     },
+     {
+      "path": "_isExcluded[57005]",
+      "value": false
+     },
+     {
+      "path": "_tOwned[57005]",
+      "value": 130
+     },
+     {
+      "path": "_rOwned[57005]",
+      "value": 140
+     },
+     {
+      "path": "_rOwned[a3]",
+      "value": 150
+     },
+     {
+      "path": "_isExcluded[a3]",
+      "value": true
+     },
+     {
+      "path": "_tOwned[a3]",
+      "value": 160
+     },
+     {
+      "path": "_rOwned[a4]",
+      "value": 170
+     },
+     {
+      "path": "_isExcluded[a4]",
+      "value": true
+     },
+     {
+      "path": "_tOwned[a4]",
+      "value": 180
+     },
+     {
+      "path": "_excluded[0]",
+      "value": "a5"
+     },
+     {
+      "path": "_excluded[1]",
+      "value": "a6"
+     },
+     {
+      "path": "_excluded[2]",
+      "value": "a7"
+     },
+     {
+      "path": "_rOwned[a5]",
+      "value": 190
+     },
+     {
+      "path": "_rOwned[a6]",
+      "value": 200
+     },
+     {
+      "path": "_rOwned[a7]",
+      "value": 210
+     },
+     {
+      "path": "_tOwned[a5]",
+      "value": 220
+     },
+     {
+      "path": "_tOwned[a6]",
+      "value": 230
+     },
+     {
+      "path": "_tOwned[a7]",
+      "value": 240
+     }
+    ],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": 558,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x14",
+     "value": "0x32",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 566,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x16",
+     "value": "0x3c",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 517,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x12",
+     "value": "0x1e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 518,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x10",
+     "value": "0x14",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 519,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xc",
+     "value": "0x3",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 520,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xc",
+     "value": "0x3",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 520,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xdf6966c971051c3d54ec59162606531493a51404a002842f56009d7e5cf4a8c7",
+     "value": "0x10005",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 520,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x93cdd7f4f55284695844df58c19a0d6dd1a778b25517ec9a161fbc92ea0c718a",
+     "value": "0xbe",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 521,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x12",
+     "value": "0x1e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 521,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x10",
+     "value": "0x14",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 305,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x121fc7a044bc5a1f5d713cea95662443d3bc2ec87bf4710110f41c204089f55",
+     "value": "0x64",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 39,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xd315b2d3f25b4b292b898586f11d98d8bcbc9abfdacddfd2e0210913072df2b4",
+     "value": "0x0",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 42,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0xbf916eca263ea5a8cc3294039ea31cb23835a8a37b4cd0d8f9ccfce65aff87e3",
+     "value": "0x78",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 168,
+     "file": "SPMK/SpaceMonkey.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x12",
+     "value": "0x1e",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "StakefishERC721Wrapper_a67f9b57::StakefishERC721Wrapper._checkOnERC721Received(address,address,uint256,bytes)",
+   "case_id": "StakefishERC721Wrapper_a67f9b57::StakefishERC721Wrapper._checkOnERC721Received(address,address,uint256,bytes)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "StakefishERC721Wrapper.sol:7480:496",
+     "file": "StakefishERC721Wrapper.sol",
+     "line": 263,
+     "kind": "TryStatement"
+    },
+    "revert_at_top": {
+     "id": "StakefishERC721Wrapper.sol:7480:496",
+     "file": "StakefishERC721Wrapper.sol",
+     "line": 263,
+     "kind": "TryStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": true
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "try IERC721Receiver(to).onERC721Received(msg.sender, from, tokenId, data) returns (bytes4 retval) {\n                return retval == IERC721Receiver.onERC721Received.selector;\n            } catch (bytes memory reason) {\n                if (reason.length == 0) {\n                    revert(\"Transfer to non ERC721Receiver\");\n                } else {\n                    assembly {\n                        revert(add(32, reason), mload(reason))\n                    }\n                }\n            }",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_checkOnERC721Received",
+    "file": "StakefishERC721Wrapper.sol",
+    "first_line": 256,
+    "text": "function _checkOnERC721Received(\n        address from,\n        address to,\n        uint256 tokenId,\n        bytes memory data\n    ) internal returns (bool) {\n        if (to.isContract()) {\n            try IERC721Receiver(to).onERC721Received(msg.sender, from, tokenId, data) returns (bytes4 retval) {\n                return retval == IERC721Receiver.onERC721Received.selector;\n            } catch (bytes memory reason) {\n                if (reason.length == 0) {\n                    revert(\"Transfer to non ERC721Receiver\");\n                } else {\n                    assembly {\n                        revert(add(32, reason), mload(reason))\n                    }\n                }\n            }\n        } else {\n            return true;\n        }\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "StakefishERC721Wrapper",
+      "file": "StakefishERC721Wrapper.sol",
+      "first_line": 256,
+      "text": "function _checkOnERC721Received(\n        address from,\n        address to,\n        uint256 tokenId,\n        bytes memory data\n    ) internal returns (bool) {\n        if (to.isContract()) {\n            try IERC721Receiver(to).onERC721Received(msg.sender, from, tokenId, data) returns (bytes4 retval) {\n                return retval == IERC721Receiver.onERC721Received.selector;\n            } catch (bytes memory reason) {\n                if (reason.length == 0) {\n                    revert(\"Transfer to non ERC721Receiver\");\n                } else {\n                    assembly {\n                        revert(add(32, reason), mload(reason))\n                    }\n                }\n            }\n        } else {\n            return true;\n        }\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "from",
+      "type": "address",
+      "value": "a1"
+     },
+     {
+      "name": "to",
+      "type": "address",
+      "value": "a2"
+     },
+     {
+      "name": "tokenId",
+      "type": "uint256",
+      "value": 10
+     },
+     {
+      "name": "data",
+      "type": "bytes"
+     }
+    ],
+    "state": [],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "data",
+      "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+      "code": "dynamic_bytes",
+      "by": "tool"
+     },
+     {
+      "slot": "extcodesize() in isContract",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "IERC721Receiver(to).onERC721Received()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0xe9ad22e1c924f02e59e96d9eda34e909827d3c154be7add1fc9c059a7d188d43",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 263,
+     "file": "StakefishERC721Wrapper.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "CALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "VVET9_334e6a15::VVET9.withdraw(uint256)",
+   "case_id": "VVET9_334e6a15::VVET9.withdraw(uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "contracts/VVET9.sol:948:33",
+     "file": "contracts/VVET9.sol",
+     "line": 32,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "contracts/VVET9.sol:948:33",
+     "file": "contracts/VVET9.sol",
+     "line": 32,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": true
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 1,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "eth_transfer"
+   ],
+   "revert_stmt": "payable(msg.sender).transfer(wad)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "withdraw",
+    "file": "contracts/VVET9.sol",
+    "first_line": 29,
+    "text": "function withdraw(uint256 wad) public {\n        require(vetBalance(msg.sender) >= wad);\n        removeVET(msg.sender, wad);\n        payable(msg.sender).transfer(wad);\n        emit Withdrawal(msg.sender, wad);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "VVET9",
+      "file": "contracts/VVET9.sol",
+      "first_line": 29,
+      "text": "function withdraw(uint256 wad) public {\n        require(vetBalance(msg.sender) >= wad);\n        removeVET(msg.sender, wad);\n        payable(msg.sender).transfer(wad);\n        emit Withdrawal(msg.sender, wad);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.timestamp": 1700000000
+    },
+    "params": [
+     {
+      "name": "wad",
+      "type": "uint256",
+      "value": 10
+     }
+    ],
+    "state": [
+     {
+      "path": "users[sender].balance",
+      "value": 20
+     },
+     {
+      "path": "users[sender].lastUpdatedTime",
+      "value": 1
+     },
+     {
+      "path": "users[sender].energy",
+      "value": 30
+     }
+    ],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {
+    "users[msg.sender].lastUpdatedTime": {
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "contracts/StakingModel.sol",
+      "line": 69,
+      "src": "contracts/StakingModel.sol:1746:286"
+     },
+     "op": ">",
+     "c": 0,
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 44,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x10000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 69,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x10000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 70,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x10000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 71,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x10000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 71,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x10000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 71,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x10000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 71,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x10000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 78,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x10000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": true,
+     "by_env_code": false
+    },
+    {
+     "line": 39,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x6553f1000000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": true,
+     "by_env_code": false
+    },
+    {
+     "line": 40,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x6553f1000000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": true,
+     "by_env_code": false
+    },
+    {
+     "line": 40,
+     "file": "contracts/StakingModel.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+     "value": "0x6553f1000000000000000000000000001e00000000000000000000000014",
+     "in_case": true,
+     "written_before": true,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 32,
+     "file": "contracts/VVET9.sol",
+     "to": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+     "op": "CALL"
+    }
+   ],
+   "carried": false
+  },
+  {
+   "function_id": "ValidationLogic_2b370493::ValidationLogic.validateSetUseReserveAsCollateral(struct DataTypes.ReserveCache,uint256)",
+   "case_id": "ValidationLogic_2b370493::ValidationLogic.validateSetUseReserveAsCollateral(struct DataTypes.ReserveCache,uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "revert_location": {
+     "id": "protocol/libraries/logic/ValidationLogic.sol:13476:46",
+     "file": "protocol/libraries/logic/ValidationLogic.sol",
+     "line": 448,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "protocol/libraries/logic/ValidationLogic.sol:13476:46",
+     "file": "protocol/libraries/logic/ValidationLogic.sol",
+     "line": 448,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 4,
+   "case_completeness": "full",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "require(isActive, Errors.VL_NO_ACTIVE_RESERVE)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "validateSetUseReserveAsCollateral",
+    "file": "protocol/libraries/logic/ValidationLogic.sol",
+    "first_line": 442,
+    "text": "function validateSetUseReserveAsCollateral(\n    DataTypes.ReserveCache memory reserveCache,\n    uint256 userBalance\n  ) internal pure {\n    (bool isActive, , , , bool isPaused) = reserveCache.reserveConfiguration.getFlags();\n\n    require(isActive, Errors.VL_NO_ACTIVE_RESERVE);\n    require(!isPaused, Errors.VL_RESERVE_PAUSED);\n    require(userBalance > 0, Errors.VL_UNDERLYING_BALANCE_NOT_GREATER_THAN_0);\n  }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "ValidationLogic",
+      "file": "protocol/libraries/logic/ValidationLogic.sol",
+      "first_line": 442,
+      "text": "function validateSetUseReserveAsCollateral(\n    DataTypes.ReserveCache memory reserveCache,\n    uint256 userBalance\n  ) internal pure {\n    (bool isActive, , , , bool isPaused) = reserveCache.reserveConfiguration.getFlags();\n\n    require(isActive, Errors.VL_NO_ACTIVE_RESERVE);\n    require(!isPaused, Errors.VL_RESERVE_PAUSED);\n    require(userBalance > 0, Errors.VL_UNDERLYING_BALANCE_NOT_GREATER_THAN_0);\n  }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "reserveCache",
+      "type": "struct DataTypes.ReserveCache",
+      "fields": [
+       {
+        "path": "reserveCache.currScaledVariableDebt",
+        "slot": "reserveCache.currScaledVariableDebt",
+        "value": 10
+       },
+       {
+        "path": "reserveCache.nextScaledVariableDebt",
+        "slot": "reserveCache.nextScaledVariableDebt",
+        "value": 20
+       },
+       {
+        "path": "reserveCache.currPrincipalStableDebt",
+        "slot": "reserveCache.currPrincipalStableDebt",
+        "value": 30
+       },
+       {
+        "path": "reserveCache.currAvgStableBorrowRate",
+        "slot": "reserveCache.currAvgStableBorrowRate",
+        "value": 40
+       },
+       {
+        "path": "reserveCache.currTotalStableDebt",
+        "slot": "reserveCache.currTotalStableDebt",
+        "value": 50
+       },
+       {
+        "path": "reserveCache.nextAvgStableBorrowRate",
+        "slot": "reserveCache.nextAvgStableBorrowRate",
+        "value": 60
+       },
+       {
+        "path": "reserveCache.nextTotalStableDebt",
+        "slot": "reserveCache.nextTotalStableDebt",
+        "value": 70
+       },
+       {
+        "path": "reserveCache.currLiquidityIndex",
+        "slot": "reserveCache.currLiquidityIndex",
+        "value": 80
+       },
+       {
+        "path": "reserveCache.nextLiquidityIndex",
+        "slot": "reserveCache.nextLiquidityIndex",
+        "value": 90
+       },
+       {
+        "path": "reserveCache.currVariableBorrowIndex",
+        "slot": "reserveCache.currVariableBorrowIndex",
+        "value": 100
+       },
+       {
+        "path": "reserveCache.nextVariableBorrowIndex",
+        "slot": "reserveCache.nextVariableBorrowIndex",
+        "value": 110
+       },
+       {
+        "path": "reserveCache.currLiquidityRate",
+        "slot": "reserveCache.currLiquidityRate",
+        "value": 120
+       },
+       {
+        "path": "reserveCache.currVariableBorrowRate",
+        "slot": "reserveCache.currVariableBorrowRate",
+        "value": 130
+       },
+       {
+        "path": "reserveCache.reserveFactor",
+        "slot": "reserveCache.reserveFactor",
+        "value": 140
+       },
+       {
+        "path": "reserveCache.reserveConfiguration.data",
+        "slot": "reserveCache.reserveConfiguration.data",
+        "value": 150
+       },
+       {
+        "path": "reserveCache.aTokenAddress",
+        "slot": "reserveCache.aTokenAddress",
+        "value": "a1"
+       },
+       {
+        "path": "reserveCache.stableDebtTokenAddress",
+        "slot": "reserveCache.stableDebtTokenAddress",
+        "value": "a2"
+       },
+       {
+        "path": "reserveCache.variableDebtTokenAddress",
+        "slot": "reserveCache.variableDebtTokenAddress",
+        "value": "a3"
+       },
+       {
+        "path": "reserveCache.reserveLastUpdateTimestamp",
+        "slot": "reserveCache.reserveLastUpdateTimestamp",
+        "value": 160
+       },
+       {
+        "path": "reserveCache.stableDebtLastUpdateTimestamp",
+        "slot": "reserveCache.stableDebtLastUpdateTimestamp",
+        "value": 170
+       }
+      ]
+     },
+     {
+      "name": "userBalance",
+      "type": "uint256",
+      "value": 1
+     }
+    ],
+    "state": [],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {
+    "userBalance": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "protocol/libraries/logic/ValidationLogic.sol",
+      "line": 450,
+      "src": "protocol/libraries/logic/ValidationLogic.sol:13578:73"
+     },
+     "op": ">",
+     "c": 0,
+     "truth": true
+    }
+   },
+   "sloads": [],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "VotingPower_075486e9::VotingPower.setTokenRegistry(address)",
+   "case_id": "VotingPower_075486e9::VotingPower.setTokenRegistry(address)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "only owner",
+    "revert_location": {
+     "id": "VotingPower.sol:454:46",
+     "file": "VotingPower.sol",
+     "line": 23,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "VotingPower.sol:454:46",
+     "file": "VotingPower.sol",
+     "line": 23,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": false,
+   "E2": false,
+   "guard_prefix_len": 0,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "yul"
+   ],
+   "revert_stmt": "require(msg.sender == app.owner, \"only owner\")",
+   "enclosing": {
+    "kind": "ModifierDefinition",
+    "name": "onlyOwner",
+    "file": "VotingPower.sol",
+    "first_line": 21,
+    "text": "modifier onlyOwner {\n        AppStorage storage app = VotingPowerStorage.appStorage();\n        require(msg.sender == app.owner, \"only owner\");\n        _;\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "VotingPower",
+      "file": "VotingPower.sol",
+      "first_line": 102,
+      "text": "function setTokenRegistry(address registry) public onlyOwner {\n        AppStorage storage app = VotingPowerStorage.appStorage();\n        app.tokenRegistry = ITokenRegistry(registry);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [
+     {
+      "name": "registry",
+      "type": "address",
+      "value": "a1"
+     }
+    ],
+    "state": [],
+    "externals": [],
+    "unfilled": []
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": 23,
+     "file": "VotingPower.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x6d6a6fc321e0562f469846e9b1d74d90faeed9d71336854ad7fe2be150ff9f22",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "VotingPower_075486e9::VotingPower.stake(uint256)",
+   "case_id": "VotingPower_075486e9::VotingPower.stake(uint256)#B0",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "revert_location": {
+     "id": "VotingPower.sol:3437:86",
+     "file": "VotingPower.sol",
+     "line": 152,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "VotingPower.sol:3437:86",
+     "file": "VotingPower.sol",
+     "line": 152,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": false,
+   "guard_prefix_len": 4,
+   "case_completeness": "unsupported",
+   "case_unsupported_reasons": [
+    "yul"
+   ],
+   "revert_stmt": "require(app.edenToken.balanceOf(msg.sender) >= amount, \"VP::stake: not enough tokens\")",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "stake",
+    "file": "VotingPower.sol",
+    "first_line": 149,
+    "text": "function stake(uint256 amount) external nonReentrant {\n        AppStorage storage app = VotingPowerStorage.appStorage();\n        require(amount > 0, \"VP::stake: cannot stake 0\");\n        require(app.edenToken.balanceOf(msg.sender) >= amount, \"VP::stake: not enough tokens\");\n        require(app.edenToken.allowance(msg.sender, address(this)) >= amount, \"VP::stake: must approve tokens before staking\");\n\n        _stake(msg.sender, address(app.edenToken), amount, amount);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "VotingPower",
+      "file": "VotingPower.sol",
+      "first_line": 149,
+      "text": "function stake(uint256 amount) external nonReentrant {\n        AppStorage storage app = VotingPowerStorage.appStorage();\n        require(amount > 0, \"VP::stake: cannot stake 0\");\n        require(app.edenToken.balanceOf(msg.sender) >= amount, \"VP::stake: not enough tokens\");\n        require(app.edenToken.allowance(msg.sender, address(this)) >= amount, \"VP::stake: must approve tokens before staking\");\n\n        _stake(msg.sender, address(app.edenToken), amount, amount);\n    }"
+     },
+     {
+      "contract": "VotingPower",
+      "file": "VotingPower.sol",
+      "first_line": 163,
+      "text": "function stake(address token, uint256 amount) external nonReentrant {\n        IERC20 lptoken = IERC20(token);\n        require(amount > 0, \"VP::stake: cannot stake 0\");\n        require(lptoken.balanceOf(msg.sender) >= amount, \"VP::stake: not enough tokens\");\n        require(lptoken.allowance(msg.sender, address(this)) >= amount, \"VP::stake: must approve tokens before staking\");\n\n        AppStorage storage app = VotingPowerStorage.appStorage();\n        address tokenFormulaAddress = app.tokenRegistry.tokenFormulas(token);\n        require(tokenFormulaAddress != address(0), \"VP::stake: token not supported\");\n\n        IVotingPowerFormula tokenFormula = IVotingPowerFormula(tokenFormulaAddress);\n        uint256 votingPower = tokenFormula.convertTokensToVotingPower(amount);\n        _stake(msg.sender, token, amount, votingPower);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {
+     "block.number": 18000000,
+     "address(this).balance": 10
+    },
+    "params": [
+     {
+      "name": "amount",
+      "type": "uint256",
+      "value": 1
+     }
+    ],
+    "state": [
+     {
+      "path": "_status",
+      "value": 3
+     }
+    ],
+    "externals": [],
+    "unfilled": [
+     {
+      "slot": "extcodesize() in isContract",
+      "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+      "code": "yul_world_read",
+      "by": "tool"
+     },
+     {
+      "slot": "target.call",
+      "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+      "code": "lowlevel_result",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {
+    "_status": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "lib/ReentrancyGuardUpgradeable.sol",
+      "line": 56,
+      "src": "lib/ReentrancyGuardUpgradeable.sol:537:63"
+     },
+     "op": "!=",
+     "c": 2,
+     "truth": true
+    },
+    "amount": {
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "VotingPower.sol",
+      "line": 151,
+      "src": "VotingPower.sol:3379:48"
+     },
+     "op": ">",
+     "c": 0,
+     "truth": true
+    }
+   },
+   "sloads": [
+    {
+     "line": 56,
+     "file": "lib/ReentrancyGuardUpgradeable.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x1",
+     "value": "0x3",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 152,
+     "file": "VotingPower.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x6d6a6fc321e0562f469846e9b1d74d90faeed9d71336854ad7fe2be150ff9f21",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": false
+    }
+   ],
+   "env_calls": [],
+   "carried": false
+  },
+  {
+   "function_id": "YVaultAssetProxy_9f459ee0::YVaultAssetProxy._deposit()",
+   "case_id": "YVaultAssetProxy_9f459ee0::YVaultAssetProxy._deposit()#B0",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "revert_location": {
+     "id": "YVaultAssetProxy.sol:3103:38",
+     "file": "YVaultAssetProxy.sol",
+     "line": 139,
+     "kind": "ExpressionStatement"
+    },
+    "revert_at_top": {
+     "id": "YVaultAssetProxy.sol:3103:38",
+     "file": "YVaultAssetProxy.sol",
+     "line": 139,
+     "kind": "ExpressionStatement"
+    },
+    "cause": "target_on_env_value",
+    "env_call_in_revert_stmt": false
+   },
+   "E1": true,
+   "E2": true,
+   "guard_prefix_len": 0,
+   "case_completeness": "partial",
+   "case_unsupported_reasons": [],
+   "revert_stmt": "_setReserves(0, shares - neededShares)",
+   "enclosing": {
+    "kind": "FunctionDefinition",
+    "name": "_deposit",
+    "file": "YVaultAssetProxy.sol",
+    "first_line": 114,
+    "text": "function _deposit() internal override returns (uint256, uint256) {\n\n        (uint256 localUnderlying, uint256 localShares) = _getReserves();\n\n        uint256 amount = token.balanceOf(address(this)) - localUnderlying;\n\n        if (localUnderlying != 0 || localShares != 0) {\n            amount -= 1;\n        }\n\n\n\n        uint256 yearnTotalSupply = vault.totalSupply();\n        uint256 yearnTotalAssets = vault.totalAssets();\n        uint256 neededShares = (amount * yearnTotalSupply) / yearnTotalAssets;\n\n        if (localShares > neededShares) {\n\n            _setReserves(localUnderlying + amount, localShares - neededShares);\n\n            return (neededShares, amount);\n        }\n\n        uint256 shares = vault.deposit(localUnderlying + amount, address(this));\n\n        _setReserves(0, shares - neededShares);\n\n        return (neededShares, amount);\n    }"
+   },
+   "target_function": {
+    "match": "contract",
+    "defs": [
+     {
+      "contract": "YVaultAssetProxy",
+      "file": "YVaultAssetProxy.sol",
+      "first_line": 114,
+      "text": "function _deposit() internal override returns (uint256, uint256) {\n\n        (uint256 localUnderlying, uint256 localShares) = _getReserves();\n\n        uint256 amount = token.balanceOf(address(this)) - localUnderlying;\n\n        if (localUnderlying != 0 || localShares != 0) {\n            amount -= 1;\n        }\n\n\n\n        uint256 yearnTotalSupply = vault.totalSupply();\n        uint256 yearnTotalAssets = vault.totalAssets();\n        uint256 neededShares = (amount * yearnTotalSupply) / yearnTotalAssets;\n\n        if (localShares > neededShares) {\n\n            _setReserves(localUnderlying + amount, localShares - neededShares);\n\n            return (neededShares, amount);\n        }\n\n        uint256 shares = vault.deposit(localUnderlying + amount, address(this));\n\n        _setReserves(0, shares - neededShares);\n\n        return (neededShares, amount);\n    }"
+     }
+    ]
+   },
+   "case_input": {
+    "sender": "sender",
+    "value": 0,
+    "context": {},
+    "params": [],
+    "state": [
+     {
+      "path": "vault",
+      "value": "a1"
+     },
+     {
+      "path": "reserveUnderlying",
+      "value": 10
+     },
+     {
+      "path": "reserveShares",
+      "value": 20
+     },
+     {
+      "path": "token",
+      "value": "a2"
+     }
+    ],
+    "externals": [
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "token.balanceOf()",
+      "value": 30,
+      "call": {
+       "receiver": "token",
+       "receiver_address": "a2",
+       "function": "balanceOf",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "balanceOf(address)",
+         "0x70a08231"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "vault.totalAssets()",
+      "value": 40,
+      "call": {
+       "receiver": "vault",
+       "receiver_address": "a1",
+       "function": "totalAssets",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "totalAssets()",
+         "0x01e1d114"
+        ]
+       ]
+      }
+     },
+     {
+      "group": "CG2",
+      "sites": 1,
+      "slot": "vault.totalSupply()",
+      "value": 50,
+      "call": {
+       "receiver": "vault",
+       "receiver_address": "a1",
+       "function": "totalSupply",
+       "returns": null,
+       "args": "any",
+       "selectors": [
+        [
+         "totalSupply()",
+         "0x18160ddd"
+        ]
+       ]
+      }
+     }
+    ],
+    "unfilled": [
+     {
+      "slot": "balanceOf",
+      "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+      "code": "whole_mapping",
+      "by": "generator"
+     },
+     {
+      "slot": "vault.deposit()",
+      "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+      "code": "nonview_return",
+      "by": "tool"
+     }
+    ]
+   },
+   "base_point_centers": {},
+   "sloads": [
+    {
+     "line": 213,
+     "file": "YVaultAssetProxy.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x8",
+     "value": "0x140000000000000000000000000000000a",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": 213,
+     "file": "YVaultAssetProxy.sol",
+     "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+     "slot": "0x8",
+     "value": "0x140000000000000000000000000000000a",
+     "in_case": true,
+     "written_before": false,
+     "by_env_code": false
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4d",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010002",
+     "slot": "0x5a4b5a23878ba6ee491f9a28f5017dfea448eab66b18695978b267a0cc01ff4e",
+     "value": "0x1e",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xc3fe8ca2aadb3559d86d5846607316f9ec18d2c2eea46bc4b258144b2be9b210",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xc3fe8ca2aadb3559d86d5846607316f9ec18d2c2eea46bc4b258144b2be9b211",
+     "value": "0x32",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xa16ca1b9da3df9506b0ce2e2c600c6b541a84be41f3e2a7d8b6cc1ffb0f17da6",
+     "value": "0x1",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0xa16ca1b9da3df9506b0ce2e2c600c6b541a84be41f3e2a7d8b6cc1ffb0f17da7",
+     "value": "0x28",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    },
+    {
+     "line": null,
+     "file": null,
+     "address": "0x0000000000000000000000000000000000010001",
+     "slot": "0x23415ba528311f0974c8fd0be670359082c70a46c0ffdb49608cae005d9efebe",
+     "value": "0x0",
+     "in_case": false,
+     "written_before": false,
+     "by_env_code": true
+    }
+   ],
+   "env_calls": [
+    {
+     "line": 118,
+     "file": "YVaultAssetProxy.sol",
+     "to": "0x0000000000000000000000000000000000010002",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 126,
+     "file": "YVaultAssetProxy.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 127,
+     "file": "YVaultAssetProxy.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "STATICCALL"
+    },
+    {
+     "line": 137,
+     "file": "YVaultAssetProxy.sol",
+     "to": "0x0000000000000000000000000000000000010001",
+     "op": "CALL"
+    }
+   ],
+   "carried": false
+  }
+ ]
+}

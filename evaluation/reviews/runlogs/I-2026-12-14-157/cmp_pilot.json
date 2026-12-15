@@ -1,0 +1,69 @@
+{
+ "counts": {
+  "same": 97,
+  "diff": 3
+ },
+ "changed": [
+  {
+   "case_id": "AniaLottery_2f084b1e::AniaLottery.withdraw()#B0",
+   "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|3684:114:1",
+   "paths": [
+    {
+     "path": "eth_transfer",
+     "b15": [
+      [
+       "transfer",
+       "address(msg.sender).transfer(address(this).balance)"
+      ]
+     ],
+     "b16": [
+      [
+       "transfer",
+       "payable(msg.sender).transfer(address(this).balance)"
+      ]
+     ]
+    }
+   ],
+   "only_receiver_address": false
+  },
+  {
+   "case_id": "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.work()#B0",
+   "definition_id": "QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee|QuillAudits-Yearn Finance-ySwaps/hardhat-monorepo-ecc0b5147992b34c315e08af170ceb4a5fe071ee/packages/strategies-keep3r/contracts-no-compile/keep3r/Keep3rV2OracleFactory.sol|Keep3rV2OracleFactory|10621:157:0",
+   "paths": [
+    {
+     "path": "baseline.externals_without_address",
+     "b15": 1,
+     "b16": 0
+    },
+    {
+     "path": "externals.IKeep3rV1Helper().getQuoteLimit().call.receiver_address",
+     "b15": null,
+     "b16": "a4"
+    }
+   ],
+   "only_receiver_address": false
+  },
+  {
+   "case_id": "Staking_ee890a71::Staking.unstake(address)#B0",
+   "definition_id": "Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f|Hacken-ZIXXAR INTERNATIONAL DISTRIBUTION SRL/staking-smart-contracts-e6ba771bba2a1e2c438202e246c963da2f3aa00f/Staking.sol|Staking|1614:138:0",
+   "paths": [
+    {
+     "path": "eth_transfer",
+     "b15": [
+      [
+       "transfer",
+       "address(delegator).transfer(amount)"
+      ]
+     ],
+     "b16": [
+      [
+       "transfer",
+       "payable(delegator).transfer(amount)"
+      ]
+     ]
+    }
+   ],
+   "only_receiver_address": false
+  }
+ ]
+}

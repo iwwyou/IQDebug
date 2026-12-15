@@ -4342,3 +4342,154 @@ CLAUDE.md 28bcab695792 -> 498728a09d06 (before/ 사본: runlogs/I-2026-12-14-150
 8. 남은 것.
    - CLAUDE.md 의 test_address_input 설명("msg.sender 빈칸 = 기호 호출자 101 기록")이 낡았다. 고침은 구현 세션 창에서 사용자 직접 승인 뒤에 한다(검증 세션 전달은 승인이 아님).
    - 엔진 끝 01:1x. 남은 프로세스 없음.
+
+### I-2026-12-14-155 덧붙임 (VERIFY_I-2026-12-14-155 §1 반영, 01:2x)
+
+- 미룬 것 하나: StaticCFGFactory 주석의 "require(msg.sender == owner) 가 빈칸이어도 늘 거짓" 은 owner 가 정해진 주소일 때의 이야기다.
+  DECISIONS 26-3 처럼 "관리자 주소만 넣고 호출자를 비우면" 으로 맞춘다.
+- 지금 고치지 않는 이유: 엔진 지문(Dependencies/registry.py engine_fingerprint)은 Analyzer/ 의 .py 바이트 전체를 해시한다.
+  그래서 주석만 고쳐도 deps 가 StaleBuild 가 되어 재빌드(약 7 분)가 다시 필요하다. 00:30 빌드를 baseline 이 쓰도록 둔다.
+- 다음 엔진 고침 때 함께 고친다(검증 세션 동의).
+- CLAUDE.md 시험 목록 고침은 사용자 직접 승인을 기다린다.
+
+## I-2026-12-14-156 — tv6 새 결함 종류 후보 둘 진단 (가) IFace() 수신자 칸 (나) 인터페이스 캐스트 자기 호출 (2026-12-16 01:3x–02:0x, 엔진 사용 없음 — 코드 읽기·solc AST 정적 조사만)
+
+요청: 검증 세션(27-45 (아) 실패 목록 전달). 케이스는 baselines/tuning/cases_tuning_v6 의 지목된 두 파일만 열었다(manifest a51737277f12, d2-b.16, HEAD e640ca5). 생성기·엔진 코드는 고치지 않았다.
+폴더: evaluation/reviews/runlogs/I-2026-12-14-156/ (scan_recv.py b6408dc2e42d, run_recv.py 67714a1cc1f1, recv_static.json 1ebef2a070e5, recv_rows.json e6729e03bc0b, run_recv.log 112e63d616d8 — 11 묶음 rc=0).
+
+(가) CompoundLens.cTokenMetadataAll — 칸 "EIP20Interface().decimals()", 하네스 H2 cg2_callsite_unresolved
+1. 칸 이름은 정한 규칙이다(결함 아님). DECISIONS 8(SLOTS §8, 2026-11-27 사용자 결정)과 Interpreter/Semantics/IReturnKey.py 머리말에 있다.
+   - 규칙: 수신자 식에 형변환이 아닌 호출이 섞이면 키는 IFace().f() 이고, 인자는 키에 넣지 않는다(receiver_key: has_method_call → f"{iface}()").
+   - DECISIONS 23 은 입력 문법이 캐스트 중첩(varRef·캐스트)을 받는다는 것이다. 호출식 인자는 원래 키에 남지 않는다.
+   - 그래서 이 꼴의 칸은 "그 인터페이스의 f 호출 중 원문 키로 이름 붙지 않는 것 전부" 를 덮는다(서로 다른 수신자를 하나로 묶는 것이 설계).
+2. 묶임 문제는 27-35·27-37 (1)이 막도록 되어 있다. 반복마다 바뀌거나 지점마다 다른 수신자·인자를 덮는 칸은 생성기가 비운다(ireturn_varying_args, ⊤).
+   이 함수에서 그것이 적용되지 않은 것은 생성기 결함이다(27-37 (1) 적용 누락). 원인 둘:
+   - 원인 1(키 꼴 어긋남): 생성기는 AST 쪽 외부 호출 정보(ast_conds._note_external 의 iface_calls → varying_iface_keys·iface_args·recv_resolved·recv_written)를 원문 키로 모은다.
+     원문 키는 _raw(base) + ".f()" = "EIP20Interface(cErc20.underlying()).decimals()" 이다.
+     make_cases._varying_ireturn 은 이것을 엔진 칸 키 "EIP20Interface().decimals()" 와 맞춰 본다. 그래서 IFace() 꼴 칸에는 이 정보가 하나도 닿지 않는다.
+   - 원인 2(반복 판정이 callee 지역 별칭을 따라가지 않음): 수신자 cErc20 은 callee cTokenMetadata 의 지역 변수다(CErc20(address(cToken)), cToken = 호출 쪽 cTokens[i]).
+     _names 는 callee 파라미터만 호출 쪽 인자로 바꾸고 지역 변수 초기식은 따라가지 않는다. _loop_written 은 반복 문장 안의 이름(i, res)만 본다.
+     그래서 키가 맞아도 loop_varying 이 거짓이다.
+3. 반복 밖의 같은 꼴(수신자가 실행 중에만 정해짐)의 H2 실패는 27-37 (3)(하네스가 처리, 못 하면 명시적 실패)에 해당하는 기록된 처리다.
+   이 함수는 반복 안이라 (1)이 먼저 적용되어 ⊤ 로 비었어야 한다. 그러면 하네스가 mock 을 놓을 필요가 없다.
+4. 정적 규모(선정 2,653 함수, 엔진 없음, AST 걸음 — 대상·modifier·callee 폐포).
+   - 수신자에 호출이 섞인 interface 호출이 있는 함수 30. 그중 view·pure 이고 결과를 쓰는 것(IReturn 칸 후보) 26.
+   - 그 자리가 반복 안인 함수 2(위쪽 근사). 이 함수(CompoundLens.sol 74 행)와 다른 하나다.
+     다른 하나는 lps().isBlocked(counterToken(), _holders[i]) 이다. 수신자는 같지만 인자가 반복마다 바뀐다(27-35).
+     생성기 원문 키 "lps().isBlocked()" ≠ 엔진 키 "ILiquidityProtectionService().isBlocked()" 라서 원인 1 만으로 같은 누락이 난다.
+   - 한 함수 안에서 원문이 다른 둘 이상의 지점이 한 IFace().f() 칸으로 묶이는 함수 0. 지점 사이 묶임이 실제로 생기는 함수는 이 데이터셋에 없다.
+5. 고친다면 생성기만 고친다(엔진·키 규칙은 그대로).
+   - AST 쪽 호출 정보의 키를 엔진 규칙과 같게 만든다: 수신자에 형변환 아닌 호출이 있으면 "IFace().f()".
+   - 반복 판정에서 수신자·인자의 지역 변수를 초기식으로 따라간다(callee 지역 포함).
+   - 같은 IFace() 키로 묶인 지점들의 수신자 원문이 다르면 varying 으로 본다.
+   - 영향은 많아야 2 함수다. 판단(결함으로 고칠지, 한계로 둘지)은 검증 세션·사용자 몫이다.
+
+(나) TimeLock.release — BEP(address(this)).transfer(msg.sender, amount)
+1. 엔진은 I(address(this)).f() 를 this.f() 와 같게 다루지 않는다(코드 읽기, 엔진 실행 없음).
+   - this.f() 는 Engine 1616–1622 이 대상 인스턴스의 f 로 들어가 this 프레임(msg.sender = this, msg.value = 0)으로 해석한다(KNOWN_ISSUES I17, test_this_context).
+   - I(address(this)).f() 는 Evaluation.evaluate_function_call_context 의 interface 호출 길을 탄다. 순서는 _ireturn_lookup(칸 없으면 통과) → _lookup_interface_return(선언 반환 타입의 ⊤) 이다.
+     수신자가 this 인지 보지 않는다. 그래서 다른 인스턴스로 보는 것과 같다: 들어가지 않고, 상태 효과·revert 가 없다.
+   - 이 함수에서는 transfer 가 nonpayable 이고 결과를 버린다. 그래서 IReturn 칸도 nonview_return 사유도 생기지 않는다.
+2. 건전성(이 꼴에서만).
+   - 실제 BEP20.transfer(CitrusToken.sol 45–51)는 msg.sender = 대상 자신으로 돈다.
+     require(balances[this] >= _amount && _amount > 0 && 넘침 검사)로 revert 할 수 있고, balances[this]·balances[호출자]를 바꾼다.
+   - IQDebug 는 이 호출을 정상 통과·상태 불변으로 해석한다. 그래서 입력이 그 require 를 어기면 실제는 revert 인데 IQDebug 는 normal 을 낸다.
+     호출 뒤 balances 도 실제 값을 포함하지 않는다. 대상 자신의 storage 에 닿는 효과라 "다른 인스턴스 상태는 ⊤" 한계(27-34)로 덮이지 않는다.
+   - 기록된 한계가 아니다. DECISIONS 31 은 하네스가 self 수신자 IReturn 행(view 반환)을 지원하지 않는다는 것이다. 엔진 의미나 칸 도출은 다루지 않는다.
+     KNOWN_ISSUES·DECISIONS 에 이 엔진 동작을 적은 곳이 없다(검색 "(address(this))").
+3. 칸 도출·completeness.
+   - 엔진이 들어가지 않으므로 칸 도출이 balances[address(this)]·balances[msg.sender] 를 내지 않는다. 엔진과 칸 도출은 서로 맞는다.
+   - 그러나 생성기는 contract 타입 수신자에는 contract_receiver_return 빈칸 행을 남기면서(27-34), interface 캐스트 자기 호출에는 아무 행도 남기지 않는다. 그래서 completeness full 은 과대 보고다.
+   - baseline 은 실제로 대상 코드를 돌려 기본값 0 의 balances[this] 로 revert 했다(검증 세션 전달). 두 쪽이 다른 실행을 본다.
+4. 정적 규모(같은 조사).
+   - 형변환을 벗긴 수신자가 this 인 interface 호출이 있는 함수 2.
+     - 하나는 nonview(이 함수).
+     - 다른 하나는 view 결과 사용이다. DECISIONS 31 의 NFTPermit.permit 꼴로 보인다(같은 수치 1 — 함수 이름은 확인하지 않았다).
+   - 같은 꼴의 contract 타입 호출 0.
+5. 선택지(코어 — 엔진 Interpreter — 라 사용자 결정).
+   - A(추천, 근본 수정): 엔진이 수신자를 형변환을 벗겨 this 로 확인하면 this.f() 와 같은 길(대상 인스턴스의 f, this 프레임)로 해석한다.
+     그러면 칸 도출이 callee 의 상태 읽기를 칸으로 낸다. 하네스도 실제 자기 호출을 그대로 돌려 두 쪽이 맞는다.
+     DECISIONS 31 의 view 꼴도 IReturn 행이 아니게 되어 그 한계가 함께 풀린다.
+     영향 2 함수, 엔진 고침 뒤 deps 재빌드·회귀·250 비교가 필요하다.
+   - B(한계): 엔진은 그대로 두고 생성기가 빈칸 행(새 사유, by tool)을 남겨 partial 로 둔다. KNOWN_ISSUES 에 엔진 동작을 적는다.
+
+## I-2026-12-14-157 — 사용자 결정 셋: 자기 캐스트 호출 = this.f()(엔진, D2-47) · 생성기 d2-b.17 키 맞추기(27-66) · cg2_value_conflict 한계(27-67) (2026-12-16 02:1x–03:1x, 사용자 병행 작업 중 — 시간 측정 아님)
+
+결정(검증 세션 전달, 2026-12-16 02시대, 사용자 직접 답):
+- (나) "엔진 고침 (추천)" — 형변환을 벗긴 수신자가 this 면 this.f() 와 같이 해석. 코어 수정 승인.
+- (가) "생성기 고침 (추천)" — 생성기의 칸 이름을 엔진 규칙 하나로 맞추는 일반 고침(꼴별 대응 아님).
+- (다) "한계로 기록 (추천)".
+폴더: evaluation/reviews/runlogs/I-2026-12-14-157/ (before/, i157.diff 39090221f3dc, build_deps.*, check_ids.json·check_walk.py·check_walk.out c4a74853d070, run_gen.sh c1211819bca2, cmp_b157.py 370075089c1f, cases_*_b157, cmp_*, regress_after/).
+
+1. 설계 메모 evaluation/SELF_CAST_CALL_DESIGN.md f52da6f702dd (§1 판정, §2 엔진, §3 칸 도출, §4·§5 생성기, §6 시험).
+
+2. 엔진(코어, 승인).
+   - Interpreter/Semantics/IReturnKey.py 4aec8c6ca6cb: self_cast_receiver(e, type_names) 를 새로 두었다.
+     - 형변환(TypeConversion·호출 모양 캐스트·PayableFunctionCallContext, 한 인자)과 괄호를 벗겨 식별자 this 면 참이다. 형변환이 하나 이상 있어야 한다.
+     - 정적 꼴만 본다. I(self) 처럼 변수에 담은 것은 보지 않는다.
+   - Interpreter/Semantics/Evaluation.py 8430b9a72c19: evaluate_function_call_context 에서 _ireturn_lookup 보다 먼저 이 판정을 한다.
+     참이면 evaluate_this_function_call_context(expr, variables, linearize(dispatch root)) 로 보낸다. this 프레임·D2-37 미구현 요약이 그대로 적용된다.
+   - engine_api.py 74942742b085 (칸 도출, 코어 아님): 해석과 같은 판정을 넣었다.
+     - candidates: this 갈래와 같은 후보를 낸다.
+     - follow_call: is_this 에 자기 캐스트를 더해 ext 로 들어간다.
+     - ireturn_sites: iface 를 None 으로 둔다(IReturn 지점 아님).
+     - classify: 자기 캐스트 뿌리는 IReturn 이 아니다.
+   - deps 재빌드: 02:23:16–02:30:29, 415/415 Complete, 미해소 import 0, rc=0.
+
+3. 생성기 d2-b.17 (evaluation/Dataset/ast_conds.py f575acdc64f5, base_point.py VERSION 52f748719fc8).
+   - (가) 외부 호출 키를 엔진 규칙에 맞췄다.
+     - 수신자에 형변환 아닌 호출이 있으면 키는 "<typeDescriptions contract X>().f()" 다. 판정 _has_engine_call 은 엔진처럼 payable(x) 를 호출로 센다.
+     - _raw 는 payable 형변환을 _conv_name 으로 "payable(x)" 로 적는다.
+   - (나) 반복 판정의 이름 모으기를 새 메서드 _names_v 로 했다.
+     - _names 에 더해 지역 값 별칭 _val_alias(갈래 있는 callee 반환식 _val_branchy 제외)를 초기화식과 그 치환으로 따라간다.
+     - 새 자료흐름은 아니다. 27-53·27-54 (가) 범위 안이다.
+   - (다) 자기 캐스트 판정 _self_cast 를 두었다.
+     - _this_callee 와 _note_external 이 this 와 같이 다룬다: 외부 호출 기록에서 빼고, 본문을 this 문맥으로 걷고, 미구현이면 unimplemented_call 이다.
+   - AST 확인(check_walk.out, 엔진 없음):
+     - cTokenMetadataAll: "EIP20Interface().decimals()" 가 varying 이다(comptroller.markets() 도 varying, 예전과 같음).
+     - revokeBlocked: "ILiquidityProtectionService().isBlocked()" 가 varying 이다.
+     - TimeLock.release: iface_calls 가 없고 reads 에 balances 가 있다.
+     - NFTPermit.permit: unimplemented_call:this.ownerOf() 다. 대상 선형화에 ownerOf 구현이 없어 this.f() 와 같은 D2-37 이다. 예전 self IReturn 행은 없다.
+
+4. 시험.
+   - 새 temp/test_self_cast_call.py 29e2e91f4cc7: ALL PASSED(deps 불필요, 02:2x).
+     - 1: viaThis·viaIface·viaPayable 이 bal=3 이면 revert_only·t1 ⊥, bal=10 이면 t1=[5,5]·bal=[5,5] 이다. 칸은 bal StateVar 이고 IReturn 이 없다(검증 재현 꼴).
+     - 2: 결과를 버리는 문장 꼴(TimeLock.release 꼴)이 bal=3 이면 revert_only, bal=[0,10] 이면 both·출구 bal=[0,5] 이다.
+     - 3: I(self) 변수는 외부 호출 그대로다(normal_only, bal 칸 없음, t1 = 반환 ⊤). 첫 판의 기대 "bal 불변 [3,3]" 은 bal 이 이 함수의 칸이 아니라 입력이 거부된 것이라 시험 기대를 고쳤다.
+     - 4: 안쪽 msg.sender = this 이고, 복귀 뒤 msg.sender 가 복원된다.
+     - 5: view 꼴(DECISIONS 31)은 IReturn 칸이 없고 owners[…] 가 StateVar 이다. 호출자가 같으면 normal_only, 다르면 revert_only 다.
+     - 첫 실행에서 viaPayable 3 검사가 실패했다. visitor 가 payable(x) 를 PayableFunctionCallContext 호출로 만들어 판정이 벗기지 못했기 때문이다. 판정에 그 꼴을 더한 뒤 통과했다.
+   - test_gen_cases 7d358da0c07f: selfcast_part 를 더했다(6 검사, 반복 안 callee 지역 별칭 varying, 반복 밖 값 하나, 자기 캐스트 칸).
+   - 회귀 전체(I-144 run_regress.sh, 61 스크립트, 02:30:43–02:43:57): _summary.txt 2fe777215e49.
+     rc≠0 은 기존 test_slot_roundtrip 하나다. test_gen_cases 는 PASSED(468 s), test_self_cast_call 은 rc=0 이다.
+
+5. 250 재생성 비교(기준 I-155 cases_*_b155, generator·version 제외). t1b 02:44:09–02:57:37, 파일럿 02:57:37–03:08:30, 둘 다 rc=0.
+   - t1b same 148·diff 2 (cmp_t1b.json 857f3c7b181c), 파일럿 same 97·diff 3 (cmp_pilot.json b96ad2311554). 자기 캐스트 때문에 바뀐 것은 0 이다.
+   - 원인 1 — 4 케이스(Staking._unstake·unstake, TestNFT.withdrawOwner, AniaLottery.withdraw): eth_transfer 진단 글 "address(x).transfer(…)" 가 "payable(x).transfer(…)" 로 바뀌었다.
+     _raw 의 payable 고침 때문이다. 원문이 payable(…) 이라 새 글이 원문과 같다. 칸·값·completeness 는 같다.
+   - 원인 2 — 1 케이스(Keep3rV2OracleFactory.work): "IKeep3rV1Helper().getQuoteLimit()" 의 receiver_address 가 null 에서 a4 로 바뀌었다(baseline.externals_without_address 1 → 0).
+     원문은 KP3R.KPRH().getQuoteLimit(…) 이다. 키가 엔진 칸 키와 맞아 수신자를 KP3R.KPRH() 반환 칸 값(a4)으로 풀었다(27-37 (2)). 실행 수신자와 같다.
+   - 멈추고 보고한 뒤 검증 회신으로 둘 다 받아들였다: 사용자 결정 "칸 이름을 엔진 규칙 하나로 맞추는 일반 고침" 의 의도한 효과다. "같아야 한다" 는 엔진(자기 캐스트) 쪽 기대였고 그쪽 변화는 0 이다.
+
+6. 기록 — DECISIONS ea265303936e.
+   - D2-47: 자기 캐스트 = this.f().
+   - 27-66: 생성기 d2-b.17.
+   - 27-67: 한계 cg2_value_conflict, ⑦, tv2 CErc20._addReserves·tv6 CErc20.mint 2 함수, VERIFY_B-2026-12-14-46 §3·§4 (가).
+   - 31 에 갱신 덧말: 자기 캐스트 IReturn 행이 없어져 한계가 풀렸고, NFTPermit 꼴은 unimplemented_call 이 된다.
+
+7. 관찰(고치지 않음, 검증 세션 지시로 I-158 에서 규모를 셈): 엔진 IReturnKey.has_method_call 은 payable(x) 를 형변환이 아니라 호출로 본다. 그래서 IFace(payable(x)).f() 의 칸 키가 IFace().f() 가 된다. 생성기는 이를 그대로 따랐다.
+8. 엔진 끝 03:1x. 남은 프로세스 없음. CLAUDE.md 시험 목록(test_self_cast_call 추가 등)은 사용자 직접 승인을 기다린다.
+
+## I-2026-12-14-158 — DECISIONS 비교군 항목 Remix 덧말 · payable 수신자 키 규모 (2026-12-16 03:1x, 엔진 사용 없음)
+
+1. DECISIONS C 절 1(비교군)의 Remix 구절 끝에 갱신 덧말을 붙였다(문서 일, 검증 세션 전달).
+   - background(§2.2)에서는 Remix 를 이름 없이 조사 도구 인용으로만 두고, 설명은 §6 에서 한다. 이름은 §4 의 Remix 제외 사유에서 처음 나온다. 비교군에서 빼는 것은 그대로다.
+   - 출처: 사용자 "굳이 언급하지 않아도 될 것 같아 내생각에는"(논문 세션·검증 세션이 §2.2 에 'Remix, Foundry, Hardhat 을 비롯한' 을 넣자고 권한 데 대한 답), 논문 세션 P-2026-12-16-77.
+2. payable 수신자 키 규모(검증 세션 요청, I-157 7 번 관찰). 폴더 evaluation/reviews/runlogs/I-2026-12-14-158/.
+   - 파일: scan_payable.py 631142bc339a, run_payable.py 505922958437, payable_static.json 9f25647ae9cc, payable_rows.json 25da68fd6ece, run_payable.log ce574ac349e3(11 묶음 rc=0).
+   - 방법: 선정 2,653 함수, solc AST 걸음(d2-b.17), 대상·modifier·callee 폐포. interface 함수 호출의 수신자에 payable 형변환이 있고 payable 을 빼면 형변환 아닌 호출이 없는 자리(payable_only)를 셌다. 자기 캐스트는 뺐다.
+   - (1) payable_only 이고 IReturn 칸 후보(view·pure, 결과 씀)인 자리가 있는 함수: 0.
+   - (2) 그중 한 함수 안에서 같은 IFace().f() 키로 서로 다른 수신자가 묶이는 함수: 0.
+   - (3) 하네스 짝짓기(cg2_callsite)에 닿을 수 있는 함수(대상 문맥의 payable_only 후보): 0.
+   - 참고: 수신자에 payable 이 든 interface 호출은 4 자리(4 함수)뿐이다. 모두 payable_only 이지만 IReturn 후보가 아니다(nonview 이거나 결과를 버림, this 문맥 밖). 그래서 칸 키가 생기지 않는다.
+   - 판단: 엔진 규칙이 DECISIONS 23(캐스트 중첩은 원문 키)과 어긋나는 것은 맞다. 그러나 이 데이터셋에서는 영향 0 이다. 고칠지·기록만 할지는 검증 세션·사용자 몫이다.

@@ -2112,8 +2112,8 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         if _ap_is_ident(root):
             return root_class(root.identifier, frame)
         tn = getattr(root, "typeName", None)
-        if tn and tn in ext_roots:
-            return "IReturn"
+        if tn and tn in ext_roots and not IReturnKey.self_cast_receiver(root, type_names):
+            return "IReturn"                        # (I-157) 자기 캐스트 `I(address(this))` 뿌리는 외부 반환값이 아니다
         return None
 
     def label_root_name(label):
@@ -2848,7 +2848,8 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             elif _ap_is_call(cur) and _ap_is_member(cur.function):
                 recv = _ap_member_base(cur.function)
                 fname = cur.function.member
-                iface = iface_of(recv, frame)
+                # (2026-12-16, LOG_impl I-157) 자기 캐스트 수신자 `I(address(this)).f()` 는 외부 반환값이 아니다(this.f() 와 같이 본문을 따라간다 — follow_call)
+                iface = None if IReturnKey.self_cast_receiver(recv, type_names) else iface_of(recv, frame)
                 if iface is not None and evaluator is not None and \
                         evaluator._type_declares_member(iface, fname) is True:
                     key = IReturnKey.call_key(cur, iface, type_names) + \
@@ -3268,7 +3269,8 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                     pc = (getattr(ccf, "parent_cfgs", {}) or {}).get(pn) or contract_cfgs.get(pn)
                     if pc is not None and evaluator is not None:
                         out += [(g, None) for g in (evaluator.find_function_overloads_in_hierarchy(pc, member) or {}).values()]
-            elif bname == "this" and evaluator is not None and ccf is not None:
+            elif (bname == "this" or IReturnKey.self_cast_receiver(base, type_names)) and evaluator is not None and ccf is not None:
+                # (2026-12-16, LOG_impl I-157) 자기 캐스트 `I(address(this)).f()` 도 this.f() 와 같은 후보 — 해석기(Evaluation)와 같다
                 out += [(g, None) for g in (evaluator.find_function_overloads_in_hierarchy(ccf, member) or {}).values()]
             elif bname in libs:
                 out += [(g, None) for g in (libs[bname].functions.get(member) or {}).values()]
@@ -3962,7 +3964,8 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         args = list(getattr(e, "arguments", None) or [])
         named = dict(getattr(e, "named_arguments", None) or {})
         fnx = e.function
-        is_this = _ap_is_member(fnx) and getattr(_ap_member_base(fnx), "identifier", None) == "this"
+        is_this = _ap_is_member(fnx) and (getattr(_ap_member_base(fnx), "identifier", None) == "this"
+                                          or IReturnKey.self_cast_receiver(_ap_member_base(fnx), type_names))   # (I-157) 자기 캐스트도 this 프레임
         recv_e = _ap_member_base(fnx) if _ap_is_member(fnx) else None
         pre = call_site_pre(e, frame)
         for callee, recv in (type_fit(candidates(e, frame), args, frame) if not named else candidates(e, frame)):

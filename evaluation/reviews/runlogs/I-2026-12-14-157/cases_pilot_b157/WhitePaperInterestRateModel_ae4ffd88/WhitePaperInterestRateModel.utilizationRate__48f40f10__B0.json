@@ -1,0 +1,219 @@
+{
+ "case_id": "WhitePaperInterestRateModel_ae4ffd88::WhitePaperInterestRateModel.utilizationRate(uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/InterestRate/WhitePaperInterestRateModel.sol|WhitePaperInterestRateModel|598:216:1",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/InterestRate/WhitePaperInterestRateModel.sol",
+ "file": "norm_sources/WhitePaperInterestRateModel_ae4ffd88/InterestRate/WhitePaperInterestRateModel.sol",
+ "contract": "WhitePaperInterestRateModel",
+ "function": "utilizationRate",
+ "sig": "utilizationRate(uint256,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "cash",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "borrows",
+   "type": "uint256",
+   "value": 1
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "cash",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "borrows",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "InterestRate/WhitePaperInterestRateModel.sol",
+      "line": 36,
+      "src": "InterestRate/WhitePaperInterestRateModel.sol:706:51"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "cash": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "borrows": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.17",
+  "centers": {
+   "borrows": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "InterestRate/WhitePaperInterestRateModel.sol",
+     "line": 36,
+     "src": "InterestRate/WhitePaperInterestRateModel.sol:706:51"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 3,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.17",
+  "engine_commit": "e640ca5e8dd12efe42539f94504d9e2c39f2ecd7+dirty",
+  "slot_fingerprint": "b0baf4996949b549",
+  "source_sha256": {
+   "InterestRate/InterestRateModel.sol": "b6519ab59cee7b58c95be181252d108bf31c53fa2bd43eec2ec0465a28fd0cd8",
+   "InterestRate/WhitePaperInterestRateModel.sol": "b935bf293804a6fbe058bfc8f502157602b025582f16aafea960c7d80e8af174",
+   "security/Ownable.sol": "efecb27a3cd1ff9cf6de292ca376e9cce73c72f99c832d3ac8650345f36cf776"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

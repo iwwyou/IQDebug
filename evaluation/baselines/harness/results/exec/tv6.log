@@ -1,0 +1,153 @@
+cases: manifest d2-b.16, 150 케이스, manifest 밖 파일 0 개 무시
+meta: {"started": "2026-12-16T01:46:52", "argv": ["--sample", "../tuning/tuning_v6.json", "--cases", "../tuning/cases_tuning_v6", "--first", "150", "--no-perturb", "--out", "tv6"], "harness_version": {"case_v2.py": "c48b4f24ebe4", "exec_record.py": "fd48c6a9be79", "run_exec_v2.py": "551b76eb9e10", "common.py": "141a284dc6ba"}, "cases_dir": "../baselines/tuning/cases_tuning_v6", "generator": "d2-b.16", "manifest_sha256": "a51737277f129c4a0eb980de12633ecdb6162c36c0cb57ca013b76949f606904", "forge": "forge Version: 1.9.0", "anvil": "anvil Version: 1.9.0", "ctor_deps": null, "perturb": false, "sample": {"file": "../baselines/tuning/tuning_v6.json", "sha256": "4133d85cea333f40c14ad82c28148fbb68b885dbb47878febeeb872ed9792859", "n": 150}}
+[0] FixedPointMathLib.mulDivUp(uint256,uint256,uint256)#B0     OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=0
+[1] ve.balanceOfAtNFT(uint256,uint256)#B0                      OK   | normal  @None:None  E1=True E2=True stmts=38 miss=14 mocks=0
+[2] ve._burn(uint256)#B0                                       OK   | normal  @None:None  E1=True E2=True stmts=33 miss=0 mocks=0
+[3] CErc20.mint(uint256)#B0                                    BAD H2_materialize:cg2_value_conflict | None  @None:None  E1=None E2=None stmts=None miss=0 mocks=0
+[4] CErc20Delegator.delegateToViewImplementation(bytes)#B0     OK   | normal  @None:None  E1=True E2=True stmts=7 miss=1 mocks=0
+[5] CToken._setComptroller(contract ComptrollerInterface)#B0   OK   | normal  @None:None  E1=True E2=True stmts=6 miss=0 mocks=1
+[6] CToken.redeemUnderlyingInternal(uint256)#B0                BAD H3_execute:unimplemented_reached | revert __harness_unimplemented:getCas @__harness__/H.sol:8 target E1=True E2=False stmts=10 miss=0 mocks=0
+[7] Comptroller.liquidateCalculateSeizeTokens(address,address, OK   | panic 0x12 @ExponentialNoError.sol:165 target_on_env_value E1=True E2=True stmts=15 miss=0 mocks=2
+[8] Comptroller.addToMarketInternal(contract CToken,address)#B OK   | normal  @None:None  E1=True E2=True stmts=8 miss=1 mocks=0
+[9] ComptrollerG7.seizeAllowed(address,address,address,address OK   | normal  @None:None  E1=True E2=True stmts=41 miss=0 mocks=2
+[10] ComptrollerG7.addToMarketInternal(contract CToken,address) OK   | normal  @None:None  E1=True E2=True stmts=8 miss=1 mocks=0
+[11] ExponentialNoError.mul_(uint256,struct ExponentialNoError. OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=0
+[12] Comp._transferTokens(address,address,uint96)#B0            OK   | normal  @None:None  E1=True E2=True stmts=30 miss=2 mocks=0
+[13] GovernorAlpha.castVoteBySig(uint256,bool,uint8,bytes32,byt OK   | revert GovernorAlpha::castVoteBySig:  @GovernorAlpha.sol:268 target E1=True E2=False stmts=8 miss=0 mocks=0
+[14] GovernorBravoDelegate.cancel(uint256)#B0                   OK   | normal  @None:None  E1=True E2=True stmts=22 miss=6 mocks=0
+[15] GovernorBravoDelegate.castVoteInternal(address,uint256,uin OK   | revert GovernorBravo::castVoteInterna @GovernorBravoDelegate.sol:260 target_on_env_value E1=True E2=False stmts=15 miss=0 mocks=0
+[16] JumpRateModelV2.getBorrowRate(uint256,uint256,uint256)#B0  OK   | normal  @None:None  E1=True E2=True stmts=8 miss=0 mocks=0
+[17] CompoundLens.cTokenMetadataAll(contract CToken[])#B0       BAD H2_materialize:cg2_callsite_unresolved | None  @None:None  E1=None E2=None stmts=None miss=0 mocks=0
+[18] CompoundLens.getGovProposals(contract GovernorAlpha,uint25 OK   | revert  @Lens/CompoundLens.sol:251 target_on_env_value E1=True E2=True stmts=7 miss=0 mocks=1
+[19] PrimitiveEngine.checkRiskyBalance(uint256)#B0              OK   | revert  @PrimitiveEngine.sol:119 target_on_env_value E1=True E2=False stmts=7 miss=0 mocks=1
+[20] SpaceMonkey._adjustReflectBalanceRefs(address,uint256)#B0  OK   | normal  @None:None  E1=True E2=True stmts=7 miss=0 mocks=0
+[21] SpaceMonkey._transferToExcluded(address,address,uint256)#B OK   | revert Amount must be less than total @SPMK/SpaceMonkey.sol:168 target E1=True E2=True stmts=29 miss=0 mocks=0
+[22] Fixed256x18.mulf18(uint256,uint256)#B0                     OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=0
+[23] AOC_BEP.burn(uint256)#B0                                   OK   | normal  @None:None  E1=True E2=True stmts=13 miss=0 mocks=0
+[24] TokenVault.updateAuctionLength(uint256)#B0                 OK   | revert update:invalid auction length @ERC721TokenVault.sol:151 target_on_env_value E1=True E2=False stmts=2 miss=0 mocks=1
+[25] TokenVault.updateFee(uint256)#B0                           OK   | revert update:cannot increase fee thi @ERC721TokenVault.sol:160 target_on_env_value E1=True E2=False stmts=2 miss=0 mocks=1
+[26] IndexERC721.withdrawETH()#B0                               OK   | revert withdraw:not allowed @IndexERC721.sol:56 target E1=True E2=False stmts=15 miss=1 mocks=0
+[27] AniaLottery.isProjectOpen(uint256)#B0                      OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=0
+[28] BSB_StakingSoftStakers.getRewardsLeft()#B0                 OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[29] EnumerableSet._add(struct EnumerableSet.Set,bytes32)#B0    OK   | normal  @None:None  E1=True E2=True stmts=6 miss=0 mocks=0
+[30] BSB_StakingStrongStakers.withdraw(uint256)#B0              OK   | normal  @None:None  E1=True E2=True stmts=53 miss=0 mocks=1
+[31] SafeMath.add(uint256,uint256)#B0                           OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[32] CGUToken.contractFallback(address,uint256,bytes)#B0        OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=1
+[33] UniswapV2Pair._update(uint256,uint256,uint112,uint112)#B0  OK   | normal  @None:None  E1=True E2=True stmts=13 miss=0 mocks=0
+[34] ABDKMath64x64.add(int128,int128)#B0                        OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[35] ABDKMath64x64.muli(int128,int256)#B0                       OK   | normal  @None:None  E1=True E2=True stmts=21 miss=0 mocks=0
+[36] ERC20.transferFrom(address,address,uint256)#B0             OK   | normal  @None:None  E1=True E2=True stmts=17 miss=0 mocks=0
+[37] ERC721.safeTransferFrom(address,address,uint256)#B0        OK   | revert  @ERC721.sol:379 target_on_env_value E1=True E2=True stmts=30 miss=0 mocks=1
+[38] ERC721._burn(uint256)#B0                                   OK   | panic 0x11 @ERC721.sol:315 target E1=True E2=True stmts=10 miss=1 mocks=0
+[39] ARTHStablecoin._mint(address,uint256)#B0                   OK   | normal  @None:None  E1=True E2=True stmts=13 miss=0 mocks=0
+[40] ARTHStablecoin.poolMint(address,uint256)#B0                OK   | normal  @None:None  E1=True E2=True stmts=15 miss=0 mocks=0
+[41] IncentiveController.getReserves()#B0                       OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[42] IncentiveControllerRouter.incentivize(address,address,addr OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=1
+[43] ArthPool.toggleBuyBack()#B0                                OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=0
+[44] Sigmoid.getY(uint256)#B0                                   OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=0
+[45] ERC20._mint(address,uint256)#B0                            OK   | normal  @None:None  E1=True E2=True stmts=7 miss=0 mocks=0
+[46] ERC20Snapshot.totalSupplyAt(uint256)#B0                    OK   | normal  @None:None  E1=True E2=True stmts=18 miss=0 mocks=0
+[47] ERC20Snapshot._beforeTokenTransfer(address,address,uint256 OK   | normal  @None:None  E1=True E2=True stmts=15 miss=0 mocks=0
+[48] Genesis.getETHGMUPrice()#B0                                OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=0
+[49] Genesis.getPercentRaised()#B0                              OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=0
+[50] UniswapPairOracle.canUpdate()#B0                           OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[51] ArthPoolRouter._recollateralizeARTHAndStake(contract IARTH OK   | normal  @None:None  E1=True E2=True stmts=7 miss=0 mocks=4
+[52] StakingRewards.setLockedStakeTimeForMinAndMaxMultiplier(ui OK   | panic 0x11 @utils/StringHelpers.sol:262 target E1=True E2=True stmts=16 miss=0 mocks=0
+[53] StakingRewardsDualV2.toggleToken1Rewards()#B0              OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[54] RefundEscrow.deposit(address)#B0                           OK   | normal  @None:None  E1=True E2=True stmts=9 miss=0 mocks=0
+[55] SafeDecimalMath.preciseDecimalToDecimal(uint256)#B0        OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[56] EnumerableMap._get(struct EnumerableMap.Map,bytes32)#B0    OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[57] TimelockController.isOperationDone(bytes32)#B0             OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=0
+[58] TimelockController.scheduleBatch(address[],uint256[],bytes OK   | normal  @None:None  E1=True E2=True stmts=19 miss=1 mocks=0
+[59] SafeToken.safeTransfer(address,address,uint256)#B0         OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=1
+[60] SafeToken.safeApprove(address,address,uint256)#B0          OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=1
+[61] WETH9.transfer(address,uint256)#B0                         OK   | normal  @None:None  E1=True E2=True stmts=7 miss=0 mocks=0
+[62] AaveOracle._setAssetsSources(address[],address[])#B0       OK   | normal  @None:None  E1=True E2=True stmts=7 miss=0 mocks=0
+[63] ACLManager.addRiskAdmin(address)#B0                        OK   | revert AccessControl: account 0xf39fd @dependencies/openzeppelin/contracts/AccessControl.sol:96 target E1=True E2=True stmts=17 miss=2 mocks=0
+[64] PoolAddressesProvider.setPoolImpl(address)#B0              OK   | normal  @None:None  E1=True E2=True stmts=9 miss=0 mocks=1
+[65] PoolAddressesProvider.getACLAdmin()#B0                     OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=0
+[66] UserConfiguration.isBorrowing(struct DataTypes.UserConfigu OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=0
+[67] ValidationLogic.validateSetUseReserveAsCollateral(struct D OK   | revert 2 @protocol/libraries/logic/ValidationLogic.sol:448 target E1=True E2=False stmts=5 miss=0 mocks=0
+[68] PoolConfigurator._onlyPoolAdmin()#B0                       OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=0
+[69] PoolConfigurator.setEModeCategory(uint8,uint16,uint16,uint OK   | normal  @None:None  E1=True E2=True stmts=5 miss=0 mocks=1
+[70] IncentivizedERC20._mint(address,uint128)#B0                OK   | normal  @None:None  E1=True E2=True stmts=8 miss=0 mocks=1
+[71] StableDebtToken._calcTotalSupply(uint256)#B0               OK   | normal  @None:None  E1=True E2=True stmts=26 miss=0 mocks=0
+[72] ContextMixin.msgSender()#B0                                OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=0
+[73] PoolRegistry.addPool(address,address,address)#B0           OK   | normal  @None:None  E1=True E2=True stmts=10 miss=4 mocks=2
+[74] ERC20Clonable.transferFrom(address,address,uint256)#B0     OK   | normal  @None:None  E1=True E2=True stmts=13 miss=0 mocks=0
+[75] ERC20Clonable._burn(address,uint256)#B0                    OK   | normal  @None:None  E1=True E2=True stmts=5 miss=0 mocks=0
+[76] HegicMath.sqrt(uint256)#B0                                 OK   | normal  @None:None  E1=True E2=True stmts=5 miss=0 mocks=0
+[77] PublishingLogic.createProfile(struct DataTypes.CreateProfi OK   | revert  @libraries/PublishingLogic.sol:409 target E1=True E2=True stmts=5 miss=0 mocks=0
+[78] VVET9.transferFrom(address,address,uint256)#B0             OK   | normal  @None:None  E1=True E2=True stmts=22 miss=0 mocks=0
+[79] VVET9.withdraw(uint256)#B0                                 OK   | revert  @contracts/VVET9.sol:32 target_on_env_value E1=True E2=True stmts=15 miss=0 mocks=1
+[80] AgriUTToken.burn(uint256)#B0                               OK   | normal  @None:None  E1=True E2=True stmts=8 miss=0 mocks=0
+[81] Controller.calculateBorrowInterestRate(address,uint256)#B0 OK   | normal  @None:None  E1=True E2=True stmts=17 miss=0 mocks=0
+[82] Controller.getPoolInfo(address)#B0                         OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=1
+[83] Rewards.getTotalBorrowReward(address)#B0                   BAD H3_execute:unimplemented_reached | revert __harness_unimplemented:getPoo @__harness__/H.sol:9 target E1=True E2=True stmts=10 miss=0 mocks=0
+[84] AMPTChild._moveDelegates(address,address,uint256)#B0       OK   | normal  @None:None  E1=True E2=True stmts=20 miss=0 mocks=0
+[85] VotingEscrow.balanceOf(address)#B0                         OK   | normal  @None:None  E1=True E2=True stmts=9 miss=0 mocks=0
+[86] Borrowable.borrowerSnapshot(uint256)#B0                    BAD H3_execute:unimplemented_reached | revert __harness_unimplemented:getPen @__harness__/H.sol:14 target E1=True E2=True stmts=2 miss=0 mocks=0
+[87] Lendable.totalSupply()#B0                                  OK   | normal  @None:None  E1=True E2=True stmts=1 miss=0 mocks=1
+[88] Vesting.lockedOf(address)#B0                               OK   | panic 0x11 @Vesting/Vesting.sol:247 target E1=True E2=True stmts=6 miss=0 mocks=0
+[89] Vesting._lockedOf(uint256)#B0                              OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[90] Exponential.mulScalarTruncate(struct Exponential.Exp,uint2 OK   | normal  @None:None  E1=True E2=True stmts=12 miss=0 mocks=0
+[91] AMPTChild.transferFrom(address,address,uint256)#B0         OK   | normal  @None:None  E1=True E2=True stmts=34 miss=0 mocks=0
+[92] AMPTChild._delegate(address,address)#B0                    OK   | revert AMPT::_moveVotes: vote amount  @AMPTChild.sol:379 target E1=True E2=True stmts=12 miss=1 mocks=0
+[93] TimeLock.release()#B0                                      OK   | revert  @CitrusToken.sol:48 target E1=True E2=True stmts=8 miss=1 mocks=0
+[94] GameZilla.burn(uint256)#B0                                 OK   | normal  @None:None  E1=True E2=True stmts=8 miss=0 mocks=0
+[95] DepositSecurityModule.isGuardian(address)#B0               OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=0
+[96] LedgerUtils.getTotalUnlocking(struct Types.OracleData,uint OK   | normal  @None:None  E1=True E2=True stmts=10 miss=0 mocks=0
+[97] OrderedCallbacksArray.insertCallback(address,uint256)#B0   OK   | normal  @None:None  E1=True E2=True stmts=14 miss=1 mocks=0
+[98] Proxy._delegate(address)#B0                                OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=1
+[99] MetaWaferse.burn(uint256)#B0                               OK   | normal  @None:None  E1=True E2=True stmts=8 miss=0 mocks=0
+[100] Governable.acceptGovernor()#B0                             OK   | normal  @None:None  E1=True E2=True stmts=5 miss=0 mocks=0
+[101] Keep3rV2OracleFactory.workable()#B0                        OK   | normal  @None:None  E1=True E2=True stmts=5 miss=0 mocks=3
+[102] Tranche.deposit(uint256,address)#B0                        OK   | normal  @None:None  E1=True E2=True stmts=17 miss=0 mocks=3
+[103] Tranche.withdrawInterest(uint256,address)#B0               OK   | normal  @None:None  E1=True E2=True stmts=9 miss=0 mocks=1
+[104] YVaultAssetProxy._deposit()#B0                             OK   | panic 0x11 @YVaultAssetProxy.sol:139 target_on_env_value E1=True E2=True stmts=12 miss=0 mocks=0
+[105] YVaultAssetProxy.approve()#B0                              OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=1
+[106] InterestToken.mint(address,uint256)#B0                     OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[107] WrappedPosition.prefundedDeposit(address)#B0               BAD H3_execute:unimplemented_reached | revert __harness_unimplemented:_depos @__harness__/H.sol:8 target E1=True E2=True stmts=2 miss=0 mocks=0
+[108] WrappedPosition.withdraw(address,uint256,uint256)#B0       BAD H3_execute:unimplemented_reached | revert __harness_unimplemented:_withd @__harness__/H.sol:9 target E1=True E2=True stmts=6 miss=0 mocks=0
+[109] VestingVault.queryVotePowerView(address,uint256)#B0        OK   | panic 0x11 @libraries/History.sol:225 target E1=True E2=True stmts=20 miss=1 mocks=0
+[110] StakefishERC20Wrapper._mint(address,uint256)#B0            OK   | normal  @None:None  E1=True E2=True stmts=5 miss=0 mocks=0
+[111] StakefishERC20Wrapper._burn(address,uint256)#B0            OK   | normal  @None:None  E1=True E2=True stmts=5 miss=0 mocks=0
+[112] StakefishERC721Wrapper._checkOnERC721Received(address,addr OK   | revert  @StakefishERC721Wrapper.sol:263 target_on_env_value E1=True E2=True stmts=6 miss=0 mocks=1
+[113] StakefishServicesContract.withdrawTo(uint256,address payab OK   | normal  @None:None  E1=True E2=True stmts=12 miss=0 mocks=1
+[114] ProxyFactory._createProxyDeterministic(address,bytes,bytes OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[115] EdenNetwork.withdraw(uint128)#B0                           OK   | normal  @None:None  E1=True E2=True stmts=7 miss=0 mocks=1
+[116] EdenNetwork.setSlotDelegate(uint8,address)#B0              OK   | revert not slot owner @EdenNetwork.sol:78 target E1=False E2=False stmts=5 miss=0 mocks=0
+[117] EdenNetworkManager.upgrade(address)#B0                     OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=1
+[118] EdenNetworkProxy.upgradeTo(address)#B0                     OK   | normal  @None:None  E1=True E2=True stmts=11 miss=2 mocks=0
+[119] EdenNetworkProxy.upgradeToAndCall(address,bytes)#B0        OK   | normal  @None:None  E1=True E2=True stmts=11 miss=2 mocks=0
+[120] MerkleDistributor.removeUpdaters(address[],uint256)#B0     OK   | normal  @None:None  E1=True E2=True stmts=18 miss=0 mocks=0
+[121] MerkleDistributor.claim(uint256,address,uint256,bytes32[]) OK   | revert MerkleDistributor: Invalid pro @MerkleDistributor.sol:194 target_on_env_value E1=True E2=True stmts=18 miss=0 mocks=0
+[122] RewardsManager._distributeRewards(address,uint256,uint32,u OK   | normal  @None:None  E1=True E2=True stmts=19 miss=0 mocks=1
+[123] VotingPower.setTokenRegistry(address)#B0                   OK   | revert only owner @VotingPower.sol:23 target E1=False E2=False stmts=4 miss=1 mocks=0
+[124] VotingPower.stake(uint256)#B0                              OK   | revert  @VotingPower.sol:152 target E1=True E2=False stmts=7 miss=1 mocks=0
+[125] AccessControlEnumerable.revokeRole(bytes32,address)#B0     OK   | revert AccessControl: account 0xf39fd @lib/AccessControl.sol:122 target E1=True E2=True stmts=17 miss=2 mocks=0
+[126] AccessControlEnumerable.grantRole(bytes32,address)#B0      OK   | revert AccessControl: account 0xf39fd @lib/AccessControl.sol:122 target E1=True E2=True stmts=17 miss=2 mocks=0
+[127] BytesLib.equalStorage(bytes,bytes)#B0                      OK   | normal  @None:None  E1=True E2=True stmts=4 miss=1 mocks=0
+[128] ERC721.getApproved(uint256)#B0                             OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=0
+[129] PrismProxy.setPendingProxyImplementation(address)#B0       OK   | revert Prism::setPendingProxyImp: cal @PrismProxy.sol:59 target E1=True E2=False stmts=4 miss=1 mocks=0
+[130] SafeERC20.safeDecreaseAllowance(contract IERC20,address,ui OK   | normal  @None:None  E1=True E2=True stmts=18 miss=0 mocks=0
+[131] OracleRouterBase.price(address)#B0                         BAD H3_execute:unimplemented_reached | revert __harness_unimplemented:feed @__harness__/H.sol:7 target E1=True E2=False stmts=2 miss=0 mocks=0
+[132] OracleRouter.feed(address)#B0                              OK   | normal  @None:None  E1=True E2=True stmts=9 miss=0 mocks=0
+[133] Counters.increment(struct Counters.Counter)#B0             OK   | normal  @None:None  E1=True E2=True stmts=6 miss=0 mocks=0
+[134] Whitelist._setIndefiniteWhitelistStatus(bytes32,address,bo OK   | normal  @None:None  E1=True E2=True stmts=4 miss=0 mocks=0
+[135] BEP20.increaseAllowance(address,uint256)#B0                OK   | normal  @None:None  E1=True E2=True stmts=10 miss=0 mocks=0
+[136] MigratableFarmBSC.stakingMultiplier(uint256)#B0            OK   | normal  @None:None  E1=True E2=True stmts=18 miss=0 mocks=0
+[137] MigratableFarmBSC.earned(address)#B0                       OK   | normal  @None:None  E1=True E2=True stmts=21 miss=0 mocks=0
+[138] Proxy._fallback()#B0                                       OK   | normal  @None:None  E1=True E2=True stmts=4 miss=1 mocks=0
+[139] CumulativeNormalDistribution.getErrorFunction(int128,int12 OK   | normal  @None:None  E1=True E2=True stmts=89 miss=0 mocks=0
+[140] CumulativeNormalDistribution.getInverseCDF(int128)#B0      OK   | revert  @ABDKMath64x64.sol:230 target E1=True E2=True stmts=13 miss=0 mocks=0
+[141] ReplicationMath.getStableGivenRisky(int128,uint256,uint256 OK   | revert  @ABDKMath64x64.sol:230 target E1=True E2=True stmts=63 miss=0 mocks=0
+[142] ConsiderationPure._locateCurrentAmount(uint256,uint256,uin OK   | normal  @None:None  E1=True E2=True stmts=9 miss=0 mocks=0
+[143] GovernorAlpha.cancel(uint256)#B0                           OK   | revert GovernorAlpha: can only cancel @GovernorAlpha.sol:213 target_on_env_value E1=True E2=False stmts=16 miss=0 mocks=0
+[144] GovernorAlpha.__acceptAdmin()#B0                           OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=1
+[145] ERC721.getApproved(uint256)#B0                             OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=0
+[146] ERC721.safeTransferFrom(address,address,uint256,bytes)#B0  OK   | revert  @erc721/ERC721.sol:344 target_on_env_value E1=True E2=True stmts=29 miss=0 mocks=1
+[147] AccessControl._grantRole(bytes32,address)#B0               OK   | normal  @None:None  E1=True E2=True stmts=3 miss=0 mocks=0
+[148] zAuction.toEthSignedMessageHash(bytes32)#B0                OK   | normal  @None:None  E1=True E2=True stmts=2 miss=0 mocks=0
+[149] zAuctionAccountant.Exchange(address,address,uint256)#B0    OK   | normal  @None:None  E1=True E2=True stmts=6 miss=0 mocks=0
+done 587.3s → C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\baselines\harness\results\exec\tv6.jsonl

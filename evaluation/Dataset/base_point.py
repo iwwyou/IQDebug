@@ -30,7 +30,11 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.16"  # d2-b.16 (2026-12-15, 사용자 결정 "고친다 (추천)", 검증 세션 전달, LOG_impl I-143·I-144, DECISIONS 27-64):
+VERSION = "d2-b.17"  # d2-b.17 (2026-12-16, 사용자 결정 "엔진 고침 (추천)"·"생성기 고침 (추천)", 검증 세션 전달, LOG_impl I-156·I-157,
+#   evaluation/SELF_CAST_CALL_DESIGN.md): (1) 자기 캐스트 `I(address(this)).f()` = this.f()(엔진 Evaluation·칸 도출과 같게 본문을 this 문맥으로 걷고
+#   외부 호출 기록에서 뺀다). (2) AST 쪽 외부 호출 키를 엔진 IReturn 키 규칙(DECISIONS 8)에 맞춘다 — 수신자에 형변환 아닌 호출이 있으면
+#   `<정적 타입>().f()`, `payable(x)` 는 payable 로 적는다. (3) 반복 판정(27-35·27-37 (1))의 이름 모으기가 지역 값 별칭(27-53)도 따라간다.
+# d2-b.16 (2026-12-15, 사용자 결정 "고친다 (추천)", 검증 세션 전달, LOG_impl I-143·I-144, DECISIONS 27-64):
 #   슬롯 도출(engine_api pointer_bindings)이 지역 storage 포인터를 다른 지역 포인터(의 접근)에 묶는 꼴을 전이적으로 옮긴다 — 생성기 코드는 그대로이고
 #   케이스의 칸이 바뀐다(GovernorAlpha/Bravo `Receipt storage receipt = proposal.receipts[voter];` 의 receipt.hasVoted 등이 칸이 된다).
 # d2-b.15 (2026-12-15, 생성기 결함 수정 — 검증 세션 전달 tuning_v4 하네스 H2 cg2_receiver_mismatch, LOG_impl I-140, DECISIONS 27-63):

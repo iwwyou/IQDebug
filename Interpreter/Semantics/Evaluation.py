@@ -3555,6 +3555,15 @@ class Evaluation :
             if getattr(base_expr, 'identifier', None) == 'abi':
                 return self._evaluate_abi_call(expr, member_name)
 
+            # (2026-12-16 사용자 결정 "엔진 고침", LOG_impl I-157, evaluation/SELF_CAST_CALL_DESIGN.md) 자기 캐스트 호출 `I(address(this)).f()` 는
+            #   같은 인스턴스의 메시지 호출이다 — this.f() 와 같은 길(대상의 가장 파생된 f, this 프레임). 예전엔 아래 interface 호출 길로 가서
+            #   반환 ⊤·상태 효과 없음·revert 없음이었다(늘 revert 하는 실행을 정상으로 냄, VERIFY_I-2026-12-14-156 재현). IReturn 칸은 없다.
+            from Interpreter.Semantics import IReturnKey as _IRK
+            if _IRK.self_cast_receiver(base_expr, self._ireturn_type_names()):
+                return self._mapping_lookup_if_needed(
+                    self.evaluate_this_function_call_context(expr, variables, self.linearize(self._dispatch_root_cfg())),
+                    callerObject)
+
             # (2026-11-27) @IReturn — 수신자 일반화(경로·캐스트·`IFace()`). 키 규칙 = Interpreter/Semantics/IReturnKey.py
             hit = self._ireturn_lookup(base_expr, member_name, variables, callerObject)
             if hit is not _NO_IRETURN:

@@ -1,0 +1,322 @@
+{
+ "case_id": "ERC721_be8d6992::ERC721._transfer(address,address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC721/ERC721.sol|ERC721|2805:427:0",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/ERC721/ERC721.sol",
+ "file": "norm_sources/ERC721_be8d6992/ERC721.sol",
+ "contract": "ERC721",
+ "function": "_transfer",
+ "sig": "_transfer(address,address,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "from",
+   "type": "address",
+   "value": "a3"
+  },
+  {
+   "name": "to",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "tokenId",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_balances[a3]",
+   "index_sources": [
+    "from"
+   ],
+   "slot": "_balances[from]",
+   "value": 20,
+   "storage": {
+    "slot": "0x9aa69eb4ae7106b2e84495b89012bb327fc83b3cd46adf18c3be907c7230511e",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[a2]",
+   "index_sources": [
+    "to"
+   ],
+   "slot": "_balances[to]",
+   "value": 30,
+   "storage": {
+    "slot": "0x032e4ac8014c747273ec29b3bcbd22342c9bba88e0748cb8ef85a1da61c89904",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_owners[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_owners[tokenId]",
+   "value": "a3",
+   "storage": {
+    "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_tokenApprovals[10]",
+   "index_sources": [
+    "tokenId"
+   ],
+   "slot": "_tokenApprovals[tokenId]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_balances[from]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_balances[to]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "tokenId",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "from": {
+   "t": "address",
+   "id": 65539
+  },
+  "to": {
+   "t": "address",
+   "id": 65538
+  },
+  "tokenId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_balances[from]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_balances[to]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_owners[tokenId]": {
+   "t": "address",
+   "id": 65539
+  },
+  "_tokenApprovals[tokenId]": {
+   "t": "address",
+   "id": 65540
+  }
+ },
+ "base_point": {
+  "version": "d2-b.17",
+  "centers": {
+   "from": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ERC721.sol",
+     "line": 93,
+     "src": "ERC721.sol:2891:85"
+    },
+    "getter": true,
+    "op": "==",
+    "truth": true,
+    "same_as": "_owners[tokenId]"
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "_owners[tokenId]",
+   "from"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 2,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "from": "direct",
+   "to": "direct",
+   "tokenId": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.17",
+  "engine_commit": "e640ca5e8dd12efe42539f94504d9e2c39f2ecd7+dirty",
+  "slot_fingerprint": "7b28903b4623eaa9",
+  "source_sha256": {
+   "ERC721.sol": "f9be8f6e673f6cc8c6012cff42357f3e97515f700ae2904a56493ad82c8bc352",
+   "IERC721.sol": "38490d54c04704012d35d9b2cd4c6fa78f1748d662a6bca0d3d94f631e301ca1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

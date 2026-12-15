@@ -2292,6 +2292,92 @@ def by_part():
     check("모르는 사유 → (unknown, None)", MC.classify_unfilled("새 사유") == ("unknown", None))
 
 
+SELF_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+interface IT {
+    function decimals() external view returns (uint8);
+}
+interface IU {
+    function underlying() external view returns (address);
+}
+interface IP {
+    function pay(uint256 a) external returns (uint256);
+}
+contract S {
+    uint256 public bal;
+    uint256 public t1;
+    IU[] public us;
+    function pay(uint256 a) public returns (uint256) {
+        require(bal >= a, "low");
+        bal -= a;
+        return a;
+    }
+    function meta(IU u) internal view returns (uint8) {
+        IU v = u;
+        return IT(v.underlying()).decimals();
+    }
+    function loopCallRecv() public view returns (uint256 s) {
+        for (uint256 i = 0; i < us.length; i++) {
+            s += meta(us[i]);
+        }
+    }
+    function oneCallRecv() public view returns (uint8) {
+        return IT(us[0].underlying()).decimals();
+    }
+    function selfPay() public {
+        IP(address(this)).pay(5);
+        t1 = 1;
+    }
+}
+"""
+
+
+def selfcast_part():
+    """(2026-12-16 사용자 결정 "생성기 고침"·"엔진 고침", DECISIONS 27-66·D2-47 — LOG_impl I-157, d2-b.17) (가) 외부 호출 키 = 엔진 IReturn 키 규칙
+    (수신자에 형변환 아닌 호출 → IFace().f()), 반복 판정이 지역 값 별칭·callee 파라미터를 따라간다(tv6 CompoundLens.cTokenMetadataAll 꼴).
+    (나) 자기 캐스트 `I(address(this)).f()` = this.f() — 외부 호출 기록 없음, 본문의 상태 읽기가 칸(tv6 TimeLock.release 꼴)."""
+    print("[d2-b.17 — IFace() 키 맞추기·반복 판정 별칭·자기 캐스트 호출]")
+
+    def run(fn):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(SELF_SRC), contract="S", func=fn)
+            s.set_target_param_types([])
+            st = s.structure(contract="S", func=fn)
+        w = walk_of(SELF_SRC, "S", fn)
+        finfo = {"params": [], "contract": "S", "name": fn, "sig": fn}
+        kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "S"),
+              "ireturn_varying": w.varying_iface_keys(), "contract_calls": w.contract_calls, "iface_args": w.iface_args(),
+              "recv_resolved": w.recv_resolved()}
+        cases, _st = G.build_cases(finfo, st.debug_slots, kw, w, irel=False)
+        b = cases[0][1]
+        codes = {u["slot"]: MC.classify_unfilled(u["reason"])[0] for u in b.get("unfilled") or []}
+        errs = []
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                ev = s.evaluate(b["iqdebug"], contract="S", func=fn)
+            errs = [str(d.message)[:160] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
+        except Exception as e:                  # noqa: BLE001
+            errs = ["%s: %s" % (type(e).__name__, str(e)[:160])]
+        return {x.key: x.kind for x in st.debug_slots}, b, codes, errs, w
+
+    sl, b, codes, errs, w = run("loopCallRecv")
+    check("(27-66 가) 생성기 키 = 엔진 칸 키 IT().decimals()", [c["text"] for c in w.iface_calls if "decimals" in c["text"]] == ["IT().decimals()"]
+          and sl.get("IT().decimals()") == "IReturn", ([c["text"] for c in w.iface_calls], sl))
+    check("(27-66 가·나) 반복 안 callee 지역 별칭(v = u, u = us[i])을 따라 IT().decimals()·v.underlying() 는 비운다(ireturn_varying_args)",
+          codes.get("IT().decimals()") == "ireturn_varying_args" and codes.get("v.underlying()") == "ireturn_varying_args"
+          and "IT().decimals()" not in b["iqdebug"], (codes, sorted(b["iqdebug"])))
+    check("(27-66) loopCallRecv: 엔진이 입력을 받는다", not errs, errs)
+    sl, b, codes, errs, w = run("oneCallRecv")
+    check("(27-66) 음성: 반복 밖 IT().decimals() 는 값 하나(채움)", "IT().decimals()" in b["iqdebug"] and "IT().decimals()" not in codes,
+          (codes, sorted(b["iqdebug"])))
+    sl, b, codes, errs, w = run("selfPay")
+    check("(D2-47·27-66 다) 자기 캐스트 IP(address(this)).pay(5) — IReturn 칸·외부 호출 기록 없음, 본문이 읽는 bal 이 칸",
+          "IReturn" not in sl.values() and sl.get("bal") == "StateVar" and not w.iface_calls and not w.contract_calls
+          and "bal" in w.reads and "bal" in b["iqdebug"], (sl, [c["text"] for c in w.iface_calls], sorted(w.reads), sorted(b["iqdebug"])))
+    check("(D2-47) selfPay: 엔진이 입력을 받는다", not errs, errs)
+
+
 if __name__ == "__main__":
     if "--seed-child" in sys.argv:
         seed_child()
@@ -2309,6 +2395,7 @@ if __name__ == "__main__":
     unimpl_part()
     calldata_part()
     callsite_part()
+    selfcast_part()
     print()
     if fails:
         print("FAILED - %d" % fails)

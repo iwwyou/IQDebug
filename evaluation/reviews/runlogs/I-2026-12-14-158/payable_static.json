@@ -1,0 +1,7 @@
+{
+ "note": "엔진 IReturn 키가 payable(x) 때문에만 IFace().f() 로 묶이는 꼴의 정적 규모 — 선정 2,653 함수, 엔진 없음, AST 걸음(d2-b.17) 근사. q1 = payable_only IReturn 후보(view·pure, 결과 씀) 자리가 있는 함수, q2 = 그중 한 함수 안에서 같은 IFace().f() 키 후보 자리의 수신자 원문이 둘 이상, q3 = 대상 문맥(this 문맥 밖)의 payable_only 후보가 있는 함수(하네스 cg2_callsite 짝짓기에 닿을 수 있는 위쪽 근사). 자기 캐스트(D2-47)는 뺐다.",
+ "counts": {
+  "fn_has_payable_recv_any": 4,
+  "functions": 2653
+ }
+}

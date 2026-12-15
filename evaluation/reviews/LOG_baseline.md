@@ -5514,3 +5514,87 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
 4. 함께 정해진 것(참고): 빈 msg.sender·tx.origin 을 제약 없음으로 바꾸는 엔진 수정(안 B)을 구현 세션이 한다. 케이스는 이 칸을 늘 채우므로 생성 결과가 같아야 하고, 250 재생성 비교로 확인한다. 같으면 연속 수에 영향 없음.
 5. tv6: 위 엔진 수정이 검증·커밋된 뒤 그 HEAD 로 뽑는다. 시작은 검증 세션 신호를 기다린다. 그때까지 엔진·anvil 을 쓰지 않는다(지금 엔진 차례는 구현 세션).
 6. 상태: 기록 항목. 엔진 0, anvil 0.
+
+## B-2026-12-15-38 — tv6 신호, tuning_v6 뽑음(엔진 없음), 생성·실행 준비 — 검증 요청
+
+1. 신호(검증 세션 전달, 사용자 원문 "다른 작업 같이하고 있긴 한데 메모리 괜찮을 것 같으면 지금 돌려줘"): tuning_v6 목록 → 생성 → 실행. 엔진 차례 = baseline.
+   - HEAD e640ca5e8dd12efe42539f94504d9e2c39f2ecd7("261216 0114 push"): 안 B 엔진 고침(빈 msg.sender·tx.origin = ⊤)과 deps 재빌드가 들어 있다. 생성기 d2-b.16 그대로(250 재생성 비교 바뀐 케이스 0, 검증 세션 확인)라 생성기 불변 규칙과 연속 수 1 이 이어진다.
+   - 조건: 한 번에 한 프로세스. 시간 측정 안 함(걸린 시간을 적으면 "사용자 병행 작업 중" 표시). 남은 메모리 2 GB 아래면 멈추고 알린다. 시작 전 남은 메모리 6.37 GB/15.75 GB, python·anvil·forge 프로세스 0.
+2. tuning_v6 뽑기(엔진 없음): baselines 폴더에서 `tuning/draw_tuning.py --n 6 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json tuning/tuning_v2.json tuning/tuning_v3.json tuning/tuning_v4.json tuning/tuning_v5.json --exclude-defs sealed/exclude_confirm.txt`. draw_tuning 8983baa5960b 그대로이고, tuning_v5 규칙에 앞 묶음 v5 를 더했다.
+   - tuning/tuning_v6.json sha256 4133d85cea333f40c14ad82c28148fbb68b885dbb47878febeeb872ed9792859
+   - sealed/tuning_v6.sealed.json sha256 328fe00df9802715addea5cccba7c3e0374988d2cff628090caac6734370929a(봉인)
+   - tuning/tuning_v6.defs.txt sha256 33de019397e7cd34f37075acd5caeab1928e935baaf6adcbf35141d68452fb0a(LF 150 줄, json functions 순서 그대로)
+   - seed 723972285 = int(sha256("IQDebug tuning_v6")[:8], 16)(json 의 seed 와 같음).
+   - 모양 채움 0, 무작위 150. 최종 덮음: A12 8, A15 34, A28 6, A34 14, A35 13, A36 5, B7 12. 이번 묶음 안 모양 함수는 A12 1·A15 5·A34 3·A35 2·A36 1 이다.
+3. 자체 점검(엔진 없음): runlogs/B-2026-12-15-38/defs_and_check_tv6.py 9a9ebb65b332 → defs_and_check_tv6.out ca0e24ac070e(정의 id 없이 개수만). defs 파일도 이 스크립트가 만들었다.
+   - 150 함수, 중복 0, sweep_defs_v1 밖 0. 파일럿·v1b·v2·v3·v4·v5·exclude_confirm 과 겹침 0(확인 묶음은 sweep_defs_v1 의 여집합, confirm_v1.json 은 열지 않음).
+   - 114 타깃(정의 id 의 파일 경로 기준), 같은 타깃 최대 2(json max_per_tid_in_batch 2 와 같음). defs 순서 = json 순서, CR 0.
+   - 목록은 구현 세션에 주지 않는다.
+4. 생성·실행 스크립트: tv5 것(B-15-30)에서 번호·v5→v6·해시만 바꿨다(diff 는 그 줄들뿐).
+   - pre_gen.py 2e9be998194a(EXP = 위 json·defs 해시, 출력 cases_tuning_v6). 마른 점검 pre_gen_dry.out 5cb5a20d13e7: exit 0, HEAD e640ca5 일치, 폐포 22 경로 dirty 0, base_point d2-b.16·gen_cases d2-a.17, deps 엔진 지문 75e5084f5db6(새 빌드) 415 타깃 모두 맞음.
+   - run_tv6.sh 9bdbb52f8c79: 생성 `gen_cases.py --boundary --defs tuning_v6.defs.txt --out cases_tuning_v6 --commit e640ca5… --timeout 1800`(IQDEBUG_GEN_FUNC_TIMEOUT=1200) → 실행 harness 폴더 `run_exec_v2.py --sample ../tuning/tuning_v6.json --cases ../tuning/cases_tuning_v6 --first 150 --no-perturb --out tv6`.
+5. 다음: run_tv6.sh 를 바로 돌리고 메모리를 지켜본다(2 GB 아래면 멈추고 알림). 생성 시작·끝, 실행 끝, 손 판정 증거 해시를 차례로 보낸다.
+6. 상태: 검증 요청(2–4). 엔진 곧 시작, anvil 0.
+
+## B-2026-12-15-39 — 검증 회신 기록(tv6 목록 통과), tv6 생성·실행 끝, 손 판정 증거 — 검증 요청
+
+1. 검증 회신(B-15-38 목록, 독립 대조, 실행 뒤 VERIFY_B 로 묶어 적음): json 4133d85cea33·sealed 328fe00df980·defs 33de019397e7 같음, seed 723972285 다시 셈, 150·중복 0, v1b–v5·파일럿·exclude_confirm 겹침 0, sweep_defs_v1 밖 0, 타깃 114·최대 2, defs 순서 같음.
+2. 생성(run_tv6.sh, 사용자 병행 작업 중이라 걸린 시간은 측정 아님): start 01:39:51, end 01:46:50, exit 0. pre_gen.out 5cb5a20d13e7(errors 0). 하네스 6 파일 해시는 tv5 와 같다(harness.sha256).
+   - cases_tuning_v6/manifest.json a51737277f129c4a0eb980de12633ecdb6162c36c0cb57ca013b76949f606904, gen.log 66b8b673070f.
+   - 생성기 d2-b.16, engine_commit e640ca5. 150 함수 stage ok 150, 케이스 150(B0 하나씩), invalid 0, functions_without_case 0.
+   - completeness full 82·partial 45·unsupported 23(yul 15·library_storage_param 5·eth_transfer 3). engine_check ok 135·yul_unsupported 15. unfilled_by tool 133·generator 29·unknown 0. evaluate max 21 s, 60 s 넘음 0.
+3. 실행: exec.start 01:46:50, exec.end exit 0 01:56:40(측정 아님). tv6.jsonl f7c2da2acf93, tv6.meta.json c8c1ae1a762f, tv6.log b89f323491b0, tv6.plans 148 파일(H2 에서 멈춘 2 함수는 plan 없음).
+   - OK 142, BAD 8. exit normal 109·revert 33·panic 6·없음 2(H2 멈춤).
+   - BAD H3 unimplemented_reached 6(#6 CToken.redeemUnderlyingInternal getCash…, #83 Rewards.getTotalBorrowReward getPoo…, #86 Borrowable.borrowerSnapshot getPen…, #107·#108 WrappedPosition _deposit·_withdraw, #131 OracleRouterBase.price feed): 27-56 의 기록된 꼴.
+   - BAD H2 cg2_value_conflict 1(#3 CErc20.mint): 칸 token.balanceOf(), 수신자 0x…10001, selector 0x70a08231, word 0. tv2 CErc20._addReserves 와 같은 꼴(B-14-4x, 사용자 결정 대기 중인 그 쟁점)이다.
+   - BAD H2 cg2_callsite_unresolved 1(#17 CompoundLens.cTokenMetadataAll): 칸 "EIP20Interface().decimals()", 수신자 글 "EIP20Interface()", 원문 멤버 일치 2 곳("EIP20Interface(cErc20.underlying())", "cToken"). 칸 이름에서 형변환 괄호 안 인자가 빠져 원문 호출식과 맞지 않는다. 이 꼴은 하네스가 그 실패를 도입한 뒤(B-14-42) 튜닝 실행에서 처음 나왔다. 새 결함 종류인지(칸 이름 규칙·하네스 대조 중 어디 몫인지)는 검증 세션 판단을 받는다.
+4. 손 판정 증거: harness 폴더에서 `stop_causes.py --run tv6 --evidence --out ../../reviews/runlogs/B-2026-12-15-38/tv6_evidence`(stop-causes-4 af530cf102d2) → evidence.json 1f8fc4be80edd137ca06a1effa6460fefb63fe5862ca633e791e6deac8cd57fa. n 29, carried 0, n_to_judge 29, 원문 못 찾음 0. jsonl_sha f7c2da2acf93·manifest a51737277f12 가 실행과 같다.
+5. 메모리 감시(20 초마다, 2 GB 아래 경고): 경고 0 건. 감시는 실행 끝에 멈췄다.
+6. 다음: baseline 독립 판정을 만들어 해시를 먼저 보낸다(검증 세션 판정은 해시 교환 뒤에 연다).
+7. 상태: 검증 요청(2–4). 엔진 0, anvil 0.
+
+## B-2026-12-15-40 — tv6 baseline 독립 판정(해시 먼저), 새 결함 종류 후보 2 건 — 검증 요청
+
+1. baseline 독립 판정(검증 세션 판정을 보기 전): runlogs/B-2026-12-15-38/make_baseline_labels_tv6.py 18cd9ca67932 → baseline_labels_tv6.json 1b678de066e676d0cf1e436055688c334026b9dd383c07ba64119e772b87e700(evidence 1f8fc4be80ed 에 묶음, 29 케이스). 판정 기준은 stop_causes 머리말 분류표·판정 기준 보충 (가)–(마)·앞 묶음 판례이고, B-37 결정(생성기가 통과 값을 못 고른 멈춤은 ⑧)을 따른다.
+   - 분포: ①a 5 · ①b 2 · ② 10 · ③ 3 · ④ 2 · ⑧ 7.
+   - 판정 이유 문장 하나(#18)를 해시를 보내기 전에 고쳤다(mock 반환 값을 "0" 으로 단정한 부분을 뺌). 처음 판(1a2bfc9d8790 → d9d2548aa088)은 보내지 않았다.
+2. 새 결함 종류 후보(검증 세션 판단 요청, 연속 수에 걸림):
+   - (가) H2 cg2_callsite_unresolved(실행 #17 CompoundLens.cTokenMetadataAll, B-39 3): 칸 이름 "EIP20Interface().decimals()" 에서 형변환 안 인자가 빠져 원문 호출식과 못 맞춤. 튜닝 실행에서 이 실패 꼴은 처음이다.
+   - (나) 증거 #4 TimeLock.release: BEP(address(this)).transfer 로 자기 자신을 외부 호출해 읽는 balances[대상 주소] 가 케이스에도 빈칸 목록에도 없는데 completeness full 이다. 판정은 ⑧ 로 했고, 이것이 기록된 한계(자기 자신 호출 꼴)인지 칸 덮음 누락인지는 구현 세션 진단이 필요하다고 본다. 확인한 것은 증거의 sload(48 줄 0, in_case false)·unfilled 빈 목록·completeness full 뿐이고, 엔진이 이 호출을 어떻게 다루는지는 보지 않았다.
+3. 상태: 검증 요청(1–2). 엔진 0, anvil 0.
+
+## B-2026-12-15-41 — tv6 판정 교환·대조 27/29, #19·#26 ⑧ 합의, 최종 집계 — 검증 요청
+
+1. 교환: 검증 판정 evidence/verify/stop_causes_tv6/verify_labels_tv6.json sha256 3e0ab79dbb51c6afe8899ce3748818565fa0e737ef1010bdd8ca184241152f90(받은 해시와 같음, evidence 1f8fc4be80ed, 29 건). baseline 1b678de066e6(B-40)은 바뀌지 않았다. 검증 세션도 baseline 해시가 파일과 맞음을 확인했다. baseline 은 검증 판정 파일을 해시가 모인 뒤에 처음 열었다.
+2. 대조: 29 건 중 27 건 일치. 갈린 #19 PrismProxy.setPendingProxyImplementation·#26 VotingPower.setTokenRegistry 는 baseline 이 검증 판정 ⑧ 을 따른다(검증 세션 제안과 같음).
+   - 근거: 둘 다 칸이 Yul .slot 으로 정한 storage 포인터(proxyStorage·appStorage) 뒤에 있어 케이스가 표현하지 못한다 → 판정 기준 보충 (다) ⑧.
+   - baseline 잘못: B-40 에서 선례로 든 "앞 묶음 PrismProxy ①a" 는 t1b baseline 의 처음 판정이었다. 합의된 최종 판정은 ⑧ 이다(B-2026-12-14-14 2: PrismProxy.acceptProxyImplementation ①a → ⑧, labels_t1b_final; 검증 세션이 든 labels_tv2_h7_final 의 VotingPower.removeVotingPowerForUnlock ⑧ 도 같은 꼴). 판례는 최종 판정 파일에서 찾아야 했다.
+3. 최종 판정: runlogs/B-2026-12-15-38/make_tv6_final.py 7fc9a8139c67 → labels_tv6_final.json f2b15807b15a.
+   - assert 로 확인: 입력 해시(baseline 1b678de066e6·verify 3e0ab79dbb51·evidence 1f8fc4be80ed), 증거 순서·function_id 짝, 갈린 곳이 #19·#26 뿐이고 검증 ⑧·baseline ①a, stop_causes.status 에서 needs_label·stale_label 0.
+   - src: agree 27, verify 2(why 는 검증 판정 문장 + 바뀐 근거). 손 판정 분포 ①a 3·①b 2·② 10·③ 3·④ 2·⑧ 9(검증 세션이 적은 합의 분포와 같음).
+4. 최종 집계: harness 폴더에서 `stop_causes.py --run tv6 --labels ../../reviews/runlogs/B-2026-12-15-38/labels_tv6_final.json --out ../../reviews/runlogs/B-2026-12-15-38/tv6_classes` → classes.jsonl 27d55dbc76de, summary.json b409733d7e8f.
+   - 150 함수: normal 109, 멈춤 41 = ①a 3 · ①b 6 · ② 10 · ③ 3 · ④ 2 · ⑦ 8 · ⑧ 9. class_by label 29·auto 12(⑦ 8 + panic 0x11 cause target 자동 ①b 4: ERC721._burn·StakingRewards.setLockedStakeTimeForMinAndMaxMultiplier·VestingVault.queryVotePowerView·Vesting.lockedOf).
+5. 연속 수: 보류(검증 세션). 새 결함 종류 후보 (가) #17 cg2_callsite_unresolved·(나) #4 TimeLock.release 자기 호출 칸은 구현 세션 진단을 받는다. (다) #3 cg2_value_conflict 는 CErc20._addReserves 쟁점에 묶어 검증 세션이 사용자에게 다시 올린다.
+6. 상태: 검증 요청(3–4). 엔진 0, anvil 0.
+
+## B-2026-12-15-42 — 검증 회신 기록(B-15-38–41 통과), 연속 수 보류, tv7 대기
+
+1. 검증 회신(evaluation/reviews/VERIFY_B-2026-12-15-38.md): 목록·생성·실행·손 판정·최종 집계 통과.
+   - 다시 계산: make_tv6_final 7fc9a8139c67·labels_tv6_final f2b15807b15a·classes 27d55dbc76de·summary b409733d7e8f 같음. 최종 판정과 검증 판정 불일치 0(#19·#26 = ⑧). 집계 150 = normal 109, ①a 3·①b 6·② 10·③ 3·④ 2·⑦ 8·⑧ 9, label 29 가 summary 와 같다.
+2. 앞으로 판례는 labels_*_final(합의 최종 판정) 쪽에서 찾는다(B-41 2 의 잘못을 되풀이하지 않기 위함).
+3. 연속 수: 보류. 새 결함 종류 후보 (가) #17 cg2_callsite_unresolved·(나) #4 TimeLock.release 자기 호출 칸은 구현 세션 진단 중, (다) #3 cg2_value_conflict 는 tv2 CErc20._addReserves 쟁점과 묶어 검증 세션이 사용자에게 다시 올린다. 결과가 오면 tv6 새 결함 종류 수와 연속 수를 새 항목에 적는다.
+4. tv7 은 검증 세션 신호 전까지 시작하지 않는다. 상태: 기록 항목. 엔진 0, anvil 0.
+
+## B-2026-12-15-43 — 사용자 결정 기록: tv6 새 결함 종류 2·연속 수 0, cg2_value_conflict 는 기록된 한계(⑦), tv7 은 고침 커밋 뒤
+
+1. 구현 세션 진단(I-156, VERIFY_I-2026-12-14-156 통과, 검증 세션 전달): B-41 5 의 두 후보는 모두 결함이고 기록된 한계가 아니다.
+   - (가) 실행 #17 CompoundLens.cTokenMetadataAll(H2 cg2_callsite_unresolved): 생성기가 27-37 (1)(반복 안 수신자 비우기)을 놓쳤다.
+   - (나) 증거 #4 TimeLock.release: 엔진이 I(address(this)).f() 를 다른 인스턴스 호출로 해석한다. 건전성 공백이고 검증 세션이 엔진으로 재현했다.
+2. 사용자 답(검증 세션 창, 검증 세션 전달): (나) "엔진 고침 (추천)", (가) "생성기 고침 (추천)", (다) #3 cg2_value_conflict "한계로 기록 (추천)".
+3. tv6: 새 결함 종류 = 2(생성기 1·엔진 1), 튜닝 멈춤 규칙의 연속 수 = 0(B-41 5·B-42 3 의 "보류" 를 이것으로 바꾼다). B-37 의 연속 수 1(tv5)은 여기서 끊긴다.
+4. cg2_value_conflict 는 기록된 한계다(결정 2 (다)): 하네스 실패 ⑦ 로 집계하고 규모와 함께 기록한다. DECISIONS 문안은 구현 세션이 넣는다(baseline 은 고치지 않음).
+   - tv2 CErc20._addReserves(H2 cg2_value_conflict, ⑦)와 tv6 CErc20.mint(H2 cg2_value_conflict, ⑦, B-39 3)의 ⑦ 은 이 기록된 한계다.
+   - tv2 부터 사용자 결정 대기였던 CErc20._addReserves 값 충돌 쟁점은 이것으로 닫힌다.
+   - 집계 영향 없음: 두 함수는 이미 ⑦(자동)이라 판정·classes 를 다시 만들지 않는다.
+5. tv7: 구현 세션의 고침(엔진 자기 캐스트 호출, 생성기 d2-b.17)이 검증·커밋된 뒤 그 HEAD 로 뽑는다. 생성기가 바뀌므로 세 묶음 연속은 tv7 부터 다시 센다. 그때까지 엔진·anvil 을 쓰지 않고 검증 세션 신호를 기다린다.
+6. 상태: 기록 항목. 엔진 0, anvil 0.

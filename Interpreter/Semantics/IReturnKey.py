@@ -85,6 +85,27 @@ def receiver_key(receiver, iface: str, type_names) -> str:
     return label(receiver)
 
 
+def self_cast_receiver(e, type_names) -> bool:
+    """(2026-12-16 사용자 결정 "엔진 고침", LOG_impl I-157, evaluation/SELF_CAST_CALL_DESIGN.md) 수신자 식이 형변환(한 인자, 기본 타입·
+    interface·contract)과 괄호를 벗기면 식별자 `this` 인가 — `I(address(this))`·`I(payable(address(this)))`. 형변환이 하나 이상 있어야 한다
+    (맨 `this` 는 this.f() 갈래가 따로 다룬다). 이런 호출은 같은 인스턴스의 메시지 호출이라 this.f() 와 같게 해석한다(IReturn 칸 없음).
+    값으로 this 를 담은 변수·상태 변수는 정적 꼴이 아니므로 보지 않는다."""
+    cast = False
+    while True:
+        while getattr(e, "context", None) in ("TupleExpressionContext", "ParenthesizedExpContext") \
+                and len(getattr(e, "elements", None) or []) == 1 and getattr(e, "base", None) is None:
+            e = e.elements[0]
+        if getattr(e, "context", None) == "TypeConversion" and getattr(e, "expression", None) is not None:
+            e, cast = e.expression, True
+            continue
+        if (is_cast(e, type_names) or getattr(e, "context", None) == "PayableFunctionCallContext") \
+                and len(getattr(e, "arguments", None) or []) == 1:
+            e, cast = e.arguments[0], True              # `payable(x)` 는 visitor 가 PayableFunctionCallContext 호출 모양으로 만든다
+            continue
+        break
+    return cast and getattr(e, "identifier", None) == "this"
+
+
 def call_key(call_expr, iface: str, type_names) -> str:
     """외부 호출 `recv.f(...)` → `<수신자>.f()`."""
     fn = call_expr.function

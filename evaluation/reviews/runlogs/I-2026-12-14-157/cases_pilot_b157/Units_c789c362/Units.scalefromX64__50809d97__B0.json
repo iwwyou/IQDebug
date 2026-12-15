@@ -1,0 +1,246 @@
+{
+ "case_id": "Units_c789c362::Units.scalefromX64(int128,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344|Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344/contracts/libraries/Units.sol|Units|749:180:1",
+ "target": "Trail_of_Bits-Primitive/rmm-core-5dcf4306fc32fb9a4e3c154deb86f6b9d513c344/contracts/libraries/Units.sol",
+ "file": "norm_sources/Units_c789c362/Units.sol",
+ "contract": "Units",
+ "function": "scalefromX64",
+ "sig": "scalefromX64(int128,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "value",
+   "type": "int128",
+   "value": 0
+  },
+  {
+   "name": "factor",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "value",
+    "center": 0,
+    "signed": true,
+    "bits": 128,
+    "bounds": {
+     "1": [
+      -1,
+      1
+     ],
+     "2": [
+      -2,
+      2
+     ],
+     "3": [
+      -3,
+      3
+     ],
+     "4": [
+      -4,
+      4
+     ],
+     "5": [
+      -5,
+      5
+     ]
+    },
+    "boundary": {
+     "op": ">=",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "ABDKMath64x64.sol",
+      "line": 207,
+      "src": "ABDKMath64x64.sol:3507:15"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "factor",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "value": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "factor": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.17",
+  "centers": {
+   "value": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "ABDKMath64x64.sol",
+     "line": 207,
+     "src": "ABDKMath64x64.sol:3507:15"
+    },
+    "op": ">=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 3
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "bitop:>>",
+      "literal:number"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "ABDKMath64x64.sol",
+      "line": 212,
+      "src": "ABDKMath64x64.sol:3692:65"
+     }
+    },
+    {
+     "why": [
+      "bitop:>>",
+      "literal:number",
+      "local_written"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "ABDKMath64x64.sol",
+      "line": 215,
+      "src": "ABDKMath64x64.sol:3795:86"
+     }
+    }
+   ],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.17",
+  "engine_commit": "e640ca5e8dd12efe42539f94504d9e2c39f2ecd7+dirty",
+  "slot_fingerprint": "2e120774b5cb07e3",
+  "source_sha256": {
+   "ABDKMath64x64.sol": "7bc5b5bb09f172ba05351d051c8061eb4a3ce817eae6682038e4a9df3eb2e1a4",
+   "Units.sol": "91e6e2337383378d0da40d2732eff8de072f18ec2ee659eb0bff5ff384469bec"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "note": "tv6 진단 두 꼴의 정적 규모 — 선정 2,653 함수, 엔진 없음, AST 걸음 근사(대상·modifier·callee 폐포). (가) callrecv = 수신자 식에 형변환 아닌 호출이 있는 interface 호출(엔진 IReturn 키 IFace().f()), view_used = view·pure 이고 결과를 씀(IReturn 칸 후보), in_loop = 걸음이 반복 안(위쪽 근사), merge_distinct_texts = 한 함수에서 원문이 다른 둘 이상의 지점이 같은 IFace().f() 키로 묶임. (나) selfiface = 형변환을 벗긴 수신자가 this 인 interface 호출, selfcontract = 같은 꼴의 contract 타입 호출(비교용).",
+ "counts": {
+  "a_fn_callrecv": 30,
+  "a_fn_callrecv_merge_distinct_texts": 0,
+  "a_fn_callrecv_view": 26,
+  "a_fn_callrecv_view_used": 26,
+  "a_fn_callrecv_view_used_in_loop": 2,
+  "b_fn_selfiface": 2,
+  "b_fn_selfiface_nonview": 1,
+  "b_fn_selfiface_outside_this_ctx": 2,
+  "b_fn_selfiface_view_used": 1,
+  "functions": 2653
+ }
+}
