@@ -5340,3 +5340,24 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
 2. 사용자 결정(검증 세션 전달, 2026-12-15 13:4x): "시험만 지금, 나머지 밤 (추천)". 회귀 시험과 250 개 비교(40–60 분, 한 프로세스)만 지금 구현 세션이 돌리고, 2,503 칸 점검 재sweep 과 tuning_v5 는 20:00 이후에 돌린다.
 3. 순서: 구현 세션 엔진 시험 → 검증 → 검증 세션 커밋 → 20:00 이후 baseline 재sweep(약 75 분, run_sweep.sh) → 검증 → tv5 생성·실행. 그때까지 엔진·anvil 없음.
 4. 상태: 기록 항목(검증 요청 없음). 엔진 0, anvil 0.
+
+## B-2026-12-15-23 — 알림 기록(슬롯 고침 d2-b.16 커밋 35ea1bb), run_sweep 출력 이름 겹침 고침, pre_check 마른 실행 통과 — 검증 요청
+
+1. 알림(검증 세션): 슬롯 고침(d2-b.16, DECISIONS 27-64)이 시험·250 비교를 통과했다. 하네스 블록 문맥·hardfork·W2 고침과 기록을 모두 35ea1bb "261215 1504 push" 로 커밋·push, 작업 트리 깨끗.
+   - 250 비교: 바뀐 함수는 GovernorAlpha(Fei) castVoteBySig 하나(full → partial, receipts[signatory] 빈칸 사유 local_index). 키가 msg.sender 인 castVote 꼴은 250 안에 없어 2,503 재sweep 에서 본다.
+   - 20:00 이후 신호 → pre_check(HEAD 35ea1bb, 미커밋 0) → run_sweep → cmp_audit → 검증 요청. 재sweep 검증 뒤 tv5 생성(--commit 그때 HEAD)·실행. 그때까지 엔진·anvil 없음.
+2. 확인(git·파일만): HEAD 35ea1bb, git status 빈 결과. aaedf77→35ea1bb 에서 engine_api.py 만 +61 줄이고 slot_audit.py·f0_measure.py 는 그대로다. slot_audit.py 84851af9eef7, AUDIT_VERSION v6 그대로. engine_api.py 358ad0257c1a(B-21 자체 시험 때 미커밋 상태와 같은 바이트).
+3. 고침: run_sweep.sh 출력 이름 겹침.
+   - 문제: 감사 판이 v6 그대로라 `run_sweep.sh v6 …` 의 출력 이름이 옛 결과 sealed/slot_audit_v6_sweep.json 과 같아진다. pre_check 가 "--out 이 이미 있다" 로 멈췄을 것이다(덮어쓰기는 일어나지 않지만 실행이 안 된다). B-21 에서 판이 오를 것으로만 보고 이 경우를 놓쳤다.
+   - 고침: 넷째 인자 <이름 꼬리>(선택)를 더했다. OUT = sealed/slot_audit_${VER}${TAG}_sweep.json. 이번 실행은 `v6 35ea1bb <기록 폴더> _b16` → sealed/slot_audit_v6_b16_sweep.json.
+   - before: runlogs/B-2026-12-15-23/before/run_sweep.sh(c13b49103cc2), diff run_sweep.diff b8620a481bdd(주석 1 줄 + 두 줄 바꿈), 새 run_sweep.sh 46e167d5d94b(LF, bash -n 통과).
+4. pre_check 마른 실행(엔진 없음): `pre_check.py --out evaluation/baselines/sealed/slot_audit_v6_b16_sweep.json --commit 35ea1bb` → exit 0, errors 없음. HEAD 35ea1bb, v6, engine_api 358ad0257c1a, 엔진 지문 e32a4ad4ff28, deps 415·stale 0·missing 0. 출력 runlogs/B-2026-12-15-23/pre_check_dry.out cdca55c28515. 20:00 실행 때 run_sweep 이 다시 돈다.
+5. 20:00 이후 신호 때 명령(저장소 뿌리에서): `bash evaluation/reviews/runlogs/B-2026-12-15-21/run_sweep.sh v6 35ea1bb evaluation/reviews/runlogs/<그때 B번호> _b16`, 이어 cmp_audit(--new sealed/slot_audit_v6_b16_sweep.json, --out-sealed sealed/slot_audit_cmp_v6_v6b16.json, --out-counts runlogs/<그때 B번호>/cmp_v6_v6b16_counts.json).
+6. 상태: 검증 요청(2–4). 엔진 0, anvil 0.
+
+## B-2026-12-15-24 — 검증 회신 기록(B-15-23 통과), pre_check 검사 범위 바로잡기
+
+1. 검증 회신(회신 메시지를 기록으로 삼음): B-2026-12-15-23 통과, 보정 없음. run_sweep diff b8620a481bdd 는 넷째 인자 TAG 와 출력 경로 한 줄뿐이고, 새 run_sweep.sh 46e167d5d94b·pre_check_dry.out cdca55c28515(exit 0, errors 0, deps stale 0, 출력 sealed/slot_audit_v6_b16_sweep.json)이 확인됐다.
+2. 검증 세션은 20:00 신호 전에 한 번 더 커밋하고, 신호 때 HEAD 를 다시 알린다.
+3. 바로잡기(사실 기록, 판단 아님): 검증 회신은 "pre_check 는 미커밋 변경이 있으면 멈추기 때문에" 다시 커밋한다고 적었다. pre_check 가 보는 범위는 엔진 경로(Parser·Analyzer·Interpreter·Domain·Utils·Dependencies·engine_api.py)와 slot_audit.py import 폐포 9 파일뿐이다. runlogs 의 run_sweep.sh·LOG·하네스는 보지 않으므로, 커밋하지 않아도 pre_check 는 멈추지 않는다. 다시 커밋하는 것은 실행 스크립트를 기록으로 남기는 데 좋으니 그대로 둔다. 다만 신호 때의 --commit 은 새 HEAD 여야 pre_check 가 통과한다.
+4. 상태: 기록 항목(검증 요청 없음). 엔진 0, anvil 0.

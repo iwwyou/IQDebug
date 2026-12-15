@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # B-2026-12-15-21 정적 슬롯 점검 재sweep 실행(신호를 받은 뒤에만). 명령은 B-2026-12-14-49 3 과 같고 출력 이름만 새로 준다.
 # usage (저장소 뿌리에서): bash evaluation/reviews/runlogs/B-2026-12-15-21/run_sweep.sh <AUDIT판(예 v7)> <HEAD 앞자리> <기록 폴더(예 evaluation/reviews/runlogs/B-2026-12-15-NN)>
+# (B-2026-12-15-23) 넷째 인자 <이름 꼬리>(선택): AUDIT 판이 그대로일 때 옛 출력과 이름이 겹치지 않게 한다. 예 v6 + _b16 → slot_audit_v6_b16_sweep.json
 set -euo pipefail
-VER="$1"; COMMIT="$2"; RL="$3"
-OUT="evaluation/baselines/sealed/slot_audit_${VER}_sweep.json"
+VER="$1"; COMMIT="$2"; RL="$3"; TAG="${4:-}"
+OUT="evaluation/baselines/sealed/slot_audit_${VER}${TAG}_sweep.json"
 PY=.venv/Scripts/python.exe
 mkdir -p "$RL"
 # 1) 사전 점검: 실패하면 여기서 멈춘다(set -e)

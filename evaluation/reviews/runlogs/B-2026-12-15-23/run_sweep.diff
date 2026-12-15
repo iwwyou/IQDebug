@@ -1,0 +1,8 @@
+3a4
+> # (B-2026-12-15-23) 넷째 인자 <이름 꼬리>(선택): AUDIT 판이 그대로일 때 옛 출력과 이름이 겹치지 않게 한다. 예 v6 + _b16 → slot_audit_v6_b16_sweep.json
+5,6c6,7
+< VER="$1"; COMMIT="$2"; RL="$3"
+< OUT="evaluation/baselines/sealed/slot_audit_${VER}_sweep.json"
+---
+> VER="$1"; COMMIT="$2"; RL="$3"; TAG="${4:-}"
+> OUT="evaluation/baselines/sealed/slot_audit_${VER}${TAG}_sweep.json"
