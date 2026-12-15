@@ -893,7 +893,12 @@ class Builder:
         return out
 
     def emit(self):
-        params_out = {p["name"]: {"name": p["name"], "type": p["type"]} for p in self.f["params"]}
+        # (d2-b.18, 2026-12-16 검증 세션 전달 tv7 LinearInterestModel.calculateInterestAmount, LOG_impl I-160) 파라미터는 **위치**로 싣는다 — 예전엔
+        #   이름을 열쇠로 써서 이름 없는 파라미터 둘 이상(`f(uint256, bool)`)이 한 행으로 합쳐져 케이스 params 가 시그니처보다 짧았다(하네스 H1
+        #   function_not_found). 이름 없는 파라미터는 함수 안에서 읽을 수 없어 칸이 없다 — 행은 이름 "" 로 남고 값은 없다(타입 기본값).
+        #   칸·길이 행을 붙일 때만 이름으로 찾는다(이름 있는 파라미터만).
+        params_list = [{"name": p["name"], "type": p["type"]} for p in self.f["params"]]
+        params_out = {p["name"]: e for p, e in zip(self.f["params"], params_list) if (p.get("name") or "").strip()}
         state, externals, rng = [], [], []
         range_keys, index_fixed = set(), []
         for s, key, val in self.placed:
@@ -983,7 +988,7 @@ class Builder:
                             # (27-40 (사)) 대상 잔고 — 하네스가 대상 주소에 놓는다(필드 이름은 iqdebug 키와 같게)
                             **({"address(this).balance": self.env["address(this).balance"]}
                                if "address(this).balance" in self.env else {})},
-                "params": list(params_out.values()), "state": state, "externals": externals,
+                "params": params_list, "state": state, "externals": externals,
                 "unfilled": self.unfilled, "entry_keyed": self.entry_keyed, "range": range_out, "boundary": self.plan.summary(),
                 "iqdebug": self.iq}
 

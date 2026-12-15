@@ -1,0 +1,271 @@
+{
+ "case_id": "ArthPool_bebc77b4::ArthPool.toggleCollateralPrice(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPool.sol|ArthPool|7214:335:5",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/Pools/ArthPool.sol",
+ "file": "norm_sources/ArthPool_bebc77b4/Arth/Pools/ArthPool.sol",
+ "contract": "ArthPool",
+ "function": "toggleCollateralPrice",
+ "sig": "toggleCollateralPrice(uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "newPrice",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "collateralPricePaused",
+   "slot": "collateralPricePaused",
+   "value": true,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 24,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "pausedPrice",
+   "slot": "pausedPrice",
+   "value": 20,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000f",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0xbb2c68b8dc5bccdd2536307080a7865a7e133bf54e31d4d463b1b749b4bcf26d].members[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_roles[_COLLATERAL_PRICE_PAUSER].members[msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0xcb6f3ee9abd23c9981b4d3501a086301cd7d5103c5fbba5affb30a2361f69dcd",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "newPrice",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "pausedPrice",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "newPrice": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "collateralPricePaused": {
+   "t": "bool",
+   "v": "true"
+  },
+  "pausedPrice": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_roles[_COLLATERAL_PRICE_PAUSER].members[msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.18",
+  "centers": {
+   "_roles[_COLLATERAL_PRICE_PAUSER].members[msg.sender]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Arth/Pools/ArthPool.sol",
+     "line": 240,
+     "src": "Arth/Pools/ArthPool.sol:7291:54"
+    },
+    "getter": true,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.18",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "slot_fingerprint": "9489c67704be704d",
+  "source_sha256": {
+   "ARTHX/IARTHX.sol": "462d046b1b4f7b5c6abaa1b556caa49cae404aee7a585a9c4e6000102f84c238",
+   "ARTHX/IARTHXTaxController.sol": "9d36880fd4cc55c39a6f7c2e57fbdcdc3faf1e027347669419e6388e9eb752a6",
+   "Arth/IARTH.sol": "a88d8316ad92e0704a8c71c0fa0093663d38cec9c5ea3fb649f36483a21985b2",
+   "Arth/IARTHController.sol": "0de0b876b42b5147f10ab6f8f1598c2ef65aa57326fdaa41e9f01f07dace6339",
+   "Arth/IIncentive.sol": "dd7ffdc3232c6768383caf3bda8651772811a57fbdb9698b5c0c976ad78fed49",
+   "Arth/Pools/ArthPool.sol": "9bb30b8f544cf936c3ff2b5746e4de09b14766a819168ab59819e0ca1f5cf352",
+   "Arth/Pools/ArthPoolLibrary.sol": "f6895d06280056a1b852d7cde415a2aa3475833e31336476dca310b9a4bb1b41",
+   "Arth/Pools/IARTHPool.sol": "b11553c3d6124fbefdb0e5e3515a2764f14cb1342178e9b10cb646c5d3f8e19f",
+   "Curves/ICurve.sol": "53815f8ae17205f72eb5b4d0fdb94b6285ba2af57f8474639139c1e37c6a1d62",
+   "ERC20/IAnyswapV4Token.sol": "e47703a60451b942c21219fd3bf02fc6f7af500e9285e927510b5751da00ddca",
+   "ERC20/IERC20.sol": "ed72b53b0322172b52ed5d52412dc01028db9dd352c29b0542754cc2e7a4c0a1",
+   "ERC20/IERC20Burnable.sol": "cfd3a0b16e428d11505c450510f13e34100f00e7bdb4930f89e3d1188a56da14",
+   "Oracle/ISimpleOracle.sol": "fb4910bada37f79e9a31f658e973bab00ff33ce760ea1b5cd0c82ffc6eb2a149",
+   "Oracle/IUniswapPairOracle.sol": "7af32cf01a864ffd5fd445ec9384f3b7fa67f550851f100abddb4ba5db2d48e3",
+   "access/AccessControl.sol": "361cef95fe56c2ee37f603567c873f91c50038ebd0692e667324db88607ebd54",
+   "utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca",
+   "utils/introspection/ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "utils/introspection/IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "utils/math/SafeMath.sol": "a68db76466b845e2a46510100992f95a9092eaab55c49b8daa7018ba78f744e1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 3,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

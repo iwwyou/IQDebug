@@ -1,0 +1,60 @@
+{
+ "tool": "stop-causes-4",
+ "run": {
+  "name": "tv7",
+  "jsonl_sha": "f0ff65067895",
+  "meta": {
+   "started": "2026-12-16T03:25:13",
+   "argv": [
+    "--sample",
+    "../tuning/tuning_v7.json",
+    "--cases",
+    "../tuning/cases_tuning_v7",
+    "--first",
+    "150",
+    "--no-perturb",
+    "--out",
+    "tv7"
+   ],
+   "harness_version": {
+    "case_v2.py": "c48b4f24ebe4",
+    "exec_record.py": "fd48c6a9be79",
+    "run_exec_v2.py": "551b76eb9e10",
+    "common.py": "141a284dc6ba"
+   },
+   "cases_dir": "../baselines/tuning/cases_tuning_v7",
+   "generator": "d2-b.17",
+   "manifest_sha256": "2a63501f42c2be81b66e3029d04fbcbd3acc686dd597debdc18fc559078e5a74",
+   "forge": "forge Version: 1.9.0",
+   "anvil": "anvil Version: 1.9.0",
+   "ctor_deps": null,
+   "perturb": false,
+   "sample": {
+    "file": "../baselines/tuning/tuning_v7.json",
+    "sha256": "d12414f86fd0d56996364bbff4726110065b3b1abd608a8599351bef501d956f",
+    "n": 150
+   }
+  }
+ },
+ "labels_sha": "d558b1b523c8",
+ "functions": 150,
+ "state": {
+  "normal": 115,
+  "stopped": 35
+ },
+ "class": {
+  "①a": 7,
+  "①b": 3,
+  "②": 7,
+  "③": 3,
+  "④": 2,
+  "⑥": 1,
+  "⑦": 5,
+  "⑧": 7
+ },
+ "class_by": {
+  "label": 28,
+  "auto": 7
+ },
+ "vs": {}
+}

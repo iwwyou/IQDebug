@@ -1,0 +1,74 @@
+{
+ "summary": {
+  "generator": "d2-b.18",
+  "mode": "boundary",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "generated": "2026-12-16T04:36:09",
+  "scope": "defs_unnamed.txt",
+  "irel": false,
+  "functions": 6,
+  "stage": {
+   "ok": 6
+  },
+  "func_timeout_s": 1200,
+  "target_timeout_s": 1800,
+  "cases": 6,
+  "invalid_cases": 0,
+  "kinds": {
+   "B0": 6
+  },
+  "cases_per_function": {
+   "1": 6
+  },
+  "with_direct_comparison": 0,
+  "ast_not_found": 0,
+  "slot_check_ast_only": 0,
+  "const_diff_functions": 0,
+  "completeness": {
+   "partial": 1,
+   "full": 3,
+   "unsupported": 2
+  },
+  "unsupported_reason": {
+   "yul": 2
+  },
+  "unsupported_yul_detail": {
+   "pointer": 2
+  },
+  "engine_check": {
+   "ok": 4,
+   "yul_unsupported": 2
+  },
+  "unfilled_by": {
+   "tool": 1,
+   "generator": 0,
+   "unknown": 0
+  },
+  "evaluate_time_s": {
+   "n": 6,
+   "max": 0.188,
+   "p50": 0.036,
+   "p90": 0.188,
+   "mean": 0.061,
+   "over_60s": 0,
+   "at_or_over_limit": 0
+  },
+  "generation_cap_cases": {},
+  "completeness_engine_checked": {
+   "partial": 1,
+   "full": 3,
+   "unsupported": 2
+  },
+  "completeness_generation_cap": {},
+  "functions_without_case": []
+ },
+ "cases": {
+  "IncentiveController_473f4e73::IncentiveController.incentivize(address,address,address,uint256)#B0": "IncentiveController_473f4e73/IncentiveController.incentivize__f79ca9cc__B0.json",
+  "RefundEscrow_62b55cd5::RefundEscrow.withdrawalAllowed(address)#B0": "RefundEscrow_62b55cd5/RefundEscrow.withdrawalAllowed__e89c13ea__B0.json",
+  "LockingVault_320db71b::LockingVault.queryVotePower(address,uint256,bytes)#B0": "LockingVault_320db71b/LockingVault.queryVotePower__854411ee__B0.json",
+  "VestingVault_02b48c03::VestingVault.queryVotePower(address,uint256,bytes)#B0": "VestingVault_02b48c03/VestingVault.queryVotePower__854411ee__B0.json",
+  "LinearDecayInterestModel_3283ce0b::LinearDecayInterestModel.calculateInterestAmount(uint256,uint256,uint256,bool,uint256)#B0": "LinearDecayInterestModel_3283ce0b/LinearDecayInterestModel.calculateInterestAmount__3af10bcd__B0.json",
+  "LinearInterestModel_3c93eae0::LinearInterestModel.calculateInterestAmount(uint256,uint256,uint256,bool,uint256)#B0": "LinearInterestModel_3c93eae0/LinearInterestModel.calculateInterestAmount__3af10bcd__B0.json"
+ },
+ "invalid": {}
+}

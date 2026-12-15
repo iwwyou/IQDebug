@@ -1,0 +1,228 @@
+{
+ "case_id": "zAuctionAccountant_72b76f9b::zAuctionAccountant.zDeposit(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/zAuctionAccountant.sol|zAuctionAccountant|1332:173:1",
+ "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/zAuctionAccountant.sol",
+ "file": "norm_sources/zAuctionAccountant_72b76f9b/zAuctionAccountant.sol",
+ "contract": "zAuctionAccountant",
+ "function": "zDeposit",
+ "sig": "zDeposit(address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "payable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "msg.value": 0
+ },
+ "params": [
+  {
+   "name": "to",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "zauction",
+   "slot": "zauction",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "ethbalance[a1]",
+   "index_sources": [
+    "to"
+   ],
+   "slot": "ethbalance[to]",
+   "value": 10,
+   "storage": {
+    "slot": "0xbbf8b90d99e7c5d9e58b371467da43114f57564687a98b46cbc2a76bf21e3e90",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "ethbalance[to]",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "to": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "msg.value": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "zauction": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "ethbalance[to]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.18",
+  "centers": {
+   "zauction": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "zAuctionAccountant.sol",
+     "line": 25,
+     "src": "zAuctionAccountant.sol:696:86"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": true,
+  "guard_equal": [
+   "msg.sender",
+   "zauction"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "to": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.18",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "slot_fingerprint": "2aa2ebe97b08faab",
+  "source_sha256": {
+   "oz/util/SafeMath.sol": "e09c397b66360392ad0520dda94a3ff5ce23e383329c7b8ffc78837a021433da",
+   "zAuctionAccountant.sol": "052fcd854928d89c60f1ec71e881b125ce9b33278786c1228cd30a9c506a7c9b"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

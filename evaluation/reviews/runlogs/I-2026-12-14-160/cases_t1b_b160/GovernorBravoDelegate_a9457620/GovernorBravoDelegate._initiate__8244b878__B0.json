@@ -1,0 +1,312 @@
+{
+ "case_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate._initiate(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol|GovernorBravoDelegate|11960:374:0",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/GovernorBravoDelegate.sol",
+ "file": "norm_sources/GovernorBravoDelegate_a9457620/GovernorBravoDelegate.sol",
+ "contract": "GovernorBravoDelegate",
+ "function": "_initiate",
+ "sig": "_initiate(address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "governorAlpha",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "initialProposalId",
+   "slot": "initialProposalId",
+   "value": 0,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "proposalCount",
+   "slot": "proposalCount",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "timelock",
+   "slot": "timelock",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "contract TimelockInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "admin",
+   "slot": "admin",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "GovernorAlpha(governorAlpha).proposalCount()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "initialProposalId",
+    "center": 0,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "GovernorBravoDelegate.sol",
+      "line": 329,
+      "src": "GovernorBravoDelegate.sol:12099:83"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "proposalCount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "governorAlpha": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "initialProposalId": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "proposalCount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "timelock": {
+   "t": "address",
+   "id": 65538
+  },
+  "admin": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  }
+ },
+ "base_point": {
+  "version": "d2-b.18",
+  "centers": {
+   "admin": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 328,
+     "src": "GovernorBravoDelegate.sol:12021:68"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   },
+   "initialProposalId": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "GovernorBravoDelegate.sol",
+     "line": 329,
+     "src": "GovernorBravoDelegate.sol:12099:83"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "admin",
+   "msg.sender"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.18",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "slot_fingerprint": "b3a12062d97a9a65",
+  "source_sha256": {
+   "GovernorBravoDelegate.sol": "600ebb93136819461c10a5471ed2816e9de8c600c5616c1824b030914e89e755",
+   "GovernorBravoInterfaces.sol": "019270ac97f5e6b7ba53e3eae63e00fa9049eaf9ff31e81ddca8a2320dcac604"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "started": "2026-12-16T04:37:32",
+ "argv": [
+  "--sample",
+  "../tuning/tuning_v7.json",
+  "--cases",
+  "../tuning/cases_tuning_v7",
+  "--only",
+  "../sealed/tv7_hfixB_only.txt",
+  "--first",
+  "150",
+  "--no-perturb",
+  "--out",
+  "tv7_hfixB_smoke"
+ ],
+ "harness_version": {
+  "case_v2.py": "a27d30fb182d",
+  "exec_record.py": "fd48c6a9be79",
+  "run_exec_v2.py": "551b76eb9e10",
+  "common.py": "141a284dc6ba"
+ },
+ "cases_dir": "../baselines/tuning/cases_tuning_v7",
+ "generator": "d2-b.17",
+ "manifest_sha256": "2a63501f42c2be81b66e3029d04fbcbd3acc686dd597debdc18fc559078e5a74",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0",
+ "ctor_deps": null,
+ "perturb": false,
+ "sample": {
+  "file": "../baselines/tuning/tuning_v7.json",
+  "sha256": "d12414f86fd0d56996364bbff4726110065b3b1abd608a8599351bef501d956f",
+  "n": 150
+ }
+}

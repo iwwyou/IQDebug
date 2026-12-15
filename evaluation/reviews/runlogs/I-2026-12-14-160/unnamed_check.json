@@ -1,0 +1,140 @@
+[
+ {
+  "fn": "IncentiveController.incentivize(address,address,address,uint256)",
+  "unnamed": 1,
+  "params_ok": true,
+  "unnamed_have_value": false,
+  "completeness": "partial",
+  "params": [
+   [
+    "sender",
+    "address"
+   ],
+   [
+    "receiver",
+    "address"
+   ],
+   [
+    "",
+    "address"
+   ],
+   [
+    "amountIn",
+    "uint256"
+   ]
+  ]
+ },
+ {
+  "fn": "LinearDecayInterestModel.calculateInterestAmount(uint256,uint256,uint256,bool,uint256)",
+  "unnamed": 2,
+  "params_ok": true,
+  "unnamed_have_value": false,
+  "completeness": "full",
+  "params": [
+   [
+    "depositAmount",
+    "uint256"
+   ],
+   [
+    "depositPeriodInSeconds",
+    "uint256"
+   ],
+   [
+    "moneyMarketInterestRatePerSecond",
+    "uint256"
+   ],
+   [
+    "",
+    "bool"
+   ],
+   [
+    "",
+    "uint256"
+   ]
+  ]
+ },
+ {
+  "fn": "LinearInterestModel.calculateInterestAmount(uint256,uint256,uint256,bool,uint256)",
+  "unnamed": 2,
+  "params_ok": true,
+  "unnamed_have_value": false,
+  "completeness": "full",
+  "params": [
+   [
+    "depositAmount",
+    "uint256"
+   ],
+   [
+    "depositPeriodInSeconds",
+    "uint256"
+   ],
+   [
+    "moneyMarketInterestRatePerSecond",
+    "uint256"
+   ],
+   [
+    "",
+    "bool"
+   ],
+   [
+    "",
+    "uint256"
+   ]
+  ]
+ },
+ {
+  "fn": "LockingVault.queryVotePower(address,uint256,bytes)",
+  "unnamed": 1,
+  "params_ok": true,
+  "unnamed_have_value": false,
+  "completeness": "unsupported",
+  "params": [
+   [
+    "user",
+    "address"
+   ],
+   [
+    "blockNumber",
+    "uint256"
+   ],
+   [
+    "",
+    "bytes"
+   ]
+  ]
+ },
+ {
+  "fn": "RefundEscrow.withdrawalAllowed(address)",
+  "unnamed": 1,
+  "params_ok": true,
+  "unnamed_have_value": false,
+  "completeness": "full",
+  "params": [
+   [
+    "",
+    "address"
+   ]
+  ]
+ },
+ {
+  "fn": "VestingVault.queryVotePower(address,uint256,bytes)",
+  "unnamed": 1,
+  "params_ok": true,
+  "unnamed_have_value": false,
+  "completeness": "unsupported",
+  "params": [
+   [
+    "user",
+    "address"
+   ],
+   [
+    "blockNumber",
+    "uint256"
+   ],
+   [
+    "",
+    "bytes"
+   ]
+  ]
+ }
+]

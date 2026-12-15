@@ -1,0 +1,341 @@
+{
+ "tool": "stop-causes-4",
+ "run": "tv7",
+ "jsonl_sha256_12": "f0ff65067895",
+ "from": {
+  "baseline": [
+   "baseline_labels_tv7.json",
+   "a529d0c7945c"
+  ],
+  "verify": [
+   "verify_labels_tv7.json",
+   "60906af4d69c"
+  ],
+  "evidence": "7d5922cd9f9b",
+  "resolved": "B-2026-12-15-46 (불일치 0)"
+ },
+ "n": 28,
+ "n_agree": 28,
+ "n_verify": 0,
+ "distribution": {
+  "normal": 115,
+  "①a": 7,
+  "①b": 3,
+  "②": 7,
+  "③": 3,
+  "④": 2,
+  "⑥": 1,
+  "⑦": 5,
+  "⑧": 7
+ },
+ "labels": {
+  "AMPT_34a137ee::AMPT._delegate(address,address)#B0": {
+   "class": "⑧",
+   "why": "_moveDelegates(srcRep = delegates[a1] = a3): numCheckpoints[currentDelegate] 가 빈칸(local_index, 생성기)이라 0(sload 288 줄 in_case false) → safeSub 'vote amount underflows'. 저장 칸 빈칸(판정 기준 보충 (다), tv6 AMPTChild._delegate 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AMPT::_moveVotes: vote amount underflows",
+    "loc": "AMPT.sol:8877:29"
+   },
+   "src": "agree"
+  },
+  "AnyswapV4Token_1c35c495::AnyswapV4Token.transferWithPermit(address,address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "require(_verifyEIP712(…) || _verifyPersonalSign(…)): 두 서명 검증(ecrecover)이 모두 target a1 과 다름 — 서명 검사(앞 묶음 permit 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ERC20/AnyswapV4Token.sol:3498:141"
+   },
+   "src": "agree"
+  },
+  "BSB_StakingSoftStakers_f553f17d::BSB_StakingSoftStakers.getStakersList(uint256,uint256)#B0": {
+   "class": "①a",
+   "why": "require(startIndex < endIndex): startIndex 10(규칙 A 고정 index 기본값)·endIndex 3(반복 상한) — 미리 고정한 두 칸의 관계. DECISIONS 27-59 한계에 이름이 오른 BSB getStakersList 꼴(tv3 BSB_StakingSmartStakers 와 같은 판정, 새 결함 종류 아님)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "BSB_StakingSoftStakers.sol:19928:31"
+   },
+   "src": "agree"
+  },
+  "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.getStakersList(uint256,uint256)#B0": {
+   "class": "①a",
+   "why": "#2 와 같은 꼴: startIndex 10·endIndex 3 — 미리 고정한 두 칸의 관계(27-59 기록된 한계)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "BSB_StakingStrongStakers.sol:19933:31"
+   },
+   "src": "agree"
+  },
+  "BytesLib_dfa52cbc::BytesLib.toUint128(bytes,uint256)#B0": {
+   "class": "⑧",
+   "why": "_bytes 가 빈칸(dynamic_bytes, tool)이라 길이 0 → require(_bytes.length >= _start + 16) 실패 — 파라미터 칸을 표현하지 못함(판정 기준 보충 (다), tv3 BytesLib.toAddress 와 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "toUint128_outOfBounds",
+    "loc": "BytesLib.sol:7863:62"
+   },
+   "src": "agree"
+  },
+  "CErc20_090f2d8f::CErc20.borrow(uint256)#B0": {
+   "class": "②",
+   "why": "borrowFresh: comptroller.borrowAllowed() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 ≠ 0 → BorrowComptrollerRejection — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), t1b CEther.borrow 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:11621:42"
+   },
+   "src": "agree"
+  },
+  "CErc20_090f2d8f::CErc20.doTransferIn(address,uint256)#B0": {
+   "class": "②",
+   "why": "assembly switch returndatasize(): token.transferFrom 을 받은 mock 의 반환 길이가 0·32 가 아니라 default revert(0,0) — 수신자(mock) 동작(판정 기준 보충 (나), returndatasize 빈칸 yul_world_read, tv2 CErc20._addReserves 의 같은 문장 판정과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CErc20.sol:3044:343"
+   },
+   "src": "agree"
+  },
+  "ConsiderationInternalView_2843b878::ConsiderationInternalView._applyFulfillment(struct AdvancedOrder[],struct FulfillmentComponent[],struct FulfillmentComponent[])#B0": {
+   "class": "①a",
+   "why": "execution.item(offer 쪽 모은 항목)과 considerationItem 의 itemType·token·identifier 가 같지 않아 MismatchedFulfillmentOfferAndConsiderationComponents. 두 항목은 advancedOrders 의 서로 다른 원소 필드 입력이라 통과하려면 그 필드들이 같아야 한다 — 두 입력의 관계(반복 원소 안 필드라 기준점이 잡지 않음, 앞 묶음 Consideration 판정과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternalView.sol:11732:61"
+   },
+   "src": "agree"
+  },
+  "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferEth(address payable,uint256)#B0": {
+   "class": "②",
+   "why": "assembly call(gas(), to, amount 1, …): 대상 ETH 잔고 0 으로 value 를 보내지 못해 EtherTransferGenericFailure — ETH 보내기(케이스 unsupported eth_transfer·yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternal.sol:35090:46"
+   },
+   "src": "agree"
+  },
+  "Consideration_5c49ff12::Consideration.cancel(struct OrderComponents[])#B0": {
+   "class": "①a",
+   "why": "msg.sender != offerer && msg.sender != zone → InvalidCanceller: orders[0].offerer a1·zone a2 가 sender 가 아니다. 통과하려면 sender 가 offerer 나 zone 이어야 한다 — sender 와 입력 주소 사이 관계(반복 원소 안 필드라 기준점이 잡지 않음, 앞 묶음 EdenNetwork·IndexERC721 판정과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Consideration.sol:9814:25"
+   },
+   "src": "agree"
+  },
+  "DepositSecurityModule_22b6e88d::DepositSecurityModule._verifySignatures(bytes32,uint256,uint256,bytes32,struct DepositSecurityModule.Signature[])#B0": {
+   "class": "④",
+   "why": "ECDSA.recover 의 ecrecover(msgHash, v, r, s) 결과 address(0) → 'ECDSA: invalid signature' — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ECDSA: invalid signature",
+    "loc": "lib/ECDSA.sol:447:57"
+   },
+   "src": "agree"
+  },
+  "GovernorAlpha_ee535697::GovernorAlpha.castVote(uint256,bool)#B0": {
+   "class": "③",
+   "why": "_castVote 의 require(state(1) == Active): state() 가 갈래로 상태를 계산하고 기준점이 조기 return 들을 피해 endBlock 17999999 < block.number → Active 가 아님 — Governor state() 류(tv4 GovernorAlpha.castVote 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha: voting is closed",
+    "loc": "GovernorAlpha.sol:8863:85"
+   },
+   "src": "agree"
+  },
+  "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.castVote(uint256,uint8)#B0": {
+   "class": "③",
+   "why": "castVoteInternal 의 require(state(21) == Active): 기준점이 state() 의 조기 return 을 피해 endBlock 17999999 < block.number → Active 가 아님 — Governor state() 류(tv6 GovernorBravoDelegate.castVoteInternal 과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorBravo::castVoteInternal: voting is closed",
+    "loc": "GovernorBravoDelegate.sol:9577:103"
+   },
+   "src": "agree"
+  },
+  "IncentiveController_473f4e73::IncentiveController._incentivizeBuy(address,uint256)#B0": {
+   "class": "①b",
+   "why": "getBuyIncentive 안 SafeMath.sub 의 a − b panic 0x11. 피연산자는 케이스가 채운 외부 반환(getReserves·가격·decimals, 빈칸 0 — 판정 기준 보충 (가))과 저장값 targetPrice 에서 계산한 가격 편차라 입력 산술의 넘침이다(매수 쪽에서 finalDeviation < initialDeviation 이면 denominator = finalDeviation.sub(initialDeviation) 가 넘친다 — 어느 sub 인지는 증거에 줄이 없어 후보로 적음). SafeMath 류 함수 안 암묵 산술(tv5 StakingRewards._retroCatchUp 과 같은 꼴)",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "utils/math/SafeMath.sol:1557:12"
+   },
+   "src": "agree"
+  },
+  "Pool_ed7a711b::Pool.setUserEMode(uint8)#B0": {
+   "class": "②",
+   "why": "validateHealthFactor: healthFactor < 1e18. calculateUserAccountData 가 쓰는 부채·담보 잔고와 가격(scaledBalanceOf·balanceOf·getAssetPrice)이 모두 빈칸(ireturn_varying_args, tool)이라 mock 반환이 healthFactor 를 정한다(_usersConfig[sender].data = 1 로 reserve 0 을 빌린 상태) — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나))",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "10",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:16996:136"
+   },
+   "src": "agree"
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.checkStableBalance(uint256)#B0": {
+   "class": "②",
+   "why": "balanceStable() = stable.staticcall(balanceOf) 결과가 빈칸(lowlevel_result, tool) → actualStable = mock 반환 < 10 → StableBalanceError — 판정 기준 보충 (나)(tv6 checkRiskyBalance 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "PrimitiveEngine.sol:3381:55"
+   },
+   "src": "agree"
+  },
+  "PrismProxy_d6d2540b::PrismProxy.setPendingProxyAdmin(address)#B0": {
+   "class": "⑧",
+   "why": "require(msg.sender == s.admin) — s 는 proxyStorage() 의 Yul .slot 저장 위치라 케이스가 표현하지 못함(unsupported yul, sload 104 줄 0, in_case false). 케이스가 표현하지 못하는 칸 때문에 멈춤(tv6 PrismProxy.setPendingProxyImplementation 합의 ⑧ 과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Prism::setPendingProxyAdmin: caller must be admin",
+    "loc": "PrismProxy.sol:2286:83"
+   },
+   "src": "agree"
+  },
+  "RewardsManager_5daae4e9::RewardsManager.depositWithPermit(uint256,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "①b",
+   "why": "_deposit 의 user.amount × pool.accRewardsPerShare / 1e12 − user.rewardTokenDebt 가 panic 0x11: 케이스 저장값(accRewardsPerShare 80, sload 560 줄 in_case true)으로 곱·나눗셈 결과가 rewardTokenDebt 보다 작다. updatePool 은 totalStaked 0 으로 일찍 끝나 env 값이 이 뺄셈에 닿지 않는다 — 저장 입력의 암묵 산술(넘침). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "RewardsManager.sol:13911:92"
+   },
+   "src": "agree"
+  },
+  "SafeToken_97edd53f::SafeToken.safeTransferETH(address,uint256)#B0": {
+   "class": "②",
+   "why": "to.call{value: 10}: 대상 ETH 잔고 0 으로 보내지 못함 → '!safeTransferETH' — ETH 보내기(케이스 unsupported eth_transfer, tv3 TransferHelper.safeTransferETH 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "!safeTransferETH",
+    "loc": "SafeToken.sol:1470:36"
+   },
+   "src": "agree"
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey._transferBothExcluded(address,address,uint256)#B0": {
+   "class": "①a",
+   "why": "balanceOf(recipient a2, 제외 아님) → tokenFromReflection(_rOwned[a2] 130): rAmount <= _rTotal(30) 실패 — 저장값끼리의 관계(앞 묶음 SpaceMonkey 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Amount must be less than total reflections",
+    "loc": "SPMK/SpaceMonkey.sol:3975:73"
+   },
+   "src": "agree"
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey._transferStandard(address,address,uint256)#B0": {
+   "class": "①a",
+   "why": "#19 와 같은 꼴: tokenFromReflection(_rOwned[a2] 120) 의 rAmount <= _rTotal(30) 실패 — 저장값끼리의 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Amount must be less than total reflections",
+    "loc": "SPMK/SpaceMonkey.sol:3975:73"
+   },
+   "src": "agree"
+  },
+  "StakefishERC721Wrapper_a67f9b57::StakefishERC721Wrapper.safeTransferFrom(address,address,uint256,bytes)#B0": {
+   "class": "②",
+   "why": "_checkOnERC721Received: to = a2 는 env mock(isContract 의 extcodesize 빈칸 yul_world_read), onERC721Received 반환 빈칸(nonview_return) → mock 응답으로 revert — 수신자 동작(판정 기준 보충 (나), tv6 StakefishERC721Wrapper 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "StakefishERC721Wrapper.sol:7480:496"
+   },
+   "src": "agree"
+  },
+  "TimelockController_561f5c55::TimelockController.execute(address,uint256,bytes,bytes32,bytes32)#B0": {
+   "class": "⑧",
+   "why": "_beforeCall 의 require(isOperationReady(id)): id = hashOperation(…) 이라 _timestamps[id] 가 빈칸(local_index, 생성기)이고 sload 83 줄 0(in_case false) → 준비 안 됨. 저장 칸 빈칸(판정 기준 보충 (다), t1b Keep3rV2OracleFactory.quote 의 해시 계산 지역 키 판정과 같은 꼴). 케이스 unsupported(eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "TimelockController: operation is not ready",
+    "loc": "TimelockController.sol:6153:75"
+   },
+   "src": "agree"
+  },
+  "Timelock_627aba94::Timelock.executeTransaction(address,uint256,string,bytes,uint256)#B0": {
+   "class": "⑧",
+   "why": "require(queuedTransactions[txHash]): txHash = keccak256(abi.encode(…)) 지역 값이라 그 칸이 빈칸(local_index, 생성기)이고 sload 176 줄 0(in_case false) — 저장 칸 빈칸(판정 기준 보충 (다), #22 와 같은 꼴). 케이스 unsupported(eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Timelock::executeTransaction: Transaction hasn't been queued.",
+    "loc": "Governance/Timelock.sol:4340:134"
+   },
+   "src": "agree"
+  },
+  "ValidationLogic_2b370493::ValidationLogic.validateSupply(struct DataTypes.ReserveCache,uint256)#B0": {
+   "class": "③",
+   "why": "reserveCache.reserveConfiguration.getFlags() 비트 풀기 결과 isActive = false(파라미터 필드) — 비트 묶음 설정 풀기(tv4 ValidationLogic.validateWithdraw 와 같은 꼴, 27-58 한계)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:2492:46"
+   },
+   "src": "agree"
+  },
+  "VestingVault_02b48c03::VestingVault.removeGrant(address)#B0": {
+   "class": "⑧",
+   "why": "onlyManager 의 require(msg.sender == _manager().data): _manager() 는 Storage.Address 이름 있는 저장 칸(Yul .slot)이라 케이스 밖(sload in_case false, 0) — 케이스가 표현하지 못하는 칸(판정 기준 보충 (다), tv5 VestingVault.withdraw 와 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "!manager",
+    "loc": "vaults/VestingVault.sol:1744:50"
+   },
+   "src": "agree"
+  },
+  "Vesting_37804481::Vesting.createEntries(struct Vesting.EntryVars[])#B0": {
+   "class": "①a",
+   "why": "_createEntry 의 require(entry.unlocked <= entry.amount): _entries[0].unlocked 50 > amount 10. 두 입력 필드의 관계(반복 원소 안 필드라 기준점이 잡지 않음, tv4 Consideration.validate 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "unlocked cannot be greater than amount",
+    "loc": "Vesting/Vesting.sol:5905:81"
+   },
+   "src": "agree"
+  },
+  "VotingPower_075486e9::VotingPower._withdraw(address,address,uint256,uint256)#B0": {
+   "class": "⑧",
+   "why": "require(ss.stakes[voter][token].amount >= tokenAmount): ss = VotingPowerStorage.stakeStorage()(Yul .slot 저장 위치)라 칸이 케이스 밖(sload 347 줄 0, in_case false) — 케이스가 표현하지 못하는 칸(판정 기준 보충 (다), tv6 VotingPower 합의 ⑧ 과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "VP::_withdraw: not enough tokens staked",
+    "loc": "VotingPower.sol:8963:97"
+   },
+   "src": "agree"
+  }
+ }
+}

@@ -270,8 +270,8 @@ def _ctor_of(idx, cid):
                  if n.get("nodeType") == "FunctionDefinition" and n.get("kind") == "constructor"), None)
 
 
-def _harness_ctor(idx, cdef):
-    """하네스 생성자: 상속 사슬에서 아직 인자를 받지 못한 생성자(대상 계약 자신 포함)마다 파라미터를 받아 넘긴다.
+def _unprovided_ctors(idx, cdef):
+    """상속 사슬(선형화 순서)에서 아직 인자를 받지 못한, 파라미터 있는 생성자 [(계약 id, 생성자 노드)] (대상 계약 자신 포함).
     인자를 받은 것 = 상속 지정자 `B(args)` 또는 어떤 생성자의 modifier 자리 `B(args)` 가 가리키는 조상."""
     lin = cdef.get("linearizedBaseContracts", [cdef["id"]])
     provided = set()
@@ -282,11 +282,19 @@ def _harness_ctor(idx, cdef):
                 provided.add(spec["baseName"].get("referencedDeclaration"))
         for m in (_ctor_of(idx, cid) or {}).get("modifiers", []):
             provided.add(m["modifierName"].get("referencedDeclaration"))
-    decls, calls, k = [], [], 0
+    out = []
     for cid in lin:
         cf = _ctor_of(idx, cid)
         if cid in provided or not cf or not cf["parameters"]["parameters"]:
             continue
+        out.append((cid, cf))
+    return out
+
+
+def _harness_ctor(idx, cdef):
+    """하네스 생성자: 상속 사슬에서 아직 인자를 받지 못한 생성자(대상 계약 자신 포함, _unprovided_ctors)마다 파라미터를 받아 넘긴다."""
+    decls, calls, k = [], [], 0
+    for cid, cf in _unprovided_ctors(idx, cdef):
         names = []
         for p in cf["parameters"]["parameters"]:
             decls.append(f"{_type_text(p, True)} c{k}")
@@ -422,7 +430,12 @@ def _unimplemented_stubs(idx, cdef, solc):
         mut_s = "" if mut == "nonpayable" else f" {mut}"
         out.append(f"    function {n['name']}({ps}) {vis}{mut_s}{ov}{rdecl} {{ revert(\"{UNIMPL_MARK}{n['name']}\"); }}\n")
     if not out:
-        raise Stage("H1_build", "stub_none_found")      # fullyImplemented = false 인데 미구현 함수를 못 찾았다
+        # (B-2026-12-15-47) solc 의 fullyImplemented = false 원인은 둘이다 — 미구현 함수, 또는 인자를 받지 못한 기반 생성자
+        # (`abstract contract P is O` 가 O(args) 를 주지 않음, tv7 Pausable). 뒤의 것은 _harness_ctor 가 하네스 생성자에서 받아
+        # 넘기고 배포는 런타임 코드를 놓으므로(생성자를 돌리지 않음) stub 이 필요 없다. 둘 다 아니면 지금처럼 멈춘다.
+        if any(cid != cdef["id"] for cid, _ in _unprovided_ctors(idx, cdef)):
+            return ""
+        raise Stage("H1_build", "stub_none_found")      # fullyImplemented = false 인데 미구현 함수도, 인자 못 받은 기반 생성자도 없다
     return "".join(out)
 
 

@@ -1,0 +1,238 @@
+{
+ "case_id": "ConsiderationInternalView_2843b878::ConsiderationInternalView._domainSeparator()#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22|Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol|ConsiderationInternalView|4740:182:7",
+ "target": "Trail_of_Bits-SeaportProtocol/seaport-f17082fca3e99b409f53040d8858e84b0246aa22/contracts/lib/ConsiderationInternalView.sol",
+ "file": "norm_sources/ConsiderationInternalView_2843b878/lib/ConsiderationInternalView.sol",
+ "contract": "ConsiderationInternalView",
+ "function": "_domainSeparator",
+ "sig": "_domainSeparator()",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.chainid": 1
+ },
+ "params": [],
+ "state": [
+  {
+   "path": "_NAME_HASH",
+   "slot": "_NAME_HASH",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_NAME_HASH",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_VERSION_HASH",
+   "slot": "_VERSION_HASH",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_VERSION_HASH",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_EIP_712_DOMAIN_TYPEHASH",
+   "slot": "_EIP_712_DOMAIN_TYPEHASH",
+   "value": "0x1300000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_EIP_712_DOMAIN_TYPEHASH",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_CHAIN_ID",
+   "slot": "_CHAIN_ID",
+   "value": 10,
+   "immutable": {
+    "code_refs": null,
+    "name": "_CHAIN_ID",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  },
+  {
+   "path": "_DOMAIN_SEPARATOR",
+   "slot": "_DOMAIN_SEPARATOR",
+   "value": "0x1400000000000000000000000000000000000000000000000000000000000000",
+   "immutable": {
+    "code_refs": null,
+    "name": "_DOMAIN_SEPARATOR",
+    "declared_in": "ConsiderationBase",
+    "code_refs_missing": "대상 배포 코드에 박힐 위치가 없다(추상 컨트랙트이거나 이 immutable 을 읽는 external 함수가 없다) — 하네스 컴파일의 immutableReferences 에서 이름으로 찾는다"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_CHAIN_ID",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "block.chainid": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "_NAME_HASH": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_VERSION_HASH": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_EIP_712_DOMAIN_TYPEHASH": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  },
+  "_CHAIN_ID": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_DOMAIN_SEPARATOR": {
+   "t": "bytes",
+   "hex": "0x1400000000000000000000000000000000000000000000000000000000000000"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.18",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "slot_vs_slot": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.18",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "slot_fingerprint": "1c4bdf90911a054a",
+  "source_sha256": {
+   "interfaces/AbridgedProxyInterfaces.sol": "e35d0c1b7aff4c121975d2282a04ded61d2b4daf24f202af82441c0c5b3c2feb",
+   "interfaces/ConsiderationEventsAndErrors.sol": "887d51b3861d3db847e85a03aa2c54fb3c6ffdaa5a1b0f079650c3ae8902c85f",
+   "interfaces/EIP1271Interface.sol": "f1bbd574e9616ff3a8689f87827d91c408b3a1aa050879ec4f5f3775490db6b7",
+   "interfaces/ZoneInterface.sol": "6551c94577bb326e183350ef1d123cb80b88e6ced046cfba5e2ecf03141c9588",
+   "lib/ConsiderationBase.sol": "167dae4123bad1709e091225135dbe2b00f03cfebd55fb1f6bb238adb4c60f08",
+   "lib/ConsiderationConstants.sol": "511d698b612d838cb6355fdc4ce86ef70cf1d904feeab467f477fc9fe6e9ce0e",
+   "lib/ConsiderationEnums.sol": "50fd789f09899570584f759001ee8e320ff21fece2615a1771e17167eb11b399",
+   "lib/ConsiderationInternalView.sol": "adee50246d49dfb52ec5f692e2b122187229cfa06a80bd8130cbf2ff6f958885",
+   "lib/ConsiderationPure.sol": "6f29bb3fa0210bd0f66e9ffeb5a1195970db75fd64d9373849e2447f8bd77d1f",
+   "lib/ConsiderationStructs.sol": "325a3c9738da63f59ba3668b161b599905005be0b15291af9e8cb82ef065d671"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 5,
+  "immutable_harness": 5,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

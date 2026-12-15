@@ -1,0 +1,262 @@
+{
+ "case_id": "IterableMapping_b5d725dc::IterableMapping.getIndexOfKey(struct IterableMapping.Map,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a|QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/IterableMapping.sol|IterableMapping|346:190:0",
+ "target": "QuillAudits-DEFINE Token Smart Contract/definetics-023ddbd2182d96306fb020573a64b50eaed0a87a/contracts/libraries/IterableMapping.sol",
+ "file": "norm_sources/IterableMapping_b5d725dc/IterableMapping.sol",
+ "contract": "IterableMapping",
+ "function": "getIndexOfKey",
+ "sig": "getIndexOfKey(struct IterableMapping.Map,address)",
+ "tier": "T2",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "map",
+   "type": "struct IterableMapping.Map",
+   "fields": [
+    {
+     "path": "map.keys",
+     "length": 3
+    },
+    {
+     "path": "map.keys[0]",
+     "slot": "map.keys[0]",
+     "value": "a1"
+    },
+    {
+     "path": "map.keys[1]",
+     "slot": "map.keys[1]",
+     "value": "a2"
+    },
+    {
+     "path": "map.keys[2]",
+     "slot": "map.keys[2]",
+     "value": "a3"
+    },
+    {
+     "path": "map.inserted[a4]",
+     "index_sources": [
+      "key"
+     ],
+     "slot": "map.inserted[key]",
+     "value": true
+    },
+    {
+     "path": "map.indexOf[a4]",
+     "index_sources": [
+      "key"
+     ],
+     "slot": "map.indexOf[key]",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "name": "key",
+   "type": "address",
+   "value": "a4"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "map",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "map.values",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "map.indexOf",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "map.inserted",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "map.indexOf[key]",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "map.keys[0]": {
+   "t": "address",
+   "id": 65537
+  },
+  "map.keys[1]": {
+   "t": "address",
+   "id": 65538
+  },
+  "map.keys[2]": {
+   "t": "address",
+   "id": 65539
+  },
+  "key": {
+   "t": "address",
+   "id": 65540
+  },
+  "map.inserted[key]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "map.indexOf[key]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.18",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "key": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.18",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "slot_fingerprint": "641f6fa29ce16a9b",
+  "source_sha256": {
+   "IterableMapping.sol": "57e08c2c9aca73563de01ecde15766de525c0b0170f8d233204db56bb4718ecd"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "library_storage_param"
+ ],
+ "unsupported_reason": "library_storage_param"
+}

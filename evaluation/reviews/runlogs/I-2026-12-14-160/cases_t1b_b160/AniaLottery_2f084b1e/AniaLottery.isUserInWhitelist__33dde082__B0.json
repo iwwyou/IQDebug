@@ -1,0 +1,349 @@
+{
+ "case_id": "AniaLottery_2f084b1e::AniaLottery.isUserInWhitelist(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|11925:143:1",
+ "target": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol",
+ "file": "norm_sources/AniaLottery_2f084b1e/AniaLottery.sol",
+ "contract": "AniaLottery",
+ "function": "isUserInWhitelist",
+ "sig": "isUserInWhitelist(uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "projectId",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "projectsWhitelist[10]",
+   "length": 1,
+   "index_sources": [
+    "projectId"
+   ],
+   "storage": {
+    "slot": "0xc47c2f4ab42fe2617dd76ca1eb9781d09fced5e5671df71824e2f8a8f694e024",
+    "offset": 0,
+    "type": "struct AniaLottery.Whitelist[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][0].projectId",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][0].projectId",
+   "value": 20,
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d1",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][0].signupDate",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][0].signupDate",
+   "value": 30,
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d2",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectsWhitelist[10][0].userAddress",
+   "index_sources": [
+    "projectId"
+   ],
+   "slot": "projectsWhitelist[projectId][0].userAddress",
+   "value": "a1",
+   "storage": {
+    "slot": "0x1d201b9939cedc0a99a54496a2c2856bd59252d7f3cdfe9cbc7921ea8eeaf4d3",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "projectUserIndex[10][sender]",
+   "index_sources": [
+    "projectId",
+    "msg.sender"
+   ],
+   "slot": "projectUserIndex[projectId][msg.sender]",
+   "value": 0,
+   "storage": {
+    "slot": "0x7849de1a718ab40fb5fbce6de641fd8bedece05210d50aaa5ce11ffff620bf35",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "projectsWhitelist[projectId][0].projectId",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "projectsWhitelist[projectId][0].signupDate",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "projectId",
+    "kind": "direct"
+   },
+   {
+    "slot": "projectUserIndex[projectId][msg.sender]",
+    "kind": "array_index",
+    "kinds": [
+     "array_index"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "projectId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "projectsWhitelist[projectId][0].projectId": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "projectsWhitelist[projectId][0].signupDate": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "projectsWhitelist[projectId][0].userAddress": {
+   "t": "address",
+   "id": 65537
+  },
+  "projectUserIndex[projectId][msg.sender]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.18",
+  "centers": {
+   "projectsWhitelist[projectId].length": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "AniaLottery.sol",
+     "line": 385,
+     "src": "AniaLottery.sol:14574:83"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 2,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {
+   "projectsWhitelist[projectId]": 1
+  },
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "AniaLottery.sol",
+      "line": 390,
+      "src": "AniaLottery.sol:14733:104"
+     }
+    }
+   ],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [
+   {
+    "slot": "projectUserIndex[projectId][msg.sender]",
+    "value": 0,
+    "source": "zero",
+    "before_rule": 80,
+    "arrays": [
+     {
+      "base": "projectsWhitelist[projectId]",
+      "length": 1,
+      "where": {
+       "file": "AniaLottery.sol",
+       "line": 390,
+       "src": "AniaLottery.sol:14737:35"
+      }
+     }
+    ]
+   }
+  ],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "projectId": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.18",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "slot_fingerprint": "adf8272b29ab2412",
+  "source_sha256": {
+   "Ania.sol": "098bf3acacf0e9f201a77bdfce4091827c8c526973b798077be08d6dfc230176",
+   "AniaLottery.sol": "c3abd95d9da7680a99baec2266c57565434700af83cc2afba55a3b9b93371d2c",
+   "AniaStake.sol": "92d26fbe15a03aa350fe1f07f205ce10211e0b605053c92c2c7c3a671bcec6ef"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 5,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -5598,3 +5598,103 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 집계 영향 없음: 두 함수는 이미 ⑦(자동)이라 판정·classes 를 다시 만들지 않는다.
 5. tv7: 구현 세션의 고침(엔진 자기 캐스트 호출, 생성기 d2-b.17)이 검증·커밋된 뒤 그 HEAD 로 뽑는다. 생성기가 바뀌므로 세 묶음 연속은 tv7 부터 다시 센다. 그때까지 엔진·anvil 을 쓰지 않고 검증 세션 신호를 기다린다.
 6. 상태: 기록 항목. 엔진 0, anvil 0.
+
+## B-2026-12-15-44 — tv7 신호, tuning_v7 뽑음(엔진 없음), 생성·실행 준비 — 검증 요청
+
+1. 신호(검증 세션 전달): tuning_v7 목록 → 생성 → 실행. 엔진 차례 = baseline(구현 세션 엔진 0, 남은 프로세스 0).
+   - HEAD 437fb6c55c225b394e3a7a255f01095e3e2ffeaa("261216 0314 push"), 미커밋 0. 엔진 자기 캐스트 = this.f()(D2-47), 생성기 d2-b.17(27-66), cg2_value_conflict 한계(27-67), deps 재빌드가 들어 있다(VERIFY_I-2026-12-14-157 통과).
+   - 생성기가 d2-b.16 → d2-b.17 로 바뀌었으므로 tv7 이 새 세 묶음의 첫 묶음이다(연속 수 0 에서 시작).
+   - 조건(사용자 병행 작업 중, tv6 때 사용자 원문 "메모리 괜찮을 것 같으면 지금 돌려줘"): 한 번에 한 프로세스, 시간 측정 안 함, 남은 메모리 2 GB 아래면 멈춘다. 뽑기 전 남은 메모리 5.90 GB/15.75 GB, python·anvil·forge 프로세스 0.
+2. tuning_v7 뽑기(엔진 없음): baselines 폴더에서 `tuning/draw_tuning.py --n 7 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json tuning/tuning_v2.json tuning/tuning_v3.json tuning/tuning_v4.json tuning/tuning_v5.json tuning/tuning_v6.json --exclude-defs sealed/exclude_confirm.txt`. draw_tuning 8983baa5960b 그대로이고, tv6 규칙에 앞 묶음 v6 을 더했다.
+   - tuning/tuning_v7.json sha256 d12414f86fd0d56996364bbff4726110065b3b1abd608a8599351bef501d956f
+   - sealed/tuning_v7.sealed.json sha256 df51aa706508a9df6d398184924732e2fdd8a44317aa68c1ef7358165f676e6d(봉인)
+   - tuning/tuning_v7.defs.txt sha256 78384830ee5261d0b4ae686af62d242fbf7d2c69d41d13949cd43164d45bf7ad(LF 150 줄, json functions 순서 그대로)
+   - seed 73622326 = int(sha256("IQDebug tuning_v7")[:8], 16)(json 의 seed 와 같음).
+   - 모양 채움 0, 무작위 150. 최종 덮음: A12 8, A15 37, A28 7, A34 16, A35 16, A36 5, B7 13. 이번 묶음 안 모양 함수는 A15 3·A28 1·A34 2·A35 3·B7 1 이다.
+3. 자체 점검(엔진 없음): runlogs/B-2026-12-15-44/defs_and_check_tv7.py 2d599d3df0df → defs_and_check_tv7.out 7ef945a70c3c(정의 id 없이 개수만). defs 파일도 이 스크립트가 만들었다. tv6 것에서 번호·v6→v7·시드 이름·겹침 목록에 v6 추가만 바꿨다(실행 뒤 머리말 usage 줄의 파일 이름 tv6→tv7 오타만 고침).
+   - 150 함수, 중복 0, sweep_defs_v1 밖 0. 파일럿·v1b·v2·v3·v4·v5·v6·exclude_confirm 과 겹침 0(confirm_v1.json 은 열지 않음).
+   - 119 타깃(정의 id 의 파일 경로 기준), 같은 타깃 최대 2. defs 순서 = json 순서, CR 0.
+   - 목록은 구현 세션에 주지 않는다.
+4. 생성·실행 스크립트: tv6 것(B-15-38)에서 번호·v6→v7·해시만 바꿨다(diff 는 그 줄들뿐). 하네스 6 파일 sha256 은 B-15-38 harness.sha256 과 같다(stop-causes-4 af530cf102d2 그대로).
+   - pre_gen.py 0eaf70be0373. 마른 점검 pre_gen_dry.out d445e6c068fc: exit 0, HEAD 437fb6c 일치, 폐포 22 경로 dirty 0, base_point d2-b.17·gen_cases d2-a.17, deps 엔진 지문 7467ef26d022(새 빌드) 415 타깃 모두 맞음.
+   - run_tv7.sh d13b82c11f86: 생성 `gen_cases.py --boundary --defs tuning_v7.defs.txt --out cases_tuning_v7 --commit 437fb6c… --timeout 1800`(IQDEBUG_GEN_FUNC_TIMEOUT=1200) → 실행 harness 폴더 `run_exec_v2.py --sample ../tuning/tuning_v7.json --cases ../tuning/cases_tuning_v7 --first 150 --no-perturb --out tv7`.
+5. 다음: run_tv7.sh 를 바로 돌리고 메모리를 지켜본다(2 GB 아래면 멈추고 알림). 생성 끝, 실행 끝·손 판정 증거 해시를 차례로 보낸다.
+6. 상태: 검증 요청(2–4). 엔진 곧 시작, anvil 0.
+
+## B-2026-12-15-45 — 검증 회신 기록(tv7 목록 통과), tv7 생성·실행 끝, 손 판정 증거, 새 H1 실패 2 후보 — 검증 요청
+
+1. 검증 회신(B-15-44 tv7 목록 통과, 독립 대조): 해시 3 개 같음, seed 73622326 재계산 같음, 150·중복 0, v1b–v6·파일럿·confirm_v1·exclude_confirm 겹침 0, sweep_defs_v1 밖 0, 타깃 119·최대 2, defs 순서·CR 0. 실행 뒤 VERIFY_B 로 묶는다.
+2. 생성(run_tv7.sh, exit 0): 생성기 d2-b.17, engine_commit 437fb6c. 걸린 시간은 사용자 병행 작업 중이라 측정값 아님(cases_tuning_v7.gen.start/end).
+   - 150 함수 stage ok 150, 케이스 150, invalid 0, gen.log 에 Traceback 0. manifest.json sha256 2a63501f42c2be81b66e3029d04fbcbd3acc686dd597debdc18fc559078e5a74(runlogs/B-15-44/manifest.sha256).
+   - completeness full 81 / partial 41 / unsupported 28(yul 18, eth_transfer 5, library_storage_param 5). yul 세부 state_op 9·pointer 4·unparsed 2·control 1·static:state_op 1·static:state_op,unparsed 1.
+   - engine_check ok 134 / yul_unsupported 16. unfilled_by tool 96 / generator 53 / unknown 0. slot_check_ast_only 2, const_diff_functions 26. evaluate 60 s 넘음 1(최대 88.6 s), 상한 닿음 0.
+3. 실행(harness 폴더 run_exec_v2.py --out tv7, exit 0, 하네스 판 c48b4f24ebe4·fd48c6a9be79·551b76eb9e10·141a284dc6ba 그대로): 걸린 시간은 측정값 아님.
+   - results/exec/tv7.jsonl f0ff650678953d19f2022f055fecd77262f8a9bc828643ba05ad495932cb7966, tv7.meta.json 934e878332c5, tv7.log 58734eab5b97, tv7.plans 148 파일.
+   - OK 145(normal 115, revert 26, panic 0x11 3, panic 0x32 1), BAD 5.
+   - BAD H3 unimplemented_reached 3(#7 CToken._addReservesInternal, #94 Borrowable.borrowBalanceSnapshot, #112 WrappedPosition.getSharesToUnderlying): 알려진 꼴(27-56).
+   - BAD H1_build 2 — 앞 묶음들(t1b–tv6)에 없던 이유다. 아래 4 에서 원인을 본다.
+   - 메모리 감시(20 s, 2 GB 아래 경고): 경고 0. 끝난 뒤 감시 멈춤. 엔진·anvil 프로세스 0.
+4. 새 H1 실패 2 원인(엔진 없음, 소스·케이스·solc AST 만 봄):
+   - (가) #136 LinearInterestModel.calculateInterestAmount(uint256,uint256,uint256,bool,uint256) H1_build function_not_found. 소스의 뒤 두 파라미터가 이름 없는 `bool,` `uint256` 이다. 케이스 params 는 4 개(depositAmount·depositPeriodInSeconds·moneyMarketInterestRatePerSecond·이름 "" uint256)라 `bool` 이 빠졌다. make_cases.py:896 이 `params_out = {p["name"]: …}` 로 이름을 열쇠로 모아 이름 없는 두 파라미터가 한 칸으로 합쳐진 것으로 본다. 하네스는 케이스 params 의 타입 목록(uint256×4)으로 함수를 찾으므로 못 찾고 멈춘다 — 멈춘 것 자체는 맞는 동작이다(조용히 sig 로 바꾸면 4 인자로 5 인자 함수를 부르게 된다). 결함 후보 = 생성기(케이스 params 에서 이름 없는 파라미터가 사라짐). 구현 세션 영역이라 진단을 맡긴다.
+   - (나) #141 Pausable.setPaused(bool) H1_build stub_none_found. Pausable 은 `abstract contract Pausable is Owned` 이고 함수는 모두 구현돼 있다. solc 0.8.2 AST 는 fullyImplemented=false 다 — 기반 Owned 의 생성자 인자(`constructor(address _owner)`)를 주지 않았기 때문이다. 시험 소스로 확인: `abstract contract A { function f() external {} }` 는 fullyImplemented=true, `abstract contract Q is O { … }`(O 생성자 인자 없음)는 false(scratchpad, 정의 id 없음). 하네스 case_v2.harness_for 는 fullyImplemented=false 를 "미구현 함수가 있다" 로만 읽어 _unimplemented_stubs 를 부르고, stub 이 0 이면 stub_none_found 로 멈춘다. 그런데 빠진 생성자 인자는 이미 _harness_ctor 가 하네스 생성자에서 받아 넘기고, 배포는 런타임 코드를 anvil_setCode 로 놓아 생성자를 돌리지 않는다. 결함 후보 = 하네스(fullyImplemented=false 의 두 번째 원인 "기반 생성자 인자 없음" 을 빠뜨림). baseline 영역.
+   - (나) 고침 안(아직 고치지 않음): _unimplemented_stubs 에서 미구현 함수가 0 이고 선형화 사슬에 인자를 받지 못한 기반 생성자가 있으면(= _harness_ctor 가 받아 넘기는 것이 있으면) stub 없이 "" 를 돌려준다. 둘 다 아니면 지금처럼 stub_none_found 로 멈춘다(조용한 넘김 없음). 고치면 case_v2 판이 바뀌므로 before/ 복사 뒤 판 기록, tv7 #141 만 다시 돌릴지 묶음 전체를 다시 돌릴지는 검증 세션·사용자 결정을 따른다.
+5. 손 판정 증거(harness 폴더 `stop_causes.py --run tv7 --evidence --out ../../reviews/runlogs/B-2026-12-15-44/tv7_evidence`, stop-causes-4): evidence.json 7d5922cd9f9b204409fc913ef064b50a4fed79c5ec7a1a1a5ff49ba553067e68, n 28, carried 0, 판정할 것 28, 원문 못 찾음 0.
+6. 다음: 증거 28 을 독립 판정한다(판례는 labels_*_final 에서). 판정 해시를 먼저 보내고 교환한다. (가)(나) 는 판정과 별도로 결함 후보로 올린다 — tv7 연속 수는 이 두 후보의 결론 전까지 보류.
+7. 상태: 검증 요청(1–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-46 — 검증 회신 기록(H1 두 건 결함·다시 돌리는 범위), tv7 판정 교환 28/28, 최종 집계 — 검증 요청
+
+1. 검증 회신(B-15-45 중간): 새 H1 실패 두 건 모두 결함, 고치는 방향.
+   - (가) #136 이름 없는 파라미터: 검증 세션이 make_cases.py 896 행에서 원인 확인. 생성기 결함이라 구현 세션에 넘김(d2-b.18, 위치 기준 일반 고침).
+   - (나) #141 Pausable: 하네스 결함. 고침 안(미구현 함수 0 이고 인자를 못 받은 기반 생성자만 있으면 stub 없이 진행, 그 밖은 지금처럼 멈춤)에 동의. fullyImplemented=false 의 두 원인을 나눠 읽는 일반 고침이라 사용자 결정 거리가 아니다(VERIFY_B-2026-12-15-12 의 하네스 결함 고침과 같은 처리).
+   - 다시 돌리는 범위: tv7 전체는 다시 돌리지 않는다. tv7 은 새 결함 종류 2·연속 수 0 이고 다시 돌려도 셈이 바뀌지 않는다. tv7 결과(OK 145·BAD 5)를 그대로 집계하고 #141 은 ⑦. 고친 뒤 #141 하나만 확인용으로 돌린다(tv7 집계를 바꾸지 않는 별도 기록) — 하네스 회귀(기존 시험)도 함께.
+   - 순서: 지금 엔진 차례는 구현 세션(생성기 고침·250 비교). baseline 은 독립 판정과 하네스 코드 고침(실행 없음)까지만 하고, #141 확인 실행(anvil)은 검증 세션이 엔진을 놓았다고 알린 뒤. tv8 은 생성기 d2-b.18 과 새 하네스 판이 모두 커밋된 뒤 뽑는다.
+2. 해시 교환(내용 보기 전): baseline baseline_labels_tv7.json a529d0c7945c65314d5d7a85099951125189f582fe0c35baa99339cc7a6465e6(make_baseline_labels_tv7.py 6ba2615511f3) → 검증 세션 verify_labels_tv7.json 60906af4d69c45020dabdd9b9b2531d58a3f24ec19b1e0cd9efad2f8307cbdb7(evidence/verify/stop_causes_tv7/, 파일 sha256 직접 확인). 판례는 labels_*_final(t1b_b13_h7·tv2_h7·tv3_h7·tv4hf·tv5·tv6) 쪽에서만 찾았다.
+3. 대조: 28 건 모두 class 같음(불일치 0, 양쪽 각자 확인). 분포 ①a 7·①b 2·② 7·③ 3·④ 2·⑧ 7.
+4. 최종 판정: runlogs/B-2026-12-15-44/make_tv7_final.py d115eb1ff315 → labels_tv7_final.json d558b1b523c8736e02ba3dd358bcc9675caf0baf50c4a1c1d900e2c24d61a127(입력 해시·짝·불일치 0·needs_label/stale 0 을 assert, src agree 28).
+   - 처음 만든 판(머리말·resolved 에 항목 번호 B-15-47 로 잘못 적음, labels 1f6922b477c4)은 보내기 전에 번호만 B-15-46 으로 고쳐 다시 만들었다. class·why 는 같다.
+5. 최종 집계(harness 폴더 `stop_causes.py --run tv7 --labels …/labels_tv7_final.json --out …/tv7_classes`, stop-causes-4): classes.jsonl 6f7c90a88793e611844b0a3eada65183b3df01f9d09fc86117bde31bc0f94c0e, summary.json 381c588390477cf7835beee332f579588f39614b19a96d67f72530f9a6171784.
+   - normal 115, 멈춤 35: ①a 7, ①b 3(손 2 + 자동 panic 0x11 1), ② 7, ③ 3, ④ 2, ⑥ 1(자동 panic 0x32), ⑦ 5(자동: H3 unimplemented_reached 3, H1 function_not_found #136, H1 stub_none_found #141), ⑧ 7. label 28 / auto 7, 합 150.
+6. tv7 연속 수: 새 결함 종류 2(생성기 이름 없는 파라미터 합쳐짐, 하네스 기반 생성자 인자 없음의 fullyImplemented=false) → 0(검증 세션: 구현 세션 진단이 오면 확정).
+7. 다음: 하네스 (나) 고침(코드만, 실행 없음) — B-2026-12-15-47(before/ 사본은 runlogs/B-2026-12-15-47/before/case_v2.py c48b4f24ebe4, 이번 항목 전에 복사).
+8. 상태: 검증 요청(2–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-47 — 검증 회신 기록(B-15-44–46 통과), 하네스 (나) 고침(case_v2 a27d30fb182d, 코드만) — 검증 요청
+
+1. 검증 회신(VERIFY_B-2026-12-15-44): B-15-44–46 통과(목록·생성·실행·손 판정·최종 집계). 해시 labels_tv7_final d558b1b523c8·make_tv7_final d115eb1ff315·classes 6f7c90a88793·summary 381c58839047 다시 계산 같음, 불일치 0, 집계 150 같음. 새 결함 종류 2·연속 수 0.
+   - full 인데 unfilled 가 있는 두 케이스는 write_only 칸이라 생성기 규칙대로 full — 결함 아님(검증 세션 확인).
+   - 하네스 고침은 코드만. #141 확인 실행과 지난 묶음 H.sol stub 줄 대조는 구현 세션이 엔진을 놓았다고 검증 세션이 알린 뒤.
+2. (나) 하네스 고침: case_v2.py c48b4f24ebe4 → a27d30fb182d7d5a48ac807c8feadf680faa353b55091e2a0583db58931a5fee(LF 그대로 — 고치기 전에도 CR 0, 1,805 → 1,818 줄, git diff +17 −4). 고치기 전 사본 runlogs/B-2026-12-15-47/before/case_v2.py c48b4f24ebe4.
+   - `_unprovided_ctors(idx, cdef)` 를 새로 둔다: 상속 사슬에서 아직 인자를 받지 못한, 파라미터 있는 생성자 목록(대상 계약 자신 포함). `_harness_ctor` 에 있던 계산을 그대로 옮긴 것이고, `_harness_ctor` 는 이 목록으로 하네스 생성자를 만든다(출력 같음, 아래 3).
+   - `_unimplemented_stubs`: 미구현 함수가 0 일 때, 대상 계약이 아닌 기반 생성자 중 인자를 받지 못한 것이 있으면 stub 없이 "" 를 돌려준다(solc fullyImplemented = false 의 두 번째 원인 — 그 인자는 _harness_ctor 가 하네스 생성자에서 받아 넘기고, 배포는 런타임 코드를 놓아 생성자를 돌리지 않는다). 둘 다 아니면 지금처럼 stub_none_found 로 멈춘다(조용한 넘김 없음).
+   - 원인 확인(B-15-45 4 (나)): solc 0.8.2 시험 소스에서 `abstract contract A { function f() external {} }` 는 fullyImplemented=true, 기반 생성자 인자를 주지 않은 `abstract contract Q is O {…}` 는 false.
+3. anvil·forge·solc 실행 없이 확인: runlogs/B-2026-12-15-47/check_stub_ctor.py 2f134c94b9a0 → check_stub_ctor.out af582d5dad5b(정의 id 없음).
+   - 합성 AST, 고치기 전 → 뒤:
+     - c1 Pausable 꼴: stub_none_found → "" (바뀐 것은 이것뿐).
+     - c2 상속 지정자로 인자를 줌, c3 대상 자신 생성자만 인자 있음, c5 대상 생성자 modifier 자리로 인자를 줌: 모두 stub_none_found 그대로.
+     - c4 미구현 함수 + 기반 인자 없음: stub 한 줄 그대로.
+     - _harness_ctor 출력은 다섯 경우 모두 같음.
+   - 하네스 작업 폴더의 기존 빌드 산출물(work/*/exec_v2/*/out/build-info, 읽기만) 1,151 개, 계약 11,451 개: _harness_ctor 출력 11,451 모두 같음. fullyImplemented = false 인 contract 937 개 중 _unimplemented_stubs 결과 928 같음, 9 다름 — 9 개 모두 이름 Pausable 이고 stub_none_found → "" 이다.
+   - 지금까지 실행 기록 results/exec/*.jsonl 의 stub_none_found 행은 tv7 1(#141)뿐이다. 그 밖의 경로는 출력이 같으므로 지난 묶음 결과가 바뀔 수 있는 곳은 이 한 행뿐이다.
+4. 다음(엔진 차례를 받은 뒤): (1) #141 하나만 확인 실행 — harness 폴더 `run_exec_v2.py --sample ../tuning/tuning_v7.json --cases ../tuning/cases_tuning_v7 --only <정의 id 파일(sealed)> --first 150 --no-perturb --out tv7_hfixB_smoke`. 결과는 tv7 집계를 바꾸지 않는 별도 기록. (2) 지난 묶음 H.sol stub 줄 대조(검증 세션 요청). 3 의 빌드 산출물 대조가 같은 내용을 anvil 없이 이미 보였으므로, (2) 를 따로 돌릴지 검증 세션 판단을 받는다.
+5. 상태: 검증 요청(2–3). 엔진 0, anvil 0. 하네스 판이 바뀌었으므로 tv8 은 이 판(검증·커밋 뒤)과 생성기 d2-b.18 로 뽑는다.
+
+## B-2026-12-15-48 — 검증 회신 기록(B-15-47 통과), #141 확인 실행 준비(엔진 없음) — 기록 알림
+
+1. 검증 회신(B-15-47 통과): case_v2.py a27d30fb182d·before c48b4f24ebe4·check_stub_ctor.out af582d5dad5b 다시 계산 같음. diff 가 보고대로이고 일반적 고침(fullyImplemented=false 의 두 원인을 나눠 읽음, 꼴별 예외 아님).
+   - 오프라인 대조(빌드 산출물 11,451 계약 _harness_ctor 같음, 미구현 937 중 다른 9 모두 Pausable, 실행 기록 stub_none_found 는 tv7 #141 하나)가 지난 묶음 H.sol stub 줄 대조를 anvil 없이 덮으므로 따로 돌리지 않는다(검증 세션 판단).
+   - #141 확인 실행(tv7_hfixB_smoke)은 구현 세션이 생성기 고침·250 비교를 마치고 엔진을 놓았다고 검증 세션이 알린 뒤. 결과는 tv7 집계를 바꾸지 않는 별도 기록.
+2. 준비(엔진 없음): --only 파일 sealed/tv7_hfixB_only.txt sha256 13583b7a240c420663ff8abe892a8c28c9d5fcc4166cabbeaf041a51be0a5749(1 줄, LF, 정의 id 라 sealed). tuning_v7.defs.txt 의 Pausable 줄 하나이고, cases_tuning_v7/Pausable_7bfdcb49 케이스의 definition_id 와 같음을 cmp 로 확인했다.
+   - 실행 명령(신호 뒤, harness 폴더): `IQDEBUG_SOLC_DIR=../../solc run_exec_v2.py --sample ../tuning/tuning_v7.json --cases ../tuning/cases_tuning_v7 --only ../sealed/tv7_hfixB_only.txt --first 150 --no-perturb --out tv7_hfixB_smoke`.
+3. 상태: 기록 항목. 엔진 0, anvil 0. 신호 대기.
+
+## B-2026-12-15-49 — 엔진 차례 신호, #141 확인 실행(tv7_hfixB_smoke): H1–H4 통과·normal — 검증 요청
+
+1. 신호(검증 세션 전달): 구현 세션이 I-160(생성기 d2-b.18)을 마치고 엔진을 놓음(04:36, 남은 프로세스 없음). #141 확인 실행만, 다른 엔진·anvil 작업 없음.
+2. 실행(harness 폴더, 04:37:32–04:37:41, 한 프로세스): `IQDEBUG_SOLC_DIR=../../solc run_exec_v2.py --sample ../tuning/tuning_v7.json --cases ../tuning/cases_tuning_v7 --only ../sealed/tv7_hfixB_only.txt --first 150 --no-perturb --out tv7_hfixB_smoke`, exit 0.
+   - 하네스 판(meta): case_v2.py a27d30fb182d, exec_record fd48c6a9be79, run_exec_v2 551b76eb9e10, common 141a284dc6ba. 케이스는 tv7 것 그대로(manifest 2a63501f42c2, 생성기 d2-b.17).
+   - results/exec/tv7_hfixB_smoke.jsonl 52eb3d1a736efe47bc5fc5d13afba7cf1289c7f698e380e5c2ca5223a7d6fb26, .meta.json 7a2f62806654, .log da099fee31bc, .plans 1 파일.
+3. 결과: #141 Pausable.setPaused(bool) — H1_build·H2_materialize·H3_execute·H4_observe 모두 ok, prep layer base, exit normal(return 0x), E1=True E2=True, stmts 7, miss 0, mocks 0.
+   - 하네스 소스(work/Pausable_7bfdcb49/exec_v2/…/H.sol 519f6ad513a9): `contract __H is Pausable { constructor(address c0) Owned(c0) {} }` — stub 없음, 빠진 기반 생성자 인자는 하네스 생성자가 받아 넘김(B-15-47 고침대로).
+4. 이 결과는 tv7 집계를 바꾸지 않는 별도 기록이다(tv7 #141 은 ⑦ 그대로, B-15-46).
+5. 상태: 검증 요청(2–3). 실행 뒤 anvil 프로세스 0, 엔진 0.

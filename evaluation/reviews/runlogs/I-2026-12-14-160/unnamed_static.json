@@ -1,0 +1,10 @@
+{
+ "note": "선정 2,653 함수의 파라미터 이름(target_functions) — 이름 없는 파라미터 수별 함수 수. dup_named = 이름 있는 파라미터끼리 같은 이름(검사용).",
+ "counts": {
+  "dup_named": 0,
+  "functions": 2653,
+  "unnamed_0": 2647,
+  "unnamed_1": 4,
+  "unnamed_2+": 2
+ }
+}

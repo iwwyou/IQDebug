@@ -4493,3 +4493,74 @@ CLAUDE.md 28bcab695792 -> 498728a09d06 (before/ 사본: runlogs/I-2026-12-14-150
    - (3) 하네스 짝짓기(cg2_callsite)에 닿을 수 있는 함수(대상 문맥의 payable_only 후보): 0.
    - 참고: 수신자에 payable 이 든 interface 호출은 4 자리(4 함수)뿐이다. 모두 payable_only 이지만 IReturn 후보가 아니다(nonview 이거나 결과를 버림, this 문맥 밖). 그래서 칸 키가 생기지 않는다.
    - 판단: 엔진 규칙이 DECISIONS 23(캐스트 중첩은 원문 키)과 어긋나는 것은 맞다. 그러나 이 데이터셋에서는 영향 0 이다. 고칠지·기록만 할지는 검증 세션·사용자 몫이다.
+
+## I-2026-12-14-159 — KNOWN_ISSUES I47: IReturn 키가 payable(x) 를 메서드 호출로 봄 — 기록만 (2026-12-16 03:3x, 엔진 사용 없음, 문서 일)
+
+결정: 사용자 "payable 문제는 제안한대로 해줘"(검증 세션 권고 "KNOWN_ISSUES 기록만", 검증 세션 전달). 엔진 코드는 바꾸지 않았다.
+1. evaluation/KNOWN_ISSUES.md 5af36e201d7c: I46 위에 I47 을 새로 넣었다. before 는 runlogs/I-2026-12-14-158/KNOWN_ISSUES.before159.md 다.
+   - 꼴과 원인: visitor 의 PayableFunctionCallContext 호출 모양을 IReturnKey.is_cast 가 형변환으로 보지 않는다. 그래서 has_method_call 이 참이 되고, receiver_key 가 IFace() 를 낸다.
+   - DECISIONS D2-23 과의 어긋남.
+   - 생성기 d2-b.17 은 이 규칙을 그대로 따른다(_has_engine_call). 자기 캐스트 판정은 payable 을 벗긴다.
+   - 규모: I-158 payable_static.json 9f25647ae9cc, q1–q3 = 0, payable 수신자 interface 호출 4 자리 모두 nonview·결과 버림 — 영향 0.
+   - 고친다면: is_cast(또는 has_method_call)가 payable 한 인자 호출을 형변환으로 보게 하고, 생성기 예외를 지운다. 코어라 재빌드·회귀·250 비교가 필요하다.
+   - 사용자 결정 원문.
+2. 다른 파일 변경 없음. 엔진 차례는 baseline(tv7)이라 엔진을 쓰지 않았다.
+
+## I-2026-12-14-160 — CLAUDE.md 시험 목록(사용자 승인) · 생성기 d2-b.18: 케이스 params 를 위치로 싣기(tv7 이름 없는 파라미터) (2026-12-16 03:4x–04:36, 사용자 병행 작업 중 — 시간 측정 아님)
+
+1. CLAUDE.md b06a7333fac1 (before: runlogs/I-2026-12-14-158/CLAUDE.before160.md 498728a09d06).
+   - 사용자 직접 승인: 이 창의 AskUserQuestion 에 "셋 다 고친다 (추천)".
+   - 고친 곳은 셋이다.
+     - (1) test_address_input 설명: "msg.sender 빈칸 = 기호 호출자 101 기록" 을 "msg.sender·tx.origin 빈칸 = 모름(⊤), 미리 채운 101·100 을 넣으면 예전 빈칸과 같음(DECISIONS 26-3)" 으로 바꿨다. 출처에 ADDRESS_INPUT_DESIGN §7·I-155 를 더했다.
+     - (2) test/address.test.ts 설명에 "2026-12-16 — 호출자 칸 미리 채우기·경고 범위" 를 더했다.
+     - (3) test_self_cast_call 항목을 새로 넣었다(D2-47, SELF_CAST_CALL_DESIGN, I-157).
+
+2. tv7 결함(검증 세션 전달, 27-45 (아)): LinearInterestModel.calculateInterestAmount(uint256,uint256,uint256,bool,uint256) 의 케이스 params 가 4 행이었다. 이름 없는 두 파라미터가 한 행으로 합쳐져 bool 이 빠졌고, 하네스 H1 function_not_found 로 멈췄다.
+   - 원인: make_cases.emit 의 params_out = {p["name"]: …} 가 이름을 열쇠로 썼다. 검증 세션 확인과 같다.
+   - 다른 자리 점검 — 이름 없는 파라미터에 닿는 곳은 없다:
+     - params_out.get(root): 칸·길이 행을 칸 뿌리 이름으로 붙인다. 이름 없는 파라미터는 함수 안에서 읽을 수 없어 칸이 없다.
+     - self.params·idx_params: 이름 집합이라 "" 와 겹치지 않는다.
+     - set_target_param_types(gen_cases·f0_measure·slot_audit·make_cases): 위치 기반이다.
+     - base_point 497: params 의 fields 를 돈다.
+     - ast_conds.target_params: 선언 id 를 열쇠로 쓴다.
+     - 하네스 인자 만들기는 baseline 코드다. 검증 세션이 case_v2 1237–1253 행에서 위치로 짝지음을 확인했다(name "" 이고 value 없는 행은 0, defaulted 에 기록).
+3. 정적 규모(엔진 없음, target_functions params 이름 — count_unnamed.py 2606e2afcaea, unnamed_static.json 61f227d11851).
+   - 선정 2,653 함수 중 이름 없는 파라미터가 1 개인 함수 4, 2 개 이상인 함수 2, 없는 함수 2,647 이다. 이름 있는 파라미터끼리 이름이 겹치는 함수는 0 이다.
+   - 여섯 함수(전체 2,653 에서 뽑은 목록 — 봉인 무관, 정의 id 전체는 unnamed_functions.json 40026b4d4781):
+     - 이름 없음 1: IncentiveController.incentivize(address,address,address,uint256) [IncentiveController.sol 6486:434:2]
+     - 이름 없음 1: RefundEscrow.withdrawalAllowed(address) [RefundEscrow.sol 1646:122:5]
+     - 이름 없음 1: LockingVault.queryVotePower(address,uint256,bytes) [LockingVault.sol 1151:386:4]
+     - 이름 없음 1: VestingVault.queryVotePower(address,uint256,bytes) [VestingVault.sol 7088:386:5]
+     - 이름 없음 2: LinearDecayInterestModel.calculateInterestAmount(uint256,uint256,uint256,bool,uint256) [LinearDecayInterestModel.sol 893:511:2]
+     - 이름 없음 2: LinearInterestModel.calculateInterestAmount(uint256,uint256,uint256,bool,uint256) [LinearInterestModel.sol 380:468:2]
+4. 고침(생성기 d2-b.18, 일반 고침 — 파라미터를 위치로 다룬다).
+   - make_cases.py 8c7f61b6e853 (before dac4f7e970fe):
+     - params_list 는 시그니처 순서대로 모든 파라미터의 {name, type} 이다.
+     - params_out 은 이름 있는 것만 그 행을 가리키는 사전이다. 칸·길이 행은 여기로 찾아 붙인다.
+     - 케이스 "params" 는 params_list 다.
+   - base_point.py VERSION d2-b.18 6979d1bec470 (before 52f748719fc8).
+   - 묶음 diff i160.diff b602eba44909.
+5. 시험.
+   - test_gen_cases 81f8e5a8c30c (before 7d358da0c07f): unnamed_part 를 더했다.
+     - 꼴: rate(uint256 a, uint256, bool, uint256).
+     - 단언: params 4 행이 시그니처와 같고, a 만 값이 있고, 엔진이 입력을 받는다.
+   - run_part.py 1b1e94e56d34 로 그 부분만 돌렸다.
+     - 고친 뒤: 3/3 ok (unnamed_after.out 3e49f3c269da).
+     - 수정 전 make_cases(before/)를 올리면 "params 4 행" 이 FAIL 이다. params 가 [a, {"": uint256}] 2 행이라 bool 이 빠진 결함이 재현된다(unnamed_before.out 7df242520256).
+   - test_gen_cases 전체: PASSED, rc=0 (04:04:46–04:12:26, test_gen_cases.out b207e71b6f83).
+   - 여섯 함수의 케이스를 d2-b.18 로 생성했다(gen_cases --boundary --defs defs_unnamed.txt, 04:35:56–04:36:09, rc=0, cases_unnamed_b160).
+     - 6 케이스 모두 params 의 수·순서·이름·타입이 시그니처와 같다.
+     - 이름 없는 행에는 value·fields 가 없다(unnamed_check.json aa20438cc11c).
+     - completeness 는 full 3, partial 1, unsupported 2(LockingVault·VestingVault queryVotePower)다.
+6. 250 재생성 비교(기준 I-157 cases_*_b157, generator·version 제외, run_gen.sh acc3f0e2a977, cmp_b160.py = cmp_b16 370075089c1f).
+   - t1b 04:12:26–04:24:40, 파일럿 04:24:40–04:35:32, 둘 다 rc=0.
+   - t1b 150 같음(cmp_t1b.json c1d441699c6b), 파일럿 100 같음(cmp_pilot.json c6865225ab41). 바뀐 케이스 0. 여섯 함수는 이 250 안에 없다.
+7. 엔진 끝 04:36. 남은 프로세스 없음. 엔진·코어 코드 변경 없음(생성기만).
+
+### I-2026-12-14-160 정정 (04:4x, 자체 점검)
+
+6 번의 "여섯 함수는 이 250 안에 없다" 는 틀렸다. 정의 id 로 대조하니(grep -Ff defs_unnamed.txt) 한 함수가 t1b 에 있다. 파일럿에는 없다.
+- 그 함수는 LockingVault.queryVotePower(address,uint256,bytes) [LockingVault.sol 1151:386:4] 이고, 이름 없는 파라미터가 하나다.
+- 예전 코드도 이름 없는 파라미터 하나는 합치지 않았다(열쇠 "" 가 하나뿐). 그래서 d2-b.18 에서도 케이스가 같은 것이 맞다.
+- cases_t1b_b160 의 그 케이스 params 는 [(user, address), (blockNumber, uint256), ("", bytes)] 로 시그니처와 같다.
+- 결론(바뀐 케이스 0)은 그대로다. 이름 없는 파라미터가 둘 이상인 두 함수(LinearDecayInterestModel·LinearInterestModel.calculateInterestAmount)는 250 안에 없다.

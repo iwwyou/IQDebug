@@ -1,0 +1,232 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-15-44/tv7_evidence/evidence.json sha256 7d5922cd9f9b",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-4)와 판정 기준 보충 (가)–(마). 케이스가 채운 외부 반환은 입력, 빈 외부 반환·컨트랙트 타입 수신자(contract_receiver_return)를 mock 기본값이 정한 것·수신자 동작(ETH·mock·코드 유무)은 ②, 저장·파라미터 빈칸이나 케이스가 표현 못 하는 칸은 ⑧. Governor state()·Aave getFlags 비트 풀기 같은 저장값 조합 함수는 ③. 고정소수점·SafeMath 류 라이브러리 안 범위 검사는 ①b(ReplicationMath·Tribe 선례). 기준점이 잡지 않은 단일 입력 검사는 ⑧ 로 두고 결함 여부를 따로 적는다. 판정 전에 baseline 판정 파일을 열지 않았다.",
+ "scope": "n_to_judge 28 (tv7, d2-b.17, jsonl f0ff65067895, manifest 2a63501f42c2). 판정 전에 baseline 판정 파일을 열지 않았다. 판례는 labels_*_final 기준.",
+ "labels": [
+  {
+   "i": 0,
+   "fn": "AMPT._delegate",
+   "function_id": "AMPT_34a137ee::AMPT._delegate(address,address)",
+   "revert_location_id": "AMPT.sol:8877:29",
+   "class": "⑧",
+   "why": "_moveDelegates 의 safeSub 'vote amount underflows' — numCheckpoints[currentDelegate] 빈칸(local_index, generator)·checkpoints entry_index_written 이라 0. 통과에 필요한 것은 빈칸 채우기(Comp._delegate 선례)"
+  },
+  {
+   "i": 1,
+   "fn": "AnyswapV4Token.transferWithPermit",
+   "function_id": "AnyswapV4Token_1c35c495::AnyswapV4Token.transferWithPermit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "revert_location_id": "ERC20/AnyswapV4Token.sol:3498:141",
+   "class": "④",
+   "why": "require(_verifyEIP712(…) || _verifyPersonalSign(…)) — 서명"
+  },
+  {
+   "i": 2,
+   "fn": "BSB_StakingSoftStakers.getStakersList",
+   "function_id": "BSB_StakingSoftStakers_f553f17d::BSB_StakingSoftStakers.getStakersList(uint256,uint256)",
+   "revert_location_id": "BSB_StakingSoftStakers.sol:19928:31",
+   "class": "①a",
+   "why": "require(startIndex < endIndex) — 두 파라미터 관계(startIndex 10, endIndex 3)"
+  },
+  {
+   "i": 3,
+   "fn": "BSB_StakingStrongStakers.getStakersList",
+   "function_id": "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.getStakersList(uint256,uint256)",
+   "revert_location_id": "BSB_StakingStrongStakers.sol:19933:31",
+   "class": "①a",
+   "why": "require(startIndex < endIndex) — 두 파라미터 관계(SoftStakers 와 같은 꼴)"
+  },
+  {
+   "i": 4,
+   "fn": "BytesLib.toUint128",
+   "function_id": "BytesLib_dfa52cbc::BytesLib.toUint128(bytes,uint256)",
+   "revert_location_id": "BytesLib.sol:7863:62",
+   "class": "⑧",
+   "why": "require(_bytes.length >= _start + 16) — _bytes 빈칸(dynamic_bytes, tool)이라 길이 0. 케이스가 표현하지 못하는 칸 때문에 멈춤"
+  },
+  {
+   "i": 5,
+   "fn": "CErc20.borrow",
+   "function_id": "CErc20_090f2d8f::CErc20.borrow(uint256)",
+   "revert_location_id": "CToken.sol:11621:42",
+   "class": "②",
+   "why": "revert BorrowComptrollerRejection(allowed) — comptroller.borrowAllowed() 가 컨트랙트 타입 수신자 반환(contract_receiver_return, tool)이라 mock 기본 반환이 정함(CToken.mintFresh 선례)"
+  },
+  {
+   "i": 6,
+   "fn": "CErc20.doTransferIn",
+   "function_id": "CErc20_090f2d8f::CErc20.doTransferIn(address,uint256)",
+   "revert_location_id": "CErc20.sol:3044:343",
+   "class": "②",
+   "why": "doTransferIn 의 assembly switch returndatasize() default revert — token.transferFrom 수신자(mock)의 반환 크기(yul_world_read, tool)가 0·32 가 아님. 수신자 동작을 mock 이 정함"
+  },
+  {
+   "i": 7,
+   "fn": "ConsiderationInternalView._applyFulfillment",
+   "function_id": "ConsiderationInternalView_2843b878::ConsiderationInternalView._applyFulfillment(struct AdvancedOrder[],struct FulfillmentComponent[],struct FulfillmentComponent[])",
+   "revert_location_id": "lib/ConsiderationInternalView.sol:11732:61",
+   "class": "①a",
+   "why": "revert MismatchedFulfillmentOfferAndConsiderationComponents — offer 와 consideration 항목 필드(입력)끼리 일치 검사. 입력끼리 관계"
+  },
+  {
+   "i": 8,
+   "fn": "ConsiderationInternal._transferEth",
+   "function_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferEth(address payable,uint256)",
+   "revert_location_id": "lib/ConsiderationInternal.sol:35090:46",
+   "class": "②",
+   "why": "_transferEth 의 call{value: amount}(…) 실패 → EtherTransferGenericFailure — ETH 보내기(잔고 부족, eth_transfer)"
+  },
+  {
+   "i": 9,
+   "fn": "Consideration.cancel",
+   "function_id": "Consideration_5c49ff12::Consideration.cancel(struct OrderComponents[])",
+   "revert_location_id": "Consideration.sol:9814:25",
+   "class": "①a",
+   "why": "cancel 의 if (msg.sender != offerer && msg.sender != zone) revert InvalidCanceller — msg.sender 대 주문 필드 주소 관계(입력끼리 주소 같음, _isApprovedOrOwner 선례)"
+  },
+  {
+   "i": 10,
+   "fn": "DepositSecurityModule._verifySignatures",
+   "function_id": "DepositSecurityModule_22b6e88d::DepositSecurityModule._verifySignatures(bytes32,uint256,uint256,bytes32,struct DepositSecurityModule.Signature[])",
+   "revert_location_id": "lib/ECDSA.sol:447:57",
+   "class": "④",
+   "why": "ECDSA.recover 의 signer != address(0) — 서명"
+  },
+  {
+   "i": 11,
+   "fn": "GovernorAlpha.castVote",
+   "function_id": "GovernorAlpha_ee535697::GovernorAlpha.castVote(uint256,bool)",
+   "revert_location_id": "GovernorAlpha.sol:8863:85",
+   "class": "③",
+   "why": "require(state(proposalId) == Active) — Governor state() 저장값 조합"
+  },
+  {
+   "i": 12,
+   "fn": "GovernorBravoDelegate.castVote",
+   "function_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.castVote(uint256,uint8)",
+   "revert_location_id": "GovernorBravoDelegate.sol:9577:103",
+   "class": "③",
+   "why": "require(state(proposalId) == Active) — Governor state() 저장값 조합"
+  },
+  {
+   "i": 13,
+   "fn": "IncentiveController._incentivizeBuy",
+   "function_id": "IncentiveController_473f4e73::IncentiveController._incentivizeBuy(address,uint256)",
+   "revert_location_id": "utils/math/SafeMath.sol:1557:12",
+   "class": "①b",
+   "why": "SafeMath.sub panic 0x11 — 케이스 값(채운 외부 반환 ARTH.decimals·getReserves 포함, 보충 (가))으로 계산한 가격 사이의 뺄셈 넘침. 암묵 산술"
+  },
+  {
+   "i": 14,
+   "fn": "Pool.setUserEMode",
+   "function_id": "Pool_ed7a711b::Pool.setUserEMode(uint8)",
+   "revert_location_id": "protocol/libraries/logic/ValidationLogic.sol:16996:136",
+   "class": "②",
+   "why": "validateHealthFactor 의 require(healthFactor >= threshold) — healthFactor 는 calculateUserAccountData 가 담보·부채 잔고와 가격으로 계산하는데, 잔고 IReturn 칸이 빈칸(ireturn_varying_args, tool)이라 mock 기본 반환이 정함. 다른 읽기: 저장값 조합 함수(③)"
+  },
+  {
+   "i": 15,
+   "fn": "PrimitiveEngine.checkStableBalance",
+   "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.checkStableBalance(uint256)",
+   "revert_location_id": "PrimitiveEngine.sol:3381:55",
+   "class": "②",
+   "why": "checkStableBalance 의 balanceStable() — stable.staticcall 결과(lowlevel_result, tool)를 mock 이 정함(tv6 checkRiskyBalance 선례)"
+  },
+  {
+   "i": 16,
+   "fn": "PrismProxy.setPendingProxyAdmin",
+   "function_id": "PrismProxy_d6d2540b::PrismProxy.setPendingProxyAdmin(address)",
+   "revert_location_id": "PrismProxy.sol:2286:83",
+   "class": "⑧",
+   "why": "require(msg.sender == s.admin) — s 는 proxyStorage() 의 Yul .slot 저장 위치라 케이스가 표현하지 못함(unsupported yul, 값 0). t1b·tv6 PrismProxy 합의 선례"
+  },
+  {
+   "i": 17,
+   "fn": "RewardsManager.depositWithPermit",
+   "function_id": "RewardsManager_5daae4e9::RewardsManager.depositWithPermit(uint256,uint256,uint256,uint8,bytes32,bytes32)",
+   "revert_location_id": "RewardsManager.sol:13911:92",
+   "class": "①b",
+   "why": "pendingRewards = user.amount * pool.accRewardsPerShare / 1e12 - user.rewardTokenDebt panic 0x11 — 케이스 값 280·80·1 로 280*80/1e12 = 0 < 1. 암묵 산술(넘침)"
+  },
+  {
+   "i": 18,
+   "fn": "SafeToken.safeTransferETH",
+   "function_id": "SafeToken_97edd53f::SafeToken.safeTransferETH(address,uint256)",
+   "revert_location_id": "SafeToken.sol:1470:36",
+   "class": "②",
+   "why": "safeTransferETH 의 to.call{value} 실패(lowlevel_result, tool) — ETH 보내기(eth_transfer)"
+  },
+  {
+   "i": 19,
+   "fn": "SpaceMonkey._transferBothExcluded",
+   "function_id": "SpaceMonkey_84e54382::SpaceMonkey._transferBothExcluded(address,address,uint256)",
+   "revert_location_id": "SPMK/SpaceMonkey.sol:3975:73",
+   "class": "①a",
+   "why": "tokenFromReflection 의 require(rAmount <= _rTotal) — _rOwned 대 _rTotal(저장값끼리 관계, tv6 SpaceMonkey 선례)"
+  },
+  {
+   "i": 20,
+   "fn": "SpaceMonkey._transferStandard",
+   "function_id": "SpaceMonkey_84e54382::SpaceMonkey._transferStandard(address,address,uint256)",
+   "revert_location_id": "SPMK/SpaceMonkey.sol:3975:73",
+   "class": "①a",
+   "why": "tokenFromReflection 의 require(rAmount <= _rTotal) — 같은 꼴"
+  },
+  {
+   "i": 21,
+   "fn": "StakefishERC721Wrapper.safeTransferFrom",
+   "function_id": "StakefishERC721Wrapper_a67f9b57::StakefishERC721Wrapper.safeTransferFrom(address,address,uint256,bytes)",
+   "revert_location_id": "StakefishERC721Wrapper.sol:7480:496",
+   "class": "②",
+   "why": "_checkOnERC721Received 의 try onERC721Received — 수신자 동작을 mock 이 정함"
+  },
+  {
+   "i": 22,
+   "fn": "TimelockController.execute",
+   "function_id": "TimelockController_561f5c55::TimelockController.execute(address,uint256,bytes,bytes32,bytes32)",
+   "revert_location_id": "TimelockController.sol:6153:75",
+   "class": "⑧",
+   "why": "_beforeCall 의 require(isOperationReady(id)) — id = hashOperation(입력들) 이고 _timestamps[id] 가 빈칸(local_index, generator)이라 0. 케이스 빈칸 때문에 멈춤(키가 입력의 해시라 생성기가 칸을 둘 수 없음)"
+  },
+  {
+   "i": 23,
+   "fn": "Timelock.executeTransaction",
+   "function_id": "Timelock_627aba94::Timelock.executeTransaction(address,uint256,string,bytes,uint256)",
+   "revert_location_id": "Governance/Timelock.sol:4340:134",
+   "class": "⑧",
+   "why": "require(queuedTransactions[txHash]) — txHash = keccak(입력들) 위치의 칸이 케이스에 없어 false(sload in_case false). signature·data 도 빈칸(dynamic_bytes). 케이스가 표현하지 못하는 칸 때문에 멈춤"
+  },
+  {
+   "i": 24,
+   "fn": "ValidationLogic.validateSupply",
+   "function_id": "ValidationLogic_2b370493::ValidationLogic.validateSupply(struct DataTypes.ReserveCache,uint256)",
+   "revert_location_id": "protocol/libraries/logic/ValidationLogic.sol:2492:46",
+   "class": "③",
+   "why": "validateSupply 의 getFlags() isActive — 설정 비트 풀기 함수(Aave getFlags 선례)"
+  },
+  {
+   "i": 25,
+   "fn": "VestingVault.removeGrant",
+   "function_id": "VestingVault_02b48c03::VestingVault.removeGrant(address)",
+   "revert_location_id": "vaults/VestingVault.sol:1744:50",
+   "class": "⑧",
+   "why": "onlyManager 의 require(msg.sender == _manager().data) — _manager() 는 Yul .slot 저장 위치라 케이스가 표현하지 못함(unsupported yul, 값 0). tv5 VestingVault 선례"
+  },
+  {
+   "i": 26,
+   "fn": "Vesting.createEntries",
+   "function_id": "Vesting_37804481::Vesting.createEntries(struct Vesting.EntryVars[])",
+   "revert_location_id": "Vesting/Vesting.sol:5905:81",
+   "class": "①a",
+   "why": "require(entry.unlocked <= entry.amount) — 입력 struct 필드끼리 관계"
+  },
+  {
+   "i": 27,
+   "fn": "VotingPower._withdraw",
+   "function_id": "VotingPower_075486e9::VotingPower._withdraw(address,address,uint256,uint256)",
+   "revert_location_id": "VotingPower.sol:8963:97",
+   "class": "⑧",
+   "why": "require(ss.stakes[voter][token].amount >= tokenAmount) — ss 는 stakeStorage() 의 Yul .slot 저장 위치라 케이스가 표현하지 못함(값 0). VotingPower 합의 선례"
+  }
+ ]
+}

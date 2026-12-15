@@ -1,0 +1,836 @@
+{
+ "case_id": "IncentiveController_473f4e73::IncentiveController.incentivize(address,address,address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/IncentiveController.sol|IncentiveController|6486:434:2",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Arth/IncentiveController.sol",
+ "file": "norm_sources/IncentiveController_473f4e73/Arth/IncentiveController.sol",
+ "contract": "IncentiveController",
+ "function": "incentivize",
+ "sig": "incentivize(address,address,address,uint256)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  },
+  "a7": {
+   "hex": "0x0000000000000000000000000000000000010007",
+   "id": 65543
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "sender",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "receiver",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "",
+   "type": "address"
+  },
+  {
+   "name": "amountIn",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "ARTH",
+   "slot": "ARTH",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "contract IARTH",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "ethGMUPricer",
+   "slot": "ethGMUPricer",
+   "value": "a4",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "contract IChainlinkOracle",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "arthETHOracle",
+   "slot": "arthETHOracle",
+   "value": "a5",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "contract IUniswapPairOracle",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_timeWeightInfo.blockNo",
+   "slot": "_timeWeightInfo.blockNo",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_timeWeightInfo.weight",
+   "slot": "_timeWeightInfo.weight",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 4,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_timeWeightInfo.growthRate",
+   "slot": "_timeWeightInfo.growthRate",
+   "value": 40,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 8,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_timeWeightInfo.active",
+   "slot": "_timeWeightInfo.active",
+   "value": true,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 12,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "uniswapPairAddress",
+   "slot": "uniswapPairAddress",
+   "value": "a6",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "targetPrice",
+   "slot": "targetPrice",
+   "value": 50,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_ethGMUPricerDecimals",
+   "slot": "_ethGMUPricerDecimals",
+   "value": 60,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint8",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_exempt[a2]",
+   "index_sources": [
+    "receiver"
+   ],
+   "slot": "_exempt[receiver]",
+   "value": false,
+   "storage": {
+    "slot": "0x62ba9228f8ce2c9260daae21cc8f8edb43d37775e560ee57466df8758e412c3d",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_exempt[a1]",
+   "index_sources": [
+    "sender"
+   ],
+   "slot": "_exempt[sender]",
+   "value": false,
+   "storage": {
+    "slot": "0xfcf75189655734d9d3eeee745fcf525afb607503a37a0e116bbd107c198127f7",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "ARTH.decimals()",
+   "value": 70,
+   "call": {
+    "receiver": "ARTH",
+    "receiver_address": "sender",
+    "function": "decimals",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "decimals()",
+      "0x313ce567"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IUniswapV2Pair(uniswapPairAddress).getReserves()[0]",
+   "value": 80,
+   "call": {
+    "receiver": "IUniswapV2Pair(uniswapPairAddress)",
+    "receiver_address": "a6",
+    "function": "getReserves",
+    "returns": "[0]",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserves()",
+      "0x0902f1ac"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IUniswapV2Pair(uniswapPairAddress).getReserves()[1]",
+   "value": 90,
+   "call": {
+    "receiver": "IUniswapV2Pair(uniswapPairAddress)",
+    "receiver_address": "a6",
+    "function": "getReserves",
+    "returns": "[1]",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserves()",
+      "0x0902f1ac"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IUniswapV2Pair(uniswapPairAddress).getReserves()[2]",
+   "value": 100,
+   "call": {
+    "receiver": "IUniswapV2Pair(uniswapPairAddress)",
+    "receiver_address": "a6",
+    "function": "getReserves",
+    "returns": "[2]",
+    "args": "any",
+    "selectors": [
+     [
+      "getReserves()",
+      "0x0902f1ac"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "IUniswapV2Pair(uniswapPairAddress).token0()",
+   "value": "a7",
+   "call": {
+    "receiver": "IUniswapV2Pair(uniswapPairAddress)",
+    "receiver_address": "a6",
+    "function": "token0",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "token0()",
+      "0x0dfe1681"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "ethGMUPricer.getLatestPrice()",
+   "value": 110,
+   "call": {
+    "receiver": "ethGMUPricer",
+    "receiver_address": "a4",
+    "function": "getLatestPrice",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "getLatestPrice()",
+      "0x8e15f473"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [
+  {
+   "slot": "arthETHOracle.update()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "amountIn",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_timeWeightInfo.blockNo",
+    "center": 20,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_timeWeightInfo.weight",
+    "center": 30,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "_timeWeightInfo.growthRate",
+    "center": 40,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "targetPrice",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "_ethGMUPricerDecimals",
+    "center": 60,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "sender": {
+   "t": "address",
+   "id": 65537
+  },
+  "receiver": {
+   "t": "address",
+   "id": 65538
+  },
+  "amountIn": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "ARTH": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "ethGMUPricer": {
+   "t": "address",
+   "id": 65540
+  },
+  "arthETHOracle": {
+   "t": "address",
+   "id": 65541
+  },
+  "_timeWeightInfo.blockNo": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_timeWeightInfo.weight": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_timeWeightInfo.growthRate": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "_timeWeightInfo.active": {
+   "t": "bool",
+   "v": "true"
+  },
+  "uniswapPairAddress": {
+   "t": "address",
+   "id": 65542
+  },
+  "targetPrice": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "_ethGMUPricerDecimals": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "_exempt[receiver]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "_exempt[sender]": {
+   "t": "bool",
+   "v": "false"
+  },
+  "ARTH.decimals()": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "IUniswapV2Pair(uniswapPairAddress).getReserves()[0]": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "IUniswapV2Pair(uniswapPairAddress).getReserves()[1]": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "IUniswapV2Pair(uniswapPairAddress).getReserves()[2]": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "IUniswapV2Pair(uniswapPairAddress).token0()": {
+   "t": "address",
+   "id": 65543
+  },
+  "ethGMUPricer.getLatestPrice()": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.18",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 24,
+  "unmatched_why": {
+   "not_direct": 24
+  },
+  "early_return": 9,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 5,
+   "soft_sat": 5,
+   "changed": [
+    {
+     "slot": "ARTH",
+     "from": "a3",
+     "to": "sender"
+    },
+    {
+     "slot": "_exempt[receiver]",
+     "from": true,
+     "to": false
+    },
+    {
+     "slot": "_exempt[sender]",
+     "from": true,
+     "to": false
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Arth/IncentiveController.sol",
+      "line": 482,
+      "src": "Arth/IncentiveController.sol:12919:104"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Arth/IncentiveController.sol",
+      "line": 457,
+      "src": "Arth/IncentiveController.sol:12302:94"
+     }
+    },
+    {
+     "why": [
+      "written_before"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Arth/IncentiveController.sol",
+      "line": 146,
+      "src": "Arth/IncentiveController.sol:3920:49"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Arth/IncentiveController.sol",
+      "line": 192,
+      "src": "Arth/IncentiveController.sol:5136:94"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "utils/math/SafeMath.sol",
+      "line": 181,
+      "src": "utils/math/SafeMath.sol:2062:29"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Arth/IncentiveController.sol",
+      "line": 423,
+      "src": "Arth/IncentiveController.sol:11294:121"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "Arth/IncentiveController.sol",
+      "line": 434,
+      "src": "Arth/IncentiveController.sol:11697:59"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Arth/IncentiveController.sol",
+      "line": 234,
+      "src": "Arth/IncentiveController.sol:6277:116"
+     }
+    }
+   ],
+   "arith": {
+    "total": 6,
+    "unresolved": 5,
+    "signed": 1
+   },
+   "unsat": [],
+   "calls": 24
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "receiver": "direct",
+   "sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.18",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "slot_fingerprint": "e0eb49fd574c8027",
+  "source_sha256": {
+   "Arth/IARTH.sol": "a88d8316ad92e0704a8c71c0fa0093663d38cec9c5ea3fb649f36483a21985b2",
+   "Arth/IIncentive.sol": "dd7ffdc3232c6768383caf3bda8651772811a57fbdb9698b5c0c976ad78fed49",
+   "Arth/IncentiveController.sol": "ed8a421249d5172dd2ece90298f02e85d8cb535b6c3d8922968943ff1c0ef96a",
+   "ERC20/IAnyswapV4Token.sol": "e47703a60451b942c21219fd3bf02fc6f7af500e9285e927510b5751da00ddca",
+   "ERC20/IERC20.sol": "ed72b53b0322172b52ed5d52412dc01028db9dd352c29b0542754cc2e7a4c0a1",
+   "Oracle/IChainlinkOracle.sol": "3972f427a72214ac889096d9c21ee7f230a5e248eed08541ee380776b1b42ecc",
+   "Oracle/IUniswapPairOracle.sol": "7af32cf01a864ffd5fd445ec9384f3b7fa67f550851f100abddb4ba5db2d48e3",
+   "Uniswap/Interfaces/IUniswapV2Pair.sol": "aaaf62dfb8d040e15708475f388726bda11eeaa199bd7754d5f3d624b48bd2e0",
+   "access/AccessControl.sol": "361cef95fe56c2ee37f603567c873f91c50038ebd0692e667324db88607ebd54",
+   "utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca",
+   "utils/introspection/ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "utils/introspection/IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92",
+   "utils/math/Math.sol": "a212bc8607c0facc467c517e227eab4715ecc08cb35360f8c9dfd013618eb4ce",
+   "utils/math/SafeCast.sol": "d3b135576819489f597b3986e65f37fc8a0e0601d2f9fd4b6e3ae4fc0c72cb84",
+   "utils/math/SafeMath.sol": "a68db76466b845e2a46510100992f95a9092eaab55c49b8daa7018ba78f744e1",
+   "utils/math/SignedSafeMath.sol": "c75835aaaa65640ace6b6457b70d69a199715662dc58ade1b228fd96cf6f9972"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 12,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

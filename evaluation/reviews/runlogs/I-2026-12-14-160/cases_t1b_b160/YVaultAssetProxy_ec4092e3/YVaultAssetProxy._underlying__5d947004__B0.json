@@ -1,0 +1,318 @@
+{
+ "case_id": "YVaultAssetProxy_ec4092e3::YVaultAssetProxy._underlying(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502|Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/YVaultAssetProxy.sol|YVaultAssetProxy|4629:189:1",
+ "target": "Runtime_Vеrification-ElementFinance/elf-contracts-b9ab6095a211ccb81941a5104c581e3564a97502/contracts/YVaultAssetProxy.sol",
+ "file": "norm_sources/YVaultAssetProxy_ec4092e3/YVaultAssetProxy.sol",
+ "contract": "YVaultAssetProxy",
+ "function": "_underlying",
+ "sig": "_underlying(uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_amount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "vault",
+   "slot": "vault",
+   "value": "a1",
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 1682
+     },
+     {
+      "length": 32,
+      "start": 1826
+     },
+     {
+      "length": 32,
+      "start": 2662
+     },
+     {
+      "length": 32,
+      "start": 2850
+     },
+     {
+      "length": 32,
+      "start": 5834
+     },
+     {
+      "length": 32,
+      "start": 6245
+     },
+     {
+      "length": 32,
+      "start": 6842
+     },
+     {
+      "length": 32,
+      "start": 6986
+     },
+     {
+      "length": 32,
+      "start": 7213
+     },
+     {
+      "length": 32,
+      "start": 7817
+     },
+     {
+      "length": 32,
+      "start": 8524
+     }
+    ],
+    "name": "vault",
+    "declared_in": "YVaultAssetProxy"
+   }
+  },
+  {
+   "path": "vaultDecimals",
+   "slot": "vaultDecimals",
+   "value": 20,
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 4665
+     },
+     {
+      "length": 32,
+      "start": 6542
+     },
+     {
+      "length": 32,
+      "start": 8240
+     }
+    ],
+    "name": "vaultDecimals",
+    "declared_in": "YVaultAssetProxy"
+   }
+  }
+ ],
+ "externals": [
+  {
+   "group": "CG2",
+   "sites": 1,
+   "slot": "vault.pricePerShare()",
+   "value": 30,
+   "call": {
+    "receiver": "vault",
+    "receiver_address": "a1",
+    "function": "pricePerShare",
+    "returns": null,
+    "args": "any",
+    "selectors": [
+     [
+      "pricePerShare()",
+      "0x99530b06"
+     ]
+    ]
+   }
+  }
+ ],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "vaultDecimals",
+    "center": 20,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "vault": {
+   "t": "address",
+   "id": 65537
+  },
+  "vaultDecimals": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "vault.pricePerShare()": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.18",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "z3_kind"
+     ],
+     "kind": "arith/",
+     "where": {
+      "file": "YVaultAssetProxy.sol",
+      "line": 214,
+      "src": "YVaultAssetProxy.sol:4761:50"
+     }
+    }
+   ],
+   "arith": {
+    "total": 2,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.18",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "slot_fingerprint": "bdf767ca045c9d4f",
+  "source_sha256": {
+   "WrappedPosition.sol": "0704835dd3629085793a33467f5f848e260308d5aa7532823ab74137efeb4c0c",
+   "YVaultAssetProxy.sol": "d124d5d3617d00e976885f2bb007f3e661c278a45965627f5265671181b15c2f",
+   "interfaces/IERC20.sol": "38e5f66587c37d41ffe28c09d367a07a4a681de76846bd351ac68a0818098456",
+   "interfaces/IERC20Permit.sol": "977ef39a985489184da53d812c297680170a7730538716511d5dc122138575f2",
+   "interfaces/IWETH.sol": "a1475bab6660dd804a16dff2b3db549c9c48aee0c4f5fe0dcde6182b03719763",
+   "interfaces/IWrappedPosition.sol": "6b5a389e7d196c91af2897549afdd03543d6394e780519e7a5d058ceebba9805",
+   "interfaces/IYearnVaultV2.sol": "f74b49c8e946d5537b7eeb86638e6a084214702afa0b5263eef21b9795f2a159",
+   "libraries/ERC20Permit.sol": "2822d459f38e2f913c77e0c7b0447dc3bce6edb4d013e86f7f6c4f0c9de2e7e3"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 2,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

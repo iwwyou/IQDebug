@@ -1,0 +1,369 @@
+{
+ "case_id": "AMPT_34a137ee::AMPT.getPriorVotes(address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPT.sol|AMPT|4982:1145:0",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPT.sol",
+ "file": "norm_sources/AMPT_34a137ee/AMPT.sol",
+ "contract": "AMPT",
+ "function": "getPriorVotes",
+ "sig": "getPriorVotes(address,uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "account",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "blockNumber",
+   "type": "uint256",
+   "value": 17999999
+  }
+ ],
+ "state": [
+  {
+   "path": "numCheckpoints[a1]",
+   "index_sources": [
+    "account"
+   ],
+   "slot": "numCheckpoints[account]",
+   "value": 2,
+   "storage": {
+    "slot": "0x0121fc7a044bc5a1f5d713cea95662443d3bc2ec87bf4710110f41c204089f55",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a1][1].fromBlock",
+   "index_sources": [
+    "account",
+    "numCheckpoints[account]"
+   ],
+   "slot": "checkpoints[account][numCheckpoints[account] - 1].fromBlock",
+   "value": 10,
+   "storage": {
+    "slot": "0xe9789596c6975253d137978cf4392a0ea145fc8ef30a86cafac7f5f7b76a4e52",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a1][1].votes",
+   "index_sources": [
+    "account",
+    "numCheckpoints[account]"
+   ],
+   "slot": "checkpoints[account][numCheckpoints[account] - 1].votes",
+   "value": 20,
+   "storage": {
+    "slot": "0xe9789596c6975253d137978cf4392a0ea145fc8ef30a86cafac7f5f7b76a4e53",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a1][0].fromBlock",
+   "index_sources": [
+    "account"
+   ],
+   "slot": "checkpoints[account][0].fromBlock",
+   "value": 30,
+   "storage": {
+    "slot": "0x3ef723e8fc9693138a9cc7d1525e9e3953d50f16c07e1aa3a3475547bbe5d012",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "checkpoints[account][center].fromBlock",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "checkpoints[account][center].votes",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "checkpoints[account][lower].votes",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "checkpoints[account][nCheckpoints - 1].fromBlock",
+   "entry_key": "checkpoints[account][numCheckpoints[account] - 1].fromBlock"
+  },
+  {
+   "slot": "checkpoints[account][nCheckpoints - 1].votes",
+   "entry_key": "checkpoints[account][numCheckpoints[account] - 1].votes"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "checkpoints[account][numCheckpoints[account] - 1].votes",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "blockNumber",
+    "kind": "control"
+   },
+   {
+    "slot": "numCheckpoints[account]",
+    "kind": "data"
+   },
+   {
+    "slot": "checkpoints[account][numCheckpoints[account] - 1].fromBlock",
+    "kind": "control"
+   },
+   {
+    "slot": "checkpoints[account][0].fromBlock",
+    "kind": "control"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "account": {
+   "t": "address",
+   "id": 65537
+  },
+  "blockNumber": {
+   "t": "interval",
+   "lo": "17999999",
+   "hi": "17999999"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "numCheckpoints[account]": {
+   "t": "interval",
+   "lo": "2",
+   "hi": "2"
+  },
+  "checkpoints[account][numCheckpoints[account] - 1].fromBlock": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "checkpoints[account][numCheckpoints[account] - 1].votes": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "checkpoints[account][0].fromBlock": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.18",
+  "centers": {
+   "blockNumber": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "AMPT.sol",
+     "line": 231,
+     "src": "AMPT.sol:5140:84"
+    },
+    "via_local": true,
+    "context_const": "block.number",
+    "op": "<",
+    "c": 18000000,
+    "truth": true
+   },
+   "numCheckpoints[account]": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "AMPT.sol",
+     "line": 234,
+     "src": "AMPT.sol:5291:56"
+    },
+    "via_local": true,
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 4,
+  "unmatched_why": {
+   "not_direct": 3,
+   "slot_vs_slot": 1
+  },
+  "early_return": 4,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {
+   "numCheckpoints[account]": {
+    "from": 1,
+    "to": 2,
+    "because": [
+     "checkpoints[a1][0].fromBlock"
+    ]
+   }
+  },
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 6,
+   "soft_sat": 6,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "AMPT.sol",
+      "line": 239,
+      "src": "AMPT.sol:5358:145"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "AMPT.sol",
+      "line": 253,
+      "src": "AMPT.sol:5838:223"
+     }
+    }
+   ],
+   "arith": {
+    "total": 7,
+    "unresolved": 4,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "account": "direct",
+   "blockNumber": "control",
+   "checkpoints.fromBlock": "control",
+   "numCheckpoints": "data"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.18",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "slot_fingerprint": "d0c4b7edc9217383",
+  "source_sha256": {
+   "AMPT.sol": "aa6d0ed42db0354f33d77f28e2becd8b8588964e883551cfc72628b9710aaaac"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 4,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

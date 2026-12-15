@@ -1,0 +1,65 @@
+  6/6 (12s)
+{
+ "generator": "d2-b.18",
+ "mode": "boundary",
+ "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+ "generated": "2026-12-16T04:36:09",
+ "scope": "defs_unnamed.txt",
+ "irel": false,
+ "functions": 6,
+ "stage": {
+  "ok": 6
+ },
+ "func_timeout_s": 1200,
+ "target_timeout_s": 1800,
+ "cases": 6,
+ "invalid_cases": 0,
+ "kinds": {
+  "B0": 6
+ },
+ "cases_per_function": {
+  "1": 6
+ },
+ "with_direct_comparison": 0,
+ "ast_not_found": 0,
+ "slot_check_ast_only": 0,
+ "const_diff_functions": 0,
+ "completeness": {
+  "partial": 1,
+  "full": 3,
+  "unsupported": 2
+ },
+ "unsupported_reason": {
+  "yul": 2
+ },
+ "unsupported_yul_detail": {
+  "pointer": 2
+ },
+ "engine_check": {
+  "ok": 4,
+  "yul_unsupported": 2
+ },
+ "unfilled_by": {
+  "tool": 1,
+  "generator": 0,
+  "unknown": 0
+ },
+ "evaluate_time_s": {
+  "n": 6,
+  "max": 0.188,
+  "p50": 0.036,
+  "p90": 0.188,
+  "mean": 0.061,
+  "over_60s": 0,
+  "at_or_over_limit": 0
+ },
+ "generation_cap_cases": {},
+ "completeness_engine_checked": {
+  "partial": 1,
+  "full": 3,
+  "unsupported": 2
+ },
+ "completeness_generation_cap": {},
+ "functions_without_case": []
+}
+출력: evaluation\reviews\runlogs\I-2026-12-14-160\cases_unnamed_b160 (이전 폴더는 이번 결과로 통째로 바뀌었다 — `_export` 는 export_cases_csv.py 로 다시 만든다)

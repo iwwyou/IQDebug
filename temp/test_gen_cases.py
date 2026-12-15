@@ -2378,6 +2378,50 @@ def selfcast_part():
     check("(D2-47) selfPay: 엔진이 입력을 받는다", not errs, errs)
 
 
+UNNAMED_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract N {
+    uint256 public t;
+    function rate(uint256 a, uint256, bool, uint256) public returns (uint256) {
+        t = a;
+        return a;
+    }
+}
+"""
+
+
+def unnamed_part():
+    """(d2-b.18, 2026-12-16 검증 세션 전달 tv7 LinearInterestModel.calculateInterestAmount — LOG_impl I-160) 케이스 params 는 위치로 싣는다:
+    이름 없는 파라미터 둘 이상이 한 행으로 합쳐지지 않고, 시그니처와 같은 수·순서·타입이다. 이름 없는 파라미터는 칸·값이 없다."""
+    print("[d2-b.18 — 이름 없는 파라미터는 위치로]")
+    params = [{"name": "a", "type": "uint256"}, {"name": "", "type": "uint256"}, {"name": "", "type": "bool"},
+              {"name": "", "type": "uint256"}]
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        s = engine_api.EngineSession()
+        s.analyze(slice_solidity(UNNAMED_SRC), contract="N", func="rate")
+        s.set_target_param_types([p["type"] for p in params])
+        st = s.structure(contract="N", func="rate")
+    w = walk_of(UNNAMED_SRC, "N", "rate")
+    finfo = {"params": params, "contract": "N", "name": "rate", "sig": "rate(uint256,uint256,bool,uint256)"}
+    kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "N"), "ireturn_varying": w.varying_iface_keys(),
+          "contract_calls": w.contract_calls, "iface_args": w.iface_args(), "recv_resolved": w.recv_resolved()}
+    cases, _st = G.build_cases(finfo, st.debug_slots, kw, w, irel=False)
+    b = cases[0][1]
+    ps = b["params"]
+    check("(d2-b.18) params 4 행 = 시그니처의 수·순서·타입(이름 없는 셋이 합쳐지지 않음)",
+          [(p["name"], p["type"]) for p in ps] == [(p["name"], p["type"]) for p in params], ps)
+    check("(d2-b.18) 이름 있는 a 는 값이 있고, 이름 없는 셋은 값·fields 가 없다(타입 기본값)",
+          "value" in ps[0] and all("value" not in p and "fields" not in p for p in ps[1:]), ps)
+    errs = []
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            ev = s.evaluate(b["iqdebug"], contract="N", func="rate")
+        errs = [str(d.message)[:160] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
+    except Exception as e:                      # noqa: BLE001
+        errs = ["%s: %s" % (type(e).__name__, str(e)[:160])]
+    check("(d2-b.18) 엔진이 입력을 받는다", not errs, errs)
+
+
 if __name__ == "__main__":
     if "--seed-child" in sys.argv:
         seed_child()
@@ -2396,6 +2440,7 @@ if __name__ == "__main__":
     calldata_part()
     callsite_part()
     selfcast_part()
+    unnamed_part()
     print()
     if fails:
         print("FAILED - %d" % fails)

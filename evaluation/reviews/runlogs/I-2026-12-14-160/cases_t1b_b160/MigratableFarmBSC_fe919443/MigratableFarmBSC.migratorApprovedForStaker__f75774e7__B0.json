@@ -1,0 +1,202 @@
+{
+ "case_id": "MigratableFarmBSC_fe919443::MigratableFarmBSC.migratorApprovedForStaker(address,address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Staking/MigratableFarmBSC.sol|MigratableFarmBSC|7286:357:7",
+ "target": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/__BSC/Staking/MigratableFarmBSC.sol",
+ "file": "norm_sources/MigratableFarmBSC_fe919443/Staking/MigratableFarmBSC.sol",
+ "contract": "MigratableFarmBSC",
+ "function": "migratorApprovedForStaker",
+ "sig": "migratorApprovedForStaker(address,address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "staker_address",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "migrator_address",
+   "type": "address",
+   "value": "a2"
+  }
+ ],
+ "state": [
+  {
+   "path": "valid_migrators[a2]",
+   "index_sources": [
+    "migrator_address"
+   ],
+   "slot": "valid_migrators[migrator_address]",
+   "value": true,
+   "storage": {
+    "slot": "0x9ba62c23b025340062f449fa1866f4c5e0f0bf7d71eb7d2bd9de820a6b99c2a0",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "staker_allowed_migrators[a1][a2]",
+   "index_sources": [
+    "staker_address",
+    "migrator_address"
+   ],
+   "slot": "staker_allowed_migrators[staker_address][migrator_address]",
+   "value": false,
+   "storage": {
+    "slot": "0x66429029112a816d76247fae9708ed9fb1b1410d055af68dea77f59c01f8ad52",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "staker_address": {
+   "t": "address",
+   "id": 65537
+  },
+  "migrator_address": {
+   "t": "address",
+   "id": 65538
+  },
+  "valid_migrators[migrator_address]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "staker_allowed_migrators[staker_address][migrator_address]": {
+   "t": "bool",
+   "v": "false"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.18",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 2,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [
+    {
+     "slot": "staker_allowed_migrators[staker_address][migrator_address]",
+     "from": true,
+     "to": false
+    }
+   ],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 5
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "migrator_address": "direct",
+   "staker_address": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.18",
+  "engine_commit": "437fb6c55c225b394e3a7a255f01095e3e2ffeaa",
+  "slot_fingerprint": "d33a0023bdf1ff6f",
+  "source_sha256": {
+   "Access/Ownable.sol": "32a6be6d28fe096597d108424a93e734e723c23a5d395f2df7d3882b96281d64",
+   "BEP20/BEP20.sol": "a1a5e8ed21fe634b777d96ad9604f9832b9f845c03ed7047f7f84dbb9e1a4d13",
+   "BEP20/IBEP20.sol": "23b9e2ee8bfa932ec8bac1502a70d079dee09d98fb71b4b43df444a17c4caa83",
+   "BEP20/SafeBEP20.sol": "7d2972701b0bac5c94f7073d450a20fbc2bbe82bd403e929d2161c4c86faeb3e",
+   "GSN/Context.sol": "0f4b6dd3a0e036d75d6631e21e3c46c10aa387b0c29249837be4ae47d8aaf386",
+   "Math/Math.sol": "0f6588c098d5219ccb289fd5365e7bd2d4900c9a422661e1a110c73284bdaacc",
+   "Math/SafeMath.sol": "98aa454c87c570b7f86533bffea64be365209143c5ff44bbcbb6ede3474597c2",
+   "Staking/MigratableFarmBSC.sol": "584638f27821bc0b1b713996900c48c357c3f8b023628d9e0f6681efa7795b38",
+   "Staking/Owned.sol": "2e3ac581aa5bef86b9360f14d60600b32ce6527286af9c8628f372c3609fd822",
+   "Staking/Pausable.sol": "a22a8689061f304dc63bf99bc85f4f3b68b997f311f6106bdc7f37d5e89b5180",
+   "Uniswap/TransferHelper.sol": "ea004dd19d03d35f7189f088383e434d9f991f8dda988466bb162119e732fd06",
+   "Utils/Address.sol": "3651d64578c2ccc758431fc3ea4ac9299d58f36e4a8596f3b0b1a8150b8bffc3",
+   "Utils/ReentrancyGuard.sol": "23ce5e47caab8206c72bd2f7745b3587acfad74dbfdffb1e919d1abdc2250ac9"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -508,6 +508,22 @@ F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1
 파일럿 d2-a.6: 드러난 옮길 수 없는 읽기 — SushiToken `numCheckpoints`, VotingEscrow `slopeChanges`, ve `slope_changes`(전부 이미 partial 이던 케이스). 케이스 full 112 → 115(182 케이스 기준, 쓰기만 하던 전체 칸이 사라짐: ve `_transferFrom` 등).
 회귀 `temp/test_key_rewrite.py`(burn · writeOnly).
 
+### I47. IReturn 키 규칙이 `payable(x)` 를 메서드 호출로 본다 — `IFace(payable(x)).f()` 의 키가 `IFace().f()` 로 묶인다 (2026-12-16) — 기록(사용자 결정: 고치지 않음, 영향 0)
+
+꼴: 외부 호출의 수신자 식 안에 `payable(x)` 가 있고, 그 밖에는 형변환 아닌 호출이 없는 interface 호출(`IERC20(payable(a)).balanceOf(u)`).
+원인: visitor 는 `payable(x)` 를 `PayableFunctionCallContext` 호출 모양(function = 식별자 `payable`, 문맥 없음)으로 만든다. `Interpreter/Semantics/IReturnKey.is_cast` 는
+`TypeConversion` 문맥이나 `IdentifierExpContext` 함수 이름이 타입 이름일 때만 형변환으로 보므로 `payable(x)` 를 형변환으로 보지 않고,
+`has_method_call` 이 참이 되어 `receiver_key` 가 원문 대신 `IFace()` 를 낸다. 그래서 수신자가 서로 다른 두 호출이 한 칸으로 묶일 수 있고,
+하네스 짝짓기(cg2_callsite — 칸의 수신자 글을 원문 호출식과 짝지음)가 원문 `IFace(payable(a))` 를 찾지 못할 수 있다.
+DECISIONS D2-23("@IReturn 키의 캐스트 수신자는 기본 타입·인터페이스 캐스트의 중첩을 받는다") 과 어긋난다 — `payable(x)` 는 주소 형변환이다.
+생성기 d2-b.17(DECISIONS 27-66)은 키를 엔진 규칙에 맞추므로 이 규칙도 그대로 따른다(`ast_conds._has_engine_call`). 자기 캐스트 판정(D2-47 `self_cast_receiver`)은 payable 을 형변환으로 벗긴다.
+규모(선정 2,653 함수, 엔진 없음, solc AST 걸음 — LOG_impl I-2026-12-14-158, `evaluation/reviews/runlogs/I-2026-12-14-158/payable_static.json` 9f25647ae9cc):
+payable 때문에만 IFace() 키가 되는 IReturn 칸 후보(view·pure, 결과 씀)가 있는 함수 0, 그중 다른 수신자가 한 칸으로 묶이는 함수 0, 하네스 짝짓기에 닿을 수 있는 함수 0.
+수신자에 payable 이 든 interface 호출은 4 자리(4 함수)뿐이고 모두 nonview 이거나 결과를 버려 칸 키가 생기지 않는다 — 이 데이터셋에서 영향 0.
+고친다면: `is_cast`(또는 has_method_call)가 `PayableFunctionCallContext` 한 인자 호출을 형변환으로 보게 하고(코어 — Interpreter/Semantics), 키 `label` 은 지금처럼 `payable(x)`,
+생성기 `_has_engine_call` 의 payable 예외를 함께 지운다. 엔진 변경이라 deps 재빌드·회귀·250 재생성 비교가 필요하다.
+사용자 결정 2026-12-16: "payable 문제는 제안한대로 해줘"(검증 세션 권고 "KNOWN_ISSUES 기록만", 검증 세션 전달). LOG_impl I-2026-12-14-159.
+
 ### I46. 예약 주소 id 가 실제 주소 값과 겹친다 — `0x…01`·`0x…64`·`0x…65` = this·tx.origin·msg.sender 기본값 (2026-12-15) — 기록(범위 밖)
 
 주소 리터럴의 id 는 그 160 비트 값이고(DECISIONS 26), 예약 기호 id 는 1 address(this) · 100 tx.origin 기본값 · 101 msg.sender 기본값이다.

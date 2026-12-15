@@ -1,0 +1,36 @@
+== 1) 합성 AST
+c1_pausable _unimplemented_stubs
+  before: Stage: ('H1_build: stub_none_found',)
+  after : ok: ''
+c1_pausable _harness_ctor
+  before: ok: 'constructor(address c0) O(c0) {}'
+  after : ok: 'constructor(address c0) O(c0) {}'
+c2_spec_args _unimplemented_stubs
+  before: Stage: ('H1_build: stub_none_found',)
+  after : Stage: ('H1_build: stub_none_found',)
+c2_spec_args _harness_ctor
+  before: ok: ''
+  after : ok: ''
+c3_own_ctor_only _unimplemented_stubs
+  before: Stage: ('H1_build: stub_none_found',)
+  after : Stage: ('H1_build: stub_none_found',)
+c3_own_ctor_only _harness_ctor
+  before: ok: 'constructor(address c0) P(c0) {}'
+  after : ok: 'constructor(address c0) P(c0) {}'
+c4_unimpl_and_base_args _unimplemented_stubs
+  before: ok: 'function f() external override { revert("__harness_unimplemented:f"); }'
+  after : ok: 'function f() external override { revert("__harness_unimplemented:f"); }'
+c4_unimpl_and_base_args _harness_ctor
+  before: ok: 'constructor(address c0) O(c0) {}'
+  after : ok: 'constructor(address c0) O(c0) {}'
+c5_modifier_args _unimplemented_stubs
+  before: Stage: ('H1_build: stub_none_found',)
+  after : Stage: ('H1_build: stub_none_found',)
+c5_modifier_args _harness_ctor
+  before: ok: ''
+  after : ok: ''
+== 2) 빌드 산출물
+{'build_info': 1151, 'contracts': 11451, 'ctor_same': 11451, 'not_fully_impl': 937, 'stubs_same': 928, 'stubs_diff': 9}
+바뀐 곳(계약 이름별 개수): [(('stubs', 'Pausable', "Stage: ('H1_build: stub_none_found',)", "ok: ''"), 9)]
+== 3) 실행 기록의 stub_none_found
+{'tv7.jsonl': 1}

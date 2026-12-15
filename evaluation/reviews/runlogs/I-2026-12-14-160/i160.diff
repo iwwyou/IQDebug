@@ -1,0 +1,105 @@
+diff --git a/evaluation/Dataset/base_point.py b/evaluation/Dataset/base_point.py
+index e2175d3..25ac9d1 100644
+--- a/evaluation/Dataset/base_point.py
++++ b/evaluation/Dataset/base_point.py
+@@ -30,7 +30,9 @@ import time
+ import make_cases as MC
+ import z3_ast as Z3A
+ 
+-VERSION = "d2-b.17"  # d2-b.17 (2026-12-16, 사용자 결정 "엔진 고침 (추천)"·"생성기 고침 (추천)", 검증 세션 전달, LOG_impl I-156·I-157,
++VERSION = "d2-b.18"  # d2-b.18 (2026-12-16, 생성기 결함 수정 — 검증 세션 전달 tv7 LinearInterestModel.calculateInterestAmount, LOG_impl I-160):
++#   케이스 params 를 이름이 아니라 위치로 싣는다(make_cases.emit) — 이름 없는 파라미터 둘 이상이 한 행으로 합쳐지던 결함. 칸·길이 행은 이름 있는 파라미터에만 붙는다.
++# d2-b.17 (2026-12-16, 사용자 결정 "엔진 고침 (추천)"·"생성기 고침 (추천)", 검증 세션 전달, LOG_impl I-156·I-157,
+ #   evaluation/SELF_CAST_CALL_DESIGN.md): (1) 자기 캐스트 `I(address(this)).f()` = this.f()(엔진 Evaluation·칸 도출과 같게 본문을 this 문맥으로 걷고
+ #   외부 호출 기록에서 뺀다). (2) AST 쪽 외부 호출 키를 엔진 IReturn 키 규칙(DECISIONS 8)에 맞춘다 — 수신자에 형변환 아닌 호출이 있으면
+ #   `<정적 타입>().f()`, `payable(x)` 는 payable 로 적는다. (3) 반복 판정(27-35·27-37 (1))의 이름 모으기가 지역 값 별칭(27-53)도 따라간다.
+diff --git a/evaluation/Dataset/make_cases.py b/evaluation/Dataset/make_cases.py
+index c376728..2824d91 100644
+--- a/evaluation/Dataset/make_cases.py
++++ b/evaluation/Dataset/make_cases.py
+@@ -893,7 +893,12 @@ class Builder:
+         return out
+ 
+     def emit(self):
+-        params_out = {p["name"]: {"name": p["name"], "type": p["type"]} for p in self.f["params"]}
++        # (d2-b.18, 2026-12-16 검증 세션 전달 tv7 LinearInterestModel.calculateInterestAmount, LOG_impl I-160) 파라미터는 **위치**로 싣는다 — 예전엔
++        #   이름을 열쇠로 써서 이름 없는 파라미터 둘 이상(`f(uint256, bool)`)이 한 행으로 합쳐져 케이스 params 가 시그니처보다 짧았다(하네스 H1
++        #   function_not_found). 이름 없는 파라미터는 함수 안에서 읽을 수 없어 칸이 없다 — 행은 이름 "" 로 남고 값은 없다(타입 기본값).
++        #   칸·길이 행을 붙일 때만 이름으로 찾는다(이름 있는 파라미터만).
++        params_list = [{"name": p["name"], "type": p["type"]} for p in self.f["params"]]
++        params_out = {p["name"]: e for p, e in zip(self.f["params"], params_list) if (p.get("name") or "").strip()}
+         state, externals, rng = [], [], []
+         range_keys, index_fixed = set(), []
+         for s, key, val in self.placed:
+@@ -983,7 +988,7 @@ class Builder:
+                             # (27-40 (사)) 대상 잔고 — 하네스가 대상 주소에 놓는다(필드 이름은 iqdebug 키와 같게)
+                             **({"address(this).balance": self.env["address(this).balance"]}
+                                if "address(this).balance" in self.env else {})},
+-                "params": list(params_out.values()), "state": state, "externals": externals,
++                "params": params_list, "state": state, "externals": externals,
+                 "unfilled": self.unfilled, "entry_keyed": self.entry_keyed, "range": range_out, "boundary": self.plan.summary(),
+                 "iqdebug": self.iq}
+ 
+diff --git a/temp/test_gen_cases.py b/temp/test_gen_cases.py
+index a31e974..28dab63 100644
+--- a/temp/test_gen_cases.py
++++ b/temp/test_gen_cases.py
+@@ -2378,6 +2378,50 @@ def selfcast_part():
+     check("(D2-47) selfPay: 엔진이 입력을 받는다", not errs, errs)
+ 
+ 
++UNNAMED_SRC = """// SPDX-License-Identifier: MIT
++pragma solidity ^0.8.0;
++contract N {
++    uint256 public t;
++    function rate(uint256 a, uint256, bool, uint256) public returns (uint256) {
++        t = a;
++        return a;
++    }
++}
++"""
++
++
++def unnamed_part():
++    """(d2-b.18, 2026-12-16 검증 세션 전달 tv7 LinearInterestModel.calculateInterestAmount — LOG_impl I-160) 케이스 params 는 위치로 싣는다:
++    이름 없는 파라미터 둘 이상이 한 행으로 합쳐지지 않고, 시그니처와 같은 수·순서·타입이다. 이름 없는 파라미터는 칸·값이 없다."""
++    print("[d2-b.18 — 이름 없는 파라미터는 위치로]")
++    params = [{"name": "a", "type": "uint256"}, {"name": "", "type": "uint256"}, {"name": "", "type": "bool"},
++              {"name": "", "type": "uint256"}]
++    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
++        s = engine_api.EngineSession()
++        s.analyze(slice_solidity(UNNAMED_SRC), contract="N", func="rate")
++        s.set_target_param_types([p["type"] for p in params])
++        st = s.structure(contract="N", func="rate")
++    w = walk_of(UNNAMED_SRC, "N", "rate")
++    finfo = {"params": params, "contract": "N", "name": "rate", "sig": "rate(uint256,uint256,bool,uint256)"}
++    kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "N"), "ireturn_varying": w.varying_iface_keys(),
++          "contract_calls": w.contract_calls, "iface_args": w.iface_args(), "recv_resolved": w.recv_resolved()}
++    cases, _st = G.build_cases(finfo, st.debug_slots, kw, w, irel=False)
++    b = cases[0][1]
++    ps = b["params"]
++    check("(d2-b.18) params 4 행 = 시그니처의 수·순서·타입(이름 없는 셋이 합쳐지지 않음)",
++          [(p["name"], p["type"]) for p in ps] == [(p["name"], p["type"]) for p in params], ps)
++    check("(d2-b.18) 이름 있는 a 는 값이 있고, 이름 없는 셋은 값·fields 가 없다(타입 기본값)",
++          "value" in ps[0] and all("value" not in p and "fields" not in p for p in ps[1:]), ps)
++    errs = []
++    try:
++        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
++            ev = s.evaluate(b["iqdebug"], contract="N", func="rate")
++        errs = [str(d.message)[:160] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
++    except Exception as e:                      # noqa: BLE001
++        errs = ["%s: %s" % (type(e).__name__, str(e)[:160])]
++    check("(d2-b.18) 엔진이 입력을 받는다", not errs, errs)
++
++
+ if __name__ == "__main__":
+     if "--seed-child" in sys.argv:
+         seed_child()
+@@ -2396,6 +2440,7 @@ if __name__ == "__main__":
+     calldata_part()
+     callsite_part()
+     selfcast_part()
++    unnamed_part()
+     print()
+     if fails:
+         print("FAILED - %d" % fails)
