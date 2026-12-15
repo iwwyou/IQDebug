@@ -1,0 +1,73 @@
+  10/412 (205s)
+  20/412 (219s)
+  30/412 (972s)
+  40/412 (1055s)
+  50/412 (1205s)
+  60/412 (1305s)
+  70/412 (1340s)
+  80/412 (1602s)
+  90/412 (1623s)
+  100/412 (1719s)
+  110/412 (1778s)
+  120/412 (1810s)
+  130/412 (1928s)
+  140/412 (1980s)
+  150/412 (2221s)
+  160/412 (2238s)
+  170/412 (2252s)
+  180/412 (2290s)
+  190/412 (2316s)
+  200/412 (2357s)
+  210/412 (2421s)
+  220/412 (2580s)
+  230/412 (2598s)
+  240/412 (2621s)
+  250/412 (2744s)
+  260/412 (2864s)
+  270/412 (2901s)
+  280/412 (2932s)
+  290/412 (2985s)
+  300/412 (3008s)
+  310/412 (3032s)
+  320/412 (3079s)
+  330/412 (3114s)
+  340/412 (3230s)
+  350/412 (3257s)
+  360/412 (3274s)
+  370/412 (3313s)
+  380/412 (3412s)
+  390/412 (3441s)
+  400/412 (3700s)
+  410/412 (3733s)
+  412/412 (3737s)
+{
+ "audit_version": "v6",
+ "generated": "2026-12-15T16:12:48",
+ "scope": "sweep_defs_v1.txt",
+ "functions": 2503,
+ "status": {
+  "ok": 2503
+ },
+ "records": {
+  "container": 650,
+  "covered_by_runtime_unsupported": 552,
+  "dropped_storage_ref": 158,
+  "entry_eq": 546,
+  "ireturn": 1883,
+  "param_root": 124,
+  "slot": 6879,
+  "spurious_binding": 387,
+  "via_call": 2751,
+  "via_storage_call": 1,
+  "whole": 232,
+  "write_no_read": 412
+ },
+ "dropped_records": {
+  "dropped_storage_ref": 158
+ },
+ "functions_with_dropped": 8,
+ "functions_with_dropped_in_full_case": 0,
+ "functions_with_runtime_unsupported_in_full_case": 1,
+ "sec": 3741
+}
+exit 0

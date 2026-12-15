@@ -5361,3 +5361,38 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
 2. 검증 세션은 20:00 신호 전에 한 번 더 커밋하고, 신호 때 HEAD 를 다시 알린다.
 3. 바로잡기(사실 기록, 판단 아님): 검증 회신은 "pre_check 는 미커밋 변경이 있으면 멈추기 때문에" 다시 커밋한다고 적었다. pre_check 가 보는 범위는 엔진 경로(Parser·Analyzer·Interpreter·Domain·Utils·Dependencies·engine_api.py)와 slot_audit.py import 폐포 9 파일뿐이다. runlogs 의 run_sweep.sh·LOG·하네스는 보지 않으므로, 커밋하지 않아도 pre_check 는 멈추지 않는다. 다시 커밋하는 것은 실행 스크립트를 기록으로 남기는 데 좋으니 그대로 둔다. 다만 신호 때의 --commit 은 새 HEAD 여야 pre_check 가 통과한다.
 4. 상태: 기록 항목(검증 요청 없음). 엔진 0, anvil 0.
+
+## B-2026-12-15-25 — 재sweep 시작 신호(사용자 결정), 정적 슬롯 점검 2,503 재실행 시작(공유 중)
+
+1. 신호(검증 세션 전달, 사용자 결정 2026-12-15 15:1x): 질문 "지금 칸 점검 재실행과 tuning_v5 를 바로 시작할까요?" 에 "일단 칸 점검부터 하자 tuning_v5는 상황 봐서 요청할게". tv5 는 사용자가 따로 요청할 때 신호를 받는다.
+   - 커밋 aee533a "261215 1510 push"(run_sweep.sh TAG 수정·LOG 포함), 작업 트리 깨끗. 엔진 코드·slot_audit 은 35ea1bb 와 같다.
+   - 사용자가 컴퓨터를 함께 쓰는 시간(15:10, 여유 메모리 6.5 GB): 한 프로세스씩, 시간 값에 "공유 중 측정" 표시, 메모리 부족으로 거둬지면 다시 시작하지 않고 바로 알린다.
+2. 시작 전 확인(15:10:22): HEAD aee533ad5037, git status 빈 결과, run_sweep.sh 46e167d5d94b. python·anvil·forge 프로세스 0.
+3. 실행: `bash evaluation/reviews/runlogs/B-2026-12-15-21/run_sweep.sh v6 aee533ad50371b7aab4dda16f550147a81d99a8e evaluation/reviews/runlogs/B-2026-12-15-25 _b16`(저장소 뿌리에서).
+   - pre_check 통과(errors 없음), 출력 runlogs/B-2026-12-15-25/pre_check.out.
+   - slot_audit 시작 15:10:27. 출력 evaluation/baselines/sealed/slot_audit_v6_b16_sweep.json. slot_audit 은 타깃마다 워커 하나를 차례로 띄우므로 병렬은 없다(부모 하나 + 워커 하나).
+   - 지난 v6 전수는 4,478 s(밤, 혼자). 이번 시간 값은 공유 중 측정이다.
+4. 끝나면 cmp_audit(v6 951f1b2db578 대비) → 2,503 기준 요약 → 검증 요청.
+5. 상태: 정적 슬롯 점검 진행 중(엔진 사용 중), anvil 0.
+
+## B-2026-12-15-26 — 정적 슬롯 점검 재sweep(d2-b.16) 끝: dropped 19 → 8 함수, 202 → 158 기록, 바뀐 함수 11 개 모두 dropped 19 안 — 검증 요청
+
+1. 실행 중 받은 알림(검증 세션 전달): 사용자가 곧 다른 작업을 시작하면 여유 메모리가 6.5 GB 아래로 떨어질 수 있다. 검증 세션이 30 초마다 보고 알린다. 알림 기준은 처음 2.5 GB 였고, 사용자 요청으로 1.5 GB 로 낮췄다. 실행 중 알림은 오지 않았다.
+2. 실행: 15:10:27 시작, 16:12:49 끝, sec 3,741(공유 중 측정 — 사용자와 컴퓨터를 함께 쓰는 시간, 밤 v6 4,478 s 와 바로 견주지 않는다). exit 0, 2,503 모두 status ok. 끝난 뒤 python·anvil 0.
+   - 출력 evaluation/baselines/sealed/slot_audit_v6_b16_sweep.json 7b14f4891e49, 표준 출력·start·end·pre_check.out·out.sha256 은 runlogs/B-2026-12-15-25/.
+   - 코드: HEAD aee533a(엔진·slot_audit 은 35ea1bb 와 같음), slot_audit 84851af9eef7 v6, 생성기 판 d2-b.16(DECISIONS 27-64).
+3. 비교(cmp_audit b9651bd67f40, v6 951f1b2db578 대비): sealed/slot_audit_cmp_v6_v6b16.json 2ad3244d9d9e(정의 id 포함), 수 사본 runlogs/B-2026-12-15-25/cmp_v6_v6b16_counts.json 516f12e68307(definition_id 0 건).
+   - summary: functions_with_dropped 19 → 8, dropped_storage_ref 202 → 158(−44), slot 6,849 → 6,879(+30), container 647 → 650(+3). 다른 kind 10 개는 같다.
+   - 바뀐 함수 11, 모두 dropped 19 안이다(changed_outside_dropped19 0). 19 밖 2,484 함수는 칸 수·kind 수·기록 집합이 모두 같다.
+4. dropped 19 결과(B-2026-12-14-51 4 의 세 꼴)
+   - (가) Governor 10 함수: 모두 cleared. 함수마다 dropped 4 → 0, slot +3(receipt.hasVoted·support·votes 에 해당하는 칸 3 개, receipt 자체의 dropped 1 은 칸이 아니라 덮임으로 정리), 칸 수 +3. Compound GovernorAlpha castVote·castVoteBySig·_castVote, Fei GovernorAlpha 같은 셋, GovernorBravoDelegate castVote·castVoteWithReason·castVoteBySig·castVoteInternal.
+     - 대상 자신의 깊이 0(_castVote·castVoteInternal, B-51 에서 I39 설명 밖이라 적은 것)도 cleared 다.
+   - (다) Citrus TimeLock.release: cleared. dropped 4 → 0, container 0 → 3, 칸 수는 그대로(container 기록은 칸 수에 들지 않음). B-52 의 "케이스에 같은 배열 원소 칸이 이미 있음" 과 맞는다 — 감사가 이제 그 배열을 칸으로 본다.
+   - (나) Aave V3 8 함수: 모두 그대로 남음(기록 158, 함수별 dropped·칸 수·kind 수·기록 집합 모두 같음). 꼴은 라이브러리 storage 파라미터 reserve(cands [])·callee 반복 안 currentReserve 로, 이번 고침(지역 포인터의 지역 포인터)의 대상이 아니다. 8 함수 모두 sweep_v2 unsupported 라 말없이 full 후보가 아니다.
+   - completeness(sweep_v2 기준) 별: full 10 cleared, partial 1 cleared, unsupported 8 left.
+5. 판단(baseline): 고침이 겨눈 꼴(가)·(다)는 전수에서 모두 사라졌고, 다른 함수의 감사 결과는 바뀌지 않았다. 남은 (나) 8 함수를 어떻게 다룰지(한계로 둘지, 고칠지)는 baseline 이 정할 일이 아니다. 구현 세션·사용자 몫으로 올린다.
+   - 이 감사는 칸 이름이 아니라 칸 수만 본다(B-21 3 한계). Governor 의 새 칸 3 개가 receipt 필드라는 것은 kind·수에서 미루어 본 것이고, 칸 이름은 생성기 재생성 비교가 확인할 일이다.
+6. 상태: 검증 요청(2–5). 엔진 작업 끝, 엔진 0, anvil 0. tv5 는 사용자 요청·신호를 기다린다.
+7. 바로잡기(같은 항목 안, 덧붙임): 4 (가) 의 "receipt 자체의 dropped 1 은 칸이 아니라 덮임으로 정리" 는 확인하지 않고 쓴 추측이다. 거둔다.
+   - 확인한 사실: Governor 함수마다 사라진 dropped 기록은 receipt·receipt.hasVoted·receipt.support·receipt.votes 4 개이고 새로 생긴 dropped 는 0 이다. kind 수는 slot 만 +3 이고 다른 kind(covered·container·whole 등)는 그대로다.
+   - 그래서 receipt 통째 접근 기록이 어느 칸에 들었는지는 감사 출력(칸 수·kind 수만)으로는 가릴 수 없다. Citrus 도 loc·loc.amount·loc.lockedAt·loc.time 4 개가 사라지고 container +3 이다.
