@@ -1,0 +1,157 @@
+{
+ "case_id": "Ownable_91e03ff2::Ownable.renounceOwnership()#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf|Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/Ownable.sol|Ownable|465:83:1",
+ "target": "Hacken-Forbitspace/forbitspaceX-bep20-19fc2b037b743e9f795709c72f004efe1109aaaf/contracts/libraries/Ownable.sol",
+ "file": "norm_sources/Ownable_91e03ff2/Ownable.sol",
+ "contract": "Ownable",
+ "function": "renounceOwnership",
+ "sig": "renounceOwnership()",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [],
+ "state": [
+  {
+   "path": "_owner",
+   "slot": "_owner",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_owner": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "_owner": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Ownable.sol",
+     "line": 42,
+     "src": "Ownable.sol:378:68"
+    },
+    "getter": true,
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "_owner",
+   "msg.sender"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8+dirty",
+  "slot_fingerprint": "c157f1066e14b5fd",
+  "source_sha256": {
+   "Context.sol": "d9670abe10f7e3c523aa244a07cc55f9973cff240b253f8d262bf7974a7b69e7",
+   "Ownable.sol": "645af5893db6789fe157ff6bbe76c19345f8a4b1e18030888cc78e9a6b60731f"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

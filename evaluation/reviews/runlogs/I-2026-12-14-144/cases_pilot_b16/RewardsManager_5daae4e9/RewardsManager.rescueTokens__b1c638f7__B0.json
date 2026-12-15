@@ -1,0 +1,440 @@
+{
+ "case_id": "RewardsManager_5daae4e9::RewardsManager.rescueTokens(address[],uint256[],address)#B0",
+ "case_kind": "B0",
+ "definition_id": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol|RewardsManager|11158:1145:0",
+ "target": "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/RewardsManager.sol",
+ "file": "norm_sources/RewardsManager_5daae4e9/RewardsManager.sol",
+ "contract": "RewardsManager",
+ "function": "rescueTokens",
+ "sig": "rescueTokens(address[],uint256[],address)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "address(this).balance": 40
+ },
+ "params": [
+  {
+   "name": "tokens",
+   "type": "address[]",
+   "fields": [
+    {
+     "path": "tokens",
+     "length": 3
+    },
+    {
+     "path": "tokens[0]",
+     "slot": "tokens[0]",
+     "value": "a1"
+    },
+    {
+     "path": "tokens[1]",
+     "slot": "tokens[1]",
+     "value": "a2"
+    },
+    {
+     "path": "tokens[2]",
+     "slot": "tokens[2]",
+     "value": "a3"
+    }
+   ]
+  },
+  {
+   "name": "amounts",
+   "type": "uint256[]",
+   "fields": [
+    {
+     "path": "amounts",
+     "length": 3
+    },
+    {
+     "path": "amounts[0]",
+     "slot": "amounts[0]",
+     "value": 10
+    },
+    {
+     "path": "amounts[1]",
+     "slot": "amounts[1]",
+     "value": 20
+    },
+    {
+     "path": "amounts[2]",
+     "slot": "amounts[2]",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "name": "receiver",
+   "type": "address",
+   "value": "a4"
+  }
+ ],
+ "state": [
+  {
+   "path": "owner",
+   "slot": "owner",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "token.allowance()",
+   "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+   "code": "ireturn_varying_args",
+   "by": "tool"
+  },
+  {
+   "slot": "token.balanceOf()",
+   "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)",
+   "code": "ireturn_varying_args",
+   "by": "tool"
+  },
+  {
+   "slot": "extcodesize() in isContract",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "target.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "amounts[0]",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "amounts[1]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "amounts[2]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "tokens[0]": {
+   "t": "address",
+   "id": 65537
+  },
+  "tokens[1]": {
+   "t": "address",
+   "id": 65538
+  },
+  "tokens[2]": {
+   "t": "address",
+   "id": 65539
+  },
+  "amounts[0]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "amounts[1]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "amounts[2]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "receiver": {
+   "t": "address",
+   "id": 65540
+  },
+  "address(this).balance": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "owner": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "owner": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "RewardsManager.sol",
+     "line": 88,
+     "src": "RewardsManager.sol:1321:41"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   }
+  },
+  "conflicts": [],
+  "unmatched": 6,
+  "unmatched_why": {
+   "not_direct": 6
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "msg.sender",
+   "owner"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "loop_varying",
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "RewardsManager.sol",
+      "line": 474,
+      "src": "RewardsManager.sol:11964:81"
+     }
+    },
+    {
+     "why": [
+      "loop_varying",
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "RewardsManager.sol",
+      "line": 475,
+      "src": "RewardsManager.sol:12063:83"
+     }
+    },
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "lib/SafeERC20.sol",
+      "line": 94,
+      "src": "lib/SafeERC20.sol:2056:85"
+     }
+    }
+   ],
+   "arith": {
+    "total": 1,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8+dirty",
+  "slot_fingerprint": "fafffcf7252f61b2",
+  "source_sha256": {
+   "RewardsManager.sol": "ce81bf495631c6712191763ccb7a6f123bc72402dc242c8fa27eefc9e36b6f3c",
+   "interfaces/IERC20.sol": "7b278a001d98a4a12511abaa9c8f3253c09722d2df207bc12266b3ee6aac4514",
+   "interfaces/IERC20Burnable.sol": "1efe34303e38189a00fca5a21cfe70d1e9a060b3f0c25a958a185f8de0a8caf4",
+   "interfaces/IERC20Extended.sol": "475685de4443c6af8b3c6c4a508ecd9af734e773652f92b9a2cda778913c3d00",
+   "interfaces/IERC20Metadata.sol": "577d1d5bcb01c1fa399eecfe1d7e1cf0439840954b8acee9d3b56bb11542d866",
+   "interfaces/IERC20Mintable.sol": "fb351cedff91a9df2b0e746464055e61aa96797d7dcd99aabc667545d065a7f1",
+   "interfaces/IERC20Permit.sol": "884cad6f4a3a3db2793eed5d6cbf7ad0ac9802bfbae871812c8ed600b7d0b473",
+   "interfaces/IERC20SafeAllowance.sol": "20d592ccadf358bc2912e227dc10373de22017d0ac9d81fd9fa56cfea89d0a51",
+   "interfaces/IERC20TransferWithAuth.sol": "f1f7502daec4a7553a87895f975086846d25fd8e5672e0e468fb3e8096282a53",
+   "interfaces/ILockManager.sol": "881cc2062ff3ee79e93a018556c5f2c152bf69c3a7648e1c1b745f3bd37e670a",
+   "interfaces/IMasterChef.sol": "276200028feb0178007f92182b65abe128c9ef06454e4d186e9594893ec9e403",
+   "interfaces/IVault.sol": "b7fad9fc8342609f8f61093701210d7d163f90f72e7bf3fb0d2d4a058f4b8634",
+   "lib/Address.sol": "17478a2bb5c0a7a392213abc7382769452b608e45bc563354ac10234b8077a4a",
+   "lib/ReentrancyGuard.sol": "08e49b47ea1540f175430bdaee1219108d0a974091406a0e299e93c6d1034a0f",
+   "lib/SafeERC20.sol": "6880ee2f1db7a707fb57261b743ee876d6a331a94894968e3d5cdf89871acd3b"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "state_op",
+  "first": "YulUnsupported: inline assembly: Yul memory/storage operation `mload` is not supported (Yul 은 산술·비트·비교 연산만 해석한다)"
+ },
+ "yul_static": [
+  [
+   "state_op",
+   "mload",
+   "_verifyCallResult"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "state_op"
+}

@@ -1,0 +1,5 @@
+rc 0
+[PASS] test_hf() (gas: 58668)
+  CLZ warp1700000000 true
+  MCOPY warp1700000000 true
+forge config evm_version: osaka

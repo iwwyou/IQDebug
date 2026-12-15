@@ -1,0 +1,3 @@
+PASS W2_HARDFORK == case_v2.EVM_HARDFORK ('osaka', 'osaka')
+PASS w2() 가 hardfork=W2_HARDFORK 로 anvil 을 띄움 
+ALL PASS

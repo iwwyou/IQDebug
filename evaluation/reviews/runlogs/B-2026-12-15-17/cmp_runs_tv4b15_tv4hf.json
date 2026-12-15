@@ -1,0 +1,5838 @@
+{
+ "old": "evaluation\\baselines\\harness\\results\\exec\\tv4b15.jsonl",
+ "new": "evaluation\\baselines\\harness\\results\\exec\\tv4hf.jsonl",
+ "only_old": [],
+ "only_new": [],
+ "same": 1,
+ "changed": [
+  {
+   "function_id": "ABDKMath64x64_c191f644::ABDKMath64x64.exp(int128)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 157 | path 5b6348137e813758",
+   "new_brief": "H ok | revert  | steps 157 | path 5b6348137e813758",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ABDKMath64x64_f7d63bf3::ABDKMath64x64.gavg(int128,int128)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 477 | path 6aba4a7f159bd5b1",
+   "new_brief": "H ok | normal  | steps 477 | path 6aba4a7f159bd5b1",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ABDKMath64x64_f7d63bf3::ABDKMath64x64.inv(int128)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 160 | path 7304afd09c6be204",
+   "new_brief": "H ok | revert  | steps 160 | path 7304afd09c6be204",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ACLManager_0402c14f::ACLManager.addPoolAdmin(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 11387 | path f775c8d1497045e8",
+   "new_brief": "H ok | revert  | steps 11387 | path f775c8d1497045e8",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ACLManager_0402c14f::ACLManager.removeBridge(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 11388 | path 8b118367694c8cda",
+   "new_brief": "H ok | revert  | steps 11388 | path 8b118367694c8cda",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AMPTChild_10491ce7::AMPTChild.decreaseAllowance(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 500 | path d9c2a33e8891ea3c",
+   "new_brief": "H ok | normal  | steps 500 | path d9c2a33e8891ea3c",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AMPTChild_506988c1::AMPTChild.approve(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 396 | path 1eab51de52aa312f",
+   "new_brief": "H ok | normal  | steps 396 | path 1eab51de52aa312f",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AMPTChild_506988c1::AMPTChild.increaseAllowance(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 501 | path c1187c726230d0ee",
+   "new_brief": "H ok | normal  | steps 501 | path c1187c726230d0ee",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AOC_BEP_5f9c6dc0::AOC_BEP.unPauseContract()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 241 | path d97e4e6dd51f42a8",
+   "new_brief": "H ok | normal  | steps 241 | path d97e4e6dd51f42a8",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AOC_BEP_5f9c6dc0::AOC_BEP.withdrawBNBFromContract(address payable,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 347 | path cb8c8adac7c1704b",
+   "new_brief": "H ok | normal  | steps 347 | path cb8c8adac7c1704b",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AToken_c4caaada::AToken.mint(address,uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2111 | path a9858f3b47bf2013",
+   "new_brief": "H ok | normal  | steps 2111 | path a9858f3b47bf2013",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AToken_c4caaada::AToken.scaledTotalSupply()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 118 | path d4fc740d67cb99f5",
+   "new_brief": "H ok | normal  | steps 118 | path d4fc740d67cb99f5",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AaveOracle_7cdb95cd::AaveOracle.getAssetPrice(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 970 | path 7b812c5c69943d17",
+   "new_brief": "H ok | normal  | steps 970 | path 7b812c5c69943d17",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 6,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 6,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AccessControlEnumerable_a9f1e7cc::AccessControlEnumerable.getRoleMemberCount(bytes32)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 239 | path e8c8f4f88bc5b9f1",
+   "new_brief": "H ok | normal  | steps 239 | path e8c8f4f88bc5b9f1",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AccessControl_6fc33656::AccessControl.getRoleMemberCount(bytes32)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 236 | path 417565915c98445e",
+   "new_brief": "H ok | normal  | steps 236 | path 417565915c98445e",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AccessControl_6fc33656::AccessControl.revokeRole(bytes32,address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 749 | path 61e14a15d6f2613f",
+   "new_brief": "H ok | normal  | steps 749 | path 61e14a15d6f2613f",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Address_07e397b6::Address.verifyCallResult(bool,bytes,string)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 706 | path ac44ac714f05ceed",
+   "new_brief": "H ok | normal  | steps 706 | path ac44ac714f05ceed",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AgriUTToken_e7325884::AgriUTToken.burn(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 489 | path 5344a019801d1658",
+   "new_brief": "H ok | normal  | steps 489 | path 5344a019801d1658",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AniaLottery_2f084b1e::AniaLottery.buy(uint256,uint256,address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 1425 | path 50b7350fc83e5d83",
+   "new_brief": "H ok | revert  | steps 1425 | path 50b7350fc83e5d83",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "AniaLottery_2f084b1e::AniaLottery.removeUsersFromWhitelist(uint256,address[])",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | panic 0x32 | steps 411 | path 6d7df4d0909dad14",
+   "new_brief": "H ok | panic 0x32 | steps 411 | path 6d7df4d0909dad14",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ArthController_a496844e::ArthController._getOraclePrice(enum ArthController.PriceChoice)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2220 | path 19ff06e0ee5978f8",
+   "new_brief": "H ok | normal  | steps 2220 | path 19ff06e0ee5978f8",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ArthLendingAMO_f944e9ba::ArthLendingAMO.fnxCFNXCollectConvertUnwind()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 4567 | path d033a5edd43501c7",
+   "new_brief": "H ok | normal  | steps 4567 | path d033a5edd43501c7",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ArthPoolInvestorForV2_6f02898f::ArthPoolInvestorForV2.yWithdrawUSDC(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 834 | path 1fd9bd075390bda5",
+   "new_brief": "H ok | normal  | steps 834 | path 1fd9bd075390bda5",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ArthPool_bebc77b4::ArthPool.redeemFractionalARTH(uint256,uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 5786 | path b8ca76df6bd44d52",
+   "new_brief": "H ok | revert  | steps 5786 | path b8ca76df6bd44d52",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 4,
+      "ctor_inputs": 9,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 4,
+      "ctor_inputs": 9,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "BEP20_868727ca::BEP20._transfer(address,address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 655 | path be030fe605c43dc7",
+   "new_brief": "H ok | normal  | steps 655 | path be030fe605c43dc7",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getClaimableAmount(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 982 | path 5146d54545e69813",
+   "new_brief": "H ok | normal  | steps 982 | path 5146d54545e69813",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.end()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1791 | path 2c71db2c4f183e82",
+   "new_brief": "H ok | normal  | steps 1791 | path 2c71db2c4f183e82",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "BSB_StakingStrongStakers_afdcd890::BSB_StakingStrongStakers.withdraw2(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 4522 | path f27dad01f8eb0b97",
+   "new_brief": "H ok | normal  | steps 4522 | path f27dad01f8eb0b97",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Babylonian_3868e726::Babylonian.sqrt(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 686 | path 912d3b3026f8bbad",
+   "new_brief": "H ok | normal  | steps 686 | path 912d3b3026f8bbad",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Babylonian_59090c8d::Babylonian.sqrt(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1145 | path 39151cb180b80940",
+   "new_brief": "H ok | normal  | steps 1145 | path 39151cb180b80940",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "BaseImmutableAdminUpgradeabilityProxy_2b7f1e83::BaseImmutableAdminUpgradeabilityProxy.upgradeToAndCall(address,bytes)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 277 | path 53590b8e39192524",
+   "new_brief": "H ok | normal  | steps 277 | path 53590b8e39192524",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Borrower_6d46a2b2::Borrowable.borrowInternal(uint256,address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H3_execute:unimplemented_reached | revert  | steps 2812 | path 0f94752e6768f541",
+   "new_brief": "H3_execute:unimplemented_reached | revert  | steps 2812 | path 0f94752e6768f541",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "BytesLib_dfa52cbc::BytesLib.concat(bytes,bytes)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 719 | path 5704e10c5c9ea496",
+   "new_brief": "H ok | normal  | steps 719 | path 5704e10c5c9ea496",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "CDaiDelegate_e70ffc25::CDaiDelegate._becomeImplementation(bytes)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 356 | path ddf8fbc0ffd61a00",
+   "new_brief": "H ok | revert  | steps 356 | path ddf8fbc0ffd61a00",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "CErc20Delegator_b72f0db4::CErc20Delegator._reduceReserves(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1118 | path ca4da74fb1a32a0d",
+   "new_brief": "H ok | normal  | steps 1118 | path ca4da74fb1a32a0d",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 10,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 10,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "CErc20Delegator_b72f0db4::CErc20Delegator.transfer(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1247 | path 75623c196d4bc2fe",
+   "new_brief": "H ok | normal  | steps 1247 | path 75623c196d4bc2fe",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 10,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 10,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "CErc20_090f2d8f::CErc20.initialize(address,contract ComptrollerInterface,contract InterestRateModel,uint256,string,string,uint8)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 4086 | path 04041ac4293bf55f",
+   "new_brief": "H ok | normal  | steps 4086 | path 04041ac4293bf55f",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "CToken_1ad2fa00::CToken.accrueInterest()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H3_execute:unimplemented_reached | revert  | steps 194 | path d2764b72191175b9",
+   "new_brief": "H3_execute:unimplemented_reached | revert  | steps 194 | path d2764b72191175b9",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "CToken_1ad2fa00::CToken.transferFrom(address,address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 1258 | path b9045f2bcdc9c40e",
+   "new_brief": "H ok | revert  | steps 1258 | path b9045f2bcdc9c40e",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ComptrollerG7_94a080c0::ComptrollerG7._setCollateralFactor(contract CToken,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 632 | path 1204b81de58384a7",
+   "new_brief": "H ok | normal  | steps 632 | path 1204b81de58384a7",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ComptrollerG7_94a080c0::ComptrollerG7.claimComp(address,contract CToken[])",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 23136 | path 5b13af5afe72ee1f",
+   "new_brief": "H ok | normal  | steps 23136 | path 5b13af5afe72ee1f",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Comptroller_7c2ded7e::Comptroller._become(contract Unitroller)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 978 | path 0a737b613a137f53",
+   "new_brief": "H ok | revert  | steps 978 | path 0a737b613a137f53",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Comptroller_7c2ded7e::Comptroller.seizeAllowed(address,address,address,address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 6408 | path 83f1ff88713d1b98",
+   "new_brief": "H ok | normal  | steps 6408 | path 83f1ff88713d1b98",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ConsiderationInternalView_2843b878::ConsiderationInternalView._staticcall(address,bytes)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 561 | path 7a4cad41392edc6c",
+   "new_brief": "H ok | normal  | steps 561 | path 7a4cad41392edc6c",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._validateOrderAndUpdateStatus(struct AdvancedOrder,bool,bytes32[])",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 4778 | path fc3cda67ccb466ba",
+   "new_brief": "H ok | revert  | steps 4778 | path fc3cda67ccb466ba",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ConsiderationPure_ff30358e::ConsiderationPure._verifyOrderStatus(bytes32,struct OrderStatus,bool,bool)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 664 | path be1c1a61e977ce8c",
+   "new_brief": "H ok | normal  | steps 664 | path be1c1a61e977ce8c",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Consideration_5c49ff12::Consideration.matchAdvancedOrders(struct AdvancedOrder[],struct CriteriaResolver[],struct Fulfillment[])",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 15308 | path 6cacb1a01600609b",
+   "new_brief": "H ok | revert  | steps 15308 | path 6cacb1a01600609b",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Consideration_5c49ff12::Consideration.validate(struct Order[])",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 3880 | path 675913e0eef038e6",
+   "new_brief": "H ok | revert  | steps 3880 | path 675913e0eef038e6",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Controller_5e5fc878::Controller._setBorrowerRating(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 505 | path 7ac05d170a446320",
+   "new_brief": "H ok | normal  | steps 505 | path 7ac05d170a446320",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 5,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 5,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Controller_5e5fc878::Controller.getPoolUtilizationRate(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2355 | path dfd0792dd7d24701",
+   "new_brief": "H ok | normal  | steps 2355 | path dfd0792dd7d24701",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 5,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 5,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "CumulativeNormalDistribution_4665c0e7::CumulativeNormalDistribution.getCDF(int128)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2143 | path 3b3cb8cff7d81851",
+   "new_brief": "H ok | normal  | steps 2143 | path 3b3cb8cff7d81851",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "DateString_1f259bcd::DateString._daysToDate(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2419 | path 4bf6086124cb6e4b",
+   "new_brief": "H ok | normal  | steps 2419 | path 4bf6086124cb6e4b",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "DefaultReserveInterestRateStrategy_542e434d::DefaultReserveInterestRateStrategy.getMaxVariableBorrowRate()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 242 | path a0f9ef3bdcb8533e",
+   "new_brief": "H ok | normal  | steps 242 | path a0f9ef3bdcb8533e",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 10,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 10,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "DepositSecurityModule_22b6e88d::DepositSecurityModule.setOwner(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 286 | path f5940bc7443482f4",
+   "new_brief": "H ok | normal  | steps 286 | path f5940bc7443482f4",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "DepositSecurityModule_c9615dee::DepositSecurityModule.pauseDeposits(uint256,struct DepositSecurityModule.Signature)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 553 | path 12e054497bb3cb76",
+   "new_brief": "H ok | normal  | steps 553 | path 12e054497bb3cb76",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "DepositSecurityModule_c9615dee::DepositSecurityModule.unpauseDeposits()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 119 | path 0f1678db32c92408",
+   "new_brief": "H ok | normal  | steps 119 | path 0f1678db32c92408",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "DiaCoinInfo_abf83f5a::DiaCoinInfo.getThePrice()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1301 | path 7d4f08c9178acd91",
+   "new_brief": "H ok | normal  | steps 1301 | path 7d4f08c9178acd91",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ERC1155PresetMinterPauser_20c1fd34::ERC1155PresetMinterPauser.mint(address,uint256,uint256,bytes)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 1986 | path 326428c42d2d99ef",
+   "new_brief": "H ok | revert  | steps 1986 | path 326428c42d2d99ef",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ERC1155_04877cd1::ERC1155.safeTransferFrom(address,address,uint256,uint256,bytes)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 2082 | path 1f1193b3640b4ea6",
+   "new_brief": "H ok | revert  | steps 2082 | path 1f1193b3640b4ea6",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ERC1155_04877cd1::ERC1155.supportsInterface(bytes4)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 236 | path 474d7741b54bb41e",
+   "new_brief": "H ok | normal  | steps 236 | path 474d7741b54bb41e",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ERC20Permit_113442fe::ERC20Permit.nonces(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 241 | path ac4b686176194085",
+   "new_brief": "H ok | normal  | steps 241 | path ac4b686176194085",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ERC20_2b0d4e7e::ERC20._mint(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 431 | path 6415598036fbe9d4",
+   "new_brief": "H ok | normal  | steps 431 | path 6415598036fbe9d4",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ERC20_cf5813ae::ERC20.increaseAllowance(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 495 | path a37104394b9e17ff",
+   "new_brief": "H ok | normal  | steps 495 | path a37104394b9e17ff",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ERC721Enumerable_b7fa0b84::ERC721Enumerable.supportsInterface(bytes4)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 264 | path adfd50eab6cbb7dc",
+   "new_brief": "H ok | normal  | steps 264 | path adfd50eab6cbb7dc",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ERC721VaultFactory_c5dd3a1d::ERC721VaultFactory.mint(string,string,address,uint256,uint256,uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy",
+    "sstore_seq"
+   ],
+   "old_brief": "H ok | normal  | steps 5042 | path e45e68aac0879e36",
+   "new_brief": "H ok | normal  | steps 5042 | path e45e68aac0879e36",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    },
+    "sstore_seq": {
+     "old": [
+      [
+       null,
+       "0x3",
+       "0x0"
+      ],
+      [
+       null,
+       "0x4",
+       "0x0"
+      ],
+      [
+       null,
+       "0xd",
+       "0x10002"
+      ],
+      [
+       null,
+       "0x5",
+       "0x10001"
+      ],
+      [
+       null,
+       "0x6",
+       "0xa"
+      ],
+      [
+       null,
+       "0x9",
+       "0x1e"
+      ],
+      [
+       null,
+       "0xa",
+       "0x1e"
+      ],
+      [
+       null,
+       "0x8",
+       "0x93a80"
+      ],
+      [
+       null,
+       "0xe",
+       "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+      ],
+      [
+       null,
+       "0xf",
+       "0x28"
+      ],
+      [
+       null,
+       "0x10",
+       "0x6b20503a"
+      ],
+      [
+       null,
+       "0x2",
+       "0x14"
+      ],
+      [
+       null,
+       "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+       "0x14"
+      ],
+      [
+       null,
+       "0xb2d479aaf7b7764d76b726142f908a5eb85fa5f81cee9912888f70706d604e6e",
+       "0x1e"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x6d00efa09a7071d855bc5fb7d93921fbf02f2c4e3992802f2a9b08050cf48ea8",
+       "0xa44b9f3f5bb8c278c1ee85d8f32517c6efa64b0d"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x1",
+       "0x33"
+      ]
+     ],
+     "new": [
+      [
+       null,
+       "0x3",
+       "0x0"
+      ],
+      [
+       null,
+       "0x4",
+       "0x0"
+      ],
+      [
+       null,
+       "0xd",
+       "0x10002"
+      ],
+      [
+       null,
+       "0x5",
+       "0x10001"
+      ],
+      [
+       null,
+       "0x6",
+       "0xa"
+      ],
+      [
+       null,
+       "0x9",
+       "0x1e"
+      ],
+      [
+       null,
+       "0xa",
+       "0x1e"
+      ],
+      [
+       null,
+       "0x8",
+       "0x93a80"
+      ],
+      [
+       null,
+       "0xe",
+       "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+      ],
+      [
+       null,
+       "0xf",
+       "0x28"
+      ],
+      [
+       null,
+       "0x10",
+       "0x6553f100"
+      ],
+      [
+       null,
+       "0x2",
+       "0x14"
+      ],
+      [
+       null,
+       "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+       "0x14"
+      ],
+      [
+       null,
+       "0xb2d479aaf7b7764d76b726142f908a5eb85fa5f81cee9912888f70706d604e6e",
+       "0x1e"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x6d00efa09a7071d855bc5fb7d93921fbf02f2c4e3992802f2a9b08050cf48ea8",
+       "0xa44b9f3f5bb8c278c1ee85d8f32517c6efa64b0d"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x1",
+       "0x33"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "function_id": "ERC721_60ccc710::ERC721._burn(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | panic 0x11 | steps 404 | path 146d768f33c8929f",
+   "new_brief": "H ok | panic 0x11 | steps 404 | path 146d768f33c8929f",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ERC721_60ccc710::ERC721.approve(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 403 | path 49a0e65b6507eb48",
+   "new_brief": "H ok | normal  | steps 403 | path 49a0e65b6507eb48",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "EnumerableMap_0fe8f604::EnumerableMap._get(struct EnumerableMap.Map,bytes32)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 295 | path eca0897e6b548fbc",
+   "new_brief": "H ok | normal  | steps 295 | path eca0897e6b548fbc",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "EnumerableSet_a21c3593::EnumerableSet._add(struct EnumerableSet.Set,bytes32)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 292 | path 8799df82f3e24afb",
+   "new_brief": "H ok | normal  | steps 292 | path 8799df82f3e24afb",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Genesis_95428455::Genesis.mint(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 3616 | path 8f2c24aa8e874134",
+   "new_brief": "H ok | normal  | steps 3616 | path 8f2c24aa8e874134",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 10,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 10,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Genesis_95428455::Genesis.redeem(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2126 | path e1ab2817d1d3e95e",
+   "new_brief": "H ok | normal  | steps 2126 | path e1ab2817d1d3e95e",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 10,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 10,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "GovernorAlpha_d86ca7f9::GovernorAlpha.castVote(uint256,bool)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 1257 | path 38fe621ed7191612",
+   "new_brief": "H ok | revert  | steps 1257 | path 38fe621ed7191612",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "IncentiveController_473f4e73::IncentiveController._getAmountToPeg(uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 14320 | path 3b47ca2e5e9b15cd",
+   "new_brief": "H ok | normal  | steps 14320 | path 3b47ca2e5e9b15cd",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "IncentiveController_473f4e73::IncentiveController.getSellPenalty(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 7609 | path 567b6bcd686c74ff",
+   "new_brief": "H ok | normal  | steps 7609 | path 567b6bcd686c74ff",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "IncentivizedERC20_6e26a343::IncentivizedERC20._burn(address,uint128)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1179 | path 998a0c88d75fbf50",
+   "new_brief": "H ok | normal  | steps 1179 | path 998a0c88d75fbf50",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "InterestToken_598352bb::InterestToken.totalSupply()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 808 | path a322d2b3a70ac072",
+   "new_brief": "H ok | normal  | steps 808 | path a322d2b3a70ac072",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Keep3rV2OracleFactory_b597777e::Keep3rV2Oracle.sample(address,uint256,address,uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | panic 0x11 | steps 650 | path c02ebe9efbcf5213",
+   "new_brief": "H ok | panic 0x11 | steps 650 | path c02ebe9efbcf5213",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Keep3rV2OracleFactory_b597777e::Keep3rV2Oracle.updateable()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1152 | path 665ab33ac672c025",
+   "new_brief": "H ok | normal  | steps 1152 | path 665ab33ac672c025",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Lender_82be97a5::Lendable.balanceOfUnderlying(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H3_execute:unimplemented_reached | revert  | steps 991 | path 9df373b1a2598a46",
+   "new_brief": "H3_execute:unimplemented_reached | revert  | steps 991 | path 9df373b1a2598a46",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "LockingVault_320db71b::LockingVault.deposit(address,uint256,address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2239 | path 5d732cb4ddcf9de1",
+   "new_brief": "H ok | normal  | steps 2239 | path 5d732cb4ddcf9de1",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "LossProvisionPool_f7b03572::LossProvisionPool.transferAMPT(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2423 | path 031cdd33b53b794d",
+   "new_brief": "H ok | normal  | steps 2423 | path 031cdd33b53b794d",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "LowGasSafeMath_255d69ed::LowGasSafeMath.mul(uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 247 | path 5bed42cded51845e",
+   "new_brief": "H ok | normal  | steps 247 | path 5bed42cded51845e",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "MagnitudesAndPowers_d5a36b39::MagnitudesAndPowers.magnitude(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 6495 | path c3d3bcac9d38f0ad",
+   "new_brief": "H ok | normal  | steps 6495 | path c3d3bcac9d38f0ad",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Math_58bb7199::Math.min(uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 247 | path 162537e9adf042a0",
+   "new_brief": "H ok | normal  | steps 247 | path 162537e9adf042a0",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "MerkleDistributor_549ef288::MerkleDistributor.slash(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 585 | path f957c1f94bc35c99",
+   "new_brief": "H ok | normal  | steps 585 | path f957c1f94bc35c99",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 6,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 6,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "MerkleDistributor_549ef288::MerkleDistributor.updateMerkleRoot(bytes32,string,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 546 | path f23b609383f2ee1c",
+   "new_brief": "H ok | revert  | steps 546 | path f23b609383f2ee1c",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 6,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 6,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "MigratableFarmBSC_fe919443::MigratableFarmBSC.sync()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 2290 | path caed423aba1069a1",
+   "new_brief": "H ok | revert  | steps 2290 | path caed423aba1069a1",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 5,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 5,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Migrator_3a260aae::Migrator.migrateToWithPermit(address,uint256,uint256,uint8,bytes32,bytes32)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 3415 | path 9c0820f3042d36f3",
+   "new_brief": "H ok | normal  | steps 3415 | path 9c0820f3042d36f3",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "MixOracle_78f0475a::MixOracle.priceMax(string)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 396 | path 588a0f715666c8d4",
+   "new_brief": "H ok | revert  | steps 396 | path 588a0f715666c8d4",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ModuleGlobals_fc62139a::ModuleGlobals.setGovernance(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 285 | path e4ccca8663ac5ab3",
+   "new_brief": "H ok | normal  | steps 285 | path e4ccca8663ac5ab3",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "OptimisticGrants_78f7cc56::OptimisticGrants.configureGrant(address,uint128,uint128)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 531 | path 4d498f08600a27ff",
+   "new_brief": "H ok | normal  | steps 531 | path 4d498f08600a27ff",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "OracleAbstract_797f360d::OracleAbstract.readQuoteLower(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 200 | path c8cfdbc4fd807143",
+   "new_brief": "H ok | normal  | steps 200 | path c8cfdbc4fd807143",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Oracle_dc3883e7::Oracle.reportRelay(uint256,uint256,uint64,struct Types.OracleData)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 6395 | path ca52b4578259b2fa",
+   "new_brief": "H ok | normal  | steps 6395 | path ca52b4578259b2fa",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "OrderedCallbacksArray_f495c416::OrderedCallbacksArray.removeCallback(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 805 | path 6f9300dd14cdceb6",
+   "new_brief": "H ok | normal  | steps 805 | path 6f9300dd14cdceb6",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Payments_cdfa9f0b::Payments.activePaymentIds(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2529 | path 85e63917cc90b5a9",
+   "new_brief": "H ok | normal  | steps 2529 | path 85e63917cc90b5a9",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Payments_cdfa9f0b::Payments.allPayments(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2623 | path 85bcc570b08f85b0",
+   "new_brief": "H ok | normal  | steps 2623 | path 85bcc570b08f85b0",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "PoolConfigurator_4832e4e1::PoolConfigurator.setPoolPause(bool)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2534 | path a58261f3764ed53e",
+   "new_brief": "H ok | normal  | steps 2534 | path a58261f3764ed53e",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 4,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 4,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "PoolConfigurator_4832e4e1::PoolConfigurator.unfreezeReserve(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 3324 | path 3ea67a468a877dfa",
+   "new_brief": "H ok | normal  | steps 3324 | path 3ea67a468a877dfa",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 4,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 4,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Pool_8f87b735::Pool._initialize(address,address,string,uint256,enum Pool.Access)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 3125 | path f7945eb9249482fc",
+   "new_brief": "H ok | normal  | steps 3125 | path f7945eb9249482fc",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Pool_ed43a21f::Pool.updatePool()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1298 | path 057b7121bcf0fe66",
+   "new_brief": "H ok | normal  | steps 1298 | path 057b7121bcf0fe66",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Pool_ed7a711b::Pool.dropReserve(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 1839 | path fe3fea737961b150",
+   "new_brief": "H ok | revert  | steps 1839 | path fe3fea737961b150",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 6,
+      "runtime_link_refs": 18,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 6,
+      "runtime_link_refs": 18,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ProxyFactory_eeefebd5::ProxyFactory._initializeInstance(address,uint256,bytes)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1444 | path 39484ba88d5b1435",
+   "new_brief": "H ok | normal  | steps 1444 | path 39484ba88d5b1435",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "PublishingLogic_1718839c::PublishingLogic.createComment(struct DataTypes.CommentData,uint256,mapping(uint256 => struct DataTypes.ProfileStruct),mapping(uint256 => mapping(uint256 => struct DataTypes.PublicationStruct)),mapping(address => bool),mapping(address => bool))",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 7330 | path aa6415ced79e2156",
+   "new_brief": "H ok | normal  | steps 7330 | path aa6415ced79e2156",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 1,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 1,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ReserveLogic_f07ed9c5::ReserveLogic._updateIndexes(struct DataTypes.ReserveData,struct DataTypes.ReserveCache)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2930 | path 9f27460b251d3364",
+   "new_brief": "H ok | normal  | steps 2930 | path 9f27460b251d3364",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ReserveLogic_f07ed9c5::ReserveLogic.cumulateToLiquidityIndex(struct DataTypes.ReserveData,uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 587 | path 2b0d3c4613a26648",
+   "new_brief": "H ok | normal  | steps 587 | path 2b0d3c4613a26648",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "RevertReasonParser_f16341b8::RevertReasonParser.parse(bytes,string)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1274 | path a0964e5cbf79a6eb",
+   "new_brief": "H ok | normal  | steps 1274 | path a0964e5cbf79a6eb",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "RewardsManager_5daae4e9::RewardsManager.pendingSushi(uint256,address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 358 | path 6cc5e66fa37f0469",
+   "new_brief": "H ok | normal  | steps 358 | path 6cc5e66fa37f0469",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 8,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 8,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Rewards_a8c84e26::Rewards.claimAMPT(address,address[])",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H3_execute:unimplemented_reached | revert  | steps 953 | path 324ca21f68c3662e",
+   "new_brief": "H3_execute:unimplemented_reached | revert  | steps 953 | path 324ca21f68c3662e",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "SafeBEP20_3331a770::SafeBEP20.safeDecreaseAllowance(contract IBEP20,address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2345 | path f62d784ae56088a3",
+   "new_brief": "H ok | normal  | steps 2345 | path f62d784ae56088a3",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "SafeBEP20_3331a770::SafeBEP20.safeIncreaseAllowance(contract IBEP20,address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2325 | path 4b2957be99f7351a",
+   "new_brief": "H ok | normal  | steps 2325 | path 4b2957be99f7351a",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "SafeDecimalMath_5635b109::SafeDecimalMath._multiplyDecimalRound(uint256,uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 683 | path a8104e513601d62f",
+   "new_brief": "H ok | normal  | steps 683 | path a8104e513601d62f",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "SafeMath_a182b41a::SafeMath.mul(uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 317 | path b5d8813c901985c3",
+   "new_brief": "H ok | normal  | steps 317 | path b5d8813c901985c3",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "SafeToken_004179b9::SafeToken.myBalance(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 953 | path 4746740687f13223",
+   "new_brief": "H ok | normal  | steps 953 | path 4746740687f13223",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Sigmoid_21a6a991::Sigmoid.setMaxX(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 321 | path 0866417bd00b1423",
+   "new_brief": "H ok | normal  | steps 321 | path 0866417bd00b1423",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 6,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 6,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "SpaceMonkey_84e54382::SpaceMonkey._amnestySniper(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 402 | path 96fae72fba504326",
+   "new_brief": "H ok | normal  | steps 402 | path 96fae72fba504326",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "SpaceMonkey_84e54382::SpaceMonkey._getTValues(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 712 | path 6b8703f2c39eaf5f",
+   "new_brief": "H ok | normal  | steps 712 | path 6b8703f2c39eaf5f",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "StableDebtToken_6105c060::StableDebtToken.balanceOf(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1348 | path 751bba2d17050611",
+   "new_brief": "H ok | normal  | steps 1348 | path 751bba2d17050611",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "StakefishERC20Wrapper_132a7e40::StakefishERC20Wrapper.redeemTo(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1333 | path 732992aa5dc8f7ec",
+   "new_brief": "H ok | normal  | steps 1333 | path 732992aa5dc8f7ec",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.stake(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 11128 | path 450d86e3928a9d7f",
+   "new_brief": "H ok | normal  | steps 11128 | path 450d86e3928a9d7f",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 8,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 8,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.stakingMultiplier(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 558 | path 92fa47d5456a5a84",
+   "new_brief": "H ok | normal  | steps 558 | path 92fa47d5456a5a84",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 8,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 8,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "StakingRewardsDual_f83592cb::StakingRewardsDual.recoverERC20(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1145 | path 6dc81bfc8e3363fb",
+   "new_brief": "H ok | normal  | steps 1145 | path 6dc81bfc8e3363fb",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 8,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 8,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "StakingRewards_4ae532aa::StakingRewards.getReward()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 7826 | path 09d2f47f8d03a65e",
+   "new_brief": "H ok | normal  | steps 7826 | path 09d2f47f8d03a65e",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "StakingRewards_4ae532aa::StakingRewards.stakeFor(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 8687 | path 9386e9dee2ea1187",
+   "new_brief": "H ok | normal  | steps 8687 | path 9386e9dee2ea1187",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 7,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Staking_ee890a71::Staking._deleteFromValidators(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 447 | path c10a4852c984bf85",
+   "new_brief": "H ok | normal  | steps 447 | path c10a4852c984bf85",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "StringHelpers_5cb89c4e::StringHelpers.uint2str(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | panic 0x11 | steps 522 | path ab27e2d48f6ced64",
+   "new_brief": "H ok | panic 0x11 | steps 522 | path ab27e2d48f6ced64",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "SupplyLogic_037c38b6::SupplyLogic.executeSupply(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteSupplyParams)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 5553 | path 8f51c3a2ec594a88",
+   "new_brief": "H ok | revert  | steps 5553 | path 8f51c3a2ec594a88",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 1,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 1,
+      "runtime_link_refs": 1,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "TokenTransfers_0bd3e052::TokenTransfers.transferFromDoNotBubbleErrors(address,address,address,uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 430 | path e80c811008c5d37d",
+   "new_brief": "H ok | normal  | steps 430 | path e80c811008c5d37d",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "TokenVesting_a4fc9d47::TokenVesting._vestedAmount()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1334 | path 12b29e0ca9ada259",
+   "new_brief": "H ok | normal  | steps 1334 | path 12b29e0ca9ada259",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 5,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 5,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "TransferHelper_e7ef5bc2::TransferHelper.safeApprove(address,address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1204 | path 26c29ebfa4e0d748",
+   "new_brief": "H ok | normal  | steps 1204 | path 26c29ebfa4e0d748",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "TransferHelper_e7ef5bc2::TransferHelper.safeTransferFrom(address,address,address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1321 | path 06b8fee0f355f7a5",
+   "new_brief": "H ok | normal  | steps 1321 | path 06b8fee0f355f7a5",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "TravelCare_1e261514::TravelCare.processFee(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 900 | path b59cf2c3340496fe",
+   "new_brief": "H ok | normal  | steps 900 | path b59cf2c3340496fe",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Tribe_8282a333::Tribe._delegate(address,address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 610 | path 5fed0eac2583587f",
+   "new_brief": "H ok | revert  | steps 610 | path 5fed0eac2583587f",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Tribe_8282a333::Tribe.transfer(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 2605 | path d5e09183a317cafd",
+   "new_brief": "H ok | normal  | steps 2605 | path d5e09183a317cafd",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 2,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "UserConfiguration_61db21ab::UserConfiguration.isUsingAsCollateral(struct DataTypes.UserConfigurationMap,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 385 | path 0b4a5a4f1fb1b63a",
+   "new_brief": "H ok | normal  | steps 385 | path 0b4a5a4f1fb1b63a",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "UserConfiguration_61db21ab::UserConfiguration.setBorrowing(struct DataTypes.UserConfigurationMap,uint256,bool)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 237 | path 457c653bce8662e9",
+   "new_brief": "H ok | normal  | steps 237 | path 457c653bce8662e9",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ValidationLogic_2b370493::ValidationLogic.validateWithdraw(struct DataTypes.ReserveCache,uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | revert  | steps 1792 | path 546f544551ba5822",
+   "new_brief": "H ok | revert  | steps 1792 | path 546f544551ba5822",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "VariableDebtToken_60935858::VariableDebtToken.burn(address,uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | panic 0x11 | steps 921 | path 88df8d793f0088ee",
+   "new_brief": "H ok | panic 0x11 | steps 921 | path 88df8d793f0088ee",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Vesting_37804481::Vesting._createEntry(struct Vesting.EntryVars)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1639 | path 80f80f84d2042feb",
+   "new_brief": "H ok | normal  | steps 1639 | path 80f80f84d2042feb",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "Vesting_37804481::Vesting.getSnapshot(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | panic 0x11 | steps 937 | path a9a0102922ca7eef",
+   "new_brief": "H ok | panic 0x11 | steps 937 | path a9a0102922ca7eef",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "VotingEscrow_02ba21bc::VotingEscrow.depositFor(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 240367 | path a7c0a0c19c43bf22",
+   "new_brief": "H ok | normal  | steps 240367 | path a7c0a0c19c43bf22",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "WadRayMath_6a97aa23::WadRayMath.rayToWad(uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 235 | path ddadc326979f6b30",
+   "new_brief": "H ok | normal  | steps 235 | path ddadc326979f6b30",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "WithdrawalPools_28f6d8f5::WithdrawalPools.updateTotalTokens(struct WithdrawalPools.Pool,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 659 | path e4bfe142c1fa069a",
+   "new_brief": "H ok | normal  | steps 659 | path e4bfe142c1fa069a",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "WrappedPosition_55bf871f::WrappedPosition.deposit(address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H3_execute:unimplemented_reached | revert  | steps 1127 | path 47981035a09049cd",
+   "new_brief": "H3_execute:unimplemented_reached | revert  | steps 1127 | path 47981035a09049cd",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "WrappedPosition_d4493f3b::WrappedPosition.balanceOfUnderlying(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H3_execute:unimplemented_reached | revert  | steps 265 | path 256442687fd2a48b",
+   "new_brief": "H3_execute:unimplemented_reached | revert  | steps 265 | path 256442687fd2a48b",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "WrappedPosition_d795226a::WrappedPosition.prefundedDeposit(address)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H3_execute:unimplemented_reached | revert  | steps 246 | path e0cb76a1448c86b4",
+   "new_brief": "H3_execute:unimplemented_reached | revert  | steps 246 | path e0cb76a1448c86b4",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 3,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "YVaultAssetProxy_7249ec77::YVaultAssetProxy._withdraw(uint256,address,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 3574 | path 5eb97c130c419526",
+   "new_brief": "H ok | normal  | steps 3574 | path 5eb97c130c419526",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "YVaultAssetProxy_ec4092e3::YVaultAssetProxy.approve()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 1655 | path d038919247e515c6",
+   "new_brief": "H ok | normal  | steps 1655 | path d038919247e515c6",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 4,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ve_82ab93af::ve.checkpoint()",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 251766 | path e7f141e5a5d025c1",
+   "new_brief": "H ok | normal  | steps 251766 | path e7f141e5a5d025c1",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  },
+  {
+   "function_id": "ve_82ab93af::ve.increase_amount(uint256,uint256)",
+   "keys": [
+    "block_harness_default",
+    "deploy"
+   ],
+   "old_brief": "H ok | normal  | steps 255220 | path 7ac1fc5ddf12ea60",
+   "new_brief": "H ok | normal  | steps 255220 | path 7ac1fc5ddf12ea60",
+   "diff": {
+    "block_harness_default": {
+     "old": null,
+     "new": {
+      "random": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "deploy": {
+     "old": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     },
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 1,
+      "target_nonce": 1,
+      "empty_block_mined": 1,
+      "base_block_timestamp": 1700000000,
+      "genesis_timestamp": 1699913600,
+      "hardfork": "osaka"
+     }
+    }
+   }
+  }
+ ]
+}

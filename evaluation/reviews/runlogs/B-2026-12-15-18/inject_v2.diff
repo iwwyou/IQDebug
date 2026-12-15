@@ -1,0 +1,10 @@
+155a156,158
+> # (B-2026-12-15-18) W2 anvil 의 EVM 규칙 — 기준 실행 case_v2.EVM_HARDFORK 와 같은 값. case_v2 를 import 하지 않고 값을 둔다
+> # (inject_v2 는 case_v2 에 기대지 않는다). 두 값이 다르면 check_w2_hardfork 점검이 잡는다.
+> W2_HARDFORK = "osaka"
+480c483,485
+<     anvil = C.Anvil(chain_id=env["block.chainid"], no_code_size_limit=True)
+---
+>     # (B-2026-12-15-18, 검증 세션 결정) EVM 규칙을 기준 실행(case_v2.EVM_HARDFORK)과 같게 명시한다. 주지 않으면 anvil 이
+>     # 시작 때 genesis(벽시계) 시각으로 규칙을 골라, W2 를 돌리는 날에 따라 규칙이 바뀐다(B-2026-12-15-17 6: 그날은 Bpo1).
+>     anvil = C.Anvil(chain_id=env["block.chainid"], no_code_size_limit=True, hardfork=W2_HARDFORK)

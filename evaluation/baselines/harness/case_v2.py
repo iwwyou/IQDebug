@@ -65,6 +65,27 @@ MOCK_DEFAULT_WORD = 1
 MOCK_DEFAULT_ADDRESS = 0xD0001
 PRECOMPILES = frozenset(range(0x01, 0x12)) | {0x100}
 MOCK_ROUNDS_MAX = 64        # 코드 없는 호출 대상 mock 라운드 안전 상한 — 닿으면 H3 실패(mock_rounds_exceeded)
+# (B-2026-12-15-15, 검증 세션 결정 VERIFY_B-2026-12-15-12 (가) ②) 기준 블록 문맥 고정.
+# 대상 호출은 debug_traceCall(…, "latest") 이라 케이스가 덮지 않은 블록 값은 최신 블록 = deploy_runtime 이 마지막에 캐는 빈 블록
+# (기준 블록)에서 온다(탐침 실측: block.number = 그 블록 번호, block.timestamp = 그 블록 시각). 예전에는 그 시각이 벽시계,
+# prevrandao 가 anvil 이 블록마다 무작위로 정하는 mixHash 라 같은 입력도 실행마다 기록이 달랐다
+# (tv4 대 tv4b15: exec_env timestamp 122·prevrandao 147 함수, ERC721VaultFactory.mint 의 sstore 값 하나).
+# - 시각: genesis = BASE_BLOCK_TIMESTAMP − GENESIS_GAP. 라이브러리 배포 블록은 직전 블록 + 1 초, 기준 블록은 BASE_BLOCK_TIMESTAMP.
+#   값은 생성기 기본 문맥(make_cases.CONTEXT block.timestamp)과 같다. GENESIS_GAP 은 라이브러리 블록 수보다 넉넉한 여유다.
+# - prevrandao: anvil 1.9.0 에 블록 mixHash 를 정하는 RPC 가 없다(anvil_setPrevRandao·hardhat_setPrevRandao = Method not found).
+#   그래서 케이스 context 가 주지 않으면 blockOverrides random = BASE_PREVRANDAO(생성기 기본 문맥 값 1)로 놓는다.
+# IQDebug 쪽에서 케이스가 주지 않은 블록 값은 ⊤ 라 어떤 구체 값도 그 안에 든다(검증 세션 근거).
+BASE_BLOCK_TIMESTAMP = 1700000000
+GENESIS_GAP = 86400
+BASE_PREVRANDAO = 1
+# (B-2026-12-15-16) EVM 규칙 고정. anvil 은 --hardfork 가 없으면 블록 시각으로 규칙을 고른다(anvil 1.9.0 실측, chain id 1·56 같음):
+# 벽시계(2026) 시각이면 Osaka 라 예전 실행은 모두 Osaka 규칙이었다. 기준 블록 시각을 1700000000(2023-11)으로 고정하면 Cancun 이전
+# 규칙이 되어 solc 0.8.38(forge 기본 evmVersion osaka) 코드의 MCOPY 가 invalid opcode 가 된다(ERC721VaultFactory.mint 의
+# new TokenVault, 첫 스모크). 그래서 규칙을 시각과 떼어 osaka 로 명시한다 — 하네스 빌드의 evmVersion 이자 예전 실행이 실제로 받은 규칙이다.
+EVM_HARDFORK = "osaka"
+# blockOverrides 키 → 탐침(PROBE_FIELDS) 칸. block_env_check 가 놓은 값이 실제 실행 환경에 들어갔는지 대조한다.
+OV_PROBE_FIELD = {"time": "block.timestamp", "number": "block.number", "coinbase": "block.coinbase",
+                  "gasLimit": "block.gaslimit", "baseFee": "block.basefee", "random": "block.prevrandao"}
 
 ENV_MOCK_SRC = """// SPDX-License-Identifier: MIT
 pragma solidity 0.8.38;
@@ -504,6 +525,7 @@ def link_creation(anvil, b, art_key, acct, linked):
                     raise Stage("H2_materialize", "library_cycle", k)
                 linked.setdefault("__visiting__", set()).add(k)
                 lc = link_creation(anvil, b, k, acct, linked)
+                pin_next_block_time(anvil)                  # (B-2026-12-15-15) 라이브러리 블록 = 직전 블록 + 1 초
                 _, rc = X.send_and_mine(anvil, {"from": acct, "data": lc, "gas": hex(30_000_000)})
                 if rc.get("status") != "0x1" or not rc.get("contractAddress"):
                     raise Stage("H2_materialize", "library_deploy_failed", k)
@@ -516,6 +538,14 @@ def link_creation(anvil, b, art_key, acct, linked):
     if "__$" in code:
         raise Stage("H2_materialize", "library_link_unresolved", art_key)
     return code
+
+
+def pin_next_block_time(anvil, ts=None):
+    """(B-2026-12-15-15) 다음에 캘 블록의 시각을 정한다. ts 가 없으면 최신 블록 시각 + 1 — genesis 가 고정이라 결정적이다."""
+    if ts is None:
+        ts = int(C.rpc(anvil.url, "eth_getBlockByNumber", ["latest", False])["timestamp"], 16) + 1
+    C.rpc(anvil.url, "evm_setNextBlockTimestamp", [hex(ts)])
+    return ts
 
 
 def deploy_runtime(anvil, b, art_key):
@@ -551,7 +581,11 @@ def deploy_runtime(anvil, b, art_key):
     C.rpc(anvil.url, "anvil_setNonce", [addr, hex(1)])
     # 옛 판의 배포 트랜잭션 블록 자리에 빈 블록 하나를 캔다 — 기준 실행의 기본 블록 문맥(케이스가 덮지 않은 block.number·timestamp 의
     # 바탕인 최신 블록)을 옛 판과 같게 두고, genesis(0) 블록의 예외적 값(block.number − 1 등)을 피한다(B-2026-12-13-108).
+    pin_next_block_time(anvil, BASE_BLOCK_TIMESTAMP)        # (B-2026-12-15-15) 기준 블록 시각 고정
     C.rpc(anvil.url, "evm_mine", [])
+    ts = int(C.rpc(anvil.url, "eth_getBlockByNumber", ["latest", False])["timestamp"], 16)
+    if ts != BASE_BLOCK_TIMESTAMP:
+        raise Stage("H2_materialize", "base_block_timestamp_mismatch", {"want": BASE_BLOCK_TIMESTAMP, "got": ts})
     return addr, len(linked), n_rt
 
 
@@ -1311,7 +1345,8 @@ def _run_function(tid, cases, key):
     imm_rows = [s for s in c0["state"] if "immutable" in s]
     chain = int(next((c["context"].get("block.chainid") for c in cases if "block.chainid" in c["context"]), 1))
     # optimizer off 빌드는 런타임 코드가 EIP-170 한도(24,576 B)를 넘을 수 있다(ve: 25,892 B) — 한도는 끈다(의미 변화 없음, 기록)
-    with C.Anvil(chain_id=chain, manual_mining=True, no_code_size_limit=True) as anvil:
+    with C.Anvil(chain_id=chain, manual_mining=True, no_code_size_limit=True,
+                 genesis_timestamp=BASE_BLOCK_TIMESTAMP - GENESIS_GAP, hardfork=EVM_HARDFORK) as anvil:
         try:
             addr, n_libs, n_rt_links = deploy_runtime(anvil, b, art_key)
         except Stage as s:
@@ -1321,7 +1356,9 @@ def _run_function(tid, cases, key):
         for r, case in zip(recs, cases):
             snap = C.rpc(anvil.url, "evm_snapshot", [])
             r["deploy"] = {"mode": "runtime_setcode", "libraries_linked": n_libs, "runtime_link_refs": n_rt_links,
-                           "ctor_inputs": len(ctor_inputs), "target_nonce": 1, "empty_block_mined": 1}
+                           "ctor_inputs": len(ctor_inputs), "target_nonce": 1, "empty_block_mined": 1,
+                           "base_block_timestamp": BASE_BLOCK_TIMESTAMP, "genesis_timestamp": BASE_BLOCK_TIMESTAMP - GENESIS_GAP,
+                           "hardfork": EVM_HARDFORK}
             try:
                 r.update(run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, srefs, layout))
             except Stage as s:
@@ -1485,6 +1522,25 @@ def perturb_out_of_case(anvil, b, idx, cmap, tx, ov, addr, case_slots, fd, env_m
     return res, summary
 
 
+def block_env_check(anvil, tx, ov):
+    """(B-2026-12-15-15) 대상 호출과 같은 from·value·blockOverrides 로 탐침을 불러, 놓은 블록 값이 실제 실행 환경에 들어갔는지 본다.
+    anvil 1.9.0 실측: gasPrice 0 호출에서는 baseFee override 가 0 으로 바뀐다(하네스는 gasPrice 0 으로 부른다).
+    어긋나면 H2 실패(block_override_not_applied) — 케이스 값을 조용히 다른 값으로 실행하지 않는다. 탐침 설치는 스냅샷 안에서 하고 되돌린다."""
+    snap = C.rpc(anvil.url, "evm_snapshot", [])
+    try:
+        C.rpc(anvil.url, "anvil_setCode", [C.PROBE_ADDR, C.PROBE_CODE])
+        ptx = {"from": tx["from"], "to": C.PROBE_ADDR, "data": "0x", "value": tx.get("value", "0x0"),
+               "gas": hex(100_000), "gasPrice": "0x0"}
+        pr = C.rpc(anvil.url, "debug_traceCall", [ptx, "latest", {"tracer": "callTracer", "blockOverrides": ov}])
+        env = C.probe_decode(pr.get("output"))
+    finally:
+        C.rpc(anvil.url, "evm_revert", [snap])
+    bad = {k: {"set": v, "seen": hex(env[OV_PROBE_FIELD[k]])} for k, v in ov.items()
+           if env[OV_PROBE_FIELD[k]] != int(v, 16)}
+    if bad:
+        raise Stage("H2_materialize", "block_override_not_applied", bad)
+
+
 def inject_plan(anvil, tx, ov, addr, r):
     """기준 실행(anvil debug_traceCall)의 입력 전체를 도구 중립 꼴로 낸다 — W1·W2·W3b 가 같은 입력을 받는지 대조할 정본.
     prestate = 이 tx 가 건드리는 계정의 실행 직전 {balance, nonce, code, storage(읽거나 쓴 slot)}.
@@ -1589,6 +1645,11 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
     params, pinfo = param_args(case, fabi["inputs"], addr, idx, srefs)
     data = calldata(sig, params)
     ov, unsup = X.block_overrides(case.get("context"))
+    # (B-2026-12-15-15) 케이스가 prevrandao(·difficulty)를 주지 않으면 하네스 고정 값 — anvil 블록 mixHash 는 실행마다 무작위다
+    out["block_harness_default"] = {}
+    if "random" not in ov:
+        ov["random"] = f"0x{BASE_PREVRANDAO:064x}"
+        out["block_harness_default"]["random"] = ov["random"]
     sender = case["addresses"][case["sender"]]["hex"]
     # 가스 가격 0 — sender 잔고(케이스 칸이 아님)에 기대지 않는다. msg.value 가 있으면 sender 잔고를 그 값으로 둔다(기록).
     value = int(case.get("value") or 0)
@@ -1606,6 +1667,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
             raise Stage("H2_materialize", "target_balance_below_value", {"balance": tbal, "value": value})
         C.rpc(anvil.url, "anvil_setBalance", [addr, hex(tbal - value)])
     out["target_balance_set"] = tbal
+    block_env_check(anvil, tx, ov)                          # (B-2026-12-15-15) 놓은 블록 값이 실행 환경에 들어갔는지
     case_slots = {s for s, _, _ in words}
     out["H"]["H2_materialize"] = {"ok": True, "reason": None}
     env_mocks = list(mocks)

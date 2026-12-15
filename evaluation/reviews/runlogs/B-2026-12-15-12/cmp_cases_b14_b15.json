@@ -1,0 +1,68 @@
+{
+ "old": "evaluation\\baselines\\tuning\\cases_tuning_v4_b14",
+ "new": "evaluation\\baselines\\tuning\\cases_tuning_v4",
+ "only_old": [],
+ "only_new": [],
+ "same": 149,
+ "changed": [
+  {
+   "file": "CErc20_090f2d8f/CErc20.initialize__2ac4cbb8__B0.json",
+   "case_id": "CErc20_090f2d8f::CErc20.initialize(address,contract ComptrollerInterface,contract InterestRateModel,uint256,string,string,uint8)#B0",
+   "keys": [
+    "externals"
+   ],
+   "diff": {
+    "externals": {
+     "old": [
+      {
+       "group": "CG2",
+       "sites": 1,
+       "slot": "EIP20Interface(underlying).totalSupply()",
+       "value": 60,
+       "call": {
+        "receiver": "EIP20Interface(underlying)",
+        "receiver_address": "a4",
+        "function": "totalSupply",
+        "returns": null,
+        "args": "any",
+        "selectors": [
+         [
+          "totalSupply()",
+          "0x18160ddd"
+         ]
+        ]
+       }
+      }
+     ],
+     "new": [
+      {
+       "group": "CG2",
+       "sites": 1,
+       "slot": "EIP20Interface(underlying).totalSupply()",
+       "value": 60,
+       "call": {
+        "receiver": "EIP20Interface(underlying)",
+        "receiver_address": "a1",
+        "function": "totalSupply",
+        "returns": null,
+        "args": "any",
+        "selectors": [
+         [
+          "totalSupply()",
+          "0x18160ddd"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "manifest_summary_diff": {},
+ "manifest_other_diff": [],
+ "manifest_sha256": {
+  "old": "b84b5562df33a4d04c43edb496734c79d721d872fe2e4f06b94c4ee0af30b0c7",
+  "new": "afce3f9179184e9b1a3436a84c9489813374b5e45a88f6676a066999c9453ff0"
+ }
+}

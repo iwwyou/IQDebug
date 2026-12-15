@@ -1,0 +1,44 @@
+{
+ "counts": {
+  "same": 149,
+  "diff": 1
+ },
+ "changed": [
+  {
+   "case_id": "GovernorAlpha_ee535697::GovernorAlpha.castVoteBySig(uint256,bool,uint8,bytes32,bytes32)#B0",
+   "definition_id": "consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8|consensys-Fei_Protocol_v2_Phase_1/fei-protocol-core-5e3e2ab889f06831f4fe2e8460066ded40ccf0a8/contracts/dao/GovernorAlpha.sol|GovernorAlpha|8170:603:0",
+   "paths": [
+    {
+     "path": "completeness",
+     "b15": "full",
+     "b16": "partial"
+    },
+    {
+     "path": "unfilled",
+     "b15": [],
+     "b16": [
+      {
+       "slot": "proposals[proposalId].receipts[signatory].hasVoted",
+       "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+       "code": "local_index",
+       "by": "generator"
+      },
+      {
+       "slot": "proposals[proposalId].receipts[signatory].support",
+       "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+       "code": "local_index",
+       "by": "generator"
+      },
+      {
+       "slot": "proposals[proposalId].receipts[signatory].votes",
+       "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+       "code": "local_index",
+       "by": "generator"
+      }
+     ]
+    }
+   ],
+   "only_receiver_address": false
+  }
+ ]
+}

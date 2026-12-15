@@ -1,0 +1,4 @@
+기본·벽시계·chain 1 {'CLZ(osaka)': 'ok', 'MCOPY(cancun)': 'ok'}
+기본·genesis 1699913600·chain 1 {'CLZ(osaka)': 'invalid opcode', 'MCOPY(cancun)': 'invalid opcode'}
+기본·벽시계·chain 56 {'CLZ(osaka)': 'ok', 'MCOPY(cancun)': 'ok'}
+osaka·genesis 1699913600·chain 1 {'CLZ(osaka)': 'ok', 'MCOPY(cancun)': 'ok'}

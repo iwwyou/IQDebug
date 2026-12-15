@@ -228,9 +228,14 @@ def free_port():
 
 
 class Anvil:
-    def __init__(self, port=None, chain_id=None, manual_mining=False, no_code_size_limit=False):
+    def __init__(self, port=None, chain_id=None, manual_mining=False, no_code_size_limit=False, genesis_timestamp=None,
+                 hardfork=None):
         """manual_mining: 자동 채굴은 RPC 응답과 비동기라 부하가 있으면 eth_sendTransaction 직후 영수증이 아직 없다
-        (2026-12-07 실측: 부하 중 40 회에 1 회, 1 ms 늦음). 실행 기록 장치는 채굴을 evm_mine 으로 직접 한다."""
+        (2026-12-07 실측: 부하 중 40 회에 1 회, 1 ms 늦음). 실행 기록 장치는 채굴을 evm_mine 으로 직접 한다.
+        genesis_timestamp: genesis 블록 시각(anvil --timestamp, B-2026-12-15-15). 주지 않으면 anvil 시작 때의 벽시계 시각이다.
+        anvil 1.9.0 실측: 그 뒤 블록은 정하지 않으면 genesis + 지난 벽시계 초이고, evm_setNextBlockTimestamp 는 직전 블록보다 작은 값을 거부한다.
+        hardfork: EVM 규칙(anvil --hardfork, B-2026-12-15-16). 주지 않으면 anvil 은 블록 시각으로 규칙을 고른다 — 실측: genesis 를
+        1699913600 으로 두면 MCOPY(Cancun)·CLZ(Osaka)가 invalid opcode, 벽시계(2026)면 둘 다 유효."""
         self.port = port or free_port()
         self.url = f"http://127.0.0.1:{self.port}"
         self.extra = ["--chain-id", str(chain_id)] if chain_id is not None else []
@@ -238,6 +243,10 @@ class Anvil:
             self.extra.append("--no-mining")
         if no_code_size_limit:
             self.extra.append("--disable-code-size-limit")
+        if genesis_timestamp is not None:
+            self.extra += ["--timestamp", str(int(genesis_timestamp))]
+        if hardfork is not None:
+            self.extra += ["--hardfork", hardfork]
 
     def __enter__(self):
         self.p = subprocess.Popen([ANVIL, "--port", str(self.port), "--silent", *self.extra],

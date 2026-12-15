@@ -1,0 +1,510 @@
+{
+ "case_id": "AniaLottery_2f084b1e::AniaLottery.getUserTicketValue(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd|Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol|AniaLottery|5391:455:1",
+ "target": "Hacken-Arkania Protocol/Code-4fe28aed2e2549ba649ed2edb6a11ef7d2ac73fd/AniaLottery.sol",
+ "file": "norm_sources/AniaLottery_2f084b1e/AniaLottery.sol",
+ "contract": "AniaLottery",
+ "function": "getUserTicketValue",
+ "sig": "getUserTicketValue(address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_address",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "tokenStaking",
+   "slot": "tokenStaking",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "contract AniaStake",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierOne",
+   "slot": "tierOne",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierOneTicketValue",
+   "slot": "tierOneTicketValue",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierTwo",
+   "slot": "tierTwo",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierTwoTicketValue",
+   "slot": "tierTwoTicketValue",
+   "value": 40,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierThree",
+   "slot": "tierThree",
+   "value": 50,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "tierThreeTicketValue",
+   "slot": "tierThreeTicketValue",
+   "value": 60,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "decimals",
+   "slot": "decimals",
+   "value": 70,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "tokenStaking.hasStakeWithRewards()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, AniaStake.hasStakeWithRewards view)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "tierOne",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "tierOneTicketValue",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "tierTwo",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "tierTwoTicketValue",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "tierThree",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "tierThreeTicketValue",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "decimals",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_address": {
+   "t": "address",
+   "id": 65537
+  },
+  "tokenStaking": {
+   "t": "address",
+   "id": 65538
+  },
+  "tierOne": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "tierOneTicketValue": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "tierTwo": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "tierTwoTicketValue": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "tierThree": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "tierThreeTicketValue": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "decimals": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 3
+  },
+  "early_return": 3,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "AniaLottery.sol",
+      "line": 165,
+      "src": "AniaLottery.sol:5549:273"
+     }
+    },
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "AniaLottery.sol",
+      "line": 167,
+      "src": "AniaLottery.sol:5640:182"
+     }
+    },
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "AniaLottery.sol",
+      "line": 169,
+      "src": "AniaLottery.sol:5732:90"
+     }
+    }
+   ],
+   "arith": {
+    "total": 3,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8+dirty",
+  "slot_fingerprint": "8a81590bed912edd",
+  "source_sha256": {
+   "Ania.sol": "098bf3acacf0e9f201a77bdfce4091827c8c526973b798077be08d6dfc230176",
+   "AniaLottery.sol": "c3abd95d9da7680a99baec2266c57565434700af83cc2afba55a3b9b93371d2c",
+   "AniaStake.sol": "92d26fbe15a03aa350fe1f07f205ce10211e0b605053c92c2c7c3a671bcec6ef"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 8,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

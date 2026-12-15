@@ -1,0 +1,26 @@
+{
+ "head": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8",
+ "slot_audit_sha256": "84851af9eef7a9dda8668d542f465712cb529d02a254922191668809e2dd5f60",
+ "audit_version": "v6",
+ "closure": {
+  "evaluation/Dataset/compile_survey.py": "cf36bda3aa33",
+  "evaluation/Dataset/f0_measure.py": "bbbf65965eff",
+  "evaluation/Dataset/make_cases.py": "dac4f7e970fe",
+  "evaluation/Dataset/normalize_source.py": "c71c242a58eb",
+  "evaluation/Dataset/slot_audit.py": "84851af9eef7",
+  "evaluation/Dataset/storage_paths.py": "ec0e23c9573f",
+  "evaluation/Dataset/verify_normalize.py": "d5c6752859a3",
+  "evaluation/Dataset/z3_plan.py": "a9269adbff2c",
+  "temp/test_nav_symmetry.py": "357df545dcc9"
+ },
+ "engine_api_sha256": "358ad0257c1a5b3da2028ec8fdf6a8319c820496b2de477c6737d2d7fe55b47c",
+ "engine_fingerprint": "e32a4ad4ff28ef6736b9032c9d1044a430968b10e3e874508cf56d534e52db29",
+ "deps_targets": 415,
+ "deps_stale": 0,
+ "deps_missing": 0,
+ "out": "evaluation/baselines/sealed/slot_audit_TEST_sweep.json",
+ "errors": [
+  "커밋되지 않은 변경: M engine_api.py"
+ ]
+}
+exit 1

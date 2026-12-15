@@ -1,0 +1,5 @@
+PASS hardfork osaka: CLZ → ok
+PASS hardfork osaka: MCOPY → ok
+PASS hardfork 없음(대조): CLZ → invalid opcode
+PASS hardfork 없음(대조): MCOPY → invalid opcode
+ALL PASS

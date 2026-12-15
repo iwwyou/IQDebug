@@ -1,0 +1,589 @@
+{
+ "case_id": "ERC1155PresetMinterPauser_20c1fd34::ERC1155PresetMinterPauser.mintBatch(address,uint256[],uint256[],bytes)#B0",
+ "case_kind": "B0",
+ "definition_id": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155PresetMinterPauser.sol|ERC1155PresetMinterPauser|928:278:3",
+ "target": "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155PresetMinterPauser.sol",
+ "file": "norm_sources/ERC1155PresetMinterPauser_20c1fd34/erc1155/ERC1155PresetMinterPauser.sol",
+ "contract": "ERC1155PresetMinterPauser",
+ "function": "mintBatch",
+ "sig": "mintBatch(address,uint256[],uint256[],bytes)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "to",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "ids",
+   "type": "uint256[]",
+   "fields": [
+    {
+     "path": "ids",
+     "length": 3
+    },
+    {
+     "path": "ids[0]",
+     "slot": "ids[0]",
+     "value": 10
+    },
+    {
+     "path": "ids[1]",
+     "slot": "ids[1]",
+     "value": 20
+    },
+    {
+     "path": "ids[2]",
+     "slot": "ids[2]",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "name": "amounts",
+   "type": "uint256[]",
+   "fields": [
+    {
+     "path": "amounts",
+     "length": 3
+    },
+    {
+     "path": "amounts[0]",
+     "slot": "amounts[0]",
+     "value": 40
+    },
+    {
+     "path": "amounts[1]",
+     "slot": "amounts[1]",
+     "value": 50
+    },
+    {
+     "path": "amounts[2]",
+     "slot": "amounts[2]",
+     "value": 60
+    }
+   ]
+  },
+  {
+   "name": "data",
+   "type": "bytes"
+  }
+ ],
+ "state": [
+  {
+   "path": "_paused",
+   "slot": "_paused",
+   "value": false,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_roles[0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6].members[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_roles[MINTER_ROLE].members[msg.sender]",
+   "value": true,
+   "storage": {
+    "slot": "0x8162c320ba4d6a86874063b43f81c4f0e2ab8e9423fb9fc832a61cf319bd42a1",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[10][a1]",
+   "index_sources": [
+    "ids[0]",
+    "to"
+   ],
+   "slot": "_balances[ids[0]][to]",
+   "value": 70,
+   "storage": {
+    "slot": "0xefe18e4fdd434939e539494b03236943d72f45e2ccbab36e9b9601179815b07c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[20][a1]",
+   "index_sources": [
+    "ids[1]",
+    "to"
+   ],
+   "slot": "_balances[ids[1]][to]",
+   "value": 80,
+   "storage": {
+    "slot": "0xc15d8bb462b36cbacbb17113b53b6e7931dd8ef5b16c552a8ca8a09fe8ac2d59",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[30][a1]",
+   "index_sources": [
+    "ids[2]",
+    "to"
+   ],
+   "slot": "_balances[ids[2]][to]",
+   "value": 90,
+   "storage": {
+    "slot": "0x805573c955c74f35da14900b64a1b65b7a299f184cc57eb40adead8d36fa7164",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "data",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "extcodesize() in isContract",
+   "reason": "Yul 입력 밖 세계 읽기 — 입력 칸이 없다(⊤)",
+   "code": "yul_world_read",
+   "by": "tool"
+  },
+  {
+   "slot": "IERC1155Receiver(to).onERC1155BatchReceived()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "_roles[MINTER_ROLE].members[_msgSender()]",
+   "entry_key": "_roles[MINTER_ROLE].members[msg.sender]"
+  },
+  {
+   "slot": "_balances[ids[i]][to]",
+   "entry_key": "_balances[ids[0]][to]"
+  },
+  {
+   "slot": "_balances[ids[i]][to]",
+   "entry_key": "_balances[ids[1]][to]"
+  },
+  {
+   "slot": "_balances[ids[i]][to]",
+   "entry_key": "_balances[ids[2]][to]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "amounts[0]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "amounts[1]",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "amounts[2]",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "_balances[ids[0]][to]",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "_balances[ids[1]][to]",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "_balances[ids[2]][to]",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "ids[0]",
+    "kind": "direct"
+   },
+   {
+    "slot": "ids[1]",
+    "kind": "direct"
+   },
+   {
+    "slot": "ids[2]",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "to": {
+   "t": "address",
+   "id": 65537
+  },
+  "ids[0]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "ids[1]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "ids[2]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "amounts[0]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "amounts[1]": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "amounts[2]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_paused": {
+   "t": "bool",
+   "v": "false"
+  },
+  "_roles[MINTER_ROLE].members[msg.sender]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_balances[ids[0]][to]": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "_balances[ids[1]][to]": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "_balances[ids[2]][to]": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "_roles[MINTER_ROLE].members[msg.sender]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "erc1155/ERC1155PresetMinterPauser.sol",
+     "line": 59,
+     "src": "erc1155/ERC1155PresetMinterPauser.sol:1051:103"
+    },
+    "getter": true,
+    "truth": true
+   },
+   "_paused": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "erc1155/ERC1155Pausable.sol",
+     "line": 39,
+     "src": "erc1155/ERC1155Pausable.sol:496:66"
+    },
+    "getter": true,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "local_no_init",
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "erc1155/ERC1155.sol",
+      "line": 382,
+      "src": "erc1155/ERC1155.sol:8663:161"
+     }
+    }
+   ],
+   "arith": {
+    "total": 2,
+    "unresolved": 2,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "ids": "direct",
+   "msg.sender": "direct",
+   "to": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8+dirty",
+  "slot_fingerprint": "91b908f391b29e73",
+  "source_sha256": {
+   "erc1155/ERC1155.sol": "7baba8123becf6a93e63bf898468d2636c3ed56356a08f302ccc1a018ffb34d9",
+   "erc1155/ERC1155Burnable.sol": "3eba696cb2de03aa247d68759a3cca575da7fba4d7c28a843f99f1d4a06dc73f",
+   "erc1155/ERC1155Pausable.sol": "a4544290751f59bac620a4bb7f84fe369e83398a6d172337ad03dc7e96f6b8cc",
+   "erc1155/ERC1155PresetMinterPauser.sol": "dd3e0353eae50a32f817863e33e31fdf14b9feba24875841770df15e0a65897a",
+   "erc1155/IERC1155.sol": "34ba43350e6d27775ef299af5833e16dc8da4939ea3ae891179bb81eb3ed9933",
+   "erc1155/IERC1155MetadataURI.sol": "d475bcf2c6a5034bd6c7fff28e9d179bfabf6006ee10a7ad88a148292e84fbca",
+   "erc1155/IERC1155Receiver.sol": "faa42f8ee1d04ae6c4b86685a905861121003b3ce06bc5e6cea8bf539a211547",
+   "util/AccessControl.sol": "6010f8baac68687fb36c3c9f3c99c6046a501c93817a531fc23efb0b9cdebd7b",
+   "util/AccessControlEnumerable.sol": "36a7d8751331e46233ae4190bf79d50fc06843690968171b5b1300be03da0dae",
+   "util/Address.sol": "d43a57c59d536306fefc833bcd7e40b368f566853b26a881065989abf15fe3e0",
+   "util/Context.sol": "a9e089e52196ff12830e5fccd6f6ab4ccc64e87656c720b4d14dd54ef88b8cca",
+   "util/ERC165.sol": "9824bfc444327bac3bc82b3c26180dc0169ee4b5f06b1a147a976bfb76d9e904",
+   "util/EnumerableSet.sol": "a7a5be980684eea8f3b6c332550d7b98844b5728d968fa0ee8c424e05b3bc7a7",
+   "util/IERC165.sol": "c4ad10ab3ad50d1598b0905be08124c9dc7f7d0d0121622663b1b7bd6cd97ebf",
+   "util/Pausable.sol": "fcdf6c8d095878a638023197e436dc5b290b34874640d8fea56e073a9d177947"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 5,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

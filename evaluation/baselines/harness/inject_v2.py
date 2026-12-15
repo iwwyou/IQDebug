@@ -153,6 +153,9 @@ TOOL_ENV_ACTIONS = {
 }
 # 도구에 맞출 수단이 없는 실행 환경 항목(cause = tool_unsupported 의 근거). 수단이 있는데 못 넣은 것은 harness_incomplete 다.
 TOOL_NO_MEANS = {"W1": set(), "W2": {"block.prevrandao"}, "W3b": set()}
+# (B-2026-12-15-18) W2 anvil 의 EVM 규칙 — 기준 실행 case_v2.EVM_HARDFORK 와 같은 값. case_v2 를 import 하지 않고 값을 둔다
+# (inject_v2 는 case_v2 에 기대지 않는다). 두 값이 다르면 check_w2_hardfork 점검이 잡는다.
+W2_HARDFORK = "osaka"
 # 문맥 값(PROBE_FIELDS) → 그 값을 읽는 opcode(기준 실행 opcodes 와 대조, tool_prep). None = 늘 쓰임(msg.value 는 값 이동).
 # NUMBER 와 BLOCKHASH(현재 번호 기준 창), PREVRANDAO 는 옛 이름 DIFFICULTY 도 함께 본다.
 # tx.gasprice·block.basefee 에는 BALANCE 도 둔다(B-2026-12-13-118, 검증 세션 제안): 실행 시작 때 보낸 사람 잔액에서 가스 선불
@@ -477,7 +480,9 @@ def w2(plan, build_dir):
     env = plan["exec_env"]
     accts = _accounts(plan)
     flags = ["--block.time", str(env["block.timestamp"]), "--block.number", str(env["block.number"])]
-    anvil = C.Anvil(chain_id=env["block.chainid"], no_code_size_limit=True)
+    # (B-2026-12-15-18, 검증 세션 결정) EVM 규칙을 기준 실행(case_v2.EVM_HARDFORK)과 같게 명시한다. 주지 않으면 anvil 이
+    # 시작 때 genesis(벽시계) 시각으로 규칙을 골라, W2 를 돌리는 날에 따라 규칙이 바뀐다(B-2026-12-15-17 6: 그날은 Bpo1).
+    anvil = C.Anvil(chain_id=env["block.chainid"], no_code_size_limit=True, hardfork=W2_HARDFORK)
     anvil.extra += ["--gas-limit", str(env["block.gaslimit"]), "--block-base-fee-per-gas", str(env["block.basefee"])]
     with anvil:
         u = anvil.url

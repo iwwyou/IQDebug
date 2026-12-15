@@ -1,0 +1,227 @@
+diff --git a/engine_api.py b/engine_api.py
+index 5d8b5f6..2561b47 100644
+--- a/engine_api.py
++++ b/engine_api.py
+@@ -3073,6 +3073,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
+         out = {}
+         unt = {}
+         lost = set()
++        pend = []       # (2026-12-15, I-144) 오른쪽 뿌리가 다른 지역 포인터인 묶음 (포인터, 오른쪽, 그 포인터) — 아래에서 전이적으로
+         for g in f.graph.nodes():
+             for st in getattr(g, "statements", None) or []:
+                 t = getattr(st, "statement_type", None)
+@@ -3086,6 +3087,10 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
+                 if rhs is None:
+                     continue
+                 nm = st.var_name if t == "variableDeclaration" else st.left.identifier
++                r0 = _ap_spine(rhs)[0] if _ap_is_access(rhs) else rhs
++                if _ap_is_ident(r0) and str(r0.identifier) in ptrs and str(r0.identifier) not in frame["sub"]:
++                    pend.append((nm, rhs, str(r0.identifier)))
++                    continue
+                 try:
+                     lb = lab(rhs, frame)
+                 except _Untranslatable:
+@@ -3104,6 +3109,62 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
+                     out.setdefault(nm, set()).add((lb, cls))
+                 else:
+                     lost.add(nm)
++        # (2026-12-15 사용자 승인, LOG_impl I-143·I-144 — D2-30 (b) 를 전이적으로) 포인터를 다른 지역 포인터(의 접근)에 묶는 꼴
++        #   (`P storage p = pm[id]; R storage r = p.rs[u];`) — p 의 묶음 b 마다 p := b 로 오른쪽을 다시 옮긴다(callee storage 파라미터의
++        #   sub 치환과 같은 번역). 예전엔 깊이 0 에서는 라벨 뿌리가 지역 이름이라 classify 가 None, callee 에서는 옮길 수 없어 uroot 도
++        #   None 이 되어 묶음이 빠졌고 r.v 는 칸 없이 ⊤ 로 읽혔다(GovernorAlpha/Bravo receipt.hasVoted, 감사 dropped_storage_ref,
++        #   KNOWN_ISSUES I39). 옮길 수 없으면 뿌리 전체 칸(I-35 G2), p 가 옮길 수 없는 묶음이면 그 뿌리를 물려받고, p 가 lost 면 r 도 lost.
++        #   서로 닿는 순환(`r = p; p = r;`)은 예전처럼 lost 로 둔다.
++        deps = {}
++        for nm, _rhs, q in pend:
++            deps.setdefault(nm, set()).add(q)
++
++        def reach(a):
++            seen, todo = set(), list(deps.get(a, ()))
++            while todo:
++                d = todo.pop()
++                if d not in seen:
++                    seen.add(d)
++                    todo += list(deps.get(d, ()))
++            return seen
++        cyc = {a for a in deps if a in reach(a)}
++        for _ in range(len(pend) + 1):
++            changed = False
++            for nm, rhs, q in pend:
++                if nm in cyc or q in cyc:
++                    continue
++                for b in sorted(out.get(q, ())):
++                    fr = {**frame, "sub": {**frame["sub"], q: b}}
++                    try:
++                        x = (lab(rhs, fr), b[1])
++                    except _Untranslatable:
++                        ur = uroot_of(rhs, fr)
++                        if ur is None:
++                            changed |= nm not in lost
++                            lost.add(nm)
++                        elif ur not in unt.setdefault(nm, set()):
++                            unt[nm].add(ur)
++                            changed = True
++                        continue
++                    if x not in out.setdefault(nm, set()):
++                        out[nm].add(x)
++                        changed = True
++                for u in sorted(unt.get(q, ())):
++                    ur = uroot_of(rhs, {**frame, "sub": {**frame["sub"], q: (None, "StateVar")},
++                                        "uroot": {**(frame.get("uroot") or {}), q: u}})
++                    if ur is not None and ur not in unt.setdefault(nm, set()):
++                        unt[nm].add(ur)
++                        changed = True
++                if q in lost and nm not in lost:
++                    lost.add(nm)
++                    changed = True
++            if not changed:
++                break
++        for nm, _rhs, q in pend:
++            if nm in cyc or (not out.get(q) and not unt.get(q)):
++                lost.add(nm)
++        out = {k: v for k, v in out.items() if v}
++        unt = {k: v for k, v in unt.items() if v}
+         # lost = 묶음 중 하나라도 칸으로 옮기지 못한(뿌리도 모르는) 포인터 — 다른 묶음이 옮겨져도 감사에 남긴다(scan 의 포인터 갈래)
+         return ptrs, {k: sorted(v) for k, v in out.items()}, {k: sorted(v) for k, v in unt.items()}, rets, lost
+ 
+diff --git a/evaluation/DECISIONS.md b/evaluation/DECISIONS.md
+index c50c2ad..5b4dcd4 100644
+--- a/evaluation/DECISIONS.md
++++ b/evaluation/DECISIONS.md
+@@ -189,6 +189,7 @@ override 에서 틀리지 않는다. 논문에서는 새 기여가 아니라 슬
+ 27-61. **생성기 d2-b.13 — z3 단계 `&&`·`||` 의 생성기 빈 저장 칸 = 0(27-55 (다) 예외), receiver_unresolved 기준 좁힘.** (가) 27-55 (다)는 `&&`·`||` 를 양쪽이 모두 번역될 때만 옮긴다. 예외: 번역 못 하는 잎(opaque — 칸 키로 풀리지 않는 경로 path_unresolved·칸이 아닌 키 not_slot)이 생성기가 비운 저장 칸을 읽으면 떼지 않고 0(bool 은 false, 주소는 0 주소, 정수는 0)으로 바꾸어 번역한다. 생성기가 비운 저장 칸은 케이스에 없고 하네스가 쓰지 않아(생성자 건너뛰기, CASE_SCHEMA §1-2) baseline 에서 EVM 기본값 0 인 칸이다. 칸 집합은 케이스 빈칸 행으로 정한다: 경로의 뿌리 상태 변수 아래에 생성기가 비운 행(by generator, 외부 반환 행·receiver_unresolved 제외)이 있고, 같은 뿌리 아래 도구가 비운 행·케이스에 놓인 칸이 하나도 없어야 한다(그 뿌리 아래 storage 가 모두 0). 또 함수가 그 자리 전에 그 뿌리를 쓰지 않았고(왼쪽이 칸 키로 풀리지 않는 쓰기 `m[f(i)] = x` 도 AST 뿌리로 센다. 지역 storage 포인터·storage 파라미터·Yul sstore 를 거친 쓰기가 앞에 있으면 뿌리를 몰라 모든 뿌리를 뺀다), 둘러싼 반복 안에서도 그 뿌리를 쓰지 않으며(다음 회차에서는 반복 뒤쪽 쓰기가 "전"이다. 반복 안 쓰기도 뿌리 수준으로 센다 — storage 포인터·호출 결과를 거친 쓰기, 반복 안에서 부르는 함수와 modifier 본문의 쓰기, Yul sstore 를 포함하고 뿌리를 모르면 모두 뺀다. 이 보완들은 VERIFY_I-2026-12-14-116·117 보정, LOG_impl I-117·I-118), 경로가 mapping index·정적 배열 index·struct 멤버만 지나야 한다(동적 배열 원소는 길이 0 이라 읽으면 revert — 0 이 아니다). bool·주소·정수가 아닌 타입은 바꾸지 않는다. 넣지 않는 것: mock 이 정하는 외부 반환 빈칸(tool: nonview_return·contract_receiver_return 등)·지역·갈래 호출 opaque·`&&`·`||` 밖의 원자. 칸 집합은 기준점 단계까지의 빈칸 행이라 emit 이 나중에 더하는 생성기 행(concrete_key_needed)은 들지 않는다(그 경우 예전처럼 번역하지 않음 — 보수적). 기록 `base_point.z3.unfilled_zero`(있을 때만 `[{roots, kind, where}]`). (나) receiver_unresolved(27-60 (사))는 같은 함수·반환 접근 묶음에서 수신자 주소가 없는 행끼리 값이 둘 이상일 때만 비운다 — 하네스(cg2_receiver_ambiguous)는 놓지 않은 행끼리 값이 다를 때만 멈추고 주소를 푼 행은 그 주소에 먼저 놓여 후보에서 빠지므로, 예전 기준(푼 행까지 세기)은 하네스가 길을 정할 수 있는 행까지 비웠다(이번 실측 0 건). 실측(옛 = d2-b.12, LOG_impl I-115 케이스): t1b 150 중 값이 바뀐 함수 3 — ERC721.transferFrom 1·safeTransferFrom 2(`_isApprovedOrOwner` 의 `isApprovedForAll` = `_operatorApprovals` whole_mapping 을 false 로 번역, z3 kept→changed, `_tokenApprovals[tokenId]` 를 msg.sender 로), 엔진 판정·completeness·빈칸 변화 0. 0 대안을 썼지만 이미 만족해 값이 그대로인 함수 1(BSB_StakingStrongStakers.getRewardsLeft — `depositedTokens`·`unclaimed` local_index 행). 파일럿 100 중 값 변화 0, 같은 꼴 기록만 1(BSB_StakingSmartStakers.getRewardsLeft). receiver_unresolved 행은 옛·새 모두 0. 0 대안을 쓰지 않은 함수의 z3 기록은 d2-b.12 와 모두 같다. 판단 2 때의 후보(t1b 7·파일럿 2) 중 나머지는 규칙대로 빠진다 — 뿌리 아래 놓인 칸이 있음(StakefishERC721Wrapper.approve·StakingRewardsDualV2._withdrawLocked·Aave Pool.repayWithPermit 의 `_reserves`), 도구 빈칸(BorrowLogic.executeRepay storage_ref_no_location), `&&`·`||` 밖 원자(Pool.repayWithPermit `_reservesList`). 정적 꼴 수(AST 걸음, 2,653 함수, 칸 집합 없이 모든 상태 변수 뿌리를 생성기 빈칸으로 보고 렌더되는 키는 모두 칸으로 본 path_unresolved 잎 기준 근사 — 렌더되지만 케이스 칸이 아닌 not_slot 잎(생성기가 비워 변수가 아닌 `opG[o][sp]` 등)은 케이스마다 달라 세지 않으므로 위 한계가 아니다. t1b·파일럿에서 0 을 쓴 5 케이스는 모두 이 52 안에 있었다. 논문 수치로 쓰지 않는다 — VERIFY_I-2026-12-14-117 정정, 그 전 I-116·I-117 기록의 "위 한계"는 틀림): 0 대안을 쓰는 검사가 있는 함수 52 — 0 대안으로 opaque 가 남지 않는 검사 26 함수·28 검사, 다른 opaque 가 남는 검사 29 함수·38 검사(I-118 보정 뒤. I-116 30·32 / 28·34 → I-117 27·29 / 28·37: BSB Smart·Soft·Strong 의 `end()` 반복 안 if-return 3 검사가 `unclaimed` 를 0 으로 보지 않게 됨 → I-118 26·28 / 29·38: TestNFT.createSet 의 반복 안 `transferFrom` 이 callee 에서 `_owners`·`_tokenApprovals` 를 써 그 둘을 0 으로 보지 않게 됨. 판단 2 때 (ㄱ) 64 함수·71 검사는 path_unresolved 만 본 다른 근사). 회귀 test_gen_cases ok 208(xferLike 양성·callIdx(index 안 호출 행) 양성·soloLike(`||` 밖) 음성·mockOr(mock 반환 빈칸) 음성·ambLike(못 푼 행 하나면 남김)·amb2Like(못 푼 행 둘의 값이 다르면 비움)), 수정을 끈 돌연변이에서 양성 둘이 깨짐. 음성(I-117·I-118, 조건마다 하나 — 각자 그 조건만 끈 돌연변이에서 깨짐): loopUse(둘러싼 반복 안 쓰기)·loopPtr(반복 안, 검사 뒤 storage 포인터 쓰기)·loopCall(반복 안, 검사 뒤 callee 쓰기)·wroteBefore(그 자리 전, 칸 키로 풀리지 않는 쓰기)·placedRoot(같은 뿌리에 놓인 칸)·dynArr(동적 배열 원소 경로)·toolRow(같은 뿌리에 도구 빈칸 행), test_gen_cases ok 215. I-117·I-118 보정은 0 표지를 빼기만 하므로 t1b·파일럿에서 0 을 쓴 5 케이스는 보정 뒤 다시 만들어도 바이트가 같다(두 번 모두 확인). — 사용자 결정 2026-12-14("A: 빈 저장 칸을 0으로 보고 맞춤 (Recommended)", 검증 세션 전달 — 선택지: A 빈 저장 칸을 0 으로 보고 맞춤 / B 한계로 기록, 규모 정적 최대 64 함수·71 검사·t1b 7·파일럿 2 후보), (나)는 VERIFY_I-2026-12-14-115 보정 1, LOG_impl I-116·I-117·I-118
+ 27-62. **생성기 d2-b.14 — internal 대상의 calldata 직접 읽기 = 빈칸 사유, 생성기 결함 둘(호출 자리 치환·bool 조건 사슬 callee).** (가) 대상 함수가 internal·private 이고 같은 실행 맥락(대상 본문·내부 호출·modifier·super·기반 이름 호출·라이브러리 internal 호출 — `this.f()` 본문과 다른 컨트랙트로 가는 외부 호출 본문은 아님)에서 Yul `calldataload`·`calldatasize` 나 `msg.sig` 를 읽으면 빈칸 사유 `calldata_read`(by tool)를 남긴다 — 케이스 partial. 하네스는 internal 대상을 감싸개(`__exposed`)로 부르므로 calldata 배치가 원래 외부 입구와 다르고, 엔진은 calldataload 를 ⊤(YulEval)로 안전하게 해석하므로 unsupported 가 아니라 partial 이다(27-40 (다)의 gas·extcodesize 와 같은 꼴). external·public 대상은 calldata 가 파라미터로 정해지므로 그대로 둔다(정밀도 문제 — 27-40 (다) ecrecover 와 같은 취지). msg.data 는 이미 dynamic_bytes 칸으로 잡히고, `calldatacopy` 는 엔진이 이미 명시적 미지원(memory 쓰기)이라 그대로다. 정적 꼴 수(AST 걸음, 2,653 함수, internal 891·private 123 = 1,014 중): calldata_read 가 생기는 함수 5 — 4 는 AST 쪽 정적 Yul 미지원(Proxy._delegate 둘·Proxy._fallback·Seaport ConsiderationInternal._prepareBasicFulfillmentFromCalldata)이라 이미 unsupported, Seaport ConsiderationPure._assertValidBasicOrderParameterOffsets 1 함수만 full → partial(t1b·파일럿·tuning_v2 밖). msg.data 만 읽는 2 함수(ContextMixin.msgSender·PrismProxy)는 dynamic_bytes 로 이미 잡혀 세지 않는다 — 검증 세션 AST 걸음의 7 = 5 + 2. 같은 실행 맥락에서 calldata 를 읽지만 대상이 external·public 이라 세지 않는 함수 9. (나) (생성기 결함, VERIFY tv2 독립 판정 ARTHStablecoin.poolBurnFrom) Walk 는 내부 호출의 callee 반환식을 호출 노드마다 하나만 기억해, 같은 노드를 다른 치환으로 여러 번 걸으면(modifier `onlyNonBlacklisted` 안 getter `getIsBlacklisted(who)` 를 `_msgSender()`·`account` 로) 마지막 치환만 남았다 — 첫 자리 검사가 `_blacklisted[msg.sender]` 대신 `_blacklisted[who]` 로 풀려 `_blacklisted[sender]` 가 기준점 없이 bool 기본값 true 가 되었다. 반환식을 쓰는 곳(기준점 getter 펼치기·칸 키 render·z3 번역·진입 읽기)은 저장된 callee 치환에서 그 호출의 인자(using-for 수신자 포함)를 가리키는 칸을 지금 자리의 치환으로 다시 묶어 쓴다(`Walk.call_ret`·`rebind`, 지역 값 별칭으로 넘어갈 때도 같게). (다) (생성기 결함, VERIFY tv2 독립 판정 AniaLottery.lotteryDraw) bool 하나를 돌려주고 modifier 가 없으며 몸이 bool 리터럴 return 갈래만으로 된 조건 사슬(`if (C1) return L1; … return L;`, 마지막이 `if (C) return a; else return b;` 도 됨)인 callee 는 반환식을 같은 조건식으로 본다(뒤에서부터 접음: Li 참 → `Ci || 나머지`, 거짓 → `!Ci && 나머지`, 리터럴 꼬리는 줄임) — 직선 getter 처럼 펼쳐 호출 쪽 검사(require·if-revert 등)가 C 의 쪽을 정하고, 사슬의 if 는 callee 로 걸을 때 검사(조기 return 회피)로 적지 않는다. 예전엔 그 if 를 조기 return 회피로 보아 `projects[projectId].id` 를 0 으로 두어 false 를 돌려받았고, 호출 쪽 require 는 branchy_call 로 번역되지 않았다. 지역 선언 등이 끼는 몸(`_checkUserExistInProject`)은 대상이 아니다(예전 규칙 그대로). 정적 꼴 수(AST 걸음, 2,653 함수, 값 아닌 근사): (나) 직선 callee 호출 노드를 서로 다른 인자 풀이로 두 번 이상 걷는 함수 80, 그 노드가 검사 조건 안에 있는 함수 7. (다) bool 조건 사슬 callee 를 부르는 함수 20, 20 모두 그 호출이 검사 조건 안. 실측(옛 = d2-b.13: t1b·파일럿은 LOG_impl I-116 케이스, tuning_v2 는 baseline tuning/cases_tuning_v2 manifest d2d38b0ce4f9): t1b 150 중 바뀐 함수 1 — ConsiderationInternal._prepareBasicFulfillmentFromCalldata 에 calldata_read 행 2 가 더해짐(이미 unsupported, 값·completeness·엔진 판정 그대로). 파일럿 100 중 0. tuning_v2 150 중 4 — 값이 바뀐 함수 2: ARTHStablecoin.poolBurnFrom((나), `_blacklisted[sender]` true → false, 검사 기준점 `_blacklisted[msg.sender]` 가 더해짐), AniaLottery.lotteryDraw((다), `projects[10].id` 0 → 1; 185 줄 `require(!_checkOpenProject(id))` 는 기준점이 id 를 0 으로 원해 conflicts 에 남지만 `endDate`(120) < block.timestamp 라 통과, z3 kept 7/7). 기록만 바뀐 함수 2: EdenNetwork.slotDelegate·_claimSlot((다), `slotExpiration[slot]` 기준점 자리가 callee if 에서 호출 쪽 검사로 옮고 branchy_call untranslated 가 빠짐, 값은 같음). completeness·엔진 판정 변화 0. 회귀 test_gen_cases ok 232(calldata_part — 양성 _offs·_viaHelper(내부 호출 calldatasize)·_sigOf(msg.sig), 음성 extOffs·pubCallsInternal·_viaThis(this.f()); callsite_part — (나) 양성 burnFrom 2·음성 burnSelf, (다) 양성 draw·drawRev·drawClosed, 음성 peek(반환값이 검사에 쓰이지 않음)·drawLocal(지역 선언 낀 callee)). 조건마다 끈 돌연변이에서 깨짐: visibility 조건 → 음성 2, this 조건 → 음성 1, Yul 기록 → 양성 2, msg.sig 기록 → 양성 1, (나) 다시 묶기 → 양성 2, (다) 사슬 인식 → 양성 4·음성 peek 1(drawClosed 는 옛 규칙도 같은 쪽이라 깨지지 않음), (다) 사슬 if 건너뛰기 → 음성 peek 1. — 사용자 결정 2026-12-14((가) 질문 "internal 대상이 calldata 를 직접 읽는 경우를, 빈칸 사유를 적어 partial 로 표시할까요?(권장 partial, 바뀌는 함수 1)" 에 "제안한대로 해줘", 검증 세션 전달), (나)(다)는 검증 세션 tv2 독립 판정의 생성기 결함 요청(tv2.jsonl 3ad2a4f5e2e0, runlogs/B-2026-12-14-25/tv2_evidence), LOG_impl I-120
+ 27-63. **생성기 d2-b.15 — 호출 전에 다시 쓰인 상태 변수가 뿌리인 외부 호출 수신자(27-37 (2) 보완).** 외부 호출 수신자 식(형변환·괄호·callee 파라미터 치환을 벗긴 식)의 뿌리 상태 변수가 그 호출 전에(순회 순서 — 앞서 부른 callee 안 쓰기 포함) 대상 몸 안에서 쓰였으면 진입 저장값으로 풀지 않는다. 벗긴 식이 상태 변수 이름 하나이고, 마지막 쓰기가 호출을 지배하는 직선 경로의 `v = e;` 이며, e 를 진입 이름 식으로 풀 수 있으면 e 의 주소를 `receiver_address` 로 쓴다. 지배 판정은 범위로 한다: if 의 참·거짓 몸, 반복 문장 전체, 삼항 갈래, `&&`·`||` 오른쪽, try 절 안에서 만든 별칭은 그 범위를 나오면 지운다. callee 를 그 범위 안에서 불렀으면 callee 안 별칭도 지운다. 그 뒤 호출은 뿌리가 쓰였으므로 주소 없음이고, 다른 갈래의 호출도 보수적으로 주소 없음이다(VERIFY_I-2026-12-14-140 보정 1). 별칭은 만든 자리에서 오른쪽 값을 푼 글로 남긴다. 오른쪽 뿌리가 이미 다시 쓰인 상태 변수면 그 별칭을 따라가고(사슬), 오른쪽 안 다른 곳에 이미 쓰인 상태 변수 이름이 있거나 sstore 뒤면 못 푼다. 그래서 `tokW = cfgW; cfgW = nt;` 뒤 수신자는 진입 cfgW 다(LOG_impl I-142 v3 — ArthController.setETHGMUOracle `ethGMUConsumerAddress = _p; _ETHGMUPricer = IChainlinkOracle(ethGMUConsumerAddress);` 에서 드러남). 아니면 주소를 비운다(27-37 처럼 값은 ⊤ 로 비우지 않는다 — 하네스가 실행 때 정하고, 주소 없는 행끼리 값이 다르면 27-61 (나)의 receiver_unresolved). 쓰기 판정은 27-61 의 `_written_any` 와 같은 뿌리 규칙이다. 값 타입 상태 변수(정수·bool·주소·bytesN·enum·컨트랙트 타입)는 이름으로 쓰인 것만 세고, 그 밖은 storage 지역·파라미터를 거친 쓰기도 센다. Yul sstore 를 지나면 모든 뿌리를 쓰인 것으로 본다. 다른 쓰기(복합 대입·증감·delete·튜플·포인터 거침)는 별칭을 지운다. 반복 뒤쪽 쓰기는 27-37 (1)의 반복마다 바뀌는 수신자(⊤)가 맡는다. 엔진은 호출 시점 값을 쓰므로 엔진 문제가 아니고, 케이스의 수신자 주소만 틀렸다. 드러난 곳: tuning_v4 CErc20.initialize(`super.initialize(…); underlying = underlying_; EIP20Interface(underlying).totalSupply();`) — 예전엔 수신자를 진입 저장값 underlying(a4)으로 풀어 하네스 H2 cg2_receiver_mismatch(실제 수신자 = 파라미터 a1). 고친 뒤 AST 걸음에서 이 호출 지점의 수신자는 `underlying_` 로 풀린다. 구현: `ast_conds.Walk` 의 `_note_state_alias`·`_recv_written`·`recv_written()`, `make_cases.Builder._call_info`, `gen_cases` kw `recv_written`. 회귀 test_gen_cases 에 wroteRecv(쓰고 부름 = 파라미터 주소)·readRecv(부른 뒤 씀 = 진입 저장값, 음성)·wroteViaCallee(callee 안 쓰기)·wroteUnres(삼항 — 주소 없음)를 더했다. 보정 뒤 wroteInBranch(갈래 안 쓰기 뒤 밖 호출)·wroteThenElse(else 갈래 호출)·wroteInLoop(반복 안 쓰기 뒤 밖 호출)는 주소 없음이고, wroteInBranchUse(같은 갈래 안에서 쓰고 부름)는 nt 다. v3 뒤 wroteChain(사슬)은 nt, wroteStale 은 진입 cfgW 다. 실측(I-142, 옛 = I-120 b14): t1b 150 은 모두 같다. 파일럿 100 은 99 가 같고, 바뀐 1 은 ArthController.setETHGMUOracle 의 `_ETHGMUPricer.getDecimals()` receiver_address 하나뿐이다(a2 진입 _ETHGMUPricer -> a1 파라미터 `_ethGMUConsumerAddress`). CErc20.initialize 는 a1(`underlying_`)이다. test_gen_cases ok 242. — 검증 세션 전달 2026-12-15(생성기 결함, tuning_v4 실패 목록 27-45 (아), 고칠 방향은 구현 세션 판단), LOG_impl I-140
++27-64. **지역 storage 포인터를 다른 지역 포인터(의 접근)에 묶으면 묶음을 전이적으로 옮긴다 — D2-30 (b) 의 전이 확장(생성기 d2-b.16).** `P storage p = pm[id]; R storage r = p.rs[u];` 처럼 묶음 오른쪽의 뿌리가 다른 지역 포인터 p 면, p 가 묶일 수 있는 위치 b 마다 p := b 로 오른쪽을 다시 옮겨 r 의 묶음으로 삼는다(callee storage 파라미터의 치환과 같은 번역). 옮길 수 없으면(callee 지역 키 등) 뿌리 상태 변수 전체 칸이다(27-29 G2). p 가 옮길 수 없는 묶음이면 그 뿌리를 물려받고, p 의 묶음 중 하나라도 뿌리를 모르면 r 도 감사에 남긴다. 서로 닿는 순환(`r = p; p = r;`)은 예전처럼 묶음 없음(감사 dropped_storage_ref). 예전엔 깊이 0 에서는 라벨 뿌리가 지역 이름이라 분류가 없고, callee 에서는 옮길 수 없어 묶음이 빠졌다. 그래서 `r.v` 가 칸 없이 ⊤ 로 읽혔다(엔진은 0 이 아니라 [0,1] 로 읽어 건전하지만 입력 자리가 없다). 드러난 곳: 칸 덮기 감사 v6 의 dropped 19 중 GovernorAlpha 6·GovernorBravoDelegate 4 의 receipt.hasVoted·support·votes(그중 9 함수가 full 로 세어졌다). Citrus TimeLock.release 의 `loc = lockedAccount.locked[i]` 는 배열 칸이 이미 원소를 덮어 감사 기록만 사라진다(실행이 원소 값을 읽음을 확인). KNOWN_ISSUES I39 의 "깊이 0 에서는 이 꼴이 아니다" 는 틀렸다(LOG_impl I-143 재현). 구현: `engine_api.py` `pointer_bindings`. 회귀 `test_slot_audit` alias(기대값 뒤집음)·gv·gvc·gu·cy. — 사용자 결정 2026-12-15 "고친다 (추천)"(검증 세션 창, 검증 세션 전달), VERIFY 회신 I-2026-12-14-143, LOG_impl I-143·I-144
+ 27-4. **의존성 빌드(`deps/*/builds`)는 엔진(visitor) 변경 뒤 다시 만든다** — 2025-11-25 빌드가 12-01 immutable 처리 전 것이라 상수 immutable 이 슬롯으로 샜다(2026-12-03 발견, 전체 재빌드). — 이 문서(구현 세션 기록)
+ 28. 기본 케이스에서는 키를 정할 수 있는 칸을 추가해 채운다. 나머지는 ⊤(IQDebug) / 0(baseline) 인 "부분 구체화" 로 두고 따로 집계한다. — INPUT §6
+ 
+diff --git a/evaluation/Dataset/base_point.py b/evaluation/Dataset/base_point.py
+index d12f27f..2ce134d 100644
+--- a/evaluation/Dataset/base_point.py
++++ b/evaluation/Dataset/base_point.py
+@@ -30,7 +30,10 @@ import time
+ import make_cases as MC
+ import z3_ast as Z3A
+ 
+-VERSION = "d2-b.15"  # d2-b.15 (2026-12-15, 생성기 결함 수정 — 검증 세션 전달 tuning_v4 하네스 H2 cg2_receiver_mismatch, LOG_impl I-140, DECISIONS 27-63):
++VERSION = "d2-b.16"  # d2-b.16 (2026-12-15, 사용자 결정 "고친다 (추천)", 검증 세션 전달, LOG_impl I-143·I-144, DECISIONS 27-64):
++#   슬롯 도출(engine_api pointer_bindings)이 지역 storage 포인터를 다른 지역 포인터(의 접근)에 묶는 꼴을 전이적으로 옮긴다 — 생성기 코드는 그대로이고
++#   케이스의 칸이 바뀐다(GovernorAlpha/Bravo `Receipt storage receipt = proposal.receipts[voter];` 의 receipt.hasVoted 등이 칸이 된다).
++# d2-b.15 (2026-12-15, 생성기 결함 수정 — 검증 세션 전달 tuning_v4 하네스 H2 cg2_receiver_mismatch, LOG_impl I-140, DECISIONS 27-63):
+ #   외부 호출 수신자 식의 뿌리 상태 변수가 호출 전에 대상 몸(callee 포함) 안에서 다시 쓰이면 진입 저장값으로 풀지 않는다 — `v = e;` 의 e 로 풀 수 있으면 그 주소,
+ #   아니면 receiver_address 없음(CErc20.initialize `underlying = underlying_; EIP20Interface(underlying).totalSupply();`).
+ # d2-b.14 (2026-12-14, 사용자 결정 "제안한대로 해줘", 검증 세션 전달, LOG_impl I-120, DECISIONS 27-62):
+diff --git a/evaluation/KNOWN_ISSUES.md b/evaluation/KNOWN_ISSUES.md
+index cc49f85..678f2b4 100644
+--- a/evaluation/KNOWN_ISSUES.md
++++ b/evaluation/KNOWN_ISSUES.md
+@@ -548,12 +548,16 @@ public 상태변수 getter(본문 없는 자동 함수)는 칸 도출이 따라
+ callee 안(`_cg()` 안 `this.total()`)이면 칸도 감사 기록도 없다(검증 세션 VERIFY_I-2026-12-12-33 권고 1). 회귀 `temp/test_slot_audit.py` cgt 가 지금 동작을 고정한다.
+ 고칠 방식(getter 를 그 상태변수 읽기로 보고 칸을 낼지, D2-37 요약과 맞출지)은 엔진 실행 의미 확인과 함께 정한다 — `evaluation/SLOT_COVERAGE_DEFINITION.md` §4 한계 5.
+ 
+-### I39. callee 안에서 지역 storage 포인터를 다른 지역 포인터로 묶으면(`Q storage r = p;`) 그 포인터를 거친 접근이 버려진다 (2026-12-12) — ⏸ 보류
++### I39. 지역 storage 포인터를 다른 지역 포인터(의 접근)로 묶으면(`Q storage r = p;`, `R storage r = p.rs[u];`) 그 포인터를 거친 접근이 버려진다 (2026-12-12) — ✅ 2026-12-15
+ 
+ `pointer_bindings` 는 묶음 오른쪽을 진입 이름으로 옮긴다. callee(strict) 에서 오른쪽이 지역 포인터 `p` 면 옮길 수 없고, 뿌리도 정할 수 없어(`uroot_of` 가 상태변수·uroot 파라미터만 본다) 묶음이 빠진다.
+ `r.b` 는 칸도 빈칸 표시도 없다 — 감사가 `dropped_storage_ref` 로 잡는다(회귀 `test_slot_audit` alias, LOG_impl I-35 에서 찾음). 대상 함수(깊이 0)에서는 지역 이름을 그대로 적어 이 꼴이 아니다.
+ 고치려면 포인터 묶음을 포인터의 묶음으로 이어야 한다(D2-30 (b) 의 합집합을 전이적으로). 파일럿·전체 데이터셋 감사에서 건수를 보고 정한다.
+ 
++(2026-12-15 정정, LOG_impl I-143) 위의 "대상 함수(깊이 0)에서는 이 꼴이 아니다" 는 틀렸다. 깊이 0 에서는 라벨이 지역 이름 그대로(`proposal.receipts[voter]`)라 뿌리 분류가 없어(classify None) 역시 묶음이 빠진다. 감사 v6 의 dropped 19 중 GovernorAlpha 6·GovernorBravoDelegate 4 가 이 꼴(`Proposal storage proposal = proposals[proposalId]; Receipt storage receipt = proposal.receipts[voter];`)이고, 깊이 0 인 _castVote·castVoteInternal 대상도 칸이 없었다. 칸 없는 receipt.hasVoted 를 엔진은 [0,1](⊤)로 읽었다(건전, 입력 자리 없음).
++
++**해결 (2026-12-15, 사용자 결정 "고친다 (추천)", DECISIONS 27-64, LOG_impl I-144).** `pointer_bindings` 가 오른쪽 뿌리가 다른 지역 포인터인 묶음을 미뤄 두었다가 그 포인터의 묶음마다 치환해 다시 옮긴다. 옮길 수 없으면 뿌리 전체 칸(G2)이다. 서로 닿는 순환(`r = p; p = r;`)만 예전처럼 버려짐으로 남아 감사가 잡는다. 회귀 `test_slot_audit` alias(기대값 뒤집음)·gv(깊이 0)·gvc(callee)·gu(G2)·cy(순환). 생성기 d2-b.16.
++
+ ### I38. 동적 배열 원소 안의 mapping 은 원소 입력 형식이 받지 못한다 (2026-12-11, 2026-12-11 범위 좁힘 — DECISIONS 27-25) — ⏸ 보류
+ 
+ 원소 안 배열은 27-25 (가)로 원소 목록이 되었고, 남는 것은 원소 안 mapping(`qs[i].m[k]`)이다. mapping 은 원소처럼 0 부터 다 채울 수 없고 키 칸이 따로 있어야 해서 배열 칸의 원소 형식(`arrayElements`)에 넣지 않았다.
+diff --git a/temp/test_slot_audit.py b/temp/test_slot_audit.py
+index 3b29e26..8cfaa48 100644
+--- a/temp/test_slot_audit.py
++++ b/temp/test_slot_audit.py
+@@ -6,6 +6,8 @@
+ - 감사 기록은 칸 목록을 바꾸지 않는다
+ - (2026-12-12, LOG_impl I-35) G1 이름 있는 storage 반환 = 지역 포인터, G2 옮길 수 없는 초기화식의 포인터는 뿌리 전체 칸,
+   G3 Yul `.slot` 유래 포인터 = covered_by_runtime_unsupported, 일부 묶음만 옮긴 포인터도 기록, callee 안 getter 사각 고정
++- (2026-12-15, LOG_impl I-144) 포인터를 포인터(의 접근)에 묶는 꼴(I39) = 묶음을 전이적으로 옮김: 깊이 0·callee 모두 칸,
++  옮길 수 없는 키면 뿌리 전체 칸(G2), 서로 닿는 순환은 예전처럼 버려짐(감사가 잡음)
+ """
+ import contextlib, io, os, sys
+ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+@@ -157,6 +159,47 @@ contract X {
+     function _cg() internal view returns (uint256) {
+         return this.total();
+     }
++    struct R {
++        bool v;
++        uint256 w;
++    }
++    struct P {
++        uint256 id;
++        mapping(uint256 => R) rs;
++    }
++    mapping(uint256 => P) pm;
++    function gv(uint256 pid, uint256 u) external view returns (bool) {
++        P storage p = pm[pid];
++        R storage r = p.rs[u];
++        return r.v;
++    }
++    function gvc(uint256 pid, uint256 u) external view returns (bool) {
++        return _gv(pid, u);
++    }
++    function _gv(uint256 pid, uint256 u) internal view returns (bool) {
++        P storage p = pm[pid];
++        R storage r = p.rs[u];
++        return r.v;
++    }
++    function gu(uint256 pid) external view returns (bool) {
++        return _gu(pid);
++    }
++    function _gu(uint256 pid) internal view returns (bool) {
++        uint256 c = pid;
++        c += 1;
++        P storage p = pm[pid];
++        R storage r = p.rs[c];
++        return r.v;
++    }
++    function cy(uint256 k) external view returns (uint256) {
++        return _cy(k);
++    }
++    function _cy(uint256 k) internal view returns (uint256) {
++        Q storage p = qm[k];
++        Q storage r = p;
++        p = r;
++        return r.b;
++    }
+ }
+ """
+ 
+@@ -244,11 +287,26 @@ if __name__ == "__main__":
+     print("    cgt (callee 안 this.total()) 기록:", [(r["kind"], r["text"]) for r in a], "칸:", sl)
+     check("cgt (callee _cg 안의 this.total() — VERIFY_I-33 권고 1): 사각 고정 — 감사 기록도 칸 total 도 없다(말없이 full 가능, 미해결)",
+           not a and "total" not in sl, (a, sl))
+-    print("[아직 버려지는 자리 — 감사가 잡는다]")
++    print("[포인터를 포인터로 묶음 — I39 해결, LOG_impl I-144]")
++    # 2026-12-15 까지는 미해결 갈래로 dropped_storage_ref·칸 qm[k].b 없음을 기대했다. I-143 재현(Governor receipt) 뒤 묶음을 전이적으로 옮긴다.
+     a, sl = audit("alias", ["uint256"])
++    check("alias (callee 안 r = p, p = qm[k]): 버려짐 없음, 칸 qm[k].b",
++          not dropped(a) and "qm[k].b" in sl, (a, sl))
++    a, sl = audit("gv", ["uint256", "uint256"])
++    check("gv (깊이 0, p = pm[pid]; r = p.rs[u] — Governor receipt 꼴): 버려짐 없음, 칸 pm[pid].rs[u].v",
++          not dropped(a) and "pm[pid].rs[u].v" in sl, (a, sl))
++    a, sl = audit("gvc", ["uint256", "uint256"])
++    check("gvc (callee 깊이 1, 같은 꼴): 버려짐 없음, 칸 pm[pid].rs[u].v",
++          not dropped(a) and "pm[pid].rs[u].v" in sl, (a, sl))
++    a, sl = audit("gu", ["uint256"])
++    check("gu (callee 안 r = p.rs[c], c 옮길 수 없음): 버려짐 없음, 뿌리 전체 칸 pm(G2, whole 기록), 원소 칸 없음",
++          not dropped(a) and any(r["kind"] == "whole" for r in a) and "pm" in sl
++          and not any(k.startswith("pm[") for k in sl), (a, sl))
++    print("[아직 버려지는 자리 — 감사가 잡는다]")
++    a, sl = audit("cy", ["uint256"])
+     d = dropped(a)
+-    check("alias (callee 안 r = p, p = qm[k] — 포인터를 포인터로 묶음): dropped_storage_ref 로 잡힌다, 칸 qm[k].b 없음(미해결 갈래)",
+-          any(r["kind"] == "dropped_storage_ref" and (r["detail"] or {}).get("name") == "r" for r in d) and "qm[k].b" not in sl, (a, sl))
++    check("cy (callee 안 r = p; p = r — 서로 닿는 순환): r 은 예전처럼 dropped_storage_ref 로 잡힌다",
++          any(r["kind"] == "dropped_storage_ref" and (r["detail"] or {}).get("name") == "r" for r in d), (a, sl))
+     print("[일부 묶음만 옮긴 포인터 — I-35]")
+     a, sl = audit("mix", ["uint256"])
+     check("mix (p = qm[k] 또는 p = _getq(c), c 옮길 수 없음): 옮긴 묶음은 칸 qm[k].a, 호출 묶음은 callee return 의 전체 칸 qm 이 덮어 "

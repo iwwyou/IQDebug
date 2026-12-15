@@ -3860,3 +3860,130 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
    - 전체 diff(I-140 부터 v3 까지, 생성기 4 파일·시험·DECISIONS)는 I-140 폴더 gen_d2b15_v3.diff 2a1a98a9ff56 다.
 
 10. 끝: 엔진 끝(05:04). 쓰기를 멈춘다. tuning_v4 전체 재생성(27-45 (아))은 baseline 차례다.
+
+
+## I-2026-12-14-143 — (가) slot dropped 19 국소 재현·원인 (2026-12-15 06:17–06:22, 엔진 사용: 국소 재현만)
+
+대상: evaluation/reviews/runlogs/B-2026-12-14-51/slot_audit_dropped_19.json (81dc6f715a34), VERIFY_B-2026-12-14-51 이 넘긴 세 꼴.
+저장소 코드는 고치지 않았다(engine_api.py f9bed212e342 그대로). 수정안은 scratch 복사본에서만 돌렸고, diff·출력을 이 폴더 proto/ 에 남긴다.
+폴더: evaluation/reviews/runlogs/I-2026-12-14-143/
+
+1. 19 개 구성: GovernorAlpha 6·GovernorBravoDelegate 4(모두 receipt 꼴), Aave 8(SupplyLogic 3·ValidationLogic 3·BorrowLogic 1·FlashLoanLogic 1, 모두 unsupported), Citrus TimeLock.release 1.
+
+2. Governor receipt 꼴 재현 — repro_receipt.py (8d18a47fbda3), 출력 repro_receipt.out (a98c04a36edd).
+   - 소스: Proposal storage proposal = proposals[pid]; Receipt storage receipt = proposal.receipts[voter]; require(receipt.hasVoted == false).
+     direct(깊이 0)·viaCall(callee _cast, 깊이 1)·flat(receipt = proposals[pid].receipts[voter], 대조) 세 함수.
+   - 칸: direct·viaCall 에 proposals[pid].receipts[voter].hasVoted 칸이 없고 감사가 receipt.hasVoted·receipt 를 dropped_storage_ref 로 잡는다. flat 은 칸이 있고 dropped 0.
+   - 깊이 0 에서도 생긴다. KNOWN_ISSUES I39 의 "대상 함수(깊이 0)에서는 이 꼴이 아니다" 는 틀렸다.
+   - 칸 없는 읽기의 값: 엔진은 receipt.hasVoted 를 [0,1](bool 의 ⊤)로 읽는다. 0 으로 읽지 않는다. voter = 주소 7 로 넣어도 같다.
+     그래서 require 는 may_fail 이고 끝남은 both 다. flat 에 hasVoted = true 를 넣으면 revert_only 다. 건전하지만 그 입력을 줄 자리가 없어 정밀도를 잃는다.
+   - 생성기 판정: 원 데이터의 10 함수는 sweep_v2_completeness 가 full(9)·partial(1, castVoteWithReason) 이다. 입력이 닿지 않는 읽기(⊤)가 있는데 full 로 센다.
+
+3. 원인 (engine_api.py pointer_bindings, 3061 줄 부근, 코어 아님) — 엔진 없이 코드로 확인하고 재현으로 맞췄다.
+   - 묶음 오른쪽 proposal.receipts[voter] 의 뿌리가 다른 지역 포인터 proposal 이다.
+   - 깊이 0(strict 아님): lab 이 proposal 을 이름 그대로 적어 proposal.receipts[voter] 라벨이 되고, classify(proposal) 가 None(지역 이름) 이라 lost 로 간다.
+     감사 cands 가 ['proposal.receipts[voter]'] 인 것과 맞다.
+   - 깊이 1(strict): lab 이 _Untranslatable(proposal) 을 내고, uroot_of 도 상태변수·uroot 파라미터만 봐서 None 이라 lost 로 간다. 감사 cands [None] 과 맞다.
+   - 곧 I39 와 같은 원인이고 깊이와 무관하다. 포인터 묶음을 포인터의 묶음으로 잇지 않는다(D2-30 (b) 합집합이 전이적이지 않다).
+
+4. Citrus TimeLock.release 실행 확인 — repro_citrus.py (b590da76075d), 출력 repro_citrus.out (7ad631e4f780).
+   - 같은 꼴이다: Locked storage loc = lockedAccount.locked[i]; (lockedAccount 는 지역 포인터, i 는 반복 지역).
+   - 칸: lock[msg.sender].locked 배열 칸 하나(원소 형식 leaves .time .amount .lockedAt), block.timestamp, msg.sender. 감사 dropped = loc.time·loc·loc.lockedAt·loc.amount.
+   - 원소 0 = (time 100, amount 5, lockedAt 0), msg.sender = 7 로 넣고 실행했다.
+     block.timestamp 50 이면 revert_only(정상 끝 도달 불가). require 노드 상태가 locked[0].time [100,100]·lockedAt [0,0], loc 이 lock[7].locked[0] 을 가리킨다.
+     block.timestamp 200 이면 normal_only.
+   - 곧 실행은 loc.time 을 원소 값으로 읽는다. 검증 세션의 "칸 단위로는 덮였다" 판단이 맞다. 이 함수의 dropped 는 감사만의 기록이다(배열 칸이 lockedAccount.locked.length 접근에서 생겨 원소를 덮는다).
+   - 덧: 처음엔 analyze(records) 로 불러 "Type 'Locked' is not defined" 가 났다. 소스 전체 선언을 먼저 등록하는 analyze_source 로 부르면 된다(KNOWN_ISSUES D, DECISIONS 9). 데이터셋 경로는 analyze_source 라 해당 없음. 재현 스크립트 쪽 실수다.
+
+5. 수정안 시험(scratch 복사본, 저장소 미변경) — proto/engine_api_proto.diff (0db65a83d696, 71 줄), 적용 스크립트 proto/patch.py.
+   - 내용: pointer_bindings 에서 오른쪽 뿌리가 다른 지역 포인터 q 면 미뤄 두고, 루프 뒤에 q 의 묶음 b 마다 q := b 로 오른쪽을 다시 옮긴다(frame sub 에 q 를 b 로).
+     옮길 수 없으면 uroot_of 로 뿌리 전체 칸(I-35 G2 와 같은 규칙). q 가 옮길 수 없는 묶음(ptru)이면 그 뿌리를 물려받는다.
+     q 가 lost 면 이 포인터도 lost. 순환(r = p; p = r.x 처럼 자기에게 닿음)은 지금처럼 lost 로 둔다.
+   - 재현 결과(proto/repro_receipt.proto.out·repro_citrus.proto.out):
+     direct·viaCall 에 칸 proposals[pid].receipts[voter].hasVoted 가 생기고 dropped 0, hasVoted = true 면 revert_only(flat 과 같음).
+     Citrus 는 칸 구성 그대로이고 dropped 0, 실행 결과도 같다.
+   - 회귀(수정안 복사본으로): test_slot_containers ALL PASS.
+     test_slot_audit 은 FAILED 1 — alias 항목(I39 를 "아직 버려지는 자리" 로 고정한 기대값)이 이제 칸 qm[k].b 를 내서 뒤집혔다. 고치면 기대값을 바꿔야 한다.
+     출력 proto/test_slot_audit.proto.out·test_slot_containers.proto.out.
+   - 전체 회귀·생성기 표본은 돌리지 않았다(국소 재현 범위).
+
+6. 판단 — 사용자 결정 쟁점(슬롯 도출이 바뀌어 생성기 케이스가 바뀐다, 코어는 아니다).
+   - 규모: dropped 19 안에서는 Governor 10 함수에 칸이 생긴다(케이스 변경). Citrus 1 은 감사 기록만 사라진다. Aave 8 은 다른 꼴이다(callee storage 인자·memory 구조체 키). 이 수정과 따로 보며 unsupported 라 급하지 않다.
+     19 밖에서 이 꼴이 덮인 채로 있는 함수(Citrus 처럼)는 칸이 새로 생길 수 있다. 전체 규모는 baseline 의 감사 v6 재sweep(2,503 기준)으로만 셀 수 있다.
+   - 대안 (가) 고친다(추천): 위 수정안. engine_api 만, 약 45 줄. D2-30 (b) 를 전이적으로 넓히는 것이라 새 규칙이 아니다. 생성기 판 올림·영향 함수 재생성·test_slot_audit alias 기대값 갱신·KNOWN_ISSUES I39 해결 기록이 따른다.
+   - 대안 (나) 한계로 둔다: 칸은 그대로 두고, 감사에 dropped 가 남은 함수를 partial 로 내려 센다(지금 full 로 세는 9 함수가 partial 이 된다). 엔진·생성기 변경 없음.
+   - 대안 (다) 아무것도 바꾸지 않는다: 10 함수가 ⊤ 읽기를 안은 채 full 로 남는다. 판정이 틀리므로 권하지 않는다.
+   - I39 설명의 깊이 0 문구는 어느 대안이든 고쳐야 한다.
+
+7. 끝: 엔진 끝(06:22). 저장소 코드·DECISIONS·KNOWN_ISSUES 는 바꾸지 않았다. 새 파일은 이 runlogs 폴더뿐이다.
+
+
+## I-2026-12-14-144 — 포인터를 포인터에 묶는 꼴을 전이적으로 옮김 (코드만, 2026-12-15 13:36–13:38, 엔진 사용 없음)
+
+결정: 사용자 "고친다 (추천)"(검증 세션 창, 검증 세션 전달). 검증 회신 I-143 통과. DECISIONS 27-64, 생성기 d2-b.16.
+폴더: evaluation/reviews/runlogs/I-2026-12-14-144/ (before/ 사본 5 개, 적용 스크립트 apply144*.py, 전체 diff i144.diff 6c6bb2a35f3b 227 줄)
+
+1. engine_api.py f9bed212e342 -> 358ad0257c1a (코어 아님, +61 줄). pointer_bindings 를 고쳤다.
+   - 오른쪽 뿌리가 다른 지역 포인터 q(ptrs 안, sub 밖)인 묶음은 pend 로 미룬다.
+   - 루프 뒤에 q 의 묶음 b 마다 frame sub 에 q := b 를 넣고 lab 으로 다시 옮긴다. 분류는 b 의 분류다.
+   - 옮길 수 없으면 uroot_of 로 뿌리 전체 칸(G2)을 쓰고, 그것도 없으면 lost 다.
+   - q 가 옮길 수 없는 묶음(unt)이면 uroot 로 그 뿌리를 물려받는다. q 가 lost 면 이 포인터도 lost 다.
+   - 서로 닿는 순환(deps 그래프에서 자기에게 닿음)은 lost 로 둔다. 반복은 len(pend)+1 번 안에서 고정점에 닿는다.
+   - 프로토(I-143 proto diff 0db65a83d696)와 같은 동작이다. 변수 이름을 정리하고(r0·reach) 승인 주석을 달았다.
+   - build_deps 지문 대상(Parser·Analyzer·Interpreter·Domain·Utils·Dependencies)이 아니라 deps 재빌드는 필요 없다.
+
+2. temp/test_slot_audit.py 44eb52903f64 -> 7e99c0b01bb3.
+   - alias 기대값을 뒤집었다. 예전엔 dropped·칸 없음이었고, 이제 버려짐 없음·칸 qm[k].b 다. 이유 주석(I-143)을 달았다.
+   - 새 함수와 단언 넷:
+     gv(깊이 0, p = pm[pid]; r = p.rs[u]): 칸 pm[pid].rs[u].v, 버려짐 없음.
+     gvc(callee 깊이 1): 같다.
+     gu(callee, r = p.rs[c], c 옮길 수 없음): 뿌리 전체 칸 pm(whole), pm[ 로 시작하는 칸 없음.
+     cy(callee, r = p; p = r 순환): r 이 dropped_storage_ref 로 남는다.
+
+3. evaluation/Dataset/base_point.py 1d41711d7753 -> ac4bae11326f: VERSION d2-b.16, 머리 주석. 생성기 코드는 그대로이고 슬롯 도출이 바뀐다.
+
+4. evaluation/DECISIONS.md 9bf97f5da963 -> 12d7e1d171d4: 27-64 를 27-63 뒤에 더했다(D2-30 (b) 전이 확장, 순환 lost, 드러난 곳, I39 문구 정정, 출처).
+
+5. evaluation/KNOWN_ISSUES.md a04a6ea64f57 -> f3c6368aafb1: I39 를 해결(✅ 2026-12-15)로 바꿨다. 제목을 깊이 무관으로 넓히고, 깊이 0 문구가 틀렸다는 정정과 해결 문단을 더했다.
+
+6. 아직 안 한 것(엔진 실행, 검증 세션 신호 뒤):
+   - test_slot_audit·test_slot_containers·test_gen_cases, 그리고 temp 전체 회귀.
+   - t1b 150·파일럿 100 을 d2-b.16 으로 다시 만들어 d2-b.15(I-142 v3 산출)와 비교한다. Governor 꼴만 바뀌는지 본다.
+   - 지금(13:38)은 낮 공유 시간이라 엔진을 돌리지 않았다.
+
+7. CLAUDE.md 의 test_slot_audit 설명에 "남은 버려짐(포인터를 포인터로 묶음, I39)을 잡음" 이 있다. 이제 틀린 설명이지만 CLAUDE.md 는 사용자 직접 승인으로만 고친다. 사용자에게 따로 묻는다.
+
+
+## I-2026-12-14-145 — I-144 엔진 시험·250 재생성 비교 (2026-12-15 13:5x–15:03, 공유 중 측정)
+
+결정: 사용자 "시험만 지금, 나머지 밤 (추천)"(검증 세션 전달), 검증 회신 I-144 코드 통과. 엔진 파일은 I-144 그대로(engine_api.py 358ad0257c1a, base_point d2-b.16).
+폴더: evaluation/reviews/runlogs/I-2026-12-14-144/ (tests/, regress_after/, regress_after_stopped/, cases_t1b_b16, cases_pilot_b16, cmp_*).
+
+1. 대상 시험 셋(직렬, 공유 중 측정):
+   - test_slot_audit ALL PASSED(10 s), 출력 tests/test_slot_audit.out 788780f7700f.
+   - test_slot_containers ALL PASS(2 s), ec6d71d26bd0.
+   - test_gen_cases PASSED ok 242(475 s), 9e49435dad81. I-142 v3 와 같은 ok 수다.
+
+2. 새 단언의 대조: run_before.py(c813d99fa1b8)로 수정 전 engine_api(before/)를 sys.modules 에 올려 test_slot_audit 를 돌렸다. 저장소 파일은 건드리지 않았다.
+   결과 FAILED 4 — alias·gv·gvc·gu 가 FAIL 이고, cy(순환)는 양쪽 다 ok 다(예전과 같은 동작을 고정). 출력 tests/test_slot_audit.before_engine.out 6419d1b3a00c.
+
+3. temp 전체 회귀(run_regress.sh, I-137 과 같은 59 스크립트):
+   - 첫 실행(14:06 시작)은 사용자가 이동해야 해서 14:16 에 test_gen_cases 도중 멈췄다(구현 세션이 TaskStop, 남은 프로세스 없음 확인).
+     23 개까지의 기록은 regress_after_stopped/ 에 옮겨 두었다.
+   - 사용자 "다시 시작해" 뒤 처음부터 다시 돌렸다(14:39:16–14:48:23).
+   - 결과 _summary.txt 12a5b8b241ac: 58 통과, test_slot_roundtrip rc=1 하나뿐이다(기존 실패, CLAUDE.md 에 적힌 옛 48 케이스 묶임).
+   - I-137 after 와 비교하면 rc 가 다른 것은 test_dataset_regressions·test_gen_cap 둘이다. 둘 다 I-137 첫 실행에서 StaleBuild 로 rc=1 이었다가 재빌드 뒤 다시 돌려 통과한 것이라, 실제 차이는 없다.
+
+4. 250 재생성(run_gen.sh 649c97228b25, I-142 v3 와 같은 defs·명령, gen_cases.py --boundary):
+   - t1b 14:48:23–14:57:01, 파일럿 14:57:01–15:02:49, 둘 다 rc=0. 케이스 버전은 모두 d2-b.16 이다.
+   - 비교 cmp_b16.py(370075089c1f, I-142 cmp_b15 의 이름표만 바꿈), I-142 cases_*_b15v3 대비.
+   - 파일럿 100: 100 같음(cmp_pilot.json c6865225ab41).
+   - t1b 150: 149 같음, 1 바뀜(cmp_t1b.json 55826916fef8).
+     바뀐 것은 GovernorAlpha_ee535697 castVoteBySig(uint256,bool,uint8,bytes32,bytes32) (Fei GovernorAlpha.sol 8170:603) 하나다.
+     completeness 가 full 에서 partial 로 바뀌었고, unfilled 에 칸 셋이 더해졌다.
+     칸 셋은 proposals[proposalId].receipts[signatory].hasVoted·support·votes 이고, 사유는 code local_index(index 가 함수 지역변수라 진입 시점 값이 없다), by generator 다.
+   - 해석: signatory 는 ecrecover 결과인 대상 지역 변수다. 예전엔 receipt 칸이 아예 없어 full 로 셌다(⊤ 읽기를 안은 full). 이제 칸이 생기고, 키가 지역 값이라 기존 규칙대로 사유 있는 빈칸이 된다.
+     local_index 는 기존 사유이고, 같은 t1b 산출의 다른 케이스 10 개 파일에도 쓰인다. 새 사유를 만들지 않았다.
+   - 곧 Governor 꼴만 바뀌었다. 키가 msg.sender 인 castVote 꼴(칸이 채워지는 쪽)은 이 250 안에 없어서 보지 못했다. 2,503 재sweep 에서 드러날 것이다.
+
+5. 끝: 엔진 끝(15:03). 저장소 코드 변경 없음(I-144 그대로). 남은 일은 2,503 칸 점검 재sweep 과 tuning_v5 이고, 20:00 이후 baseline 차례다.

@@ -1,0 +1,12 @@
+hardfork None: CLZ --block.time None → ok
+hardfork None: CLZ --block.time 1700000000 → ok
+hardfork None: CLZ --block.time 1797280000 → ok
+hardfork None: MCOPY --block.time None → ok
+hardfork None: MCOPY --block.time 1700000000 → ok
+hardfork None: MCOPY --block.time 1797280000 → ok
+hardfork osaka: CLZ --block.time None → ok
+hardfork osaka: CLZ --block.time 1700000000 → ok
+hardfork osaka: CLZ --block.time 1797280000 → ok
+hardfork osaka: MCOPY --block.time None → ok
+hardfork osaka: MCOPY --block.time 1700000000 → ok
+hardfork osaka: MCOPY --block.time 1797280000 → ok

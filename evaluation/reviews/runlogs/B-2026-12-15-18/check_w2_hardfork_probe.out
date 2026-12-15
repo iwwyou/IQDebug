@@ -1,0 +1,6 @@
+PASS W2_HARDFORK == case_v2.EVM_HARDFORK ('osaka', 'osaka')
+PASS w2() 가 hardfork=W2_HARDFORK 로 anvil 을 띄움 
+PASS anvil 명령줄에 --hardfork osaka ['--chain-id', '1', '--disable-code-size-limit', '--hardfork', 'osaka', '--gas-limit', '30000000', '--block-base-fee-per-gas', '0']
+PASS W2 CLZ --block.time 1700000000 실행 0x00000000000000000000000000000000000000000000000000000000000000ff
+PASS W2 MCOPY --block.time 1700000000 실행 0x0000000000000000000000000000000000000000000000000000000000000000
+ALL PASS

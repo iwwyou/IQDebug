@@ -1,0 +1,19 @@
+== direct
+  slots: [('Param', 'voter', 'address'), ('Param', 'pid', 'interval'), ('StateVar', 'proposals[pid].receipts[voter].hasVoted', 'bool'), ('StateVar', 'proposals[pid].forVotes', 'interval')]
+  audit kinds: ['slot'] | dropped: []
+  termination: revert_only
+  require node line 24 may_fail may_fail {'proposals[1].receipts[AddressSet({7})].hasVoted': '[1,1]', 'proposals[1].receipts[AddressSet({7})].support': '[0,1]', 'proposals[1].receipts[AddressSet({7})].votes': '[0,79228162514264337593543950335]', 'receipt': '→ proposals[1].receipts[symbolicAddress 7]'}
+  require node line 24 may_fail None {'proposals[1].receipts[AddressSet({7})].hasVoted': '⊥', 'proposals[1].receipts[AddressSet({7})].support': '⊥', 'proposals[1].receipts[AddressSet({7})].votes': '⊥', 'receipt': '→ ⊥'}
+== viaCall
+  slots: [('Param', 'voter', 'address'), ('Param', 'pid', 'interval'), ('StateVar', 'seen', 'interval'), ('StateVar', 'proposals[pid].receipts[voter].hasVoted', 'bool'), ('StateVar', 'proposals[pid].forVotes', 'interval')]
+  audit kinds: ['slot'] | dropped: []
+  termination: revert_only
+  callee b31f49690a43#0#G._cast may_fail may_fail {'proposals[1].receipts[AddressSet({7})].hasVoted': '[1,1]', 'proposals[1].receipts[AddressSet({7})].support': '[0,1]', 'proposals[1].receipts[AddressSet({7})].votes': '[0,79228162514264337593543950335]', 'receipt': '→ proposals[receipt\x1e1ae6ab30670.k0].receipts[receipt\x1e1ae6ab30670.k1]', 'receipt\x1e1ae6ab30670.k0': '[1,1]', 'receipt\x1e1ae6ab30670.k1': 'address({7})'}
+  callee b31f49690a43#0#G._cast may_fail None {'proposals[1].receipts[AddressSet({7})].hasVoted': '⊥', 'proposals[1].receipts[AddressSet({7})].support': '⊥', 'proposals[1].receipts[AddressSet({7})].votes': '⊥', 'receipt': '→ ⊥', 'receipt\x1e1ae6ab30670.k0': '⊥', 'receipt\x1e1ae6ab30670.k1': 'address(⊥)'}
+== flat
+  slots: [('Param', 'voter', 'address'), ('Param', 'pid', 'interval'), ('StateVar', 'proposals[pid].receipts[voter].hasVoted', 'bool')]
+  audit kinds: ['slot'] | dropped: []
+  termination: revert_only
+  require node line 34 may_fail may_fail {'proposals[1].receipts[AddressSet({7})].hasVoted': '[1,1]', 'proposals[1].receipts[AddressSet({7})].support': '[0,1]', 'proposals[1].receipts[AddressSet({7})].votes': '[0,79228162514264337593543950335]', 'receipt': '→ proposals[1].receipts[symbolicAddress 7]'}
+  require node line 34 may_fail None {'proposals[1].receipts[AddressSet({7})].hasVoted': '⊥', 'proposals[1].receipts[AddressSet({7})].support': '⊥', 'proposals[1].receipts[AddressSet({7})].votes': '⊥', 'receipt': '→ ⊥'}
+[proto engine_api] C:\Users\isjeon\AppData\Local\Temp\claude\s\148714511552\scratchpad\i143proto\engine_api.py

@@ -1,13 +1,13 @@
-  25/116 (322s)
-  50/116 (416s)
-  75/116 (587s)
-  100/116 (664s)
-  116/116 (730s)
+  25/116 (374s)
+  50/116 (481s)
+  75/116 (676s)
+  100/116 (755s)
+  116/116 (830s)
 {
- "generator": "d2-b.14",
+ "generator": "d2-b.15",
  "mode": "boundary",
- "engine_commit": "b6760e27c4f4835db3933edb974064dea7e7e9d0",
- "generated": "2026-12-15T03:08:10",
+ "engine_commit": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8",
+ "generated": "2026-12-15T05:20:56",
  "scope": "tuning_v4.defs.txt",
  "irel": false,
  "functions": 150,
@@ -56,10 +56,10 @@
  },
  "evaluate_time_s": {
   "n": 150,
-  "max": 92.384,
-  "p50": 0.104,
-  "p90": 1.046,
-  "mean": 2.121,
+  "max": 104.7,
+  "p50": 0.125,
+  "p90": 1.285,
+  "mean": 2.517,
   "over_60s": 3,
   "at_or_over_limit": 0
  },

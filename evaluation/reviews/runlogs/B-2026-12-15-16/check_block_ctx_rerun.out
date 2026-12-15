@@ -1,0 +1,19 @@
+PASS random 32 바이트 0x0000000000000000000000000000000000000000000000000000000000000001
+PASS coinbase 20 바이트 0x0000000000000000000000000000000000010001
+PASS 수량 칸은 짧은 16 진 {'random': '0x0000000000000000000000000000000000000000000000000000000000000001', 'coinbase': '0x0000000000000000000000000000000000010001', 'time': '0x5', 'number': '0x9', 'baseFee': '0x7', 'gasLimit': '0x1c9c380'}
+PASS chainid·msg.value 는 override 아님, unsupported 0 []
+PASS difficulty → random {'random': '0x0000000000000000000000000000000000000000000000000000000000000003'}
+PASS difficulty·prevrandao 같은 값 허용 
+PASS difficulty·prevrandao 다른 값 거부 block.difficulty·block.prevrandao 가 다른 값이다(둘 다 0x44): 0x0000
+PASS 빈 context 
+PASS genesis 시각 
+PASS 라이브러리 블록 = genesis + 1, + 2 
+PASS 기준 블록 시각 0x3
+PASS random 만: 통과 
+PASS time·number·coinbase·gasLimit: 통과 
+PASS baseFee: H2 실패 {'baseFee': {'set': '0x7', 'seen': '0x0'}}
+PASS 탐침 코드가 남지 않음 
+PASS 바깥 스냅샷 되돌리기 성공(안쪽 되돌리기 뒤) 
+PASS 되돌린 뒤 상태 
+PASS 덮지 않은 실행 시각 = 기준 블록 시각, prevrandao = 1 {'block.timestamp': 1700000000, 'block.number': 3, 'block.prevrandao': 1}
+ALL PASS

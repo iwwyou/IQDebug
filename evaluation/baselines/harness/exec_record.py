@@ -362,12 +362,24 @@ def block_overrides(context):
     """케이스 context → debug_traceCall blockOverrides. chainid 는 덮어쓸 수 없어 anvil 을 --chain-id 로 띄운다(Anvil(chain_id=…)).
     대상 잔고(CTX_TARGET_BALANCE)는 case_v2 가 anvil_setBalance 로 놓으므로 여기서 건너뛴다."""
     m = {"block.timestamp": "time", "block.number": "number", "block.coinbase": "coinbase",
-         "block.gaslimit": "gasLimit", "block.basefee": "baseFee", "block.difficulty": "difficulty",
+         "block.gaslimit": "gasLimit", "block.basefee": "baseFee", "block.difficulty": "random",
          "block.prevrandao": "random"}
+    # (B-2026-12-15-15, anvil 1.9.0 실측) coinbase·random 은 고정 길이 바이트(20·32)로만 받는다 — 짧은 16 진("0x1")은
+    # "odd number of digits" 로 거부된다. 병합 뒤 block.difficulty 는 0x44(PREVRANDAO)를 읽으므로 random 으로 놓는다
+    # (difficulty override 는 0x44 에 닿지 않는다). 두 칸이 함께 오면 같은 값이어야 한다.
+    width = {"coinbase": 20, "random": 32}
     ov, unsupported = {}, []
     for k, v in (context or {}).items():
         if k in m:
-            ov[m[k]] = v if isinstance(v, str) else hex(int(v))
+            key = m[k]
+            if isinstance(v, str) and not v.lower().startswith("0x"):
+                val = v                                     # 16 진이 아닌 문자열은 예전대로 그대로 넘긴다(anvil 이 거부하면 그 오류가 남는다)
+            else:
+                iv = int(v, 16) if isinstance(v, str) else int(v)
+                val = f"0x{iv:0{2 * width[key]}x}" if key in width else hex(iv)
+            if key in ov and ov[key] != val:
+                raise ValueError(f"block.difficulty·block.prevrandao 가 다른 값이다(둘 다 0x44): {ov[key]} / {val}")
+            ov[key] = val
         elif k not in ("block.chainid", CTX_TARGET_BALANCE, "msg.value"):   # msg.value = 케이스 `value` 로 보낸다(case_v2)
             unsupported.append(k)
     return ov, unsupported

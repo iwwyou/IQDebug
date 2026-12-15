@@ -1,0 +1,1593 @@
+{
+ "old": "evaluation\\baselines\\harness\\results\\exec\\tv4.jsonl",
+ "new": "evaluation\\baselines\\harness\\results\\exec\\tv4b15.jsonl",
+ "only_old": [],
+ "only_new": [],
+ "same": 147,
+ "changed": [
+  {
+   "function_id": "CErc20_090f2d8f::CErc20.initialize(address,contract ComptrollerInterface,contract InterestRateModel,uint256,string,string,uint8)",
+   "keys": [
+    "E1",
+    "E2",
+    "H",
+    "codeless_calls",
+    "depth",
+    "env_calls",
+    "exit",
+    "guard_prefix_len",
+    "guard_revert",
+    "immutable_unprovided",
+    "in_target_file",
+    "materialize",
+    "mock_dyn_default",
+    "n_steps",
+    "opcodes",
+    "out_of_case_perturb_stat",
+    "path_sig",
+    "prep",
+    "sload_summary",
+    "sloads",
+    "sstore_seq",
+    "statements",
+    "unimplemented_reached"
+   ],
+   "old_brief": "H2_materialize:cg2_receiver_mismatch | None  | steps None | path None",
+   "new_brief": "H ok | normal  | steps 4086 | path 04041ac4293bf55f",
+   "diff": {
+    "E1": {
+     "old": null,
+     "new": true
+    },
+    "E2": {
+     "old": null,
+     "new": true
+    },
+    "H": {
+     "old": {
+      "H1_build": {
+       "ok": true,
+       "reason": null
+      },
+      "H2_materialize": {
+       "ok": false,
+       "reason": "cg2_receiver_mismatch",
+       "detail": {
+        "slot": "EIP20Interface(underlying).totalSupply()",
+        "receiver": "0x0000000000000000000000000000000000010004",
+        "receiver_source": "case",
+        "called": [
+         "0x0000000000000000000000000000000000010001"
+        ],
+        "site_kind": "text"
+       }
+      }
+     },
+     "new": {
+      "H1_build": {
+       "ok": true,
+       "reason": null
+      },
+      "H2_materialize": {
+       "ok": true,
+       "reason": null
+      },
+      "H3_execute": {
+       "ok": true,
+       "reason": null
+      },
+      "H4_observe": {
+       "ok": true,
+       "reason": null
+      }
+     }
+    },
+    "codeless_calls": {
+     "old": null,
+     "new": []
+    },
+    "depth": {
+     "old": null,
+     "new": {
+      "distinct": 32,
+      "visits": 33,
+      "distinct_in_target_contract": 3,
+      "distinct_outside": 29,
+      "modifier_distinct": 0
+     }
+    },
+    "env_calls": {
+     "old": null,
+     "new": [
+      {
+       "to": "0x0000000000000000000000000000000000010002",
+       "op": "STATICCALL",
+       "stmt": {
+        "id": "CToken.sol:19233:71",
+        "file": "CToken.sol",
+        "line": 938,
+        "kind": "ExpressionStatement"
+       },
+       "step": 970
+      },
+      {
+       "to": "0x0000000000000000000000000000000000010003",
+       "op": "STATICCALL",
+       "stmt": {
+        "id": "CToken.sol:23242:83",
+        "file": "CToken.sol",
+        "line": 1156,
+        "kind": "ExpressionStatement"
+       },
+       "step": 2002
+      },
+      {
+       "to": "0x0000000000000000000000000000000000010001",
+       "op": "STATICCALL",
+       "stmt": {
+        "id": "CErc20.sol:714:40",
+        "file": "CErc20.sol",
+        "line": 38,
+        "kind": "ExpressionStatement"
+       },
+       "step": 3407
+      }
+     ]
+    },
+    "exit": {
+     "old": null,
+     "new": {
+      "kind": "normal",
+      "return_data": "0x"
+     }
+    },
+    "guard_prefix_len": {
+     "old": null,
+     "new": 0
+    },
+    "guard_revert": {
+     "old": null,
+     "new": false
+    },
+    "immutable_unprovided": {
+     "old": null,
+     "new": []
+    },
+    "in_target_file": {
+     "old": null,
+     "new": true
+    },
+    "materialize": {
+     "old": null,
+     "new": {
+      "storage_words": 9,
+      "unresolved": [],
+      "same_cell_merged": [],
+      "storage_ref_params": {},
+      "storage_ref_rows": 0,
+      "param_defaulted": [
+       "name_",
+       "symbol_"
+      ],
+      "param_unused": [],
+      "immutables": [],
+      "immutable_missing": [],
+      "cg2_mocks": {
+       "0x0000000000000000000000000000000000010001": [
+        "0x18160ddd"
+       ]
+      },
+      "cg2_unresolved": [],
+      "cg2_runtime_resolved": [],
+      "cg2_not_called": [],
+      "env_mocks_default": [
+       "0x0000000000000000000000000000000000010002",
+       "0x0000000000000000000000000000000000010003"
+      ],
+      "context_unsupported": [],
+      "mock_rounds": 3
+     }
+    },
+    "mock_dyn_default": {
+     "old": null,
+     "new": {
+      "selectors": 9,
+      "skipped": []
+     }
+    },
+    "n_steps": {
+     "old": null,
+     "new": 4086
+    },
+    "opcodes": {
+     "old": null,
+     "new": {
+      "target": {
+       "PUSH1": 117,
+       "MSTORE": 17,
+       "CALLVALUE": 1,
+       "DUP1": 26,
+       "ISZERO": 32,
+       "PUSH2": 271,
+       "JUMPI": 56,
+       "JUMPDEST": 255,
+       "POP": 310,
+       "CALLDATASIZE": 2,
+       "LT": 5,
+       "PUSH0": 119,
+       "CALLDATALOAD": 10,
+       "SHR": 3,
+       "PUSH4": 11,
+       "GT": 19,
+       "EQ": 20,
+       "SUB": 12,
+       "DUP2": 103,
+       "ADD": 49,
+       "SWAP1": 179,
+       "SWAP2": 95,
+       "JUMP": 204,
+       "DUP9": 3,
+       "DUP11": 8,
+       "SLT": 6,
+       "DUP3": 105,
+       "DUP12": 7,
+       "PUSH20": 32,
+       "AND": 52,
+       "SWAP3": 28,
+       "SWAP8": 2,
+       "SWAP7": 1,
+       "SWAP6": 3,
+       "SWAP5": 2,
+       "PUSH8": 9,
+       "DUP4": 34,
+       "DUP5": 30,
+       "DUP7": 15,
+       "NOT": 16,
+       "MLOAD": 20,
+       "OR": 9,
+       "DUP6": 11,
+       "CALLDATACOPY": 2,
+       "SWAP4": 5,
+       "SWAP9": 1,
+       "SLOAD": 17,
+       "EXP": 11,
+       "DIV": 8,
+       "CALLER": 3,
+       "SSTORE": 10,
+       "DUP8": 1,
+       "PUSH3": 1,
+       "SHL": 3,
+       "GAS": 3,
+       "STATICCALL": 3,
+       "RETURNDATASIZE": 3,
+       "MUL": 14,
+       "PUSH32": 2,
+       "LOG1": 2,
+       "NUMBER": 2,
+       "STOP": 1
+      },
+      "mock": {
+       "PUSH1": 160,
+       "MSTORE": 42,
+       "CALLDATASIZE": 9,
+       "PUSH2": 135,
+       "JUMPI": 66,
+       "JUMPDEST": 111,
+       "PUSH0": 69,
+       "CALLDATALOAD": 3,
+       "PUSH32": 6,
+       "AND": 9,
+       "MLOAD": 15,
+       "ADD": 104,
+       "SWAP2": 60,
+       "SWAP1": 88,
+       "JUMP": 69,
+       "DUP3": 94,
+       "POP": 205,
+       "DUP4": 39,
+       "DUP5": 30,
+       "DUP2": 57,
+       "SWAP3": 9,
+       "SUB": 6,
+       "DUP1": 96,
+       "KECCAK256": 3,
+       "SLOAD": 4,
+       "GT": 6,
+       "MUL": 30,
+       "DIV": 3,
+       "EQ": 3,
+       "ISZERO": 60,
+       "OR": 3,
+       "PUSH8": 3,
+       "NOT": 3,
+       "CALLDATACOPY": 3,
+       "LT": 51,
+       "DUP6": 24,
+       "SWAP5": 3,
+       "RETURN": 3,
+       "DUP7": 1
+      },
+      "other": {}
+     }
+    },
+    "out_of_case_perturb_stat": {
+     "old": null,
+     "new": {
+      "disabled": true
+     }
+    },
+    "path_sig": {
+     "old": null,
+     "new": "04041ac4293bf55f"
+    },
+    "prep": {
+     "old": {
+      "layer": "base",
+      "R_input": {
+       "params": 7,
+       "sender": 1,
+       "value": 0,
+       "total": 8
+      },
+      "R_state": {
+       "storage_rows": 10,
+       "immutable_rows": 0,
+       "storage_ref_fields": 0,
+       "total": 10
+      },
+      "R_env": {
+       "context": 1,
+       "total": 1
+      },
+      "R_dep": {
+       "cg2_receivers": 0,
+       "env_mocks": 0,
+       "libraries": 0,
+       "ctor": "not_loaded",
+       "total_runtime": 0
+      },
+      "C_slot": {
+       "rows": 10,
+       "simple": 8,
+       "packed": 2
+      },
+      "A_code_harness": 1,
+      "A_env": {
+       "node_start": 1,
+       "code_set": 1,
+       "library_deploy": 0,
+       "runtime_link_refs": 0,
+       "immutable_patch": 0,
+       "immutable_fixed_patch": 0,
+       "storage_words": 0,
+       "target_balance": 0,
+       "target_nonce": 1,
+       "mock_rounds": null,
+       "ctor_dep_config_required": null
+      },
+      "A_access": {
+       "harness_contract": 0,
+       "exposed_call": 0,
+       "public_entry": 0
+      },
+      "E_src": {
+       "private_patch_lines": 0
+      }
+     },
+     "new": {
+      "layer": "base",
+      "R_input": {
+       "params": 7,
+       "sender": 1,
+       "value": 0,
+       "total": 8
+      },
+      "R_state": {
+       "storage_rows": 10,
+       "immutable_rows": 0,
+       "storage_ref_fields": 0,
+       "total": 10
+      },
+      "R_env": {
+       "context": 1,
+       "total": 1
+      },
+      "R_dep": {
+       "cg2_receivers": 1,
+       "env_mocks": 2,
+       "libraries": 0,
+       "ctor": "not_loaded",
+       "total_runtime": 3
+      },
+      "C_slot": {
+       "rows": 10,
+       "simple": 8,
+       "packed": 2
+      },
+      "A_code_harness": 4,
+      "A_env": {
+       "node_start": 1,
+       "code_set": 4,
+       "library_deploy": 0,
+       "runtime_link_refs": 0,
+       "immutable_patch": 0,
+       "immutable_fixed_patch": 0,
+       "storage_words": 9,
+       "target_balance": 0,
+       "target_nonce": 1,
+       "mock_rounds": 3,
+       "ctor_dep_config_required": null
+      },
+      "A_access": {
+       "harness_contract": 0,
+       "exposed_call": 0,
+       "public_entry": 0
+      },
+      "E_src": {
+       "private_patch_lines": 0
+      }
+     }
+    },
+    "sload_summary": {
+     "old": null,
+     "new": {
+      "n": 21,
+      "target_not_in_case_unwritten": [
+       "0x1",
+       "0x2"
+      ]
+     }
+    },
+    "sloads": {
+     "old": null,
+     "new": [
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x3",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:657:68",
+        "file": "CToken.sol",
+        "line": 32,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb922661e",
+       "next_sstore": {
+        "same_slot": false,
+        "same_stmt": false
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x9",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:735:91",
+        "file": "CToken.sol",
+        "line": 33,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0x0",
+       "next_sstore": {
+        "same_slot": false,
+        "same_stmt": false
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0xa",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:735:91",
+        "file": "CToken.sol",
+        "line": 33,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0x0",
+       "next_sstore": {
+        "same_slot": false,
+        "same_stmt": false
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x7",
+       "written_before": true,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:906:92",
+        "file": "CToken.sol",
+        "line": 37,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0xa",
+       "next_sstore": {
+        "same_slot": false,
+        "same_stmt": false
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x3",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:19080:83",
+        "file": "CToken.sol",
+        "line": 932,
+        "kind": "IfStatement"
+       },
+       "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb922661e",
+       "next_sstore": {
+        "same_slot": false,
+        "same_stmt": false
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x5",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:19173:49",
+        "file": "CToken.sol",
+        "line": 936,
+        "kind": "VariableDeclarationStatement"
+       },
+       "value": "0x10006",
+       "next_sstore": {
+        "same_slot": true,
+        "same_stmt": false
+       }
+      },
+      {
+       "address": "0x0000000000000000000000000000000000010002",
+       "slot": "0x36601675660d59e0a26502a62da9963b50d5c37eaaff98865b172c0bd0571249",
+       "written_before": false,
+       "in_case": false,
+       "by_env_code": true,
+       "stmt": null,
+       "value": "0x0",
+       "next_sstore": null
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x5",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:19316:28",
+        "file": "CToken.sol",
+        "line": 941,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0x10006",
+       "next_sstore": {
+        "same_slot": true,
+        "same_stmt": true
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x3",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:22971:89",
+        "file": "CToken.sol",
+        "line": 1143,
+        "kind": "IfStatement"
+       },
+       "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb922661e",
+       "next_sstore": {
+        "same_slot": false,
+        "same_stmt": false
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x9",
+       "written_before": true,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:23071:108",
+        "file": "CToken.sol",
+        "line": 1148,
+        "kind": "IfStatement"
+       },
+       "value": "0x112a880",
+       "next_sstore": {
+        "same_slot": false,
+        "same_stmt": false
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x6",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:23190:40",
+        "file": "CToken.sol",
+        "line": 1153,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0x10007",
+       "next_sstore": {
+        "same_slot": true,
+        "same_stmt": false
+       }
+      },
+      {
+       "address": "0x0000000000000000000000000000000000010003",
+       "slot": "0xb22911ab374d9d5ed579f4189f2ccbe221a687e63e724bbb9c0be5629f034005",
+       "written_before": false,
+       "in_case": false,
+       "by_env_code": true,
+       "stmt": null,
+       "value": "0x0",
+       "next_sstore": null
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x6",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:23337:40",
+        "file": "CToken.sol",
+        "line": 1159,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0x10007",
+       "next_sstore": {
+        "same_slot": true,
+        "same_stmt": true
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x1",
+       "written_before": false,
+       "in_case": false,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:1345:12",
+        "file": "CToken.sol",
+        "line": 51,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0x0",
+       "next_sstore": {
+        "same_slot": true,
+        "same_stmt": true
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x2",
+       "written_before": false,
+       "in_case": false,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:1367:16",
+        "file": "CToken.sol",
+        "line": 52,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0x0",
+       "next_sstore": {
+        "same_slot": true,
+        "same_stmt": true
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x3",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:1393:20",
+        "file": "CToken.sol",
+        "line": 53,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb922661e",
+       "next_sstore": {
+        "same_slot": true,
+        "same_stmt": true
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x0",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CToken.sol:1425:18",
+        "file": "CToken.sol",
+        "line": 56,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0x1",
+       "next_sstore": {
+        "same_slot": true,
+        "same_stmt": true
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x11",
+       "written_before": false,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CErc20.sol:680:24",
+        "file": "CErc20.sol",
+        "line": 37,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0x10004",
+       "next_sstore": {
+        "same_slot": true,
+        "same_stmt": true
+       }
+      },
+      {
+       "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "slot": "0x11",
+       "written_before": true,
+       "in_case": true,
+       "by_env_code": false,
+       "stmt": {
+        "id": "CErc20.sol:714:40",
+        "file": "CErc20.sol",
+        "line": 38,
+        "kind": "ExpressionStatement"
+       },
+       "value": "0x10001",
+       "next_sstore": null
+      },
+      {
+       "address": "0x0000000000000000000000000000000000010001",
+       "slot": "0xc3fe8ca2aadb3559d86d5846607316f9ec18d2c2eea46bc4b258144b2be9b210",
+       "written_before": false,
+       "in_case": false,
+       "by_env_code": true,
+       "stmt": null,
+       "value": "0x1",
+       "next_sstore": null
+      },
+      {
+       "address": "0x0000000000000000000000000000000000010001",
+       "slot": "0xc3fe8ca2aadb3559d86d5846607316f9ec18d2c2eea46bc4b258144b2be9b211",
+       "written_before": false,
+       "in_case": false,
+       "by_env_code": true,
+       "stmt": null,
+       "value": "0x3c",
+       "next_sstore": null
+      }
+     ]
+    },
+    "sstore_seq": {
+     "old": null,
+     "new": [
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x7",
+       "0xa"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x5",
+       "0x10002"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x9",
+       "0x112a880"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0xa",
+       "0xde0b6b3a7640000"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x6",
+       "0x10003"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x1",
+       "0x0"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x2",
+       "0x0"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x3",
+       "0xf39fd6e51aad88f6f4ce6ab8827279cfffb9226614"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x0",
+       "0x1"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x11",
+       "0x10001"
+      ]
+     ]
+    },
+    "statements": {
+     "old": null,
+     "new": [
+      {
+       "id": "CErc20.sol:561:107",
+       "file": "CErc20.sol",
+       "line": 34,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:657:68",
+       "file": "CToken.sol",
+       "line": 32,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:735:91",
+       "file": "CToken.sol",
+       "line": 33,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:838:58",
+       "file": "CToken.sol",
+       "line": 36,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:906:92",
+       "file": "CToken.sol",
+       "line": 37,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:1010:40",
+       "file": "CToken.sol",
+       "line": 40,
+       "kind": "VariableDeclarationStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:19080:83",
+       "file": "CToken.sol",
+       "line": 932,
+       "kind": "IfStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:19173:49",
+       "file": "CToken.sol",
+       "line": 936,
+       "kind": "VariableDeclarationStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:19233:71",
+       "file": "CToken.sol",
+       "line": 938,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:19316:28",
+       "file": "CToken.sol",
+       "line": 941,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:19356:51",
+       "file": "CToken.sol",
+       "line": 944,
+       "kind": "EmitStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:19418:15",
+       "file": "CToken.sol",
+       "line": 946,
+       "kind": "Return",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:1060:54",
+       "file": "CToken.sol",
+       "line": 41,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:1126:37",
+       "file": "CToken.sol",
+       "line": 44,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:4068:19",
+       "file": "CToken.sol",
+       "line": 200,
+       "kind": "Return",
+       "visits": 2
+      },
+      {
+       "id": "CToken.sol:1173:25",
+       "file": "CToken.sol",
+       "line": 45,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:1210:52",
+       "file": "CToken.sol",
+       "line": 48,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:22921:38",
+       "file": "CToken.sol",
+       "line": 1140,
+       "kind": "VariableDeclarationStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:22971:89",
+       "file": "CToken.sol",
+       "line": 1143,
+       "kind": "IfStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:23071:108",
+       "file": "CToken.sol",
+       "line": 1148,
+       "kind": "IfStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:23190:40",
+       "file": "CToken.sol",
+       "line": 1153,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:23242:83",
+       "file": "CToken.sol",
+       "line": 1156,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:23337:40",
+       "file": "CToken.sol",
+       "line": 1159,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:23389:75",
+       "file": "CToken.sol",
+       "line": 1162,
+       "kind": "EmitStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:23475:15",
+       "file": "CToken.sol",
+       "line": 1164,
+       "kind": "Return",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:1272:62",
+       "file": "CToken.sol",
+       "line": 49,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:1345:12",
+       "file": "CToken.sol",
+       "line": 51,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:1367:16",
+       "file": "CToken.sol",
+       "line": 52,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:1393:20",
+       "file": "CToken.sol",
+       "line": 53,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CToken.sol:1425:18",
+       "file": "CToken.sol",
+       "line": 56,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CErc20.sol:680:24",
+       "file": "CErc20.sol",
+       "line": 37,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      },
+      {
+       "id": "CErc20.sol:714:40",
+       "file": "CErc20.sol",
+       "line": 38,
+       "kind": "ExpressionStatement",
+       "visits": 1
+      }
+     ]
+    },
+    "unimplemented_reached": {
+     "old": null,
+     "new": []
+    }
+   }
+  },
+  {
+   "function_id": "ERC721VaultFactory_c5dd3a1d::ERC721VaultFactory.mint(string,string,address,uint256,uint256,uint256,uint256)",
+   "keys": [
+    "sstore_seq"
+   ],
+   "old_brief": "H ok | normal  | steps 5042 | path e45e68aac0879e36",
+   "new_brief": "H ok | normal  | steps 5042 | path e45e68aac0879e36",
+   "diff": {
+    "sstore_seq": {
+     "old": [
+      [
+       null,
+       "0x3",
+       "0x0"
+      ],
+      [
+       null,
+       "0x4",
+       "0x0"
+      ],
+      [
+       null,
+       "0xd",
+       "0x10002"
+      ],
+      [
+       null,
+       "0x5",
+       "0x10001"
+      ],
+      [
+       null,
+       "0x6",
+       "0xa"
+      ],
+      [
+       null,
+       "0x9",
+       "0x1e"
+      ],
+      [
+       null,
+       "0xa",
+       "0x1e"
+      ],
+      [
+       null,
+       "0x8",
+       "0x93a80"
+      ],
+      [
+       null,
+       "0xe",
+       "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+      ],
+      [
+       null,
+       "0xf",
+       "0x28"
+      ],
+      [
+       null,
+       "0x10",
+       "0x6b20310c"
+      ],
+      [
+       null,
+       "0x2",
+       "0x14"
+      ],
+      [
+       null,
+       "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+       "0x14"
+      ],
+      [
+       null,
+       "0xb2d479aaf7b7764d76b726142f908a5eb85fa5f81cee9912888f70706d604e6e",
+       "0x1e"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x6d00efa09a7071d855bc5fb7d93921fbf02f2c4e3992802f2a9b08050cf48ea8",
+       "0xa44b9f3f5bb8c278c1ee85d8f32517c6efa64b0d"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x1",
+       "0x33"
+      ]
+     ],
+     "new": [
+      [
+       null,
+       "0x3",
+       "0x0"
+      ],
+      [
+       null,
+       "0x4",
+       "0x0"
+      ],
+      [
+       null,
+       "0xd",
+       "0x10002"
+      ],
+      [
+       null,
+       "0x5",
+       "0x10001"
+      ],
+      [
+       null,
+       "0x6",
+       "0xa"
+      ],
+      [
+       null,
+       "0x9",
+       "0x1e"
+      ],
+      [
+       null,
+       "0xa",
+       "0x1e"
+      ],
+      [
+       null,
+       "0x8",
+       "0x93a80"
+      ],
+      [
+       null,
+       "0xe",
+       "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+      ],
+      [
+       null,
+       "0xf",
+       "0x28"
+      ],
+      [
+       null,
+       "0x10",
+       "0x6b20503a"
+      ],
+      [
+       null,
+       "0x2",
+       "0x14"
+      ],
+      [
+       null,
+       "0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722",
+       "0x14"
+      ],
+      [
+       null,
+       "0xb2d479aaf7b7764d76b726142f908a5eb85fa5f81cee9912888f70706d604e6e",
+       "0x1e"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x6d00efa09a7071d855bc5fb7d93921fbf02f2c4e3992802f2a9b08050cf48ea8",
+       "0xa44b9f3f5bb8c278c1ee85d8f32517c6efa64b0d"
+      ],
+      [
+       "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+       "0x1",
+       "0x33"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "function_id": "OracleAbstract_797f360d::OracleAbstract.readQuoteLower(uint256)",
+   "keys": [
+    "E1",
+    "E2",
+    "H",
+    "codeless_calls",
+    "deploy",
+    "depth",
+    "env_calls",
+    "exit",
+    "guard_prefix_len",
+    "guard_revert",
+    "harness",
+    "immutable_unprovided",
+    "in_target_file",
+    "materialize",
+    "mock_dyn_default",
+    "n_steps",
+    "opcodes",
+    "out_of_case_perturb_stat",
+    "path_sig",
+    "prep",
+    "private_patched",
+    "sload_summary",
+    "sloads",
+    "sstore_seq",
+    "statements",
+    "unimplemented_reached"
+   ],
+   "old_brief": "H1_build:harness_compile | None  | steps None | path None",
+   "new_brief": "H ok | normal  | steps 200 | path c8cfdbc4fd807143",
+   "diff": {
+    "E1": {
+     "old": null,
+     "new": true
+    },
+    "E2": {
+     "old": null,
+     "new": true
+    },
+    "H": {
+     "old": {
+      "H1_build": {
+       "ok": false,
+       "reason": "harness_compile",
+       "detail": "Compiling 3 files with Solc 0.8.38\nSolc 0.8.38 finished in 28.21ms\nError: Compiler run failed:\nError (2353): Invalid contract specified in override list: \"IOracle\".\n --> src/__harness__/H.sol:7:35:\n  |\n7 |     function read() external view override(IOracle, OracleAbstract) returns (uint256) { revert(\"__harness_unimplemented:read\"); }\n  |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nNote: This contract: \n --> src/interfaces/IOracle.sol:9:1:\n  |\n9 | interface IOracle {\n  | ^ (Relevant source part starts here and spans across multiple lines).\n\nError (2353): Invalid contract specified in override list: \"IOracle\".\n --> src/__harness__/H.sol:8:50:\n  |\n8 |     function readQuote(uint256 p0) external view override(IOracle, OracleAbstract) returns (uint256) { revert(\"__harness_unimplemented:readQuote\"); }\n  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nNote: This contract: \n --> src/interfaces/IOracle.sol:9:1:\n  |\n9 | interface IOracle {\n  | ^ (Relevant source part starts here and spans across multiple lines).\n"
+      }
+     },
+     "new": {
+      "H1_build": {
+       "ok": true,
+       "reason": null
+      },
+      "H2_materialize": {
+       "ok": true,
+       "reason": null
+      },
+      "H3_execute": {
+       "ok": true,
+       "reason": null
+      },
+      "H4_observe": {
+       "ok": true,
+       "reason": null
+      }
+     }
+    },
+    "codeless_calls": {
+     "old": null,
+     "new": []
+    },
+    "deploy": {
+     "old": null,
+     "new": {
+      "mode": "runtime_setcode",
+      "libraries_linked": 0,
+      "runtime_link_refs": 0,
+      "ctor_inputs": 0,
+      "target_nonce": 1,
+      "empty_block_mined": 1
+     }
+    },
+    "depth": {
+     "old": null,
+     "new": {
+      "distinct": 2,
+      "visits": 2,
+      "distinct_in_target_contract": 2,
+      "distinct_outside": 0,
+      "modifier_distinct": 0
+     }
+    },
+    "env_calls": {
+     "old": null,
+     "new": []
+    },
+    "exit": {
+     "old": null,
+     "new": {
+      "kind": "normal",
+      "return_data": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "guard_prefix_len": {
+     "old": null,
+     "new": 0
+    },
+    "guard_revert": {
+     "old": null,
+     "new": false
+    },
+    "harness": {
+     "old": null,
+     "new": true
+    },
+    "immutable_unprovided": {
+     "old": null,
+     "new": []
+    },
+    "in_target_file": {
+     "old": null,
+     "new": true
+    },
+    "materialize": {
+     "old": null,
+     "new": {
+      "storage_words": 0,
+      "unresolved": [],
+      "same_cell_merged": [],
+      "storage_ref_params": {},
+      "storage_ref_rows": 0,
+      "param_defaulted": [],
+      "param_unused": [],
+      "immutables": [],
+      "immutable_missing": [],
+      "cg2_mocks": {},
+      "cg2_unresolved": [],
+      "cg2_runtime_resolved": [],
+      "cg2_not_called": [],
+      "env_mocks_default": [],
+      "context_unsupported": [],
+      "mock_rounds": 1
+     }
+    },
+    "mock_dyn_default": {
+     "old": null,
+     "new": {
+      "selectors": 0,
+      "skipped": []
+     }
+    },
+    "n_steps": {
+     "old": null,
+     "new": 200
+    },
+    "opcodes": {
+     "old": null,
+     "new": {
+      "target": {
+       "PUSH1": 9,
+       "MSTORE": 2,
+       "CALLVALUE": 1,
+       "DUP1": 7,
+       "ISZERO": 2,
+       "PUSH2": 25,
+       "JUMPI": 7,
+       "JUMPDEST": 23,
+       "POP": 24,
+       "CALLDATASIZE": 2,
+       "LT": 1,
+       "PUSH0": 12,
+       "CALLDATALOAD": 2,
+       "SHR": 1,
+       "PUSH4": 3,
+       "GT": 1,
+       "EQ": 3,
+       "SUB": 3,
+       "DUP2": 8,
+       "ADD": 4,
+       "SWAP1": 12,
+       "SWAP2": 13,
+       "JUMP": 18,
+       "DUP3": 4,
+       "DUP5": 3,
+       "SLT": 1,
+       "DUP6": 1,
+       "SWAP3": 3,
+       "DUP4": 2,
+       "MLOAD": 2,
+       "RETURN": 1
+      },
+      "mock": {},
+      "other": {}
+     }
+    },
+    "out_of_case_perturb_stat": {
+     "old": null,
+     "new": {
+      "disabled": true
+     }
+    },
+    "path_sig": {
+     "old": null,
+     "new": "c8cfdbc4fd807143"
+    },
+    "prep": {
+     "old": {
+      "layer": "spec_only",
+      "R_input": {
+       "params": 1,
+       "sender": 1,
+       "value": 0,
+       "total": 2
+      },
+      "R_state": {
+       "storage_rows": 0,
+       "immutable_rows": 0,
+       "storage_ref_fields": 0,
+       "total": 0
+      },
+      "R_env": {
+       "context": 0,
+       "total": 0
+      },
+      "R_dep": {
+       "cg2_receivers": 0,
+       "env_mocks": 0,
+       "libraries": 0,
+       "ctor": "not_loaded",
+       "total_runtime": 0
+      },
+      "C_slot": {
+       "rows": 0,
+       "unresolved": 0
+      },
+      "A_code_harness": null,
+      "A_env": null,
+      "A_access": null,
+      "E_src": null
+     },
+     "new": {
+      "layer": "base",
+      "R_input": {
+       "params": 1,
+       "sender": 1,
+       "value": 0,
+       "total": 2
+      },
+      "R_state": {
+       "storage_rows": 0,
+       "immutable_rows": 0,
+       "storage_ref_fields": 0,
+       "total": 0
+      },
+      "R_env": {
+       "context": 0,
+       "total": 0
+      },
+      "R_dep": {
+       "cg2_receivers": 0,
+       "env_mocks": 0,
+       "libraries": 0,
+       "ctor": "not_loaded",
+       "total_runtime": 0
+      },
+      "C_slot": {
+       "rows": 0
+      },
+      "A_code_harness": 1,
+      "A_env": {
+       "node_start": 1,
+       "code_set": 1,
+       "library_deploy": 0,
+       "runtime_link_refs": 0,
+       "immutable_patch": 0,
+       "immutable_fixed_patch": 0,
+       "storage_words": 0,
+       "target_balance": 0,
+       "target_nonce": 1,
+       "mock_rounds": 1,
+       "ctor_dep_config_required": null
+      },
+      "A_access": {
+       "harness_contract": 1,
+       "exposed_call": 0,
+       "public_entry": 0
+      },
+      "E_src": {
+       "private_patch_lines": 0
+      }
+     }
+    },
+    "private_patched": {
+     "old": null,
+     "new": false
+    },
+    "sload_summary": {
+     "old": null,
+     "new": {
+      "n": 0,
+      "target_not_in_case_unwritten": []
+     }
+    },
+    "sloads": {
+     "old": null,
+     "new": []
+    },
+    "sstore_seq": {
+     "old": null,
+     "new": []
+    },
+    "statements": {
+     "old": null,
+     "new": [
+      {
+       "id": "oracle/OracleAbstract.sol:884:46",
+       "file": "oracle/OracleAbstract.sol",
+       "line": 71,
+       "kind": "VariableDeclarationStatement",
+       "visits": 1
+      },
+      {
+       "id": "oracle/OracleAbstract.sol:940:17",
+       "file": "oracle/OracleAbstract.sol",
+       "line": 72,
+       "kind": "Return",
+       "visits": 1
+      }
+     ]
+    },
+    "unimplemented_reached": {
+     "old": null,
+     "new": []
+    }
+   }
+  }
+ ]
+}

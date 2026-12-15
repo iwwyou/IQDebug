@@ -1,0 +1,9 @@
+ok   hasRole: 칸 ['ok', 'roles[role].bearer[op]']
+ok   ptr: 칸 ['cfgs[id].amount', 'cfgs[id].key', 'm[cfgs[id].key]', 'r']
+ok   ptr2: 칸 ['cfgs[id + 1].amount', 'cfgs[id].amount', 'r']
+ok   ptrArg: 칸 ['cfgs[id].amount', 'r']
+ok   listLen: 칸 ['accts[a].assets', 'lists[a]', 'r']
+ok   listLen: accts[a].assets 원소 입력 {'dynamic': True, 'length': None, 'leaves': [''], 'leafKinds': {'': {'valueKind': 'interval', 'signed': False, 'bits': 256}}, 'subArrays': {}, 'noFormat': []}
+ok   listLen: lists[a] 원소 입력 {'dynamic': True, 'length': None, 'leaves': [''], 'leafKinds': {'': {'valueKind': 'interval', 'signed': False, 'bits': 256}}, 'subArrays': {}, 'noFormat': []}
+ALL PASS 0
+[proto engine_api] C:\Users\isjeon\AppData\Local\Temp\claude\s\148714511552\scratchpad\i143proto\engine_api.py

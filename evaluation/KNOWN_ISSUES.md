@@ -548,11 +548,15 @@ public 상태변수 getter(본문 없는 자동 함수)는 칸 도출이 따라�
 callee 안(`_cg()` 안 `this.total()`)이면 칸도 감사 기록도 없다(검증 세션 VERIFY_I-2026-12-12-33 권고 1). 회귀 `temp/test_slot_audit.py` cgt 가 지금 동작을 고정한다.
 고칠 방식(getter 를 그 상태변수 읽기로 보고 칸을 낼지, D2-37 요약과 맞출지)은 엔진 실행 의미 확인과 함께 정한다 — `evaluation/SLOT_COVERAGE_DEFINITION.md` §4 한계 5.
 
-### I39. callee 안에서 지역 storage 포인터를 다른 지역 포인터로 묶으면(`Q storage r = p;`) 그 포인터를 거친 접근이 버려진다 (2026-12-12) — ⏸ 보류
+### I39. 지역 storage 포인터를 다른 지역 포인터(의 접근)로 묶으면(`Q storage r = p;`, `R storage r = p.rs[u];`) 그 포인터를 거친 접근이 버려진다 (2026-12-12) — ✅ 2026-12-15
 
 `pointer_bindings` 는 묶음 오른쪽을 진입 이름으로 옮긴다. callee(strict) 에서 오른쪽이 지역 포인터 `p` 면 옮길 수 없고, 뿌리도 정할 수 없어(`uroot_of` 가 상태변수·uroot 파라미터만 본다) 묶음이 빠진다.
 `r.b` 는 칸도 빈칸 표시도 없다 — 감사가 `dropped_storage_ref` 로 잡는다(회귀 `test_slot_audit` alias, LOG_impl I-35 에서 찾음). 대상 함수(깊이 0)에서는 지역 이름을 그대로 적어 이 꼴이 아니다.
 고치려면 포인터 묶음을 포인터의 묶음으로 이어야 한다(D2-30 (b) 의 합집합을 전이적으로). 파일럿·전체 데이터셋 감사에서 건수를 보고 정한다.
+
+(2026-12-15 정정, LOG_impl I-143) 위의 "대상 함수(깊이 0)에서는 이 꼴이 아니다" 는 틀렸다. 깊이 0 에서는 라벨이 지역 이름 그대로(`proposal.receipts[voter]`)라 뿌리 분류가 없어(classify None) 역시 묶음이 빠진다. 감사 v6 의 dropped 19 중 GovernorAlpha 6·GovernorBravoDelegate 4 가 이 꼴(`Proposal storage proposal = proposals[proposalId]; Receipt storage receipt = proposal.receipts[voter];`)이고, 깊이 0 인 _castVote·castVoteInternal 대상도 칸이 없었다. 칸 없는 receipt.hasVoted 를 엔진은 [0,1](⊤)로 읽었다(건전, 입력 자리 없음).
+
+**해결 (2026-12-15, 사용자 결정 "고친다 (추천)", DECISIONS 27-64, LOG_impl I-144).** `pointer_bindings` 가 오른쪽 뿌리가 다른 지역 포인터인 묶음을 미뤄 두었다가 그 포인터의 묶음마다 치환해 다시 옮긴다. 옮길 수 없으면 뿌리 전체 칸(G2)이다. 서로 닿는 순환(`r = p; p = r;`)만 예전처럼 버려짐으로 남아 감사가 잡는다. 회귀 `test_slot_audit` alias(기대값 뒤집음)·gv(깊이 0)·gvc(callee)·gu(G2)·cy(순환). 생성기 d2-b.16.
 
 ### I38. 동적 배열 원소 안의 mapping 은 원소 입력 형식이 받지 못한다 (2026-12-11, 2026-12-11 범위 좁힘 — DECISIONS 27-25) — ⏸ 보류
 

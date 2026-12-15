@@ -1,0 +1,29 @@
+80a81,85
+> # (B-2026-12-15-16) EVM 규칙 고정. anvil 은 --hardfork 가 없으면 블록 시각으로 규칙을 고른다(anvil 1.9.0 실측, chain id 1·56 같음):
+> # 벽시계(2026) 시각이면 Osaka 라 예전 실행은 모두 Osaka 규칙이었다. 기준 블록 시각을 1700000000(2023-11)으로 고정하면 Cancun 이전
+> # 규칙이 되어 solc 0.8.38(forge 기본 evmVersion osaka) 코드의 MCOPY 가 invalid opcode 가 된다(ERC721VaultFactory.mint 의
+> # new TokenVault, 첫 스모크). 그래서 규칙을 시각과 떼어 osaka 로 명시한다 — 하네스 빌드의 evmVersion 이자 예전 실행이 실제로 받은 규칙이다.
+> EVM_HARDFORK = "osaka"
+1344c1349
+<                  genesis_timestamp=BASE_BLOCK_TIMESTAMP - GENESIS_GAP) as anvil:
+---
+>                  genesis_timestamp=BASE_BLOCK_TIMESTAMP - GENESIS_GAP, hardfork=EVM_HARDFORK) as anvil:
+1355c1360,1361
+<                            "base_block_timestamp": BASE_BLOCK_TIMESTAMP, "genesis_timestamp": BASE_BLOCK_TIMESTAMP - GENESIS_GAP}
+---
+>                            "base_block_timestamp": BASE_BLOCK_TIMESTAMP, "genesis_timestamp": BASE_BLOCK_TIMESTAMP - GENESIS_GAP,
+>                            "hardfork": EVM_HARDFORK}
+231c231,232
+<     def __init__(self, port=None, chain_id=None, manual_mining=False, no_code_size_limit=False, genesis_timestamp=None):
+---
+>     def __init__(self, port=None, chain_id=None, manual_mining=False, no_code_size_limit=False, genesis_timestamp=None,
+>                  hardfork=None):
+235c236,238
+<         anvil 1.9.0 실측: 그 뒤 블록은 정하지 않으면 genesis + 지난 벽시계 초이고, evm_setNextBlockTimestamp 는 직전 블록보다 작은 값을 거부한다."""
+---
+>         anvil 1.9.0 실측: 그 뒤 블록은 정하지 않으면 genesis + 지난 벽시계 초이고, evm_setNextBlockTimestamp 는 직전 블록보다 작은 값을 거부한다.
+>         hardfork: EVM 규칙(anvil --hardfork, B-2026-12-15-16). 주지 않으면 anvil 은 블록 시각으로 규칙을 고른다 — 실측: genesis 를
+>         1699913600 으로 두면 MCOPY(Cancun)·CLZ(Osaka)가 invalid opcode, 벽시계(2026)면 둘 다 유효."""
+244a248,249
+>         if hardfork is not None:
+>             self.extra += ["--hardfork", hardfork]

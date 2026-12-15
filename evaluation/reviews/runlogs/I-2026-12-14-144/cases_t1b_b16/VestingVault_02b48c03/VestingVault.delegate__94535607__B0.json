@@ -1,0 +1,284 @@
+{
+ "case_id": "VestingVault_02b48c03::VestingVault.delegate(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90|Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/VestingVault.sol|VestingVault|4559:885:5",
+ "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/VestingVault.sol",
+ "file": "norm_sources/VestingVault_02b48c03/vaults/VestingVault.sol",
+ "contract": "VestingVault",
+ "function": "delegate",
+ "sig": "delegate(address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "_to",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "_getMapping: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._getMapping line 62`",
+   "_loadAndUnpack: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadAndUnpack line 316`",
+   "_loadBounds: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadBounds line 363`",
+   "_setBounds: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._setBounds line 347`",
+   "load: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History.load line 46`",
+   "mappingAddressToGrantPtr: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VestingVaultStorage.mappingAddressToGrantPtr line 43`",
+   "mappingAddressToUnit256ArrayPtr: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.mappingAddressToUnit256ArrayPtr line 115`",
+   "push: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History.push line 107`",
+   "uint256Ptr: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.uint256Ptr line 71`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_to": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 12,
+  "unmatched_why": {
+   "not_direct": 12
+  },
+  "early_return": 4,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "libraries/History.sol",
+      "line": 137,
+      "src": "libraries/History.sol:2215:50"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "vaults/VestingVault.sol",
+      "line": 365,
+      "src": "vaults/VestingVault.sol:7889:66"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "vaults/VestingVault.sol",
+      "line": 368,
+      "src": "vaults/VestingVault.sol:7964:109"
+     }
+    },
+    {
+     "why": [
+      "bitop:<<",
+      "branchy_call",
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "libraries/History.sol",
+      "line": 79,
+      "src": "libraries/History.sol:936:40"
+     }
+    },
+    {
+     "why": [
+      "bitop:<<",
+      "branchy_call",
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "libraries/History.sol",
+      "line": 79,
+      "src": "libraries/History.sol:936:40"
+     }
+    }
+   ],
+   "arith": {
+    "total": 18,
+    "unresolved": 17,
+    "signed": 1
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_to": "direct",
+   "msg.sender": "direct"
+  },
+  "unknown": [
+   "_getMapping: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._getMapping line 62`",
+   "_loadAndUnpack: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadAndUnpack line 316`",
+   "_loadBounds: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadBounds line 363`",
+   "_setBounds: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._setBounds line 347`",
+   "load: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History.load line 46`",
+   "mappingAddressToGrantPtr: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VestingVaultStorage.mappingAddressToGrantPtr line 43`",
+   "mappingAddressToUnit256ArrayPtr: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.mappingAddressToUnit256ArrayPtr line 115`",
+   "push: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History.push line 107`",
+   "uint256Ptr: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.uint256Ptr line 71`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8+dirty",
+  "slot_fingerprint": "2cb3f3ea934b68ee",
+  "source_sha256": {
+   "interfaces/IERC20.sol": "38e5f66587c37d41ffe28c09d367a07a4a681de76846bd351ac68a0818098456",
+   "interfaces/IVotingVault.sol": "beae4902ba233995477e47d603821bf47e4625439bca4899c35b56eeb898ac07",
+   "libraries/History.sol": "c6f49582797f8cf3909f57cb7e298a46bd175c5461466e9f01c8444491f76747",
+   "libraries/Storage.sol": "5a05525efbec1bcf45947e8a7cb9f0fe940f7ba90f1ad25d2229d85698eec623",
+   "libraries/VestingVaultStorage.sol": "b22f587a1f104cc3067722fa9fa4417e229ea0ab748b5f9cefc492faa4445cb1",
+   "vaults/VestingVault.sol": "3934c637c8fa89538f8bf74408b8eac2174d69214f81d6981417860c913054d9"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "pointer",
+  "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VestingVaultStorage.mappingAddressToGrantPtr line 43` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 "
+ },
+ "yul_static": [
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._getMapping line 62",
+   "_getMapping"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadAndUnpack line 316",
+   "_loadAndUnpack"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadBounds line 363",
+   "_loadBounds"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._setBounds line 347",
+   "_setBounds"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History.load line 46",
+   "load"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History.push line 107",
+   "push"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.mappingAddressToUnit256ArrayPtr line 115",
+   "mappingAddressToUnit256ArrayPtr"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.uint256Ptr line 71",
+   "uint256Ptr"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `VestingVaultStorage.mappingAddressToGrantPtr line 43",
+   "mappingAddressToGrantPtr"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "pointer"
+}

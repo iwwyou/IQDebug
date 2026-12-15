@@ -5110,3 +5110,233 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 반환 0 은 readQuoteLower 가 부르는 `_readAll` 이 본문 없는 virtual(`{}`)이라 (0, 0) 을 돌려주기 때문이다. 원문 그대로의 동작이다.
 3. 다음: 엔진 차례는 구현 세션 생성기 회귀((B)) → baseline tuning_v4 전체 재생성·이전 판 비교 → 고친 하네스로 tv4 재실행·바뀐 함수만 다시 판정.
 4. 상태: 기록 항목(검증 세션에 결과 알림). 엔진·anvil 없음.
+
+## B-2026-12-15-12 — tv4 재생성 신호(생성기 d2-b.15·하네스 (A)), b14 판 보존, tuning_v4 다시 생성 시작
+
+1. 신호(검증 세션): 생성기 d2-b.15(DECISIONS 27-63, 수신자가 호출 전에 다시 쓰인 상태 변수인 꼴)와 하네스 (A) 고침이 aaedf77 "261215 0505 push" 로 커밋·push 됐다. 구현 세션 I-140~142 통과(t1b 150·파일럿 100 에서 바뀐 함수는 ArthController.setETHGMUOracle receiver_address a2 → a1 하나, CErc20.initialize 는 a1). 엔진 코드는 3d9ab37 그대로, deps 지문 e32a4ad4ff28 그대로. 순서는 (3) 보존·재생성·케이스 비교 → (4) tv4 재실행·함수별 비교. 공유 끝 시간이라 shared_measure 표시 없음.
+2. 시작 전 확인(05:06–05:07)
+   - HEAD aaedf77d7a60, 추적 파일 변경 0. python·anvil·forge·solc 0, 여유 메모리 약 7.2 GB.
+   - gen_sweep 의 _git_check(aaedf77d7a60, 경로 22 개 dirty 0)·_deps_check(e32a4ad4ff28, 415) 통과. base_point VERSION d2-b.15, gen_cases VERSION d2-a.17.
+3. b14 판 보존: tuning/cases_tuning_v4 → tuning/cases_tuning_v4_b14(manifest b84b5562df33 그대로, 118 항목), 옆 파일 .gen.log·.gen.start·.gen.end 도 같은 이름으로 옮겼다.
+   - 케이스 폴더는 git 이 추적하지 않는다. .gen.log·.gen.start·.gen.end 세 파일은 추적 파일이라, 커밋 때 옛 이름이 지워지고 새 생성의 같은 이름 파일로 바뀌며 _b14 이름 세 파일이 새로 생긴다.
+   - 이전 tv4 실행 결과(results/exec/tv4.*)의 meta 는 옛 경로 ../tuning/cases_tuning_v4 를 적고 있다. 그 실행의 입력은 이제 cases_tuning_v4_b14 에 있다.
+4. 재생성(저장소 뿌리, 백그라운드, 05:07:06 시작): `gen_cases.py --boundary --defs evaluation/baselines/tuning/tuning_v4.defs.txt --out evaluation/baselines/tuning/cases_tuning_v4 --commit aaedf77d7a60a8ab583c448b73e7976f7ad989a8 --timeout 1800`, env PYTHONIOENCODING=utf-8·IQDEBUG_SOLC_DIR=evaluation/solc·IQDEBUG_GEN_FUNC_TIMEOUT=1200. 목록·명령은 B-15-06 과 같고 --commit 만 다르다.
+5. 다음: 생성이 끝나면 b14 판과 케이스 단위로 비교한다(정의 id 별 case 파일 sha256, 다르면 바뀐 칸). 그다음 harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v4.json --cases ../tuning/cases_tuning_v4 --first 150 --no-perturb --out tv4b15` 로 다시 돌리고 tv4 와 함수별로 비교한다.
+6. 상태: 기록 항목(생성 중).
+
+## B-2026-12-15-13 — tuning_v4 d2-b.15 생성 끝, b14 판과 케이스 비교: CErc20.initialize 수신자 하나만 바뀜, tv4b15 실행 시작
+
+1. 생성(B-15-12 4): 05:07:06–05:20:56, 종료 코드 0. 끝난 뒤 엔진 프로세스 0.
+   - 결과 tuning/cases_tuning_v4: manifest afce3f917918, gen.log d5b23d8a45c4.
+   - summary: generator d2-b.15, engine_commit aaedf77d7a60, stage ok 150, invalid 0, completeness full 77·partial 49·unsupported 24, engine_check ok 137·yul_unsupported 13. b14 판과 같다.
+2. 케이스 비교: runlogs/B-2026-12-15-12/cmp_cases.py 1025a944a188(LF) → cmp_cases_b14_b15.json 34bd9d03a23a.
+   - 짝짓기는 폴더 안 상대 경로, 판 표시(generator.version·generator.engine_commit·base_point.version)는 뺀다. 스크립트를 b14 판 자기 자신과 돌려 150 같음을 먼저 확인했다.
+   - 처음 돌렸을 때 150 건 모두 base_point 가 달랐다. 하위 필드를 세어 보니 150 건 모두 version(d2-b.14 → d2-b.15) 하나뿐이라, 이 필드를 판 표시로 빼도록 스크립트를 고쳐 다시 돌렸다(위 해시가 고친 판).
+   - 결과: 같음 149, 바뀜 1, 한쪽에만 있음 0. manifest summary(generator·engine_commit·generated·evaluate_time_s 제외)·cases·invalid 차이 0.
+   - 바뀐 케이스: CErc20.initialize 의 externals 한 행(CG2, `EIP20Interface(underlying).totalSupply()`, 값 60)에서 receiver_address 가 a4 → a1 로 바뀌었다. 나머지 필드(selector·값·args)는 같다. a1 은 파라미터 underlying_ 의 주소다(검증 세션 기대와 같음).
+   - ArthController.setETHGMUOracle(I-140~142 에서 바뀐 다른 함수)은 tv4 표본에 없다.
+3. tv4 재실행(엔진 차례 (4)): 05:21 에 harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v4.json --cases ../tuning/cases_tuning_v4 --first 150 --no-perturb --out tv4b15` 를 백그라운드로 시작했다. 로그 results/exec/tv4b15.log. 하네스 판 case_v2 fb3868453d09·exec_record 5b94db100058·run_exec_v2 551b76eb9e10·stop_causes af530cf102d2·common 50096fa4d71f. 이전 tv4 결과는 이름을 바꾸지 않고 그대로 둔다.
+4. 실행 비교 도구: runlogs/B-2026-12-15-12/cmp_runs.py f2c7a207baad(LF). function_id 로 짝짓고 sec_function·harness_version·inject_plan 을 뺀 모든 키를 비교한다. tv4 자기 자신과 돌려 150 같음을 확인했다.
+5. 상태: 기록 항목(실행 중).
+
+## B-2026-12-15-14 — tv4b15 실행 끝, tv4 와 함수별 비교(바뀜 3), 판정 22 건 이어 쓰기, 블록 시각 미고정 발견
+
+1. 실행(B-15-13 3): 05:21–05:34, done 760.6 s, 종료 코드 0. 끝난 뒤 엔진 프로세스 0.
+   - 결과 results/exec/tv4b15.jsonl 12b4846feef5, meta b7de78867484, log 1b3eb44f82f5.
+2. tv4 와 함수별 비교: `cmp_runs.py results/exec/tv4.jsonl results/exec/tv4b15.jsonl` → runlogs/B-2026-12-15-12/cmp_runs_tv4_tv4b15.json eaaf3cbed669. 같음 147, 바뀜 3, 한쪽에만 있음 0.
+   - OracleAbstract.readQuoteLower: H1_build harness_compile → H1–H4 ok, exit normal, n_steps 200. 하네스 (A) 고침의 효과이고 스모크(B-15-11)와 같다.
+   - CErc20.initialize: H2_materialize cg2_receiver_mismatch → H1–H4 ok, exit normal, n_steps 4086. 생성기 (B) 고침(수신자 a4 → a1)의 효과다.
+   - ERC721VaultFactory.mint: sstore_seq 한 원소만 다르다(H·exit·n_steps 5042·path_sig 같음). 16 개 쓰기 중 10 번째, 새로 만든 금고 계약의 slot 0x10 에 쓴 값이 0x6b20310c → 0x6b20503a 다. 두 값은 유닉스 시각 2026-12-15 03:10:20 과 05:23:22 로, 각 실행 때의 벽시계 시각이다(차 7,982 초).
+     원인: mint 가 `new` 로 만드는 ERC721TokenVault 의 생성자 `lastClaimed = block.timestamp;`(ERC721TokenVault.sol 109 행)다. 케이스 context 는 비어 있다. 엔진은 대상 함수 밖에서 만드는 계약의 생성자를 입력 칸으로 보지 않는다. 그래서 하네스는 덮을 값이 없고, block.timestamp 는 anvil 최신 블록의 값(벽시계)이 된다(case_v2 552–554 행의 evm_mine 블록).
+3. 블록 시각 미고정의 범위(tv4b15 150 함수): 실행 opcode 에 TIMESTAMP·NUMBER 가 있는데 케이스 context 에 그 칸이 없는 함수는 이 하나다(TIMESTAMP 1 회, opcode 구분 other = 대상·mock 밖 코드). 대상 코드가 읽는 블록 값은 모두 케이스가 덮었다.
+   - 영향: 멈춤 분류·경로는 같고, 기록된 storage 값만 실행 시각에 따라 달라진다. 같은 입력을 다시 돌려도 결과 파일이 바이트 단위로 같지 않다는 재현성 약점이다.
+   - 이 판(tv4b15)에서는 처리하지 않는다. 판단 요청은 아래 5 에 적는다.
+4. 판정 이어 쓰기(27-45 (아), --carry 규칙)
+   - `stop_causes.py --run tv4b15 --evidence`(stop-causes-4 af530cf102d2) → runlogs/B-2026-12-15-13/tv4b15_evidence/evidence.json d949ec6ff0d6. 손 판정 대상 22, 원문 못 찾음 0.
+   - `--carry-run tv4` 는 쓰지 못했다. tv4 meta 의 케이스 경로 ../tuning/cases_tuning_v4 에 이제 d2-b.15 판이 있어, 도구가 manifest sha256 불일치로 멈춘다(옳은 멈춤). B-15-12 3 에서 b14 판을 옮긴 결과다.
+   - 대신 같은 판단을 직접 확인했다: tv4 증거(B-15-08 acedf3b66e78)와 tv4b15 증거의 케이스 목록 22 가 같고, 케이스별 내용(exit 꼴·문장 원문·감싼 함수·케이스 입력·기준점·sloads·env_calls)이 모두 같다. 최상위에서 다른 것은 run·manifest_sha256·generator·jsonl_sha 뿐이다. 입력이 바뀐 케이스(CErc20.initialize)는 22 건에 없다.
+   - 스크립트 runlogs/B-2026-12-15-13/make_tv4b15_final.py 04952d33aa19(LF): 위 세 조건을 assert 로 확인하고, labels_tv4_final(a162fcb96be8)의 22 판정에 carried_from "tv4" 만 더한다. 새 판정 0, 그래서 evidence 해시 교환할 새 판정도 없다.
+   - 출력 labels_tv4b15_final.json e03413666d4c.
+5. 최종 집계: `stop_causes.py --run tv4b15 --labels …/labels_tv4b15_final.json --out runlogs/B-2026-12-15-13/tv4b15_classes` → classes.jsonl d33b9370c7aa, summary.json 10d5ad9c401c.
+   - 분포: normal 114, ①a 4, ①b 7, ② 6, ③ 3, ⑥ 1, ⑦ 8, ⑧ 7(합 150, 손 판정 22·자동 14).
+   - tv4 대비 normal +2, ⑦ −2. 남은 H 실패 8 은 알려진 것이다(unimplemented_reached 7, RewardsManager._deposit storage_ref_param_external 1).
+6. 판단 요청(검증 세션, 필요하면 사용자)
+   - (가) 블록 시각 미고정(3): 결정을 묻는다. 지금 규모는 tv4 150 중 1 함수, 분류 영향 0 이다. 대안은 셋이다.
+     ① 그대로 두고 기록만 한다. 실행 기록에 latest_block timestamp 가 이미 남는다(case_v2 1515 행).
+     ② 하네스가 기본 블록(case_v2 554 행 evm_mine) 전에 evm_setNextBlockTimestamp 로 고정 값을 놓는다. 케이스가 덮지 않은 시각이 실행마다 같아진다. 하네스 판이 바뀌므로 이미 돈 결과와는 시각 값이 다르다.
+     ③ 비교 도구에서 생성 계약 쪽 쓰기 값만 무시한다(근본 수정 아님).
+     baseline 판단은 ② 다. 세 도구 비교와 재현 목록에 같은 입력이면 같은 기록이 필요하다. 다만 고정 값을 무엇으로 할지(0 이 아닌 상수 등)와 언제 넣을지는 결정이 필요하다.
+   - (나) 새 결함 종류로 셀지: tv4b15 는 tv4 를 다시 돌린 것이라 연속 0 batch 계수는 그대로 0 이다. 셀지 말지는 tv5 계수 전에 정하면 된다.
+7. 상태: 검증 요청(1–5), 판단 요청(6). 엔진·anvil 없음.
+
+## B-2026-12-15-15 — 검증 회신 기록(B-15-12~14 통과), 블록 문맥 고정 고침((가) ②): 기준 블록 시각·prevrandao 고정, override 인코딩·적용 확인
+
+1. 검증 회신(VERIFY_B-2026-12-15-12.md 5699a58969b4): B-15-12·13·14 통과.
+   - 따로 대조한 결과: 케이스는 같음 149, 바뀜 1. 실행에서 멈춤 꼴이 바뀐 함수는 2, 그 밖 차이는 mint sstore_seq[10][2] 하나. evidence 22 차이 0. 분포 합 150.
+   - 검증 세션 결정 (가): ② 로 고친다. 고정 값은 생성기 기본 문맥과 같은 1700000000. 근거는 C-23 재현 목록(같은 입력 = 같은 기록)과 RQ2 같은 환경이고, 케이스가 주지 않은 block.timestamp 는 IQDebug 에서 ⊤ 라 건전성이 깨지지 않는다. 다른 블록 필드도 두 실행에서 다르면 같이 고정한다.
+   - 검증 세션 결정 (나): 새 결함 종류로 센다. 연속 수는 이미 0 이고, tv5 를 이 고침 뒤에 뽑는다.
+   - 순서: (i) before 복사 → 고침 → 검증 요청, (ii) 회신 뒤 mint 1 함수 두 번 실행, (iii) tv4 전체 재실행·tv4b15 비교.
+2. 어느 블록이 대상의 블록 값을 정하는가(코드·실측)
+   - 대상 호출은 debug_traceCall(tx, "latest", blockOverrides) 이다. 케이스가 덮지 않은 블록 값은 최신 블록에서 온다. 최신 블록은 deploy_runtime 이 마지막에 캐는 빈 블록(case_v2 옛 554 행 evm_mine)이다. 라이브러리가 있으면 그 앞에 배포 블록이 하나씩 더 있다(link_creation → send_and_mine).
+   - 실측: tv4 plan 의 exec_env block.timestamp 1797271714 = latest_block.timestamp 0x6b2030a2, block.number 1. 던질 anvil 에서도 탐침 값이 최신 블록 시각·mixHash 와 같다.
+3. 두 실행에서 다른 블록 필드(tv4 대 tv4b15 plan 147 개의 exec_env·latest_block 대조)
+   - block.timestamp 122 함수(나머지 25 는 케이스가 시각을 줌), block.prevrandao 147 함수 전부, latest_block.timestamp 147. basefee·gaslimit·coinbase·number·chainid·gasprice·origin 은 같다.
+   - 이 셋은 예전에도 알려져 있었다(VERIFY_B-2026-12-13-88 §4, shadow_run.ENV_FIELDS). 다만 plan 비교에서 빼는 것으로만 다뤘고, 실행 결과 자체가 달라지는 경우는 이번 mint 가 처음이다.
+4. anvil 1.9.0 실측(던질 anvil, 엔진 없음)
+   - --timestamp G 로 띄우면 genesis = G 이고, 그 뒤 블록은 정하지 않으면 G + 지난 벽시계 초다. genesis 블록 hash 는 G 가 같으면 같다(mixHash 0).
+   - evm_setNextBlockTimestamp 는 직전 블록보다 작은 값을 거부한다. 그래서 genesis 를 벽시계로 두고 1700000000 을 놓을 수 없다.
+   - prevrandao 를 정하는 RPC 가 없다(anvil_setPrevRandao·hardhat_setPrevRandao = Method not found). blockOverrides random 은 먹는다.
+   - override 인코딩: random·coinbase 는 고정 길이(32·20 바이트)만 받는다. 짧은 16 진("0x1")은 "odd number of digits" 로 거부된다. 예전 block_overrides 는 hex(int(v)) 라 케이스가 block.prevrandao·difficulty·coinbase 를 주면 H3 RPC 오류가 났을 것이다.
+   - difficulty override 는 0x44 에 닿지 않는다(병합 뒤 0x44 = PREVRANDAO).
+   - baseFee override 는 gasPrice 0 호출에서 0 으로 바뀐다(하네스는 gasPrice 0). gasLimit·time·number override 는 먹는다.
+   - 지금까지 모든 케이스 묶음(cases_b·b9·b10·b11·v2, tuning v1b·v2·v3·v4·v4_b14)의 context 에 prevrandao·difficulty·coinbase·basefee·gaslimit 는 0 건이다. 그래서 위 세 인코딩 문제는 아직 결과에 나타나지 않았다. 생성기 기본 문맥(make_cases.CONTEXT)에는 basefee·difficulty·prevrandao 가 있어, 그 값을 읽는 함수가 나오면 나타난다.
+5. 고침(before = runlogs/B-2026-12-15-15/before/ 세 파일, 적용 스크립트 apply_edits.py b3912374654c, diff harness.diff ac0fed6ec157 — 더한 줄 78, 지운 줄 6)
+   - common.py 50096fa4d71f → f6678784364a(LF): Anvil(genesis_timestamp=) → `--timestamp`.
+   - case_v2.py fb3868453d09 → 5da6db82c6f2(CRLF, 1,799 행)
+     - 상수 BASE_BLOCK_TIMESTAMP 1700000000, GENESIS_GAP 86400, BASE_PREVRANDAO 1, OV_PROBE_FIELD. 머리 주석에 근거를 적었다.
+     - anvil 을 genesis = BASE − GENESIS_GAP 으로 띄운다. 라이브러리 블록은 pin_next_block_time 으로 직전 블록 + 1 초, 기준 블록은 BASE 로 캔다. 캔 뒤 시각이 BASE 가 아니면 H2 base_block_timestamp_mismatch 로 멈춘다.
+     - 케이스 context 가 prevrandao(·difficulty)를 주지 않으면 ov["random"] = 32 바이트 1. 기록 필드 block_harness_default. 기준 실행·mock 라운드·섭동·plan·탐침이 모두 같은 ov 를 쓴다.
+     - block_env_check: H2 를 ok 로 두기 직전에 같은 from·value·ov 로 탐침을 불러, 놓은 override 가 실행 환경에 들어갔는지 대조한다. 어긋나면 H2 block_override_not_applied(지금 알려진 경우 baseFee). 스냅샷 안에서 탐침을 놓고 되돌린다.
+     - deploy 기록에 base_block_timestamp·genesis_timestamp.
+   - exec_record.py 5b94db100058 → fd48c6a9be79(CRLF): block_overrides 가 coinbase 를 20 바이트, random 을 32 바이트로 쓴다. block.difficulty 를 random 으로 놓는다. difficulty·prevrandao 가 다른 값으로 함께 오면 ValueError 를 낸다. 16 진이 아닌 문자열은 예전대로 그대로 넘긴다.
+6. 점검(엔진 없음, 던질 anvil 하나): runlogs/B-2026-12-15-15/check_block_ctx.py 10fe5aceb141 → check_block_ctx.out cd7858cde518, 18/18 PASS.
+   - 인코딩 8: random·coinbase 길이, 수량 칸 짧은 16 진, chainid·msg.value 제외, difficulty→random, 같은 값 허용·다른 값 거부, 빈 context.
+   - anvil 10: genesis 시각, 라이브러리 블록 genesis+1·+2, 기준 블록 1700000000, block_env_check 통과(random 만 / time·number·coinbase·gasLimit), baseFee 는 H2 block_override_not_applied, 탐침 코드 남지 않음, 안쪽 스냅샷 되돌린 뒤 바깥 스냅샷 되돌리기 성공·상태 복원, 덮지 않은 실행 시각 = 1700000000·prevrandao = 1.
+7. 영향과 남는 것
+   - plan 의 block 이 이제 늘 random 을 담는다. inject_v2 는 plan.block 이 아니라 exec_env 를 기대값으로 쓰므로 도구 쪽 주입 시도는 같다. W2 의 prevrandao 수단 없음(TOOL_NO_MEANS)은 그대로다.
+   - 이전 판 결과와 비교하면 덮지 않은 시각을 읽는 함수의 값이 1700000000 으로 바뀐다. 생성기 기준점은 이미 1700000000 을 가정하므로(make_cases.CONTEXT) 엔진 판단과 더 가까워진다. 멈춤 꼴이 바뀌는 함수는 (iii) 에서 다시 판정한다.
+   - 남는 비결정: 라이브러리 배포 블록과 기준 블록의 hash 는 mixHash(무작위)에 달려, BLOCKHASH(이전 블록)는 라이브러리가 있을 때 실행마다 다를 수 있다. tv4b15 에서 BLOCKHASH 를 실행한 함수는 0, 라이브러리를 쓴 함수는 8 이다. 기록만 한다.
+   - baseFee: 케이스가 block.basefee 를 주면 이제 H2 로 명시적으로 멈춘다(예전엔 조용히 0). gasPrice 를 올려 맞추는 길은 sender 잔고·tx.gasprice 와 얽혀 이번 범위 밖이다. 지금 케이스 0 건이라, 나타나면 그때 결정을 묻는다.
+8. 상태: 검증 요청(2–7). 엔진 0, anvil 0(던질 anvil 은 점검 끝에 닫힘).
+
+## B-2026-12-15-16 — 검증 회신 기록(B-15-15 통과), (ii) 첫 mint 실행이 시각 고정 때문에 바뀐 EVM 규칙을 드러냄 → anvil hardfork 명시(osaka), mint 두 번 같은 기록
+
+1. 검증 회신(B-15-15): 통과, 보정 없음(회신을 기록으로 삼음). 지문 case_v2 5da6db82c6f2·exec_record fd48c6a9be79·common f6678784364a·harness.diff ac0fed6ec157·check 10fe5aceb141·.out cd7858cde518 같음. (ii) mint 두 번 → (iii) tv4 전체. (iii) 에서는 기준 시각이 약 1.78e9 → 1.7e9 로 바뀌어 시각을 읽는 함수(timestamp 가 달랐던 122 함수가 후보)의 결과가 바뀔 수 있다. 멈춤 꼴이 바뀐 함수만 다시 손 판정하고 evidence 해시를 먼저 보낸다.
+2. (ii) 첫 시도(05:47, case_v2 5da6db82c6f2): `run_exec_v2.py … --only runlogs/B-2026-12-15-16/only_vault_mint.txt(8eb4e5f04cda) --out tv4_blkfix_mint1·2`.
+   - 두 번 모두 exit revert(cause target_on_env_value), 문장 2 개(36·38 행), n_steps 1894 였다. tv4b15 는 normal(문장 7) 이었다. 결과 tv4_blkfix_mint1.jsonl e6b8f3a127ee·mint2 23ccb87ffe2a 는 증거로 남긴다.
+   - 38 행 `new TokenVault(...)` 앞에서 대상 프레임이 REVERT 없이 끝났다(opcode 기록: 대상 CREATE 0·REVERT 0, other 0).
+3. 원인 찾기(던질 anvil, 엔진 없음)
+   - 코드 크기·initcode 크기 한도는 아니다. blockOverrides 가 있어도 25,000 B 런타임·50,000 B initcode CREATE 가 된다.
+   - 실패한 실행의 plan(prestate·tx·block)을 다시 놓고 돌렸다(replay_mint_plan.py aa84d7d0f60e → .out 9ed83efc5eeb).
+     - 기준 시각 1700000000 이면 random 유무와 상관없이 `invalid opcode`(gas 30,000,000 전부)다.
+     - 시각을 고정하지 않거나 --hardfork osaka 를 주면 CREATE 가 실행된다. 재현은 실패한 실행이 건드린 계정만 놓아 뒤에서 revert 한다.
+   - hf_probe.py 4d2842ce20ad → .out 090532d651ec: anvil 은 --hardfork 가 없으면 블록 시각으로 EVM 규칙을 고른다.
+     - 벽시계(2026)·chain 1 과 chain 56: CLZ(Osaka)·MCOPY(Cancun) 유효.
+     - genesis 1699913600·chain 1: 둘 다 invalid opcode.
+     - --hardfork osaka 를 주면 genesis 1699913600 에서도 둘 다 유효.
+   - 결론: 예전 실행은 벽시계 시각 덕분에 Osaka 규칙이었다. 시각을 2023-11 로 고정하자 Cancun 이전 규칙이 되어 solc 0.8.38 코드의 MCOPY 가 무효가 됐다. 시각과 EVM 규칙이 묶여 있던 또 하나의 숨은 의존이다.
+   - 하네스 빌드 evmVersion(work/*/exec_v2 build-info 400 개): osaka 304(solc 0.8.38), 그 밖 istanbul·berlin·london 은 옛 solc 빌드다.
+4. 고침(before = runlogs/B-2026-12-15-16/before/ 두 파일 = B-15-15 판, apply_edits.py 4882007d6750, diff harness.diff 463869b98d81 — 더한 줄 15, 지운 줄 4)
+   - common.py f6678784364a → 141a284dc6ba(LF): Anvil(hardfork=) → `--hardfork`.
+   - case_v2.py 5da6db82c6f2 → c48b4f24ebe4(CRLF): 상수 EVM_HARDFORK = "osaka"(근거 주석: 하네스 빌드 evmVersion 이자 예전 실행이 실제로 받은 규칙). 기준 anvil 을 hardfork=EVM_HARDFORK 로 띄우고, deploy 기록에 hardfork 를 남긴다.
+   - 점검 check_hardfork.py 512dbbe3e5de → .out f49ca209c7b0: 4/4 PASS(osaka 에서 CLZ·MCOPY 유효, hardfork 를 빼면 둘 다 무효인 대조). check_block_ctx 다시 실행 → .out cd7858cde518(B-15-15 와 바이트 같음, 18/18).
+5. (ii) 다시(05:59, case_v2 c48b4f24ebe4·common 141a284dc6ba): `--out tv4_hf_mint1·2`, 둘 다 종료 코드 0, exit normal, 문장 7, mocks 2.
+   - 결과 tv4_hf_mint1.jsonl 403a546017a8(meta f0632af875af)·mint2 ded1b6ffdafb.
+   - 두 실행 비교 cmp_mint1_mint2.json b6264678dd90: 같음 1(시간·판 필드 제외). inject_plan sha256 도 같고 plan 내용도 같다.
+   - sstore_seq[10] = [대상 밖, 0x10, 0x6553f100] 이 두 번 같다(0x6553f100 = 1700000000). exec_env 는 timestamp 1700000000·number 1·prevrandao 1, latest_block 은 (0x1, 0x6553f100).
+   - tv4b15 대비 다른 키는 sstore_seq(그 값 하나), block_harness_default, deploy(새 기록 필드)뿐이다. 멈춤 꼴은 같다.
+6. 다음: 검증 회신 뒤 (iii) tv4 전체를 c48b4f24ebe4 로 다시 돌린다(`--out tv4hf`). EVM 규칙 고정은 (ii) 를 돌린 뒤 생긴 하네스 변경이라 (iii) 전에 검증을 받는다.
+7. 상태: 검증 요청(2–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-17 — 검증 회신 기록(B-15-16 통과), (iii) tv4hf: 멈춤 꼴 바뀜 0·시각 영향 1(mint), 판정 22 이어 쓰기, 도구 주입 실행의 EVM 규칙 확인
+
+1. 검증 회신(B-15-16): 통과, 보정 없음(회신을 기록으로 삼음). 지문 case_v2 c48b4f24ebe4·common 141a284dc6ba·diff 463869b98d81·hf_probe 090532d651ec·check_hardfork f49ca209c7b0·check_block_ctx_rerun cd7858cde518·mint1 403a546017a8·mint2 ded1b6ffdafb 같음. 덧붙일 설명 하나(아래 2)와 도구 주입 실행의 규칙 확인(아래 6)을 요청받았다.
+2. replay_mint_plan 재현이 osaka 에서도 "execution reverted" 인 까닭: 재현은 실패한 실행(tv4_blkfix_mint1)의 plan prestate 를 그대로 놓았다. 그 prestate 는 실패 전까지 건드린 계정만 담는다(대상·mock 0x10002·sender·0x0). 두 번째 mock 0x10001(42 행 safeTransferFrom 수신자)과 새 금고 계약의 칸이 없다. 그래서 재현에서는 CREATE 뒤 42 행이 코드 없는 주소를 불러 revert 한다. 실제 하네스는 mock 라운드 3 에서 0x10001 을 놓는다. tv4_hf_mint1 의 prestate 에는 0x10001(코드 550 B)과 금고 계약(칸 14)이 있고, 결과는 normal 이다.
+3. (iii) 실행(06:01:25 시작, done 775.8 s, 종료 코드 0, 끝난 뒤 엔진 프로세스 0): harness 폴더에서 `run_exec_v2.py --sample ../tuning/tuning_v4.json --cases ../tuning/cases_tuning_v4 --first 150 --no-perturb --out tv4hf`, case_v2 c48b4f24ebe4·common 141a284dc6ba·exec_record fd48c6a9be79·run_exec_v2 551b76eb9e10·stop_causes af530cf102d2.
+   - 결과 results/exec/tv4hf.jsonl c4cc31af63be, meta 9c8983eced49, log fa37da9ad0f5.
+4. tv4b15 와 비교
+   - cmp_runs.py → runlogs/B-2026-12-15-17/cmp_runs_tv4b15_tv4hf.json 2222219ca684: 같음 1, 바뀜 149. 바뀐 149 의 대부분은 새 기록 필드 때문이다.
+   - 나누기 classify_tv4hf.py 48112eafecea → classify_tv4b15_tv4hf.json c0682fd092a6. 새 기록 필드(block_harness_default, deploy 의 base_block_timestamp·genesis_timestamp·hardfork)만 다른 함수는 149 다.
+   - 그 밖에 다른 함수는 1 이다. ERC721VaultFactory.mint 의 sstore_seq(slot 0x10 값 0x6b20503a → 0x6553f100) 하나다.
+   - 멈춤 꼴(H 첫 실패·exit kind·panic_code·error_string·revert_location·cause)이 바뀐 함수는 0 이다.
+   - 기준 시각 변화의 영향 표시: 두 실행 중 하나라도 TIMESTAMP 를 실행했고 케이스 context 에 block.timestamp 가 없는 함수는 1 이다(mint). timestamp 가 달랐던 122 함수 가운데 나머지 121 은 시각을 읽지 않았다.
+5. 판정 이어 쓰기(공식 --carry)
+   - `stop_causes.py --run tv4hf --evidence --carry runlogs/B-2026-12-15-13/labels_tv4b15_final.json --carry-run tv4b15` → tv4hf_evidence/evidence.json 44e82a14226f. n 22, carried 22, inputs_changed 0, n_to_judge 0. 이번에는 tv4b15 meta 의 케이스 경로가 같은 d2-b.15 판이라 도구로 이을 수 있었다.
+   - 증거 내용은 tv4b15 증거와 같다(carried 표시 필드만 다름).
+   - make_tv4hf_final.py aa4bf90d930c: carried·inputs_changed·carried_label 이 판정 파일과 같은지 assert 로 확인한다. 출력 labels_tv4hf_final.json 07e84748b94b(새 판정 0). 새로 판정할 것이 없어 evidence 해시 교환도 없다.
+   - 최종 집계 tv4hf_classes: classes.jsonl d33b9370c7aa(tv4b15 와 바이트 같음), summary.json d347ab19c284. 분포 normal 114, ①a 4, ①b 7, ② 6, ③ 3, ⑥ 1, ⑦ 8, ⑧ 7.
+6. 도구 주입 실행의 EVM 규칙(검증 요청 5): 기준 시각 1700000000 에서 CLZ(Osaka)·MCOPY(Cancun)를 실행해 본다.
+   - W1(forge test, inject_v2.w1 과 같은 foundry.toml 꼴): tool_hf_w1.py 0897d25cc196 → .out 61ae75182a06. vm.warp(1700000000)·vm.prevrandao(1) 뒤 둘 다 실행된다. forge config evm_version = osaka 다. 규칙은 시각이 아니라 설정 evm_version 으로 정해진다.
+   - W2(anvil + cast call, w2 와 같은 anvil 옵션): tool_hf_w2.py ad59d073fe90 → .out 01f5ad42b9d4. hardfork 없이도 --block.time 1700000000 에서 둘 다 실행된다. anvil 이 genesis(시작 때 벽시계) 시각으로 규칙을 정하고, cast 의 시각 override 는 규칙을 바꾸지 않는다. 같은 까닭으로 예전 하네스에서 케이스가 시각을 준 함수(blockOverrides time)도 Osaka 류 규칙이었다. tv4hf 에서 멈춤 꼴이 바뀐 함수가 0 인 것과 맞다.
+   - W3b(Hardhat 3, HH_CONFIG 꼴·initialDate = 목표 시각 − 번호 − 3600): tool_hf_w3b.py e92f3be647ad → .out b3fb8543f45a(작업 폴더 harness/work/_hf_probe_B-2026-12-15-17). 블록 1·시각 1700000000 에서 둘 다 실행된다(Hardhat 기본 hardfork osaka).
+   - 결론: 세 도구와 기준 실행이 모두 Osaka 류 규칙이다. 기준 시각 1700000000·prevrandao 1 은 exec_env 로 도구에 넘어가고, W1·W3b 는 그대로 넣고, W2 는 prevrandao 수단이 없다(TOOL_NO_MEANS, 그대로).
+   - 남는 차이: W2 는 아직 hardfork 를 명시하지 않아, 규칙이 W2 를 돌리는 날의 벽시계로 정해진다(지금은 Osaka 와 EVM 이 같은 Bpo1, inject_v2 534–535 주석). 기준 실행은 이제 "osaka" 명시다. 같은 이유로 W2 anvil 에도 --hardfork osaka 를 주는 것을 제안한다(inject_v2.w2 한 줄, 판단 요청).
+7. 상태: 검증 요청(2–6), 판단 요청(6 의 W2 hardfork 명시). 엔진 0, anvil 0.
+
+## B-2026-12-15-18 — 검증 회신 기록(B-15-17 통과), W2 hardfork 명시(탐침은 신호 대기), Bpo1→osaka 기록·blob opcode 0, tuning_v5 뽑음
+
+1. 검증 회신(B-15-17): 통과, 보정 없음(회신을 기록으로 삼음).
+   - 따로 대조한 결과: 멈춤 꼴이 바뀐 함수 0, sstore_seq 가 다른 함수는 mint 하나. deploy.hardfork osaka(기록 없는 1 행은 배포 전 H1 storage_ref_param_external). carry evidence 44e82a14226f·classes d33b9370c7aa 같음.
+   - 검증 세션 결정: W2 anvil 에 --hardfork osaka 를 준다. 근거는 기준 실행·W1·W3b 와 같은 규칙, 그리고 실행 날짜에 따라 규칙이 바뀌지 않게 하려는 것이다.
+   - 정정(검증 세션, 바로 뒤): 엔진 차례를 구현 세션 국소 재현(slot dropped 19)에 줬다. W2 탐침(anvil)은 신호 뒤에 돌리고, 지금은 코드 고침과 목록 뽑기만 한다.
+2. W2 고침(before = runlogs/B-2026-12-15-18/before/inject_v2.py 38e4a738896b, diff inject_v2.diff 3b4468f87adf)
+   - inject_v2.py 38e4a738896b → d3f481643c1a(CRLF).
+   - 상수 W2_HARDFORK = "osaka" 를 TOOL_NO_MEANS 아래에 둔다. inject_v2 는 case_v2 를 import 하지 않으므로 값을 따로 두고, 두 값이 같은지는 점검이 본다.
+   - w2() 의 anvil 을 hardfork=W2_HARDFORK 로 띄운다(근거 주석 포함).
+   - 점검 check_w2_hardfork.py 279f5e69f8b5 의 정적 부분(엔진·anvil 없음) → check_w2_hardfork_static.out 5be94c3415b7, 2/2 PASS. W2_HARDFORK == case_v2.EVM_HARDFORK == "osaka" 이고, w2() 소스가 hardfork=W2_HARDFORK 로 anvil 을 띄운다.
+   - --probe 부분(anvil 하나: 명령줄 --hardfork osaka, --block.time 1700000000 에서 CLZ·MCOPY 실행)은 검증 세션 신호 뒤 돌린다.
+3. 기록: 기준 실행의 EVM 규칙은 예전 Bpo1 이었고 이제 osaka 다.
+   - 예전에는 anvil 1.9.0 이 --hardfork 없이 벽시계(2026) 시각으로 규칙을 골랐다(inject_v2 534–535 주석, B-15-16 hf_probe). Bpo1 은 EVM 이 Osaka 와 같고, blob 관련 값(blob 기본 수수료 매개변수 등)만 다르다.
+   - 데이터셋 정적 세기(엔진 없음): evaluation/Dataset/norm_sources 의 .sol 2,387 파일(폴더 416)에서 blobhash·blobbasefee(대소문자 무시, "blob" 전체 검색 포함)는 0 건이다. 하네스가 만드는 H.sol 305 개에서도 0 건이다. inject_v2 의 "blob" 은 W1 생성 코드의 bytes 변수 이름이다(opcode 아님).
+   - 따라서 BLOBHASH·BLOBBASEFEE 를 읽는 함수는 없고, Bpo1→osaka 변화는 결과에 영향이 없다.
+4. tuning_v5 뽑기(엔진 없음): baselines 폴더에서 `tuning/draw_tuning.py --n 5 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json tuning/tuning_v2.json tuning/tuning_v3.json tuning/tuning_v4.json --exclude-defs sealed/exclude_confirm.txt`. draw_tuning 8983baa5960b 그대로이고, tuning_v4 규칙에 앞 묶음 v4 를 더했다.
+   - tuning/tuning_v5.json sha256 52c016adad4b21904a1aff7feed6c341f9e08d04b2656d5503b3d4d78d3fe16d
+   - sealed/tuning_v5.sealed.json sha256 1a9ba5565141e64470b7ef0c47b6cbdadb48e5a068437d0f38db41afaabcac4c(봉인)
+   - tuning/tuning_v5.defs.txt sha256 657a47749fe3920e5b5aa185d401a420cc9714ff8274e5403a03d0b71e6191c4(LF 150 줄, json functions 순서 그대로)
+   - seed 1354872983 = int(sha256("IQDebug tuning_v5")[:8], 16)(json 의 seed 와 같음을 다시 셈).
+   - 모양 채움 0, 무작위 150. 최종 덮음: A12 7, A15 29, A28 6, A34 11, A35 11, A36 4, B7 12. 이번 묶음 안 모양 함수는 A12 2·A15 9·A34 1·A35 2·B7 2 다.
+5. 자체 점검(엔진 없음): 150 함수, 중복 0. sweep_defs_v1 밖 0, 파일럿·v1b·v2·v3·v4·exclude_confirm 과 겹침 0. 확인 묶음은 sweep_defs_v1 의 여집합이라 겹침 0(confirm_v1.json 은 열지 않음). 109 타깃(정의 id 의 파일 경로 기준, v4 는 같은 기준으로 116), 같은 타깃 최대 2(json max_per_tid_in_batch 2 와 같음).
+   - 점검 중 처음에는 정의 id 첫 칸(저장소)으로 세어 "49 타깃·최대 21" 이 나왔다. 기준을 잘못 잡은 것이라 파일 경로로 다시 셌다.
+   - 목록은 구현 세션에 직접 주지 않는다.
+6. 다음: 구현 세션 국소 재현이 끝나고 검증 세션 신호가 오면 (1) W2 탐침(--probe) → (2) tuning_v5 생성 → 실행 순서다. 생성 명령은 B-15-12 4 와 같은 꼴(--defs tuning_v5.defs.txt, --out cases_tuning_v5, --commit 그때 HEAD)이다.
+7. 상태: 검증 요청(2–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-19 — 검증 회신 기록(B-15-18 통과), W2 탐침(anvil 한 번) 5/5, tv5 생성은 보류
+
+1. 검증 회신(VERIFY_B-2026-12-15-18.md): 통과, 보정 없음.
+   - W2 diff 3b4468f87adf 는 상수와 anvil 인자 한 줄뿐이다.
+   - blob 0 파일은 검증 세션이 다시 셌다.
+   - tuning_v5 는 scratchpad 에서 같은 인자로 다시 뽑아 json 52c016adad4b·sealed 1a9ba5565141 이 바이트까지 같다. seed·겹침 0·109 타깃·최대 2·defs 순서·LF·최종 덮음도 확인됐다.
+2. 신호(검증 세션, 06:22): 구현 세션 국소 재현이 끝났다(엔진 0). W2 탐침만 돌리고 tv5 생성은 아직 하지 않는다.
+   - 까닭: 구현 세션이 slot dropped 19 의 원인(engine_api 포인터 묶음이 포인터를 거침)과 고칠 안을 내 사용자 결정을 묻는 중이다.
+   - 고치면 슬롯 도출이 바뀌어 생성기 출력이 달라진다. 그래서 tv5 는 그 뒤에 뽑아야 세 묶음 동안 생성기 불변 규칙을 지킨다.
+   - 고치기로 하면 baseline 차례로 정적 슬롯 점검 재sweep(2,503, 약 75 분)이 들어갈 수 있다.
+3. W2 탐침(06:23:57–06:23:59, 시작 전 엔진 프로세스 0, 끝난 뒤 anvil 0): `check_w2_hardfork.py baselines/harness --probe`(279f5e69f8b5, inject_v2 d3f481643c1a) → runlogs/B-2026-12-15-18/check_w2_hardfork_probe.out b3bb8db6de8a, 5/5 PASS.
+   - 정적 2: W2_HARDFORK == case_v2.EVM_HARDFORK == "osaka", w2() 가 hardfork=W2_HARDFORK 로 anvil 을 띄운다.
+   - anvil 명령줄: --chain-id 1 --disable-code-size-limit --hardfork osaka --gas-limit 30000000 --block-base-fee-per-gas 0(w2 와 같은 옵션).
+   - cast call --block.time 1700000000 --block.number 1 에서 CLZ 반환 0xff(= clz(1) = 255, 바른 값), MCOPY 실행 성공.
+4. 다음: 검증 세션 커밋 → slot dropped 19 결정·고침에 따라 (재sweep) → tv5 생성(그때 HEAD) → 실행. 그때까지 엔진·anvil 없음.
+5. 상태: 검증 요청(3).
+
+## B-2026-12-15-20 — 검증 회신 기록(B-15-19 통과), slot dropped 19 결정 대기
+
+1. 검증 회신(13:33 받음, 회신 메시지를 기록으로 삼음): B-2026-12-15-19 통과, 보정 없음. 탐침 출력 b3bb8db6de8a 의 5/5 PASS, anvil 명령줄의 --hardfork osaka, 시각 1700000000 에서 CLZ 0xff·MCOPY 실행이 확인됐다.
+2. slot dropped 19: 검증 세션이 사용자에게 설명을 더 드리는 중이라 결정이 아직이다. 그때까지 엔진·anvil 을 쓰지 않는다.
+3. 커밋은 결정 뒤에 검증 세션이 한 번에 한다(B-15-12..20 과 미커밋 하네스·결과·runlogs 포함).
+4. 다음: 결정·고침에 따라 (정적 슬롯 점검 재sweep 2,503, 약 75 분) → tv5 생성(그때 HEAD) → 실행. 모두 신호를 받은 뒤.
+5. 상태: 기록만(검증 요청 없음). 엔진 0, anvil 0.
+
+## B-2026-12-15-21 — 사용자 결정 기록(slot dropped 19 고침), 재sweep 실행·비교 스크립트 미리 씀(엔진 없음) — 검증 요청
+
+1. 사용자 결정(검증 세션 전달, 2026-12-15 06:5x 검증 세션 창): slot dropped 19 의 포인터 묶음 문제를 "고친다(추천)". 별명의 별명도 끝까지 따라가 상태 변수 칸을 만든다(engine_api 약 45 줄, 코어 아님). 생성기 판 올리기·영향 함수 재생성·2,503 칸 점검 재실행이 따르고, tuning_v5 는 그 뒤에 만든다.
+2. 순서(검증 세션): 구현 세션 고침·시험·250 비교 → 검증 → 검증 세션 커밋 → baseline 정적 슬롯 점검 재sweep(2,503, slot_audit 판은 그때 정함, 약 75 분) → 검증 → tv5 생성·실행. 재sweep 은 11:00 공유 시간에 걸칠 수 있어 시작 시각은 검증 세션이 판단한다. 그때까지 엔진·anvil 없음.
+3. 미리 쓴 것(evaluation/reviews/runlogs/B-2026-12-15-21/, 모두 LF)
+   - pre_check.py 649c37179901: 엔진을 돌리지 않는 사전 점검. --out 이 이미 있음, --commit ≠ HEAD, 엔진 경로(Parser·Analyzer·Interpreter·Domain·Utils·Dependencies·engine_api.py)와 slot_audit.py 의 import 폐포 .py 의 미추적·미커밋 변경, deps 415 빌드의 StaleBuild·읽기 실패 중 하나라도 있으면 exit 1. HEAD·slot_audit sha·AUDIT_VERSION·폐포 파일 sha·엔진 지문을 JSON 으로 남긴다.
+     - 폐포는 import 를 따라 자동으로 정한다(gen_sweep _gen_closure 와 같은 방식, 손 목록 아님). 지금 9 파일: compile_survey·f0_measure·make_cases·normalize_source·slot_audit·storage_paths·verify_normalize·z3_plan, 그리고 temp/test_nav_symmetry.py(f0_measure 287 행 함수 안 import).
+   - run_sweep.sh c13b49103cc2: 인자 <AUDIT 판> <HEAD 앞자리> <기록 폴더>. pre_check 통과·AUDIT_VERSION 일치를 확인한 뒤 B-2026-12-14-49 3 과 같은 명령(`slot_audit.py --defs evaluation/baselines/sealed/sweep_defs_v1.txt`, IQDEBUG_SOLC_DIR=evaluation/solc)을 출력 이름만 evaluation/baselines/sealed/slot_audit_<판>_sweep.json 으로 바꿔 돌린다. start·end·stdout(끝에 exit)·out.sha256 을 기록 폴더에 남긴다.
+   - cmp_audit.py b9651bd67f40: v6 sweep(951f1b2db578)과 새 결과를 definition_id 로 짝지어 비교. 정의 id 집합이 다르면 멈춘다. 함수마다 status·칸 수(slots)·kind 별 기록 수·dropped/covered_refs/spurious/runtime_unsupported 기록 집합(열쇠 kind·fn·text, detail 만 바뀐 것은 따로 셈)을 본다. dropped 19(B-14-51 목록 81dc6f715a34)는 함수마다 기록 수 옛/새와 sweep_v2 completeness 별 cleared/left 를 센다. 정의 id 가 든 세부는 sealed/ 로, 수만 든 사본은 runlogs 로 쓴다.
+   - 한계: 감사 결과에는 칸 이름 목록이 없고 칸 수만 있다. 그래서 "칸이 바뀐 함수" 는 칸 수가 바뀐 함수다. 칸 이름이 바뀌고 수가 같으면 이 비교로는 안 보인다(생성기 쪽 250 비교·재생성 비교가 덮을 일).
+4. 자체 시험(엔진 없음)
+   - cmp_audit 를 v6 와 v6 자신으로 돌림: 바뀐 함수 0, dropped 19 기록 202 → 202, completeness full 10·partial 1·unsupported 8 모두 left. 수 사본 selftest_cmp_v6_v6_counts.json 2c264329d6ed(definition_id 0 건).
+   - pre_check 를 지금 HEAD aaedf77 로 돌림: exit 1, 오류 "커밋되지 않은 변경: M engine_api.py" 하나(구현 세션이 고치는 중이라 바른 멈춤). slot_audit 84851af9eef7·v6, 엔진 지문 e32a4ad4ff28, deps 415·stale 0·missing 0. 출력 selftest_pre_check.out 5d412d46d97b. 시험용 출력 파일은 만들어지지 않았다.
+   - 참고: deps 엔진 지문은 engine_api.py 를 덮지 않는다(engine_api 가 바뀐 지금도 stale 0). 그래서 engine_api 고침 뒤 deps 재빌드는 필요 없고, 실행 코드와 커밋의 일치는 pre_check 의 git 검사가 맡는다.
+   - 같은 때 git 상 evaluation/Dataset/base_point.py 도 미커밋 변경(구현 세션 작업)이다. slot_audit 폐포에는 없지만 tv5 생성 전 _git_check 가 잡는다.
+5. 다음: 신호를 받으면 `bash evaluation/reviews/runlogs/B-2026-12-15-21/run_sweep.sh <판> <HEAD> evaluation/reviews/runlogs/<그때 B번호>` → cmp_audit → 2,503 기준 요약 보고.
+6. 상태: 검증 요청(3–4). 엔진 0, anvil 0.
+
+## B-2026-12-15-22 — 검증 회신 기록(B-15-21 통과), 사용자 결정: 재sweep·tv5 는 20:00 이후
+
+1. 검증 회신(회신 메시지를 기록으로 삼음): B-2026-12-15-21 통과, 보정 없음. 스크립트 셋(pre_check 649c37179901·run_sweep c13b49103cc2·cmp_audit b9651bd67f40)과 자체 시험 둘(v6↔v6 바뀜 0·dropped 202→202, 미커밋 변경 시 pre_check exit 1)이 확인됐다. "칸 바뀜 = 칸 수 변화" 한계 기록에 동의, dropped 19 cleared/left 와 kind 수 변화로 충분하다.
+2. 사용자 결정(검증 세션 전달, 2026-12-15 13:4x): "시험만 지금, 나머지 밤 (추천)". 회귀 시험과 250 개 비교(40–60 분, 한 프로세스)만 지금 구현 세션이 돌리고, 2,503 칸 점검 재sweep 과 tuning_v5 는 20:00 이후에 돌린다.
+3. 순서: 구현 세션 엔진 시험 → 검증 → 검증 세션 커밋 → 20:00 이후 baseline 재sweep(약 75 분, run_sweep.sh) → 검증 → tv5 생성·실행. 그때까지 엔진·anvil 없음.
+4. 상태: 기록 항목(검증 요청 없음). 엔진 0, anvil 0.

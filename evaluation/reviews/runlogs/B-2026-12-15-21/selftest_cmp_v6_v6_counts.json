@@ -1,0 +1,115 @@
+{
+ "inputs": {
+  "old": [
+   "evaluation/baselines/sealed/slot_audit_v6_sweep.json",
+   "951f1b2db578dd3a53f75e127015cd6450a00ec4d0043fe58ab15a38cbb22681"
+  ],
+  "new": [
+   "evaluation/baselines/sealed/slot_audit_v6_sweep.json",
+   "951f1b2db578dd3a53f75e127015cd6450a00ec4d0043fe58ab15a38cbb22681"
+  ],
+  "dropped19": [
+   "evaluation/reviews/runlogs/B-2026-12-14-51/slot_audit_dropped_19.json",
+   "81dc6f715a3489f447f73bcf8ed8390b5e7ba645d0734275111249c82b355fe8"
+  ]
+ },
+ "summary_old_new": {
+  "audit_version": [
+   "v6",
+   "v6"
+  ],
+  "functions": [
+   2503,
+   2503
+  ],
+  "status": [
+   {
+    "ok": 2503
+   },
+   {
+    "ok": 2503
+   }
+  ],
+  "functions_with_dropped": [
+   19,
+   19
+  ],
+  "dropped_records": [
+   {
+    "dropped_storage_ref": 202
+   },
+   {
+    "dropped_storage_ref": 202
+   }
+  ],
+  "records": {
+   "container": [
+    647,
+    647
+   ],
+   "covered_by_runtime_unsupported": [
+    552,
+    552
+   ],
+   "dropped_storage_ref": [
+    202,
+    202
+   ],
+   "entry_eq": [
+    546,
+    546
+   ],
+   "ireturn": [
+    1883,
+    1883
+   ],
+   "param_root": [
+    124,
+    124
+   ],
+   "slot": [
+    6849,
+    6849
+   ],
+   "spurious_binding": [
+    387,
+    387
+   ],
+   "via_call": [
+    2751,
+    2751
+   ],
+   "via_storage_call": [
+    1,
+    1
+   ],
+   "whole": [
+    232,
+    232
+   ],
+   "write_no_read": [
+    412,
+    412
+   ]
+  }
+ },
+ "per_function": {
+  "changed_outside_dropped19": 0,
+  "functions": 2503,
+  "functions_changed": 0
+ },
+ "kind_record_delta": {},
+ "dropped19": {
+  "functions": 19,
+  "cleared": 0,
+  "reduced": 0,
+  "same_or_more": 19,
+  "dropped_records_old": 202,
+  "dropped_records_new": 202,
+  "by_completeness": {
+   "full:left": 10,
+   "partial:left": 1,
+   "unsupported:left": 8
+  }
+ }
+}

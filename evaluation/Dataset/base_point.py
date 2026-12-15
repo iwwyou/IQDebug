@@ -30,7 +30,10 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.15"  # d2-b.15 (2026-12-15, 생성기 결함 수정 — 검증 세션 전달 tuning_v4 하네스 H2 cg2_receiver_mismatch, LOG_impl I-140, DECISIONS 27-63):
+VERSION = "d2-b.16"  # d2-b.16 (2026-12-15, 사용자 결정 "고친다 (추천)", 검증 세션 전달, LOG_impl I-143·I-144, DECISIONS 27-64):
+#   슬롯 도출(engine_api pointer_bindings)이 지역 storage 포인터를 다른 지역 포인터(의 접근)에 묶는 꼴을 전이적으로 옮긴다 — 생성기 코드는 그대로이고
+#   케이스의 칸이 바뀐다(GovernorAlpha/Bravo `Receipt storage receipt = proposal.receipts[voter];` 의 receipt.hasVoted 등이 칸이 된다).
+# d2-b.15 (2026-12-15, 생성기 결함 수정 — 검증 세션 전달 tuning_v4 하네스 H2 cg2_receiver_mismatch, LOG_impl I-140, DECISIONS 27-63):
 #   외부 호출 수신자 식의 뿌리 상태 변수가 호출 전에 대상 몸(callee 포함) 안에서 다시 쓰이면 진입 저장값으로 풀지 않는다 — `v = e;` 의 e 로 풀 수 있으면 그 주소,
 #   아니면 receiver_address 없음(CErc20.initialize `underlying = underlying_; EIP20Interface(underlying).totalSupply();`).
 # d2-b.14 (2026-12-14, 사용자 결정 "제안한대로 해줘", 검증 세션 전달, LOG_impl I-120, DECISIONS 27-62):

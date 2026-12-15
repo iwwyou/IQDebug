@@ -1,0 +1,18 @@
+== direct
+  slots: [('Param', 'voter', 'address'), ('Param', 'pid', 'interval'), ('StateVar', 'proposals[pid].forVotes', 'interval')]
+  audit kinds: ['dropped_storage_ref', 'slot'] | dropped: ['receipt.hasVoted', 'receipt']
+  termination: both
+  require node line 24 may_fail may_fail {'receipt': '→ proposals[1].receipts[symbolicAddress 7]'}
+  require node line 24 may_fail None {'proposals[1].receipts[AddressSet({7})].hasVoted': '[0,1]', 'proposals[1].receipts[AddressSet({7})].support': '[0,1]', 'proposals[1].receipts[AddressSet({7})].votes': '[0,79228162514264337593543950335]', 'receipt': '→ proposals[1].receipts[symbolicAddress 7]'}
+== viaCall
+  slots: [('Param', 'voter', 'address'), ('Param', 'pid', 'interval'), ('StateVar', 'seen', 'interval'), ('StateVar', 'proposals[pid].forVotes', 'interval')]
+  audit kinds: ['dropped_storage_ref', 'slot'] | dropped: ['receipt.hasVoted', 'receipt']
+  termination: both
+  callee 69fcc596f64d#0#G._cast may_fail may_fail {'receipt': '→ proposals[receipt\x1e2a38fdcc550.k0].receipts[receipt\x1e2a38fdcc550.k1]', 'receipt\x1e2a38fdcc550.k0': '[1,1]', 'receipt\x1e2a38fdcc550.k1': 'address({7})'}
+  callee 69fcc596f64d#0#G._cast may_fail None {'proposals[1].receipts[AddressSet({7})].hasVoted': '[0,1]', 'proposals[1].receipts[AddressSet({7})].support': '[0,1]', 'proposals[1].receipts[AddressSet({7})].votes': '[0,79228162514264337593543950335]', 'receipt': '→ proposals[receipt\x1e2a38fdcc550.k0].receipts[receipt\x1e2a38fdcc550.k1]', 'receipt\x1e2a38fdcc550.k0': '[1,1]', 'receipt\x1e2a38fdcc550.k1': 'address({7})'}
+== flat
+  slots: [('Param', 'voter', 'address'), ('Param', 'pid', 'interval'), ('StateVar', 'proposals[pid].receipts[voter].hasVoted', 'bool')]
+  audit kinds: ['slot'] | dropped: []
+  termination: revert_only
+  require node line 34 may_fail may_fail {'proposals[1].receipts[AddressSet({7})].hasVoted': '[1,1]', 'proposals[1].receipts[AddressSet({7})].support': '[0,1]', 'proposals[1].receipts[AddressSet({7})].votes': '[0,79228162514264337593543950335]', 'receipt': '→ proposals[1].receipts[symbolicAddress 7]'}
+  require node line 34 may_fail None {'proposals[1].receipts[AddressSet({7})].hasVoted': '⊥', 'proposals[1].receipts[AddressSet({7})].support': '⊥', 'proposals[1].receipts[AddressSet({7})].votes': '⊥', 'receipt': '→ ⊥'}

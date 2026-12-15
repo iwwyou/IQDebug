@@ -1,0 +1,501 @@
+{
+ "case_id": "CGUToken_cfa677fd::CGUToken.transferFrom(address,address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-CGU/CGUToken0x747D74dB20cc422F39ab54EDB2A3Ce21f3C98AF1|Hacken-CGU/CGUToken0x747D74dB20cc422F39ab54EDB2A3Ce21f3C98AF1/contracts/CGUToken.sol|CGUToken|2108:511:0",
+ "target": "Hacken-CGU/CGUToken0x747D74dB20cc422F39ab54EDB2A3Ce21f3C98AF1/contracts/CGUToken.sol",
+ "file": "norm_sources/CGUToken_cfa677fd/CGUToken.sol",
+ "contract": "CGUToken",
+ "function": "transferFrom",
+ "sig": "transferFrom(address,address,uint256)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "sender",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "recipient",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "amount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_allowances[a1][sender]",
+   "index_sources": [
+    "sender",
+    "msg.sender"
+   ],
+   "slot": "_allowances[sender][msg.sender]",
+   "value": 20,
+   "storage": {
+    "slot": "0xd8e83105e760dd12da4cf6dc4ee4b432f9cee625ed3e2a3dfedd779c38fae40e",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "locks[a1].timestamp",
+   "index_sources": [
+    "sender"
+   ],
+   "slot": "locks[sender].timestamp",
+   "value": 1,
+   "storage": {
+    "slot": "0x2315feaa6f79c5eeee7b098c1c9b27884f1f765b1aac939e32698d1a80bcd4d9",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[a1]",
+   "index_sources": [
+    "sender"
+   ],
+   "slot": "_balances[sender]",
+   "value": 30,
+   "storage": {
+    "slot": "0x277f2759c19cdb97863dac98977b01cba0c3b6f2f06472e14d69a092e0176ba9",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_balances[a2]",
+   "index_sources": [
+    "recipient"
+   ],
+   "slot": "_balances[recipient]",
+   "value": 40,
+   "storage": {
+    "slot": "0xa5055fe4d73a41a77e5c4ac4ff6278b061aed5e0af67eed5d5d85e8b37e9a496",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "locks[a1].amount",
+   "index_sources": [
+    "sender"
+   ],
+   "slot": "locks[sender].amount",
+   "value": 50,
+   "storage": {
+    "slot": "0x2315feaa6f79c5eeee7b098c1c9b27884f1f765b1aac939e32698d1a80bcd4d8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [
+  {
+   "slot": "_allowances[sender][_msgSender()]",
+   "entry_key": "_allowances[sender][msg.sender]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "amount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "_allowances[sender][msg.sender]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "locks[sender].timestamp",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "CGUToken.sol",
+      "line": 34,
+      "src": "CGUToken.sol:887:282"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_balances[sender]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "_balances[recipient]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "locks[sender].amount",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "sender": {
+   "t": "address",
+   "id": 65537
+  },
+  "recipient": {
+   "t": "address",
+   "id": 65538
+  },
+  "amount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "_allowances[sender][msg.sender]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "locks[sender].timestamp": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "_balances[sender]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_balances[recipient]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "locks[sender].amount": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "locks[sender].timestamp": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "CGUToken.sol",
+     "line": 34,
+     "src": "CGUToken.sol:887:282"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "locks[sender].timestamp",
+    "kept": 1,
+    "wanted": 1700000001,
+    "where": {
+     "file": "CGUToken.sol",
+     "line": 56,
+     "src": "CGUToken.sol:1794:70"
+    }
+   }
+  ],
+  "unmatched": 4,
+  "unmatched_why": {
+   "not_direct": 1,
+   "slot_vs_slot": 2,
+   "context_fixed": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 5,
+   "soft_sat": 5,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "CGUToken.sol",
+      "line": 37,
+      "src": "CGUToken.sol:1065:93"
+     }
+    }
+   ],
+   "arith": {
+    "total": 2,
+    "unresolved": 2,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct",
+   "recipient": "direct",
+   "sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8+dirty",
+  "slot_fingerprint": "5145d3189dc097de",
+  "source_sha256": {
+   "CGUToken.sol": "0c2b6223ebfcd10c2a9e1e90003fc444d0e5a367769f38024be52f6aae45863d",
+   "ERC20.sol": "60a422c13c1571ac405ed1842422d904be27cb35b11c42daa9483ad3bc3b732c",
+   "access/Ownable.sol": "d4f9048c795df416b7110727a20d569fea447c68269d90d1799dbbfe23256d2f",
+   "interfaces/IERC20.sol": "1a2c3d34c7dfbb2c83ea746a310f9942f96a33bef92e05ccd5a24a702da4285f",
+   "interfaces/IERC20Metadata.sol": "a64e71f174eb5d95a31f5300ed0579e76b8050ecda6af92dae3837857a6c6fa9",
+   "interfaces/IERC677.sol": "195f90b2059045132dfb6f141cb55cf0d03c620c2a41871349485e9eda4ef21d",
+   "interfaces/IERC677Receiver.sol": "f4bbd80c1b351833b1c0b79ee842c35ef070ff5ae2d9f24282c38f67e7f41d78",
+   "utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 5,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

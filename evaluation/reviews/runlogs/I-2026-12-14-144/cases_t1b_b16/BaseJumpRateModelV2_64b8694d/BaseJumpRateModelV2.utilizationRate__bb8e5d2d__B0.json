@@ -1,0 +1,262 @@
+{
+ "case_id": "BaseJumpRateModelV2_64b8694d::BaseJumpRateModelV2.utilizationRate(uint256,uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/BaseJumpRateModelV2.sol|BaseJumpRateModelV2|1140:222:0",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/BaseJumpRateModelV2.sol",
+ "file": "norm_sources/BaseJumpRateModelV2_64b8694d/BaseJumpRateModelV2.sol",
+ "contract": "BaseJumpRateModelV2",
+ "function": "utilizationRate",
+ "sig": "utilizationRate(uint256,uint256,uint256)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "cash",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "borrows",
+   "type": "uint256",
+   "value": 1
+  },
+  {
+   "name": "reserves",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "cash",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "borrows",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "BaseJumpRateModelV2.sol",
+      "line": 82,
+      "src": "BaseJumpRateModelV2.sol:1243:51"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "reserves",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "cash": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "borrows": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "reserves": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "borrows": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "BaseJumpRateModelV2.sol",
+     "line": 82,
+     "src": "BaseJumpRateModelV2.sol:1243:51"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 5,
+   "soft_sat": 5,
+   "changed": [
+    {
+     "slot": "reserves",
+     "from": 20,
+     "to": 10
+    }
+   ],
+   "untranslated": [],
+   "arith": {
+    "total": 4,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 10
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8+dirty",
+  "slot_fingerprint": "5263ae2aba21c480",
+  "source_sha256": {
+   "BaseJumpRateModelV2.sol": "fe5b1396cd9dbc232da1e83e6e89e949be2da747ccee3bca050e55513c05b2fb",
+   "InterestRateModel.sol": "676dc864c66bdcf236cd5fe443bf0ce70977ee65dd27bcca1c02dbf238f95808"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,537 @@
+{
+ "case_id": "BSB_StakingSmartStakers_c1079bac::BSB_StakingSmartStakers.getRewardsLeft()#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol|BSB_StakingSmartStakers|6687:571:0",
+ "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol",
+ "file": "norm_sources/BSB_StakingSmartStakers_c1079bac/BSB_StakingSmartStakers.sol",
+ "contract": "BSB_StakingSmartStakers",
+ "function": "getRewardsLeft",
+ "sig": "getRewardsLeft()",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [],
+ "state": [
+  {
+   "path": "holders._inner._values",
+   "length": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "bytes32[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "rewardRate",
+   "slot": "rewardRate",
+   "value": 10,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalClaimedRewards",
+   "slot": "totalClaimedRewards",
+   "value": 200000000000000000000000,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "ended",
+   "slot": "ended",
+   "value": true,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "extraAPY",
+   "slot": "extraAPY",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000014",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "holders._inner._values[0]",
+   "slot": "holders._inner._values[0]",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d3f",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "holders._inner._values[1]",
+   "slot": "holders._inner._values[1]",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d40",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "holders._inner._values[2]",
+   "slot": "holders._inner._values[2]",
+   "value": "0x1300000000000000000000000000000000000000000000000000000000000000",
+   "storage": {
+    "slot": "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d41",
+    "offset": 0,
+    "type": "bytes32",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "depositedTokens[holders.at(i)]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "unclaimed[holders.at(i)]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "lastClaimedTime[holders.at(i)]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "rewardEnded[holders.at(i)]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "firstTime[holders.at(i)]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "alreadyProgUnstaked[holders.at(i)]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "holders._inner._indexes[bytes32(uint(uint160(holders.at(i))))]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "rewardRate",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "totalClaimedRewards",
+    "center": 200000000000000000000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      199999999999999999999999,
+      200000000000000000000001
+     ],
+     "2": [
+      199999999999999999999998,
+      200000000000000000000002
+     ],
+     "3": [
+      199999999999999999999997,
+      200000000000000000000003
+     ],
+     "4": [
+      199999999999999999999996,
+      200000000000000000000004
+     ],
+     "5": [
+      199999999999999999999995,
+      200000000000000000000005
+     ]
+    },
+    "boundary": {
+     "op": "<=",
+     "c": 200000000000000000000000,
+     "kind": "assert",
+     "branch": "check",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 24,
+      "src": "BSB_StakingSmartStakers.sol:388:14"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "extraAPY",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "rewardRate": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "totalClaimedRewards": {
+   "t": "interval",
+   "lo": "200000000000000000000000",
+   "hi": "200000000000000000000000"
+  },
+  "ended": {
+   "t": "bool",
+   "v": "true"
+  },
+  "extraAPY": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "holders._inner._values[0]": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "holders._inner._values[1]": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "holders._inner._values[2]": {
+   "t": "bytes",
+   "hex": "0x1300000000000000000000000000000000000000000000000000000000000000"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "totalClaimedRewards": {
+    "kind": "assert",
+    "branch": "check",
+    "where": {
+     "file": "BSB_StakingSmartStakers.sol",
+     "line": 24,
+     "src": "BSB_StakingSmartStakers.sol:388:14"
+    },
+    "op": "<=",
+    "c": 200000000000000000000000,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 15,
+  "unmatched_why": {
+   "not_direct": 15
+  },
+  "early_return": 2,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "loop_varying"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 30,
+      "src": "BSB_StakingSmartStakers.sol:525:14"
+     }
+    },
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 137,
+      "src": "BSB_StakingSmartStakers.sol:1958:73"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 514,
+      "src": "BSB_StakingSmartStakers.sol:11100:65"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 24,
+      "src": "BSB_StakingSmartStakers.sol:388:14"
+     }
+    },
+    {
+     "why": [
+      "local_no_init",
+      "loop_varying"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 30,
+      "src": "BSB_StakingSmartStakers.sol:525:14"
+     }
+    },
+    {
+     "why": [
+      "branchy_call",
+      "depth",
+      "path_unresolved"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 12,
+      "src": "BSB_StakingSmartStakers.sol:149:28"
+     }
+    },
+    {
+     "why": [
+      "depth",
+      "path_unresolved"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 12,
+      "src": "BSB_StakingSmartStakers.sol:149:28"
+     }
+    },
+    {
+     "why": [
+      "local_written",
+      "loop_varying"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 30,
+      "src": "BSB_StakingSmartStakers.sol:525:14"
+     }
+    },
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 30,
+      "src": "BSB_StakingSmartStakers.sol:525:14"
+     }
+    },
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 24,
+      "src": "BSB_StakingSmartStakers.sol:388:14"
+     }
+    }
+   ],
+   "arith": {
+    "total": 6,
+    "unresolved": 5,
+    "signed": 0
+   },
+   "unfilled_zero": [
+    {
+     "roots": [
+      "depositedTokens",
+      "unclaimed"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "BSB_StakingSmartStakers.sol",
+      "line": 517,
+      "src": "BSB_StakingSmartStakers.sol:11174:105"
+     }
+    }
+   ],
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "ended": "control",
+   "holders._inner": "control",
+   "holders._inner._values": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8+dirty",
+  "slot_fingerprint": "ec083bada625f69c",
+  "source_sha256": {
+   "BSB_StakingSmartStakers.sol": "a7f8c2b6042da272c04bdd3cba4e9cf4eaa773f0aafdd1f353be640a99e43303"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 8,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

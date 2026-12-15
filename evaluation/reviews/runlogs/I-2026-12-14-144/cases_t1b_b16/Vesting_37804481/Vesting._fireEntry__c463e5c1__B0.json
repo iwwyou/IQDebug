@@ -1,0 +1,548 @@
+{
+ "case_id": "Vesting_37804481::Vesting._fireEntry(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Vesting/Vesting.sol|Vesting|7182:371:1",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Vesting/Vesting.sol",
+ "file": "norm_sources/Vesting_37804481/Vesting/Vesting.sol",
+ "contract": "Vesting",
+ "function": "_fireEntry",
+ "sig": "_fireEntry(uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "_entryId",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "entries[10].amount",
+   "index_sources": [
+    "_entryId"
+   ],
+   "slot": "entries[_entryId].amount",
+   "value": 1,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31093",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "entries[10].isFireable",
+   "index_sources": [
+    "_entryId"
+   ],
+   "slot": "entries[_entryId].isFireable",
+   "value": true,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31099",
+    "offset": 20,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "entries[10].isFired",
+   "index_sources": [
+    "_entryId"
+   ],
+   "slot": "entries[_entryId].isFired",
+   "value": false,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31099",
+    "offset": 21,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "entries[10].start",
+   "index_sources": [
+    "_entryId"
+   ],
+   "slot": "entries[_entryId].start",
+   "value": 20,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31094",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "entries[10].cliff",
+   "index_sources": [
+    "_entryId"
+   ],
+   "slot": "entries[_entryId].cliff",
+   "value": 30,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31096",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "entries[10].end",
+   "index_sources": [
+    "_entryId"
+   ],
+   "slot": "entries[_entryId].end",
+   "value": 1700000000,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31095",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "entries[10].claimed",
+   "index_sources": [
+    "_entryId"
+   ],
+   "slot": "entries[_entryId].claimed",
+   "value": 1,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31098",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "entries[10].lastUpdated",
+   "index_sources": [
+    "_entryId"
+   ],
+   "slot": "entries[_entryId].lastUpdated",
+   "value": 50,
+   "storage": {
+    "slot": "0x5c6b02db8b672415ffad906d7ccee10bd53dbad7d0b29e2bc0e50c93d5f31097",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "entries[_entryId].amount",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Vesting/Vesting.sol",
+      "line": 291,
+      "src": "Vesting/Vesting.sol:7311:45"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "entries[_entryId].start",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "entries[_entryId].cliff",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "entries[_entryId].end",
+    "center": 1700000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999999,
+      1700000001
+     ],
+     "2": [
+      1699999998,
+      1700000002
+     ],
+     "3": [
+      1699999997,
+      1700000003
+     ],
+     "4": [
+      1699999996,
+      1700000004
+     ],
+     "5": [
+      1699999995,
+      1700000005
+     ]
+    },
+    "boundary": {
+     "op": "<",
+     "c": 1700000000,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "Vesting/Vesting.sol",
+      "line": 234,
+      "src": "Vesting/Vesting.sol:5121:111"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "entries[_entryId].claimed",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "slot": "entries[_entryId].lastUpdated",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "_entryId",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_entryId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "entries[_entryId].amount": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "entries[_entryId].isFireable": {
+   "t": "bool",
+   "v": "true"
+  },
+  "entries[_entryId].isFired": {
+   "t": "bool",
+   "v": "false"
+  },
+  "entries[_entryId].start": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "entries[_entryId].cliff": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "entries[_entryId].end": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "entries[_entryId].claimed": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "entries[_entryId].lastUpdated": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.16",
+  "centers": {
+   "entries[_entryId].amount": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Vesting/Vesting.sol",
+     "line": 291,
+     "src": "Vesting/Vesting.sol:7311:45"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   },
+   "entries[_entryId].isFireable": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Vesting/Vesting.sol",
+     "line": 292,
+     "src": "Vesting/Vesting.sol:7366:47"
+    },
+    "via_local": true,
+    "truth": true
+   },
+   "entries[_entryId].end": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "Vesting/Vesting.sol",
+     "line": 234,
+     "src": "Vesting/Vesting.sol:5121:111"
+    },
+    "via_local": true,
+    "context_const": "block.timestamp",
+    "op": "<",
+    "c": 1700000000,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 3,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 11,
+   "soft_sat": 11,
+   "changed": [
+    {
+     "slot": "entries[_entryId].claimed",
+     "from": 40,
+     "to": 1
+    },
+    {
+     "slot": "entries[_entryId].isFired",
+     "from": true,
+     "to": false
+    }
+   ],
+   "untranslated": [],
+   "arith": {
+    "total": 6,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 21
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_entryId": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.16",
+  "engine_commit": "aaedf77d7a60a8ab583c448b73e7976f7ad989a8+dirty",
+  "slot_fingerprint": "ec3b8a499d891cbb",
+  "source_sha256": {
+   "ERC20/IERC20.sol": "0b2fc92f6425371d7840bdf0ff2a66a35e5f33d356524dd0c713b55879c6803c",
+   "Vesting/Vesting.sol": "93a24f98fb71f2579791eb71fd7c070258fa07a19e621fa838be00a60fbd41f2",
+   "security/Ownable.sol": "efecb27a3cd1ff9cf6de292ca376e9cce73c72f99c832d3ac8650345f36cf776",
+   "security/ReentrancyGuard.sol": "73a86c05f132ddc12855a36a3be4127ff407dc7cf4f09b51d68a20348a3b36da",
+   "utils/Counters.sol": "bd02db071361dd3c836646302ad8b42d1d79a871a8fc85af4f87dd49bd4ad000",
+   "utils/NonZeroAddressGuard.sol": "7f93893c2664e1eca2ece289d21d15561589e159188ffa99e1416f90e7dcd7b1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 8,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}
