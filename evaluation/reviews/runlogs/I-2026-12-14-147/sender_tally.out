@@ -1,0 +1,56 @@
+{
+ "pilot_b16": {
+  "counts": {
+   "cases": 100,
+   "comp:full": 49,
+   "comp:partial": 25,
+   "comp:unsupported": 26,
+   "msg.sender:given": 39
+  },
+  "id_types": {
+   "msg.sender|int|address": 39
+  },
+  "unfilled_naming": []
+ },
+ "t1b_b16": {
+  "counts": {
+   "cases": 150,
+   "comp:full": 79,
+   "comp:partial": 46,
+   "comp:unsupported": 25,
+   "msg.sender:given": 67,
+   "tx.origin:given": 2
+  },
+  "id_types": {
+   "msg.sender|int|address": 67,
+   "tx.origin|int|address": 2
+  },
+  "unfilled_naming": []
+ },
+ "tuning_v4_b14": {
+  "counts": {
+   "cases": 150,
+   "comp:full": 77,
+   "comp:partial": 49,
+   "comp:unsupported": 24,
+   "msg.sender:given": 64
+  },
+  "id_types": {
+   "msg.sender|int|address": 64
+  },
+  "unfilled_naming": []
+ },
+ "tuning_v4": {
+  "counts": {
+   "cases": 150,
+   "comp:full": 77,
+   "comp:partial": 49,
+   "comp:unsupported": 24,
+   "msg.sender:given": 64
+  },
+  "id_types": {
+   "msg.sender|int|address": 64
+  },
+  "unfilled_naming": []
+ }
+}

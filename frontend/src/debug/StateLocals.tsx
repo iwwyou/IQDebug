@@ -1,6 +1,7 @@
 import type { AnalysisResult } from '../types/result'
 import type { NavState } from './useNavigation'
 import { isDead, isLoopHead, whyUnreachable } from './useNavigation'
+import { addrText } from './address'
 
 // 커서 노드의 추상상태 + 도달 경로. 커서 이동 시 갱신(엔진 호출 없음).
 // ★ (2026-10-22) 표시 상태 = "이 노드 실행 직전" = 엔진이 계산한 in_state(IN).
@@ -128,15 +129,15 @@ export default function StateLocals({ nav, result }: { nav: NavState; result: An
         const d = delta[k]
         return (
           <div className={'kv' + (d ? ' changed' : '')} key={k}>
-            <span>{k}</span>
+            <span>{addrText(k)}</span>
             <span className={valClass(v)}>
               {d ? (
                 <>
-                  <span className="kv-was">{d[0] ?? '—'}</span>
+                  <span className="kv-was">{addrText(d[0]) ?? '—'}</span>
                   <span className="kv-arrow"> → </span>
-                  <span className={valClass(d[1] ?? '')}>{d[1] ?? '—'}</span>
+                  <span className={valClass(d[1] ?? '')}>{addrText(d[1]) ?? '—'}</span>
                 </>
-              ) : v}
+              ) : addrText(v)}
             </span>
           </div>
         )
@@ -146,11 +147,11 @@ export default function StateLocals({ nav, result }: { nav: NavState; result: An
         .filter(([k]) => !isGlobal(k) && !(k in displayState))
         .map(([k, d]) => (
           <div className="kv changed" key={`new-${k}`}>
-            <span>{k}</span>
+            <span>{addrText(k)}</span>
             <span>
-              <span className="kv-was">{d[0] ?? '—'}</span>
+              <span className="kv-was">{addrText(d[0]) ?? '—'}</span>
               <span className="kv-arrow"> → </span>
-              <span className={valClass(d[1] ?? '')}>{d[1] ?? '—'}</span>
+              <span className={valClass(d[1] ?? '')}>{addrText(d[1]) ?? '—'}</span>
             </span>
           </div>
         ))}
@@ -160,8 +161,8 @@ export default function StateLocals({ nav, result }: { nav: NavState; result: An
           <summary>전역 변수 (block/msg/tx) · {globalEntries.length}</summary>
           {globalEntries.map(([k, v]) => (
             <div className="kv" key={k}>
-              <span>{k}</span>
-              <span className={valClass(v)}>{v}</span>
+              <span>{addrText(k)}</span>
+              <span className={valClass(v)}>{addrText(v)}</span>
             </div>
           ))}
         </details>
@@ -201,8 +202,8 @@ export default function StateLocals({ nav, result }: { nav: NavState; result: An
                 <div className="loop-fold-sub">고정점 수렴 후 값이 바뀐 변수 (모든 iteration 성립)</div>
                 {Object.entries(loopFold.delta).map(([k, v]) => (
                   <div className="kv" key={k}>
-                    <span>{k}</span>
-                    <span className={valClass(v)}>{v}</span>
+                    <span>{addrText(k)}</span>
+                    <span className={valClass(v)}>{addrText(v)}</span>
                   </div>
                 ))}
               </>
@@ -234,8 +235,8 @@ export default function StateLocals({ nav, result }: { nav: NavState; result: An
                     </div>
                     {le.feasible && vars.map(([k, v]) => (
                       <div className="kv" key={k} style={{ paddingLeft: 10 }}>
-                        <span>{k}</span>
-                        <span className={valClass(v)}>{v}</span>
+                        <span>{addrText(k)}</span>
+                        <span className={valClass(v)}>{addrText(v)}</span>
                       </div>
                     ))}
                   </div>

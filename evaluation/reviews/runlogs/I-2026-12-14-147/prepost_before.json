@@ -1,0 +1,113 @@
+{
+ "tag": "before",
+ "engine_api": "358ad0257c1a",
+ "cases": {
+  "ACLManager_0402c14f/ACLManager.addPoolAdmin__d6b98af2__B0.json": {
+   "address_inputs": {
+    "admin": 65537,
+    "msg.sender": 1390849295786071768276380950238675083608645509734
+   },
+   "slots": "0e4986e0c8704848",
+   "n_slots": 4,
+   "termination": "both",
+   "termination_h": "233378665c26fd40",
+   "diagnostics": [],
+   "appliedInputs": 3,
+   "slotCells": {
+    "_roles[POOL_ADMIN_ROLE].members[admin]": "_roles[BytesSet({0x12ad05bde78c5ab75238ce885307f96ecd482bb402ef831f99e7018a0f169b7b}, size=32)].members[symbolicAddress 65537]"
+   },
+   "nodes_h": "d5cb3d4b6feaace1",
+   "n_nodes": 5,
+   "callees_h": "ab0fecbffc3ea4c5",
+   "n_callees": 7,
+   "top_vars_h": "46f36f17530f5189",
+   "s": 1.61
+  },
+  "AMPTChild_506988c1/AMPTChild.approve__49b85078__B0.json": {
+   "address_inputs": {
+    "spender": 65537,
+    "msg.sender": 1390849295786071768276380950238675083608645509734
+   },
+   "slots": "6d8b651555d0ab8c",
+   "n_slots": 4,
+   "termination": "normal_only",
+   "termination_h": "aeead4cb2ab4f844",
+   "diagnostics": [],
+   "appliedInputs": 4,
+   "slotCells": {
+    "allowances[msg.sender][spender]": "allowances[symbolicAddress 1390849295786071768276380950238675083608645509734][symbolicAddress 65537]"
+   },
+   "nodes_h": "977418ae1e0e1fec",
+   "n_nodes": 6,
+   "callees_h": "7bfa86b0603bf0b5",
+   "n_callees": 1,
+   "top_vars_h": "7e0b2621d9c12458",
+   "s": 1.46
+  },
+  "AOC_BEP_5f9c6dc0/AOC_BEP.unPauseContract__ccefd8c4__B0.json": {
+   "address_inputs": {
+    "msg.sender": 1390849295786071768276380950238675083608645509734,
+    "_owner": 1390849295786071768276380950238675083608645509734
+   },
+   "slots": "2659d070f2b35687",
+   "n_slots": 3,
+   "termination": "normal_only",
+   "termination_h": "aeead4cb2ab4f844",
+   "diagnostics": [],
+   "appliedInputs": 3,
+   "slotCells": {},
+   "nodes_h": "1887527426de6b46",
+   "n_nodes": 8,
+   "callees_h": "5120aa36b203d65e",
+   "n_callees": 5,
+   "top_vars_h": "8a04f6c8266401dc",
+   "s": 1.6
+  },
+  "AToken_c4caaada/AToken.mint__baee001e__B0.json": {
+   "address_inputs": {
+    "user": 65537,
+    "msg.sender": 1390849295786071768276380950238675083608645509734,
+    "_pool": 1390849295786071768276380950238675083608645509734,
+    "_incentivesController": 65539
+   },
+   "slots": "59556f03c5e9296b",
+   "n_slots": 9,
+   "termination": "normal_only",
+   "termination_h": "5f6a6e002230e0a3",
+   "diagnostics": [],
+   "appliedInputs": 9,
+   "slotCells": {
+    "_userState[user].additionalData": "_userState[symbolicAddress 65537].additionalData",
+    "_userState[user].balance": "_userState[symbolicAddress 65537].balance"
+   },
+   "nodes_h": "aba5d7741f5ef1d7",
+   "n_nodes": 17,
+   "callees_h": "6d41935253143254",
+   "n_callees": 8,
+   "top_vars_h": "5f1aecc439c91cee",
+   "s": 1.47
+  },
+  "AccessControl_6fc33656/AccessControl.revokeRole__e9501409__B0.json": {
+   "address_inputs": {
+    "account": 65537,
+    "msg.sender": 1390849295786071768276380950238675083608645509734
+   },
+   "slots": "25562ba2297d5f9b",
+   "n_slots": 7,
+   "termination": "normal_only",
+   "termination_h": "9411d02292582817",
+   "diagnostics": [],
+   "appliedInputs": 9,
+   "slotCells": {
+    "_roles[role].adminRole": "_roles[BytesSet({0x1100000000000000000000000000000000000000000000000000000000000000}, size=32)].adminRole",
+    "_roles[role].members._inner._indexes[bytes32(uint256(uint160(account)))]": "_roles[BytesSet({0x1100000000000000000000000000000000000000000000000000000000000000}, size=32)].members._inner._indexes[BytesSet({0x0000000000000000000000000000000000000000000000000000000000010001}, size=32)]"
+   },
+   "nodes_h": "5b19f5a92bafb0f2",
+   "n_nodes": 7,
+   "callees_h": "d0274584863da55c",
+   "n_callees": 8,
+   "top_vars_h": "4f53cda18c2baa0c",
+   "s": 0.79
+  }
+ }
+}

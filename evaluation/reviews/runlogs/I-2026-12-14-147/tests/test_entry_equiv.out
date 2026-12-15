@@ -1,0 +1,13 @@
+PASS Context._msgSender -> msg.sender
+PASS entryKey input is read by the access
+PASS user override returning address(7) -> not msg.sender
+PASS ERC-2771 style override -> no entryKey
+PASS nested m[_msgSender()][pid]
+PASS inside modifier
+PASS through this.inner() -> no entryKey
+PASS unknown implementation -> no entryKey
+PASS state getter owner() -> _owner
+PASS wrapper with args substituted
+PASS wrapper via local -> no entryKey (out of scope)
+
+0 failed

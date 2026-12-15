@@ -1,0 +1,15 @@
+PASS postfix value a == 5
+PASS prefix value b == 7
+PASS n == 7
+PASS --size applied (size == 0)
+PASS h[--size] reads h[0] == 9
+PASS assign-in-condition: true branch narrows amount (out == [1,100])
+PASS compound-assign in while condition evaluates
+PASS nonces[s]++ applied (== 4)
+PASS side effect under && is conditional (n in [5,6])
+PASS DSMath mul: z == 12 when y != 0
+PASS DSMath mul: y in [0,4] -> z in [0,12]
+PASS x % [0,n] is not always-revert (EXIT reachable, r may be 1)
+PASS && short-circuit: EXIT reachable with r in {0,1}
+
+ALL PASS

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useStore, keyOf } from '../state/store'
 import type { AnalysisResult, DebugKind, DebugSlot, RangeValue } from '../types/result'
 import { emptyValue, slotToAnnotation } from './serialize'
+import { addrText, parseAddress } from './address'
 import { differentSelector, indexesOf, matchesTemplate, parseLabel, suggestKeys, withIndexes } from './slotTemplate'
 
 /** (2026-11-27) 블록 안 템플릿이 이 수 이상이면 처음엔 접고, 펼쳐도 앞의 이만큼만(+ 입력·오류 있는 것) 보인다 */
@@ -367,15 +368,25 @@ function ValueInput({
     )
   }
   if (slot.valueKind === 'address') {
-    const id = value.t === 'address' ? value.id : 0
+    // (2026-12-15, LOG_impl I-147, evaluation/ADDRESS_INPUT_DESIGN.md) 친 글 그대로 들고 보인다. 0x 16진수(40 자리까지)·십진수.
+    //   빈칸·지운 칸 = 미입력(⊤). 읽을 수 없는 글은 0 으로 바꾸지 않고 오류로 보인다(engine_api 도 같은 규칙으로 거부).
+    //   msg.sender·tx.origin 은 비우면 ⊤ 가 아니라 엔진의 기호 호출자 주소(101·100)다 — 사실대로 안내한다(사용자 결정 2026-12-15 안 A).
+    const raw = value.t === 'address' ? (value.id === undefined || value.id === null ? '' : String(value.id)) : ''
+    const p = parseAddress(raw)
+    const caller = slot.key === 'msg.sender' || slot.key === 'tx.origin'
+    const hint = caller ? '비우면 다른 모든 주소와 다른 호출자' : '모름(⊤)'
     return (
       <span className="interval-in">
-        symbolicAddress
         <input
-          className="num"
-          value={String(id)}
-          onChange={(e) => onChange({ t: 'address', id: Number(e.target.value) || 0 })}
+          className={'num addr' + (p.kind === 'error' ? ' bad' : '')}
+          value={raw}
+          placeholder={hint}
+          title={caller ? `비우면 엔진은 ${slot.key} 를 다른 모든 주소와 다른 기호 주소로 둔다(모름 ⊤ 이 아니다)` : '0x 16진수(40 자리까지) 또는 십진수 — 비우면 모름(⊤)'}
+          spellCheck={false}
+          onChange={(e) => onChange({ t: 'address', id: e.target.value })}
         />
+        {p.kind === 'error' && <span className="value-error">⚠ {p.message}</span>}
+        {p.kind === 'ok' && p.warning && <span className="cell-note">⚠ {p.warning}</span>}
       </span>
     )
   }
@@ -739,7 +750,7 @@ function ContainerBlock({
               </div>
             )}
             {!direct && <SuggestNote slot={slot} />}
-            {cell && direct && <div className="cell-note">지금 → {cell}</div>}
+            {cell && direct && <div className="cell-note">지금 → {addrText(cell)}</div>}
             {err && <div className="value-error">⚠ {err.slice(slot.key.length + 1).trim()}</div>}
             {!direct &&
               specOf(slot).map((k) => {
@@ -840,7 +851,7 @@ function LocationInput({
 }
 
 function preview(v: RangeValue): string {
-  return v.t === 'interval' ? `[${v.lo},${v.hi}]` : v.t === 'bool' ? v.v : v.t === 'address' ? `addr ${v.id}` : '-'
+  return v.t === 'interval' ? `[${v.lo},${v.hi}]` : v.t === 'bool' ? v.v : v.t === 'address' ? (String(v.id ?? '').trim() === '' ? 'addr ⊤' : `addr ${v.id}`) : '-'
 }
 
 // (참고) 직렬화 확인용 — 실엔진 연결 시 사용

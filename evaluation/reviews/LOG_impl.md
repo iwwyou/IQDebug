@@ -3987,3 +3987,137 @@ runlogs: `evaluation/reviews/runlogs/I-2026-12-12-75/`(같은 폴더, 실행분)
    - 곧 Governor 꼴만 바뀌었다. 키가 msg.sender 인 castVote 꼴(칸이 채워지는 쪽)은 이 250 안에 없어서 보지 못했다. 2,503 재sweep 에서 드러날 것이다.
 
 5. 끝: 엔진 끝(15:03). 저장소 코드 변경 없음(I-144 그대로). 남은 일은 2,503 칸 점검 재sweep 과 tuning_v5 이고, 20:00 이후 baseline 차례다.
+
+## I-2026-12-14-146 — 화면 주소 입력 칸 설계안 (설계만, 2026-12-15 17:0x–17:2x, 엔진 사용 없음)
+
+요청: 사용자 결정 "주소 칸 수정, 설계를 좀 하고"(논문 세션 -> 검증 세션 전달). 문제 확인 VERIFY_P-2026-12-15-36 §A.
+산출: evaluation/ADDRESS_INPUT_DESIGN.md (새 파일, LF, da2d046ed9ec). 코드 변경 없음. 검증 세션·논문 세션 검토 뒤 구현한다.
+
+1. 지금 동작(코드 읽기, 문서 §1).
+   - 손대지 않은 칸은 보내지 않는다(확인). 값은 onChange -> setDebugValue 로만 들어가고(store.ts 222), evaluate 는 debugInputs 만 보낸다(store.ts 287).
+   - 지운 칸은 Number('') || 0 = 0 이라 symbolicAddress 0 = address(0) 이 간다(확인).
+   - localStorage 에 옛 주소 값은 없다. debugInputs 는 persist 판 3 부터 저장하지 않는다(store.ts 375·389–396).
+   - 배열 원소·IReturn 주소 칸은 같은 ValueInput 이라 함께 고쳐진다. mapping 구체 키는 글 키라 정밀도 문제가 없다.
+2. 설계 요지(문서 §2).
+   - id 를 친 글 그대로(string) 들고 보인다. 정규형은 정수값이다(0xa1·0xA1·161 같음).
+   - 받는 글은 0x+16진 1–40 자리 또는 앞자리 0 없는 십진수다. 2^160 이상·음수·그 밖은 오류다. 화면 즉시 표시와 engine_api Diagnostic 두 곳에서 같은 규칙으로 막는다.
+   - 빈칸·지운 칸은 '' 로 미입력이다. engine_api 가 정수로 바꿔 symbolicAddress <십진> 을 내므로, 정수 id 를 쓰는 실험 입력 길은 글자 하나 다르지 않다.
+3. 사용자·논문 세션이 정할 것(문서의 ★).
+   - 예약 id 1·100·101 과 같은 값: 받고 경고(추천) / 거부 / 조용히 받기.
+   - 변수 창·slotCells 의 주소 표기: 화면에서만 16진수와 예약 이름으로(추천) / 십진 그대로. Figure 2 와 맞물린다.
+   - 범위 밖으로 드러난 것(문서 §3): msg.sender·tx.origin 은 빈칸이어도 엔진이 기호 주소 101·100 을 쓴다(StaticCFGFactory 87·109). ⊤ 가 아니다.
+     그래서 require(msg.sender == 상수) 는 빈칸이면 늘 revert 다. 문법에 주소 ⊤ 표기가 없어 화면만으로는 ⊤ 를 보낼 수 없다.
+     안 A(추천): 엔진은 그대로 두고 칸 자리표시자를 사실대로 적는다. 안 B: 엔진 기본값을 ⊤ 로 바꾼다. 영향 조사가 필요하고 코어에 가깝다.
+4. 보고: 코드를 찾는 grep 하나가 evaluation/baselines/sealed/sweep_v1 아래 파일 이름 20 줄을 보였다.
+   AaveOracle 함수 4 개의 B0 파일 경로와 "t": "address" 줄이다. 값은 보지 않았다. 이후 grep 은 evaluation/baselines 를 뺐다.
+
+## I-2026-12-14-147 — 화면 주소 입력 칸 구현 1부: 화면·문서·엔진 시험 준비 (2026-12-15 17:33–17:41, 엔진 사용 없음)
+
+결정: VERIFY_I-2026-12-14-146 의 사용자 결정 셋(예약 id 는 받고 경고 · 변수 창은 화면에서만 16진수와 예약 이름 · msg.sender·tx.origin 빈칸은 A 지금 + B 영향 조사)과 보정 2·보강 2.
+폴더: evaluation/reviews/runlogs/I-2026-12-14-147/ (before/ 사본 8 개)
+engine_api.py 는 아직 고치지 않았다(358ad0257c1a 그대로). baseline 이 엔진을 쓰는 차례라, 돌고 있는 작업이 새로 읽을 수 있는 엔진 파일을 바꾸지 않았다. 고칠 내용은 스크립트로 준비하고 복사본에서만 돌렸다.
+
+1. 화면(엔진 실행 없음).
+   - frontend/src/debug/address.ts 새 파일 2f424773b46f. 읽기 규칙 parseAddress, 표시 formatAddressId·addrText.
+     규칙: 0x 뒤 16진수 1–40 자리(대소문자 무관, 체크섬 검사 없음) 또는 앞자리 0 없는 십진수. 2^160 이상·음수·그 밖은 오류. 빈 글은 미입력. 옛 숫자 id 도 받는다.
+     예약 id 1·100·101 은 받고 경고한다. 경고 문구에 소스 주소 상수도 같은 주소라는 말(보정 2)을 넣었다.
+   - types/result.ts 74bdcfa0a93f -> b8875d3dbdfb. 주소 id 를 string(친 글 그대로)으로 바꿨다.
+   - debug/serialize.ts ddf75814fb6d -> 93e270b22338. 빈 글은 보내지 않는다. 정상 값은 정수(십진)로 쓴다. emptyValue 는 id ''(예전엔 0).
+   - debug/DebugInputPanel.tsx 9e1a35400320 -> 6f5a8215fee8.
+     주소 칸은 글 입력이고, 친 글을 그대로 보인다. 오류와 경고는 칸 옆에 바로 뜬다.
+     자리표시자: msg.sender·tx.origin 은 "비우면 다른 모든 주소와 다른 호출자"(안 A), 그 밖은 "모름(⊤)". slotCells 표시와 preview 도 바꿨다.
+   - debug/StateLocals.tsx 401ab528dcb4 -> 619e0e622478. 변수 창의 이름과 값 모두 addrText 로 바꿔 보인다(보정 1: 이름 안의 AddressSet({N}) 포함).
+     예: grants[AddressSet({178})].amount -> grants[address(0xb2)].amount, address({1, 101}) -> address({this(0x1), msg.sender(0x65)}).
+   - styles.css 6fb97e026a02 -> 7b7b8a8d752f. 주소 칸 너비, 잘못된 글은 빨간 테두리.
+   - 시험 frontend/test/address.test.ts d3313d81fc15(7 개, Node 단독).
+     npm run test:nav 32/32 통과(주소 7 + 기존 25). npx tsc --noEmit rc=0.
+2. engine_api 수정 준비(적용 전).
+   - apply147_engine_api.py 5bd63fdfe0b7. ed104a 도우미로 고친다.
+     _parse_address_id 를 더하고, AddressValue.id 를 Union[int, str] 로 넓힌다.
+     _value_text 는 빈 글이면 None, 읽을 수 없는 글이면 None 이 아닌 글을 돌려준다. 그래야 빈칸 분기에서 조용히 건너뛰지 않는다.
+     _debug_value_text 는 오류를 Diagnostic 으로 낸다. id 가 없으면 예전엔 0 이었는데, 이제 미입력이다.
+     경고 Diagnostic 은 내지 않는다. 생성기가 self 별칭으로 id 1 을 쓰기 때문이다.
+   - 복사본에서 돌린 결과 engine_api.dryrun.py 6132d89f167d, diff engine_api_i147.diff 77e2e2b096c7. py_compile 통과.
+   - 세 함수를 떼어 단위 점검했다.
+     정수 id 0·1·101·2^53 넘는 값의 글이 예전 f-string 과 같다. 0x00…a1(40 자리)·0xA1·161 은 같은 값이다. 체크섬 주소를 받는다.
+     abc·-1·0161·1e3·41 자리·2^160·전각 숫자·bool·float 는 오류다.
+3. 엔진 시험 준비(돌리지 않음): temp/test_address_input.py bce4de457465.
+   - 2^53 넘는 체크섬 주소 왕복. require(msg.sender == 상수) 에 같은 주소를 넣으면 normal_only, 다른 주소면 revert_only. 예전 Number 반올림 값은 revert_only.
+   - msg.sender 빈칸과 지운 칸은 같다(revert_only, 기호 호출자 101). 안 A 의 사실 기록이다.
+   - 0x00…a1·0xA1·161·정수 161 은 같은 id 다. 빈칸과 지운 칸은 address(⊤) 이다. 예전 id 0 은 address({0}) 이고 revert_only 였다.
+   - 잘못된 값 8 가지는 Diagnostic 오류를 내고, owner 는 ⊤ 로 남으며 입력 수는 0 이다.
+   - 정수 id 글은 예전과 같다. HTTP 경로(engine_server 라우트, JSON 왕복 요청)도 시험한다.
+4. 문서.
+   - evaluation/ADDRESS_INPUT_DESIGN.md da2d046ed9ec -> 660367732dc0. §2-7·§2-8 보정, §3 결정, §5 보강, §6 결정 요약.
+   - KNOWN_ISSUES.md f3c6368aafb1 -> 8b1770ccf230. I46 을 더했다: 예약 주소 id 가 실제 주소 값(0x…01·64·65)과 겹친다(범위 밖 기록).
+5. 확인 요청(보강 2): DECISIONS 13(입력 모델 절, 111 행)의 "sender = id 101(msg.sender·tx.origin)" 은 지금 유효하지 않다.
+   - make_cases.py 59 행 SENDER_ID = int("0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266", 16) 이다. CASE_SCHEMA d1-c.4 와 DECISIONS 26-2 끝 문장("생성기는 msg.sender·tx.origin 별칭도 id = hex 값으로 준다")이 맞다.
+   - 13 은 d1-c.1 때 서술이다. 고치지 않았다. 정정 표기를 할지 검증 세션이 정해 주면 따른다.
+   - 생성기는 tx.origin 칸에도 같은 SENDER_ID 를 준다. 그래서 실험에서는 msg.sender == tx.origin 이다.
+6. B 영향 조사, 1단계(엔진 없이 케이스 파일만 셈): sender_tally.py e8f11e377ac3 -> sender_tally.out 99eb424a2b30.
+   - 파일럿 d2-b.16: 100 케이스 중 msg.sender 를 준 것 39, tx.origin 0.
+   - t1b d2-b.16: 150 중 msg.sender 67, tx.origin 2.
+   - tuning_v4_b14: 150 중 msg.sender 64, tx.origin 0. tuning_v4 도 같은 수다.
+   - 준 값은 모두 정수 id 다. unfilled 행에 msg.sender·tx.origin 이 나오는 케이스는 0 이다.
+   - 생성기 make_cases.value_for 는 GlobalVar msg.sender·tx.origin 칸이면 늘 sender 를 준다(407–408 행). _assign_one 은 칸마다 value_for 를 부른다.
+     그래서 생성 때의 칸 목록 기준으로 "칸이 있는데 값이 없는" 케이스는 구조상 0 으로 보인다.
+   - 지금 엔진의 칸 목록으로 정확히 세는 것은 2단계다. sender_slot_count.py 7687ae376832 를 준비했다(함수마다 새 세션으로 structure, 생성기와 같은 방식).
+     엔진을 쓰므로 baseline 차례 뒤에 돌린다. 검증 세션이 본 후보 2 개(totalSupply·claimAMPT)도 이 안에 들어 있다.
+7. 남은 일(엔진 차례에 직렬로): engine_api 수정 적용 -> test_address_input -> smoke_engine_api -> test:nav·tsc 다시 -> sender_slot_count. 그 뒤 검증 요청.
+
+## I-2026-12-14-148 — 주소 칸 중간 상태 표기 · DECISIONS 13 기록 정정 (2026-12-15 17:44, 엔진 사용 없음)
+
+근거: VERIFY_I-2026-12-14-147 주의 1·권고 1.
+
+1. 중간 상태(engine_api 적용 전). 지금 저장소의 화면은 주소 id 를 글로 보내는데, engine_api 는 예전 판(358ad0257c1a)이다.
+   - 정상 16진·십진 글은 엔진의 int(text, 0) 이 읽어 맞게 돈다.
+   - 지운 칸('')은 "symbolicAddress " 로 가서 엔진 구문 오류가 된다. 잘못된 글도 Diagnostic 이 아니라 엔진 구문 오류로 간다.
+   - 그래서 engine_api 를 적용하기 전에는 화면 디버깅을 하지 않는다. 적용은 엔진 차례에 I-147 의 apply147_engine_api.py 로 한다.
+2. DECISIONS.md 12d7e1d171d4 -> bad47bf08f47 (before/ 사본: runlogs/I-2026-12-14-148/before/DECISIONS.md).
+   - 입력 모델 절 13(111 행) 끝에 정정 표기를 달았다. 원문은 지우지 않았다.
+   - 단 글: "[d1-c.4 로 바뀜: sender 별칭 id = 0xf39f…2266 의 정수값, tx.origin 도 같은 id — 26-2·CASE_SCHEMA d1-c.4. 기록 정정 2026-12-15, LOG_impl I-148]".
+   - 새 결정이 아니라 기록 정정이다.
+3. 차례: 짧은 엔진 일(engine_api 적용 → test_address_input → smoke → test:nav·tsc)은 엔진이 비면 한다. sender_slot_count 는 20:00 이후에 돌린다.
+
+## I-2026-12-14-149 — 주소 칸 구현 2부: engine_api 적용·엔진 시험·생성기 불변 대조 (2026-12-15 17:45–17:51, 공유 중 측정)
+
+근거: I-147 의 준비분, 검증 세션의 엔진 차례 전달(baseline 17:43 확인, python·anvil 0).
+폴더: evaluation/reviews/runlogs/I-2026-12-14-147/ (같은 폴더에 이어 둠). 시간은 모두 공유 중 측정이다.
+
+1. engine_api.py 358ad0257c1a -> 6132d89f167d (코어 아님, +49/-3 줄). apply147_engine_api.py 로 적용했고, I-147 복사본(engine_api.dryrun.py)과 바이트가 같다.
+   바뀐 곳은 넷뿐이다: AddressValue 주석, _parse_address_id 새 함수, _value_text 의 주소 갈래, _debug_value_text 의 주소 갈래.
+   칸 도출·규칙 A·slot_audit·slotCells 코드는 손대지 않았다. build_deps 지문 대상(Parser·Analyzer·Interpreter·Domain·Utils·Dependencies)이 아니라 deps 재빌드는 필요 없다.
+   이로써 I-148 의 중간 상태는 끝났다. 화면이 보내는 글 id 를 engine_api 가 읽는다.
+2. 생성기 불변 판단: 바뀌지 않는다.
+   - 생성기·하네스는 주소를 정수 id 로 넘긴다. 생성기의 주소 값은 모두 id 가 있다(make_cases·gen_cases·base_point·z3_ast 에서 id 없는 주소 값 0 건, grep).
+   - 정수 id 의 엔진 입력 글은 고치기 전과 같다. test_address_input 6 번(0·1·100·101·161·SENDER_ID·2^160-1)이 이를 확인한다.
+   - 바뀌는 동작은 셋이다: 글 id, id 가 없는 값(예전 0, 이제 미입력), 범위 밖 정수(예전엔 그대로, 이제 오류). 생성기 출력에는 셋 다 없다.
+   - 전후 대조: prepost_eval.py 1043921743cb. tuning_v4_b14 의 주소 입력 2–4 개인 케이스 5 개를 생성기와 같은 세션 방식으로 evaluate 했다.
+     케이스: ACLManager.addPoolAdmin(partial)·AMPTChild.approve·AOC_BEP.unPauseContract·AToken.mint·AccessControl.revokeRole.
+     고치기 전 판은 before/engine_api.py 사본을 sys.path 앞에 두고 돌렸다. 결과 json 의 engine_api 해시는 358ad0257c1a 와 6132d89f167d 다.
+     대조 항목: 칸 목록, 종료 양상, 진단, 입력 수, slotCells, 모든 노드 IN/OUT 상태(callee 포함), top_vars.
+     결과(prepost_compare.txt a2b73a92e5e0): before 대 after 5/5 같음. 같은 판을 두 번 돌린 before 대 before2, after 대 after2 도 5/5 같음.
+   - 대조 방식 보정 두 가지(엔진 결함 아님, 기존 특성):
+     (가) 노드 uid 는 실행마다 무작위로 새로 뽑혀 같은 판끼리도 다르다. 그래서 노드를 순서·줄·조건 종류로 맞추고, callee 키와 top_vars 의 node 는 뺐다.
+     (나) 숨은 index 이름(storage 참조 이름 + 구분자 0x1e + 객체 주소 + .kN)의 객체 주소가 같은 판끼리도 다르다(AccessControl.revokeRole 의 EnumerableSet callee).
+     그 부분을 지우고, 상태를 (이름, 값) 쌍의 정렬 목록으로 비교했다. 처음 해시 비교에서 다르게 나온 것은 모두 이 둘 때문이었다(같은 판 두 실행에서도 같게 다름).
+3. temp/test_address_input.py bce4de457465 -> 7cbc518e735a: ALL PASSED 43 (17:49:07–17:49:12, 5 s), 출력 tests/test_address_input.out b4a4c93f5add.
+   - 첫 실행은 5 번 8 개가 실패했다. 시험 기대가 틀렸고 엔진은 설계대로였다.
+     잘못된 값만 넣으면 엔진은 실행하지 않고 오류만 낸다. 이것은 기존 규칙이다(_interpret "넣은 값이 전부 입력 오류 — 조용히 ⊤ 로 실행하지 않는다"). 그래서 상태가 없는 것이 맞다.
+   - 시험을 둘로 나눴다. 5a: 잘못된 값만이면 오류 하나, 상태 없음, 입력 수 0. 5b: 정상 k 와 함께면 오류 하나, owner = address(⊤), 입력 수 1, both.
+     5b 를 위해 useOwner 에 파라미터 k 를 더했다.
+   - 보강 1 셋은 모두 통과했다: 0x00…a1(40 자리) = 161 = 0xA1, 체크섬 주소, HTTP 경로(engine_server 라우트, JSON 왕복 요청)의 잘못된 값 Diagnostic·입력 수 0.
+4. 회귀(직렬, 17:49:24–17:51:00):
+   - smoke_engine_api rc=0. 의존성 로드 단계는 CLAUDE.md 에 적힌 대로 제외이고, 그 전 단계는 통과다.
+   - 주소 입력을 쓰는 temp 시험 14 개 모두 통과: test_base_name_call·block_scope_join·bytes_keys·do_while·dyn_array_slot·engine_gaps·entry_cell·entry_equiv·expr_fixes·i33_dynamic_key·input_model·key_rewrite·library_overload·side_effects. 출력은 tests/.
+   - frontend: npx tsc --noEmit rc=0, npm run test:nav 32/32.
+5. 엔진 끝 17:51. 남은 프로세스 없음. sender_slot_count(B 영향 조사 2단계)는 20:00 이후에 돌린다.
+
+## I-2026-12-14-150 — CLAUDE.md 시험 목록 고침 (2026-12-15 20:03, 엔진 사용 없음)
+
+결정: 사용자가 이 세션 창에서 직접 승인했다(AskUserQuestion 두 문항: "그렇게 바꾼다 (추천)", "추가한다 (추천)"). 피어 전달이 아니다.
+CLAUDE.md 28bcab695792 -> 498728a09d06 (before/ 사본: runlogs/I-2026-12-14-150/before/CLAUDE.md). CRLF 도우미 ed104a 로 고쳤고, 바뀐 줄은 시험 목록 한 줄이다.
+
+1. test_slot_audit 설명: "남은 버려짐(포인터를 포인터로 묶음, I39)을 잡음" -> "포인터를 포인터로 묶음은 전이적으로 옮김(I39 해결, 순환만 감사가 잡음, DECISIONS 27-64)". I-144 로 틀린 설명이 된 것을 고쳤다.
+2. test_loop_return 뒤에 test_address_input 을 더했다. 내용: 2026-12-15 추가, 화면 주소 칸, 글 id·빈칸·지운 칸 = 미입력·잘못된 값 = Diagnostic·정수 id 입력 글 불변·HTTP 경로, msg.sender 빈칸 = 기호 호출자 101 기록, ADDRESS_INPUT_DESIGN.md, I-147·I-149.
+3. 프론트 test:nav 문장에 test/address.test.ts 를 더했다(주소 칸 읽기 규칙·엔진에 보내는 글·변수 창 16진수 표기).

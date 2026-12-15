@@ -168,7 +168,7 @@ export type ValueKind = 'interval' | 'bool' | 'address' | 'array' | 'bytes' | 'e
 export type RangeValue =
   | { t: 'interval'; lo: string; hi: string }
   | { t: 'bool'; v: 'true' | 'false' | 'any' }
-  | { t: 'address'; id: number } // symbolicAddress N
+  | { t: 'address'; id: string } // (2026-12-15, I-147) 사용자가 친 글 그대로(`0xA1`·`161`·20 바이트 주소). '' = 미입력(⊤). 읽기 규칙 debug/address.ts
   | { t: 'location'; path: string } // (2026-11-27) storage 파라미터가 가리킬 곳 — `poolInfo[pid]`. 비우면 별도 칸
   | { t: 'enum'; v: string } // (2026-11-27) enum 멤버 이름 하나. 비우면 모름
   | { t: 'bytes'; hex: string } // (2026-12-02, P1-3) bytesN 값 하나 — 16진수, 짧으면 오른쪽 0 채움. 비우면 미입력

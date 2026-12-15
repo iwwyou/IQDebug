@@ -1,0 +1,41 @@
+[동적 배열 = 배열 칸 하나]
+  ok  a4 (callee 지역 키 순수 대입 values[j] = v): 배열 칸 values
+  ok  two (values[i] + values[j]): 배열 칸 values 하나, 원소 칸 없음
+  ok  lit (values[5]): minLength 6
+  ok  st (ps[i].a): 배열 칸 ps — 값 칸 .a·.b, 원소 안 배열 .arr
+  ok  ml (lists[msg.sender][i]): 배열 칸 lists[msg.sender]
+  ok  stale (count++ 뒤 values[count] = 1): 배열 칸 values
+  ok  pl (파라미터 p[5]): 배열 칸 p 에 minLength 6, 원소 칸 p[5] 없음
+[원소 안 배열 = 원소 목록(I-27)]
+  ok  stArr (ps[i].arr[k]): 배열 칸 ps 하나, 원소 칸 없음
+  ok  ne (nested[i][k]): 배열 칸 nested — 원소 = 배열(subArrays[''])
+  ok  neLit (nested[i][5]): 안쪽 minLength 6
+[원소 안 mapping·옮길 수 없는 순수 대입(I-27)]
+  ok  qR (qs[i].m[k] — 원소 안 mapping, 옮길 수 있음): 예전 원소 칸
+  ok  qW (callee 지역 qs[jj].m[k] = v): 전체 칸 qs, 원소 형식 없음
+  ok  luW (lu[c][0] = v, c = callee 지역 — 앞부분 못 옮김): 전체 칸 lu
+  ok  mvW (mv[c] = v — mapping 만): 칸 없음(기존 값을 읽지 않는다)
+  ok  rw (lu[c][0] = v, c = k + 1 — 앞부분을 진입 시점 식으로 바꿔 적을 수 있음): 동등 라벨의 배열 칸 lu[k + 1], 전체 칸 lu 없음
+[옮길 수 없는 위치에 묶인 storage 파라미터(I-29)]
+  ok  sR (_sh(lu[c]) 가 arr[0] 을 읽음, c = callee 지역): 전체 칸 lu
+  ok  sW (_shw(lu[c], v) 가 arr[0] = v — 동적 배열을 지나는 순수 대입): 전체 칸 lu
+  ok  sM (_shm(mm[c], v) 가 m[5] = v — mapping 만 지나는 순수 대입): 칸 없음
+[그대로인 것]
+  ok  fx (정적 배열 fixedv[i]): 예전 원소 칸
+[생성기 C0 — 원소 수·길이 행]
+  ok  lit: values 원소 6 개(0..5) + 길이 행 6
+  ok  ne: 바깥 nested 길이 3, 안쪽 nested[0..2] 길이 각 3
+  ok  neLit: 안쪽 길이 6(리터럴 index 5)
+  ok  pl: 파라미터 p 길이 6
+  ok  qW: 전체 칸 qs 는 unfilled(elem_inner_mapping, tool)
+  ok  luW: 전체 칸 lu 는 unfilled(whole_mapping)
+  ok  stIdx (count++ 뒤 ids[count] 읽기 — 27-22): 전체 칸 ids 의 빈칸 사유 entry_index_written(whole_mapping 과 구별)
+[실행 — 원소 목록 입력]
+  ok  a4 원소 3 개, j = 2(범위 안) → ('normal_exit_may_reach', [])
+  ok  a4 원소 3 개, j = 3(범위 밖) → ('normal_exit_unreachable', [])
+  ok  a4 빈 배열(values.length = 0) → ('normal_exit_unreachable', [])
+  ok  two 원소 칸 키(values[i])는 받지 않는다 → 오류
+  ok  ml 원소 입력(lists[msg.sender][0..1]) 받음 → ('normal_exit_may_reach', [])
+  ok  neW 안쪽 원소 2 개, k = 1(범위 안) → ('normal_exit_may_reach', [])
+  ok  neW 안쪽 원소 2 개, k = 2(범위 밖) → ('normal_exit_unreachable', [])
+ALL PASSED

@@ -1,0 +1,31 @@
+=== A. 엔진 지문 ===
+  ok  새 빌드는 지금 엔진 지문을 적는다
+  ok  다른 엔진의 빌드 = StaleBuild
+  ok  소스만 읽는 쪽(check_engine=False)은 통과
+=== B. this.f() → 구현 없는 함수 ===
+  ok  this.g() = 미구현 요약(예외 없음)
+  ok  this.g() 와 g() 가 같은 결과
+=== C. 40 자리 hex = address ===
+  ok  주소 변수에 주소 값
+  ok  분기 합류(주소 ⊔ 주소) — 예외 없음
+  ok  msg.sender(기호 주소) == 리터럴 → 거짓
+  ok  mapping 키 쓰기 → 같은 리터럴로 읽기
+  ok  uint160(address(리터럴))
+  ok  40 자리가 아닌 hex 는 정수
+=== D. 루프 밖 조건부 부수효과 ===
+  ok  x = c ? (b = 3) : 4 → b = 3, total = 6
+  ok  p && (b = 7) > 0 → b = 7
+  ok  p 거짓이면 오른쪽 효과 없음 → b = 0
+  ok  루프 안(fixpoint 경로)도 효과 유지 — b ∋ 3
+=== E. 대입 오른쪽의 같은 자리 읽기 ===
+  ok  t = total = total + 5 → 7, 7
+  ok  순서가 정해지지 않은 읽기는 계속 거부
+  ok  같은 자리 두 번 쓰기는 계속 거부
+[F] 괄호로 싼 외부 호출의 IReturn 칸
+  ok  IReturn 칸 = ['x.f()', 'y.g()']
+  ok  (10 * 3) / 5 = 6
+[G] storage 참조를 거친 배열 밖 delete
+  ok  idx = 1 → done = [1,1]
+  ok  idx = 10 → done = ⊥
+
+PASSED

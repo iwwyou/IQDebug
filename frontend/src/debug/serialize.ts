@@ -3,6 +3,7 @@
 // Parser/Solidity.g4 의 debugInput / debugValue 규칙과 1:1.
 
 import type { DebugSlot, RangeValue } from '../types/result'
+import { parseAddress } from './address.ts'
 
 export function valueToText(v: RangeValue): string {
   switch (v.t) {
@@ -10,8 +11,12 @@ export function valueToText(v: RangeValue): string {
       return `[${v.lo},${v.hi}]`
     case 'bool':
       return v.v // true | false | any
-    case 'address':
-      return `symbolicAddress ${v.id}`
+    case 'address': {
+      // (2026-12-15, I-147) 빈 글 = 미입력(보내도 엔진이 건너뛴다). 읽을 수 없는 글도 여기서는 0 으로 바꾸지 않는다 —
+      //   engine_api 가 같은 규칙으로 오류를 낸다. 정상 값은 정수(십진)로 보낸다(엔진 입력 글이 정수 id 길과 같다).
+      const p = parseAddress(v.id)
+      return p.kind === 'empty' ? '' : p.kind === 'ok' ? `symbolicAddress ${p.value.toString()}` : `symbolicAddress ${String(v.id).trim()}`
+    }
     case 'location':
       return v.path // storage 파라미터 위치(엔진이 어노테이션이 아니라 진입 바인딩으로 쓴다)
     case 'enum':
@@ -47,7 +52,7 @@ export function emptyValue(slot: DebugSlot): RangeValue {
     case 'bool':
       return { t: 'bool', v: 'any' }
     case 'address':
-      return { t: 'address', id: 0 }
+      return { t: 'address', id: '' } // (2026-12-15, I-147) 빈칸 = 미입력(⊤). 예전엔 id 0 = address(0) 으로 보였다
     case 'location':
       return { t: 'location', path: '' } // 비우면 별도 칸
     case 'enum':

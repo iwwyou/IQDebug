@@ -1,0 +1,16 @@
+[키 칸 없음(전체 칸 있음)]
+    칸: ['t', '_balances', '_owners[t]']
+    키 입력 없음 → normal_exit_may_reach []
+    _balances[address(1001)]=0 → match=_balances[address(1001)] exit=normal_exit_unreachable errs=[]
+  ok  키 칸 없음(전체 칸 있음): _balances[address(1001)]=0 이 owner(=1001) 접근에 쓰인다
+    _balances[address(1001)]=5 → match=_balances[address(1001)] exit=normal_exit_may_reach errs=[]
+  ok  키 칸 없음(전체 칸 있음): _balances[address(1001)]=5 이 owner(=1001) 접근에 쓰인다
+[구체 키 칸 있음(I33 — 전체 칸 없음)]
+    칸: ['t', '_balances', '_balances[address(0)]', '_owners[t]']
+    키 입력 없음 → normal_exit_may_reach []
+    _balances[address(1001)]=0 → match=_balances[address(0)] exit=normal_exit_unreachable errs=[]
+  ok  구체 키 칸 있음(I33 — 전체 칸 없음): _balances[address(1001)]=0 이 owner(=1001) 접근에 쓰인다
+    _balances[address(1001)]=5 → match=_balances[address(0)] exit=normal_exit_may_reach errs=[]
+  ok  구체 키 칸 있음(I33 — 전체 칸 없음): _balances[address(1001)]=5 이 owner(=1001) 접근에 쓰인다
+
+PASSED

@@ -1,0 +1,44 @@
+ok   1a 체크섬 20 바이트 주소 = 소스 상수 → normal_only
+ok   1b 오류 없음
+ok   1c 소문자 같은 주소 → normal_only
+ok   1d 십진 같은 값 → normal_only
+ok   1e 다른 주소 → revert_only
+ok   1f (예전) Number 반올림 값은 다른 주소
+ok   1g (예전) 반올림 값이면 revert_only — 고치기 전 화면이 보이던 결과
+ok   2a msg.sender 손대지 않음 → revert_only(기호 호출자 101 은 상수와 다른 주소)
+ok   2b msg.sender 지운 칸('') = 손대지 않은 칸
+ok   3a 0x00…a1 · 0xA1 · 161 · 정수 161 의 owner 값이 같다
+ok   3b 그 값 = address({161})
+ok   3c 넷 다 normal_only, 오류 없음
+ok   4a 손대지 않은 owner = address(⊤)
+ok   4b 지운 owner('') = address(⊤), 입력 수 0
+ok   4c ⊤ 면 require 는 both
+ok   4d (예전) id 0 이면 address({0}) · revert_only
+ok   5a 'abc' 만 → 오류 Diagnostic, 실행 안 함(상태 없음), 입력 수 0
+ok   5b 'abc' + 정상 k → 오류 Diagnostic, owner 는 ⊤(0 아님), 입력 수 1
+ok   5a '-1' 만 → 오류 Diagnostic, 실행 안 함(상태 없음), 입력 수 0
+ok   5b '-1' + 정상 k → 오류 Diagnostic, owner 는 ⊤(0 아님), 입력 수 1
+ok   5a '0161' 만 → 오류 Diagnostic, 실행 안 함(상태 없음), 입력 수 0
+ok   5b '0161' + 정상 k → 오류 Diagnostic, owner 는 ⊤(0 아님), 입력 수 1
+ok   5a '1e3' 만 → 오류 Diagnostic, 실행 안 함(상태 없음), 입력 수 0
+ok   5b '1e3' + 정상 k → 오류 Diagnostic, owner 는 ⊤(0 아님), 입력 수 1
+ok   5a '0x111111111111111111' 만 → 오류 Diagnostic, 실행 안 함(상태 없음), 입력 수 0
+ok   5b '0x111111111111111111' + 정상 k → 오류 Diagnostic, owner 는 ⊤(0 아님), 입력 수 1
+ok   5a '14615016373309029182' 만 → 오류 Diagnostic, 실행 안 함(상태 없음), 입력 수 0
+ok   5b '14615016373309029182' + 정상 k → 오류 Diagnostic, owner 는 ⊤(0 아님), 입력 수 1
+ok   5a '14615016373309029182' 만 → 오류 Diagnostic, 실행 안 함(상태 없음), 입력 수 0
+ok   5b '14615016373309029182' + 정상 k → 오류 Diagnostic, owner 는 ⊤(0 아님), 입력 수 1
+ok   5a '-5' 만 → 오류 Diagnostic, 실행 안 함(상태 없음), 입력 수 0
+ok   5b '-5' + 정상 k → 오류 Diagnostic, owner 는 ⊤(0 아님), 입력 수 1
+ok   6 정수 id 0 의 글 = 예전 글
+ok   6 정수 id 1 의 글 = 예전 글
+ok   6 정수 id 100 의 글 = 예전 글
+ok   6 정수 id 101 의 글 = 예전 글
+ok   6 정수 id 161 의 글 = 예전 글
+ok   6 정수 id 139084929578 의 글 = 예전 글
+ok   6 정수 id 146150163733 의 글 = 예전 글
+ok   6b 정수와 같은 값의 글 입력도 같은 글
+ok   7a HTTP 잘못된 값 → Diagnostic 오류
+ok   7b HTTP 잘못된 값 → 입력 수 0(0 으로 놓이지 않음)
+ok   7c HTTP 체크섬 주소 → normal_only, 오류 없음
+ALL PASSED

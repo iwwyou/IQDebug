@@ -508,6 +508,14 @@ F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1
 파일럿 d2-a.6: 드러난 옮길 수 없는 읽기 — SushiToken `numCheckpoints`, VotingEscrow `slopeChanges`, ve `slope_changes`(전부 이미 partial 이던 케이스). 케이스 full 112 → 115(182 케이스 기준, 쓰기만 하던 전체 칸이 사라짐: ve `_transferFrom` 등).
 회귀 `temp/test_key_rewrite.py`(burn · writeOnly).
 
+### I46. 예약 주소 id 가 실제 주소 값과 겹친다 — `0x…01`·`0x…64`·`0x…65` = this·tx.origin·msg.sender 기본값 (2026-12-15) — 기록(범위 밖)
+
+주소 리터럴의 id 는 그 160 비트 값이고(DECISIONS 26), 예약 기호 id 는 1 address(this) · 100 tx.origin 기본값 · 101 msg.sender 기본값이다.
+그래서 소스의 주소 상수 `0x0000000000000000000000000000000000000001`(ecrecover precompile)·`…0064`·`…0065`, 또는 화면에서 넣은 `0x1`·`0x64`·`0x65` 는
+엔진에서 this·tx.origin·msg.sender 기본값과 같은 주소가 된다. 26-2 는 주소 → 정수 변환에서 예약 id 를 ⊤ 로 보지만, 같음 비교·mapping 키는 같은 주소로 본다.
+화면은 이런 값을 받되 경고를 띄운다(사용자 결정 2026-12-15, `evaluation/ADDRESS_INPUT_DESIGN.md` §2-7, LOG_impl I-147). 겹침 자체를 없애려면 엔진 id 체계(코어)를 바꿔야 한다.
+표본 데이터셋의 소스 상수 중 이 값은 아직 세지 않았다.
+
 ### I45. 루프 노드 방문마다 환경 전체를 깊은 복사한다 — ve.merge evaluate ≈ 300 s (2026-12-12) — ⏸ 기록(사용자 결정: 일단 설계상 비용)
 
 ve.merge(`19028:707:0`)의 evaluate 가 265–325 s 였다(d2-b.2·d2-b.3 입력, 인덱스 변수까지 전 범위인 입력 285.8 s). D2-44·45 뒤 d2-b.2 입력 104 s.

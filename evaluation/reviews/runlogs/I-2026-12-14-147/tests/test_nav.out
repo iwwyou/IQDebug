@@ -1,0 +1,206 @@
+
+> iqdebug-frontend@0.0.0 test:nav
+> node --test "test/*.test.ts"
+
+TAP version 13
+# Subtest: 0xa1 · 0xA1 · 161 · 40 자리 0x00…a1 은 같은 값
+ok 1 - 0xa1 · 0xA1 · 161 · 40 자리 0x00…a1 은 같은 값
+  ---
+  duration_ms: 6.2945
+  type: 'test'
+  ...
+# Subtest: 20 바이트 주소 — 2^53 을 넘어도 그대로, 체크섬(대소문자 섞임)도 받는다
+ok 2 - 20 바이트 주소 — 2^53 을 넘어도 그대로, 체크섬(대소문자 섞임)도 받는다
+  ---
+  duration_ms: 0.6423
+  type: 'test'
+  ...
+# Subtest: 읽을 수 없는 값은 오류 — 0 으로 바꾸지 않는다
+ok 3 - 읽을 수 없는 값은 오류 — 0 으로 바꾸지 않는다
+  ---
+  duration_ms: 0.5926
+  type: 'test'
+  ...
+# Subtest: 빈칸·공백 = 미입력, 옛 숫자 id 도 받는다
+ok 4 - 빈칸·공백 = 미입력, 옛 숫자 id 도 받는다
+  ---
+  duration_ms: 0.6503
+  type: 'test'
+  ...
+# Subtest: 예약 id 1·100·101 은 받고 경고, 0 은 경고 없음
+ok 5 - 예약 id 1·100·101 은 받고 경고, 0 은 경고 없음
+  ---
+  duration_ms: 1.432
+  type: 'test'
+  ...
+# Subtest: 엔진에 보내는 글 — 정수(십진), 빈칸은 보내지 않음, 잘못된 글은 그대로(engine_api 가 거부)
+ok 6 - 엔진에 보내는 글 — 정수(십진), 빈칸은 보내지 않음, 잘못된 글은 그대로(engine_api 가 거부)
+  ---
+  duration_ms: 4.0872
+  type: 'test'
+  ...
+# Subtest: 화면 표기 — 값·변수 이름·slotCells 안의 주소 id 를 16진수로, 예약 id 는 이름
+ok 7 - 화면 표기 — 값·변수 이름·slotCells 안의 주소 id 를 16진수로, 예약 id 는 이름
+  ---
+  duration_ms: 2.5589
+  type: 'test'
+  ...
+# Subtest: Apply 뒤 커서 = 타깃 첫 착지 노드
+ok 8 - Apply 뒤 커서 = 타깃 첫 착지 노드
+  ---
+  duration_ms: 12.1276
+  type: 'test'
+  ...
+# Subtest: Step Forward 는 분기에서 멈추고 후보를 하이라이트한다
+ok 9 - Step Forward 는 분기에서 멈추고 후보를 하이라이트한다
+  ---
+  duration_ms: 5.2421
+  type: 'test'
+  ...
+# Subtest: Select Successor 는 커서의 NG 간선만 허용한다
+ok 10 - Select Successor 는 커서의 NG 간선만 허용한다
+  ---
+  duration_ms: 1.1297
+  type: 'test'
+  ...
+# Subtest: ⊥ 분기는 후보가 아니다 — 후보가 하나면 바로 간다
+ok 11 - ⊥ 분기는 후보가 아니다 — 후보가 하나면 바로 간다
+  ---
+  duration_ms: 0.8381
+  type: 'test'
+  ...
+# Subtest: Step Backward 는 합류점에서 멈추고, 한 갈래 경로에서는 Forward 의 역이다
+ok 12 - Step Backward 는 합류점에서 멈추고, 한 갈래 경로에서는 Forward 의 역이다
+  ---
+  duration_ms: 1.8712
+  type: 'test'
+  ...
+# Subtest: S1 대칭: m ∈ Succ(n) ⇔ n ∈ Pred(m) (고정 CFG 전부)
+ok 13 - S1 대칭: m ∈ Succ(n) ⇔ n ∈ Pred(m) (고정 CFG 전부)
+  ---
+  duration_ms: 1.168
+  type: 'test'
+  ...
+# Subtest: 루프는 접는다 — 헤더 forward = loop exit, folded = 헤더
+ok 14 - 루프는 접는다 — 헤더 forward = loop exit, folded = 헤더
+  ---
+  duration_ms: 0.6617
+  type: 'test'
+  ...
+# Subtest: Step Into / Step Out — 평가 순서대로 다음 callee, Out 은 호출 지점으로
+ok 15 - Step Into / Step Out — 평가 순서대로 다음 callee, Out 은 호출 지점으로
+  ---
+  duration_ms: 1.8198
+  type: 'test'
+  ...
+# Subtest: Continue — callee 안의 breakpoint 까지 내려간다 (키 = 파일, 줄)
+ok 16 - Continue — callee 안의 breakpoint 까지 내려간다 (키 = 파일, 줄)
+  ---
+  duration_ms: 1.9221
+  type: 'test'
+  ...
+# Subtest: Continue — 두 feasible 분기에 서로 다른 breakpoint 면 분기점에서 멈춘다 (U2)
+ok 17 - Continue — 두 feasible 분기에 서로 다른 breakpoint 면 분기점에서 멈춘다 (U2)
+  ---
+  duration_ms: 2.9137
+  type: 'test'
+  ...
+# Subtest: Jump — 현재 프레임 우선, 아니면 타깃 루트로 리셋, 착지 노드 없는 줄은 안내
+ok 18 - Jump — 현재 프레임 우선, 아니면 타깃 루트로 리셋, 착지 노드 없는 줄은 안내
+  ---
+  duration_ms: 2.1789
+  type: 'test'
+  ...
+# Subtest: Next / Prev Intent — 검증 결과 줄 사이를 타깃 프레임에서 오간다
+ok 19 - Next / Prev Intent — 검증 결과 줄 사이를 타깃 프레임에서 오간다
+  ---
+  duration_ms: 2.5084
+  type: 'test'
+  ...
+# Subtest: 구조 변경 — 남은 노드면 스택 유지, 사라진 노드를 가리키면 첫 착지로
+ok 20 - 구조 변경 — 남은 노드면 스택 유지, 사라진 노드를 가리키면 첫 착지로
+  ---
+  duration_ms: 0.9605
+  type: 'test'
+  ...
+# Subtest: 연산은 순수하다 — 입력 설정을 바꾸지 않는다
+ok 21 - 연산은 순수하다 — 입력 설정을 바꾸지 않는다
+  ---
+  duration_ms: 1.5778
+  type: 'test'
+  ...
+# Subtest: modifier — 실행 순서대로 헤더 줄을 다시 방문하고, 다른 파일 본문은 그 파일 줄이다
+ok 22 - modifier — 실행 순서대로 헤더 줄을 다시 방문하고, 다른 파일 본문은 그 파일 줄이다
+  ---
+  duration_ms: 0.9801
+  type: 'test'
+  ...
+# Subtest: S2 (파일, 줄, modifier 호출) — 줄 기준 착지는 위치마다 하나
+ok 23 - S2 (파일, 줄, modifier 호출) — 줄 기준 착지는 위치마다 하나
+  ---
+  duration_ms: 0.5879
+  type: 'test'
+  ...
+# Subtest: breakpoint 는 (파일, 줄) — 같은 줄 번호라도 파일이 다르면 다른 곳
+ok 24 - breakpoint 는 (파일, 줄) — 같은 줄 번호라도 파일이 다르면 다른 곳
+  ---
+  duration_ms: 0.8907
+  type: 'test'
+  ...
+# Subtest: Jump — 줄만 주면 편집 중인 파일, 헤더 줄은 함수 진입점
+ok 25 - Jump — 줄만 주면 편집 중인 파일, 헤더 줄은 함수 진입점
+  ---
+  duration_ms: 0.5657
+  type: 'test'
+  ...
+# Subtest: 리터럴 끝 값 반복 — 반복이 닿는 키 전부, complete
+ok 26 - 리터럴 끝 값 반복 — 반복이 닿는 키 전부, complete
+  ---
+  duration_ms: 4.5737
+  type: 'test'
+  ...
+# Subtest: `<` 끝 값 — 증가량이 2 여도 1 씩(안전한 상위집합)
+ok 27 - `<` 끝 값 — 증가량이 2 여도 1 씩(안전한 상위집합)
+  ---
+  duration_ms: 0.3163
+  type: 'test'
+  ...
+# Subtest: 멤버 경로 반복 변수(vars.i) — 점까지 정확히 바꾼다
+ok 28 - 멤버 경로 반복 변수(vars.i) — 점까지 정확히 바꾼다
+  ---
+  duration_ms: 0.3417
+  type: 'test'
+  ...
+# Subtest: 진입 시점 식 끝 값 — 앞 limit 개, complete 아님. 템플릿 = entryKey
+ok 29 - 진입 시점 식 끝 값 — 앞 limit 개, complete 아님. 템플릿 = entryKey
+  ---
+  duration_ms: 0.2623
+  type: 'test'
+  ...
+# Subtest: 식별자 경계 — i 가 다른 이름의 일부면 바꾸지 않는다
+ok 30 - 식별자 경계 — i 가 다른 이름의 일부면 바꾸지 않는다
+  ---
+  duration_ms: 0.3877
+  type: 'test'
+  ...
+# Subtest: 반복 없이 entryKey 만 — 그 키 하나
+ok 31 - 반복 없이 entryKey 만 — 그 키 하나
+  ---
+  duration_ms: 0.2708
+  type: 'test'
+  ...
+# Subtest: 형식 정보 없음 — 후보 없음(기존 0,1,… 규칙으로)
+ok 32 - 형식 정보 없음 — 후보 없음(기존 0,1,… 규칙으로)
+  ---
+  duration_ms: 0.338
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 470.1304

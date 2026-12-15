@@ -1,0 +1,8 @@
+[기반 이름 호출 B.f() — 슬롯 도출]
+  ok  viaBase: callee 가 읽는 _balances[owner] 가 칸
+  ok  viaPlain: callee 가 읽는 _balances[owner] 가 칸
+  ok  viaMid: B.balanceOf → B 구현(A.balanceOf 를 거쳐 _balances·bonus)
+  ok  viaBase: _balances[owner]=2, index=3 → 정상 출구 불가(값이 실제로 쓰인다)
+  ok  viaBase: _balances[owner]=10 → 정상 출구
+
+PASSED

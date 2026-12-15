@@ -172,6 +172,9 @@ body {
   width: 52px; background: #2d2d2d; color: #b5cea8; border: 1px solid #3a3a3a;
   border-radius: 3px; padding: 2px 4px; font-family: 'Consolas', monospace;
 }
+/* (2026-12-15, I-147) 주소 칸 — 20 바이트 주소(0x + 40 자리)가 들어가게, 읽을 수 없는 글은 빨간 테두리 */
+.interval-in .num.addr { width: 22em; min-width: 9em; flex: 0 1 auto; }
+.interval-in .num.bad { border-color: #d16969; }
 .apply-btn {
   margin-top: 8px; width: 100%;
   background: #2d6b2d; color: #fff; border: 1px solid #3a8a3a;
