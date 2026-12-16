@@ -1,0 +1,168 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-15-69/tv12_evidence/evidence.json sha256 2eff8564ef3e",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-4)와 판정 기준 보충 (가)–(마). 케이스가 채운 외부 반환은 입력, 빈 외부 반환·컨트랙트 타입 수신자(contract_receiver_return)를 mock 기본값이 정한 것·수신자 동작(ETH·mock·코드 유무)은 ②, 저장·파라미터 빈칸이나 케이스가 표현 못 하는 칸은 ⑧. Governor state()·Aave getFlags 비트 풀기 같은 저장값 조합 함수는 ③. 고정소수점·SafeMath 류 라이브러리 안 범위 검사는 ①b(ReplicationMath·Tribe 선례). 기준점이 잡지 않은 단일 입력 검사는 ⑧ 로 두고 결함 여부를 따로 적는다. 판정 전에 baseline 판정 파일을 열지 않았다.",
+ "scope": "n_to_judge 20 (tv12, d2-b.20, harness 5fc09049b65e, jsonl dab55541718d, manifest 33f576e536db). 판정 전에 baseline 판정 파일을 열지 않았다. 판례는 labels_*_final 의 최신 판 기준.",
+ "labels": [
+  {
+   "i": 0,
+   "fn": "ABDKMath64x64.exp",
+   "function_id": "ABDKMath64x64_f7d63bf3::ABDKMath64x64.exp(int128)",
+   "revert_location_id": "ABDKMath64x64.sol:9682:34",
+   "class": "①b",
+   "why": "exp: 기준점 x = 2^70 − 1 로 자기 검사는 통과하고, exp_2 에 넘긴 값(약 1.44·2^70)이 exp_2 의 require(x < 2^70)에 걸린다 — 고정소수점 라이브러리 넘침 범위 검사(ABDK exp 판례)"
+  },
+  {
+   "i": 1,
+   "fn": "ACLManager.addEmergencyAdmin",
+   "function_id": "ACLManager_0402c14f::ACLManager.addEmergencyAdmin(address)",
+   "revert_location_id": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259",
+   "class": "⑧",
+   "why": "_checkRole missing role — call_index 빈칸(ACLManager 판례)"
+  },
+  {
+   "i": 2,
+   "fn": "AMPTChild.delegate",
+   "function_id": "AMPTChild_10491ce7::AMPTChild.delegate(address)",
+   "revert_location_id": "AMPTChild.sol:10580:29",
+   "class": "⑧",
+   "why": "_moveVotes underflow — checkpoints·numCheckpoints entry_index_written 빈칸(Comp._delegate 판례)"
+  },
+  {
+   "i": 3,
+   "fn": "AMPTChild.delegateBySig",
+   "function_id": "AMPTChild_506988c1::AMPTChild.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+   "revert_location_id": "AMPTChild.sol:5635:74",
+   "class": "④",
+   "why": "delegateBySig: signatory != address(0) — 서명"
+  },
+  {
+   "i": 4,
+   "fn": "ArthPool.redeemAlgorithmicARTH",
+   "function_id": "ArthPool_bebc77b4::ArthPool.redeemAlgorithmicARTH(uint256,uint256)",
+   "revert_location_id": "Arth/Pools/ArthPool.sol:17730:61",
+   "class": "①a",
+   "why": "require(arthxOutMin <= arthxAmount) — 파라미터와 케이스 값(채운 외부 반환)으로 계산한 값의 관계(ArthPool 판례)"
+  },
+  {
+   "i": 5,
+   "fn": "BytesLib.toBytes32",
+   "function_id": "BytesLib_dfa52cbc::BytesLib.toBytes32(bytes,uint256)",
+   "revert_location_id": "BytesLib.sol:8497:62",
+   "class": "⑧",
+   "why": "require(_bytes.length >= _start + 32) — _bytes 빈칸(dynamic_bytes)"
+  },
+  {
+   "i": 6,
+   "fn": "BytesLib.toUint16",
+   "function_id": "BytesLib_dfa52cbc::BytesLib.toUint16(bytes,uint256)",
+   "revert_location_id": "BytesLib.sol:6616:60",
+   "class": "⑧",
+   "why": "require(_bytes.length >= _start + 2) — _bytes 빈칸(dynamic_bytes)"
+  },
+  {
+   "i": 7,
+   "fn": "CToken.borrowFresh",
+   "function_id": "CToken_1ad2fa00::CToken.borrowFresh(address payable,uint256)",
+   "revert_location_id": "CToken.sol:11621:42",
+   "class": "②",
+   "why": "BorrowComptrollerRejection — comptroller.borrowAllowed() 컨트랙트 타입 수신자 반환을 mock 이 정함"
+  },
+  {
+   "i": 8,
+   "fn": "ConsiderationInternalView._verifySignatureViaERC1271",
+   "function_id": "ConsiderationInternalView_2843b878::ConsiderationInternalView._verifySignatureViaERC1271(address,bytes32,bytes)",
+   "revert_location_id": "lib/ConsiderationInternalView.sol:4490:22",
+   "class": "②",
+   "why": "InvalidSigner — target.staticcall(isValidSignature) 결과(lowlevel_result)를 mock 이 정함(tv5 isValidSignature 판례)"
+  },
+  {
+   "i": 9,
+   "fn": "Consideration.fulfillBasicOrder",
+   "function_id": "Consideration_5c49ff12::Consideration.fulfillBasicOrder(struct BasicOrderParameters)",
+   "revert_location_id": "Consideration.sol:1791:33",
+   "class": "②",
+   "why": "InvalidMsgValue(msg.value) — eth_transfer unsupported 함수에서 msg.value(0) 와 필요한 ETH 양의 관계(tv11 #12·tv10 #8 판례)"
+  },
+  {
+   "i": 10,
+   "fn": "Keep3rV2OracleFactory.current",
+   "function_id": "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.current(address,uint256,address,bool)",
+   "revert_location_id": "Keep3rV2OracleFactory.sol:13253:56",
+   "class": "⑧",
+   "why": "feeds[_pair].current — 수신자 칸 feeds[_pair] 빈칸(local_index)이라 0 주소 호출 revert(Keep3rV2OracleFactory.quote 판례)"
+  },
+  {
+   "i": 11,
+   "fn": "MigratableFarmBSC.migrator_stake_for",
+   "function_id": "MigratableFarmBSC_fe919443::MigratableFarmBSC.migrator_stake_for(address,uint256)",
+   "revert_location_id": "Staking/MigratableFarmBSC.sol:14794:123",
+   "class": "②",
+   "why": "retroCatchUp … <= balance0 — rewardsToken0.balanceOf() 빈칸(contract_receiver_return) mock 반환(MigratableFarmBSC 판례)"
+  },
+  {
+   "i": 12,
+   "fn": "MixOracle.priceMin",
+   "function_id": "MixOracle_78f0475a::MixOracle.priceMin(string)",
+   "revert_location_id": "oracle/MixOracle.sol:3822:52",
+   "class": "⑧",
+   "why": "require(price <= maxDrift) — configs[keccak256(symbol)] 빈칸(call_index, generator)이라 oracle 목록이 비어 price 가 초기값으로 남음. 케이스 빈칸 때문에 멈춤"
+  },
+  {
+   "i": 13,
+   "fn": "PrimitiveFactory.deploy",
+   "function_id": "PrimitiveFactory_13f8e76b::PrimitiveFactory.deploy(address,address,address)",
+   "revert_location_id": "PrimitiveFactory.sol:1651:35",
+   "class": "⑧",
+   "why": "DecimalsError — 채운 외부 반환 decimals 40 과 상수 범위 비교를 생성기가 기준점으로 잡지 않음(PrimitiveFactory.deploy 판례)"
+  },
+  {
+   "i": 14,
+   "fn": "TimelockController._call",
+   "function_id": "TimelockController_561f5c55::TimelockController._call(bytes32,uint256,address,uint256,bytes)",
+   "revert_location_id": "TimelockController.sol:6758:71",
+   "class": "②",
+   "why": "require(success) — target.call 결과(lowlevel_result)를 mock 이 정함"
+  },
+  {
+   "i": 15,
+   "fn": "TimelockController.executeBatch",
+   "function_id": "TimelockController_561f5c55::TimelockController.executeBatch(address[],uint256[],bytes[],bytes32,bytes32)",
+   "revert_location_id": "TimelockController.sol:6153:75",
+   "class": "⑧",
+   "why": "isOperationReady — _timestamps[id] 빈칸(local_index)(tv7 TimelockController 판례)"
+  },
+  {
+   "i": 16,
+   "fn": "Timelock.executeTransaction",
+   "function_id": "Timelock_e958da61::Timelock.executeTransaction(address,uint256,string,bytes,uint256)",
+   "revert_location_id": "Timelock.sol:2203:70",
+   "class": "⑧",
+   "why": "queuedTransactions[txHash] 빈칸(local_index)(tv7 Timelock 판례)"
+  },
+  {
+   "i": 17,
+   "fn": "TestNFT.redeemSet",
+   "function_id": "mynft_f11b0ff6::TestNFT.redeemSet(uint256,uint256,bytes)",
+   "revert_location_id": "mynft.sol:7725:25",
+   "class": "⑧",
+   "why": "require(sig.length == 65) — sig 빈칸(dynamic_bytes)"
+  },
+  {
+   "i": 18,
+   "fn": "zAuction.acceptBid",
+   "function_id": "zAuction_f7c4d091::zAuction.acceptBid(bytes,uint256,address,uint256,address,uint256)",
+   "revert_location_id": "oz/util/ECDSA.sol:207:41",
+   "class": "⑧",
+   "why": "ECDSA invalid signature length — signature 빈칸(dynamic_bytes)이라 길이 0(ECDSA.recover 판례)"
+  },
+  {
+   "i": 19,
+   "fn": "zAuction.acceptWethBid",
+   "function_id": "zAuction_f7c4d091::zAuction.acceptWethBid(bytes,uint256,address,uint256,address,uint256)",
+   "revert_location_id": "oz/util/ECDSA.sol:207:41",
+   "class": "⑧",
+   "why": "같은 꼴 — signature 빈칸(dynamic_bytes)"
+  }
+ ]
+}

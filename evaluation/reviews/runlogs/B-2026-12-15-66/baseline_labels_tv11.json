@@ -1,0 +1,229 @@
+{
+ "tool": "stop-causes-4",
+ "run": "tv11",
+ "evidence_sha256_12": "992230406a3f",
+ "by": "baseline",
+ "scope": "n_to_judge 22 (튜닝 묶음 11 새 함수 전부)",
+ "labels": {
+  "ACLManager_0402c14f::ACLManager.removePoolAdmin(address)#B0": {
+   "class": "⑧",
+   "why": "revokeRole → onlyRole(getRoleAdmin(POOL_ADMIN_ROLE)) → _checkRole: _roles[getRoleAdmin(…)].members[msg.sender] 칸이 빈칸(call_index, 생성기)이라 0 → missing role. 저장 칸 빈칸(판정 기준 보충 (다), 앞 묶음 ACLManager 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "loc": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259"
+   }
+  },
+  "AMPTChild_10491ce7::AMPTChild._delegate(address,address)#B0": {
+   "class": "⑧",
+   "why": "_moveDelegates(srcRep = delegates[a1] = a3): numCheckpoints[currentDelegate] 가 빈칸(local_index, 생성기)이라 0(sload 349 줄 in_case false) → safeSub 'vote amount underflows'. 저장 칸 빈칸(판정 기준 보충 (다), tv6 AMPTChild._delegate 와 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AMPT::_moveVotes: vote amount underflows",
+    "loc": "AMPTChild.sol:10580:29"
+   }
+  },
+  "AMPTChild_506988c1::AMPTChild.delegate(address)#B0": {
+   "class": "⑧",
+   "why": "_delegate → _moveDelegates(srcRep = delegates[sender] = a2): numCheckpoints[a2] 가 빈칸(entry_index_written, 생성기)이라 0(sload 341 줄 in_case false) → 'vote amount underflows'. 저장 칸 빈칸(판정 기준 보충 (다), tv5 Tribe.delegate 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AMPT::_moveVotes: vote amount underflows",
+    "loc": "AMPTChild.sol:10100:29"
+   }
+  },
+  "BytesLib_dfa52cbc::BytesLib.toUint64(bytes,uint256)#B0": {
+   "class": "⑧",
+   "why": "_bytes 가 빈칸(dynamic_bytes, tool)이라 길이 0 → require(_bytes.length >= _start + 8) 실패 — 파라미터 칸을 표현하지 못함(판정 기준 보충 (다), tv8 BytesLib.toUint96 과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "toUint64_outOfBounds",
+    "loc": "BytesLib.sol:7238:60"
+   }
+  },
+  "BytesLib_dfa52cbc::BytesLib.toUint8(bytes,uint256)#B0": {
+   "class": "⑧",
+   "why": "_bytes 가 빈칸(dynamic_bytes, tool)이라 길이 0 → require(_bytes.length >= _start + 1) 실패 — 파라미터 칸을 표현하지 못함(#3 과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "toUint8_outOfBounds",
+    "loc": "BytesLib.sol:6306:60"
+   }
+  },
+  "CEther_7064be0a::CEther.redeemUnderlying(uint256)#B0": {
+   "class": "②",
+   "why": "redeemFresh: comptroller.redeemAllowed() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 ≠ 0 → RedeemComptrollerRejection — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv9 CEther.repayBorrow 와 같은 꼴). 케이스 unsupported(eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:10452:42"
+   }
+  },
+  "Comp_4cd6f076::Comp.delegate(address)#B0": {
+   "class": "⑧",
+   "why": "_delegate → _moveDelegates(srcRep = delegates[sender] = a2): numCheckpoints[a2] 가 빈칸(entry_index_written, 생성기)이라 0(sload 247 줄 in_case false) → sub96 'vote amount underflows'. 저장 칸 빈칸(판정 기준 보충 (다), #2 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Comp::_moveVotes: vote amount underflows",
+    "loc": "Comp.sol:8486:29"
+   }
+  },
+  "Comptroller_7c2ded7e::Comptroller.exitMarket(address)#B0": {
+   "class": "②",
+   "why": "cToken.getAccountSnapshot() 반환이 빈칸(contract_receiver_return, tool) → mock 기본 반환 oErr != 0 → getAccountSnapshot failed — 빈 외부 반환을 mock 이 정함(tv2 ComptrollerG7.exitMarket 과 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "exitMarket: getAccountSnapshot failed",
+    "loc": "Comptroller.sol:3599:59"
+   }
+  },
+  "ConfiguratorLogic_5ecb317f::ConfiguratorLogic.initReserve(contract IPool,struct ConfiguratorInputTypes.InitReserveInput)#B0": {
+   "class": "②",
+   "why": "_initTokenWithProxy: new 로 만든 프록시의 initialize(implementation = input.aTokenImpl a2) 안에서 'Cannot set a proxy implementation to a non-contract address': a2 에 코드가 없다(계정 코드는 케이스 입력이 아님) — 외부 환경(계정 코드 유무, tv5 ConfiguratorLogic._initTokenWithProxy 와 같은 판정). 되돌림이 만든 컨트랙트 안이라 원문 위치 없음, 새 하네스 판의 라이브러리 감싸개 길로 실행",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Cannot set a proxy implementation to a non-contract address",
+    "loc": null
+   }
+  },
+  "DepositSecurityModule_c9615dee::DepositSecurityModule._verifySignatures(bytes32,uint256,uint256,bytes32,struct DepositSecurityModule.Signature[])#B0": {
+   "class": "④",
+   "why": "ECDSA.recover 의 ecrecover 결과 address(0) → 'ECDSA: invalid signature' — 서명 검사(tv7 같은 함수 판정과 같음)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ECDSA: invalid signature",
+    "loc": "lib/ECDSA.sol:447:57"
+   }
+  },
+  "ERC721_311ca4b3::ERC721.safeTransferFrom(address,address,uint256)#B0": {
+   "class": "②",
+   "why": "_checkOnERC721Received: to = a2 env mock(isContract 의 extcodesize 빈칸), onERC721Received 반환 빈칸(nonview_return) → mock 응답으로 revert — 수신자 동작(판정 기준 보충 (나), 앞 묶음 ERC721 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "erc721/ERC721.sol:6845:524"
+   }
+  },
+  "EdenToken_3ee14fc3::EdenToken._validateSignedData(address,bytes32,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "require(recoveredAddress != 0 && recoveredAddress == signer) — 서명 검사(tv10 EdenToken.receiveWithAuthorization 과 같은 검사)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Eden::validateSig: invalid signature",
+    "loc": "EdenToken.sol:7713:109"
+   }
+  },
+  "Escrow_099102c9::Escrow.withdraw(address payable)#B0": {
+   "class": "①a",
+   "why": "Address.sendValue 의 require(address(this).balance >= amount): 케이스가 대상 ETH 잔고를 10 으로 놓았고(context address(this).balance, 하네스 target_balance_set 10 — 판정 기준 보충 (가)의 케이스 입력) amount = _deposits[a1] 20 이다. 케이스가 채운 두 값(잔고·저장 예치금)의 관계라 ①a — 잔고를 놓지 않아 0 이던 앞 묶음의 ETH 보내기 ② 판례와 갈린다. 케이스 unsupported(eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Address: insufficient balance",
+    "loc": "utils/Address.sol:367:107"
+   }
+  },
+  "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.execute(uint256)#B0": {
+   "class": "②",
+   "why": "timelock.executeTransaction{value: proposal.values[i]}: 대상 ETH 잔고가 없어 value 를 보내지 못하거나 mock 호출 실패 — ETH·외부 환경(t1b GovernorAlpha.execute 와 같은 꼴). 케이스 unsupported(eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "GovernorBravoDelegate.sol:5902:156"
+   }
+  },
+  "MigratableFarmBSC_fe919443::MigratableFarmBSC.stake(uint256)#B0": {
+   "class": "②",
+   "why": "retroCatchUp: rewardRate0·rewardsDuration·(n+1) <= balance0 실패. balance0 = rewardsToken0.balanceOf() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), 앞 묶음 MigratableFarmBSC 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Not enough FXS available for rewards!",
+    "loc": "Staking/MigratableFarmBSC.sol:14794:123"
+   }
+  },
+  "PoolConfigurator_4832e4e1::PoolConfigurator._checkNoDepositors(address)#B0": {
+   "class": "⑧",
+   "why": "require(totalATokens == 0): totalATokens = getATokenTotalSupply() 는 케이스가 채운 외부 반환 10(판정 기준 보충 (가) — 입력)이다. 생성기가 이 외부 반환 같음 검사를 기준점으로 맞추지 않음 — 생성기가 기준점을 잡지 않은 단일 입력 검사(tv4 Pool.dropReserve·tv9 CompoundLens.getAccountLimits 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "34",
+    "loc": "protocol/pool/PoolConfigurator.sol:13352:61"
+   }
+  },
+  "Pool_ed7a711b::Pool.deposit(address,uint256,address,uint16)#B0": {
+   "class": "③",
+   "why": "executeSupply → validateSupply 의 getFlags() 비트 풀기 결과 isActive = false(_reserves[a1].configuration.data = 40) → '2' — 비트 묶음 설정 풀기(tv8 Pool.borrow 와 같은 꼴, 27-58 한계)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:2492:46"
+   }
+  },
+  "Pool_ed7a711b::Pool.supply(address,uint256,address,uint16)#B0": {
+   "class": "③",
+   "why": "#16 과 같은 꼴: validateSupply 의 getFlags() 비트 풀기 결과 isActive = false(configuration.data = 40) → '2'",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:2492:46"
+   }
+  },
+  "StakefishERC721Wrapper_a67f9b57::StakefishERC721Wrapper.safeTransferFrom(address,address,uint256)#B0": {
+   "class": "②",
+   "why": "_checkOnERC721Received: to = a2 env mock(isContract 의 extcodesize 빈칸), onERC721Received 반환 빈칸(nonview_return) → mock 응답으로 revert — 수신자 동작(판정 기준 보충 (나), tv10 StakefishERC721Wrapper.mint 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "StakefishERC721Wrapper.sol:7480:496"
+   }
+  },
+  "VestingVault_02b48c03::VestingVault.changeUnvestedMultiplier(uint256)#B0": {
+   "class": "⑧",
+   "why": "require(msg.sender == _timelock().data): _timelock() 이 Yul 로 이름 있는 저장 칸(Storage.addressPtr)을 돌려주는 꼴이라 케이스 밖(sload 77 줄 0, in_case false) — 케이스가 표현하지 못하는 칸(판정 기준 보충 (다), tv9 Governable 판정과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "!timelock",
+    "loc": "vaults/VestingVault.sol:1852:52"
+   }
+  },
+  "YVaultAssetProxy_7249ec77::YVaultAssetProxy._deposit()#B0": {
+   "class": "②",
+   "why": "panic 0x11 at localShares + shares − neededShares: shares = vault.deposit() 반환이 빈칸(nonview_return, tool) → mock 반환이 작아 넘침 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv6 같은 함수 판정과 같음)",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "YVaultAssetProxy.sol:3102:52"
+   }
+  },
+  "mynft_f11b0ff6::TestNFT.recoverSigner(bytes32,bytes)#B0": {
+   "class": "⑧",
+   "why": "require(sig.length == 65): sig 가 빈칸(dynamic_bytes, tool)이라 길이 0 — 파라미터 칸을 표현하지 못함(판정 기준 보충 (다), tv10 ERC20.recoverSigner 와 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "mynft.sol:7725:25"
+   }
+  }
+ }
+}

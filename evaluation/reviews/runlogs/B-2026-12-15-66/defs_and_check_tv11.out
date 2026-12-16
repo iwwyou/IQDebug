@@ -1,0 +1,28 @@
+{
+ "json_sha256": "ecb4039f01e0695dac750fc50030d4ffd60e0348437a40ca2be7086ad1c36159",
+ "sealed_sha256": "b76a087c996503a2b845bd4175ce24734c309713dbf417843dba543e3f128ce1",
+ "defs_sha256": "eb9c2ffac3881c010bbec0c9b2a09f784da66e08f7a2b6903ef7a493e10f387b",
+ "seed": 1184743254,
+ "n": 150,
+ "dup": 0,
+ "outside_sweep_defs_v1": 0,
+ "overlap": {
+  "pilot": 0,
+  "v1b": 0,
+  "v2": 0,
+  "v3": 0,
+  "v4": 0,
+  "v5": 0,
+  "v6": 0,
+  "v7": 0,
+  "v8": 0,
+  "v9": 0,
+  "v10": 0,
+  "exclude_confirm": 0
+ },
+ "targets_by_file_path": 111,
+ "max_per_target": 2,
+ "defs_lines": 150,
+ "defs_has_cr": false,
+ "errors": []
+}

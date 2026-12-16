@@ -1,0 +1,209 @@
+{
+ "tool": "stop-causes-4",
+ "run": "tv12",
+ "evidence_sha256_12": "2eff8564ef3e",
+ "by": "baseline",
+ "scope": "n_to_judge 20 (튜닝 묶음 12 새 함수 전부)",
+ "labels": {
+  "ABDKMath64x64_f7d63bf3::ABDKMath64x64.exp(int128)#B0": {
+   "class": "①b",
+   "why": "exp 의 require(x < 2^70) 는 기준점 x = 2^70 − 1 로 통과하고, exp_2 에 넘긴 값(약 1.44·2^70)이 exp_2 의 같은 꼴 require(x < 2^70) 에 걸린다 — 고정소수점 수학 라이브러리 안의 범위 검사(tv4 같은 함수 판정과 같음)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ABDKMath64x64.sol:9682:34"
+   }
+  },
+  "ACLManager_0402c14f::ACLManager.addEmergencyAdmin(address)#B0": {
+   "class": "⑧",
+   "why": "grantRole → onlyRole(getRoleAdmin(EMERGENCY_ADMIN_ROLE)) → _checkRole: _roles[getRoleAdmin(…)].members[msg.sender] 칸이 빈칸(call_index, 생성기)이라 0 → missing role. 저장 칸 빈칸(판정 기준 보충 (다), 앞 묶음 ACLManager 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "loc": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259"
+   }
+  },
+  "AMPTChild_10491ce7::AMPTChild.delegate(address)#B0": {
+   "class": "⑧",
+   "why": "_delegate → _moveDelegates(srcRep = delegates[sender] = a2): numCheckpoints[a2] 가 빈칸(entry_index_written, 생성기)이라 0(sload 349 줄 in_case false) → 'vote amount underflows'. 저장 칸 빈칸(판정 기준 보충 (다), tv11 AMPTChild.delegate 와 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AMPT::_moveVotes: vote amount underflows",
+    "loc": "AMPTChild.sol:10580:29"
+   }
+  },
+  "AMPTChild_506988c1::AMPTChild.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "require(signatory != address(0)): ecrecover 결과 0 — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AMPT::delegateBySig: invalid signature",
+    "loc": "AMPTChild.sol:5635:74"
+   }
+  },
+  "ArthPool_bebc77b4::ArthPool.redeemAlgorithmicARTH(uint256,uint256)#B0": {
+   "class": "①a",
+   "why": "require(arthxOutMin(10) <= arthxAmount): arthxAmount 는 arthAmount 1 과 케이스가 채운 외부 반환(가격, 판정 기준 보충 (가))으로 계산한 값 — 파라미터와 계산 값의 관계(앞 묶음 ArthPool 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Slippage limit reached",
+    "loc": "Arth/Pools/ArthPool.sol:17730:61"
+   }
+  },
+  "BytesLib_dfa52cbc::BytesLib.toBytes32(bytes,uint256)#B0": {
+   "class": "⑧",
+   "why": "_bytes 가 빈칸(dynamic_bytes, tool)이라 길이 0 → require(_bytes.length >= _start + 32) 실패 — 파라미터 칸을 표현하지 못함(판정 기준 보충 (다), tv11 BytesLib 판정과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "toBytes32_outOfBounds",
+    "loc": "BytesLib.sol:8497:62"
+   }
+  },
+  "BytesLib_dfa52cbc::BytesLib.toUint16(bytes,uint256)#B0": {
+   "class": "⑧",
+   "why": "#5 와 같은 꼴: _bytes 빈칸(dynamic_bytes)이라 길이 0 → require(_bytes.length >= _start + 2) 실패. 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "toUint16_outOfBounds",
+    "loc": "BytesLib.sol:6616:60"
+   }
+  },
+  "CToken_1ad2fa00::CToken.borrowFresh(address payable,uint256)#B0": {
+   "class": "②",
+   "why": "comptroller.borrowAllowed() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 ≠ 0 → BorrowComptrollerRejection — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv7 CErc20.borrow 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:11621:42"
+   }
+  },
+  "ConsiderationInternalView_2843b878::ConsiderationInternalView._verifySignatureViaERC1271(address,bytes32,bytes)#B0": {
+   "class": "②",
+   "why": "offerer a1(env mock)의 staticcall 결과·returndatasize 가 빈칸(lowlevel_result·yul_world_read, tool) → result ≠ isValidSignature.selector → InvalidSigner — mock 이 정한 외부 반환(판정 기준 보충 (나), tv5 ConsiderationInternalView._verifySignature 와 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternalView.sol:4490:22"
+   }
+  },
+  "Consideration_5c49ff12::Consideration.fulfillBasicOrder(struct BasicOrderParameters)#B0": {
+   "class": "②",
+   "why": "correctPayableStatus = (route > 1) == (msg.value == 0) 가 거짓 → InvalidMsgValue(0): basicOrderType 이 ETH 를 받는 경로(route ≤ 1)인데 msg.value 0 — eth_transfer unsupported 함수에서 ETH 양과 경로의 관계로 멈춤 → ②(B-2026-12-15-68 ETH 양 판례, 판정 기준 보충 (가)는 ETH 양에 적용하지 않음). 케이스 unsupported(yul·eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Consideration.sol:1791:33"
+   }
+  },
+  "Keep3rV2OracleFactory_b597777e::Keep3rV2OracleFactory.current(address,uint256,address,bool)#B0": {
+   "class": "⑧",
+   "why": "feeds[_pair].current(...) — 수신자 칸 feeds[_pair] 가 빈칸(local_index, _pair 는 pairFor 해시 계산 지역 값)이라 0 주소(코드 없음) 호출로 revert. 저장 칸 빈칸(t1b Keep3rV2OracleFactory.quote 와 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Keep3rV2OracleFactory.sol:13253:56"
+   }
+  },
+  "MigratableFarmBSC_fe919443::MigratableFarmBSC.migrator_stake_for(address,uint256)#B0": {
+   "class": "②",
+   "why": "retroCatchUp: rewardRate0·rewardsDuration·(n+1) <= balance0 실패. balance0 = rewardsToken0.balanceOf() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), 앞 묶음 MigratableFarmBSC 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Not enough FXS available for rewards!",
+    "loc": "Staking/MigratableFarmBSC.sol:14794:123"
+   }
+  },
+  "MixOracle_78f0475a::MixOracle.priceMin(string)#B0": {
+   "class": "⑧",
+   "why": "require(price <= maxDrift): configs[keccak256(symbol)] 의 ethOracles·usdOracles 칸이 빈칸(call_index, 생성기 — symbol 도 dynamic_bytes 빈칸)이라 두 반복이 돌지 않아 price = MAX_INT > maxDrift 10. price 가 비운 저장 칸에서 나온다 — 저장 칸 빈칸(판정 기준 보충 (다), tv4 MixOracle.priceMax 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Price exceeds maxDrift",
+    "loc": "oracle/MixOracle.sol:3822:52"
+   }
+  },
+  "PrimitiveFactory_13f8e76b::PrimitiveFactory.deploy(address,address,address)#B0": {
+   "class": "⑧",
+   "why": "riskyDecimals > 18 || riskyDecimals < 6 → DecimalsError: IERC20(risky).decimals() 는 케이스가 채운 외부 반환 40(판정 기준 보충 (가) — 입력). 입력 칸 하나와 상수 범위 비교인데 기준점이 없다 — 생성기가 기준점을 잡지 않은 단일 입력 검사(t1b PrimitiveFactory.deploy 와 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "PrimitiveFactory.sol:1651:35"
+   }
+  },
+  "TimelockController_561f5c55::TimelockController._call(bytes32,uint256,address,uint256,bytes)#B0": {
+   "class": "②",
+   "why": "target.call{value: 20}(data) 의 success 거짓 → 'underlying transaction reverted': 대상 ETH 잔고가 없어 value 를 보내지 못하거나 저수준 호출 결과 빈칸(lowlevel_result, tool) — ETH 보내기·외부 환경(B-2026-12-15-68 ETH 양 판례와 같은 갈래). 케이스 unsupported(eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "TimelockController: underlying transaction reverted",
+    "loc": "TimelockController.sol:6758:71"
+   }
+  },
+  "TimelockController_561f5c55::TimelockController.executeBatch(address[],uint256[],bytes[],bytes32,bytes32)#B0": {
+   "class": "⑧",
+   "why": "require(isOperationReady(id)): id = hashOperationBatch(…) 라 _timestamps[id] 가 빈칸(local_index, 생성기)이고 sload 83 줄 0(in_case false) → 준비 안 됨. 저장 칸 빈칸(판정 기준 보충 (다), tv7 TimelockController.execute 와 같은 꼴). 케이스 unsupported(eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "TimelockController: operation is not ready",
+    "loc": "TimelockController.sol:6153:75"
+   }
+  },
+  "Timelock_e958da61::Timelock.executeTransaction(address,uint256,string,bytes,uint256)#B0": {
+   "class": "⑧",
+   "why": "require(queuedTransactions[txHash]): txHash = keccak256(abi.encode(…)) 지역 값이라 그 칸이 빈칸(local_index, 생성기)이고 sload 104 줄 0(in_case false) — 저장 칸 빈칸(판정 기준 보충 (다), tv7 Timelock.executeTransaction 과 같은 판정). 케이스 unsupported(eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "transaction has not been queued",
+    "loc": "Timelock.sol:2203:70"
+   }
+  },
+  "mynft_f11b0ff6::TestNFT.redeemSet(uint256,uint256,bytes)#B0": {
+   "class": "⑧",
+   "why": "splitSignature 의 require(sig.length == 65): sig 가 빈칸(dynamic_bytes, tool)이라 길이 0 — 파라미터 칸을 표현하지 못함(판정 기준 보충 (다), tv11 TestNFT.recoverSigner 와 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "mynft.sol:7725:25"
+   }
+  },
+  "zAuction_f7c4d091::zAuction.acceptBid(bytes,uint256,address,uint256,address,uint256)#B0": {
+   "class": "⑧",
+   "why": "ECDSA.recover 의 서명 길이 검사 'invalid signature length': signature 가 빈칸(dynamic_bytes, tool)이라 길이 0 — 서명 값 자체가 아니라 파라미터 칸을 표현하지 못해 멈춤(판정 기준 보충 (다), #17 과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ECDSA: invalid signature length",
+    "loc": "oz/util/ECDSA.sol:207:41"
+   }
+  },
+  "zAuction_f7c4d091::zAuction.acceptWethBid(bytes,uint256,address,uint256,address,uint256)#B0": {
+   "class": "⑧",
+   "why": "#18 과 같은 꼴: signature 빈칸(dynamic_bytes)이라 길이 0 → 'ECDSA: invalid signature length'. 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ECDSA: invalid signature length",
+    "loc": "oz/util/ECDSA.sol:207:41"
+   }
+  }
+ }
+}

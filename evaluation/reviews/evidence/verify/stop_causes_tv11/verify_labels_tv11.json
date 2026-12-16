@@ -1,0 +1,184 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-15-66/tv11_evidence/evidence.json sha256 992230406a3f",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-4)와 판정 기준 보충 (가)–(마). 케이스가 채운 외부 반환은 입력, 빈 외부 반환·컨트랙트 타입 수신자(contract_receiver_return)를 mock 기본값이 정한 것·수신자 동작(ETH·mock·코드 유무)은 ②, 저장·파라미터 빈칸이나 케이스가 표현 못 하는 칸은 ⑧. Governor state()·Aave getFlags 비트 풀기 같은 저장값 조합 함수는 ③. 고정소수점·SafeMath 류 라이브러리 안 범위 검사는 ①b(ReplicationMath·Tribe 선례). 기준점이 잡지 않은 단일 입력 검사는 ⑧ 로 두고 결함 여부를 따로 적는다. 판정 전에 baseline 판정 파일을 열지 않았다.",
+ "scope": "n_to_judge 22 (tv11, d2-b.20, harness 5fc09049b65e, jsonl 9a35b3ec077f, manifest 1ec5a675911d). 판정 전에 baseline 판정 파일을 열지 않았다. 판례는 labels_*_final 의 최신 판 기준.",
+ "labels": [
+  {
+   "i": 0,
+   "fn": "ACLManager.removePoolAdmin",
+   "function_id": "ACLManager_0402c14f::ACLManager.removePoolAdmin(address)",
+   "revert_location_id": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259",
+   "class": "⑧",
+   "why": "_checkRole missing role — _roles[getRoleAdmin(POOL_ADMIN_ROLE)].members[_msgSender()] 빈칸(call_index, generator)(ACLManager 판례)"
+  },
+  {
+   "i": 1,
+   "fn": "AMPTChild._delegate",
+   "function_id": "AMPTChild_10491ce7::AMPTChild._delegate(address,address)",
+   "revert_location_id": "AMPTChild.sol:10580:29",
+   "class": "⑧",
+   "why": "_moveVotes 'vote amount underflows' — numCheckpoints[currentDelegate] 빈칸(local_index)·checkpoints entry_index_written(Comp._delegate·AMPT 판례)"
+  },
+  {
+   "i": 2,
+   "fn": "AMPTChild.delegate",
+   "function_id": "AMPTChild_506988c1::AMPTChild.delegate(address)",
+   "revert_location_id": "AMPTChild.sol:10100:29",
+   "class": "⑧",
+   "why": "_moveVotes 'vote amount underflows' — checkpoints·numCheckpoints entry_index_written 빈칸(같은 판례)"
+  },
+  {
+   "i": 3,
+   "fn": "BytesLib.toUint64",
+   "function_id": "BytesLib_dfa52cbc::BytesLib.toUint64(bytes,uint256)",
+   "revert_location_id": "BytesLib.sol:7238:60",
+   "class": "⑧",
+   "why": "require(_bytes.length >= _start + 8) — _bytes 빈칸(dynamic_bytes)(BytesLib 판례)"
+  },
+  {
+   "i": 4,
+   "fn": "BytesLib.toUint8",
+   "function_id": "BytesLib_dfa52cbc::BytesLib.toUint8(bytes,uint256)",
+   "revert_location_id": "BytesLib.sol:6306:60",
+   "class": "⑧",
+   "why": "require(_bytes.length >= _start + 1) — _bytes 빈칸(dynamic_bytes)"
+  },
+  {
+   "i": 5,
+   "fn": "CEther.redeemUnderlying",
+   "function_id": "CEther_7064be0a::CEther.redeemUnderlying(uint256)",
+   "revert_location_id": "CToken.sol:10452:42",
+   "class": "②",
+   "why": "RedeemComptrollerRejection — comptroller.redeemAllowed() 컨트랙트 타입 수신자 반환을 mock 이 정함(mintFresh 판례)"
+  },
+  {
+   "i": 6,
+   "fn": "Comp.delegate",
+   "function_id": "Comp_4cd6f076::Comp.delegate(address)",
+   "revert_location_id": "Comp.sol:8486:29",
+   "class": "⑧",
+   "why": "_moveVotes 'vote amount underflows' — checkpoints·numCheckpoints entry_index_written 빈칸(Comp._delegate 판례)"
+  },
+  {
+   "i": 7,
+   "fn": "Comptroller.exitMarket",
+   "function_id": "Comptroller_7c2ded7e::Comptroller.exitMarket(address)",
+   "revert_location_id": "Comptroller.sol:3599:59",
+   "class": "②",
+   "why": "require(oErr == 0) — cToken.getAccountSnapshot() 컨트랙트 타입 수신자 반환(빈칸)을 mock 이 정함(ComptrollerG7.exitMarket 판례)"
+  },
+  {
+   "i": 8,
+   "fn": "ConfiguratorLogic.initReserve",
+   "function_id": "ConfiguratorLogic_5ecb317f::ConfiguratorLogic.initReserve(contract IPool,struct ConfiguratorInputTypes.InitReserveInput)",
+   "revert_location_id": null,
+   "class": "②",
+   "why": "new 로 만든 프록시 안 'Cannot set a proxy implementation to a non-contract address' — implementation 주소에 코드가 없다. 외부 환경(_initTokenWithProxy 판례)"
+  },
+  {
+   "i": 9,
+   "fn": "DepositSecurityModule._verifySignatures",
+   "function_id": "DepositSecurityModule_c9615dee::DepositSecurityModule._verifySignatures(bytes32,uint256,uint256,bytes32,struct DepositSecurityModule.Signature[])",
+   "revert_location_id": "lib/ECDSA.sol:447:57",
+   "class": "④",
+   "why": "ECDSA: invalid signature — 서명"
+  },
+  {
+   "i": 10,
+   "fn": "ERC721.safeTransferFrom",
+   "function_id": "ERC721_311ca4b3::ERC721.safeTransferFrom(address,address,uint256)",
+   "revert_location_id": "erc721/ERC721.sol:6845:524",
+   "class": "②",
+   "why": "onERC721Received — 수신자 동작을 mock 이 정함"
+  },
+  {
+   "i": 11,
+   "fn": "EdenToken._validateSignedData",
+   "function_id": "EdenToken_3ee14fc3::EdenToken._validateSignedData(address,bytes32,uint8,bytes32,bytes32)",
+   "revert_location_id": "EdenToken.sol:7713:109",
+   "class": "④",
+   "why": "Eden::validateSig: invalid signature — 서명"
+  },
+  {
+   "i": 12,
+   "fn": "Escrow.withdraw",
+   "function_id": "Escrow_099102c9::Escrow.withdraw(address payable)",
+   "revert_location_id": "utils/Address.sol:367:107",
+   "class": "②",
+   "why": "Address.sendValue 의 require(address(this).balance >= amount) — ETH 보내기(eth_transfer)"
+  },
+  {
+   "i": 13,
+   "fn": "GovernorBravoDelegate.execute",
+   "function_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.execute(uint256)",
+   "revert_location_id": "GovernorBravoDelegate.sol:5902:156",
+   "class": "②",
+   "why": "timelock.executeTransaction{value: …} — ETH 보내기·mock 호출(GovernorAlpha.execute 판례)"
+  },
+  {
+   "i": 14,
+   "fn": "MigratableFarmBSC.stake",
+   "function_id": "MigratableFarmBSC_fe919443::MigratableFarmBSC.stake(uint256)",
+   "revert_location_id": "Staking/MigratableFarmBSC.sol:14794:123",
+   "class": "②",
+   "why": "retroCatchUp … <= balance0 — rewardsToken0.balanceOf() 빈칸(contract_receiver_return) mock 반환(MigratableFarmBSC 판례)"
+  },
+  {
+   "i": 15,
+   "fn": "PoolConfigurator._checkNoDepositors",
+   "function_id": "PoolConfigurator_4832e4e1::PoolConfigurator._checkNoDepositors(address)",
+   "revert_location_id": "protocol/pool/PoolConfigurator.sol:13352:61",
+   "class": "⑧",
+   "why": "require(totalATokens == 0) — totalATokens 는 채운 외부 반환 getATokenTotalSupply = 10. 단일 입력 대 상수 검사를 생성기가 기준점으로 잡지 않음(tv9 getAccountLimits errorCode·conduit 판례)"
+  },
+  {
+   "i": 16,
+   "fn": "Pool.deposit",
+   "function_id": "Pool_ed7a711b::Pool.deposit(address,uint256,address,uint16)",
+   "revert_location_id": "protocol/libraries/logic/ValidationLogic.sol:2492:46",
+   "class": "③",
+   "why": "validateSupply 의 require(isActive) — 케이스가 놓은 configuration.data 40(ReserveLogic 330 in_case)을 getFlags 로 풀면 active 가 아님(Pool.borrow 판례)"
+  },
+  {
+   "i": 17,
+   "fn": "Pool.supply",
+   "function_id": "Pool_ed7a711b::Pool.supply(address,uint256,address,uint16)",
+   "revert_location_id": "protocol/libraries/logic/ValidationLogic.sol:2492:46",
+   "class": "③",
+   "why": "같은 꼴(Pool.supply) — 놓인 configuration.data 를 getFlags 로 풀면 active 가 아님"
+  },
+  {
+   "i": 18,
+   "fn": "StakefishERC721Wrapper.safeTransferFrom",
+   "function_id": "StakefishERC721Wrapper_a67f9b57::StakefishERC721Wrapper.safeTransferFrom(address,address,uint256)",
+   "revert_location_id": "StakefishERC721Wrapper.sol:7480:496",
+   "class": "②",
+   "why": "onERC721Received — 수신자 동작을 mock 이 정함"
+  },
+  {
+   "i": 19,
+   "fn": "VestingVault.changeUnvestedMultiplier",
+   "function_id": "VestingVault_02b48c03::VestingVault.changeUnvestedMultiplier(uint256)",
+   "revert_location_id": "vaults/VestingVault.sol:1852:52",
+   "class": "⑧",
+   "why": "require(msg.sender == _timelock().data) — Yul .slot 저장 위치(unsupported yul)(VestingVault 판례)"
+  },
+  {
+   "i": 20,
+   "fn": "YVaultAssetProxy._deposit",
+   "function_id": "YVaultAssetProxy_7249ec77::YVaultAssetProxy._deposit()",
+   "revert_location_id": "YVaultAssetProxy.sol:3102:52",
+   "class": "②",
+   "why": "localShares + shares − neededShares panic 0x11 — shares 는 vault.deposit() 반환(nonview_return 빈칸)이라 mock 이 정함(보충 (나))"
+  },
+  {
+   "i": 21,
+   "fn": "TestNFT.recoverSigner",
+   "function_id": "mynft_f11b0ff6::TestNFT.recoverSigner(bytes32,bytes)",
+   "revert_location_id": "mynft.sol:7725:25",
+   "class": "⑧",
+   "why": "require(sig.length == 65) — sig 빈칸(dynamic_bytes)"
+  }
+ ]
+}

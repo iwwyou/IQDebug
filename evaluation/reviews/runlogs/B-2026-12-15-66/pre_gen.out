@@ -1,0 +1,17 @@
+{
+ "evaluation/baselines/tuning/tuning_v11.json": "ecb4039f01e0",
+ "evaluation/baselines/tuning/tuning_v11.defs.txt": "eb9c2ffac388",
+ "defs_lines": 150,
+ "base_point.py_VERSION": "d2-b.20",
+ "gen_cases.py_VERSION": "d2-a.17",
+ "git": {
+  "head": "b2310419a111ccfb4e5ccf86d7117c7c691cb6bc",
+  "paths_checked": 22,
+  "dirty": []
+ },
+ "deps": {
+  "engine_fingerprint": "f1edb4b7d4a139f631d3e55949a9ae440e88d0533a0b25b953967a2e4de442fb",
+  "targets_checked": 415
+ },
+ "errors": []
+}

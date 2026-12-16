@@ -5914,3 +5914,99 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
 6. 이 확인 실행은 tv10·tv4 집계를 바꾸지 않는 별도 기록이다(tv10 #80 은 ⑦ 그대로).
 7. 하네스 판이 a27d30fb182d → 5fc09049b65e 로 바뀐다. 다음 묶음(tv11)부터 이 판을 쓴다.
 8. 상태: 검증 요청(2–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-66 — 검증 회신 기록(B-15-64·65 통과, 커밋 b231041), tv11 신호, tuning_v11 뽑음(엔진 없음), 생성 시작 — 검증 요청
+
+1. 검증 회신(VERIFY_B-2026-12-15-64): B-15-64·65 통과. diff·오프라인 대조(다름 210 모두 기대 꼴, 모집단 6)·확인 실행 결과 기대대로. confirm_v1 과 6 함수 대조 — 들어 있지 않음(id 는 적지 않음). 커밋 b231041 push(case_v2 5fc09049b65e·runlogs·LOG·tv10 산출물).
+2. 신호(검증 세션 전달): tv11. HEAD b231041, 엔진 지문 tv10 과 같은 f1edb4b7d4a1, 생성기 d2-b.20, 하네스 5fc09049b65e. 생성 뒤 실행 전에 slot_check.out 을 보낸다. 한 번에 한 프로세스, 남은 메모리 2 GB 아래면 멈춤. 사용자 병행 작업 중이라 걸린 시간은 측정값 아님. 뽑기 전 남은 메모리 6.34 GB, python·anvil·forge 0.
+   - tv10 이 새 결함 종류 1 로 연속 수 0 이므로 tv11 은 새로 세는 첫 묶음이다.
+3. tuning_v11 뽑기(엔진 없음): baselines 폴더에서 `tuning/draw_tuning.py --n 11 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json … tuning/tuning_v10.json --exclude-defs sealed/exclude_confirm.txt`(draw_tuning 8983baa5960b 그대로, 앞 묶음에 v10 추가).
+   - tuning/tuning_v11.json sha256 ecb4039f01e0695dac750fc50030d4ffd60e0348437a40ca2be7086ad1c36159
+   - sealed/tuning_v11.sealed.json sha256 b76a087c996503a2b845bd4175ce24734c309713dbf417843dba543e3f128ce1(봉인)
+   - tuning/tuning_v11.defs.txt sha256 eb9c2ffac3881c010bbec0c9b2a09f784da66e08f7a2b6903ef7a493e10f387b(LF 150 줄, json 순서)
+   - seed 1184743254 = int(sha256("IQDebug tuning_v11")[:8], 16)(json 의 seed 와 같음). 모양 채움 0, 무작위 150. 이번 묶음 안 모양 함수 A15 4·A34 2·A35 2·B7 2.
+4. 자체 점검: runlogs/B-2026-12-15-66/defs_and_check_tv11.py 737488f5c73c → .out 31686b3278d1: 150, 중복 0, sweep_defs_v1 밖 0, 파일럿·v1b–v10·exclude_confirm 겹침 0, 111 타깃, 같은 타깃 최대 2, CR 0, errors []. superseded v1·confirm_v1 겹침은 검증 세션 대조에 맡긴다. 목록은 구현 세션에 주지 않는다.
+5. 스크립트(tv10 것에서 번호·v10→v11·해시만 바꾸고 자체 점검에 v10 겹침 추가): pre_gen.py 263615f920b0, gen_tv11.sh 2a1b5470d9cd, exec_tv11.sh b1ee4ee92ab3, slot_check_report.py 146450ec5673(그대로).
+   - 마른 점검 pre_gen_dry.out 623168f28570: exit 0, HEAD b231041 일치, 폐포 22 경로 dirty 0, base_point d2-b.20·gen_cases d2-a.17, deps 엔진 지문 f1edb4b7d4a1 415 타깃 맞음. 하네스 case_v2 5fc09049b65e(gen_tv11.sh 가 harness.sha256 에 다시 적는다).
+6. 다음: gen_tv11.sh 를 바로 돌리고 메모리를 지켜본다. 생성 끝에 slot_check.out 을 행별 이유와 함께 보낸 뒤 exec_tv11.sh 를 돌린다.
+7. 상태: 검증 요청(3–5). 엔진 곧 시작.
+
+## B-2026-12-15-67 — 검증 회신 기록(tv11 목록 통과), tv11 생성·slot_check·실행 끝, 손 판정 증거 — 검증 요청
+
+1. 검증 회신(B-15-66 tv11 목록 통과, 독립 대조): 해시 3 개 같음, seed 1184743254 규칙대로, 150·중복 0·CR 0·순서 같음, sweep 밖 0, confirm_v1·superseded v1·exclude·v1b–v10·파일럿 겹침 0(이전 목록 12 개), 타깃 111·최대 2.
+2. 생성(gen_tv11.sh, exit 0, 생성기 d2-b.20, engine_commit b231041, 걸린 시간 측정값 아님): 150 함수 stage ok 150, 케이스 150, invalid 0, Traceback 0. manifest.json sha256 1ec5a675911d5d99535d0bb450069318da7535f7af10d87c3faaeaaafd90da02. pre_gen.out = 마른 점검.
+   - completeness full 80 / partial 40 / unsupported 30(yul 21, library_storage_param 5, eth_transfer 4). engine_check ok 130 / yul_unsupported 20 / engine_error 0. unfilled_by tool 119 / generator 36 / unknown 0. const_diff_functions 27. evaluate 60 s 넘음 0(최대 6.9 s).
+   - slot_check.out: manifest 0 = 행 0, hits [] — 실행 전에 검증 세션에 보냄.
+3. 실행(exec_tv11.sh, exit 0, 150 행 모두 하네스 판 case_v2 5fc09049b65e·exec_record fd48c6a9be79·run_exec_v2 551b76eb9e10·common 141a284dc6ba): 걸린 시간 측정값 아님.
+   - results/exec/tv11.jsonl 9a35b3ec077f6d265796f9786e90500e6fd25fb7e40a3a78ed510089b30bfad1, tv11.meta.json 43cfb90c4e1c, tv11.log 5ed8bcdae72e, tv11.plans 149 파일. Traceback 0.
+   - OK 144(normal 122, revert 21, panic 0x11 1), BAD 6 — 모두 이미 기록된 종류다.
+     - H3 unimplemented_reached 5(CToken.exchangeRateStored·getCash — getCashPrior, Rewards.claimAMPT — getPoolInfo, Rewards.getBorrowerAccruedAmount — getBorrowerTotalPrincipal, Borrowable.createCreditLineInternal — getBlockNumber): 27-56.
+     - H2 cg2_value_conflict 1(CErc20.repayBorrow, 칸 token.balanceOf()): 27-67 기록된 한계(tv8 CErc20.liquidateBorrow 와 같은 종류).
+   - 새 하네스 판의 라이브러리 감싸개 길: ConfiguratorLogic.initReserve(B-15-64 의 ABI 밖 4 함수 중 하나)가 이번 묶음에 들어 harness = True 로 H1–H4 를 지나 revert 'Cannot set a proxy implementation to a non-contract address'(cause environment)로 끝났다 — 예전 판이면 function_not_in_abi 였을 함수다.
+   - 메모리 감시: 생성·실행 모두 경고 0(끝 5.42·5.85 GB). 남은 python·anvil·forge 0.
+4. 손 판정 증거(stop-causes-4, harness 폴더 `stop_causes.py --run tv11 --evidence --out ../../reviews/runlogs/B-2026-12-15-66/tv11_evidence`): evidence.json 992230406a3f1ae1a835c31ab461a0c7bc84cc644ed8fb2879510e7464be461e, n 22, carried 0, 원문 못 찾음 1.
+   - 원문 못 찾음 1 = ConfiguratorLogic.initReserve: 되돌림이 라이브러리가 `new` 로 만든 프록시 컨트랙트 안에서 일어나 revert_location 이 없다(revert_at_top 은 감싸개 문장 __harness__/H.sol 7 행). B-2026-12-15-32 의 ConfiguratorLogic._initTokenWithProxy 와 같은 꼴이라 error_string 과 exit 꼴로 판정한다.
+5. tv11 연속 수: 지금까지 새 결함 종류 0(확정은 판정 뒤).
+6. 다음: 증거 22 를 독립 판정(판례는 최신 labels_*_final), 해시 교환.
+7. 상태: 검증 요청(1–4). 엔진 0, anvil 0.
+
+## B-2026-12-15-68 — tv11 판정 교환 21/22, #12 = ②(검증 판정, 새 판례), 최종 집계, 연속 수 1 — 검증 요청
+
+1. 해시 교환(baseline 먼저 보냄): baseline baseline_labels_tv11.json b50fc827c1ec05589798744fd251708d841d7cf0c969dd3393a8503977044ca6(make_baseline_labels_tv11.py 14684f7c54b2, 판례는 최신 labels_*_final, 판례 목록에 tv10 final 26 줄 추가) ↔ 검증 세션 verify_labels_tv11.json 6bc1a5d10d84d49cff290bc21679fc480cb8f83e75bc244386d9cfd5f78c5718(evidence/verify/stop_causes_tv11/, 파일 sha256 직접 확인). 두 해시가 모인 뒤 열었다.
+2. 대조: 22 건 중 21 건 같음. 불일치 1: #12 Escrow.withdraw — baseline ①a ↔ 검증 ②.
+   - baseline 근거: 케이스 context 에 address(this).balance = 10(하네스 target_balance_set 10)이 놓였고 amount = _deposits[a1] 20 — 케이스가 채운 두 값의 관계.
+   - 메시지가 엇갈려 두 세션이 서로 상대 판정에 따르겠다고 보냈다(검증 세션 ①a, baseline ②). baseline 은 DECISIONS 27-46(ETH 를 보내는 함수는 경로와 무관하게 unsupported eth_transfer, 27-40 (아) value_transfer_balance(C8, 잔고 맞추기)를 대체)을 근거로 ② 가 결정 원문과 맞는다고 보고 검증 세션에 정해 달라고 했다.
+   - 검증 세션 확정: ②. 근거 tv10 #8(_transferEthAndFinalize, msg.value 0)·tv5 TokenVault.bid 와 같은 갈래, 27-46 과 맞음. 검증 세션이 앞 회신의 ①a 를 거둠.
+   - 판례로 남기는 문장(검증 세션 제안 그대로): "eth_transfer unsupported 함수에서 ETH 양(msg.value·계약 잔고)과 금액의 관계로 멈춘 것은 ② 다. 케이스 context 에 잔고나 msg.value 값이 있어도 같다(27-46 이 잔고 맞추기 C8 를 대체). tv10 #8·TokenVault.bid 와 같은 갈래." 단서: 판정 기준 보충 (가)(케이스가 채운 값은 입력)는 ETH 양에는 적용하지 않는다.
+3. 최종 판정: runlogs/B-2026-12-15-66/make_tv11_final.py 327e5571aafa(make_tv10_final 에서 번호·해시·22 와 갈린 곳 [12]·값 짝 assert, 그 한 건을 검증 판정 ② 와 위 판례 문장으로 두는 부분만 바꿈 — tv6 판의 검증 판정 처리와 같은 꼴) → labels_tv11_final.json 310f7373baf33a06949b53c27d776aece74a28c7a084032f9a161eaa3bd9a092(src agree 21·verify 1). 검증 판정과 차이 0.
+   - 처음 판은 머리말 검사(assert 에 "tv10" 문자열이 없어야 함)가 판례 문장 안의 "tv10 #8" 에 걸려 파일을 쓰기 전에 멈췄다. 검사를 경로 꼴("tv10·tv10_·B-2026-12-15-61)로 좁히고 판례 문장은 그대로 넣어 다시 만들었다.
+4. 최종 집계(stop-causes-4, `stop_causes.py --run tv11 --labels …/labels_tv11_final.json --out …/tv11_classes`): classes.jsonl 1d42d6ac2819ba5d4b6243eeadcb9accaeffcd368a3decc867f248c01de8eba7, summary.json 99a9b45b9fa1f6e3ba953a5bc7aa172050c69d58fad5c78863456a2da6580178.
+   - normal 122, 멈춤 28: ② 9, ③ 2, ④ 2, ⑦ 6(자동 BAD 6: H3 unimplemented_reached 5, H2 cg2_value_conflict 1), ⑧ 9. ①a·①b 0(panic 0x11 1 은 YVaultAssetProxy._deposit 손 판정 ②). label 22 / auto 6, 합 150.
+5. tv11 연속 수: 새 결함 종류 0 → 1(tv10 0 다음). 하네스 판 5fc09049b65e 의 라이브러리 감싸개 길은 ConfiguratorLogic.initReserve 에서 정상으로 쓰였다.
+6. 다음: tv12 신호를 기다린다. 그때까지 엔진·anvil 쓰지 않음.
+7. 상태: 검증 요청(1–4). 엔진 0, anvil 0.
+
+## B-2026-12-15-69 — 검증 회신 기록(B-15-66–68 통과, 연속 수 1), tv12 신호, tuning_v12 뽑음(엔진 없음), 생성 시작 — 검증 요청
+
+1. 검증 회신(VERIFY_B-2026-12-15-66): B-15-66–68 통과(새 결함 종류 0, 연속 수 1). make_tv11_final 327e5571aafa·labels_tv11_final 310f7373baf3·classes 1d42d6ac2819·summary 99a9b45b9fa1 다시 계산 같음, 최종 판정과 검증 판정 차이 0, 집계 150 같음.
+2. 신호(검증 세션 전달): tv12. 도구 그대로(HEAD b231041 이후 엔진·생성기·하네스 변경 없음, 엔진 지문 f1edb4b7d4a1·d2-b.20·하네스 5fc09049b65e) — 연속 판정이라 도구가 같아야 하므로 pre_gen 에서 확인. 생성 뒤 실행 전에 slot_check.out. 한 번에 한 프로세스, 2 GB 감시, 사용자 병행 작업 중(걸린 시간 측정값 아님). tv11 산출물 커밋은 tv12 뒤 함께. 뽑기 전 남은 메모리 5.86 GB, python·anvil·forge 0.
+3. tuning_v12 뽑기(엔진 없음): baselines 폴더에서 `tuning/draw_tuning.py --n 12 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json … tuning/tuning_v11.json --exclude-defs sealed/exclude_confirm.txt`(draw_tuning 8983baa5960b 그대로, 앞 묶음에 v11 추가).
+   - tuning/tuning_v12.json sha256 2af63d13ba2ead741508fdd4bc14e96be38621ca22976c57880925d410259bde
+   - sealed/tuning_v12.sealed.json sha256 6084bcdc5f97613f3451273ffc523d9a7ef044092c0436878864044a3a3a9fbb(봉인)
+   - tuning/tuning_v12.defs.txt sha256 d46d9ef883ec318718c7aa24f12825ea7aab72317b01e1a4a743d8f0011b5893(LF 150 줄, json 순서)
+   - seed 3334627122 = int(sha256("IQDebug tuning_v12")[:8], 16)(json 의 seed 와 같음). 모양 채움 0, 무작위 150. 이번 묶음 안 모양 함수 A12 2·A15 6·A35 2.
+4. 자체 점검: runlogs/B-2026-12-15-69/defs_and_check_tv12.py 405c7911c370 → .out e90caed8485b: 150, 중복 0, sweep_defs_v1 밖 0, 파일럿·v1b–v11·exclude_confirm 겹침 0, 113 타깃, 같은 타깃 최대 2, CR 0, errors []. superseded v1·confirm_v1 겹침은 검증 세션 대조에 맡긴다. 목록은 구현 세션에 주지 않는다.
+5. 스크립트(tv11 것에서 번호·v11→v12·해시만 바꾸고 자체 점검에 v11 겹침 추가): pre_gen.py 78c840da71ba, gen_tv12.sh cf774153e9ee, exec_tv12.sh f384ff1921b8, slot_check_report.py 146450ec5673(그대로).
+   - 마른 점검 pre_gen_dry.out 8af697dae64f: exit 0, HEAD b231041 일치, 폐포 22 경로 dirty 0, base_point d2-b.20·gen_cases d2-a.17, deps 엔진 지문 f1edb4b7d4a1 415 타깃 맞음 — tv11 과 같은 도구. 하네스 case_v2 5fc09049b65e(작업 트리 sha256 직접 확인, harness 폴더의 변경은 tv11 실행 산출물 tv11.log·meta 뿐).
+6. 다음: gen_tv12.sh → slot_check.out 보냄 → exec_tv12.sh.
+7. 상태: 검증 요청(3–5). 엔진 곧 시작.
+
+## B-2026-12-15-70 — 검증 회신 기록(tv12 목록 통과), tv12 생성·slot_check·실행 끝, 손 판정 증거 — 검증 요청
+
+1. 검증 회신(B-15-69 tv12 목록 통과, 독립 대조): 해시 3 개 같음, seed 3334627122 규칙대로, 150·중복 0·CR 0·순서 같음, sweep 밖 0, confirm_v1·superseded v1·exclude·v1b–v11·파일럿 겹침 0(이전 목록 13 개), 타깃 113·최대 2. 도구 파일(엔진 폴더·engine_api·생성기·case_v2) 작업 트리 변경 0 — tv11 과 같은 도구(검증 세션 확인).
+2. 생성(gen_tv12.sh, exit 0, 생성기 d2-b.20, engine_commit b231041, 걸린 시간 측정값 아님): 150 함수 stage ok 150, 케이스 150, invalid 0, Traceback 0. manifest.json sha256 33f576e536db0d65cd4b7c19093e000bf7f178a593cb6c19b002ed31fb05eb85. pre_gen.out = 마른 점검.
+   - completeness full 91 / partial 34 / unsupported 25(yul 21, eth_transfer 3, library_storage_param 1). engine_check ok 130 / yul_unsupported 20 / engine_error 0. unfilled_by tool 109 / generator 43 / unknown 0. const_diff_functions 30. evaluate 60 s 넘음 1(최대 107.6 s), 상한 닿음 0.
+   - slot_check.out: manifest 0 = 행 0, hits [] — 실행 전에 검증 세션에 보냄.
+3. 실행(exec_tv12.sh, exit 0, 150 행 모두 하네스 판 case_v2 5fc09049b65e·exec_record fd48c6a9be79·run_exec_v2 551b76eb9e10·common 141a284dc6ba): 걸린 시간 측정값 아님.
+   - results/exec/tv12.jsonl dab55541718d45b485eb3583c07164372eb32930fce3a1064cc1d290f5c7e1a0, tv12.meta.json 767637d7e5af, tv12.log 4ec06bf90612, tv12.plans 149 파일. Traceback 0.
+   - OK 146(normal 123, revert 20, panic 0x11 3), BAD 4 — 모두 이미 기록된 종류다.
+     - H3 unimplemented_reached 3(Rewards.getNewSupplyIndex — getPoolInfo, WrappedPosition.balanceOfUnderlying 두 타깃 d795226a·55bf871f — _underlying): 27-56.
+     - H1 storage_ref_param_external 1(ApeAllowanceModule._updateInterval, struct storage 파라미터): 명시적 미지원.
+   - 메모리 감시: 생성·실행 모두 경고 0(끝 5.7·5.23 GB). 남은 python·anvil·forge 0.
+4. 손 판정 증거(stop-causes-4, `stop_causes.py --run tv12 --evidence --out ../../reviews/runlogs/B-2026-12-15-69/tv12_evidence`): evidence.json 2eff8564ef3ea985a5bfd934578d85343c57b42db94658564a1e79f5335f84b3, n 20, carried 0, 원문 못 찾음 0.
+5. tv12 연속 수: 지금까지 새 결함 종류 0(확정은 판정 뒤, 그러면 2).
+6. 다음: 증거 20 을 독립 판정(판례는 최신 labels_*_final + B-15-68 ETH 양 판례), 해시 교환.
+7. 상태: 검증 요청(1–4). 엔진 0, anvil 0.
+
+## B-2026-12-15-71 — tv12 판정 교환 20/20, 최종 집계, 연속 수 2 — 검증 요청
+
+1. 검증 회신(B-15-70): tv12.jsonl dab55541718d·evidence 2eff8564ef3e 다시 계산 같음.
+2. 해시 교환(baseline 먼저 보냄): baseline baseline_labels_tv12.json ef68b9e054b08126131154a8272c83ffd849fe16c779736a663d2ecd20848937(make_baseline_labels_tv12.py 12647e8a52c1, 판례는 최신 labels_*_final + B-15-68 ETH 양 판례, 판례 목록에 tv11 final 22 줄 추가) ↔ 검증 세션 verify_labels_tv12.json a9aa400d1b8c8c8d964e53cad54dd97e37019740d07f84af075c8080ec8f3a59(evidence/verify/stop_causes_tv12/, 파일 sha256 직접 확인). 두 해시가 모인 뒤 열었다.
+3. 대조: 20 건 모두 class 같음(불일치 0, 양쪽 각자 확인). 분포 ①a 1·①b 1·② 5·④ 1·⑧ 12.
+   - B-15-68 ETH 양 판례를 처음 넓혀 쓴 곳: #9 Consideration.fulfillBasicOrder(ETH 를 받는 경로인데 msg.value 0 → InvalidMsgValue, ②), #14 TimelockController._call(value 20 저수준 호출 실패, ②).
+   - 서명 함수인데 ⑧ 로 둔 곳: #18·#19 zAuction.acceptBid·acceptWethBid — 서명 값이 아니라 signature 칸이 빈칸(dynamic_bytes)이라 길이 0 에서 멈춤(TestNFT splitSignature 꼴).
+4. 최종 판정: runlogs/B-2026-12-15-69/make_tv12_final.py e46e931edb50(make_tv8_final 에서 번호·해시·20 만 바꿈 — 불일치 0 판) → labels_tv12_final.json 536c9a1e8c355e781660b295f9e38667ad64165f40c96ec151c3537797f719e9(src agree 20).
+5. 최종 집계(stop-causes-4, `stop_causes.py --run tv12 --labels …/labels_tv12_final.json --out …/tv12_classes`): classes.jsonl a4dacdafda222807ff91a3fb3de09a8475ae167e40162e9a57858728437b91eb, summary.json bdf2446bc406e01b4c1068b8fe7f2dbec7356d61d5658718517756ae47752a03.
+   - normal 123, 멈춤 27: ①a 1, ①b 4(손 1 + 자동 panic 0x11 3), ② 5, ④ 1, ⑦ 4(자동 BAD 4: H3 unimplemented_reached 3, H1 storage_ref_param_external 1), ⑧ 12. label 20 / auto 7, 합 150.
+6. tv12 연속 수: 새 결함 종류 0 → 2(tv11 1 다음). 세 번째 묶음(tv13)이 새 결함 0 이면 튜닝 멈춤 규칙(3 연속)을 채운다.
+7. 상태: 검증 요청(1–5). 엔진 0, anvil 0.
