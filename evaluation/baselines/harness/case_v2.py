@@ -330,7 +330,12 @@ def harness_for(idx, cdef, fd, solc, file_rel, payable):
         raise Stage("H1_build", "storage_ref_param_external")   # 계약의 external 함수는 storage 참조를 받을 수 없다(도달 불가)
     # public/external 라이브러리 함수가 storage 참조를 받으면 직접 부를 수 없다(인자 = 호출자 storage 의 slot 번호).
     # 하네스가 `Lib.f(__s0, ...)` 를 부르면 solc 가 링크된 라이브러리로 DELEGATECALL 한다 — storage 는 하네스 것.
-    lib_via_harness = kind == "library" and not internal and bool(srefs)
+    # (B-2026-12-15-65) storage 참조가 없어도 public/external 라이브러리 함수는 모두 이 감싸개 길로 부른다.
+    #   - solc 는 컨트랙트·struct 타입 파라미터를 가진 라이브러리 함수를 ABI JSON 에서 뺀다(methodIdentifiers 에만 있음) — 직접
+    #     부르면 H2 function_not_in_abi 로 멈췄다(tv10 ConfiguratorLogic.updateVariableDebtToken).
+    #   - 직접 CALL 길은 runtime_setcode 로 생성자가 건너뛰어져 라이브러리 호출 보호(PUSH20 박힌 주소 대조)가 우연히 지나가던 꼴이다.
+    #     감싸개 길(DELEGATECALL)은 실제 쓰임과 같은 문맥이다(address(this) = 케이스 self, msg.sender·value 그대로).
+    lib_via_harness = kind == "library" and not internal
     svars = "".join(f"    {_storage_decl_type(params[i])} internal {v};\n" for i, v in srefs.items())
     # (B-2026-12-14-16, H-b) 대상이 calldata 파라미터를 받으면 감싸개도 calldata 로 받아 그대로 넘긴다 —
     #   memory 로 받으면 memory → calldata 암묵 변환이 없어 solc 9553 으로 빌드가 멈춘다(internal 대상, 예 ConsiderationInternal).
@@ -342,9 +347,7 @@ def harness_for(idx, cdef, fd, solc, file_rel, payable):
     rdecl = f" returns ({', '.join(_type_text(r, False) for r in rets)})" if rets else ""
     name = cdef["name"]
     if kind == "library":
-        if not internal and not lib_via_harness:
-            return None, {}                              # public/external 라이브러리 함수는 라이브러리를 직접 부른다
-        call = f"{name}.{fd['name']}({pargs})"
+        call = f"{name}.{fd['name']}({pargs})"          # 라이브러리 함수는 모두 감싸개로 부른다(위 lib_via_harness)
         head = f"contract __H"
         ctor = ""
     else:
@@ -1329,8 +1332,8 @@ def _run_function(tid, cases, key):
         cdef = find_contract(idx, file_rel, c0["contract"])
         fd = find_function(idx, cdef, c0["function"], ptypes)
         deploy_name = "__H"
-        if fd.get("visibility") in ("internal", "private") or srefs:
-            call_name = "__exposed"
+        if fd.get("visibility") in ("internal", "private") or srefs or cdef.get("contractKind") == "library":
+            call_name = "__exposed"                     # (B-2026-12-15-65) 라이브러리 함수는 모두 __H.__exposed 로 부른다
     for r in recs:
         r["H"]["H1_build"] = {"ok": True, "reason": None}
         r["harness"] = bool(hsrc)

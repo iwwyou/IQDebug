@@ -1,0 +1,319 @@
+{
+ "tool": "stop-causes-4",
+ "run": "tv10",
+ "jsonl_sha256_12": "5224bb30416f",
+ "from": {
+  "baseline": [
+   "baseline_labels_tv10.json",
+   "7c8684370c75"
+  ],
+  "verify": [
+   "verify_labels_tv10.json",
+   "fe726e84ecee"
+  ],
+  "evidence": "856e47e509f0",
+  "resolved": "B-2026-12-15-63 (#8 ②·#17 ①b·#23 ③, baseline 판정)"
+ },
+ "n": 26,
+ "n_agree": 23,
+ "n_verify": 0,
+ "n_baseline": 3,
+ "distribution": {
+  "normal": 119,
+  "①a": 5,
+  "①b": 4,
+  "②": 9,
+  "③": 1,
+  "④": 5,
+  "⑦": 4,
+  "⑧": 3
+ },
+ "labels": {
+  "ACLManager_0402c14f::ACLManager.removeEmergencyAdmin(address)#B0": {
+   "class": "⑧",
+   "why": "revokeRole → onlyRole(getRoleAdmin(EMERGENCY_ADMIN_ROLE)) → _checkRole: _roles[getRoleAdmin(…)].members[msg.sender] 칸이 빈칸(call_index, 생성기)이라 0 → missing role. 저장 칸 빈칸(판정 기준 보충 (다), 앞 묶음 ACLManager 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "loc": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259"
+   },
+   "src": "agree"
+  },
+  "AToken_c4caaada::AToken.transferUnderlyingTo(address,uint256)#B0": {
+   "class": "②",
+   "why": "SafeERC20 의 require(address(token).isContract()): token = _underlyingAsset a3 에 코드가 없다(extcodehash 빈칸 yul_world_read, tool — 계정 코드는 케이스 입력이 아님) — 외부 환경(계정 코드 유무, tv8 Address._functionCallWithValue 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "SafeERC20: call to non-contract",
+    "loc": "dependencies/openzeppelin/contracts/SafeERC20.sol:996:71"
+   },
+   "src": "agree"
+  },
+  "AniaLottery_2f084b1e::AniaLottery.checkBuy(uint256,uint256)#B0": {
+   "class": "①a",
+   "why": "getLotteryWinner(projectId, msg.sender) 의 require(lotteryWinners[1][index].userAddress == userAddress): index = projectWinnerIndex[1][sender] 0, lotteryWinners[1][0].userAddress a2 ≠ sender — sender 와 저장 주소 사이 관계(index 가 저장값이라 기준점이 잡지 않음, tv6 EdenNetwork.setSlotDelegate 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Winner not found",
+    "loc": "AniaLottery.sol:8206:88"
+   },
+   "src": "agree"
+  },
+  "AnyswapV4Token_1c35c495::AnyswapV4Token.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "require(_verifyEIP712(…) || _verifyPersonalSign(…)): ecrecover 결과가 target 과 다름 — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ERC20/AnyswapV4Token.sol:4486:141"
+   },
+   "src": "agree"
+  },
+  "ArthPool_bebc77b4::ArthPool.mintFractionalARTH(uint256,uint256,uint256)#B0": {
+   "class": "②",
+   "why": "require(_COLLATERAL.balanceOf(this).sub(unclaimedPoolCollateral)…) 의 SafeMath.sub panic 0x11: balanceOf 반환이 빈칸(ireturn_varying_args, tool)이라 mock 반환 0 − 70 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv3 RewardsManager.add 의 mock 반환 넘침 판정과 같은 꼴)",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "utils/math/SafeMath.sol:1557:12"
+   },
+   "src": "agree"
+  },
+  "CEther_7064be0a::CEther.doTransferOut(address payable,uint256)#B0": {
+   "class": "②",
+   "why": "to.transfer(10): 대상 ETH 잔고가 없어 보내지 못함 — ETH 보내기(케이스 unsupported eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CEther.sol:2184:19"
+   },
+   "src": "agree"
+  },
+  "CToken_1ad2fa00::CToken.repayBorrowFresh(address,address,uint256)#B0": {
+   "class": "②",
+   "why": "comptroller.repayBorrowAllowed() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 ≠ 0 → RepayBorrowComptrollerRejection — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv9 CEther.repayBorrow 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:13274:47"
+   },
+   "src": "agree"
+  },
+  "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferERC1155(address,address,address,uint256,uint256,address)#B0": {
+   "class": "⑧",
+   "why": "conduit 이 address(0)·address(1) 이 아니면 revert('Not yet implemented'): conduit 파라미터 a4 이고 기준점이 없다(amount 만 잡음) — 생성기가 기준점을 잡지 않은 단일 입력 검사(tv5 _transferERC20·_transferERC721 과 같은 판정). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Not yet implemented",
+    "loc": "lib/ConsiderationInternal.sol:46535:29"
+   },
+   "src": "agree"
+  },
+  "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferEthAndFinalize(uint256,struct BasicOrderParameters)#B0": {
+   "class": "②",
+   "why": "etherRemaining = msg.value 0 이라 additionalRecipient.amount > etherRemaining → InsufficientEtherSupplied — 통과하려면 ETH(msg.value)를 보내야 한다(케이스 unsupported eth_transfer, tv5 TokenVault.bid 와 같은 꼴). baseline ② ↔ 검증 ①a → baseline 판정(검증 세션 동의, B-2026-12-15-63)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternal.sol:49344:34"
+   },
+   "src": "baseline"
+  },
+  "Controller_5e5fc878::Controller.createCreditLineAllowed(address,address,uint256)#B0": {
+   "class": "②",
+   "why": "require(vars.owner == pool): vars.owner 는 assetsFactory.getTokenInfo() 반환인데 빈칸(contract_receiver_return, tool)이라 mock 이 정함 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나))",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "8",
+    "loc": "Controller/Controller.sol:15827:58"
+   },
+   "src": "agree"
+  },
+  "DebtTokenBase_e3aa8861::DebtTokenBase.delegationWithSig(address,address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "require(delegator == ecrecover(digest, v, r, s)) — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "INVALID_SIGNATURE",
+    "loc": "protocol/tokenization/base/DebtTokenBase.sol:2193:69"
+   },
+   "src": "agree"
+  },
+  "ERC1155_04877cd1::ERC1155._mintBatch(address,uint256[],uint256[],bytes)#B0": {
+   "class": "②",
+   "why": "_doSafeBatchTransferAcceptanceCheck: to = a1 env mock(isContract 의 extcodesize 빈칸), onERC1155BatchReceived 반환 빈칸(nonview_return) → mock 응답으로 revert — 수신자 동작(판정 기준 보충 (나), tv8 ERC1155.safeBatchTransferFrom 과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "erc1155/ERC1155.sol:8535:487"
+   },
+   "src": "agree"
+  },
+  "ERC20Permit_113442fe::ERC20Permit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "require(signer == owner): ECDSA.recover 결과가 owner 와 다름 — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ERC20Permit: invalid signature",
+    "loc": "ERC20/extensions/ERC20Permit.sol:1342:58"
+   },
+   "src": "agree"
+  },
+  "ERC20_31260819::ERC20.recoverSigner(bytes32,bytes)#B0": {
+   "class": "⑧",
+   "why": "require(sig.length == 65): sig 가 빈칸(dynamic_bytes, tool)이라 길이 0 — 파라미터 칸을 표현하지 못함(판정 기준 보충 (다), tv2 TestNFT.create splitSignature 와 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ERC20.sol:17352:25"
+   },
+   "src": "agree"
+  },
+  "EdenToken_3ee14fc3::EdenToken.receiveWithAuthorization(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "validateSig 의 require(recoveredAddress != 0 && recoveredAddress == signer) — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Eden::validateSig: invalid signature",
+    "loc": "EdenToken.sol:7713:109"
+   },
+   "src": "agree"
+  },
+  "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.castVoteBySig(uint256,uint8,uint8,bytes32,bytes32)#B0": {
+   "class": "④",
+   "why": "require(signatory != address(0)): ecrecover 결과 0 — 서명 검사",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorBravo::castVoteBySig: invalid signature",
+    "loc": "GovernorBravoDelegate.sol:9256:83"
+   },
+   "src": "agree"
+  },
+  "MigratableFarmBSC_fe919443::MigratableFarmBSC.stakeLocked(uint256,uint256)#B0": {
+   "class": "②",
+   "why": "retroCatchUp: rewardRate0·rewardsDuration·(n+1) <= balance0 실패. balance0 = rewardsToken0.balanceOf() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), 앞 묶음 MigratableFarmBSC 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Not enough FXS available for rewards!",
+    "loc": "Staking/MigratableFarmBSC.sol:14794:123"
+   },
+   "src": "agree"
+  },
+  "Pool_8f87b735::Pool.getBorrowIndex(uint256)#B0": {
+   "class": "①b",
+   "why": "기준점이 조기 return(accrualBlockNumber == block.number)을 피해 accrualBlockNumber = 18000001 > block.number 18000000 으로 잡아 CarefulMath.subUInt(blockNumber, accrualBlockNumber) 가 INTEGER_UNDERFLOW(3) → ErrorReporter.check revert '3'. 저장 입력과 상수가 된 블록 번호의 SafeMath 류 함수 안 넘침 검사(tv8 Controller.repayAllowed 의 sub_ 판정과 같은 꼴). baseline ①b ↔ 검증 ② → baseline 판정(검증 세션 동의, B-2026-12-15-63)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "3",
+    "loc": "utils/ErrorReporter.sol:1893:41"
+   },
+   "src": "baseline"
+  },
+  "ReplicationMath_a4f3f880::ReplicationMath.calcInvariant(uint256,uint256,uint256,uint256,uint256,uint256,uint256)#B0": {
+   "class": "①b",
+   "why": "ABDKMath64x64.div 의 require(y != 0): 고정소수점 연산 안의 0 나누기 검사 — SafeMath 류 함수 안 검사(tv3 같은 함수 판정과 같음)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ABDKMath64x64.sol:4038:15"
+   },
+   "src": "agree"
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey._takeLiquidityReflectAndEmitTransfers(address,address,uint256,uint256,uint256,uint256,uint256,uint256)#B0": {
+   "class": "①a",
+   "why": "tokenFromReflection 의 require(rAmount <= _rTotal(70)) 실패 — 저장값끼리의 관계(앞 묶음 SpaceMonkey 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Amount must be less than total reflections",
+    "loc": "SPMK/SpaceMonkey.sol:3975:73"
+   },
+   "src": "agree"
+  },
+  "StakefishERC721Wrapper_a67f9b57::StakefishERC721Wrapper.mint(address,uint256)#B0": {
+   "class": "②",
+   "why": "_safeMint → _checkOnERC721Received: 수신자(sender) 쪽 onERC721Received 반환 빈칸(nonview_return)·isContract extcodesize 빈칸 → 응답이 맞지 않아 revert — 수신자 동작(판정 기준 보충 (나), tv8 ERC721._checkOnERC721Received 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "StakefishERC721Wrapper.sol:7480:496"
+   },
+   "src": "agree"
+  },
+  "StakingRewardsDual_f83592cb::StakingRewardsDual.withdrawLocked(bytes32)#B0": {
+   "class": "①a",
+   "why": "반복으로 _lockedStakes[sender][i].kekId == kekId 를 찾는다: 파라미터 kekId 0x11… 이 저장 kekId 어느 것과도 같지 않아 Stake not found — 파라미터와 저장 배열 원소 사이 관계(tv8 StakingRewardsDualV2.migratorWithdrawLocked 와 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Stake not found",
+    "loc": "Staking/StakingRewardsDual.sol:11514:52"
+   },
+   "src": "agree"
+  },
+  "StakingRewards_4ae532aa::StakingRewards.renewIfApplicable()#B0": {
+   "class": "①b",
+   "why": "crBoostMultiplier() 의 crBoostMaxMultiplier.sub(_MULTIPLIER_BASE): 케이스 crBoostMaxMultiplier 60 < 1e6 → SafeMath.sub panic 0x11. 저장 입력과 상수의 암묵 산술(넘침, tv5 StakingRewards._retroCatchUp 과 같은 꼴)",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "utils/math/SafeMath.sol:1557:12"
+   },
+   "src": "agree"
+  },
+  "ValidationLogic_2b370493::ValidationLogic.validateBorrow(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.ValidateBorrowParams)#B0": {
+   "class": "③",
+   "why": "require(vars.isActive): reserveConfiguration.getFlags() 비트 풀기 결과 isActive = false → '2' — 비트 묶음 설정 풀기(tv8 Pool.borrow 의 validateBorrow 와 같은 꼴, 27-58 한계). 케이스 unsupported(library_storage_param). baseline ③ ↔ 검증 ⑧ → baseline 판정(검증 세션 동의, B-2026-12-15-63)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:4616:51"
+   },
+   "src": "baseline"
+  },
+  "betting_9bf96d3b::betting.doBetting(bool)#B0": {
+   "class": "①a",
+   "why": "require(matchInfo[matchLength − 1].betEndTime > block.timestamp − 1): 저장값이 상수가 된 시각보다 커야 한다 — 입력과 시각(상수)의 비교(index 가 길이에서 계산돼 기준점이 잡지 않음, tv5 betting.setEndPrice 와 같은 꼴). 케이스 unsupported(eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "error",
+    "loc": "betting.sol:1687:71"
+   },
+   "src": "agree"
+  },
+  "mynft_f11b0ff6::TestNFT.safeTransferToken(address,address,uint256,uint256)#B0": {
+   "class": "①a",
+   "why": "_transfer 의 require(ERC721.ownerOf(10) == from): _owners[10] = a4, from = 파라미터 _seller a2 — 저장 주소와 파라미터 두 입력의 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ERC721: transfer of token that is not own",
+    "loc": "ERC721.sol:6236:85"
+   },
+   "src": "agree"
+  }
+ }
+}

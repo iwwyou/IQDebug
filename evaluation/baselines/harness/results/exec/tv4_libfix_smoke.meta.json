@@ -1,0 +1,34 @@
+{
+ "started": "2026-12-16T15:45:34",
+ "argv": [
+  "--sample",
+  "../tuning/tuning_v4.json",
+  "--cases",
+  "../tuning/cases_tuning_v4",
+  "--only",
+  "../sealed/tv4_libfix_only.txt",
+  "--first",
+  "150",
+  "--no-perturb",
+  "--out",
+  "tv4_libfix_smoke"
+ ],
+ "harness_version": {
+  "case_v2.py": "5fc09049b65e",
+  "exec_record.py": "fd48c6a9be79",
+  "run_exec_v2.py": "551b76eb9e10",
+  "common.py": "141a284dc6ba"
+ },
+ "cases_dir": "../baselines/tuning/cases_tuning_v4",
+ "generator": "d2-b.15",
+ "manifest_sha256": "afce3f9179184e9b1a3436a84c9489813374b5e45a88f6676a066999c9453ff0",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0",
+ "ctor_deps": null,
+ "perturb": false,
+ "sample": {
+  "file": "../baselines/tuning/tuning_v4.json",
+  "sha256": "2b0fcc71a336e3969fc931d5686b6e555bab0a19353b6092223c9560bc01af71",
+  "n": 150
+ }
+}

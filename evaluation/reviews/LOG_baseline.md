@@ -5840,3 +5840,77 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - tv9 로 시험: manifest 3 = 행 3, StakingRewards.stakeLockedFor(lockedStakeMinTimeStr)·StakingRewardsDualV2.migratorStakeLockedFor(_lockedStakeMinTimeStr)·Asset.markAsRedeemed(_owners) — 검증 세션 설명과 같음.
 3. tv10 절차에 넣는 곳: run_tv10.sh 생성 끝 뒤 실행 전에 이 보고를 남기고(runlog 폴더 slot_check.out), 생성 끝 알림에 행별 이유와 함께 보낸다. 설명되지 않는 행이 있으면 실행은 하되 손 판정 전에 결함 후보로 올린다.
 4. 상태: 기록 항목. 엔진 0, anvil 0.
+
+## B-2026-12-15-61 — tv10 신호, tuning_v10 뽑음(엔진 없음), 생성 시작(실행은 slot_check 보고 뒤) — 검증 요청
+
+1. 신호(검증 세션 전달): I-162–164(칸 도출 결함 수정)가 검증을 통과해 커밋 0c17780 push, 생성기 d2-b.20. 사용자는 다른 작업(강의 영상 등)을 함께 하고 있어 걸린 시간은 측정값 아님. 느리다고 하면 검증 세션이 멈춤 신호를 보낸다. 한 번에 한 프로세스, 남은 메모리 2 GB 아래면 멈춤. 뽑기 전 남은 메모리 4.56 GB, python·anvil·forge 0.
+   - tv9 가 새 결함 종류 1 로 연속 수 0 이므로 tv10 은 새로 세는 첫 묶음이다.
+2. tuning_v10 뽑기(엔진 없음): baselines 폴더에서 `tuning/draw_tuning.py --n 10 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json … tuning/tuning_v9.json --exclude-defs sealed/exclude_confirm.txt`(draw_tuning 8983baa5960b 그대로, 앞 묶음에 v9 추가).
+   - tuning/tuning_v10.json sha256 8c0cada714f884b23b1bbdcb8d1b0b9038727b8297b8038633a8cbde1b9a4546
+   - sealed/tuning_v10.sealed.json sha256 794ffd1460d7776a1435b52c1be6717a276f57c4f4e729fb0ce7a6c8dca861b3(봉인)
+   - tuning/tuning_v10.defs.txt sha256 0ab3bbba6853e1d6248328d515b7a481c2d474234ec44d8bf8f6b31d5ca10183(LF 150 줄, json 순서)
+   - seed 2154845013 = int(sha256("IQDebug tuning_v10")[:8], 16)(json 의 seed 와 같음). 모양 채움 0, 무작위 150. 이번 묶음 안 모양 함수 A12 1·A15 7·A34 4·B7 2.
+3. 자체 점검: runlogs/B-2026-12-15-61/defs_and_check_tv10.py 8cfe81991776 → .out 58e30595de04: 150, 중복 0, sweep_defs_v1 밖 0, 파일럿·v1b–v9·exclude_confirm 겹침 0, 111 타깃, 같은 타깃 최대 2, CR 0, errors []. superseded v1·confirm_v1 겹침은 검증 세션 대조에 맡긴다. 목록은 구현 세션에 주지 않는다.
+4. 스크립트(tv9 것에서 번호·v9→v10·해시만 바꾸고, 자체 점검에 v9 겹침 추가): pre_gen.py 013ea7e3c453. run 스크립트는 slot_check 보고를 실행 전에 보내도록 두 단계로 나눴다 — gen_tv10.sh 7c3fa75d1c1a(pre_gen·harness.sha256·생성·manifest.sha256·slot_check.out), exec_tv10.sh 103d2c7e9804(하네스 실행). 명령 자체는 run_tv9.sh 와 같다. slot_check_report.py 146450ec5673(B-15-60 판을 runlog 로 복사, 머리말 한 줄만 더함).
+   - 마른 점검 pre_gen_dry.out ba0127c598aa: exit 0, HEAD 0c17780 일치, 폐포 22 경로 dirty 0, base_point d2-b.20·gen_cases d2-a.17, deps 엔진 지문 f1edb4b7d4a1(I-164 재빌드, tv9 의 a28eb72d578c 에서 바뀜) 415 타깃 맞음.
+5. 다음: gen_tv10.sh 를 바로 돌리고 메모리를 지켜본다(20 s, 2 GB 아래면 멈춤). 생성 끝에 slot_check.out 을 행별 이유와 함께 보낸 뒤 exec_tv10.sh 를 돌린다.
+6. 상태: 검증 요청(2–4). 엔진 곧 시작.
+
+## B-2026-12-15-62 — 검증 회신 기록(tv10 목록 통과), tv10 생성·slot_check·실행 끝, 새 하네스 결함 종류 후보 1(라이브러리 ABI), 손 판정 증거 — 검증 요청
+
+1. 검증 회신(B-15-61 tv10 목록 통과, 독립 대조): 해시 3 개 같음, seed 2154845013 규칙대로, 150·중복 0·CR 0·defs 순서 = json 순서, sweep_defs_v1 밖 0, confirm_v1·superseded v1·exclude_confirm·v1b–v9·파일럿 겹침 0(이전 목록 11 개), 타깃 111·최대 2. 엔진 지문 f1edb4b7d4a1 은 I-164 재빌드 판.
+2. 생성(gen_tv10.sh, exit 0, 생성기 d2-b.20, engine_commit 0c17780, 걸린 시간 측정값 아님): 150 함수 stage ok 150, 케이스 150, invalid 0, Traceback 0. manifest.json sha256 fedb2b628602e5368312ca3e84f6fcb123b1428f872f567661a6fa552bf1de96. pre_gen.out = 마른 점검.
+   - completeness full 88 / partial 38 / unsupported 24(yul 13, library_storage_param 7, eth_transfer 4). engine_check ok 141 / yul_unsupported 9 / engine_error 0. unfilled_by tool 115 / generator 21 / unknown 0. const_diff_functions 29. evaluate 60 s 넘음 0(최대 9.5 s).
+   - slot_check.out(slot_check_report.py 146450ec5673): manifest 0 = 행 0, hits [] — 이유를 붙일 행 없음. 실행 전에 검증 세션에 보냄(B-15-60 절차).
+3. 실행(exec_tv10.sh, harness 폴더 run_exec_v2.py --out tv10, exit 0, 150 행 모두 하네스 판 case_v2 a27d30fb182d·exec_record fd48c6a9be79·run_exec_v2 551b76eb9e10·common 141a284dc6ba): 걸린 시간 측정값 아님.
+   - results/exec/tv10.jsonl 5224bb30416f53b78ed0d80675db09aca1f48991c27da4a43c102a7287f13b65, tv10.meta.json e7eb8e4550eb, tv10.log 8e6ec6104b96, tv10.plans 148 파일. Traceback 0.
+   - OK 146(normal 119, revert 24, panic 0x11 3), BAD 4:
+     - H3 unimplemented_reached 2(CToken.redeemInternal, Lendable.exchangeRate): 27-56.
+     - H1 storage_ref_param_external 1(RewardsManager._withdraw, struct storage 파라미터): 명시적 미지원(tv4 RewardsManager._deposit 와 같은 종류).
+     - H2 function_not_in_abi 1(ConfiguratorLogic.updateVariableDebtToken) — 처음 나온 종류, 아래 4.
+   - 메모리 감시(20 s, 2 GB 아래면 멈춤): 생성·실행 모두 경고 0. 남은 python·anvil·forge 0, 남은 메모리 5.06 GB.
+4. 새 하네스 결함 종류 후보(엔진 없이 빌드 산출물만 읽어 확인): ConfiguratorLogic(Aave v3)은 library 이고 대상 updateVariableDebtToken(IPool cachedPool, ConfiguratorInputTypes.UpdateDebtTokenInput calldata input) 은 public 이다.
+   - case_v2.harness_for 는 public/external 라이브러리 함수를 하네스 없이 라이브러리를 직접 부른다(storage 참조 파라미터가 있을 때만 __H 감싸개, 344–346 행). 그 뒤 run_case 가 ABI JSON 에서 이름·개수로 함수를 찾는다(1348–1355 행).
+   - 그런데 work/ConfiguratorLogic_5ecb317f/exec_v2/…/out/ConfiguratorLogic.json 의 abi 는 event 4 개뿐이고 function 이 없다. methodIdentifiers 에는 'updateVariableDebtToken(IPool,ConfiguratorInputTypes.UpdateDebtTokenInput)': 'b870106f' 등 4 개가 있다. solc(0.8.7)는 라이브러리 함수 서명에 컨트랙트·struct 타입의 이름을 그대로 쓰고, 그런 함수는 ABI JSON 에서 뺀다. 그래서 function_not_in_abi 로 멈췄다.
+   - 그 전 묶음에서 이 꼴(public/external 라이브러리 함수 + 컨트랙트·struct·enum 파라미터)이 나온 적은 없다(LOG·하네스 코드에 function_not_in_abi 기록 없음).
+   - 고칠 방향 제안(하네스 판 변경이라 검증 세션과 정한 뒤): (가) 이 꼴도 lib_via_harness 처럼 __H 감싸개에서 Lib.f(...) 로 부른다 — 감싸개는 contract 라 ABI 에 address·tuple 로 나오고, 실제 쓰임(호출자 컨트랙트가 DELEGATECALL)과도 같다. (나) methodIdentifiers 의 selector 와 AST 파라미터 타입으로 직접 인코딩한다. baseline 의견은 (가) — 이미 있는 storage 참조 경로를 넓히는 것이라 새 코드가 적다. 다만 직접 부르던 다른 public 라이브러리 함수의 address(this) 는 바뀌지 않게 조건을 "ABI 에 없는 경우" 로 좁힌다. 바꾸기 전에 B-15-47 처럼 전 모집단 오프라인 대조(하네스 출력이 바뀌는 함수 수)를 하겠다.
+5. 손 판정 증거(stop-causes-4, harness 폴더 `stop_causes.py --run tv10 --evidence --out ../../reviews/runlogs/B-2026-12-15-61/tv10_evidence`): evidence.json 856e47e509f0902115a6a8afd4bcf503f4ab90e43af3a2306ec162e3b62155df, n 26, carried 0, 원문 못 찾음 0.
+6. tv10 연속 수: 새 결함 종류 후보 1(하네스 라이브러리 ABI)이 확인되면 0.
+7. 다음: 증거 26 을 독립 판정(판례는 최신 labels_*_final), 해시 교환. 하네스 고침은 검증 세션 회신 뒤.
+8. 상태: 검증 요청(2–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-63 — 검증 회신 기록(하네스 후보 = 새 결함 종류, 고칠 순서), tv10 판정 교환 23/26, 갈린 3 = baseline 판정, 최종 집계 — 검증 요청
+
+1. 검증 회신(B-15-62 의 하네스 후보): 하네스 결함(새 결함 종류)으로 본다. 일반 고침이라 사용자 결정 거리가 아님(VERIFY_B-12 처리와 같음). tv10 연속 수 0(확정은 판정 뒤). 방향은 (가) 권함. 고치기 전 확인 셋: (1) 라이브러리 호출 보호(view·pure 아닌 public 함수를 CALL 로 부르면 revert)와 지금 하네스의 non-view public 라이브러리 함수 호출 방식, (2) 감싸개 길과 직접 호출 길의 실행 문맥(address(this)·storage·msg.sender)이 케이스 모델과 같은지·결과가 달라지는지, 하나로 합치는 것도 검토, (3) 전 모집단 오프라인 대조(빌드 산출물만)에서 바뀌는 함수가 이 꼴뿐인지. 고친 뒤 이 함수만 확인 실행(tv10 집계는 그대로). 순서: 손 판정·최종 집계 먼저, 그다음 하네스 코드(before/ 사본).
+2. 해시 교환(baseline 먼저 보냄): baseline baseline_labels_tv10.json 7c8684370c75c3cdf437c99fa217430259b690f26362fe3011538e3e4c626683(make_baseline_labels_tv10.py e2238895c764, 판례는 최신 labels_*_final, 판례 목록에 tv9 final 21 줄 추가) ↔ 검증 세션 verify_labels_tv10.json fe726e84ecee766b3152c4f83c89f23882d406a6f2c7f98648a699d9b3ad7858(evidence/verify/stop_causes_tv10/, 파일 sha256 직접 확인). 두 해시가 모인 뒤 열었다.
+3. 대조: 26 건 중 23 건 같음. 갈린 3 건 모두 검증 세션이 baseline 판정에 따르기로 했다(baseline 도 소스로 다시 확인):
+   - #8 ConsiderationInternal._transferEthAndFinalize: baseline ② ↔ 검증 ①a. msg.value 0 은 eth_transfer unsupported 케이스라서이고, 최신 판례 TokenVault.bid(tv5, ② "통과하려면 ETH 를 보내야 한다")와 같은 꼴.
+   - #17 Pool.getBorrowIndex: baseline ①b ↔ 검증 ②. sload 182 accrualBlockNumber = 18000001(케이스), block.number 18000000 이라 mock getBorrowRate 는 지나가고 subUInt(18000000, 18000001) 의 INTEGER_UNDERFLOW(CarefulMath.MathError 3)로 멈춤 — tv8 Controller.repayAllowed 꼴. 기준점이 조기 return 을 피하려 block.number + 1 로 잡은 것은 생성기 선택(기록된 한계 범위, 검증 세션 메모).
+   - #23 ValidationLogic.validateBorrow: baseline ③ ↔ 검증 ⑧. isActive 는 storage 가 아니라 파라미터 params.reserveCache.reserveConfiguration.data(케이스 값 130)의 getFlags 비트 풀기라 sload 가 없다(ValidationLogic.sol 137–144 행) — tv4 validateWithdraw 의 파라미터 필드 ③ 판례 꼴.
+4. 최종 판정: runlogs/B-2026-12-15-61/make_tv10_final.py f7a996a27bd3(make_tv9_final 에서 번호·해시·26 과 갈린 곳 [8, 17, 23]·값 짝 assert 만 바꿈) → labels_tv10_final.json 75c94d12859fb9f089239acb6457458e095d12ed8adb90dce6b3f3bc5e5b0c60(src agree 23·baseline 3).
+5. 최종 집계(stop-causes-4, `stop_causes.py --run tv10 --labels …/labels_tv10_final.json --out …/tv10_classes`): classes.jsonl d7f2b93146a9fb2c49ffd5c90754f717d632cb67ace0d0882306993384bd892d, summary.json 5b601038ed24845fe3f1e1bfbc5ed1e8c32d1078631b00db434fed2b1b760fb8.
+   - normal 119, 멈춤 31: ①a 5, ①b 4(손 3 + 자동 panic 0x11 1), ② 9, ③ 1, ④ 5, ⑦ 4(자동 BAD 4: H3 unimplemented_reached 2, H2 function_not_in_abi 1, H1 storage_ref_param_external 1), ⑧ 3. label 26 / auto 5, 합 150.
+6. tv10 연속 수: 새 결함 종류 1(하네스 라이브러리 ABI, B-15-62 4) → 0. 나머지 BAD 3 은 기록된 종류.
+7. 다음: 하네스 고침 전 확인 셋(1 의 (1)–(3))을 엔진·anvil 없이 하고 답한다.
+8. 상태: 검증 요청(2–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-65 — 하네스 고침(라이브러리 함수 감싸개 길 합치기, case_v2 a27d30fb182d → 5fc09049b65e), 오프라인 대조, 확인 실행 3 함수 — 검증 요청
+
+1. 검증 회신(B-15-64 통과): 합치기 안으로 진행. 감싸개 길(DELEGATECALL)이 실제 쓰임과 같은 문맥이고, 직접 길은 runtime_setcode 로 호출 보호가 우연히 지나가는 꼴이라 근거가 약하다. 길이 하나라 이후 묶음도 일관. 일반 하네스 결함 수정이라 사용자 결정 거리 아님. 조건: 확인 실행 함수가 확인 묶음에 들었는지 먼저 대조(id 는 적지 않음), 들었으면 실행하지 않음. 순서: before/ → 고침 → 엔진 없이 전 모집단 대조 → 확인 실행(별도 기록, tv10 집계 불변) → 검증 요청. 확인 실행 동안 구현 세션은 엔진을 쓰지 않음.
+2. 고침(before/case_v2.py a27d30fb182d 사본 → evaluation/baselines/harness/case_v2.py 5fc09049b65e, LF, py_compile 통과):
+   - harness_for: lib_via_harness = kind == "library" and not internal(storage 참조 조건을 뺌) + 이유 주석. 쓰이지 않게 된 "public/external 라이브러리 함수는 직접 부른다" 분기 2 줄을 지움.
+   - run_case 앞부분: 하네스로 빌드한 뒤 대상 계약이 라이브러리면 call_name = "__exposed"(예전엔 internal·private 이거나 storage 참조일 때만).
+3. 오프라인 대조(runlogs/B-2026-12-15-65/check_unify.py ad028ff5f653 → check_unify.out a4f36e9afb6b, anvil·forge·solc·엔진 실행 없음):
+   - 하네스 빌드 산출물 1,601 개의 구현된 함수 73,197 개에 harness_for 를 고치기 전·뒤로 돌려 비교: 같음 72,987, 다름 210. 다른 것은 모두 "라이브러리 public/external, storage 참조 없음, 전 = 하네스 없음, 뒤 = __exposed 감싸개" 꼴이다(기대 밖 변화 0). 계약·함수 이름 19 개(ArthPoolLibrary 5·ConfiguratorLogic 4·FraxBond_NFT_Library 6·MagnitudesAndPowers.magnitude·SafeDecimalMath 2·Storage.getPtr, 산출물마다 겹쳐 셈).
+   - 그중 모집단 2,503 에 드는 것은 B-15-64 check_lib_abi 대로 6 개(ConfiguratorLogic 4·FraxBond_NFT_Library.uint2str·MagnitudesAndPowers.magnitude)다. 나머지 이름은 모집단 밖(대상 파일이 아닌 의존 파일의 라이브러리)이다.
+   - 확인 묶음: 6 개 모두 sealed/exclude_confirm.txt(76 정의)에 없다(그 계약 이름이 든 정의 0). confirm_v1.json 은 열지 않았다 — 검증 세션 대조를 부탁한다. 실행한 3 개는 이미 튜닝 묶음(tv10·tv10·tv4)에 든 함수다.
+4. 확인 실행(harness 폴더, 한 프로세스씩, 15:45:08–15:45:38, 남은 메모리 5.14 GB, 실행 뒤 python·anvil·forge 0):
+   - `run_exec_v2.py --sample ../tuning/tuning_v10.json --cases ../tuning/cases_tuning_v10 --only ../sealed/tv10_libfix_only.txt --first 150 --no-perturb --out tv10_libfix_smoke`(only 27eb1856557a, 2 정의), exit 0. jsonl 18a110d1fd92c1a5ffa2c8c306e88b9c933af8061a7fc698ee5fe4c5bef14539, meta 4433878e6022, log 36683055dd9e. 하네스 판 case_v2 5fc09049b65e·exec_record fd48c6a9be79·run_exec_v2 551b76eb9e10·common 141a284dc6ba, 케이스 tv10 것(manifest fedb2b628602, 생성기 d2-b.20).
+   - `… --sample ../tuning/tuning_v4.json --cases ../tuning/cases_tuning_v4 --only ../sealed/tv4_libfix_only.txt … --out tv4_libfix_smoke`(only 7e8af0098d44, 1 정의), exit 0. jsonl 610b9aff26fa9f64287afda6336161126eb55dc2e920f7b864a7c4eea3680980, meta 28f2f7ac3d65, log ef1cf63dc1be. 케이스 tv4 것(manifest afce3f917918, 생성기 d2-b.15 — tv4hf 와 같은 케이스).
+5. 결과:
+   - ConfiguratorLogic.updateVariableDebtToken: H1–H4 모두 ok, exit normal(return 0x), E1=True E2=True, stmts 10, miss 0, mocks 1. 하네스 소스(work/ConfiguratorLogic_5ecb317f/exec_v2/…/H.sol d09933c7fd23): `contract __H { function __exposed(IPool p0, ConfiguratorInputTypes.UpdateDebtTokenInput calldata p1) external { ConfiguratorLogic.updateVariableDebtToken(p0, p1); } }`.
+   - FraxBond_NFT_Library.uint2str(tv10 행과 비교): exit normal·return_data 같음, E1·E2 같음, 대상 파일 문장 13 개 같음, sloads·sstore 같음. 다른 것은 harness False → True, 감싸개 문장 하나(__harness__/H.sol Return)가 statements 에 더해짐, 그래서 path_sig 가 바뀜, mock_dyn_default selectors 5 → 6(감싸개 계약의 selector 가 하나 늘어난 것으로 본다).
+   - MagnitudesAndPowers.magnitude(tv4hf 행과 비교): harness False → True 말고 다른 필드 차이 0(return_data·E1·E2·문장 17·sloads 같음). 감싸개 문장이 statements 에 들지 않은 까닭은 이 기록만으로는 알 수 없다(uint2str 은 string 반환이라 감싸개 쪽 Return 이 따로 실행 문장으로 잡힌 것으로 추정 — 확인 필요하면 따로 본다).
+6. 이 확인 실행은 tv10·tv4 집계를 바꾸지 않는 별도 기록이다(tv10 #80 은 ⑦ 그대로).
+7. 하네스 판이 a27d30fb182d → 5fc09049b65e 로 바뀐다. 다음 묶음(tv11)부터 이 판을 쓴다.
+8. 상태: 검증 요청(2–5). 엔진 0, anvil 0.

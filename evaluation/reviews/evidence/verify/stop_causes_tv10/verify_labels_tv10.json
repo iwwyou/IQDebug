@@ -1,0 +1,216 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-15-61/tv10_evidence/evidence.json sha256 856e47e509f0",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-4)와 판정 기준 보충 (가)–(마). 케이스가 채운 외부 반환은 입력, 빈 외부 반환·컨트랙트 타입 수신자(contract_receiver_return)를 mock 기본값이 정한 것·수신자 동작(ETH·mock·코드 유무)은 ②, 저장·파라미터 빈칸이나 케이스가 표현 못 하는 칸은 ⑧. Governor state()·Aave getFlags 비트 풀기 같은 저장값 조합 함수는 ③. 고정소수점·SafeMath 류 라이브러리 안 범위 검사는 ①b(ReplicationMath·Tribe 선례). 기준점이 잡지 않은 단일 입력 검사는 ⑧ 로 두고 결함 여부를 따로 적는다. 판정 전에 baseline 판정 파일을 열지 않았다.",
+ "scope": "n_to_judge 26 (tv10, d2-b.20, jsonl 5224bb30416f, manifest fedb2b628602). 판정 전에 baseline 판정 파일을 열지 않았다. 판례는 labels_*_final 의 최신 판 기준.",
+ "labels": [
+  {
+   "i": 0,
+   "fn": "ACLManager.removeEmergencyAdmin",
+   "function_id": "ACLManager_0402c14f::ACLManager.removeEmergencyAdmin(address)",
+   "revert_location_id": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259",
+   "class": "⑧",
+   "why": "_checkRole missing role — _roles[getRoleAdmin(EMERGENCY_ADMIN_ROLE)].members[_msgSender()] 빈칸(call_index, generator)(ACLManager 판례)"
+  },
+  {
+   "i": 1,
+   "fn": "AToken.transferUnderlyingTo",
+   "function_id": "AToken_c4caaada::AToken.transferUnderlyingTo(address,uint256)",
+   "revert_location_id": "dependencies/openzeppelin/contracts/SafeERC20.sol:996:71",
+   "class": "②",
+   "why": "SafeERC20 의 require(address(token).isContract()) — token 에 코드가 없다(extcodehash yul_world_read). 외부 환경(Pool.backUnbacked 판례)"
+  },
+  {
+   "i": 2,
+   "fn": "AniaLottery.checkBuy",
+   "function_id": "AniaLottery_2f084b1e::AniaLottery.checkBuy(uint256,uint256)",
+   "revert_location_id": "AniaLottery.sol:8206:88",
+   "class": "①a",
+   "why": "getLotteryWinner 의 require(lotteryWinners[1][index].userAddress == userAddress) — 저장된 당첨자 주소(a2)와 msg.sender 의 관계(입력끼리)"
+  },
+  {
+   "i": 3,
+   "fn": "AnyswapV4Token.permit",
+   "function_id": "AnyswapV4Token_1c35c495::AnyswapV4Token.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "revert_location_id": "ERC20/AnyswapV4Token.sol:4486:141",
+   "class": "④",
+   "why": "require(_verifyEIP712(…) || _verifyPersonalSign(…)) — 서명"
+  },
+  {
+   "i": 4,
+   "fn": "ArthPool.mintFractionalARTH",
+   "function_id": "ArthPool_bebc77b4::ArthPool.mintFractionalARTH(uint256,uint256,uint256)",
+   "revert_location_id": "utils/math/SafeMath.sol:1557:12",
+   "class": "②",
+   "why": "_COLLATERAL.balanceOf(this).sub(unclaimedPoolCollateral) panic 0x11 — balanceOf 칸이 빈칸(ireturn_varying_args, tool)이라 mock 반환이 정함(보충 (나), Pool.setUserEMode 판례)"
+  },
+  {
+   "i": 5,
+   "fn": "CEther.doTransferOut",
+   "function_id": "CEther_7064be0a::CEther.doTransferOut(address payable,uint256)",
+   "revert_location_id": "CEther.sol:2184:19",
+   "class": "②",
+   "why": "to.transfer(amount) — ETH 보내기(eth_transfer)"
+  },
+  {
+   "i": 6,
+   "fn": "CToken.repayBorrowFresh",
+   "function_id": "CToken_1ad2fa00::CToken.repayBorrowFresh(address,address,uint256)",
+   "revert_location_id": "CToken.sol:13274:47",
+   "class": "②",
+   "why": "RepayBorrowComptrollerRejection — comptroller.repayBorrowAllowed() 컨트랙트 타입 수신자 반환을 mock 이 정함"
+  },
+  {
+   "i": 7,
+   "fn": "ConsiderationInternal._transferERC1155",
+   "function_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferERC1155(address,address,address,uint256,uint256,address)",
+   "revert_location_id": "lib/ConsiderationInternal.sol:46535:29",
+   "class": "⑧",
+   "why": "revert('Not yet implemented') — conduit 단일 입력 검사를 생성기가 기준점으로 잡지 않음(_transferERC20·_transferERC721 판례)"
+  },
+  {
+   "i": 8,
+   "fn": "ConsiderationInternal._transferEthAndFinalize",
+   "function_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferEthAndFinalize(uint256,struct BasicOrderParameters)",
+   "revert_location_id": "lib/ConsiderationInternal.sol:49344:34",
+   "class": "①a",
+   "why": "InsufficientEtherSupplied — additionalRecipients[i].amount 와 msg.value(0) 두 입력의 관계(반복 원소 안 필드라 기준점이 잡지 않음)"
+  },
+  {
+   "i": 9,
+   "fn": "Controller.createCreditLineAllowed",
+   "function_id": "Controller_5e5fc878::Controller.createCreditLineAllowed(address,address,uint256)",
+   "revert_location_id": "Controller/Controller.sol:15827:58",
+   "class": "②",
+   "why": "require(vars.owner == pool) — vars.owner 는 assetsFactory.getTokenInfo() 컨트랙트 타입 수신자 반환(빈칸)을 mock 이 정함"
+  },
+  {
+   "i": 10,
+   "fn": "DebtTokenBase.delegationWithSig",
+   "function_id": "DebtTokenBase_e3aa8861::DebtTokenBase.delegationWithSig(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "revert_location_id": "protocol/tokenization/base/DebtTokenBase.sol:2193:69",
+   "class": "④",
+   "why": "require(delegator == ecrecover(…)) — 서명"
+  },
+  {
+   "i": 11,
+   "fn": "ERC1155._mintBatch",
+   "function_id": "ERC1155_04877cd1::ERC1155._mintBatch(address,uint256[],uint256[],bytes)",
+   "revert_location_id": "erc1155/ERC1155.sol:8535:487",
+   "class": "②",
+   "why": "onERC1155BatchReceived — 수신자 동작을 mock 이 정함"
+  },
+  {
+   "i": 12,
+   "fn": "ERC20Permit.permit",
+   "function_id": "ERC20Permit_113442fe::ERC20Permit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "revert_location_id": "ERC20/extensions/ERC20Permit.sol:1342:58",
+   "class": "④",
+   "why": "ERC20Permit: invalid signature — 서명"
+  },
+  {
+   "i": 13,
+   "fn": "ERC20.recoverSigner",
+   "function_id": "ERC20_31260819::ERC20.recoverSigner(bytes32,bytes)",
+   "revert_location_id": "ERC20.sol:17352:25",
+   "class": "⑧",
+   "why": "require(sig.length == 65) — sig 빈칸(dynamic_bytes)"
+  },
+  {
+   "i": 14,
+   "fn": "EdenToken.receiveWithAuthorization",
+   "function_id": "EdenToken_3ee14fc3::EdenToken.receiveWithAuthorization(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32)",
+   "revert_location_id": "EdenToken.sol:7713:109",
+   "class": "④",
+   "why": "Eden::validateSig: invalid signature — 서명"
+  },
+  {
+   "i": 15,
+   "fn": "GovernorBravoDelegate.castVoteBySig",
+   "function_id": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.castVoteBySig(uint256,uint8,uint8,bytes32,bytes32)",
+   "revert_location_id": "GovernorBravoDelegate.sol:9256:83",
+   "class": "④",
+   "why": "castVoteBySig: signatory != address(0) — 서명"
+  },
+  {
+   "i": 16,
+   "fn": "MigratableFarmBSC.stakeLocked",
+   "function_id": "MigratableFarmBSC_fe919443::MigratableFarmBSC.stakeLocked(uint256,uint256)",
+   "revert_location_id": "Staking/MigratableFarmBSC.sol:14794:123",
+   "class": "②",
+   "why": "retroCatchUp: … <= balance0 — rewardsToken0.balanceOf() 빈칸(contract_receiver_return) mock 반환(MigratableFarmBSC 판례)"
+  },
+  {
+   "i": 17,
+   "fn": "Pool.getBorrowIndex",
+   "function_id": "Pool_8f87b735::Pool.getBorrowIndex(uint256)",
+   "revert_location_id": "utils/ErrorReporter.sol:1893:41",
+   "class": "②",
+   "why": "require(err == 0) — controller.interestRateModel().getBorrowRate() 컨트랙트 타입 수신자 반환(빈칸)을 mock 이 정함(Pool.redeem getBorrowIndex 판례)"
+  },
+  {
+   "i": 18,
+   "fn": "ReplicationMath.calcInvariant",
+   "function_id": "ReplicationMath_a4f3f880::ReplicationMath.calcInvariant(uint256,uint256,uint256,uint256,uint256,uint256,uint256)",
+   "revert_location_id": "ABDKMath64x64.sol:4038:15",
+   "class": "①b",
+   "why": "ABDKMath64x64.div 의 require(y != 0) — 고정소수점 라이브러리 0 나누기 검사(calcInvariant 판례)"
+  },
+  {
+   "i": 19,
+   "fn": "SpaceMonkey._takeLiquidityReflectAndEmitTransfers",
+   "function_id": "SpaceMonkey_84e54382::SpaceMonkey._takeLiquidityReflectAndEmitTransfers(address,address,uint256,uint256,uint256,uint256,uint256,uint256)",
+   "revert_location_id": "SPMK/SpaceMonkey.sol:3975:73",
+   "class": "①a",
+   "why": "require(rAmount <= _rTotal) — 저장값끼리 관계(SpaceMonkey 판례)"
+  },
+  {
+   "i": 20,
+   "fn": "StakefishERC721Wrapper.mint",
+   "function_id": "StakefishERC721Wrapper_a67f9b57::StakefishERC721Wrapper.mint(address,uint256)",
+   "revert_location_id": "StakefishERC721Wrapper.sol:7480:496",
+   "class": "②",
+   "why": "onERC721Received — 수신자 동작을 mock 이 정함"
+  },
+  {
+   "i": 21,
+   "fn": "StakingRewardsDual.withdrawLocked",
+   "function_id": "StakingRewardsDual_f83592cb::StakingRewardsDual.withdrawLocked(bytes32)",
+   "revert_location_id": "Staking/StakingRewardsDual.sol:11514:52",
+   "class": "①a",
+   "why": "'Stake not found' — 파라미터 kekId 와 저장 배열 원소 kekId 의 관계(_withdrawLocked 판례)"
+  },
+  {
+   "i": 22,
+   "fn": "StakingRewards.renewIfApplicable",
+   "function_id": "StakingRewards_4ae532aa::StakingRewards.renewIfApplicable()",
+   "revert_location_id": "utils/math/SafeMath.sol:1557:12",
+   "class": "①b",
+   "why": "_retroCatchUp 의 SafeMath.sub panic 0x11 — 케이스 값(채운 외부 반환 getGlobalCollateralRatio·balanceOf, 보충 (가))과 저장값 사이 뺄셈 넘침. 암묵 산술"
+  },
+  {
+   "i": 23,
+   "fn": "ValidationLogic.validateBorrow",
+   "function_id": "ValidationLogic_2b370493::ValidationLogic.validateBorrow(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.ValidateBorrowParams)",
+   "revert_location_id": "protocol/libraries/logic/ValidationLogic.sol:4616:51",
+   "class": "⑧",
+   "why": "validateBorrow 의 require(vars.isActive) — reservesData 는 storage 참조 파라미터(storage_ref_no_location)라 configuration 칸을 놓지 못함(sload 없음, executeFlashLoan 판례)"
+  },
+  {
+   "i": 24,
+   "fn": "betting.doBetting",
+   "function_id": "betting_9bf96d3b::betting.doBetting(bool)",
+   "revert_location_id": "betting.sol:1687:71",
+   "class": "①a",
+   "why": "require(matchInfo[matchLength-1].betEndTime > block.timestamp - 1) — 저장된 마감 시각(190)과 block.timestamp 비교(입력과 시각)"
+  },
+  {
+   "i": 25,
+   "fn": "TestNFT.safeTransferToken",
+   "function_id": "mynft_f11b0ff6::TestNFT.safeTransferToken(address,address,uint256,uint256)",
+   "revert_location_id": "ERC721.sol:6236:85",
+   "class": "①a",
+   "why": "require(ERC721.ownerOf(tokenId) == from) — 저장 owner(_owners[tokenId])와 파라미터 from 의 관계(입력끼리)"
+  }
+ ]
+}

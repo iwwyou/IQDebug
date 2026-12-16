@@ -1,0 +1,12 @@
+== 1) 빌드 산출물
+{'build_info': 1601, 'functions': 73197, 'same': 72987, 'diff': 210}
+바뀐 함수(계약.함수: 산출물 수): [('ArthPoolLibrary.calcMint1t1ARTH', 17), ('ArthPoolLibrary.calcMintAlgorithmicARTH', 17), ('ArthPoolLibrary.calcRecollateralizeARTHInner', 17), ('ArthPoolLibrary.calcRedeem1t1ARTH', 17), ('ArthPoolLibrary.recollateralizeAmount', 17), ('ConfiguratorLogic.initReserve', 19), ('ConfiguratorLogic.updateAToken', 19), ('ConfiguratorLogic.updateStableDebtToken', 19), ('ConfiguratorLogic.updateVariableDebtToken', 19), ('FraxBond_NFT_Library.compare', 4), ('FraxBond_NFT_Library.concatenate', 4), ('FraxBond_NFT_Library.concatenate3', 4), ('FraxBond_NFT_Library.fxb_namer', 4), ('FraxBond_NFT_Library.fxb_symboler', 4), ('FraxBond_NFT_Library.uint2str', 4), ('MagnitudesAndPowers.magnitude', 2), ('SafeDecimalMath.preciseUnit', 3), ('SafeDecimalMath.unit', 3), ('Storage.getPtr', 17)]
+기대 밖 변화: []
+== 2) 확인 실행 후보와 확인 묶음 제외 목록
+  ConfiguratorLogic.initReserve: 확인 묶음 제외 목록에 없음
+  ConfiguratorLogic.updateAToken: 확인 묶음 제외 목록에 없음
+  ConfiguratorLogic.updateStableDebtToken: 확인 묶음 제외 목록에 없음
+  ConfiguratorLogic.updateVariableDebtToken: 확인 묶음 제외 목록에 없음
+  FraxBond_NFT_Library.uint2str: 확인 묶음 제외 목록에 없음
+  MagnitudesAndPowers.magnitude: 확인 묶음 제외 목록에 없음
+  (제외 목록 76 정의, 후보 계약 이름이 든 정의 0)
