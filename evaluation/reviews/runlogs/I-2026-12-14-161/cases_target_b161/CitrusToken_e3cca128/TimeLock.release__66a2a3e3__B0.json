@@ -1,0 +1,637 @@
+{
+ "case_id": "CitrusToken_e3cca128::TimeLock.release()#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Citrus Smart Contract/CitrusTechContract-e50a2a983928c10b76e6bc374ae6267f51af99b6|QuillAudits-Citrus Smart Contract/CitrusTechContract-e50a2a983928c10b76e6bc374ae6267f51af99b6/CitrusToken.sol|TimeLock|4218:555:0",
+ "target": "QuillAudits-Citrus Smart Contract/CitrusTechContract-e50a2a983928c10b76e6bc374ae6267f51af99b6/CitrusToken.sol",
+ "file": "norm_sources/CitrusToken_e3cca128/CitrusToken.sol",
+ "contract": "TimeLock",
+ "function": "release",
+ "sig": "release()",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [],
+ "state": [
+  {
+   "path": "lock[sender].locked",
+   "length": 3,
+   "index_sources": [
+    "msg.sender"
+   ],
+   "storage": {
+    "slot": "0x42c9ecb41bbf615df9e85456012d62643406d811e5d8213a8a93f8f518fb8e4a",
+    "offset": 0,
+    "type": "struct TimeLock.Locked[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "lock[sender].locked[0].time",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lock[msg.sender].locked[0].time",
+   "value": 10,
+   "storage": {
+    "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6c7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lock[sender].locked[0].amount",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lock[msg.sender].locked[0].amount",
+   "value": 20,
+   "storage": {
+    "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6c8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lock[sender].locked[0].lockedAt",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lock[msg.sender].locked[0].lockedAt",
+   "value": 30,
+   "storage": {
+    "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6c9",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lock[sender].locked[1].time",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lock[msg.sender].locked[1].time",
+   "value": 40,
+   "storage": {
+    "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6ca",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lock[sender].locked[1].amount",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lock[msg.sender].locked[1].amount",
+   "value": 50,
+   "storage": {
+    "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6cb",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lock[sender].locked[1].lockedAt",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lock[msg.sender].locked[1].lockedAt",
+   "value": 60,
+   "storage": {
+    "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6cc",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lock[sender].locked[2].time",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lock[msg.sender].locked[2].time",
+   "value": 70,
+   "storage": {
+    "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6cd",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lock[sender].locked[2].amount",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lock[msg.sender].locked[2].amount",
+   "value": 80,
+   "storage": {
+    "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6ce",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lock[sender].locked[2].lockedAt",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "lock[msg.sender].locked[2].lockedAt",
+   "value": 90,
+   "storage": {
+    "slot": "0x8657af7d3687ec0dcf552951ee4cff454588c06ea81b14af64df1665e299c6cf",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "balances[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "balances[msg.sender]",
+   "value": 100,
+   "storage": {
+    "slot": "0xa216b631070bf6f9317435cc754a1c420aa67da33584785a0fc287e179d88794",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "lock[msg.sender].locked[0].time",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "lock[msg.sender].locked[0].amount",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "lock[msg.sender].locked[0].lockedAt",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "lock[msg.sender].locked[1].time",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "lock[msg.sender].locked[1].amount",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "lock[msg.sender].locked[1].lockedAt",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "lock[msg.sender].locked[2].time",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "lock[msg.sender].locked[2].amount",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "lock[msg.sender].locked[2].lockedAt",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "balances[msg.sender]",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "lock[msg.sender].locked[0].time": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "lock[msg.sender].locked[0].amount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "lock[msg.sender].locked[0].lockedAt": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "lock[msg.sender].locked[1].time": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "lock[msg.sender].locked[1].amount": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "lock[msg.sender].locked[1].lockedAt": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "lock[msg.sender].locked[2].time": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "lock[msg.sender].locked[2].amount": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "lock[msg.sender].locked[2].lockedAt": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "balances[msg.sender]": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.19",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "CitrusToken.sol",
+      "line": 132,
+      "src": "CitrusToken.sol:4461:91"
+     }
+    }
+   ],
+   "arith": {
+    "total": 2,
+    "unresolved": 2,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.19",
+  "engine_commit": "24d6819c2f41001d4634951019fe506c9e2b628c+dirty",
+  "slot_fingerprint": "d60bf33f7b44af87",
+  "source_sha256": {
+   "CitrusToken.sol": "f5e1cc9eb219a126a96ae632c3614cb07cb65d16ac9a89d1c75604443a7ce28c"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 11,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

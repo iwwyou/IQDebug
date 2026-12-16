@@ -60,6 +60,44 @@ contract A {
         require(IOwn(address(this)).ownerOf(id) == msg.sender, "owner");
         t1 = 2;
     }
+    function viaContractCast() public {
+        t1 = A(address(this)).pay(5);
+    }
+    function lowStatic() public {
+        (bool ok, ) = address(this).staticcall(abi.encodeWithSignature("who()"));
+        require(ok, "s");
+        t1 = 3;
+    }
+    function lowCall() public {
+        (bool ok, ) = address(this).call(abi.encodeWithSignature("pay(uint256)", 5));
+        require(ok, "c");
+        t1 = 4;
+    }
+    function lowDelegate() public {
+        (bool ok, ) = address(this).delegatecall(abi.encodeWithSignature("pay(uint256)", 5));
+        require(ok, "d");
+        t1 = 5;
+    }
+    function payTransfer() public {
+        payable(address(this)).transfer(0);
+        t1 = 6;
+    }
+    function paySend() public {
+        bool ok = payable(address(this)).send(0);
+        require(ok, "send");
+        t1 = 7;
+    }
+    function balRead() public {
+        t1 = address(this).balance;
+    }
+    function viewImpl() public view returns (uint256) {
+        (bool ok, bytes memory d) = address(this).staticcall(abi.encodeWithSignature("who()"));
+        assembly {
+            let free := mload(0x40)
+            returndatacopy(free, 0, returndatasize())
+            switch ok case 0 { revert(free, returndatasize()) } default { return(add(d, 0x20), mload(d)) }
+        }
+    }
 }
 """
 
@@ -139,6 +177,87 @@ if okey is not None:
     check("5c owners[id] = 호출자 → normal_only", mode(ev) == "normal_only", (mode(ev), errs(ev)))
     st, ev = run("check", {"id": I(4), okey: A("0xA1"), "msg.sender": A("0xB2"), "t1": I(0)})
     check("5d owners[id] ≠ 호출자 → revert_only", mode(ev) == "revert_only", (mode(ev), errs(ev)))
+
+# 6. (2026-12-16 tv8 회귀 수정, LOG_impl I-161) 바깥 형변환이 interface·contract 일 때만 자기 캐스트 — address(this)·payable(address(this)) 의
+#    주소 내장 멤버는 예전 저수준 길(this.f() 로 보내지 않는다, "no function of that name" 오류 없음). contract 타입 캐스트 A(address(this)) 는 자기 캐스트.
+st, ev = run("viaContractCast", {"bal": I(3), "t1": I(0)})
+check("6a viaContractCast A(address(this)).pay(5) bal=3 → revert_only(자기 캐스트 — contract 타입)", mode(ev) == "revert_only", (mode(ev), errs(ev)))
+for f, var, want in (("lowStatic", "t1", "[3,3]"), ("lowCall", "t1", "[4,4]"), ("lowDelegate", "t1", "[5,5]"),
+                     ("payTransfer", "t1", "[6,6]"), ("paySend", "t1", "[7,7]")):
+    try:
+        st, ev = run(f, {"t1": I(0)})
+        e = errs(ev)
+        check(f"6b {f}: 저수준 길 — 오류 없음, 정상 출구 {var} = {want}",
+              not e and mode(ev) in ("normal_only", "both") and exit_val(ev, var) == want, (mode(ev), exit_val(ev, var), e))
+    except Exception as ex:                       # noqa: BLE001
+        check(f"6b {f}: 저수준 길 — 예외 없음", False, "%s: %s" % (type(ex).__name__, str(ex)[:200]))
+st, ev = run("balRead", {"t1": I(0)})
+check("6c balRead address(this).balance — 오류 없음", not errs(ev), errs(ev))
+try:
+    st, ev = run("viewImpl", {})
+    msgs = [d.message for d in (ev.diagnostics or [])]
+    check("6d tv8 꼴(address(this).staticcall + assembly) — 'no function of that name' 오류 없음",
+          not any("no function of that name" in m for m in msgs), msgs)
+except Exception as ex:                           # noqa: BLE001
+    check("6d tv8 꼴 — 'no function of that name' 예외 없음", "no function of that name" not in str(ex), "%s: %s" % (type(ex).__name__, str(ex)[:200]))
+
+# 7. (2026-12-16 사용자 결정 "미구현 요약 (추천)", LOG_impl I-161 — I-157 두 번째 회귀 NFTPermit.permit) abstract 대상(mixin)이 그 이름의 함수를
+#    선언조차 하지 않으면 D2-37 미구현 요약(수신자 interface 선언 — 반환 ⊤, view 면 상태 불변, view 가 아니면 상태 ⊤).
+#    concrete 대상에 함수가 없으면(fallback 으로 가는 호출) 명시적 오류.
+SRC2 = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+interface IO {
+    function ownerOf(uint256 id) external view returns (address);
+    function bump() external;
+}
+abstract contract M {
+    uint256 public s;
+    uint256 public t1;
+    address public w;
+    function viaView(uint256 id) public {
+        w = IO(address(this)).ownerOf(id);
+        t1 = s;
+    }
+    function viaNonView() public {
+        IO(address(this)).bump();
+        t1 = s;
+    }
+}
+contract K {
+    uint256 public s;
+    function missing() public {
+        IO(address(this)).bump();
+        s = 1;
+    }
+}
+"""
+
+
+def run2(contract, func, inputs):
+    with contextlib.redirect_stdout(io.StringIO()):
+        s = engine_api.EngineSession()
+        st = s.analyze_source(SRC2, contract=contract, func=func)
+        ev = s.evaluate(inputs, contract=contract, func=func)
+    return st, ev
+
+
+st, ev = run2("M", "viaView", {"s": I(3), "t1": I(0)})
+check("7a abstract mixin view 꼴 — 오류 없음, 정상, 호출 뒤 s 불변(t1 = s = [3,3]), w = 반환 ⊤",
+      not errs(ev) and mode(ev) == "normal_only" and exit_val(ev, "t1") == "[3,3]" and exit_val(ev, "w") == "address(⊤)",
+      (errs(ev), mode(ev), exit_val(ev, "t1"), exit_val(ev, "w")))
+keys = {d.key: d.kind for d in st.debug_slots}
+check("7b abstract mixin — IReturn 칸 없음", "IReturn" not in keys.values(), keys)
+st, ev = run2("M", "viaNonView", {"s": I(3), "t1": I(0)})
+check("7c abstract mixin non-view 꼴 — 오류 없음, 호출 뒤 상태 ⊤(t1 = s 가 [3,3] 이 아닌 ⊤)",
+      not errs(ev) and exit_val(ev, "t1") != "[3,3]" and exit_val(ev, "t1").startswith("[0,115792089"),
+      (errs(ev), exit_val(ev, "t1")))
+try:
+    st, ev = run2("K", "missing", {})
+    msgs = [d.message for d in (ev.diagnostics or [])]
+    check("7d concrete 대상에 함수 없음 — 명시적 오류(no function of that name)", any("no function of that name" in m for m in msgs), msgs)
+except Exception as ex:                           # noqa: BLE001
+    check("7d concrete 대상에 함수 없음 — 명시적 오류(no function of that name)", "no function of that name" in str(ex),
+          "%s: %s" % (type(ex).__name__, str(ex)[:200]))
 
 print("ALL PASSED" if not fails else f"FAILED {len(fails)}: {fails}")
 sys.exit(1 if fails else 0)

@@ -4564,3 +4564,62 @@ CLAUDE.md 28bcab695792 -> 498728a09d06 (before/ 사본: runlogs/I-2026-12-14-150
 - 예전 코드도 이름 없는 파라미터 하나는 합치지 않았다(열쇠 "" 가 하나뿐). 그래서 d2-b.18 에서도 케이스가 같은 것이 맞다.
 - cases_t1b_b160 의 그 케이스 params 는 [(user, address), (blockNumber, uint256), ("", bytes)] 로 시그니처와 같다.
 - 결론(바뀐 케이스 0)은 그대로다. 이름 없는 파라미터가 둘 이상인 두 함수(LinearDecayInterestModel·LinearInterestModel.calculateInterestAmount)는 250 안에 없다.
+
+## I-2026-12-14-161 — I-157 회귀 둘 고침(코어): (1) address(this) 저수준 호출을 자기 캐스트로 보던 것 (2) abstract mixin 의 선언 없는 함수 = 미구현 요약 · 생성기 d2-b.19 (2026-12-16 05:3x–07:1x, 사용자 병행 작업 중 — 시간 측정 아님)
+
+결정(검증 세션 전달, 사용자 직접 답):
+- (1) tv8 CErc20Delegator.borrowRatePerBlock 의 engine_error 를 엔진(코어)에서 고친다 — 사용자 "엔진 고침 (추천)". 엔진 작업은 tv8 끝 신호 뒤에 했다.
+- (2) 목표 대조에서 드러난 NFTPermit.permit engine_error — 사용자 "미구현 요약 (추천)".
+  - 결정 문안: 대상이 abstract 이고 그 이름의 함수가 대상 선형화에 없으면 D2-37(수신자 interface 선언으로 반환 ⊤, view·pure 가 아니면 상태 ⊤) 이다.
+  - 대상이 abstract 가 아닌데 없으면 명시적 오류를 유지한다. IReturn 칸은 되살리지 않는다.
+- 놓친 책임:
+  - 둘 다 I-157 에서 들어간 회귀다.
+  - (1)은 설계 메모 §1 에 "주소 내장 멤버는 대상 밖" 이라고 적고도 코드(형변환이 하나라도 있으면 참)가 그것을 지키지 않았다. 시험에 그 꼴이 없었다.
+  - (2)는 설계 메모 §2-1 에 "자기 캐스트 2 함수 모두 대상에 구현이 있다" 고 적었지만 엔진으로 확인하지 않았다(생성기 걸음이 NFTPermit 에 unimplemented_call 을 낸 것을 보고도 엔진 쪽을 돌리지 않았다).
+  - 검증 세션도 I-157 검증에서 두 꼴을 놓쳤다고 밝혔다(검증 세션 전달).
+폴더: evaluation/reviews/runlogs/I-2026-12-14-161/ (before/ = I-157 판, before2/ = 1부 뒤 판, part2/, i161.diff aa6889dd0132).
+
+1. 정적 조사(엔진 없음, scan_addrthis.py b5142557673f·run_addrthis.py c0d335eb1619, addrthis_static.json a45b01b3d42f, addrthis_rows.json 882b55067718).
+   - 바깥 형변환이 interface·contract 가 아닌 this 캐스트(address(this)·payable(address(this)))의 멤버:
+     - 저수준 호출 11 함수: staticcall 9(자리 9), delegatecall 2(자리 2). call·transfer·send 0.
+     - balance 106 함수(자리 159). 호출이 아니라 I-157 판정이 닿지 않는다(코드 읽기: Evaluation 의 판정은 호출 길에만, engine_api classify 는 뿌리 typeName 이 interface 이름일 때만).
+     - using-for 0.
+   - 진짜 자기 캐스트(바깥이 interface·contract) 2 함수.
+   - 목표 대조 13 함수 목록 target_ids.json aec1c044e4e5.
+
+2. 1부 고침 — 판정을 바깥 형변환으로.
+   - IReturnKey: 바깥(첫) 형변환 이름이 type_names 에 있을 때만 자기 캐스트다. 형변환 이름은 TypeConversion.typeName 또는 호출 모양 캐스트의 함수 이름이다.
+     type_names 는 Evaluation._ireturn_type_names·engine_api 2124 모두 interface_names ∪ contract_cfgs 이름이다(abstract 포함, address·payable 없음 — 검증 확인 1).
+   - 생성기 ast_conds._self_cast: 바깥 typeConversion 의 typeString 이 "contract …" 일 때만(d2-b.19, base_point fb14c28a5335).
+   - 고치기 전 새 시험(test_self_cast_call 6 절)은 FAIL 6 이었다(test_before_fix.out 5ee0814d445f). 오류는 "call to staticcall·call·delegatecall·transfer·send: no function of that name in [A]" 로, tv8 과 같은 오류다.
+   - 고친 뒤 ALL PASSED 26(test_after_fix.out c055553c65d1). test_gen_cases 의 selfcast_part·unnamed_part 도 통과했다(gen_parts_after.out 2e23f6a8d079).
+   - 재빌드 05:33:20–05:40:44(415/415 Complete, rc=0). 회귀 61(05:40:45–05:55:51) rc≠0 은 test_slot_roundtrip 뿐이다(_summary.txt 3dcc7793b81f).
+   - 목표 대조(gen_cases --boundary --defs defs_target.txt, 05:56:04–05:56:23, target_check.json c16fb0cdf1e2):
+     - 저수준 11: CErc20Delegator 9 은 yul_unsupported(control)·unsupported, Multicall 2 는 ok·partial 이다. engine_error 0.
+     - 자기 캐스트: TimeLock.release 는 ok·full 이다. NFTPermit.permit 는 engine_error("call to 'ownerOf': no function of that name in ['NFTPermit', 'INFTPermit']")라 멈추고 보고했다.
+   - 250(기준 I-160 b160): t1b 05:56:58–06:10:52, 파일럿 06:10:52–06:21:32. 150·100 모두 같다(cmp_t1b.json c1d441699c6b, cmp_pilot.json c6865225ab41).
+
+3. 2부 고침 — abstract mixin 의 선언 없는 함수.
+   - IReturnKey 1ecc8bde8f67: self_cast_type(바깥 형변환 이름 | None)을 더했고, self_cast_receiver 는 이것을 쓴다.
+   - Evaluation 10eea6245abf: 자기 캐스트 갈래에서 다음 셋이 모두 맞으면 _unimplemented_call_summary(선언) 를 쓴다(D2-37).
+     - 대상 선형화에 그 이름 함수가 없다.
+     - dispatch root 가 is_abstract 다.
+     - 수신자 타입(부모 포함)의 선언이 있다. 새 _interface_function_decl 이 _type_declares_member 와 같은 범위로 찾는다.
+   - 그 밖은 this.f() 길이다. concrete 대상에 없는 함수는 _dispatch 의 명시적 오류다.
+   - 칸 도출(engine_api candidates)은 후보가 없으면 따라가지 않으므로 바뀌지 않는다.
+   - 시험 test_self_cast_call 13847eaf73f9: 7 절을 더했다.
+     - 7a: abstract mixin view 꼴은 오류 없음, 호출 뒤 s 불변(t1 = s = [3,3]), w = ⊤ 다.
+     - 7b: IReturn 칸 없음.
+     - 7c: non-view 꼴은 호출 뒤 s = ⊤ 다.
+     - 7d: concrete 대상 함수 없음은 'no function of that name' 오류다.
+     - 첫 실행에서 7a·7c 가 실패했다. s 를 읽지 않는 함수라 s 가 입력 칸이 아니어서 입력이 거부됐기 때문이다. 호출 뒤 t1 = s 로 읽게 시험을 고쳤다(시험 설계 문제).
+   - ALL PASSED 30(test_after_fix2.out 9a4cd337e202).
+   - 수정 전 엔진(before2 의 Evaluation·IReturnKey 를 sys.modules 에 올림, run_before2.py 9f607bf72d7d)으로 돌리면 7a 에서 같은 ValueError(no function of that name in ['M'])가 재현된다(test_before2.out 1fcaee128719).
+   - 재빌드 06:23:10–06:30:27(415/415, rc=0). 회귀 61(06:30:27–06:42:51) rc≠0 은 test_slot_roundtrip 뿐이다(part2/_summary.txt 53d2a4f1bc0d).
+   - 목표 대조(06:42:51–06:43:08, part2/target_check.json fb25df85f8d7): NFTPermit.permit 는 engine_error 에서 ok·partial(unimplemented_call)로 바뀌었고, 생성기 판정과 맞다. 나머지 12 는 1부와 같다.
+   - 250(기준 1부 b161): t1b 06:43:08–06:58:27, 파일럿 06:58:27–07:11:33. 150·100 모두 같다.
+
+4. 문서.
+   - SELF_CAST_CALL_DESIGN.md 081e4b1efe1f: §1 에 1부 정정을 넣었다. §2-1 은 틀린 문장을 지우고 정정과 결정 (가)(나)를 적었다.
+   - DECISIONS 1170d09432f4: D2-47 에 갱신 1·2 덧말을 붙였고, 27-66 에 d2-b.19 덧말을 붙였다.
+5. 엔진 끝 07:1x. 남은 프로세스 없음.

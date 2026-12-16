@@ -5698,3 +5698,64 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - 하네스 소스(work/Pausable_7bfdcb49/exec_v2/…/H.sol 519f6ad513a9): `contract __H is Pausable { constructor(address c0) Owned(c0) {} }` — stub 없음, 빠진 기반 생성자 인자는 하네스 생성자가 받아 넘김(B-15-47 고침대로).
 4. 이 결과는 tv7 집계를 바꾸지 않는 별도 기록이다(tv7 #141 은 ⑦ 그대로, B-15-46).
 5. 상태: 검증 요청(2–3). 실행 뒤 anvil 프로세스 0, 엔진 0.
+
+## B-2026-12-15-50 — 검증 회신 기록(B-15-47·49 통과), tv8 신호, tuning_v8 뽑음(엔진 없음), 생성·실행 시작 — 검증 요청
+
+1. 검증 회신(VERIFY_B-2026-12-15-47): B-15-47(하네스 (나) 고침)·B-15-49(#141 확인 실행 H1–H4 통과·normal) 통과. 그 사이 보류 요청(사용자가 컴퓨터를 옮김)은 실행이 먼저 끝나 그대로 둠(남은 anvil 0). 커밋 24d6819(생성기 d2-b.18·하네스 a27d30fb182d 포함) push.
+2. 신호(검증 세션 전달): tv8 목록 → 생성 → 실행. 엔진 차례 = baseline(구현 세션 엔진 안 씀). 한 번에 한 프로세스, 남은 메모리 2 GB 아래면 멈춤. 시간 측정 안 함(사용자 병행 작업 여부 모름 — 걸린 시간은 측정값 아님). 뽑기 전 남은 메모리 5.20 GB/15.75 GB, python·anvil·forge 0.
+   - 생성기 d2-b.17 → d2-b.18, 하네스 판 c48b4f24ebe4 → a27d30fb182d. tv7 이 새 결함 종류 2 로 연속 수 0 이므로 tv8 은 새로 세는 첫 묶음이다.
+3. tuning_v8 뽑기(엔진 없음): baselines 폴더에서 `tuning/draw_tuning.py --n 8 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json … tuning/tuning_v7.json --exclude-defs sealed/exclude_confirm.txt`(draw_tuning 8983baa5960b 그대로, 앞 묶음에 v7 추가).
+   - tuning/tuning_v8.json sha256 c971849dd13b4988ba30c5635ffed5f2f3782ade169053a94f8ea1a7247de6ac
+   - sealed/tuning_v8.sealed.json sha256 4e1ca487fc9fa7875102462f13975ba63ce112fb599839ab01dd8fa5a24c3c74(봉인)
+   - tuning/tuning_v8.defs.txt sha256 4c7bb065081a3dbfebb2627e12a9dda496a51ed09bf798f1b6f40397e0ab50aa(LF 150 줄, json 순서)
+   - seed 1339062426 = int(sha256("IQDebug tuning_v8")[:8], 16)(json 의 seed 와 같음). 모양 채움 0, 무작위 150. 이번 묶음 안 모양 함수 A15 4·A28 1·A34 3·B7 2.
+4. 자체 점검: runlogs/B-2026-12-15-50/defs_and_check_tv8.py c71ca2adaa07 → .out 04bf3f62c263: 150, 중복 0, sweep_defs_v1 밖 0, 파일럿·v1b–v7·exclude_confirm 겹침 0, 121 타깃, 같은 타깃 최대 2, CR 0, errors []. 목록은 구현 세션에 주지 않는다.
+5. 생성·실행 스크립트(tv7 것에서 번호·v7→v8·해시만 바꿈): pre_gen.py 67cdfc0b3cf1, run_tv8.sh 1363176decf5. 마른 점검 pre_gen_dry.out 3978b3814117: exit 0, HEAD 24d6819 일치, 폐포 22 경로 dirty 0, base_point d2-b.18·gen_cases d2-a.17, deps 엔진 지문 7467ef26d022 415 타깃 맞음(d2-b.18 은 생성기만 바꿔 엔진 지문 그대로).
+6. 다음: run_tv8.sh 를 바로 돌리고 메모리를 지켜본다(20 s, 2 GB 아래 경고). 생성 끝·실행 끝·증거 해시를 보낸다.
+7. 상태: 검증 요청(3–5). 엔진 곧 시작.
+
+## B-2026-12-15-51 — 검증 회신 기록(tv8 목록 통과), tv8 생성·실행 끝, 엔진 오류 1(자기 캐스트 회귀), 손 판정 증거 — 검증 요청
+
+1. 검증 회신(B-15-50 tv8 목록 통과, 독립 대조): 해시 3 개 같음, seed 규칙대로, 150·중복 0·CR 0·defs 순서 = json 순서, sweep_defs_v1 밖 0, confirm_v1·exclude_confirm·v1b–v7·superseded v1·파일럿 겹침 0, 타깃 121·최대 2.
+2. 생성(run_tv8.sh, exit 0, 생성기 d2-b.18, engine_commit 24d6819, 걸린 시간 측정값 아님): 150 함수 stage ok 150, 케이스 150, invalid 0, Traceback 0. manifest.json sha256 682253b73015a621ba6d5ea5f98d59797f67c2aec59e1fa9a772968357e02ad4.
+   - completeness full 71 / partial 47 / unsupported 32(yul 20, library_storage_param 8, eth_transfer 4). yul 세부 state_op 10·control 3·pointer 3·unparsed 1·static:control 1·static:state_op 1·static:control,state_op,unparsed 1.
+   - engine_check ok 132 / yul_unsupported 17 / engine_error 1. unfilled_by tool 182 / generator 51 / unknown 0. slot_check_ast_only 0, const_diff_functions 32. evaluate 60 s 넘음 3(최대 99.1 s), 상한 닿음 0.
+3. engine_error 1(새 결함 종류): CErc20Delegator.borrowRatePerBlock — `ValueError: call to 'staticcall': no function of that name in ['CErc20Delegator', …]`, delegateToViewImplementation 의 `address(this).staticcall(…)`(CErc20Delegator.sol 449). 같은 꼴 지난 묶음 4 함수(tv3 2·tv5 2)는 yul_unsupported 였고 engine_error 0.
+   - baseline 추정(생성 끝 알림): D2-47 자기 캐스트 고침이 `address(this).staticcall` 을 this.f() 길로 보냄.
+   - 검증 세션 확인(코드 읽기): IReturnKey.self_cast_receiver 가 형변환을 벗겨 this 가 나오면 참이라 `address(this)` 도 참, Evaluation.py 3562 행이 this.f() 길로 보내 'staticcall' 함수를 찾다 예외. SELF_CAST_CALL_DESIGN.md 13 행은 주소 내장 멤버(call·balance 등)를 대상 밖으로 둔다 — 설계와 어긋난 I-157 회귀. 엔진 고침은 코어 수정이라 사용자 승인 뒤 구현 세션, 재현은 tv8 실행 뒤.
+4. 실행(harness 폴더 run_exec_v2.py --out tv8, exit 0, 하네스 판 case_v2 a27d30fb182d·exec_record fd48c6a9be79·run_exec_v2 551b76eb9e10·common 141a284dc6ba, harness.sha256 그대로 기록): 걸린 시간 측정값 아님.
+   - results/exec/tv8.jsonl e6105abe86aeeb4f9b2b79d0d4926668cace8781bcfbcbfd21645615dd42b434, tv8.meta.json 10fb6990ea04, tv8.log f6299b957c34, tv8.plans 147 파일.
+   - OK 143(normal 112, revert 28, panic 0x11 2, panic 0x32 1), BAD 7 — 모두 이미 기록된 종류다.
+     - H3 unimplemented_reached 4(UsingLiquidityProtectionService.LPS_beforeTokenTransfer·disableProtection, CToken.borrowBalanceCurrent, Rewards.getSupplyReward): 27-56.
+     - H2 cg2_value_conflict 1(CErc20.liquidateBorrow): 27-67 기록된 한계(B-15-43).
+     - H2 cg2_callsite_unresolved 1(CompoundLens.cTokenMetadata, 칸 "EIP20Interface().decimals()", 지점 원문 2 — tv6 cTokenMetadataAll 과 같은 detail): 반복 밖이라 I-156 (가) 3 의 "27-37 (3) 하네스가 처리, 못 하면 명시적 실패" 에 해당하는 기록된 처리로 본다(반복 안이던 tv6 것만 생성기 결함이었음). 검증 세션 확인 요청.
+     - H1 storage_ref_param_external 1(ERC20Snapshot._valueAt, struct storage 파라미터): 하네스 설계 때 정한 명시적 미지원(tv3 _lastSnapshotId·tv4 RewardsManager._deposit 와 같은 종류).
+   - engine_error 함수 CErc20Delegator.borrowRatePerBlock 은 하네스에서 OK·revert(CErc20Delegator.sol 238, target) — 증거 #9 로 판정한다.
+   - 메모리 감시(20 s, 2 GB 아래 경고): 경고 0, 끝난 뒤 멈춤. 엔진·anvil 0.
+5. 손 판정 증거(stop-causes-4, harness 폴더 `stop_causes.py --run tv8 --evidence --out ../../reviews/runlogs/B-2026-12-15-50/tv8_evidence`): evidence.json d3407d828a0f4d2e245fc599d3bc014d3a007d081f4e3ee5757d14c5358c7e99, n 29, carried 0, 판정할 것 29, 원문 못 찾음 0.
+6. tv8 연속 수: 새 결함 종류 1(엔진 자기 캐스트 회귀) → 0(확정은 판정을 마친 뒤).
+7. 다음: 증거 29 를 독립 판정(판례는 labels_*_final), 해시 먼저 교환.
+8. 상태: 검증 요청(2–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-52 — 검증 회신 기록(tv8 엔진 회귀 확인·cTokenMetadata 판단), tv8 판정 교환 29/29, 최종 집계 — 검증 요청
+
+1. 검증 회신:
+   - engine_error(CErc20Delegator.borrowRatePerBlock) 추정 맞음(검증 세션 코드 확인, B-15-51 3). 실행은 끝까지, 이 함수도 증거에 넣음. 엔진 고침은 코어 수정이라 사용자 승인 뒤 구현 세션(I-161 진행 중).
+   - B-15-51 의 cg2_callsite_unresolved(CompoundLens.cTokenMetadata) 판단 맞음: 반복 밖이고 수신자 `EIP20Interface(cToken.underlying())` 가 실행 중에만 정해지므로 27-37 (3) 기록된 처리, ⑦ 자동. 반복 안이던 tv6 cTokenMetadataAll 만 27-37 (1) 적용 누락이었다.
+2. 해시 교환(내용 보기 전): baseline baseline_labels_tv8.json 1fbd55683e7ed11876bbb3a73b5eed866ba6abcb1272c7f701f9a3d51b8a1e07(make_baseline_labels_tv8.py cff9035751ea) → 검증 세션 verify_labels_tv8.json 8b6e518af94add0917f9738e8ddf1d5f9866a43deafc4cf08a15cff52f41e227(evidence/verify/stop_causes_tv8/, 파일 sha256 직접 확인). 판례는 labels_*_final 에서만 찾았다.
+   - make_baseline_labels_tv8.py 는 처음 만들 때 tv7 스크립트 꼬리를 줄 번호로 잘라 붙여 `ev` 정의가 빠졌다(NameError, 출력 없음). `ev = json.load` 줄부터 붙이도록 다시 만들었다 — J 와 판정 내용은 그대로다.
+3. 대조: 29 건 모두 class 같음(불일치 0, 양쪽 각자 확인). 분포 ①a 3·①b 4·② 8·③ 3·⑥ 1·⑧ 10.
+4. 최종 판정: runlogs/B-2026-12-15-50/make_tv8_final.py ab6809843e5f(make_tv7_final 에서 번호·해시·29 만 바꿈) → labels_tv8_final.json 90a802acb094c9cb4b943cd782217e4ad03e141a31f81a74ca349126f381cb11(입력 해시·짝·불일치 0·needs_label/stale 0 assert, src agree 29).
+5. 최종 집계(stop-causes-4, `stop_causes.py --run tv8 --labels …/labels_tv8_final.json --out …/tv8_classes`): classes.jsonl d20f8eaa5c30949e609548bc4ea2e0867547be828c34319b14e21f900c3712d8, summary.json 800ae9fd89b1160cafc6d48009bce9c8e42863e2ccc5acb999bc88f0cab16432.
+   - normal 112, 멈춤 38: ①a 3, ①b 5(손 4 + 자동 panic 0x11 1), ② 8, ③ 3, ⑥ 2(손 1 + 자동 panic 0x32 1), ⑦ 7(자동 BAD 7: H3 unimplemented_reached 4, H2 cg2_value_conflict 1, H2 cg2_callsite_unresolved 1, H1 storage_ref_param_external 1), ⑧ 10. label 29 / auto 9, 합 150.
+6. tv8 연속 수: 새 결함 종류 1(엔진 자기 캐스트 회귀 — `address(this).staticcall`, I-161 에서 고치는 중) → 0. 나머지 BAD 6 은 기록된 종류(27-56·27-67·명시적 미지원·27-37 (3)).
+7. 다음: 구현 세션 I-161 재빌드·회귀 중이라 엔진·anvil 쓰지 않음. tv9 는 I-161 커밋 뒤 검증 세션 신호로.
+8. 상태: 검증 요청(2–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-53 — 검증 회신 기록(B-15-50–52 통과), tv9 대기 — 기록 알림
+
+1. 검증 회신(VERIFY_B-2026-12-15-50): B-15-50–52 통과(목록·생성·실행·손 판정·최종 집계). labels_tv8_final 90a802acb094·make_tv8_final ab6809843e5f·classes d20f8eaa5c30·summary 800ae9fd89b1 다시 계산 같음, 불일치 0, 집계 150 같음(label 29·auto 9).
+   - make_baseline_labels_tv8.py 첫 판 NameError 는 해시 교환 전 일이라 독립성에 영향 없음(검증 세션 판단).
+   - tv8: 새 결함 종류 1(엔진 자기 캐스트 회귀), 연속 수 0 확정.
+2. 다음: I-161(엔진 고침)이 끝나 커밋된 뒤 검증 세션 신호로 tv9 를 뽑는다(같은 규칙, seed "IQDebug tuning_v9", prior-batch v1b–v8). 그때까지 엔진·anvil 쓰지 않음.
+3. 상태: 기록 항목. 엔진 0, anvil 0.

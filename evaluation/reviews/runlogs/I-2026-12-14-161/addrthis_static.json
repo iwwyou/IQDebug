@@ -1,0 +1,16 @@
+{
+ "note": "tv8 회귀 정적 규모 — 선정 2,653 함수, 엔진 없음, AST 걸음(d2-b.18) 근사, 대상·modifier·callee 폐포. 바탕 식이 형변환을 벗기면 this 이고 바깥 형변환이 interface·contract 가 아닌(address(this)·payable(address(this))) 멤버 접근: lowlevel = 주소 내장 멤버, usingfor = using-for 라이브러리 함수, other = 그 밖. selfiface = 비교용 바깥 형변환이 interface·contract 인 자기 캐스트. members = 자리 수(함수 아님).",
+ "counts": {
+  "fn_lowlevel": 117,
+  "fn_lowlevel_or_usingfor": 117,
+  "fn_other": 0,
+  "fn_selfiface": 2,
+  "fn_usingfor": 0,
+  "functions": 2653
+ },
+ "members": {
+  "lowlevel:balance": 159,
+  "lowlevel:staticcall": 9,
+  "lowlevel:delegatecall": 2
+ }
+}

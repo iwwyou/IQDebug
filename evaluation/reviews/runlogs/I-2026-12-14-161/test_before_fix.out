@@ -1,0 +1,27 @@
+ok   1a viaThis bal=3 → revert_only, t1 출구 ⊥
+ok   1b viaThis bal=10 → normal_only, t1=[5,5], bal=[5,5]
+ok   1c viaThis 칸: bal 이 StateVar, IReturn 칸 없음
+ok   1a viaIface bal=3 → revert_only, t1 출구 ⊥
+ok   1b viaIface bal=10 → normal_only, t1=[5,5], bal=[5,5]
+ok   1c viaIface 칸: bal 이 StateVar, IReturn 칸 없음
+ok   1a viaPayable bal=3 → revert_only, t1 출구 ⊥
+ok   1b viaPayable bal=10 → normal_only, t1=[5,5], bal=[5,5]
+ok   1c viaPayable 칸: bal 이 StateVar, IReturn 칸 없음
+ok   2a stmtOnly bal=3 → revert_only
+ok   2b stmtOnly bal=[0,10] → both, 정상 출구 bal=[0,5]
+ok   3 viaLocal(I(self)) 는 외부 호출 그대로 → normal_only, bal 칸 없음, t1 = 반환 ⊤
+ok   4a 안쪽 msg.sender = this → w = address({1})
+ok   4b 복귀 뒤 msg.sender 복원 → normal_only, t1=[1,1]
+ok   5a check 칸에 IReturn 없음
+ok   5b callee 가 읽는 owners[…] 가 StateVar 칸
+ok   5c owners[id] = 호출자 → normal_only
+ok   5d owners[id] ≠ 호출자 → revert_only
+ok   6a viaContractCast A(address(this)).pay(5) bal=3 → revert_only(자기 캐스트 — contract 타입)
+FAIL 6b lowStatic: 저수준 길 — 예외 없음  -- ValueError: call to 'staticcall': no function of that name in ['A']
+FAIL 6b lowCall: 저수준 길 — 예외 없음  -- ValueError: call to 'call': no function of that name in ['A']
+FAIL 6b lowDelegate: 저수준 길 — 예외 없음  -- ValueError: call to 'delegatecall': no function of that name in ['A']
+FAIL 6b payTransfer: 저수준 길 — 예외 없음  -- ValueError: call to 'transfer': no function of that name in ['A']
+FAIL 6b paySend: 저수준 길 — 예외 없음  -- ValueError: call to 'send': no function of that name in ['A']
+ok   6c balRead address(this).balance — 오류 없음
+FAIL 6d tv8 꼴 — 'no function of that name' 예외 없음  -- ValueError: call to 'staticcall': no function of that name in ['A']
+FAILED 6: ['6b lowStatic: 저수준 길 — 예외 없음', '6b lowCall: 저수준 길 — 예외 없음', '6b lowDelegate: 저수준 길 — 예외 없음', '6b payTransfer: 저수준 길 — 예외 없음', '6b paySend: 저수준 길 — 예외 없음', "6d tv8 꼴 — 'no function of that name' 예외 없음"]

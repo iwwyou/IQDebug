@@ -1,0 +1,553 @@
+{
+ "case_id": "CToken_1ad2fa00::CToken.seizeInternal(address,address,address,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|16733:1342:0",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol",
+ "file": "norm_sources/CToken_1ad2fa00/CToken.sol",
+ "contract": "CToken",
+ "function": "seizeInternal",
+ "sig": "seizeInternal(address,address,address,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "seizerToken",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "liquidator",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "borrower",
+   "type": "address",
+   "value": "a3"
+  },
+  {
+   "name": "seizeTokens",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "comptroller",
+   "slot": "comptroller",
+   "value": "a4",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "contract ComptrollerInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "initialExchangeRateMantissa",
+   "slot": "initialExchangeRateMantissa",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalBorrows",
+   "slot": "totalBorrows",
+   "value": 30,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalReserves",
+   "slot": "totalReserves",
+   "value": 40,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalSupply",
+   "slot": "totalSupply",
+   "value": 1,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000d",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "accountTokens[a3]",
+   "index_sources": [
+    "borrower"
+   ],
+   "slot": "accountTokens[borrower]",
+   "value": 50,
+   "storage": {
+    "slot": "0xa12ea0a2d201df8f91a5638f9b63adc0a37dd822215251a78cd4375fcb8bb2fa",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "accountTokens[a2]",
+   "index_sources": [
+    "liquidator"
+   ],
+   "slot": "accountTokens[liquidator]",
+   "value": 60,
+   "storage": {
+    "slot": "0xf5eb984b60d52f1383c1d6526974d447a76219a901e8047053cdd472619f3168",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "comptroller.seizeAllowed()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, ComptrollerInterface.seizeAllowed nonpayable)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  },
+  {
+   "slot": "getCashPrior()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "seizeTokens",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "initialExchangeRateMantissa",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "totalBorrows",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "totalReserves",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "totalSupply",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "CToken.sol",
+      "line": 295,
+      "src": "CToken.sol:5921:396"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "accountTokens[borrower]",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "accountTokens[liquidator]",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "seizerToken": {
+   "t": "address",
+   "id": 65537
+  },
+  "liquidator": {
+   "t": "address",
+   "id": 65538
+  },
+  "borrower": {
+   "t": "address",
+   "id": 65539
+  },
+  "seizeTokens": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "comptroller": {
+   "t": "address",
+   "id": 65540
+  },
+  "initialExchangeRateMantissa": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "totalBorrows": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "totalReserves": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "totalSupply": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "accountTokens[borrower]": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "accountTokens[liquidator]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.19",
+  "centers": {
+   "totalSupply": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "CToken.sol",
+     "line": 295,
+     "src": "CToken.sol:5921:396"
+    },
+    "via_local": true,
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "CToken.sol",
+      "line": 833,
+      "src": "CToken.sol:16965:93"
+     }
+    }
+   ],
+   "arith": {
+    "total": 12,
+    "unresolved": 11,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "borrower": "direct",
+   "liquidator": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.19",
+  "engine_commit": "24d6819c2f41001d4634951019fe506c9e2b628c+dirty",
+  "slot_fingerprint": "8df4e8d6d26ddbb4",
+  "source_sha256": {
+   "CToken.sol": "c164ece7cb836ff73d10619a0421291fbafcaacaa6c9a7080b08c150e10d9a7e",
+   "CTokenInterfaces.sol": "79074fca0a0cac8562c7e1f58955cd83868b910cb501ca087a7ea7b9d66973c4",
+   "ComptrollerInterface.sol": "a1925546b30c19268eae8415064157e96df7934bb0644636bf2f93dc4268da53",
+   "EIP20Interface.sol": "3497810408c4e69001342543eb04c0ad85b7be513e57b123bc5ca778569e30f7",
+   "EIP20NonStandardInterface.sol": "a85637ccae29646451c6736c48077329f4e9be2d983403beb482b9acd1221190",
+   "ErrorReporter.sol": "5422b15627d16426a2b1af512734d80c1b200e0d3781978425a8bc0a149aff80",
+   "ExponentialNoError.sol": "f48d0e507e01f7de71ece7e10853c968ecbd62f930ffbe320628d558ae503788",
+   "InterestRateModel.sol": "676dc864c66bdcf236cd5fe443bf0ce70977ee65dd27bcca1c02dbf238f95808"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 7,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

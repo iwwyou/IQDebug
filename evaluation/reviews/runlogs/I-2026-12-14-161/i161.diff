@@ -1,0 +1,144 @@
+diff --git a/Interpreter/Semantics/Evaluation.py b/Interpreter/Semantics/Evaluation.py
+index 5b36a8d..cbefcd9 100644
+--- a/Interpreter/Semantics/Evaluation.py
++++ b/Interpreter/Semantics/Evaluation.py
+@@ -532,6 +532,26 @@ class Evaluation :
+         result_expr._receiver_expr = receiver_expr          # (2026-12-04) 오버로드 선택에서 첫 인자(정적 타입)
+         return result_expr
+ 
++    def _interface_function_decl(self, type_name, member):
++        """(2026-12-16, LOG_impl I-161) interface·contract 타입(부모 체인 포함)이 선언한 함수 `member` 의 FunctionCFG | None —
++        _type_declares_member 와 같은 조회 범위. 자기 캐스트 미구현 요약의 반환 타입·mutability 출처."""
++        cfgs = getattr(self.an, 'contract_cfgs', {}) or {}
++        visited, queue = set(), [type_name]
++        while queue:
++            name = queue.pop(0)
++            if name in visited or not name:
++                continue
++            visited.add(name)
++            cfg = cfgs.get(name)
++            if cfg is None:
++                continue
++            f = cfg.get_function_cfg(member)
++            if f is not None:
++                return f
++            queue.extend(list(getattr(cfg, 'parent_contracts', []) or []) +
++                         list((getattr(cfg, 'parent_cfgs', {}) or {}).keys()))
++        return None
++
+     def _type_declares_member(self, type_name, member):
+         """contract/interface 타입(부모 체인 포함)이 `member` 를 함수 또는 public getter 로 선언하는가.
+         True/False, 타입 선언 자체를 못 찾으면 None. (`_lookup_interface_return` 과 같은 조회 범위)"""
+@@ -3559,10 +3579,20 @@ class Evaluation :
+             #   같은 인스턴스의 메시지 호출이다 — this.f() 와 같은 길(대상의 가장 파생된 f, this 프레임). 예전엔 아래 interface 호출 길로 가서
+             #   반환 ⊤·상태 효과 없음·revert 없음이었다(늘 revert 하는 실행을 정상으로 냄, VERIFY_I-2026-12-14-156 재현). IReturn 칸은 없다.
+             from Interpreter.Semantics import IReturnKey as _IRK
+-            if _IRK.self_cast_receiver(base_expr, self._ireturn_type_names()):
++            _sct = _IRK.self_cast_type(base_expr, self._ireturn_type_names())
++            if _sct is not None:
++                _root = self._dispatch_root_cfg()
++                _L = self.linearize(_root)
++                if not self._functions_named(_L, member_name) and getattr(_root, "is_abstract", False):
++                    # (2026-12-16 사용자 결정 "미구현 요약 (추천)", LOG_impl I-161, I-157 두 번째 회귀 — NFTPermit.permit) abstract 대상(mixin)이
++                    #   그 이름의 함수를 선언조차 하지 않으면(구현은 하위 컨트랙트가 가진다) this.f() 로 부른 미구현 함수와 같은 D2-37 요약 —
++                    #   수신자 interface 의 선언으로 반환 ⊤, view·pure 가 아니면 상태 ⊤. 대상이 abstract 가 아니면(fallback 으로 가는 호출)
++                    #   아래 this.f() 길의 _dispatch 가 명시적 오류를 낸다(조용히 ⊤ 로 두지 않는다 — 실제 실행이 정해져 있으므로).
++                    _decl = self._interface_function_decl(_sct, member_name)
++                    if _decl is not None:
++                        return self._mapping_lookup_if_needed(self._unimplemented_call_summary(_decl, expr, variables), callerObject)
+                 return self._mapping_lookup_if_needed(
+-                    self.evaluate_this_function_call_context(expr, variables, self.linearize(self._dispatch_root_cfg())),
+-                    callerObject)
++                    self.evaluate_this_function_call_context(expr, variables, _L), callerObject)
+ 
+             # (2026-11-27) @IReturn — 수신자 일반화(경로·캐스트·`IFace()`). 키 규칙 = Interpreter/Semantics/IReturnKey.py
+             hit = self._ireturn_lookup(base_expr, member_name, variables, callerObject)
+diff --git a/Interpreter/Semantics/IReturnKey.py b/Interpreter/Semantics/IReturnKey.py
+index 5cde679..3772517 100644
+--- a/Interpreter/Semantics/IReturnKey.py
++++ b/Interpreter/Semantics/IReturnKey.py
+@@ -86,24 +86,37 @@ def receiver_key(receiver, iface: str, type_names) -> str:
+ 
+ 
+ def self_cast_receiver(e, type_names) -> bool:
++    """자기 캐스트 수신자인가 — self_cast_type 이 이름을 내면 참."""
++    return self_cast_type(e, type_names) is not None
++
++
++def self_cast_type(e, type_names):
+     """(2026-12-16 사용자 결정 "엔진 고침", LOG_impl I-157, evaluation/SELF_CAST_CALL_DESIGN.md) 수신자 식이 형변환(한 인자, 기본 타입·
+     interface·contract)과 괄호를 벗기면 식별자 `this` 인가 — `I(address(this))`·`I(payable(address(this)))`. 형변환이 하나 이상 있어야 한다
+     (맨 `this` 는 this.f() 갈래가 따로 다룬다). 이런 호출은 같은 인스턴스의 메시지 호출이라 this.f() 와 같게 해석한다(IReturn 칸 없음).
+-    값으로 this 를 담은 변수·상태 변수는 정적 꼴이 아니므로 보지 않는다."""
+-    cast = False
++    값으로 this 를 담은 변수·상태 변수는 정적 꼴이 아니므로 보지 않는다.
++    (2026-12-16 tv8 회귀 수정, 사용자 결정 "엔진 고침 (추천)", LOG_impl I-161) **바깥(첫) 형변환이 interface·contract 타입(type_names)일 때만** 참이다.
++    `address(this)`·`payable(address(this))` 의 주소 내장 멤버(call·staticcall·delegatecall·transfer·send·balance)와 using-for 라이브러리 함수는
++    예전 저수준 길로 간다 — I-157 판은 바깥이 기본 타입 형변환이어도 참이라 `address(this).staticcall(…)` 을 this.f() 길로 보내 엔진 오류가 났다
++    (tv8 CErc20Delegator.delegateToViewImplementation, SELF_CAST_CALL_DESIGN §1 의 "주소 내장 멤버는 대상 밖" 과 어긋남)."""
++    cast, outer = False, None
+     while True:
+         while getattr(e, "context", None) in ("TupleExpressionContext", "ParenthesizedExpContext") \
+                 and len(getattr(e, "elements", None) or []) == 1 and getattr(e, "base", None) is None:
+             e = e.elements[0]
+         if getattr(e, "context", None) == "TypeConversion" and getattr(e, "expression", None) is not None:
++            if outer is None:
++                outer = getattr(e, "typeName", None)
+             e, cast = e.expression, True
+             continue
+         if (is_cast(e, type_names) or getattr(e, "context", None) == "PayableFunctionCallContext") \
+                 and len(getattr(e, "arguments", None) or []) == 1:
++            if outer is None:
++                outer = getattr(getattr(e, "function", None), "identifier", None)
+             e, cast = e.arguments[0], True              # `payable(x)` 는 visitor 가 PayableFunctionCallContext 호출 모양으로 만든다
+             continue
+         break
+-    return cast and getattr(e, "identifier", None) == "this"
++    return outer if cast and outer in type_names and getattr(e, "identifier", None) == "this" else None
+ 
+ 
+ def call_key(call_expr, iface: str, type_names) -> str:
+diff --git a/evaluation/Dataset/ast_conds.py b/evaluation/Dataset/ast_conds.py
+index dad6e69..3a0d07d 100644
+--- a/evaluation/Dataset/ast_conds.py
++++ b/evaluation/Dataset/ast_conds.py
+@@ -1509,16 +1509,20 @@ class Walk:
+ 
+ 
+ def _self_cast(n):
+-    """(d2-b.17, I-157) 수신자 식이 형변환(한 인자)·괄호를 벗기면 `this` 인가 — 엔진 IReturnKey.self_cast_receiver 와 같은 판정. 형변환이 하나 이상."""
+-    cast = False
++    """(d2-b.17, I-157) 수신자 식이 형변환(한 인자)·괄호를 벗기면 `this` 인가 — 엔진 IReturnKey.self_cast_receiver 와 같은 판정. 형변환이 하나 이상.
++    (d2-b.19, I-161) 바깥(첫) 형변환이 interface·contract 타입(typeString "contract …")일 때만 — `address(this)`·`payable(address(this))` 는 아니다."""
++    cast, outer = False, None
+     while isinstance(n, dict):
+         if n.get("nodeType") == "TupleExpression" and len(n.get("components") or []) == 1:
+             n = n["components"][0]
+         elif n.get("nodeType") == "FunctionCall" and n.get("kind") == "typeConversion" and len(n.get("arguments") or []) == 1:
++            if outer is None:
++                outer = str((n.get("typeDescriptions") or {}).get("typeString") or "")
+             n, cast = n["arguments"][0], True
+         else:
+             break
+-    return cast and isinstance(n, dict) and n.get("nodeType") == "Identifier" and n.get("name") == "this"
++    return cast and (outer or "").startswith("contract ") and isinstance(n, dict) and n.get("nodeType") == "Identifier" \
++        and n.get("name") == "this"
+ 
+ 
+ def _has_engine_call(n):
+diff --git a/evaluation/Dataset/base_point.py b/evaluation/Dataset/base_point.py
+index 25ac9d1..a199777 100644
+--- a/evaluation/Dataset/base_point.py
++++ b/evaluation/Dataset/base_point.py
+@@ -30,7 +30,10 @@ import time
+ import make_cases as MC
+ import z3_ast as Z3A
+ 
+-VERSION = "d2-b.18"  # d2-b.18 (2026-12-16, 생성기 결함 수정 — 검증 세션 전달 tv7 LinearInterestModel.calculateInterestAmount, LOG_impl I-160):
++VERSION = "d2-b.19"  # d2-b.19 (2026-12-16, tv8 회귀 수정 — 사용자 결정 "엔진 고침 (추천)", 검증 세션 전달, LOG_impl I-161):
++#   자기 캐스트 판정(ast_conds._self_cast)은 바깥 형변환이 interface·contract 일 때만 — 엔진 IReturnKey.self_cast_receiver 와 같은 규칙(27-66).
++#   이 데이터셋에서 생성기 행동은 바뀌지 않는다(address(this) 의 using-for 호출 0 함수, 주소 내장 멤버는 생성기 걸음의 호출 대상이 아니다).
++# d2-b.18 (2026-12-16, 생성기 결함 수정 — 검증 세션 전달 tv7 LinearInterestModel.calculateInterestAmount, LOG_impl I-160):
+ #   케이스 params 를 이름이 아니라 위치로 싣는다(make_cases.emit) — 이름 없는 파라미터 둘 이상이 한 행으로 합쳐지던 결함. 칸·길이 행은 이름 있는 파라미터에만 붙는다.
+ # d2-b.17 (2026-12-16, 사용자 결정 "엔진 고침 (추천)"·"생성기 고침 (추천)", 검증 세션 전달, LOG_impl I-156·I-157,
+ #   evaluation/SELF_CAST_CALL_DESIGN.md): (1) 자기 캐스트 `I(address(this)).f()` = this.f()(엔진 Evaluation·칸 도출과 같게 본문을 this 문맥으로 걷고

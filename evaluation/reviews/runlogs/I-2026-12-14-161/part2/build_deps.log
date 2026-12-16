@@ -1,0 +1,12 @@
+타깃 415 (target_functions.json 2026-11-19 16:24), 폐포 크기 합 2387, 폐포 해석 실패 0
+  50/415 (99s)
+  100/415 (140s)
+  150/415 (191s)
+  200/415 (216s)
+  250/415 (289s)
+  300/415 (319s)
+  350/415 (354s)
+  400/415 (416s)
+  415/415 (425s)
+{'폐포 전부 Complete': 415, '미해소 import 있음': 0} manifest: C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\Dataset\deps\targets.json
+rc=0

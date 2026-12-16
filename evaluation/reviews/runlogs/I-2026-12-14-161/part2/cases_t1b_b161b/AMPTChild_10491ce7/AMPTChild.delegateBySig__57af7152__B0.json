@@ -1,0 +1,342 @@
+{
+ "case_id": "AMPTChild_10491ce7::AMPTChild.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPTChild.sol|AMPTChild|5616:824:0",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/AMPTChild.sol",
+ "file": "norm_sources/AMPTChild_10491ce7/AMPTChild.sol",
+ "contract": "AMPTChild",
+ "function": "delegateBySig",
+ "sig": "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "block.number": 18000000,
+  "block.chainid": 1
+ },
+ "params": [
+  {
+   "name": "delegatee",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "nonce",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "expiry",
+   "type": "uint256",
+   "value": 1700000000
+  },
+  {
+   "name": "v",
+   "type": "uint8",
+   "value": 20
+  },
+  {
+   "name": "r",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "s",
+   "type": "bytes32",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "state": [
+  {
+   "path": "numCheckpoints[a1]",
+   "index_sources": [
+    "delegatee"
+   ],
+   "slot": "numCheckpoints[delegatee]",
+   "value": 1,
+   "storage": {
+    "slot": "0x30d9b230475fcb8f66038f03c5e7ba3b7bbf88349338d3a1a388e0f288dec178",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "checkpoints",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "numCheckpoints",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "nonces[signatory]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "delegates[signatory]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "balances[signatory]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "nonce",
+    "kind": "data"
+   },
+   {
+    "slot": "expiry",
+    "kind": "data"
+   },
+   {
+    "slot": "v",
+    "kind": "data"
+   },
+   {
+    "slot": "numCheckpoints[delegatee]",
+    "kind": "data"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "delegatee": {
+   "t": "address",
+   "id": 65537
+  },
+  "nonce": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "expiry": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "v": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "r": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "s": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "block.chainid": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "numCheckpoints[delegatee]": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.19",
+  "centers": {
+   "expiry": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "AMPTChild.sol",
+     "line": 269,
+     "src": "AMPTChild.sol:6312:80"
+    },
+    "getter": true,
+    "context_const": "block.timestamp",
+    "op": ">=",
+    "c": 1700000000,
+    "truth": true
+   },
+   "numCheckpoints[delegatee]": {
+    "kind": "Conditional",
+    "branch": "plain",
+    "where": {
+     "file": "AMPTChild.sol",
+     "line": 357,
+     "src": "AMPTChild.sol:9412:60"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 11,
+  "unmatched_why": {
+   "not_direct": 11
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 5,
+   "soft_sat": 5,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "ecrecover"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "AMPTChild.sol",
+      "line": 266,
+      "src": "AMPTChild.sol:6116:74"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "AMPTChild.sol",
+      "line": 267,
+      "src": "AMPTChild.sol:6200:73"
+     }
+    },
+    {
+     "why": [
+      "path_unresolved",
+      "ternary"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "AMPTChild.sol",
+      "line": 387,
+      "src": "AMPTChild.sol:10580:29"
+     }
+    }
+   ],
+   "arith": {
+    "total": 10,
+    "unresolved": 6,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "balances": "control",
+   "block.number": "control",
+   "checkpoints.fromBlock": "control",
+   "checkpoints.votes": "control",
+   "delegatee": "direct",
+   "delegates": "data",
+   "expiry": "data",
+   "nonce": "data",
+   "numCheckpoints": "data",
+   "r": "data",
+   "s": "data",
+   "v": "data"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.19",
+  "engine_commit": "24d6819c2f41001d4634951019fe506c9e2b628c+dirty",
+  "slot_fingerprint": "1f5c5def5a305644",
+  "source_sha256": {
+   "AMPTChild.sol": "b1462529a86ac07a38a0e208195fa017c111c0ee0de276d607828966d69195e2"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

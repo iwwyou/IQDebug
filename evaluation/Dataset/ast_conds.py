@@ -1509,16 +1509,20 @@ class Walk:
 
 
 def _self_cast(n):
-    """(d2-b.17, I-157) 수신자 식이 형변환(한 인자)·괄호를 벗기면 `this` 인가 — 엔진 IReturnKey.self_cast_receiver 와 같은 판정. 형변환이 하나 이상."""
-    cast = False
+    """(d2-b.17, I-157) 수신자 식이 형변환(한 인자)·괄호를 벗기면 `this` 인가 — 엔진 IReturnKey.self_cast_receiver 와 같은 판정. 형변환이 하나 이상.
+    (d2-b.19, I-161) 바깥(첫) 형변환이 interface·contract 타입(typeString "contract …")일 때만 — `address(this)`·`payable(address(this))` 는 아니다."""
+    cast, outer = False, None
     while isinstance(n, dict):
         if n.get("nodeType") == "TupleExpression" and len(n.get("components") or []) == 1:
             n = n["components"][0]
         elif n.get("nodeType") == "FunctionCall" and n.get("kind") == "typeConversion" and len(n.get("arguments") or []) == 1:
+            if outer is None:
+                outer = str((n.get("typeDescriptions") or {}).get("typeString") or "")
             n, cast = n["arguments"][0], True
         else:
             break
-    return cast and isinstance(n, dict) and n.get("nodeType") == "Identifier" and n.get("name") == "this"
+    return cast and (outer or "").startswith("contract ") and isinstance(n, dict) and n.get("nodeType") == "Identifier" \
+        and n.get("name") == "this"
 
 
 def _has_engine_call(n):

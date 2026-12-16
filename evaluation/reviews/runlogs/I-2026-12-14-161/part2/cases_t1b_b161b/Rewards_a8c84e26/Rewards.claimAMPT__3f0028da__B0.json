@@ -1,0 +1,1080 @@
+{
+ "case_id": "Rewards_a8c84e26::Rewards.claimAMPT(address[],address[],bool,bool)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol|Rewards|2048:983:0",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Rewards.sol",
+ "file": "norm_sources/Rewards_a8c84e26/Controller/Rewards.sol",
+ "contract": "Rewards",
+ "function": "claimAMPT",
+ "sig": "claimAMPT(address[],address[],bool,bool)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "holders",
+   "type": "address[]",
+   "fields": [
+    {
+     "path": "holders",
+     "length": 3
+    },
+    {
+     "path": "holders[0]",
+     "slot": "holders[0]",
+     "value": "a1"
+    },
+    {
+     "path": "holders[1]",
+     "slot": "holders[1]",
+     "value": "a2"
+    },
+    {
+     "path": "holders[2]",
+     "slot": "holders[2]",
+     "value": "a3"
+    }
+   ]
+  },
+  {
+   "name": "poolsList",
+   "type": "address[]",
+   "fields": [
+    {
+     "path": "poolsList",
+     "length": 3
+    },
+    {
+     "path": "poolsList[0]",
+     "slot": "poolsList[0]",
+     "value": "a4"
+    },
+    {
+     "path": "poolsList[1]",
+     "slot": "poolsList[1]",
+     "value": "a5"
+    },
+    {
+     "path": "poolsList[2]",
+     "slot": "poolsList[2]",
+     "value": "a6"
+    }
+   ]
+  },
+  {
+   "name": "borrowers",
+   "type": "bool",
+   "value": true
+  },
+  {
+   "name": "suppliers",
+   "type": "bool",
+   "value": true
+  }
+ ],
+ "state": [
+  {
+   "path": "rewardsState[a4].borrowIndex",
+   "index_sources": [
+    "poolsList[0]"
+   ],
+   "slot": "rewardsState[poolsList[0]].borrowIndex",
+   "value": 10,
+   "storage": {
+    "slot": "0x6d1f759da32bb579dc1f6f9b24d117973cc237ab1bb70876932354d161783935",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a5].borrowIndex",
+   "index_sources": [
+    "poolsList[1]"
+   ],
+   "slot": "rewardsState[poolsList[1]].borrowIndex",
+   "value": 20,
+   "storage": {
+    "slot": "0x6af7bfbc429dbc5ff80becec2066a4ef91c4707fc9b5e33400548994f6903927",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a6].borrowIndex",
+   "index_sources": [
+    "poolsList[2]"
+   ],
+   "slot": "rewardsState[poolsList[2]].borrowIndex",
+   "value": 30,
+   "storage": {
+    "slot": "0x915f1628884ba31a2e60599177b98f79093ea89c12a4808173aaa7312ef29fc9",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a4].borrowBlockNumber",
+   "index_sources": [
+    "poolsList[0]"
+   ],
+   "slot": "rewardsState[poolsList[0]].borrowBlockNumber",
+   "value": 40,
+   "storage": {
+    "slot": "0x6d1f759da32bb579dc1f6f9b24d117973cc237ab1bb70876932354d161783937",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a5].borrowBlockNumber",
+   "index_sources": [
+    "poolsList[1]"
+   ],
+   "slot": "rewardsState[poolsList[1]].borrowBlockNumber",
+   "value": 50,
+   "storage": {
+    "slot": "0x6af7bfbc429dbc5ff80becec2066a4ef91c4707fc9b5e33400548994f6903929",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a6].borrowBlockNumber",
+   "index_sources": [
+    "poolsList[2]"
+   ],
+   "slot": "rewardsState[poolsList[2]].borrowBlockNumber",
+   "value": 60,
+   "storage": {
+    "slot": "0x915f1628884ba31a2e60599177b98f79093ea89c12a4808173aaa7312ef29fcb",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a4].supplyIndex",
+   "index_sources": [
+    "poolsList[0]"
+   ],
+   "slot": "rewardsState[poolsList[0]].supplyIndex",
+   "value": 70,
+   "storage": {
+    "slot": "0x6d1f759da32bb579dc1f6f9b24d117973cc237ab1bb70876932354d161783934",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a5].supplyIndex",
+   "index_sources": [
+    "poolsList[1]"
+   ],
+   "slot": "rewardsState[poolsList[1]].supplyIndex",
+   "value": 80,
+   "storage": {
+    "slot": "0x6af7bfbc429dbc5ff80becec2066a4ef91c4707fc9b5e33400548994f6903926",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a6].supplyIndex",
+   "index_sources": [
+    "poolsList[2]"
+   ],
+   "slot": "rewardsState[poolsList[2]].supplyIndex",
+   "value": 90,
+   "storage": {
+    "slot": "0x915f1628884ba31a2e60599177b98f79093ea89c12a4808173aaa7312ef29fc8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a4].supplyBlockNumber",
+   "index_sources": [
+    "poolsList[0]"
+   ],
+   "slot": "rewardsState[poolsList[0]].supplyBlockNumber",
+   "value": 100,
+   "storage": {
+    "slot": "0x6d1f759da32bb579dc1f6f9b24d117973cc237ab1bb70876932354d161783936",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a5].supplyBlockNumber",
+   "index_sources": [
+    "poolsList[1]"
+   ],
+   "slot": "rewardsState[poolsList[1]].supplyBlockNumber",
+   "value": 110,
+   "storage": {
+    "slot": "0x6af7bfbc429dbc5ff80becec2066a4ef91c4707fc9b5e33400548994f6903928",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "rewardsState[a6].supplyBlockNumber",
+   "index_sources": [
+    "poolsList[2]"
+   ],
+   "slot": "rewardsState[poolsList[2]].supplyBlockNumber",
+   "value": 120,
+   "storage": {
+    "slot": "0x915f1628884ba31a2e60599177b98f79093ea89c12a4808173aaa7312ef29fca",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "amptPoolSpeeds[a4]",
+   "index_sources": [
+    "poolsList[0]"
+   ],
+   "slot": "amptPoolSpeeds[poolsList[0]]",
+   "value": 130,
+   "storage": {
+    "slot": "0x062401db033ee81219baab6551da37b6f150cff2df032b0f383785d4189cfaac",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "amptPoolSpeeds[a5]",
+   "index_sources": [
+    "poolsList[1]"
+   ],
+   "slot": "amptPoolSpeeds[poolsList[1]]",
+   "value": 140,
+   "storage": {
+    "slot": "0x9c1fa68b00315b49ef6a058dec7adffb0a53ab5b8010762dea83a122148304b8",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "amptPoolSpeeds[a6]",
+   "index_sources": [
+    "poolsList[2]"
+   ],
+   "slot": "amptPoolSpeeds[poolsList[2]]",
+   "value": 150,
+   "storage": {
+    "slot": "0xc4669d004562db42a29a046dd67a32c556f993dc865404008132ff851e3d0cd6",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "borrowerState[holders[j]][pool].accrued",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "supplierState[holders[j]][pool].accrued",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "borrowerState[holders[j]][pool].index",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "supplierState[holders[j]][pool].index",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "getPoolInfo()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  },
+  {
+   "slot": "getBlockNumber()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  },
+  {
+   "slot": "getBorrowerTotalPrincipal()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  },
+  {
+   "slot": "grantRewardInternal()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  },
+  {
+   "slot": "getSupplierBalance()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [
+  {
+   "slot": "rewardsState[pool].borrowIndex",
+   "entry_key": "rewardsState[poolsList[0]].borrowIndex"
+  },
+  {
+   "slot": "rewardsState[pool].borrowIndex",
+   "entry_key": "rewardsState[poolsList[1]].borrowIndex"
+  },
+  {
+   "slot": "rewardsState[pool].borrowIndex",
+   "entry_key": "rewardsState[poolsList[2]].borrowIndex"
+  },
+  {
+   "slot": "rewardsState[pool].borrowBlockNumber",
+   "entry_key": "rewardsState[poolsList[0]].borrowBlockNumber"
+  },
+  {
+   "slot": "rewardsState[pool].borrowBlockNumber",
+   "entry_key": "rewardsState[poolsList[1]].borrowBlockNumber"
+  },
+  {
+   "slot": "rewardsState[pool].borrowBlockNumber",
+   "entry_key": "rewardsState[poolsList[2]].borrowBlockNumber"
+  },
+  {
+   "slot": "rewardsState[pool].supplyIndex",
+   "entry_key": "rewardsState[poolsList[0]].supplyIndex"
+  },
+  {
+   "slot": "rewardsState[pool].supplyIndex",
+   "entry_key": "rewardsState[poolsList[1]].supplyIndex"
+  },
+  {
+   "slot": "rewardsState[pool].supplyIndex",
+   "entry_key": "rewardsState[poolsList[2]].supplyIndex"
+  },
+  {
+   "slot": "rewardsState[pool].supplyBlockNumber",
+   "entry_key": "rewardsState[poolsList[0]].supplyBlockNumber"
+  },
+  {
+   "slot": "rewardsState[pool].supplyBlockNumber",
+   "entry_key": "rewardsState[poolsList[1]].supplyBlockNumber"
+  },
+  {
+   "slot": "rewardsState[pool].supplyBlockNumber",
+   "entry_key": "rewardsState[poolsList[2]].supplyBlockNumber"
+  },
+  {
+   "slot": "amptPoolSpeeds[pool]",
+   "entry_key": "amptPoolSpeeds[poolsList[0]]"
+  },
+  {
+   "slot": "amptPoolSpeeds[pool]",
+   "entry_key": "amptPoolSpeeds[poolsList[1]]"
+  },
+  {
+   "slot": "amptPoolSpeeds[pool]",
+   "entry_key": "amptPoolSpeeds[poolsList[2]]"
+  }
+ ],
+ "range": {
+  "vars": [
+   {
+    "slot": "rewardsState[poolsList[0]].borrowIndex",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[1]].borrowIndex",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[2]].borrowIndex",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[0]].borrowBlockNumber",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[1]].borrowBlockNumber",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[2]].borrowBlockNumber",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[0]].supplyIndex",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[1]].supplyIndex",
+    "center": 80,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      79,
+      81
+     ],
+     "2": [
+      78,
+      82
+     ],
+     "3": [
+      77,
+      83
+     ],
+     "4": [
+      76,
+      84
+     ],
+     "5": [
+      75,
+      85
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[2]].supplyIndex",
+    "center": 90,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      89,
+      91
+     ],
+     "2": [
+      88,
+      92
+     ],
+     "3": [
+      87,
+      93
+     ],
+     "4": [
+      86,
+      94
+     ],
+     "5": [
+      85,
+      95
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[0]].supplyBlockNumber",
+    "center": 100,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      99,
+      101
+     ],
+     "2": [
+      98,
+      102
+     ],
+     "3": [
+      97,
+      103
+     ],
+     "4": [
+      96,
+      104
+     ],
+     "5": [
+      95,
+      105
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[1]].supplyBlockNumber",
+    "center": 110,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      109,
+      111
+     ],
+     "2": [
+      108,
+      112
+     ],
+     "3": [
+      107,
+      113
+     ],
+     "4": [
+      106,
+      114
+     ],
+     "5": [
+      105,
+      115
+     ]
+    }
+   },
+   {
+    "slot": "rewardsState[poolsList[2]].supplyBlockNumber",
+    "center": 120,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      119,
+      121
+     ],
+     "2": [
+      118,
+      122
+     ],
+     "3": [
+      117,
+      123
+     ],
+     "4": [
+      116,
+      124
+     ],
+     "5": [
+      115,
+      125
+     ]
+    }
+   },
+   {
+    "slot": "amptPoolSpeeds[poolsList[0]]",
+    "center": 130,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      129,
+      131
+     ],
+     "2": [
+      128,
+      132
+     ],
+     "3": [
+      127,
+      133
+     ],
+     "4": [
+      126,
+      134
+     ],
+     "5": [
+      125,
+      135
+     ]
+    }
+   },
+   {
+    "slot": "amptPoolSpeeds[poolsList[1]]",
+    "center": 140,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      139,
+      141
+     ],
+     "2": [
+      138,
+      142
+     ],
+     "3": [
+      137,
+      143
+     ],
+     "4": [
+      136,
+      144
+     ],
+     "5": [
+      135,
+      145
+     ]
+    }
+   },
+   {
+    "slot": "amptPoolSpeeds[poolsList[2]]",
+    "center": 150,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      149,
+      151
+     ],
+     "2": [
+      148,
+      152
+     ],
+     "3": [
+      147,
+      153
+     ],
+     "4": [
+      146,
+      154
+     ],
+     "5": [
+      145,
+      155
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "holders[0]": {
+   "t": "address",
+   "id": 65537
+  },
+  "holders[1]": {
+   "t": "address",
+   "id": 65538
+  },
+  "holders[2]": {
+   "t": "address",
+   "id": 65539
+  },
+  "poolsList[0]": {
+   "t": "address",
+   "id": 65540
+  },
+  "poolsList[1]": {
+   "t": "address",
+   "id": 65541
+  },
+  "poolsList[2]": {
+   "t": "address",
+   "id": 65542
+  },
+  "borrowers": {
+   "t": "bool",
+   "v": "true"
+  },
+  "suppliers": {
+   "t": "bool",
+   "v": "true"
+  },
+  "rewardsState[poolsList[0]].borrowIndex": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "rewardsState[poolsList[1]].borrowIndex": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "rewardsState[poolsList[2]].borrowIndex": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "rewardsState[poolsList[0]].borrowBlockNumber": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "rewardsState[poolsList[1]].borrowBlockNumber": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "rewardsState[poolsList[2]].borrowBlockNumber": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "rewardsState[poolsList[0]].supplyIndex": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  },
+  "rewardsState[poolsList[1]].supplyIndex": {
+   "t": "interval",
+   "lo": "80",
+   "hi": "80"
+  },
+  "rewardsState[poolsList[2]].supplyIndex": {
+   "t": "interval",
+   "lo": "90",
+   "hi": "90"
+  },
+  "rewardsState[poolsList[0]].supplyBlockNumber": {
+   "t": "interval",
+   "lo": "100",
+   "hi": "100"
+  },
+  "rewardsState[poolsList[1]].supplyBlockNumber": {
+   "t": "interval",
+   "lo": "110",
+   "hi": "110"
+  },
+  "rewardsState[poolsList[2]].supplyBlockNumber": {
+   "t": "interval",
+   "lo": "120",
+   "hi": "120"
+  },
+  "amptPoolSpeeds[poolsList[0]]": {
+   "t": "interval",
+   "lo": "130",
+   "hi": "130"
+  },
+  "amptPoolSpeeds[poolsList[1]]": {
+   "t": "interval",
+   "lo": "140",
+   "hi": "140"
+  },
+  "amptPoolSpeeds[poolsList[2]]": {
+   "t": "interval",
+   "lo": "150",
+   "hi": "150"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.19",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 6,
+  "unmatched_why": {
+   "not_direct": 6
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 6,
+    "unresolved": 6,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "borrowers": "control",
+   "holders": "direct",
+   "holders.length": "control",
+   "poolsList": "data",
+   "poolsList.length": "control",
+   "suppliers": "control"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.19",
+  "engine_commit": "24d6819c2f41001d4634951019fe506c9e2b628c+dirty",
+  "slot_fingerprint": "0ffb249c23d20063",
+  "source_sha256": {
+   "Controller/Rewards.sol": "f5a4555b5243d4abf8f0d8d74a50a565914e5e9360b33db7a89def2460273d13",
+   "utils/CarefulMath.sol": "9b6574c745aa0b37af3f8603d1143a5f46cead51784071d21c094ce0d3188dae",
+   "utils/ExponentialDouble.sol": "d5ca50b271388bcc8605c684cb280bcc232018436ee1ad2ff2adb5d8f02cb730"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 15,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

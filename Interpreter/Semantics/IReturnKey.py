@@ -86,24 +86,37 @@ def receiver_key(receiver, iface: str, type_names) -> str:
 
 
 def self_cast_receiver(e, type_names) -> bool:
+    """자기 캐스트 수신자인가 — self_cast_type 이 이름을 내면 참."""
+    return self_cast_type(e, type_names) is not None
+
+
+def self_cast_type(e, type_names):
     """(2026-12-16 사용자 결정 "엔진 고침", LOG_impl I-157, evaluation/SELF_CAST_CALL_DESIGN.md) 수신자 식이 형변환(한 인자, 기본 타입·
     interface·contract)과 괄호를 벗기면 식별자 `this` 인가 — `I(address(this))`·`I(payable(address(this)))`. 형변환이 하나 이상 있어야 한다
     (맨 `this` 는 this.f() 갈래가 따로 다룬다). 이런 호출은 같은 인스턴스의 메시지 호출이라 this.f() 와 같게 해석한다(IReturn 칸 없음).
-    값으로 this 를 담은 변수·상태 변수는 정적 꼴이 아니므로 보지 않는다."""
-    cast = False
+    값으로 this 를 담은 변수·상태 변수는 정적 꼴이 아니므로 보지 않는다.
+    (2026-12-16 tv8 회귀 수정, 사용자 결정 "엔진 고침 (추천)", LOG_impl I-161) **바깥(첫) 형변환이 interface·contract 타입(type_names)일 때만** 참이다.
+    `address(this)`·`payable(address(this))` 의 주소 내장 멤버(call·staticcall·delegatecall·transfer·send·balance)와 using-for 라이브러리 함수는
+    예전 저수준 길로 간다 — I-157 판은 바깥이 기본 타입 형변환이어도 참이라 `address(this).staticcall(…)` 을 this.f() 길로 보내 엔진 오류가 났다
+    (tv8 CErc20Delegator.delegateToViewImplementation, SELF_CAST_CALL_DESIGN §1 의 "주소 내장 멤버는 대상 밖" 과 어긋남)."""
+    cast, outer = False, None
     while True:
         while getattr(e, "context", None) in ("TupleExpressionContext", "ParenthesizedExpContext") \
                 and len(getattr(e, "elements", None) or []) == 1 and getattr(e, "base", None) is None:
             e = e.elements[0]
         if getattr(e, "context", None) == "TypeConversion" and getattr(e, "expression", None) is not None:
+            if outer is None:
+                outer = getattr(e, "typeName", None)
             e, cast = e.expression, True
             continue
         if (is_cast(e, type_names) or getattr(e, "context", None) == "PayableFunctionCallContext") \
                 and len(getattr(e, "arguments", None) or []) == 1:
+            if outer is None:
+                outer = getattr(getattr(e, "function", None), "identifier", None)
             e, cast = e.arguments[0], True              # `payable(x)` 는 visitor 가 PayableFunctionCallContext 호출 모양으로 만든다
             continue
         break
-    return cast and getattr(e, "identifier", None) == "this"
+    return outer if cast and outer in type_names and getattr(e, "identifier", None) == "this" else None
 
 
 def call_key(call_expr, iface: str, type_names) -> str:

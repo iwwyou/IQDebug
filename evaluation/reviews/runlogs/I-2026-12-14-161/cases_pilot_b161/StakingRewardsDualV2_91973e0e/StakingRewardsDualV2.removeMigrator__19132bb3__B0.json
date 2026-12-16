@@ -1,0 +1,310 @@
+{
+ "case_id": "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.removeMigrator(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewardsDualV2.sol|StakingRewardsDualV2|18608:512:8",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewardsDualV2.sol",
+ "file": "norm_sources/StakingRewardsDualV2_91973e0e/Staking/StakingRewardsDualV2.sol",
+ "contract": "StakingRewardsDualV2",
+ "function": "removeMigrator",
+ "sig": "removeMigrator(address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "migratorAddress",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "validMigratorsArray",
+   "length": 3,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000001e",
+    "offset": 0,
+    "type": "address[]",
+    "bytes": 32,
+    "encoding": "dynamic_array"
+   }
+  },
+  {
+   "path": "ownerAddress",
+   "slot": "ownerAddress",
+   "value": "sender",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000015",
+    "offset": 5,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "timelockAddress",
+   "slot": "timelockAddress",
+   "value": "a3",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000016",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "validMigrators[a1]",
+   "index_sources": [
+    "migratorAddress"
+   ],
+   "slot": "validMigrators[migratorAddress]",
+   "value": true,
+   "storage": {
+    "slot": "0x24132db81ac6874e57b20bc08aa6768984caaf5152bc5801ee5d357625431776",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "validMigratorsArray[0]",
+   "slot": "validMigratorsArray[0]",
+   "value": "a4",
+   "storage": {
+    "slot": "0x50bb669a95c7b50b7e8a6f09454034b2b14cf2b85c730dca9a539ca82cb6e350",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "validMigratorsArray[1]",
+   "slot": "validMigratorsArray[1]",
+   "value": "a5",
+   "storage": {
+    "slot": "0x50bb669a95c7b50b7e8a6f09454034b2b14cf2b85c730dca9a539ca82cb6e351",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "validMigratorsArray[2]",
+   "slot": "validMigratorsArray[2]",
+   "value": "a6",
+   "storage": {
+    "slot": "0x50bb669a95c7b50b7e8a6f09454034b2b14cf2b85c730dca9a539ca82cb6e352",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "migratorAddress": {
+   "t": "address",
+   "id": 65537
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "ownerAddress": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "timelockAddress": {
+   "t": "address",
+   "id": 65539
+  },
+  "validMigrators[migratorAddress]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "validMigratorsArray[0]": {
+   "t": "address",
+   "id": 65540
+  },
+  "validMigratorsArray[1]": {
+   "t": "address",
+   "id": 65541
+  },
+  "validMigratorsArray[2]": {
+   "t": "address",
+   "id": 65542
+  }
+ },
+ "base_point": {
+  "version": "d2-b.19",
+  "centers": {
+   "ownerAddress": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "line": 153,
+     "src": "Staking/StakingRewardsDualV2.sol:4078:154"
+    },
+    "op": "==",
+    "truth": true,
+    "same_as": "msg.sender"
+   },
+   "validMigrators[migratorAddress]": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Staking/StakingRewardsDualV2.sol",
+     "line": 694,
+     "src": "Staking/StakingRewardsDualV2.sol:18718:115"
+    },
+    "op": "==",
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [
+   "msg.sender",
+   "ownerAddress"
+  ],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 1,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "migratorAddress": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.19",
+  "engine_commit": "24d6819c2f41001d4634951019fe506c9e2b628c+dirty",
+  "slot_fingerprint": "1dadf64fbfd8bed4",
+  "source_sha256": {
+   "Arth/IARTH.sol": "a88d8316ad92e0704a8c71c0fa0093663d38cec9c5ea3fb649f36483a21985b2",
+   "Arth/IARTHController.sol": "0de0b876b42b5147f10ab6f8f1598c2ef65aa57326fdaa41e9f01f07dace6339",
+   "Arth/IIncentive.sol": "dd7ffdc3232c6768383caf3bda8651772811a57fbdb9698b5c0c976ad78fed49",
+   "ERC20/IAnyswapV4Token.sol": "e47703a60451b942c21219fd3bf02fc6f7af500e9285e927510b5751da00ddca",
+   "ERC20/IERC20.sol": "ed72b53b0322172b52ed5d52412dc01028db9dd352c29b0542754cc2e7a4c0a1",
+   "ERC20/SafeERC20.sol": "ef977f499ff88153b356df122ea674c31eed87fb1e7ccc20d2529e515c4902ae",
+   "Staking/IStakingRewardsDual.sol": "60a9d02875b48d4e22fde3efda9f02b26d4ed7d78dc395e9ca5d540d0cfd37f1",
+   "Staking/Pausable.sol": "419d2c14bc7d7b67c579fccf92606071454163385233fe7d212675f0a6b8aeab",
+   "Staking/StakingRewardsDualV2.sol": "b10de5effd7ff12920e9b1f0cc8379e5d143880d3b2bb71ba0dbff6d06cbea32",
+   "Uniswap/TransferHelper.sol": "d0c58590d79ba3ecd9ffc2e2d59012bd141ac89874eeb3770dabc6f00d4506ea",
+   "access/Ownable.sol": "9bd7d4cf00dc4bcdbe329b2ec30f137969c95c3fb1ec87f78c3c99bfb676ecc5",
+   "utils/Address.sol": "a8b4c4696a1f126f9be51bfe1da142598e7fb4d7d702bc54ab82af6c87994ada",
+   "utils/Context.sol": "3d20e0a713f14454ec0c5290ffd2a2a8c7e89ed41459b90492970817e3b14dca",
+   "utils/ReentrancyGuard.sol": "1a8de5f16f4f0433086f4cfee60fd49d5cf3579672eb5616b5cc4c063f3c981f",
+   "utils/StringHelpers.sol": "37f0c4dbbd11f3070717337b3a35fb3ad4f2fcdc1605c6a1422592f1a02c61a3",
+   "utils/math/Math.sol": "a212bc8607c0facc467c517e227eab4715ecc08cb35360f8c9dfd013618eb4ce",
+   "utils/math/SafeMath.sol": "a68db76466b845e2a46510100992f95a9092eaab55c49b8daa7018ba78f744e1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 7,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -11,6 +11,11 @@
 - 아닌 것: 값으로 this 를 담은 변수(`I(self).f()` — `address self = address(this)`), 상태 변수에 저장된 자기 주소. 정적 꼴만 본다.
   이것들은 지금처럼 외부 호출(다른 인스턴스)로 남는다. 자료흐름을 더하지 않는다(27-58 과 같은 경계).
 - `address(this).call(...)`·`.balance` 같은 주소 내장 멤버는 interface·contract 함수 호출이 아니라 대상 밖이다.
+- (2026-12-16 정정, LOG_impl I-161 — tv8 회귀) I-157 판 코드는 이 줄을 지키지 못했다: 형변환이 하나라도 있으면 참이라 `address(this).staticcall(…)` 도
+  자기 캐스트가 되어 this.f() 길에서 "no function of that name" 오류가 났다(tv8 CErc20Delegator.delegateToViewImplementation). 그래서 판정을
+  **바깥(첫) 형변환이 interface·contract 타입일 때만** 참으로 고쳤다(`IReturnKey.self_cast_type`, 생성기 `_self_cast` 는 typeString "contract …").
+  `address(this)`·`payable(address(this))` 의 주소 내장 멤버와 using-for 라이브러리 함수는 예전 저수준 길이다. 정적 규모: 저수준 호출 11 함수
+  (staticcall 9·delegatecall 2), balance 106 함수(호출이 아니라 회귀가 닿지 않았다), using-for 0.
 
 ## 2. 엔진(코어) — 해석
 
@@ -19,7 +24,14 @@
    - 결과: 대상 인스턴스의 가장 파생된 f 로 들어가 this 프레임(msg.sender = this, msg.value = 0, 인자는 ABI 복사)으로 해석한다(Engine.invoke_callee kind="this").
    - 구현 없는 f 면 this.f() 와 같은 미구현 요약(D2-37).
    - 대상이 f 를 갖지 않으면(인터페이스에만 있는 함수 — fallback 으로 가는 호출) `_dispatch` 가 예외를 낸다. 조용히 ⊤ 로 두지 않는다.
-     정적 조사에서 이런 꼴은 없다(자기 캐스트 호출 2 함수 모두 대상에 구현이 있다).
+     ~~정적 조사에서 이런 꼴은 없다(자기 캐스트 호출 2 함수 모두 대상에 구현이 있다).~~ **(2026-12-16 정정, LOG_impl I-161) 틀렸다** —
+     NFTPermit.permit 의 대상 NFTPermit 은 abstract mixin 이라 ownerOf 를 선언조차 하지 않는다(구현은 하위 컨트랙트). 엔진으로 확인하지 않아 놓쳤고,
+     I-157 엔진은 그 자리에서 "no function of that name" 오류를 냈다(I-157 두 번째 회귀).
+   - (2026-12-16 사용자 결정 "미구현 요약 (추천)", LOG_impl I-161) 그래서 둘로 나눈다:
+     (가) 대상(dispatch root)이 abstract 이고 그 이름의 함수가 대상 선형화에 없으면, this.f() 로 부른 미구현 함수와 같은 D2-37 요약 —
+     수신자 interface(부모 포함)의 선언으로 반환 ⊤, view·pure 가 아니면 상태 ⊤. 생성기는 이미 이 자리를 unimplemented_call(by tool)로 적는다.
+     (나) 대상이 abstract 가 아닌데 함수가 없으면(fallback 으로 가는 호출) 지금처럼 명시적 오류 — 실제 실행이 정해져 있으므로 ⊤ 로 계속 가면
+     I-156 (나)와 같은 비건전성이 생긴다. 데이터셋 규모 0. IReturn 칸은 어느 쪽에서도 되살리지 않는다.
 2. 이 호출에는 IReturn 칸이 없다(외부 반환값이 아니라 같은 컨트랙트의 실행 결과다).
 
 ## 3. 칸 도출(engine_api, 코어 아님) — 해석과 같게

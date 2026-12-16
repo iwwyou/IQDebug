@@ -1,0 +1,244 @@
+[
+ {
+  "kind": "lowlevel",
+  "fn": "CErc20Delegator.allowance",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "completeness": "unsupported",
+  "unfilled_codes": [
+   "lowlevel_result",
+   "yul_world_read"
+  ],
+  "part1": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "lowlevel",
+  "fn": "CErc20Delegator.balanceOf",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "completeness": "unsupported",
+  "unfilled_codes": [
+   "lowlevel_result",
+   "yul_world_read"
+  ],
+  "part1": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "lowlevel",
+  "fn": "CErc20Delegator.borrowBalanceStored",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "completeness": "unsupported",
+  "unfilled_codes": [
+   "lowlevel_result",
+   "yul_world_read"
+  ],
+  "part1": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "lowlevel",
+  "fn": "CErc20Delegator.borrowRatePerBlock",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "completeness": "unsupported",
+  "unfilled_codes": [
+   "lowlevel_result",
+   "yul_world_read"
+  ],
+  "part1": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "lowlevel",
+  "fn": "CErc20Delegator.delegateToViewImplementation",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "completeness": "unsupported",
+  "unfilled_codes": [
+   "dynamic_bytes",
+   "lowlevel_result",
+   "yul_world_read"
+  ],
+  "part1": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "lowlevel",
+  "fn": "CErc20Delegator.exchangeRateStored",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "completeness": "unsupported",
+  "unfilled_codes": [
+   "lowlevel_result",
+   "yul_world_read"
+  ],
+  "part1": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "lowlevel",
+  "fn": "CErc20Delegator.getAccountSnapshot",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "completeness": "unsupported",
+  "unfilled_codes": [
+   "lowlevel_result",
+   "yul_world_read"
+  ],
+  "part1": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "lowlevel",
+  "fn": "CErc20Delegator.getCash",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "completeness": "unsupported",
+  "unfilled_codes": [
+   "lowlevel_result",
+   "yul_world_read"
+  ],
+  "part1": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "lowlevel",
+  "fn": "CErc20Delegator.supplyRatePerBlock",
+  "engine_check": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "completeness": "unsupported",
+  "unfilled_codes": [
+   "lowlevel_result",
+   "yul_world_read"
+  ],
+  "part1": {
+   "status": "yul_unsupported",
+   "kind": "control",
+   "first": "YulUnsupported: inline assembly: Yul `if` at `CErc20Delegator.delegateToViewImplementation line 451` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서 지원 — 지금 실행하면 결과가 sound 하지 않다)"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "selfiface",
+  "fn": "TimeLock.release",
+  "engine_check": {
+   "status": "ok"
+  },
+  "completeness": "full",
+  "unfilled_codes": [],
+  "part1": {
+   "status": "ok"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "lowlevel",
+  "fn": "Multicall.multicall",
+  "engine_check": {
+   "status": "ok"
+  },
+  "completeness": "partial",
+  "unfilled_codes": [
+   "dynamic_bytes",
+   "lowlevel_result"
+  ],
+  "part1": {
+   "status": "ok"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "lowlevel",
+  "fn": "Multicall.multicall",
+  "engine_check": {
+   "status": "ok"
+  },
+  "completeness": "partial",
+  "unfilled_codes": [
+   "dynamic_bytes",
+   "lowlevel_result"
+  ],
+  "part1": {
+   "status": "ok"
+  },
+  "changed_vs_part1": false
+ },
+ {
+  "kind": "selfiface",
+  "fn": "NFTPermit.permit",
+  "engine_check": {
+   "status": "ok"
+  },
+  "completeness": "partial",
+  "unfilled_codes": [
+   "unimplemented_call"
+  ],
+  "part1": {
+   "status": "engine_error",
+   "first": "ValueError: call to 'ownerOf': no function of that name in ['NFTPermit', 'INFTPermit']"
+  },
+  "changed_vs_part1": true
+ }
+]

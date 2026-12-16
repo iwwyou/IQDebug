@@ -1,0 +1,502 @@
+{
+ "case_id": "Pool_8f87b735::Pool.initialize(address,address,string,uint256,enum Pool.Access)#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol|Pool|604:202:10",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol",
+ "file": "norm_sources/Pool_8f87b735/Liquidity/Pool.sol",
+ "contract": "Pool",
+ "function": "initialize",
+ "sig": "initialize(address,address,string,uint256,enum Pool.Access)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  },
+  "a3": {
+   "hex": "0x0000000000000000000000000000000000010003",
+   "id": 65539
+  },
+  "a4": {
+   "hex": "0x0000000000000000000000000000000000010004",
+   "id": 65540
+  },
+  "a5": {
+   "hex": "0x0000000000000000000000000000000000010005",
+   "id": 65541
+  },
+  "a6": {
+   "hex": "0x0000000000000000000000000000000000010006",
+   "id": 65542
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "_admin",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "_stableCoin",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "_name",
+   "type": "string"
+  },
+  {
+   "name": "_minDeposit",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "_access",
+   "type": "enum Pool.Access",
+   "value": "Public"
+  }
+ ],
+ "state": [
+  {
+   "path": "isInitialized",
+   "slot": "isInitialized",
+   "value": false,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "controller",
+   "slot": "controller",
+   "value": "a3",
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+    "offset": 0,
+    "type": "contract ControllerInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stableCoin",
+   "slot": "stableCoin",
+   "value": "a4",
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "contract IERC20Metadata",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "access",
+   "slot": "access",
+   "value": 20,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 20,
+    "type": "uint8",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "owner",
+   "slot": "owner",
+   "value": "a5",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "address",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "minDeposit",
+   "slot": "minDeposit",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "lpToken",
+   "slot": "lpToken",
+   "value": "a6",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "offset": 0,
+    "type": "contract PoolToken",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_status",
+   "slot": "_status",
+   "value": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "_name",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "name",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "stableCoin.symbol()",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_minDeposit",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "access",
+    "center": 20,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "minDeposit",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "_status",
+    "center": 3,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      2,
+      4
+     ],
+     "2": [
+      1,
+      5
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 2,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "security/ReentrancyGuard.sol",
+      "line": 46,
+      "src": "security/ReentrancyGuard.sol:311:63"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "_admin": {
+   "t": "address",
+   "id": 65537
+  },
+  "_stableCoin": {
+   "t": "address",
+   "id": 65538
+  },
+  "_minDeposit": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "_access": {
+   "t": "enum",
+   "v": "Public"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "isInitialized": {
+   "t": "bool",
+   "v": "false"
+  },
+  "controller": {
+   "t": "address",
+   "id": 65539
+  },
+  "stableCoin": {
+   "t": "address",
+   "id": 65540
+  },
+  "access": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "owner": {
+   "t": "address",
+   "id": 65541
+  },
+  "minDeposit": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "lpToken": {
+   "t": "address",
+   "id": 65542
+  },
+  "_status": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.19",
+  "centers": {
+   "_status": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "security/ReentrancyGuard.sol",
+     "line": 46,
+     "src": "security/ReentrancyGuard.sol:311:63"
+    },
+    "op": "!=",
+    "c": 2,
+    "truth": true
+   },
+   "isInitialized": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Liquidity/Pool.sol",
+     "line": 35,
+     "src": "Liquidity/Pool.sol:960:46"
+    },
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.19",
+  "engine_commit": "24d6819c2f41001d4634951019fe506c9e2b628c+dirty",
+  "slot_fingerprint": "ddb25f9558731366",
+  "source_sha256": {
+   "Asset/AssetInterface.sol": "2c8bf6604c90e91ac5176b305478c9cf5ab04728f6d0e6a8e6fd3948f8d11326",
+   "Controller/ControllerInterface.sol": "59ca24f2e22441b864c38c1357e4c7df4e9a50a4c6d5ca84f087f11b2de0fc4d",
+   "ERC20/ERC20.sol": "ce34c3b2505c31cd91902e7de6dc53863aaee93e2339a49481a4b73fc28b4138",
+   "ERC20/ERC20Burnable.sol": "cde40c1b71e368ddeeeec40375791568ed1f316520ae5952e2eb0ca04a134724",
+   "ERC20/ERC20Mintable.sol": "8b76ffd0e1a1365fafffa53107d958de9c5135a72af4f23754740c678624aa11",
+   "ERC20/IERC20.sol": "0b2fc92f6425371d7840bdf0ff2a66a35e5f33d356524dd0c713b55879c6803c",
+   "ERC721/IERC721.sol": "38490d54c04704012d35d9b2cd4c6fa78f1748d662a6bca0d3d94f631e301ca1",
+   "InterestRate/InterestRateModel.sol": "b6519ab59cee7b58c95be181252d108bf31c53fa2bd43eec2ec0465a28fd0cd8",
+   "Liquidity/Borrower.sol": "429e06678e034e54214279b91a8b8df4a0a57bda08881ad4b760679f447181b0",
+   "Liquidity/Lender.sol": "80423b35a17f594af31b1053655135c5e0a037305b035eb993e9678fe94b99d5",
+   "Liquidity/Pool.sol": "4ed8b55d403ff0fec7103c51cb199306a1e700b8f3b6a23cb54cadddfbc29fd2",
+   "Liquidity/PoolToken.sol": "da5babfe9ee38129a78ffa17ea756f3f0d573260d7fe845470e718e969147032",
+   "LossProvisionPool/LossProvisionInterface.sol": "7e3fa4bca56f38f195478a27e3db276092fe65310cdfcedefa81a981c052285e",
+   "security/Ownable.sol": "efecb27a3cd1ff9cf6de292ca376e9cce73c72f99c832d3ac8650345f36cf776",
+   "security/ReentrancyGuard.sol": "73a86c05f132ddc12855a36a3be4127ff407dc7cf4f09b51d68a20348a3b36da",
+   "utils/CarefulMath.sol": "9b6574c745aa0b37af3f8603d1143a5f46cead51784071d21c094ce0d3188dae",
+   "utils/Counters.sol": "bd02db071361dd3c836646302ad8b42d1d79a871a8fc85af4f87dd49bd4ad000",
+   "utils/ErrorReporter.sol": "eb6faf55792d64ca1f88022e5ca716c257a7cfa01513767af6109a0723b6e719",
+   "utils/Exponential.sol": "952441f5c20748068944cac64aec676f5f1d151a0c3834f899bf9edbb8f49f18",
+   "utils/NonZeroAddressGuard.sol": "7f93893c2664e1eca2ece289d21d15561589e159188ffa99e1416f90e7dcd7b1"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 8,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

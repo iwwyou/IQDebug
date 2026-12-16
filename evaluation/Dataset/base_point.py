@@ -30,7 +30,10 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.18"  # d2-b.18 (2026-12-16, 생성기 결함 수정 — 검증 세션 전달 tv7 LinearInterestModel.calculateInterestAmount, LOG_impl I-160):
+VERSION = "d2-b.19"  # d2-b.19 (2026-12-16, tv8 회귀 수정 — 사용자 결정 "엔진 고침 (추천)", 검증 세션 전달, LOG_impl I-161):
+#   자기 캐스트 판정(ast_conds._self_cast)은 바깥 형변환이 interface·contract 일 때만 — 엔진 IReturnKey.self_cast_receiver 와 같은 규칙(27-66).
+#   이 데이터셋에서 생성기 행동은 바뀌지 않는다(address(this) 의 using-for 호출 0 함수, 주소 내장 멤버는 생성기 걸음의 호출 대상이 아니다).
+# d2-b.18 (2026-12-16, 생성기 결함 수정 — 검증 세션 전달 tv7 LinearInterestModel.calculateInterestAmount, LOG_impl I-160):
 #   케이스 params 를 이름이 아니라 위치로 싣는다(make_cases.emit) — 이름 없는 파라미터 둘 이상이 한 행으로 합쳐지던 결함. 칸·길이 행은 이름 있는 파라미터에만 붙는다.
 # d2-b.17 (2026-12-16, 사용자 결정 "엔진 고침 (추천)"·"생성기 고침 (추천)", 검증 세션 전달, LOG_impl I-156·I-157,
 #   evaluation/SELF_CAST_CALL_DESIGN.md): (1) 자기 캐스트 `I(address(this)).f()` = this.f()(엔진 Evaluation·칸 도출과 같게 본문을 this 문맥으로 걷고

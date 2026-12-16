@@ -1,0 +1,419 @@
+{
+ "case_id": "NFTPermit_af064c40::NFTPermit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)#B0",
+ "case_kind": "B0",
+ "definition_id": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607|Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/core/mixins/NFTPermit.sol|NFTPermit|452:792:1",
+ "target": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/core/mixins/NFTPermit.sol",
+ "file": "norm_sources/NFTPermit_af064c40/NFTPermit.sol",
+ "contract": "NFTPermit",
+ "function": "permit",
+ "sig": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "owner",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "spender",
+   "type": "address",
+   "value": "a2"
+  },
+  {
+   "name": "tokenId",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "deadline",
+   "type": "uint256",
+   "value": 1700000000
+  },
+  {
+   "name": "v",
+   "type": "uint8",
+   "value": 20
+  },
+  {
+   "name": "r",
+   "type": "bytes32",
+   "value": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "name": "s",
+   "type": "bytes32",
+   "value": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "state": [
+  {
+   "path": "nonces[a1]",
+   "index_sources": [
+    "owner"
+   ],
+   "slot": "nonces[owner]",
+   "value": 30,
+   "storage": {
+    "slot": "0x277f2759c19cdb97863dac98977b01cba0c3b6f2f06472e14d69a092e0176ba9",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "this.ownerOf()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  },
+  {
+   "slot": "_domainSeparator()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  },
+  {
+   "slot": "_approval()",
+   "reason": "구현 없는 internal 함수 호출 — 반환값과(view/pure 가 아니면) 상태가 ⊤(D2-37 미구현 요약), 입력 칸이 없다",
+   "code": "unimplemented_call",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "tokenId",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "deadline",
+    "center": 1700000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999999,
+      1700000001
+     ],
+     "2": [
+      1699999998,
+      1700000002
+     ],
+     "3": [
+      1699999997,
+      1700000003
+     ],
+     "4": [
+      1699999996,
+      1700000004
+     ],
+     "5": [
+      1699999995,
+      1700000005
+     ]
+    }
+   },
+   {
+    "slot": "v",
+    "center": 20,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "nonces[owner]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": [],
+   "z3_changed": [
+    {
+     "slot": "deadline",
+     "center": 1700000000,
+     "op": "!=",
+     "c": 0
+    }
+   ]
+  }
+ },
+ "iqdebug": {
+  "owner": {
+   "t": "address",
+   "id": 65537
+  },
+  "spender": {
+   "t": "address",
+   "id": 65538
+  },
+  "tokenId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "deadline": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "v": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "r": {
+   "t": "bytes",
+   "hex": "0x1100000000000000000000000000000000000000000000000000000000000000"
+  },
+  "s": {
+   "t": "bytes",
+   "hex": "0x1200000000000000000000000000000000000000000000000000000000000000"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "nonces[owner]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.19",
+  "centers": {
+   "deadline": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "NFTPermit.sol",
+     "line": 29,
+     "src": "NFTPermit.sol:599:73"
+    },
+    "op": "!=",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [
+   {
+    "slot": "deadline",
+    "kept": 1,
+    "wanted": 1700000000,
+    "where": {
+     "file": "NFTPermit.sol",
+     "line": 29,
+     "src": "NFTPermit.sol:599:73"
+    }
+   }
+  ],
+  "unmatched": 3,
+  "unmatched_why": {
+   "not_direct": 3
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 2,
+   "soft_sat": 2,
+   "changed": [
+    {
+     "slot": "deadline",
+     "from": 1,
+     "to": 1700000000
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "NFTPermit.sol",
+      "line": 30,
+      "src": "NFTPermit.sol:682:81"
+     }
+    },
+    {
+     "why": [
+      "ecrecover"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "NFTPermit.sol",
+      "line": 43,
+      "src": "NFTPermit.sol:1102:89"
+     }
+    }
+   ],
+   "arith": {
+    "total": 1,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 6
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "owner": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.19",
+  "engine_commit": "24d6819c2f41001d4634951019fe506c9e2b628c+dirty",
+  "slot_fingerprint": "eff4a0d18b65bb77",
+  "source_sha256": {
+   "IERC721Ownable.sol": "94c70a0d33192ea23956d8e980ad0d7f9fe7e60e95d78a81be8ac9c8d27e18c0",
+   "NFTPermit.sol": "8e20edda2c1784985c1446148211ec1c60833a7744f9babc2fedd40b2258effc"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "engine_error",
+  "first": "ValueError: call to 'ownerOf': no function of that name in ['NFTPermit', 'INFTPermit']"
+ },
+ "unsupported_reasons": [
+  "engine_error"
+ ],
+ "unsupported_reason": "engine_error"
+}

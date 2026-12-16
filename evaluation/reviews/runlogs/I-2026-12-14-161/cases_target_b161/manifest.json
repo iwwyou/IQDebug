@@ -1,0 +1,83 @@
+{
+ "summary": {
+  "generator": "d2-b.19",
+  "mode": "boundary",
+  "engine_commit": "24d6819c2f41001d4634951019fe506c9e2b628c+dirty",
+  "generated": "2026-12-16T05:56:23",
+  "scope": "defs_target.txt",
+  "irel": false,
+  "functions": 13,
+  "stage": {
+   "ok": 13
+  },
+  "func_timeout_s": 1200,
+  "target_timeout_s": 1800,
+  "cases": 13,
+  "invalid_cases": 0,
+  "kinds": {
+   "B0": 13
+  },
+  "cases_per_function": {
+   "1": 13
+  },
+  "with_direct_comparison": 0,
+  "ast_not_found": 0,
+  "slot_check_ast_only": 0,
+  "const_diff_functions": 9,
+  "completeness": {
+   "unsupported": 10,
+   "partial": 2,
+   "full": 1
+  },
+  "unsupported_reason": {
+   "yul": 9,
+   "engine_error": 1
+  },
+  "unsupported_yul_detail": {
+   "control": 9
+  },
+  "engine_check": {
+   "yul_unsupported": 9,
+   "engine_error": 1,
+   "ok": 3
+  },
+  "unfilled_by": {
+   "tool": 30,
+   "generator": 0,
+   "unknown": 0
+  },
+  "evaluate_time_s": {
+   "n": 13,
+   "max": 0.767,
+   "p50": 0.029,
+   "p90": 0.233,
+   "mean": 0.116,
+   "over_60s": 0,
+   "at_or_over_limit": 0
+  },
+  "generation_cap_cases": {},
+  "completeness_engine_checked": {
+   "unsupported": 10,
+   "partial": 2,
+   "full": 1
+  },
+  "completeness_generation_cap": {},
+  "functions_without_case": []
+ },
+ "cases": {
+  "CErc20Delegator_b72f0db4::CErc20Delegator.allowance(address,address)#B0": "CErc20Delegator_b72f0db4/CErc20Delegator.allowance__65c283b2__B0.json",
+  "CErc20Delegator_b72f0db4::CErc20Delegator.balanceOf(address)#B0": "CErc20Delegator_b72f0db4/CErc20Delegator.balanceOf__b5ca4027__B0.json",
+  "CErc20Delegator_b72f0db4::CErc20Delegator.getAccountSnapshot(address)#B0": "CErc20Delegator_b72f0db4/CErc20Delegator.getAccountSnapshot__d4de7c3e__B0.json",
+  "CErc20Delegator_b72f0db4::CErc20Delegator.borrowRatePerBlock()#B0": "CErc20Delegator_b72f0db4/CErc20Delegator.borrowRatePerBlock__43736e4f__B0.json",
+  "CErc20Delegator_b72f0db4::CErc20Delegator.supplyRatePerBlock()#B0": "CErc20Delegator_b72f0db4/CErc20Delegator.supplyRatePerBlock__f18f489e__B0.json",
+  "CErc20Delegator_b72f0db4::CErc20Delegator.borrowBalanceStored(address)#B0": "CErc20Delegator_b72f0db4/CErc20Delegator.borrowBalanceStored__491c1fbc__B0.json",
+  "CErc20Delegator_b72f0db4::CErc20Delegator.exchangeRateStored()#B0": "CErc20Delegator_b72f0db4/CErc20Delegator.exchangeRateStored__ba1fd12f__B0.json",
+  "CErc20Delegator_b72f0db4::CErc20Delegator.getCash()#B0": "CErc20Delegator_b72f0db4/CErc20Delegator.getCash__efafaf7a__B0.json",
+  "CErc20Delegator_b72f0db4::CErc20Delegator.delegateToViewImplementation(bytes)#B0": "CErc20Delegator_b72f0db4/CErc20Delegator.delegateToViewImplementation__24c8c500__B0.json",
+  "NFTPermit_af064c40::NFTPermit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)#B0": "NFTPermit_af064c40/NFTPermit.permit__7ab5941d__B0.json",
+  "Multicall_9da7b2b0::Multicall.multicall(bytes[])#B0": "Multicall_9da7b2b0/Multicall.multicall__858b4365__B0.json",
+  "Multicall_c590747b::Multicall.multicall(bytes[])#B0": "Multicall_c590747b/Multicall.multicall__858b4365__B0.json",
+  "CitrusToken_e3cca128::TimeLock.release()#B0": "CitrusToken_e3cca128/TimeLock.release__66a2a3e3__B0.json"
+ },
+ "invalid": {}
+}

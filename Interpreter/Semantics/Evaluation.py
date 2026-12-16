@@ -532,6 +532,26 @@ class Evaluation :
         result_expr._receiver_expr = receiver_expr          # (2026-12-04) 오버로드 선택에서 첫 인자(정적 타입)
         return result_expr
 
+    def _interface_function_decl(self, type_name, member):
+        """(2026-12-16, LOG_impl I-161) interface·contract 타입(부모 체인 포함)이 선언한 함수 `member` 의 FunctionCFG | None —
+        _type_declares_member 와 같은 조회 범위. 자기 캐스트 미구현 요약의 반환 타입·mutability 출처."""
+        cfgs = getattr(self.an, 'contract_cfgs', {}) or {}
+        visited, queue = set(), [type_name]
+        while queue:
+            name = queue.pop(0)
+            if name in visited or not name:
+                continue
+            visited.add(name)
+            cfg = cfgs.get(name)
+            if cfg is None:
+                continue
+            f = cfg.get_function_cfg(member)
+            if f is not None:
+                return f
+            queue.extend(list(getattr(cfg, 'parent_contracts', []) or []) +
+                         list((getattr(cfg, 'parent_cfgs', {}) or {}).keys()))
+        return None
+
     def _type_declares_member(self, type_name, member):
         """contract/interface 타입(부모 체인 포함)이 `member` 를 함수 또는 public getter 로 선언하는가.
         True/False, 타입 선언 자체를 못 찾으면 None. (`_lookup_interface_return` 과 같은 조회 범위)"""
@@ -3559,10 +3579,20 @@ class Evaluation :
             #   같은 인스턴스의 메시지 호출이다 — this.f() 와 같은 길(대상의 가장 파생된 f, this 프레임). 예전엔 아래 interface 호출 길로 가서
             #   반환 ⊤·상태 효과 없음·revert 없음이었다(늘 revert 하는 실행을 정상으로 냄, VERIFY_I-2026-12-14-156 재현). IReturn 칸은 없다.
             from Interpreter.Semantics import IReturnKey as _IRK
-            if _IRK.self_cast_receiver(base_expr, self._ireturn_type_names()):
+            _sct = _IRK.self_cast_type(base_expr, self._ireturn_type_names())
+            if _sct is not None:
+                _root = self._dispatch_root_cfg()
+                _L = self.linearize(_root)
+                if not self._functions_named(_L, member_name) and getattr(_root, "is_abstract", False):
+                    # (2026-12-16 사용자 결정 "미구현 요약 (추천)", LOG_impl I-161, I-157 두 번째 회귀 — NFTPermit.permit) abstract 대상(mixin)이
+                    #   그 이름의 함수를 선언조차 하지 않으면(구현은 하위 컨트랙트가 가진다) this.f() 로 부른 미구현 함수와 같은 D2-37 요약 —
+                    #   수신자 interface 의 선언으로 반환 ⊤, view·pure 가 아니면 상태 ⊤. 대상이 abstract 가 아니면(fallback 으로 가는 호출)
+                    #   아래 this.f() 길의 _dispatch 가 명시적 오류를 낸다(조용히 ⊤ 로 두지 않는다 — 실제 실행이 정해져 있으므로).
+                    _decl = self._interface_function_decl(_sct, member_name)
+                    if _decl is not None:
+                        return self._mapping_lookup_if_needed(self._unimplemented_call_summary(_decl, expr, variables), callerObject)
                 return self._mapping_lookup_if_needed(
-                    self.evaluate_this_function_call_context(expr, variables, self.linearize(self._dispatch_root_cfg())),
-                    callerObject)
+                    self.evaluate_this_function_call_context(expr, variables, _L), callerObject)
 
             # (2026-11-27) @IReturn — 수신자 일반화(경로·캐스트·`IFace()`). 키 규칙 = Interpreter/Semantics/IReturnKey.py
             hit = self._ireturn_lookup(base_expr, member_name, variables, callerObject)

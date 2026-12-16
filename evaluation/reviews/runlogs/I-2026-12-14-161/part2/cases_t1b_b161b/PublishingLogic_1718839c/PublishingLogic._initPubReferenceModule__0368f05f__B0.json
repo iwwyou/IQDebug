@@ -1,0 +1,254 @@
+{
+ "case_id": "PublishingLogic_1718839c::PublishingLogic._initPubReferenceModule(uint256,uint256,address,bytes,mapping(uint256 => mapping(uint256 => struct DataTypes.PublicationStruct)),mapping(address => bool))#B0",
+ "case_kind": "B0",
+ "definition_id": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4|PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/libraries/PublishingLogic.sol|PublishingLogic|8177:930:8",
+ "target": "PeckShield-LensProtocol/lens-protocol-dd137b2dee64c5edf288df297ee4249a0e6c11d4/contracts/libraries/PublishingLogic.sol",
+ "file": "norm_sources/PublishingLogic_1718839c/libraries/PublishingLogic.sol",
+ "contract": "PublishingLogic",
+ "function": "_initPubReferenceModule",
+ "sig": "_initPubReferenceModule(uint256,uint256,address,bytes,mapping(uint256 => mapping(uint256 => struct DataTypes.PublicationStruct)),mapping(address => bool))",
+ "tier": "T2",
+ "visibility": "private",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "profileId",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "pubId",
+   "type": "uint256",
+   "value": 20
+  },
+  {
+   "name": "referenceModule",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "referenceModuleData",
+   "type": "bytes"
+  },
+  {
+   "name": "_pubByIdByProfile",
+   "type": "mapping(uint256 => mapping(uint256 => struct DataTypes.PublicationStruct))",
+   "fields": [
+    {
+     "path": "_pubByIdByProfile[10][20].referenceModule",
+     "index_sources": [
+      "profileId",
+      "pubId"
+     ],
+     "slot": "_pubByIdByProfile[profileId][pubId].referenceModule",
+     "value": "a2"
+    }
+   ]
+  },
+  {
+   "name": "_referenceModuleWhitelisted",
+   "type": "mapping(address => bool)",
+   "fields": [
+    {
+     "path": "_referenceModuleWhitelisted[a1]",
+     "index_sources": [
+      "referenceModule"
+     ],
+     "slot": "_referenceModuleWhitelisted[referenceModule]",
+     "value": true
+    }
+   ]
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "referenceModuleData",
+   "reason": "동적 bytes·string 은 IQDebug 입력 형식이 없다(이번 판 범위 밖)",
+   "code": "dynamic_bytes",
+   "by": "tool"
+  },
+  {
+   "slot": "_pubByIdByProfile",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "_referenceModuleWhitelisted",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  },
+  {
+   "slot": "IReferenceModule(referenceModule).initializeReferenceModule()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [
+   {
+    "slot": "profileId",
+    "kind": "direct"
+   },
+   {
+    "slot": "pubId",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "profileId": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "pubId": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "referenceModule": {
+   "t": "address",
+   "id": 65537
+  },
+  "_referenceModuleWhitelisted[referenceModule]": {
+   "t": "bool",
+   "v": "true"
+  },
+  "_pubByIdByProfile[profileId][pubId].referenceModule": {
+   "t": "address",
+   "id": 65538
+  }
+ },
+ "base_point": {
+  "version": "d2-b.19",
+  "centers": {
+   "_referenceModuleWhitelisted[referenceModule]": {
+    "kind": "IfStatement",
+    "branch": "revert",
+    "where": {
+     "file": "libraries/PublishingLogic.sol",
+     "line": 333,
+     "src": "libraries/PublishingLogic.sol:8616:129"
+    },
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "profileId": "direct",
+   "pubId": "direct",
+   "referenceModule": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.19",
+  "engine_commit": "24d6819c2f41001d4634951019fe506c9e2b628c+dirty",
+  "slot_fingerprint": "cd2f38f48ac1c0d5",
+  "source_sha256": {
+   "interfaces/ICollectModule.sol": "0b3fcc1bced7b5006bba0cfc9c3470e4bf472b9409617ed857fddcf9d5c040ea",
+   "interfaces/IFollowModule.sol": "3cc47a86019b422e97d22dd74e9bdd4e170b2cd544fb008bdcafce8f388d6603",
+   "interfaces/IReferenceModule.sol": "b208e30756ecd13c27d1399169e31162bc0e47a8596d3be3de85a3eb7787a2a7",
+   "libraries/Constants.sol": "eca0d0ec7d6ed030b36e03bf9eaa864dc2132a97b0725dc93938aabc8fca7103",
+   "libraries/DataTypes.sol": "6c19f581fd5e87b83fb4ab3910813263dd7db46ec8d184062edaa201ab551beb",
+   "libraries/Errors.sol": "90261337cc3256d79a4c95f7a1a4b579eeae85102304bd4d5d7716b3b6d79841",
+   "libraries/Events.sol": "f9fe4fa9b5de53f28a5e5a03cada842afa429025e454146575e2c24a8df7887a",
+   "libraries/Helpers.sol": "057651c1c373d0147d2bc099bb2db78837f6e559e9e1e3bb19e5d4c474b7df03",
+   "libraries/PublishingLogic.sol": "5768f017491eacd3eec30a2716207bc1c2b8343468548e7f46cb21a28f898b7c"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "library_storage_param"
+ ],
+ "unsupported_reason": "library_storage_param"
+}

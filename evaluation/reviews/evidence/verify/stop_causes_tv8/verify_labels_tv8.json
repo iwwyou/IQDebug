@@ -1,0 +1,240 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-15-50/tv8_evidence/evidence.json sha256 d3407d828a0f",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-4)와 판정 기준 보충 (가)–(마). 케이스가 채운 외부 반환은 입력, 빈 외부 반환·컨트랙트 타입 수신자(contract_receiver_return)를 mock 기본값이 정한 것·수신자 동작(ETH·mock·코드 유무)은 ②, 저장·파라미터 빈칸이나 케이스가 표현 못 하는 칸은 ⑧. Governor state()·Aave getFlags 비트 풀기 같은 저장값 조합 함수는 ③. 고정소수점·SafeMath 류 라이브러리 안 범위 검사는 ①b(ReplicationMath·Tribe 선례). 기준점이 잡지 않은 단일 입력 검사는 ⑧ 로 두고 결함 여부를 따로 적는다. 판정 전에 baseline 판정 파일을 열지 않았다.",
+ "scope": "n_to_judge 29 (tv8, d2-b.18, jsonl e6105abe86ae, manifest 682253b73015). 판정 전에 baseline 판정 파일을 열지 않았다. 판례는 labels_*_final 기준.",
+ "labels": [
+  {
+   "i": 0,
+   "fn": "ABDKMath64x64.exp_2",
+   "function_id": "ABDKMath64x64_f7d63bf3::ABDKMath64x64.exp_2(int128)",
+   "revert_location_id": "ABDKMath64x64.sol:17106:48",
+   "class": "①b",
+   "why": "exp_2: require(x < 2^70) 는 기준점 x = 2^70 − 1 로 통과, 계산한 result 가 require(result <= MAX_64x64) 에 걸린다 — 고정소수점 라이브러리의 넘침 범위 검사(SafeMath 류, ABDK inv·exp 판례)"
+  },
+  {
+   "i": 1,
+   "fn": "ACLManager.removeAssetListingAdmin",
+   "function_id": "ACLManager_0402c14f::ACLManager.removeAssetListingAdmin(address)",
+   "revert_location_id": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259",
+   "class": "⑧",
+   "why": "_checkRole missing role — _roles[getRoleAdmin(ASSET_LISTING_ADMIN_ROLE)].members[_msgSender()] 빈칸(call_index, generator)이라 0(ACLManager 판례)"
+  },
+  {
+   "i": 2,
+   "fn": "AMPTChild.deposit",
+   "function_id": "AMPTChild_506988c1::AMPTChild.deposit(address,bytes)",
+   "revert_location_id": "AMPTChild.sol:2270:51",
+   "class": "⑧",
+   "why": "abi.decode(depositData, (uint256)) — depositData 빈칸(dynamic_bytes)이라 디코드 실패(AMPTChild.deposit 판례)"
+  },
+  {
+   "i": 3,
+   "fn": "AToken._transfer",
+   "function_id": "AToken_c4caaada::AToken._transfer(address,address,uint256,bool)",
+   "revert_location_id": "protocol/tokenization/IncentivizedERC20.sol:4003:54",
+   "class": "①b",
+   "why": "IncentivizedERC20._transfer 의 oldSenderBalance − amount panic 0x11 — 케이스 값 balance 1 과 amount 10.rayDiv(index 30, 채운 외부 반환·보충 (가)). 암묵 산술"
+  },
+  {
+   "i": 4,
+   "fn": "AccessControl.grantRole",
+   "function_id": "AccessControl_0d23b5eb::AccessControl.grantRole(bytes32,address)",
+   "revert_location_id": "lib/AccessControl.sol:1371:349",
+   "class": "⑧",
+   "why": "_checkRole missing role — _roles[getRoleAdmin(role)].members[_msgSender()] 빈칸(call_index, generator)(AccessControl.revokeRole 판례)"
+  },
+  {
+   "i": 5,
+   "fn": "Address._functionCallWithValue",
+   "function_id": "Address_0190b642::Address._functionCallWithValue(address,bytes,uint256,string)",
+   "revert_location_id": "Address.sol:2004:60",
+   "class": "②",
+   "why": "require(isContract(target)) — target 에 코드가 없다(extcodesize yul_world_read). 외부 환경(계정 코드, Pool.backUnbacked 판례)"
+  },
+  {
+   "i": 6,
+   "fn": "ArthPool.buyBackARTHX",
+   "function_id": "ArthPool_bebc77b4::ArthPool.buyBackARTHX(uint256,uint256)",
+   "revert_location_id": "Arth/Pools/ArthPool.sol:21703:108",
+   "class": "①a",
+   "why": "require(collateralOutMin <= collateralPrecision) — 파라미터와 케이스 값(채운 외부 반환)으로 계산한 값의 관계(ArthPool 판례)"
+  },
+  {
+   "i": 7,
+   "fn": "ArthPool.redeem1t1ARTH",
+   "function_id": "ArthPool_bebc77b4::ArthPool.redeem1t1ARTH(uint256,uint256)",
+   "revert_location_id": "Arth/Pools/ArthPool.sol:14099:115",
+   "class": "①a",
+   "why": "require(collateralOutMin <= collateralNeeded) — 파라미터와 계산 값의 관계(ArthPool 판례)"
+  },
+  {
+   "i": 8,
+   "fn": "BytesLib.toUint96",
+   "function_id": "BytesLib_dfa52cbc::BytesLib.toUint96(bytes,uint256)",
+   "revert_location_id": "BytesLib.sol:7549:61",
+   "class": "⑧",
+   "why": "require(_bytes.length >= _start + 12) — _bytes 빈칸(dynamic_bytes)(BytesLib.toUint128 판례)"
+  },
+  {
+   "i": 9,
+   "fn": "CErc20Delegator.borrowRatePerBlock",
+   "function_id": "CErc20Delegator_b72f0db4::CErc20Delegator.borrowRatePerBlock()",
+   "revert_location_id": "CErc20Delegator.sol:6022:31",
+   "class": "⑧",
+   "why": "delegateToViewImplementation: address(this).staticcall 결과 빈칸(lowlevel_result)·implementation 칸이 케이스 밖(0) → 빈 반환 → abi.decode revert(CErc20Delegator.getAccountSnapshot·allowance 판례)"
+  },
+  {
+   "i": 10,
+   "fn": "CEther.mint",
+   "function_id": "CEther_7064be0a::CEther.mint()",
+   "revert_location_id": "CToken.sol:8445:40",
+   "class": "②",
+   "why": "revert MintComptrollerRejection(allowed) — comptroller.mintAllowed() 컨트랙트 타입 수신자 반환(contract_receiver_return)을 mock 이 정함(CToken.mintFresh·CErc20.borrow 판례)"
+  },
+  {
+   "i": 11,
+   "fn": "ConsiderationInternal._fulfillAvailableOrders",
+   "function_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._fulfillAvailableOrders(struct AdvancedOrder[],struct FulfillmentComponent[][],struct FulfillmentComponent[][],address)",
+   "revert_location_id": "lib/ConsiderationInternalView.sol:13456:38",
+   "class": "⑥",
+   "why": "_aggregateAvailable 의 FulfilledOrderIndexOutOfRange — fulfillment component 의 orderIndex ≥ advancedOrders.length. index 범위 검사(OrderCriteriaResolverOutOfRange·_fulfillAdvancedOrders 판례)"
+  },
+  {
+   "i": 12,
+   "fn": "Controller.repayAllowed",
+   "function_id": "Controller_5e5fc878::Controller.repayAllowed(address,address,address,uint256)",
+   "revert_location_id": "utils/ExponentialDouble.sol:1437:29",
+   "class": "①b",
+   "why": "sub_ 'subtraction underflow'(SafeMath 류) — getBorrowerAccruedAmount 의 sub_(poolIndex, borrowerState.index): speed 1 이라 speed/2 = 0 → tokensAccrued 0 → 새 borrowIndex = 케이스 값 20, borrowerState.index = 40. mock(totalPrincipal)과 무관한 케이스 값 사이 뺄셈"
+  },
+  {
+   "i": 13,
+   "fn": "CumulativeNormalDistribution.getInverseCDF",
+   "function_id": "CumulativeNormalDistribution_63d9325a::CumulativeNormalDistribution.getInverseCDF(int128)",
+   "revert_location_id": "ABDKMath64x64.sol:4038:15",
+   "class": "①b",
+   "why": "ABDKMath64x64.div 의 require(y != 0) — 고정소수점 라이브러리 0 나누기 검사(getInverseCDF 판례)"
+  },
+  {
+   "i": 14,
+   "fn": "ERC1155.safeBatchTransferFrom",
+   "function_id": "ERC1155_04877cd1::ERC1155.safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)",
+   "revert_location_id": "erc1155/ERC1155.sol:8535:487",
+   "class": "②",
+   "why": "onERC1155BatchReceived — 수신자 동작을 mock 이 정함(magic value 판례)"
+  },
+  {
+   "i": 15,
+   "fn": "ERC721._checkOnERC721Received",
+   "function_id": "ERC721_11a83c96::ERC721._checkOnERC721Received(address,address,uint256,bytes)",
+   "revert_location_id": "ERC721.sol:7026:519",
+   "class": "②",
+   "why": "onERC721Received — 수신자 동작을 mock 이 정함"
+  },
+  {
+   "i": 16,
+   "fn": "ERC721.safeTransferFrom",
+   "function_id": "ERC721_60ccc710::ERC721.safeTransferFrom(address,address,uint256,bytes)",
+   "revert_location_id": "lib/ERC721.sol:7061:523",
+   "class": "②",
+   "why": "onERC721Received — 수신자 동작을 mock 이 정함"
+  },
+  {
+   "i": 17,
+   "fn": "FeeModuleBase._validateDataIsExpected",
+   "function_id": "FeeModuleBase_d1f5e2bf::FeeModuleBase._validateDataIsExpected(bytes,address,uint256)",
+   "revert_location_id": "core/modules/FeeModuleBase.sol:1056:87",
+   "class": "⑧",
+   "why": "abi.decode(data, (address, uint256)) — data 빈칸(dynamic_bytes)"
+  },
+  {
+   "i": 18,
+   "fn": "Genesis._distributeToWETHPool",
+   "function_id": "Genesis_95428455::Genesis._distributeToWETHPool(uint256)",
+   "revert_location_id": "Genesis/Genesis.sol:6440:30",
+   "class": "②",
+   "why": "_WETH.deposit{value: amount}() — ETH 보내기(eth_transfer)"
+  },
+  {
+   "i": 19,
+   "fn": "MixOracle.unregisterEthUsdOracle",
+   "function_id": "MixOracle_78f0475a::MixOracle.unregisterEthUsdOracle(address)",
+   "revert_location_id": "governance/Governable.sol:1476:51",
+   "class": "⑧",
+   "why": "require(isGovernor()) — governor 는 Yul .slot 저장 위치(unsupported yul, sload 0 케이스 밖)라 표현하지 못함(Yul storage 판례)"
+  },
+  {
+   "i": 20,
+   "fn": "Pool.borrow",
+   "function_id": "Pool_8f87b735::Pool.borrow(uint256,uint256)",
+   "revert_location_id": "Liquidity/Borrower.sol:6164:54",
+   "class": "②",
+   "why": "require(allowed == 0) — controller.borrowAllowed() 컨트랙트 타입 수신자 반환(contract_receiver_return)을 mock 이 정함"
+  },
+  {
+   "i": 21,
+   "fn": "Pool.borrow",
+   "function_id": "Pool_ed7a711b::Pool.borrow(address,uint256,uint256,uint16,address)",
+   "revert_location_id": "protocol/libraries/logic/ValidationLogic.sol:4616:51",
+   "class": "③",
+   "why": "validateBorrow 의 require(vars.isActive) — 케이스가 놓은 _reserves[a1].configuration.data = 40 을 getFlags 로 풀면 active 가 아님. 비트 묶음 설정 풀기(validateSupply 판례)"
+  },
+  {
+   "i": 22,
+   "fn": "RBAC.checkRole",
+   "function_id": "RBAC_c76c0309::RBAC.checkRole(address,string)",
+   "revert_location_id": "Roles.sol:446:26",
+   "class": "⑧",
+   "why": "require(has(_role, _addr)) — _role 은 string(dynamic_bytes), roles[_role].bearer[_operator] 빈칸(engine_rejected)"
+  },
+  {
+   "i": 23,
+   "fn": "StakefishServicesContract.createValidator",
+   "function_id": "StakefishServicesContract_9be8f9a0::StakefishServicesContract.createValidator(bytes,bytes,bytes32,uint64)",
+   "revert_location_id": "StakefishServicesContract.sol:2750:69",
+   "class": "⑧",
+   "why": "require(validatorPubKey.length == 48) — validatorPubKey 빈칸(dynamic_bytes)"
+  },
+  {
+   "i": 24,
+   "fn": "StakingRewardsDualV2.migratorWithdrawLocked",
+   "function_id": "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.migratorWithdrawLocked(address,bytes32)",
+   "revert_location_id": "Staking/StakingRewardsDualV2.sol:23664:52",
+   "class": "①a",
+   "why": "'Stake not found' — 파라미터 kekId 와 저장 배열 원소 kekId 의 관계(_withdrawLocked 판례)"
+  },
+  {
+   "i": 25,
+   "fn": "TravelCare.withdrawBNB",
+   "function_id": "TravelCare_1e261514::TravelCare.withdrawBNB(uint256)",
+   "revert_location_id": "TravelCare.sol:5661:37",
+   "class": "②",
+   "why": "payable(msg.sender).transfer(_amount) — ETH 보내기(eth_transfer)"
+  },
+  {
+   "i": 26,
+   "fn": "ValidationLogic.validateFlashloan",
+   "function_id": "ValidationLogic_2b370493::ValidationLogic.validateFlashloan(address[],uint256[],mapping(address => struct DataTypes.ReserveData))",
+   "revert_location_id": "protocol/libraries/logic/ValidationLogic.sol:13989:87",
+   "class": "③",
+   "why": "validateFlashloan 의 getActive() 거짓 — 놓인 configuration.data 40(sload 465·466 in_case)을 비트로 풀면 active 가 아님. 비트 묶음 설정 풀기(executeFlashLoanSimple 판례; 칸을 못 놓은 executeFlashLoan ⑧ 과 다름)"
+  },
+  {
+   "i": 27,
+   "fn": "ValidationLogic.validateLiquidationCall",
+   "function_id": "ValidationLogic_2b370493::ValidationLogic.validateLiquidationCall(struct DataTypes.UserConfigurationMap,struct DataTypes.ReserveData,struct DataTypes.ValidateLiquidationCallParams)",
+   "revert_location_id": "protocol/libraries/logic/ValidationLogic.sol:15234:115",
+   "class": "③",
+   "why": "require(collateralReserveActive && principalReserveActive) — 놓인 configuration.data 20(sload 501 in_case)을 getFlags 로 풀면 active 가 아님. 비트 묶음 설정 풀기"
+  },
+  {
+   "i": 28,
+   "fn": "VotingPower.stake",
+   "function_id": "VotingPower_075486e9::VotingPower.stake(address,uint256)",
+   "revert_location_id": "VotingPower.sol:4193:68",
+   "class": "⑧",
+   "why": "app.tokenRegistry.tokenFormulas(token) revert — app 은 Yul .slot 저장 위치(unsupported yul)라 tokenRegistry 0(sload 170 케이스 밖) → 코드 없는 주소 호출(VotingPower 판례)"
+  }
+ ]
+}

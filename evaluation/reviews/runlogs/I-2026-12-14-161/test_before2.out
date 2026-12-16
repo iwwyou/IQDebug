@@ -1,0 +1,68 @@
+ok   1a viaThis bal=3 → revert_only, t1 출구 ⊥
+ok   1b viaThis bal=10 → normal_only, t1=[5,5], bal=[5,5]
+ok   1c viaThis 칸: bal 이 StateVar, IReturn 칸 없음
+ok   1a viaIface bal=3 → revert_only, t1 출구 ⊥
+ok   1b viaIface bal=10 → normal_only, t1=[5,5], bal=[5,5]
+ok   1c viaIface 칸: bal 이 StateVar, IReturn 칸 없음
+ok   1a viaPayable bal=3 → revert_only, t1 출구 ⊥
+ok   1b viaPayable bal=10 → normal_only, t1=[5,5], bal=[5,5]
+ok   1c viaPayable 칸: bal 이 StateVar, IReturn 칸 없음
+ok   2a stmtOnly bal=3 → revert_only
+ok   2b stmtOnly bal=[0,10] → both, 정상 출구 bal=[0,5]
+ok   3 viaLocal(I(self)) 는 외부 호출 그대로 → normal_only, bal 칸 없음, t1 = 반환 ⊤
+ok   4a 안쪽 msg.sender = this → w = address({1})
+ok   4b 복귀 뒤 msg.sender 복원 → normal_only, t1=[1,1]
+ok   5a check 칸에 IReturn 없음
+ok   5b callee 가 읽는 owners[…] 가 StateVar 칸
+ok   5c owners[id] = 호출자 → normal_only
+ok   5d owners[id] ≠ 호출자 → revert_only
+ok   6a viaContractCast A(address(this)).pay(5) bal=3 → revert_only(자기 캐스트 — contract 타입)
+ok   6b lowStatic: 저수준 길 — 오류 없음, 정상 출구 t1 = [3,3]
+ok   6b lowCall: 저수준 길 — 오류 없음, 정상 출구 t1 = [4,4]
+ok   6b lowDelegate: 저수준 길 — 오류 없음, 정상 출구 t1 = [5,5]
+ok   6b payTransfer: 저수준 길 — 오류 없음, 정상 출구 t1 = [6,6]
+ok   6b paySend: 저수준 길 — 오류 없음, 정상 출구 t1 = [7,7]
+ok   6c balRead address(this).balance — 오류 없음
+ok   6d tv8 꼴 — 'no function of that name' 예외 없음
+Traceback (most recent call last):
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-14-161\run_before2.py", line 12, in <module>
+    runpy.run_path(str(REPO / "temp" / "test_self_cast_call.py"), run_name="__main__")
+  File "C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 289, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 96, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "C:\Users\isjeon\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\temp\test_self_cast_call.py", line 244, in <module>
+    st, ev = run2("M", "viaView", {"s": I(3), "t1": I(0)})
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\temp\test_self_cast_call.py", line 240, in run2
+    ev = s.evaluate(inputs, contract=contract, func=func)
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\engine_api.py", line 5652, in evaluate
+    fcfg, frozen = self._interpret()
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\engine_api.py", line 4996, in _interpret
+    self._batch.flush(target=fcfg)  # interpret(P1): states 계산 + inline intent 검증 → (restore 직전 freeze)
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Analyzer\DebugUnitAnalyzer.py", line 82, in flush
+    self.analyzer.flush_reinterpret_target()
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Analyzer\ContractAnalyzer.py", line 2813, in flush_reinterpret_target
+    self.engine.interpret_function_cfg_for_debug(fcfg, None)  # ★ 디버깅용 함수 사용
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py", line 1834, in interpret_function_cfg_for_debug
+    return_values = self._run_worklist(run, start_block)
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py", line 2509, in _run_worklist
+    cur_vars = self.update_statement_with_variables(stmt, cur_vars, return_values, node=node)
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py", line 91, in update_statement_with_variables
+    return self._dispatch_statement(stmt, current_variables, ret_acc, node)
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py", line 162, in _dispatch_statement
+    return self._interpret_assignment(stmt, current_variables, node=node)
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\Interpreter\Engine.py", line 400, in _interpret_assignment
+    r_val = (self.eval.evaluate_expression(rexpr, variables, None, None)
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-14-161\before2\Evaluation.py", line 1605, in evaluate_expression
+    return self._evaluate_expression(expr, variables, callerObject, callerContext)
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-14-161\before2\Evaluation.py", line 1651, in _evaluate_expression
+    res = self.evaluate_function_call_context(expr, variables, callerObject, callerContext)
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-14-161\before2\Evaluation.py", line 3564, in evaluate_function_call_context
+    self.evaluate_this_function_call_context(expr, variables, self.linearize(self._dispatch_root_cfg())),
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-14-161\before2\Evaluation.py", line 4055, in evaluate_this_function_call_context
+    this_function_cfg = self._dispatch(dispatch_L, expr.function.member, expr.arguments or [],
+  File "C:\Users\isjeon\PycharmProjects\pythonProject\IQDebug\evaluation\reviews\runlogs\I-2026-12-14-161\before2\Evaluation.py", line 1313, in _dispatch
+    raise ValueError(f"call to '{name}': no function of that name in {where}")
+ValueError: call to 'ownerOf': no function of that name in ['M']

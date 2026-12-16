@@ -1,0 +1,180 @@
+{
+ "cases": [
+  {
+   "kind": "lowlevel",
+   "fn": "CErc20Delegator.allowance",
+   "sig": "allowance(address,address)",
+   "engine_check": {
+    "status": "yul_unsupported",
+    "kind": "control"
+   },
+   "completeness": "unsupported",
+   "unfilled_codes": [
+    "lowlevel_result",
+    "yul_world_read"
+   ]
+  },
+  {
+   "kind": "lowlevel",
+   "fn": "CErc20Delegator.balanceOf",
+   "sig": "balanceOf(address)",
+   "engine_check": {
+    "status": "yul_unsupported",
+    "kind": "control"
+   },
+   "completeness": "unsupported",
+   "unfilled_codes": [
+    "lowlevel_result",
+    "yul_world_read"
+   ]
+  },
+  {
+   "kind": "lowlevel",
+   "fn": "CErc20Delegator.borrowBalanceStored",
+   "sig": "borrowBalanceStored(address)",
+   "engine_check": {
+    "status": "yul_unsupported",
+    "kind": "control"
+   },
+   "completeness": "unsupported",
+   "unfilled_codes": [
+    "lowlevel_result",
+    "yul_world_read"
+   ]
+  },
+  {
+   "kind": "lowlevel",
+   "fn": "CErc20Delegator.borrowRatePerBlock",
+   "sig": "borrowRatePerBlock()",
+   "engine_check": {
+    "status": "yul_unsupported",
+    "kind": "control"
+   },
+   "completeness": "unsupported",
+   "unfilled_codes": [
+    "lowlevel_result",
+    "yul_world_read"
+   ]
+  },
+  {
+   "kind": "lowlevel",
+   "fn": "CErc20Delegator.delegateToViewImplementation",
+   "sig": "delegateToViewImplementation(bytes)",
+   "engine_check": {
+    "status": "yul_unsupported",
+    "kind": "control"
+   },
+   "completeness": "unsupported",
+   "unfilled_codes": [
+    "dynamic_bytes",
+    "lowlevel_result",
+    "yul_world_read"
+   ]
+  },
+  {
+   "kind": "lowlevel",
+   "fn": "CErc20Delegator.exchangeRateStored",
+   "sig": "exchangeRateStored()",
+   "engine_check": {
+    "status": "yul_unsupported",
+    "kind": "control"
+   },
+   "completeness": "unsupported",
+   "unfilled_codes": [
+    "lowlevel_result",
+    "yul_world_read"
+   ]
+  },
+  {
+   "kind": "lowlevel",
+   "fn": "CErc20Delegator.getAccountSnapshot",
+   "sig": "getAccountSnapshot(address)",
+   "engine_check": {
+    "status": "yul_unsupported",
+    "kind": "control"
+   },
+   "completeness": "unsupported",
+   "unfilled_codes": [
+    "lowlevel_result",
+    "yul_world_read"
+   ]
+  },
+  {
+   "kind": "lowlevel",
+   "fn": "CErc20Delegator.getCash",
+   "sig": "getCash()",
+   "engine_check": {
+    "status": "yul_unsupported",
+    "kind": "control"
+   },
+   "completeness": "unsupported",
+   "unfilled_codes": [
+    "lowlevel_result",
+    "yul_world_read"
+   ]
+  },
+  {
+   "kind": "lowlevel",
+   "fn": "CErc20Delegator.supplyRatePerBlock",
+   "sig": "supplyRatePerBlock()",
+   "engine_check": {
+    "status": "yul_unsupported",
+    "kind": "control"
+   },
+   "completeness": "unsupported",
+   "unfilled_codes": [
+    "lowlevel_result",
+    "yul_world_read"
+   ]
+  },
+  {
+   "kind": "selfiface",
+   "fn": "TimeLock.release",
+   "sig": "release()",
+   "engine_check": {
+    "status": "ok"
+   },
+   "completeness": "full",
+   "unfilled_codes": []
+  },
+  {
+   "kind": "lowlevel",
+   "fn": "Multicall.multicall",
+   "sig": "multicall(bytes[])",
+   "engine_check": {
+    "status": "ok"
+   },
+   "completeness": "partial",
+   "unfilled_codes": [
+    "dynamic_bytes",
+    "lowlevel_result"
+   ]
+  },
+  {
+   "kind": "lowlevel",
+   "fn": "Multicall.multicall",
+   "sig": "multicall(bytes[])",
+   "engine_check": {
+    "status": "ok"
+   },
+   "completeness": "partial",
+   "unfilled_codes": [
+    "dynamic_bytes",
+    "lowlevel_result"
+   ]
+  },
+  {
+   "kind": "selfiface",
+   "fn": "NFTPermit.permit",
+   "sig": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "engine_check": {
+    "status": "engine_error"
+   },
+   "completeness": "unsupported",
+   "unfilled_codes": [
+    "unimplemented_call"
+   ]
+  }
+ ],
+ "missing": []
+}
