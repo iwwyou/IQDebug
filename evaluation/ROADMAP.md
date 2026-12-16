@@ -245,7 +245,7 @@ evaluate 실패             124       114      196
 | A-D5 | revert/require 실패 경로 취급 | **확정** — `revert` 는 루프 탈출 **요약**에만 1급, ERROR 는 착지 대상 아님, try/catch 미매치 경로는 비표현. scope/threats 에 명시 |
 | A-D8 | 루프 본문 안 호출의 Step Into | **확정**(불허 — 루프 본문은 양방향 블랙박스. P6 대칭성과 L2 불변식의 전제). **빈도 측정은 F1** |
 | A-D10 | 스택 리셋 유지 | **확정**(근거: `depth=1` + 출발 문맥 독립성). 리셋 호출 지점 7곳 — Apply·Reconcile·Continue-Exhaust·Next/Prev Intent·Restart·JumpRoot |
-| A-O11 | intent operation 포함 | **확정**(포함, ordered positioning 계층) |
+| A-O11 | intent operation 포함 | **확정**(포함, ordered positioning 계층) → **변경(2026-12-16, 사용자 결정):** 논문 3장의 연산 목록에서 일단 뺀다, 나중에 필요하면 넣는다. 원문 "3. 나도 일단 빼는걸로 생각하긴 했어. 추후 필요하면 넣고". 구현(프론트의 Next/Prev Intent)은 그대로 둔다. — LOG_paper P-2026-12-16-128 1항, 검증 세션 전달, LOG_impl I-166 |
 | A-1 | IntentChecker 인용 방식 | **미결** (미게재 + URL 신원 노출) · 논문 세션 |
 | A-2 | Forge/Hardhat 비교 | **비교 실험 수행으로 정해짐** — 설정은 §0. RQ 배치(RQ2 안 / 별도)는 논문 세션과 정할 것. 옛 상태는 맨 아래 참고 |
 

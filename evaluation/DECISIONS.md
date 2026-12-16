@@ -276,7 +276,7 @@ override 에서 틀리지 않는다. 논문에서는 새 기여가 아니라 슬
 10. **Jump 는 2 단이다.** 줄이 현재 프레임의 CFG 에 있으면 프레임 안에서만 움직이고(스택 보존), 없으면 타깃 CFG 에서 찾아 리셋한다. 그래서 리셋은 예외 경로가 된다. — SA §5 D10
 11. **Continue 가 breakpoint 를 찾지 못하면 루트 EXIT 로 간다.** 근거는 "프로세스 종료" 가 아니라, 선택할 검색 목표가 없을 때도 결정적인 정규화 위치를 주기 위해서다. — SA §5 D10
 12. **Apply(디버깅 입력 재적용)는 타깃 함수의 첫 착지 노드로 리셋한다.** 특정 지점을 다시 보려면 breakpoint 를 걸고 Continue 한다(그래야 callee 안에서도 프레임이 바르게 복원된다). — SA §5 D10
-13. **O11 — Next/Prev Intent 를 operation 카탈로그에 넣는다.** intent 줄 전순서 위를 움직이는 ordered positioning 계층으로, 임의 줄을 지정하는 Jump(direct positioning)와 구분한다. intent 에 대한 RQ 는 두지 않고 IntentChecker 를 인용한다. — SA §5 O11, RM A-O11, IP §3 권고
+13. **O11 — Next/Prev Intent 를 operation 카탈로그에 넣는다.** intent 줄 전순서 위를 움직이는 ordered positioning 계층으로, 임의 줄을 지정하는 Jump(direct positioning)와 구분한다. intent 에 대한 RQ 는 두지 않고 IntentChecker 를 인용한다. — SA §5 O11, RM A-O11, IP §3 권고 · **변경(2026-12-16, 사용자 결정):** Next/Prev Intent 를 논문 3장의 연산 목록에서 일단 뺀다. 나중에 필요하면 넣는다. 구현을 지우라는 결정은 아니므로 프론트의 Next/Prev Intent 코드는 그대로 둔다. 물음: "intent 이동 연산(Next/Prev Intent)을 3장에서 뺄지", 사용자 답: "3. 나도 일단 빼는걸로 생각하긴 했어. 추후 필요하면 넣고". — LOG_paper P-2026-12-16-128 1항, 검증 세션 전달, LOG_impl I-166
 14. **SolQDebug 를 인용하고 넘기는 부분:** 함수 호출의 CFG 연결, modifier 연결, 루프 고정점, require/revert → error 노드. — RM §0.B-9(사용자 확인)
 15. 루프 본문 안 지점은 IQDebug 에서 무조건 "관찰 불가" 로 집계한다(설계 결정의 대가를 정직하게 보고). — RM §0.1-5·§0.A-6
 

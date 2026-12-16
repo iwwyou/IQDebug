@@ -6091,3 +6091,49 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
 2. 규칙(검증 세션 요청, 받아들임): 앞으로 sealed/ 를 읽는 스크립트는 출력 키를 허용 목록(해시·개수·겹침)으로만 쓴다 — 원본 json 의 필드를 옮겨 적지 않는다.
 3. 다음: 사용자 요청 → 검증 세션 신호 → gen_confirm.sh. 그때까지 엔진·anvil 쓰지 않음.
 4. 상태: 기록 항목. 엔진 0, anvil 0.
+
+## B-2026-12-15-78 — 확인 묶음 confirm_v1 시작 신호, 생성 시작 — 기록 알림
+
+1. 신호(검증 세션 전달, 2026-12-17): 사용자 결정 "확인 묶음 먼저 (추천)"(C-38), 시점 "내가 요청할게". 2026-12-17 01:25 사용자가 검증 세션 창에서 "이어서 진행해줄래?" 라고 했고, 남은 일이 확인 묶음뿐이라 검증 세션이 시작 요청으로 읽었다(사용자에게도 알림, 멈추라고 하면 바로 전함).
+2. 순서·규칙(검증 세션): gen_confirm.sh <HEAD> → slot_check 보고(slot_check_ast_only 0 이면 답을 기다리지 않고 exec, 0 이 아니면 멈추고 먼저 알림) → exec_confirm.sh → 해시·증거 → 손 판정(해시 교환 뒤 열기, class 의견은 교환 뒤에만). 한 프로세스씩, 남은 메모리 2 GB 아래면 멈춤. 도중에 엔진·생성기·하네스를 고치지 않고 실패가 나와도 끝까지 돌려 기록만. 새 결함 종류 후보의 처리(27-45 (라))는 사용자에게 묻는다. 정의 id·seed 는 보고 글·LOG 에 적지 않는다(번호 #k·해시·개수). 구현 세션에는 목록·성공 목록을 주지 않는다. baselines/confirm/·results/exec/confirm_v1.* 는 커밋 전에 검증 세션이 분류한다.
+3. 시작 전 확인(baseline): HEAD 47a4a1d3749adfa559ebfe84ef38436cfb9bfd65, 작업 트리 깨끗함. gen_confirm.sh 9f8ce23452a7·exec_confirm.sh 4d7e553c25d9·pre_gen_confirm.py a0cff94a4b9d·slot_check_report.py 146450ec5673(B-15-76 값과 같음). 출력 폴더·confirm_v1 실행 결과 없음. 남은 메모리 5.68 GB, python·anvil·forge 0.
+4. 상태: 기록 항목. 생성 시작.
+
+## B-2026-12-15-79 — 확인 묶음 confirm_v1 생성·slot_check·실행 끝, 손 판정 증거(sealed/) — 검증 요청
+
+(정의 id·seed·함수 이름은 적지 않는다. #k 는 confirm_v1.jsonl 의 0 부터 행 번호, 증거 번호는 evidence.json 의 0 부터 순서.)
+1. 생성(gen_confirm.sh 47a4a1d, 01:27:00–01:38:35, exit 0, 걸린 시간 측정값 아님): 150 함수 stage ok 150, 케이스 150, invalid 0, 케이스 없는 함수 0, Traceback 0. manifest.json sha256 dfc5e153eec4e7ef4c2f1b2e0df1ee4f80374ec145b30dd43931572408ecbf2c.
+   - 고정 판 점검 pre_gen.out b995f7e859de: errors 0, dirty 0, b231041..HEAD 도구 28 경로 변경 0, base_point d2-b.20·gen_cases d2-a.17·엔진 지문 f1edb4b7d4a1(415)·case_v2 5fc09049b65e. harness.sha256 5161aee13b14.
+   - completeness full 77 / partial 46 / unsupported 27(yul 19, library_storage_param 6, eth_transfer 2). engine_check ok 135 / yul_unsupported 15 / engine_error 0. unfilled_by tool 181 / generator 48 / unknown 0. const_diff_functions 27. evaluate 60 s 넘음 2(최대 86.7 s), 상한 닿음 0.
+   - slot_check.out 7327504f65ef: manifest 0 = 행 0 → 검증 세션에 보고하고 정한 대로 바로 실행.
+2. 실행(exec_confirm.sh, 01:38:56–01:53:22, exit 0, 150 행 모두 하네스 판 case_v2 5fc09049b65e·exec_record fd48c6a9be79·run_exec_v2 551b76eb9e10·common 141a284dc6ba, 도중에 도구 변경 없음):
+   - results/exec/confirm_v1.jsonl 9c4b5f5620a9245fff510326da569deea0617b9608a558c7ef69911529f48977, confirm_v1.meta.json 0d1dca7b69e6, confirm_v1.log 7f3c610057c6, confirm_v1.plans 149 파일. Traceback 0.
+   - OK 145(normal 109, revert 30, panic 0x11 4·0x32 1·0x41 1), BAD 5 — 모두 이미 기록된 종류: H3 unimplemented_reached 4(#79·#85·#101·#115, 27-56), H1 storage_ref_param_external 1(#6, 명시적 미지원).
+   - 메모리 감시: 경고 0(생성 끝 6.68 GB, 실행 끝 7.2 GB). 남은 python·anvil·forge 0.
+3. 손 판정 증거(stop-causes-4, harness 폴더 `stop_causes.py --run confirm_v1 --evidence --out ../sealed/confirm_v1/evidence`): evidence.json d675888bd5bf2c8081a20bea34e52c3c98e4a2e4ed3ed6e4c02c0f089d38b4c2, n 31, 원문 못 찾음 0. 함수 이름이 들어가므로 runlogs 가 아니라 evaluation/baselines/sealed/confirm_v1/(.gitignore 92 행)에 둔다 — 판정·최종 판정 파일도 같은 곳에 둔다.
+4. 새 결함 종류: 실행 단계에서는 0(BAD 5 모두 기록된 종류). 손 판정 뒤 확정.
+5. 다음: 증거 31 을 독립 판정(판례는 최신 labels_*_final + B-15-68 ETH 양 판례), 해시 교환 뒤 열기. class 의견은 교환 뒤에만.
+6. 상태: 검증 요청(1–4). 엔진 0, anvil 0.
+
+## B-2026-12-15-80 — confirm_v1 판정 교환 31/31, 최종 집계, 새 결함 종류 0(baseline 판단) — 검증 요청
+
+(함수 이름·정의 id·seed 는 적지 않는다. #k = jsonl 행 번호.)
+1. 해시 교환(baseline 먼저 보냄, 내용 보기 전): baseline baseline_labels_confirm_v1.json 03d6f15d33c43919c080a307eef45eb32298c7130201ade1c41a25448d0b3586(make_baseline_labels_confirm_v1.py ea8f7db4683c, 판례는 최신 labels_*_final + B-15-68 ETH 양 판례, 판례 목록에 tv13 final 32 줄 추가) ↔ 검증 세션 verify_labels_confirm_v1.json 2b27120ffeb5137e605459f14868c3f8c85558b02da730a61dd25dc489b5b4d2(파일 sha256 직접 확인). 두 해시가 모인 뒤 열었다. 모두 evaluation/baselines/sealed/confirm_v1/ 아래. 교환 전에 class 의견을 보낸 일 없음.
+   - 검증 회신(B-15-79 해시): jsonl·evidence·manifest 다시 계산 같음, 생성 결과의 정의 id 집합 = 봉인 목록 150(차이 0), 이전 튜닝 목록과 겹침 0.
+2. 대조: 31 건 모두 class 같음(불일치 0). 분포 ①a 5·①b 1·② 9·③ 3·④ 2·⑥ 2·⑧ 9.
+3. 최종 판정: sealed/confirm_v1/make_confirm_v1_final.py 1403898cc02f(make_tv13_final 과 같은 꼴, 파일 자리만 다름) → labels_confirm_v1_final.json 06490d2b717c239fc3d74db38f49f7490ce9846b5bf8533990c94373c50adc9b(src agree 31).
+4. 최종 집계(stop-causes-4, `stop_causes.py --run confirm_v1 --labels … --out ../sealed/confirm_v1/classes`): classes.jsonl a743ccf2f2f2278854b7c7fe9f9eefe7b3740035dfc0a85f365220bd7dc0e139, summary.json 7dde49efc83d9ebe51146852568594a947739e04bf3a09aaeb8863fb927dc492.
+   - normal 109, 멈춤 41: ①a 5, ①b 4(손 1 + 자동 panic 0x11 3), ② 9, ③ 3, ④ 2, ⑥ 3(손 2 + 자동 panic 0x32 1), ⑦ 5(자동 BAD 5), ⑧ 10(손 9 + 자동 panic 0x41 1). label 31 / auto 10, 합 150.
+5. 자동 panic 0x41(#139) 원인: unchecked 블록 안 `new T[](totalExecutions − totalUsedInBatch)` 에서 배열 길이 3 − 파라미터 190 이 감싸 돌아 큰 길이가 됨 → 할당 크기 panic. 케이스가 채운 두 값의 관계에서 나온 실제 동작이고 하네스·생성기 결함이 아니다. 0x41 은 실행 기록에서 t1b·tv2 계열에도 있었다(처음 보는 꼴 아님). 집계는 정해 둔 자동 규칙(그 밖 panic → ⑧) 그대로.
+6. 새 결함 종류(baseline 판단): 0 — BAD 5 는 기록된 종류(27-56 4·명시적 미지원 1), engine_error 0, slot_check_ast_only 0, 손 판정 31 중 케이스·칸 누락이나 하네스 탓으로 본 것 0. 자동 5·BAD 5 는 검증 세션이 따로 보는 중이라 확정은 그 회신 뒤.
+7. 커밋 전 분류 참고: evaluation/baselines/confirm/ 과 harness/results/exec/confirm_v1.log·confirm_v1.meta.json 이 지금 추적되지 않는 상태로 보인다(ignore 아님). 함수 이름·정의 id 가 들어 있으므로 검증 세션이 분류하기 전에는 add 하지 않는다.
+8. 상태: 검증 요청(1–6). 도중에 엔진·생성기·하네스 변경 없음. 엔진 0, anvil 0.
+
+## B-2026-12-15-81 — 검증 회신 기록(B-15-78·79 통과, 확인 묶음 새 결함 종류 0), B-15-80 의 0x41 기록 정정, 전체 실험 대기 — 기록 알림
+
+1. 검증 회신: B-15-78·79 통과. 손 판정 31/31 같음. 자동 5·BAD 5 를 케이스 입력·소스로 확인 — 도구 결함 없음(#139 0x41 두 입력 관계, #70 0x32·#64·#18·#31 0x11 은 튜닝에 있던 꼴, BAD 5 는 기록된 종류). 생성: full 인데 빈칸 있는 2 건은 write_only 칸, 엔진 거부 4 칸은 index_var_range(튜닝에도 있음), unfilled unknown 0. 기준점 없는 단일 입력 검사 1 건(#34)은 튜닝에 있던 갈래. 검증 세션 쪽 새 결함 종류 0.
+2. 정정: B-15-80 5 의 "0x41 은 실행 기록에서 t1b·tv2 계열에도 있었다(처음 보는 꼴 아님)" 는 틀렸다. 파일 안 글자 "0x41" 을 찾은 것이라 저장값(sloads·sstore_seq)이 걸렸다. exit.panic_code 로 다시 세면 results/exec/*.jsonl 전체에서 confirm_v1 의 1 행뿐이다(검증 세션 말이 맞음). 원인 설명(입력 3 − 190 이 감싸 돎, 실제 EVM 동작)과 도구 결함이 아니라는 판단은 그대로다.
+   - 원인 한 줄은 sealed/confirm_v1/auto_notes.md 304e65b2ef3a 에 적음(classes.jsonl 의 자동 why 는 도구 출력이라 고치지 않음, 해시 그대로).
+3. baseline 쪽 새 결함 후보: 없음 → 두 세션 모두 새 결함 종류 0.
+4. 받아들임: 확인 묶음의 id 가 든 파일(baselines/confirm/·sealed/)은 전체 실험이 끝날 때까지 커밋하지 않음. results/exec/confirm_v1.log·meta.json 은 검증 세션이 정함. 전체 실험은 사용자가 시점을 정할 때까지 시작하지 않음.
+5. 상태: 기록 항목. 최종 판정·집계 검증은 B-15-80 으로 요청해 둠. 엔진 0, anvil 0.

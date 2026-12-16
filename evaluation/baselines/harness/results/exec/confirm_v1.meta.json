@@ -1,0 +1,32 @@
+{
+ "started": "2026-12-17T01:38:57",
+ "argv": [
+  "--sample",
+  "../sealed/confirm_v1.json",
+  "--cases",
+  "../confirm/cases_confirm_v1",
+  "--first",
+  "150",
+  "--no-perturb",
+  "--out",
+  "confirm_v1"
+ ],
+ "harness_version": {
+  "case_v2.py": "5fc09049b65e",
+  "exec_record.py": "fd48c6a9be79",
+  "run_exec_v2.py": "551b76eb9e10",
+  "common.py": "141a284dc6ba"
+ },
+ "cases_dir": "../baselines/confirm/cases_confirm_v1",
+ "generator": "d2-b.20",
+ "manifest_sha256": "dfc5e153eec4e7ef4c2f1b2e0df1ee4f80374ec145b30dd43931572408ecbf2c",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0",
+ "ctor_deps": null,
+ "perturb": false,
+ "sample": {
+  "file": "../baselines/sealed/confirm_v1.json",
+  "sha256": "3f5a66bc93ea19af80eec90889212a51af26a0e94d9c6aabeb959daf00ee2cb6",
+  "n": 150
+ }
+}

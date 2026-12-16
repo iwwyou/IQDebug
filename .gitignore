@@ -90,3 +90,8 @@ evaluation/reviews/runlogs/I-2026-12-14-142/cases_cerc20/
 #   생성기·하네스 고정 전에는 구현 세션이 읽지 않는다(DECISIONS 27-45 (라)(사)). 내용은 LOG_baseline 의 sha256 으로 대조한다.
 #   (2026-12-12 사용자 결정 "그렇게 해줘", 검증 세션, VERIFY_B-2026-12-12-71)
 evaluation/baselines/sealed/
+
+# 확인 묶음 케이스·실행 로그 — 정의 id·함수 이름이 들어 있다. 전체 실험이 끝날 때까지 추적하지 않는다
+#   (2026-12-17, 검증 세션, VERIFY_B-2026-12-15-79 §6). 내용은 LOG_baseline 의 sha256 으로 대조한다.
+evaluation/baselines/confirm/
+evaluation/baselines/harness/results/exec/confirm_v1.log
