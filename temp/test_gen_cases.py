@@ -2422,6 +2422,45 @@ def unnamed_part():
     check("(d2-b.18) 엔진이 입력을 받는다", not errs, errs)
 
 
+SLOTCHECK_SRC = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract K {
+    uint256 public constant LIM = 7;
+    address public immutable dead = 0x000000000000000000000000000000000000dEaD;
+    address public immutable me = address(this);
+    address public immutable boss;
+    uint256 public t;
+    constructor(address b) {
+        boss = b;
+    }
+    function f(address a) external {
+        require(a != dead && a != me && a != boss, "a");
+        t = LIM;
+    }
+}
+"""
+
+
+def slotcheck_part():
+    """(d2-b.20, 2026-12-16 검증 세션 제안 — LOG_impl I-164) 진단 slot_check 는 AST 읽기 뿌리에서 constant·상수식 immutable 을 뺀다(칸이 없는 게 맞다).
+    address(this) immutable·생성자 대입 immutable 은 입력 칸이라 남는다 — 그 칸이 빠지면 ast_only 로 드러난다."""
+    print("[d2-b.20 — slot_check 은 값이 정해진 상태변수를 빼고 센다]")
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        s = engine_api.EngineSession()
+        s.analyze(slice_solidity(SLOTCHECK_SRC), contract="K", func="f")
+        s.set_target_param_types(["address"])
+        st = s.structure(contract="K", func="f")
+    w = walk_of(SLOTCHECK_SRC, "K", "f")
+    keys = sorted(d.key for d in st.debug_slots)
+    check("(d2-b.20) AST 는 상수식 immutable dead 를 읽는다(뺄 대상이 걸음에 있음 — constant LIM 은 걸음이 원래 읽기로 세지 않는다)",
+          "dead" in w.reads and "LIM" not in w.reads, sorted(w.reads))
+    sc = G.slot_check(st.debug_slots, w)
+    check("(d2-b.20) 엔진 칸 그대로면 ast_only 없음 — constant LIM·상수식 immutable dead 는 빠진다", not sc["ast_only"], (sc, keys))
+    for nm in ("me", "boss"):
+        sc2 = G.slot_check([d for d in st.debug_slots if d.key != nm], w)
+        check("(d2-b.20) 입력 칸인 immutable %s 칸을 빼면 ast_only 로 드러난다" % nm, sc2["ast_only"] == [nm], (sc2, keys))
+
+
 if __name__ == "__main__":
     if "--seed-child" in sys.argv:
         seed_child()
@@ -2441,6 +2480,7 @@ if __name__ == "__main__":
     callsite_part()
     selfcast_part()
     unnamed_part()
+    slotcheck_part()
     print()
     if fails:
         print("FAILED - %d" % fails)

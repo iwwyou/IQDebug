@@ -181,7 +181,11 @@ def build_cases(f, slots, kw, walk, irel=False):
 
 
 def slot_check(slots, walk):
-    """칸 집합 완전성(뿌리 수준): AST 가 읽는 뿌리 이름 vs 칸 뿌리. IReturn 칸은 뺀다."""
+    """칸 집합 완전성(뿌리 수준): AST 가 읽는 뿌리 이름 vs 칸 뿌리. IReturn 칸은 뺀다.
+    (d2-b.20, 2026-12-16 검증 세션 제안, LOG_impl I-164) AST 읽기 뿌리에서 값이 소스로 정해지는 상태변수 — constant 와 상수식 초기식 immutable
+    (ast_conds.fixed_immutables 의 const_expr, 엔진도 constant 로 고정해 칸이 없다) — 를 뺀다. 예전엔 SpaceMonkey `deadAddress`(immutable = 0x…dEaD)가
+    튜닝 묶음마다 ast_only 로 떠 신호가 늘 0 이 아니었고, tv9 Asset.markAsRedeemed 의 `_owners`(칸 도출 결함, I-163)가 그 속에 묻혔다.
+    `address(this)` immutable·생성자에서 대입하는 immutable 은 입력 칸이라 남긴다. 케이스 내용은 바뀌지 않는다(진단 rows·manifest 만)."""
     from engine_api import _parse_label
     roots = set()
     for s in slots:
@@ -189,6 +193,12 @@ def slot_check(slots, walk):
             continue
         roots.add(s.key if s.kind == "GlobalVar" else (_parse_label(s.key)[0] or s.key))
     reads = set(walk.reads) if walk is not None else set()
+    if walk is not None:
+        fixed = {d.get("name") for c in walk.lin for d in (c.get("nodes") or [])
+                 if d.get("nodeType") == "VariableDeclaration" and d.get("stateVariable")
+                 and (d.get("constant") is True or d.get("mutability") == "constant")}
+        fixed |= {x["name"] for x in AC.fixed_immutables(walk.ast, walk.tc) if x["init"] == "const_expr"}
+        reads -= fixed
     return {"ast_only": sorted(reads - roots), "slot_only": sorted(roots - reads)}
 
 

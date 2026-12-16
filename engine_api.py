@@ -1216,6 +1216,9 @@ def _valuekind_of(typeInfo, class_name: str = "", name: str = ""):
     return "interval", False, False, 256  # 기본 수치(uint256)
 
 
+_STRING_LITERAL = _re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'')   # 큰·작은따옴표 문자열(hex"…"·unicode"…" 의 따옴표 부분 포함)
+
+
 def _referenced(name: str, text: str) -> bool:
     """변수명이 함수 소스에 단어 경계로 등장하는지(부분문자열 오탐 방지)."""
     if not name or not text:
@@ -1754,6 +1757,10 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
     구조체 값 경로는 멤버 leaf 까지 펼친다."""
     from Domain.IR import Expression
     from Domain.Variable import MappingVariable, StructVariable, ArrayVariable
+    from Analyzer.IndexDeps import dispatch_overloads
+    # (2026-12-16 결함 수정, LOG_impl I-164) 글자 참조 판정(상태변수 스칼라·글로벌)에서 문자열 리터럴을 지운다 — require 메시지
+    #   "Only the owner can consume the asset" 의 owner 가 Ownable.owner 칸을 만들었다(tv9 Asset.markAsRedeemed, I-163 정적 걸음 8 함수)
+    func_src = _STRING_LITERAL.sub('""', func_src or "")
     interface_names = interface_names or set()
     contract_cfgs = contract_cfgs or {}
     slots: list[DebugSlot] = []
@@ -3259,19 +3266,19 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             if owner is not None and name in owner.functions:
                 out += [(g, None) for g in owner.functions[name].values()]
             elif evaluator is not None and ccf is not None:
-                ov = evaluator.find_function_overloads_in_hierarchy(ccf, name) or {}
-                out += [(g, None) for g in ov.values()]
+                # (2026-12-16 결함 수정, LOG_impl I-164) 해석기 디스패치와 같은 후보 — C3 선형화에서 시그니처마다 본문 있는 첫 함수(Analyzer/IndexDeps.dispatch_overloads).
+                #   예전 find_function_overloads_in_hierarchy(선언 순 깊이 우선 첫 보유)는 Asset 의 ownerOf 를 IERC721 선언으로 잡아 `_owners[tokenId]` 칸이 없었다(tv9)
+                out += [(g, None) for g in dispatch_overloads(evaluator, ccf, name)]
         elif _ap_is_member(fn):
             base, member = _ap_member_base(fn), fn.member
             bname = getattr(base, "identifier", None)
             if bname == "super" and ccf is not None:
-                for pn in getattr(ccf, "parent_contracts", []) or []:
-                    pc = (getattr(ccf, "parent_cfgs", {}) or {}).get(pn) or contract_cfgs.get(pn)
-                    if pc is not None and evaluator is not None:
-                        out += [(g, None) for g in (evaluator.find_function_overloads_in_hierarchy(pc, member) or {}).values()]
+                # (2026-12-16 결함 수정, LOG_impl I-164) super.f() = 선형화에서 호출이 든 함수의 소유 컨트랙트 다음부터(해석기 0-1 super 갈래와 같다).
+                #   예전엔 대상의 직속 부모마다 깊이 우선 첫 보유의 합집합이라 부모 함수 안의 super 가 자기 자신으로 가 실제 대상을 놓쳤다(I-163 정적 걸음 14 함수)
+                out += [(g, None) for g in dispatch_overloads(evaluator, ccf, member, super_of=True, cur_fn=frame.get("fn"))]
             elif (bname == "this" or IReturnKey.self_cast_receiver(base, type_names)) and evaluator is not None and ccf is not None:
                 # (2026-12-16, LOG_impl I-157) 자기 캐스트 `I(address(this)).f()` 도 this.f() 와 같은 후보 — 해석기(Evaluation)와 같다
-                out += [(g, None) for g in (evaluator.find_function_overloads_in_hierarchy(ccf, member) or {}).values()]
+                out += [(g, None) for g in dispatch_overloads(evaluator, ccf, member)]
             elif bname in libs:
                 out += [(g, None) for g in (libs[bname].functions.get(member) or {}).values()]
             elif bname is not None and evaluator is not None and is_base_name(bname, frame):

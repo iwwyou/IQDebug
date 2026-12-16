@@ -508,6 +508,31 @@ F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1
 파일럿 d2-a.6: 드러난 옮길 수 없는 읽기 — SushiToken `numCheckpoints`, VotingEscrow `slopeChanges`, ve `slope_changes`(전부 이미 partial 이던 케이스). 케이스 full 112 → 115(182 케이스 기준, 쓰기만 하던 전체 칸이 사라짐: ve `_transferFrom` 등).
 회귀 `temp/test_key_rewrite.py`(burn · writeOnly).
 
+### I48. 자기 주소로 하는 저수준 호출(call·delegatecall·transfer·send)의 상태 변화를 모델링하지 않는다 — `address(this).call(…)` 뒤 상태가 입력 그대로 (2026-12-16) — 한계(사용자 결정: 고치지 않음, DECISIONS C-2 넓힘)
+
+재현(VERIFY_I-2026-12-14-161 §4, 검증 세션 엔진 재현, 엔진 HEAD 51cdbe0): bal [10,10] 에서 `address(this).call(abi.encodeWithSignature("pay(uint256)", 5))` 를 돌리면
+IQDebug 출구 bal 은 [10,10] 이다. 실제로는 호출이 성공해 bal = 5 다.
+원인: `Evaluation.evaluate_member_access_context` 의 주소 내장 멤버 길(3-A AddressSet)은 call·delegatecall·staticcall 결과를 (bool ⊤, returndata 심볼)로,
+send 를 bool ⊤ 로, transfer 를 None 으로 돌릴 뿐 호출 대상의 상태 효과를 두지 않는다. 대상이 자기 자신이면 자기 함수·receive·fallback 이 자기 storage 를
+바꿀 수 있으므로 비건전하다. staticcall 은 상태를 바꿀 수 없어 해당하지 않는다. I-157 전부터 있던 동작이다(회귀 아님).
+범위(사용자 결정 2026-12-16, DECISIONS C-2 넓힘): "외부 호출을 거쳐 대상 계약으로 다시 들어오는 호출이 만드는 상태 변화는, 다시 들어온 함수가 같은 함수든 다른 함수든 모델링하지 않는다. 다른 계약이 대상을 다시 부르는 경우와 대상이 자기 주소로 저수준 호출(call·delegatecall·transfer·send)을 하는 경우가 여기에 든다. 소스에 직접 적힌 내부 호출, this.f(), I(address(this)).f() 는 해석한다."
+다른 계약을 거쳐 대상으로 다시 들어오는 재진입도 같은 문장에 든다(외부 코드가 없어 원래부터 모델링하지 않았다).
+풀이(2026-12-16 덧말, 출처: 검증 세션 풀이 — 논문 세션 P-105, LOG_impl I-162 덧붙임. 뜻을 바꾸지 않는 풀이이며 사용자 확정 문장은 고치지 않는다): 수신자가 정적으로 this 로 보이지 않는 호출(예: 자기 주소를 담은 변수로 부르는 I(self).f() — self_cast_receiver 는 값으로 this 를 담은 변수를 보지 않음, D2-47)은 외부 호출로 다루므로 첫 절(외부 호출을 거쳐 대상 계약으로 다시 들어오는 호출)에 든다.
+규모(선정 2,653 함수, 엔진 없음, solc AST 걸음 — LOG_impl I-2026-12-14-161, `evaluation/reviews/runlogs/I-2026-12-14-161/addrthis_static.json` a45b01b3d42f):
+`address(this)`·`payable(address(this))` 수신자의 call 0·transfer 0·send 0, delegatecall 2 자리(2 함수, Multicall.multicall). Multicall 은 상태변수가 없는 abstract 라
+바뀔 자기 상태가 없어 실험 영향은 0 이다(검증 세션 확인). 같은 걸음에서 staticcall 은 9 자리(해당 없음).
+정밀한 고침 설계(나중 작업의 출발점, 지금 구현하지 않음):
+1. call·delegatecall 의 데이터가 정적으로 풀리면(`abi.encodeWithSignature("리터럴")`·`abi.encodeWithSelector(this.f.selector, …)`·`abi.encodeCall(this.f, …)`)
+   그 시그니처의 자기 함수를 this.f() 처럼 실행한다.
+2. 맞는 함수가 없으면 fallback 을 실행하고, fallback 도 없으면 호출이 실패한다(상태 그대로, 결과 false).
+3. 안쪽 실행이 revert 할 수 있으면 상태는 실행 뒤 상태와 호출 전 상태(되돌림)의 join, 결과 bool 도 그에 맞춘다.
+4. transfer·send 는 receive(없으면 fallback)를 실행한다. 둘 다 없으면 transfer 는 revert, send 는 false 이고 상태는 그대로다.
+5. 데이터를 정적으로 모르면 변경 가능한 상태변수 전체 ⊤(D2-37 미구현 요약과 같은 장치).
+초안(wip, 5 번만 — 늘 상태 ⊤, 엔진 실행·시험 없음): `evaluation/reviews/runlogs/I-2026-12-14-162/wip/` Evaluation.py 668d7854f3a3 · IReturnKey.py 5cd60ba9ba72.
+수신자 판정 `IReturnKey.self_address_receiver`(I-161 의 바깥 형변환 규칙과 반대쪽 — 바깥이 address·payable 이고 벗기면 this)와
+상태 ⊤ 함수 `Evaluation._havoc_mutable_state` 는 정밀한 고침에도 그대로 쓸 수 있다. 엔진 파일은 HEAD 판으로 되돌렸다(LOG_impl I-2026-12-14-162).
+경위: 사용자는 처음 "엔진 고침"(자기 주소 저수준 call·delegatecall 뒤 상태 ⊤)을 골랐다가 범위를 다시 물었고, "fallback 이 없으면 상태는 그대로일 수 있지 않나" 와 "외부 호출로 내 상태가 바뀌는 재진입도 모델링하지 않았다" 를 짚은 뒤 한계로 바꾸었다.
+
 ### I47. IReturn 키 규칙이 `payable(x)` 를 메서드 호출로 본다 — `IFace(payable(x)).f()` 의 키가 `IFace().f()` 로 묶인다 (2026-12-16) — 기록(사용자 결정: 고치지 않음, 영향 0)
 
 꼴: 외부 호출의 수신자 식 안에 `payable(x)` 가 있고, 그 밖에는 형변환 아닌 호출이 없는 interface 호출(`IERC20(payable(a)).balanceOf(u)`).

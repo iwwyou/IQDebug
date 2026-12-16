@@ -1,0 +1,148 @@
+{
+ "case_id": "ERC165Storage_6cedb99a::ERC165Storage.supportsInterface(bytes4)#B0",
+ "case_kind": "B0",
+ "definition_id": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/introspection/ERC165Storage.sol|ERC165Storage|170:188:1",
+ "target": "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/utils/introspection/ERC165Storage.sol",
+ "file": "norm_sources/ERC165Storage_6cedb99a/ERC165Storage.sol",
+ "contract": "ERC165Storage",
+ "function": "supportsInterface",
+ "sig": "supportsInterface(bytes4)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "interfaceId",
+   "type": "bytes4",
+   "value": "0x11000000"
+  }
+ ],
+ "state": [
+  {
+   "path": "_supportedInterfaces[0x11000000]",
+   "index_sources": [
+    "interfaceId"
+   ],
+   "slot": "_supportedInterfaces[interfaceId]",
+   "value": true,
+   "storage": {
+    "slot": "0x169682a62bba58924211beb9757fcac9e31c5c9700b701a50aac645899014900",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "interfaceId": {
+   "t": "bytes",
+   "hex": "0x11000000"
+  },
+  "_supportedInterfaces[interfaceId]": {
+   "t": "bool",
+   "v": "true"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.20",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "interfaceId": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.20",
+  "engine_commit": "51cdbe019493fae8f7471ab0cdd8c834363131b1+dirty",
+  "slot_fingerprint": "d1ffe1ac7f1b1e71",
+  "source_sha256": {
+   "ERC165.sol": "6f11de0ee8e4ce15eaebc292f705e0b985613453962c7004e6808de875db6864",
+   "ERC165Storage.sol": "5266a71ded773bd757362a9db90a1ed835abdc944a048e5628af9c0bfd16de42",
+   "IERC165.sol": "191a9ea05e05a07144e3056583372ab0553e1b100fbeacc5aff65f37bc6c8d92"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 1,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

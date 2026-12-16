@@ -1,0 +1,259 @@
+{
+ "case_id": "Counters_e3aad770::Counters.decrement(struct Counters.Counter)#B0",
+ "case_kind": "B0",
+ "definition_id": "Solidity_Finance-OKLG - Smart Contract/contracts-e167d0d742d21bcc62d7a5b770a1f0ed1cf31eca|Solidity_Finance-OKLG - Smart Contract/contracts-e167d0d742d21bcc62d7a5b770a1f0ed1cf31eca/contracts/utils/Counters.sol|Counters|775:293:0",
+ "target": "Solidity_Finance-OKLG - Smart Contract/contracts-e167d0d742d21bcc62d7a5b770a1f0ed1cf31eca/contracts/utils/Counters.sol",
+ "file": "norm_sources/Counters_e3aad770/Counters.sol",
+ "contract": "Counters",
+ "function": "decrement",
+ "sig": "decrement(struct Counters.Counter)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "counter",
+   "type": "struct Counters.Counter",
+   "fields": [
+    {
+     "path": "counter._type",
+     "slot": "counter._type",
+     "value": 0
+    },
+    {
+     "path": "counter._value",
+     "slot": "counter._value",
+     "value": 1
+    }
+   ]
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "counter",
+   "reason": "storage 참조 파라미터의 후보 위치가 없다",
+   "code": "storage_ref_no_location",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "counter._type",
+    "center": 0,
+    "signed": false,
+    "bits": 8,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "Conditional",
+     "branch": "plain",
+     "where": {
+      "file": "Counters.sol",
+      "line": 55,
+      "src": "Counters.sol:963:52"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "counter._value",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": ">",
+     "c": 0,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Counters.sol",
+      "line": 53,
+      "src": "Counters.sol:870:49"
+     },
+     "crosses_w1": true
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "counter._type": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "counter._value": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.20",
+  "centers": {
+   "counter._value": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Counters.sol",
+     "line": 53,
+     "src": "Counters.sol:870:49"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   },
+   "counter._type": {
+    "kind": "Conditional",
+    "branch": "plain",
+    "where": {
+     "file": "Counters.sol",
+     "line": 55,
+     "src": "Counters.sol:963:52"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 0,
+  "unmatched_why": {},
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 0,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.20",
+  "engine_commit": "51cdbe019493fae8f7471ab0cdd8c834363131b1+dirty",
+  "slot_fingerprint": "495eb635e71cd76e",
+  "source_sha256": {
+   "Counters.sol": "9e05ea55beaf7505408251bebc55d22167a44ed1a969bf9f1832c92a5c4f8256"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "library_storage_param"
+ ],
+ "unsupported_reason": "library_storage_param"
+}

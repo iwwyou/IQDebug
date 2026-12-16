@@ -1,0 +1,188 @@
+{
+ "case_id": "Strings_523af327::Strings.toHexString(uint256,uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/Strings.sol|Strings|985:441:0",
+ "target": "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/Strings.sol",
+ "file": "norm_sources/Strings_523af327/Strings.sol",
+ "contract": "Strings",
+ "function": "toHexString",
+ "sig": "toHexString(uint256,uint256)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "pure",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {},
+ "params": [
+  {
+   "name": "value",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "length",
+   "type": "uint256",
+   "value": 3
+  }
+ ],
+ "state": [],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "value",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "length",
+    "kind": "loop_bound",
+    "kinds": [
+     "loop_bound"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "value": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "length": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.20",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 1,
+  "unmatched_why": {
+   "written_before": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "written_before"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "Strings.sol",
+      "line": 63,
+      "src": "Strings.sol:1333:55"
+     }
+    }
+   ],
+   "arith": {
+    "total": 5,
+    "unresolved": 1,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {
+   "length": 3
+  },
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {},
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.20",
+  "engine_commit": "51cdbe019493fae8f7471ab0cdd8c834363131b1+dirty",
+  "slot_fingerprint": "56de95efda94c3e5",
+  "source_sha256": {
+   "Strings.sol": "fbf0f45ed1b1006dd6e363a317b97355c8c450d4f64283508dd3c46278f93450"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -4623,3 +4623,148 @@ CLAUDE.md 28bcab695792 -> 498728a09d06 (before/ 사본: runlogs/I-2026-12-14-150
    - SELF_CAST_CALL_DESIGN.md 081e4b1efe1f: §1 에 1부 정정을 넣었다. §2-1 은 틀린 문장을 지우고 정정과 결정 (가)(나)를 적었다.
    - DECISIONS 1170d09432f4: D2-47 에 갱신 1·2 덧말을 붙였고, 27-66 에 d2-b.19 덧말을 붙였다.
 5. 엔진 끝 07:1x. 남은 프로세스 없음.
+
+
+## I-2026-12-14-162 — 자기 주소 저수준 호출(call·delegatecall·transfer·send)의 상태 변화 = 한계로 기록, 엔진 고치지 않음 · KNOWN_ISSUES I48 · DECISIONS C-2 넓힘 (2026-12-16 낮, 문서만 — 엔진 실행 0)
+
+1. 경위(검증 세션 전달, VERIFY_I-2026-12-14-161 §4·§5).
+   - 드러난 공백(회귀 아님): bal [10,10] 에서 `address(this).call(abi.encodeWithSignature("pay(uint256)", 5))` 뒤 IQDebug 출구 bal 은 [10,10] 이고 실제는 5 다.
+   - 사용자는 처음 "엔진 고침" 을 골랐다(자기 주소 저수준 call·delegatecall 뒤 상태 ⊤, staticcall 그대로).
+   - 구현 중 보류 요청이 왔다. 사용자가 범위를 다시 물었다("함수가 없거나 fallback 이 없으면 상태는 그대로일 수 있지 않나").
+   - 최종 결정 원문: "한계로 기록하고 tv9 시작하자", 범위 문장을 다듬은 뒤 "그 문장으로 정하고 진행해줘".
+2. 보류 전에 고친 엔진 코드(엔진 실행·시험 없음) — 보관 후 되돌림.
+   - 고친 것: IReturnKey 에 형변환 벗기기 `_strip_casts` 분리(self_cast_type 동작 불변)와 `self_address_receiver` 추가.
+     Evaluation 의 자기 캐스트 갈래 뒤에 자기 주소 call·delegatecall·transfer·send 갈래(결과는 예전 길, 그 뒤 `_havoc_mutable_state`)를 넣었다.
+     미구현 요약의 상태 ⊤ 반복문은 `_havoc_mutable_state` 로 떼어 냈다.
+   - 보관: evaluation/reviews/runlogs/I-2026-12-14-162/wip/ Evaluation.py 668d7854f3a3 · IReturnKey.py 5cd60ba9ba72.
+   - 고치기 전 사본: runlogs/I-2026-12-14-162/before/ (Evaluation.py 10eea6245abf · IReturnKey.py 1ecc8bde8f67 · ast_conds·make_cases·base_point·test_gen_cases·DECISIONS 1170d09432f4·KNOWN_ISSUES 5af36e201d7c).
+   - before 와 HEAD 51cdbe0 대조: IReturnKey 같음. Evaluation 은 작업 사본 CRLF 10eea6245abf, `git show HEAD:` LF 5d2110e498f3 — CR 을 빼면 둘 다 5d2110e498f3, git hash-object(before) = HEAD blob cbefcd97337c.
+   - before/ 사본을 복사해 되돌렸다. git diff -- Parser Analyzer Interpreter Domain Utils Dependencies = 0 줄, 이 폴더의 추적 안 되는 파일 0. 엔진 지문은 빌드된 deps 와 같다.
+3. 기록.
+   - KNOWN_ISSUES fb1d73b62182: 새 I48(해결됨 절 맨 위, I47 앞).
+     재현, 원인(주소 내장 멤버 길이 결과만 내고 상태 효과가 없음), 범위 문장, 규모, 정밀한 고침 설계 1–5, wip 해시, 경위를 적었다.
+   - 규모(I-161 정적 걸음 addrthis_static.json a45b01b3d42f): 자기 주소 수신자 call 0·transfer 0·send 0·delegatecall 2 자리(2 함수, Multicall.multicall — 상태변수 없는 abstract, 실험 영향 0, 검증 세션 확인). staticcall 9 자리는 해당 없음.
+   - DECISIONS 5edfe8f9d7de: C-2(전제: 재진입은 고려하지 않는다)에 넓힘 덧말을 붙였다. 범위 문장(검증 세션 전달 그대로), 원문 둘, 경위, 엔진 불변(HEAD 51cdbe0), wip 위치, 규모를 적었다.
+   - 범위 문장: "외부 호출을 거쳐 대상 계약으로 다시 들어오는 호출이 만드는 상태 변화는, 다시 들어온 함수가 같은 함수든 다른 함수든 모델링하지 않는다. 다른 계약이 대상을 다시 부르는 경우와 대상이 자기 주소로 저수준 호출(call·delegatecall·transfer·send)을 하는 경우가 여기에 든다. 소스에 직접 적힌 내부 호출, this.f(), I(address(this)).f() 는 해석한다."
+4. 생성기(ast_conds·make_cases·base_point)·시험·CLAUDE.md 는 바꾸지 않았다. 엔진 실행 0, 남은 프로세스 없음. tv9 동안 엔진을 쓰지 않는다.
+
+
+## I-2026-12-14-162 덧붙임 — 범위 문장 풀이 덧말(검증 세션 풀이, 논문 세션 P-105) (2026-12-16 낮, 문서만 — 엔진 실행 0)
+
+1. 덧말(검증 세션 전달 그대로, 사용자 확정 문장은 고치지 않음): "수신자가 정적으로 this 로 보이지 않는 호출(예: 자기 주소를 담은 변수로 부르는 I(self).f() — self_cast_receiver 는 값으로 this 를 담은 변수를 보지 않음, D2-47)은 외부 호출로 다루므로 첫 절(외부 호출을 거쳐 대상 계약으로 다시 들어오는 호출)에 든다."
+2. 넣은 곳.
+   - DECISIONS cfff708e80e0: C-2 결정 줄 바로 아래 하위 줄 "풀이(…)".
+   - KNOWN_ISSUES db363cc54b3c: I48 의 범위 문단 뒤 한 줄.
+   - 출처는 "검증 세션 풀이 — 논문 세션 P-105" 로 적었다.
+3. 엔진·생성기·시험은 바꾸지 않았다(엔진 폴더 git diff 0 줄).
+
+
+## I-2026-12-14-163 — 진단(코드 고침 없음): tv9 Asset.markAsRedeemed — `_owners[tokenId]` 칸이 빠지고 `owner` 칸이 생긴 원인 둘 (2026-12-16 12:5x–13:12, 엔진 1 프로세스씩 직렬, baseline 손 판정 중 — 시간 측정 아님)
+
+1. 요청(검증 세션): 케이스 cases_tuning_v9/Asset_0064a1bb/Asset.markAsRedeemed__4573c74f__B0.json 은 full·unfilled 0 이고 state 는 owner(a1)·_tokens[10].redeemed 다. baseline 실행은 ERC721.ownerOf 의 require(owner != address(0))(_owners[10] = 0)에서 revert 했다. 검증 세션 가설은 지역 owner 와 상태변수 owner 의 이름 가로채기였고, 최소 꼴로는 재현되지 않았다.
+2. 엔진 확인(실제 deps Asset_0064a1bb, HEAD 51cdbe0, 스크립트 evaluation/reviews/runlogs/I-2026-12-14-163/).
+   - probe_asset.py 4fe33db9e62f
+     - 칸: tokenId·owner(StateVar)·_tokens[tokenId].redeemed·msg.sender. _owners[tokenId] 는 없다.
+     - 케이스 입력으로 evaluate: 진단 없음. callee 는 ERC721.ownerOf 하나(해석기 dispatch 는 맞다).
+     - ownerOf 안: _owners[10] = address(⊤), 지역 owner = ⊤, 대상 프레임의 상태변수 owner = {a1} 그대로.
+     - 해석은 건전하다: 입력 밖 _owners[10] 은 ⊤ 라 revert 경로가 들어 있고, 지역 owner 가 상태변수를 덮어쓰지 않는다. 틀린 것은 칸 도출과 그에 따른 완전도(full)다.
+   - probe_audit.py 11b9697d332d: slot_audit = [_tokens[tokenId].redeemed slot] 하나. 감사도 ownerOf 본문을 걷지 않아 _owners 접근을 보지 못한다.
+   - probe_lookup.py e12d48277d91
+     - Asset 부모(선언 순) = AssetInterface, AssetStorage, Ownable.
+     - 칸 도출 후보 Evaluation.find_function_overloads_in_hierarchy(Asset, ownerOf) = 본문 없는 선언 하나(has_body False, 노드는 ENTRY·EXIT·RETURN·ERROR 뿐).
+       AssetInterface → IERC721 을 깊이 우선으로 먼저 내려가 interface 선언을 집는다.
+     - 해석기 C3 = Asset, Ownable, AssetStorage, ERC721URIStorage, ERC721, IERC721Metadata, AssetInterface, IERC721. dispatch 순서 = [본문 있음(ERC721), 본문 없음(IERC721)].
+3. 원인.
+   - (B) 칸이 빠짐 — 주 원인. 칸 도출(engine_api _derive_debug_slots 의 candidates: 이름 호출 f(…)·this.f(…))은 callee 를 find_function_overloads_in_hierarchy 로 찾는다.
+     이 함수는 대상 자신, 그다음 부모를 선언 순서로 깊이 우선 내려가 그 이름을 처음 가진 컨트랙트의 overload 집합을 돌린다(본문 없는 interface 선언이라도).
+     해석기 _dispatch 는 C3 선형화에서 시그니처별 본문 있는 첫 함수로 보낸다. 둘이 어긋나면 도출은 본문 없는 선언을 걸어 그 본문의 읽기(_owners[tokenId])를 칸으로 만들지 못한다.
+     같은 조회를 Analyzer/IndexDeps._callees(규칙 A)도 쓴다.
+     검증 세션의 최소 꼴(A is E, O)은 첫 부모가 본문 있는 E 라 깊이 우선으로도 맞게 찾아 재현되지 않았다.
+   - (A) owner 칸이 생김 — 부차 원인. 이름 가로채기가 아니다.
+     상태변수 스칼라 칸 규칙은 footprint 참조 ∪ 대상 함수 소스 글자에 단어로 나옴(engine_api._referenced(name, func_src))이다.
+     markAsRedeemed 의 문자열 리터럴 "Only the owner can consume the asset" 의 owner 가 Ownable.owner 와 맞아 칸이 생겼다.
+     쓰이지 않는 칸이라 해석·건전성에는 영향이 없다. 다만 그 상태변수가 mapping 이면 전체 칸(whole_mapping)이 되어 케이스가 과소 partial 이 될 수 있다.
+   - 생성기 쪽: AST 걸음(walk_asset.py 4a5f11b9533e)은 read_paths 에 _owners[tokenId] 를 본다. 그러나 AST 읽기 경로와 엔진 칸을 맞대는 검사가 없어 full 로 나갔다.
+4. 정적 규모(선정 2,653 함수, 엔진 없음, solc AST 걸음 d2-b.19, scan_i163.py ea5c23eb3fc6·run_scan.py e19fd280316b, 13:10:36–13:12:19 → i163_static.json 2bb410896f22·i163_rows.json 2b1d8fa7fa4d).
+   - (B) 걸음이 지나는 이름 호출 중 깊이 우선 첫 보유 컨트랙트 ≠ C3 본문 있는 첫 컨트랙트인 함수 87.
+     - 그중 85 는 C3 에도 본문이 없는 미구현 호출(getCashPrior 40·getBlockNumber 18 …)이다. 두 규칙 모두 선언으로 가서 D2-37 미구현 요약이 되므로 어긋남이 아니다.
+     - 실제 어긋남(c3 에 본문 있음): ownerOf 2 함수 — Asset.markAsRedeemed(1982:197)·Asset 의 1482:494 함수(57 행 address owner = ownerOf(tokenId_)). 깊이 우선이 다른 본문을 집는 경우는 0.
+   - (A1) 상태변수 이름이 대상 함수 글자에서 문자열 리터럴 안에만 있고 footprint 참조가 없는 함수 8: token 3·implementation 2·ARTHX 1·rewards 1·owner 1.
+   - (A2) 코드 글자에는 있으나 footprint 참조가 없는 함수 146. 걸음 가로채기가 쓰기·일부 꼴의 참조를 놓쳐(markAsRedeemed 의 _tokens 도 여기 듦) 믿을 수 없는 상한이다 — 판단 근거로 쓰지 않는다.
+5. 고침 방향(제안, 코어 아님 — 사용자 결정 필요).
+   - (B) 칸 도출과 규칙 A 의 이름 호출·this 호출 후보를 해석기와 같은 dispatch 로 바꾼다: evaluator.linearize(대상) 위 _functions_named 에서 시그니처마다 본문 있는 첫 함수, 없으면 선언(allow_abstract 와 같음).
+     engine_api.py 는 엔진 지문 밖이지만 IndexDeps 는 Analyzer 라 재빌드가 필요하다. find_function_overloads_in_hierarchy 자체(Evaluation, 코어)는 해석기의 이름 존재 검사에도 쓰이므로 건드리지 않는 쪽을 권한다.
+   - (A) _referenced 에 넘기는 글자에서 문자열 리터럴을 지운다(engine_api 만).
+   - (선택) 생성기 방어: AST read_paths 의 상태변수 경로에 엔진 칸이 없으면 빈칸 사유 행(또는 생성 오류)으로 드러낸다. 이번 결함은 엔진 감사(slot_audit)도 같은 걸음을 공유해 놓쳤다.
+6. 엔진 끝 13:0x(진단 프로세스 3 회, 각 1 분 안). 정적 걸음 끝 13:12. 코드·생성기·문서 변경 없음. 남은 프로세스 없음.
+
+
+## I-2026-12-14-164 (중간 — 멈춤) — 칸 도출·규칙 A 의 callee 후보 = 해석기 디스패치(이름·this·super), 글자 참조에서 문자열 리터럴 제거 · 생성기 d2-b.20 slot_check 진단 (2026-12-16 13:1x–14:10, 검증 세션 멈춤 요청으로 회귀까지 하고 멈춤)
+
+1. 경위: tv9 Asset.markAsRedeemed 진단(I-163)에 대한 검증 회신 — 검증 세션이 엔진으로 재현했고, 코어 밖 결함 수정이라 사용자 결정 없이 진행하라고 했다.
+   - (B') super 꼴도 해석기와 다르면 같은 고침에 넣기, (A) 문자열 리터럴 제거, 생성기 방어는 진단으로만.
+   - tv9 새 결함 종류 1(칸 도출의 callee 조회·문자열 리터럴), 연속 수 0.
+   - 검증 세션 추가 제안: slot_check 에서 constant·immutable 을 빼 신호를 쓸 수 있게(튜닝 묶음 ast_only 는 v2–v7 의 SpaceMonkey deadAddress 거짓 양성 7 건, tv9 3 건 = _owners·lockedStakeMinTimeStr 2).
+2. (B') super 정적 규모(엔진 없음, AST 걸음 d2-b.19, runlogs/I-2026-12-14-163/scan_super.py·run_super.py → super_static.json·super_rows.json).
+   - super 호출 함수 92.
+   - 칸 도출 후보에 해석기 대상이 빠짐(miss) 14 — 예: ERC721Enumerable 안 super._beforeTokenTransfer → 도출은 ERC721Enumerable 자신, 해석기는 ERC721.
+   - 과대 후보(extra) 32.
+3. 고친 파일(고치기 전 사본 runlogs/I-2026-12-14-164/before/: engine_api 74942742b085·IndexDeps 0d29975aba2c·gen_cases·base_point·test_gen_cases).
+   - Analyzer/IndexDeps.py 3d40a505960a: 새 함수 dispatch_overloads(ev, ccf, name, super_of, cur_fn).
+     - 대상 C3 선형화에서 시그니처마다 본문 있는 첫 함수, 없으면 첫 선언(해석기 _dispatch allow_abstract 와 같다).
+     - super 는 cur_fn 의 owner_contract 다음부터, 모르면 대상만 뺀 전체(과대).
+     - _callees 의 이름·super·this 세 갈래가 이 함수를 쓴다(cur=f 전달, 호출 두 곳).
+   - engine_api.py d13f80fa3a30: candidates 의 이름 호출·super·this(자기 캐스트 포함) 갈래가 dispatch_overloads 를 쓴다(super 의 cur_fn = frame["fn"]).
+     - _derive_debug_slots 첫머리에서 func_src 의 문자열 리터럴을 지운다(새 _STRING_LITERAL — 상태변수 스칼라·글로벌 글자 판정 둘 다).
+     - 코어 Evaluation.find_function_overloads_in_hierarchy 는 그대로다.
+   - evaluation/Dataset/gen_cases.py 3de91ba2faa5: slot_check 의 AST 읽기 뿌리에서 constant 와 상수식 초기식 immutable(ast_conds.fixed_immutables const_expr)을 뺀다.
+     - address(this)·생성자 대입 immutable 은 남긴다. 케이스 내용은 바뀌지 않는다(_validate rows·manifest summary 만).
+   - evaluation/Dataset/base_point.py 5aef13321093: VERSION d2-b.20.
+   - 새 시험 temp/test_dispatch_slots.py 948ba5bab16b(10 검사: 검증 재현 꼴·this.ownerOf·super 3 단·규칙 A·evaluate revert/정상).
+   - temp/test_gen_cases.py f38ab662e495: slotcheck_part 4 검사.
+     - 첫 실행 두 번은 시험 설계 문제였다. (1) 한 줄 블록 constructor — slice_solidity 입력 전제 위반. (2) constant 는 걸음이 원래 읽기로 세지 않는데 그렇다고 단언했다.
+4. 끝난 단계.
+   - test_dispatch_slots 고친 뒤 ALL PASSED 10(test_after.out). 수정 전 engine_api·IndexDeps 를 sys.modules 에 올리면(run_before.py) FAIL 5(test_before.out — 1a·1b·1c·1f·2b).
+   - build_deps --jobs 1: 13:21:49–13:30:38, 415/415 Complete, rc=0(build_deps.log).
+   - test_gen_cases PASSED(test_gen_cases_after.out).
+   - 회귀 62(새 test_dispatch_slots 포함): 13:55:56–14:10:03. rc≠0 은 test_slot_roundtrip(옛 api_driver 없음, 예전부터)뿐(regress_after/_summary.txt 45e3ecf33409).
+5. 남은 단계(다시 시작할 때 여기서).
+   - (가) 목표 대조: slot_probe.py before / after(엔진 1 프로세스씩) → slots_before.json·slots_after.json 칸 차이 목록.
+     대상 40 함수(target_ids.json): B 2·A1 8·super_miss 14·super_extra 18.
+   - (나) 250 재생성: sh run_gen.sh(cases_t1b_b164·cases_pilot_b164).
+   - (다) 비교: cmp_b164.py(= cmp_b161 370075089c1f)로 I-161 part2 cases_*_b161b 와 비교. 바뀐 케이스는 모두 (B)(B')(A) 로 설명되어야 한다.
+   - (라) 문서: CLAUDE.md 시험 목록에 test_dispatch_slots 추가(사용자 승인 필요), 검증 요청.
+6. 엔진 끝 14:10. python 프로세스 0. 커밋하지 않고 작업 트리에 둔다.
+   - 지금 엔진 지문은 고친 코드 기준으로 재빌드된 deps 와 맞다. HEAD 51cdbe0 과는 다르므로 baseline 이 HEAD 로 엔진을 쓰려면 다시 빌드해야 한다.
+
+
+## I-2026-12-14-164 덧붙임 — CLAUDE.md 시험 목록 갱신 (2026-12-16 14:1x, 문서만 — 엔진 실행 0)
+
+1. 사용자 지시(이 세션 창, 직접): "3번은 앞으로는 필요하다면 너가 판단해서 해줘" — I-164 남은 단계 (라) "CLAUDE.md 시험 목록 추가(사용자 승인 필요)" 에 대한 답이다.
+   앞으로 CLAUDE.md 테스트 목록(새 temp/test_*.py 추가·설명 갱신)은 구현 세션이 판단해 고친다. 다른 절과 권한 설정은 여전히 사용자에게 묻는다(메모리 claude-md-test-list).
+2. CLAUDE.md cf3bab68d981(고치기 전 사본 runlogs/I-2026-12-14-164/before/CLAUDE.md).
+   - test_self_cast_call 항목 뒤에 test_dispatch_slots 설명을 더했다(callee 후보 = 해석기 디스패치·super·문자열 리터럴, LOG_impl I-163·I-164).
+   - test_gen_cases 설명 끝(기준점 B0 묶음)에 "진단 slot_check 은 constant·상수식 immutable 을 빼고 센다, d2-b.20, LOG_impl I-164" 를 붙였다.
+3. 남은 단계 (가)–(다)와 검증 요청은 그대로 멈춤 상태다.
+
+
+## I-2026-12-14-164 마무리 — 목표 40 함수 칸 전후 비교 · 250 재생성 비교 0 (2026-12-16 14:2x–15:03, 엔진 1 프로세스씩, 사용자 병행 작업 중 — 시간 측정 아님)
+
+1. 다시 시작 신호(검증 세션, 여유 메모리 5.5 GB). 각 단계 앞 여유 메모리 5683·5217 MB — 2 GB 아래로 내려간 적 없음.
+2. (가) 목표 대조: slot_probe.py 6668070be3cd.
+   - 수정 전 engine_api·IndexDeps 를 sys.modules 에 올린 before → slots_before.json fb79a47192ca. 고친 코드 after → slots_after.json ea3bf7c6a174.
+   - 차이는 diff_slots.py 01751d75b73d → slots_diff.json 9573ba2dba25. 대상 40 = target_ids.json 3e3a6a9c02b8(B 2·A1 8·super_miss 14·super_extra 18). 오류 0. 규칙 A·감사 dropped 차이 0.
+   - 바뀐 함수 11. 모두 고침으로 설명된다.
+     - (B) Asset 1482:494: + _owners[tokenId_].
+     - (B)(A) Asset.markAsRedeemed 1982:197: + _owners[tokenId], − owner.
+     - (A) 문자열 리터럴에만 있던 상태변수 칸이 빠짐: ve 24305:405·28596:1202 − token, CDaiDelegate 1222:475·222:327 − implementation, TokenVesting 2856:406 − ARTHX, StakingRewards 17104:861 − rewards, MerkleDistributor 6381:518 − token.
+     - (B') MerkleDistributor 2469:266: + _roles[UPDATER_ROLE].members[newUpdaters[i]] — AccessControlEnumerable 안 super._setupRole → AccessControl 본문.
+   - super_miss 나머지 13 은 칸이 그대로다. 놓쳤던 본문이 상태를 읽지 않는다: OZ ERC721._beforeTokenTransfer(빈 훅) 9, ERC165.supportsInterface(상수 비교) 4. super_extra 17 도 그대로다.
+3. (나) 250 재생성(run_gen.sh efe86fd21389, d2-b.20): t1b 14:36:01–14:50:26 rc=0, 파일럿 14:50:26–15:03:06 rc=0.
+4. (다) 비교 cmp_b164.py(370075089c1f — generator·base_point.version 제외), 기준 I-161 part2 cases_*_b161b.
+   - t1b same 150·changed 0(cmp_t1b.txt c1d441699c6b), 파일럿 same 100·changed 0(cmp_pilot.txt c6865225ab41).
+   - 목표 40 중 250 안은 t1b 3 함수이고, 모두 칸이 바뀌지 않은 쪽이다(바뀐 11 은 250 밖). 그래서 0 이 맞다.
+   - slot_check_ast_only(manifest summary): t1b 0 → 0, 파일럿 0 → 0. _validate rows 의 ast_only 행도 전후 0. 이 250 에는 constant·immutable 거짓 양성이 원래 없었다.
+     d2-b.20 의 효과는 튜닝 묶음 SpaceMonkey deadAddress 7 건(검증 세션 집계)에서 나타날 것이다.
+5. (라) CLAUDE.md 시험 목록은 사용자 지시로 이미 반영했다(I-164 덧붙임, cf3bab68d981).
+6. 엔진 끝 15:03. python 프로세스 0. 커밋 안 함.

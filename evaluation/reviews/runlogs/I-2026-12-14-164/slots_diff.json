@@ -1,0 +1,276 @@
+{
+ "counts": {
+  "A1:changed": 8,
+  "B:changed": 2,
+  "super_extra:changed": 1,
+  "super_extra:same": 17,
+  "super_miss:changed": 1,
+  "super_miss:same": 13
+ },
+ "functions": {
+  "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|24305:405:0": {
+   "tags": [
+    "A1"
+   ],
+   "slots": {
+    "-": [
+     "token"
+    ],
+    "+": []
+   }
+  },
+  "BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc|BlockSec-blocksec_multichain_vemult_v1.0_signed/veMULTI-bac804399d1ea280e5bd8cdc9488b6fa6a0a7fcc/contracts/ve.sol|ve|28596:1202:0": {
+   "tags": [
+    "A1"
+   ],
+   "slots": {
+    "-": [
+     "token"
+    ],
+    "+": []
+   }
+  },
+  "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CDaiDelegate.sol|CDaiDelegate|1222:475:0": {
+   "tags": [
+    "A1"
+   ],
+   "slots": {
+    "-": [
+     "implementation"
+    ],
+    "+": []
+   }
+  },
+  "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CDaiDelegate.sol|CDaiDelegate|222:327:0": {
+   "tags": [
+    "A1"
+   ],
+   "slots": {
+    "-": [
+     "implementation"
+    ],
+    "+": []
+   }
+  },
+  "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721.sol|ERC721|774:300:3": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/ERC721Enumerable.sol|ERC721Enumerable|395:222:4": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|1662:339:12": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|3626:1008:12": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|4641:672:12": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|5320:549:12": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|6211:467:12": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601|Hacken-Valhalla/Solidity-70de7d9daccb6d812b2ab96f20fb4aa2605e2601/erc721/mynft.sol|TestNFT|6685:669:12": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/ARTHX/TokenVesting.sol|TokenVesting|2856:406:0": {
+   "tags": [
+    "A1"
+   ],
+   "slots": {
+    "-": [
+     "ARTHX"
+    ],
+    "+": []
+   }
+  },
+  "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Genesis/BondingCurve.sol|BondingCurve|628:173:3": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2|ImmuneBytes-MahaDAO (Genesis.sol)-Audit Report/arthcoin-v2-95fac3e9dca2af67c974f2f87c2c385c4bc03df2/contracts/Staking/StakingRewards.sol|StakingRewards|17104:861:9": {
+   "tags": [
+    "A1"
+   ],
+   "slots": {
+    "-": [
+     "rewards"
+    ],
+    "+": []
+   }
+  },
+  "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/AToken.sol|AToken|2891:928:17": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/AToken.sol|AToken|3824:667:17": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/AToken.sol|AToken|4825:198:17": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/AToken.sol|AToken|5028:215:17": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/AToken.sol|AToken|5248:119:17": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/AToken.sol|AToken|5372:183:17": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/AToken.sol|AToken|5560:300:17": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/AToken.sol|AToken|5865:113:17": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "PeckShield-AaveV3/code|PeckShield-AaveV3/code/aave-v3-core-14f6148e21b477d78347db6a1603039c9559e275/contracts/protocol/tokenization/AToken.sol|AToken|7389:620:17": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Asset/Asset.sol|Asset|1482:494:0": {
+   "tags": [
+    "B"
+   ],
+   "slots": {
+    "-": [],
+    "+": [
+     "_owners[tokenId_]"
+    ]
+   }
+  },
+  "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Asset/Asset.sol|Asset|1982:197:0": {
+   "tags": [
+    "B",
+    "A1"
+   ],
+   "slots": {
+    "-": [
+     "owner"
+    ],
+    "+": [
+     "_owners[tokenId]"
+    ]
+   }
+  },
+  "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/MerkleDistributor.sol|MerkleDistributor|2469:266:0": {
+   "tags": [
+    "super_miss"
+   ],
+   "slots": {
+    "-": [],
+    "+": [
+     "_roles[UPDATER_ROLE].members[newUpdaters[i]]"
+    ]
+   }
+  },
+  "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/MerkleDistributor.sol|MerkleDistributor|4490:1292:0": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/MerkleDistributor.sol|MerkleDistributor|5982:389:0": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/MerkleDistributor.sol|MerkleDistributor|6381:518:0": {
+   "tags": [
+    "A1",
+    "super_extra"
+   ],
+   "slots": {
+    "-": [
+     "token"
+    ],
+    "+": []
+   }
+  },
+  "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/AccessControlEnumerable.sol|AccessControlEnumerable|365:212:4": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721.sol|ERC721|807:300:7": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e|SlowMist-eden-network Smart Contract Security Audit Report/governance-e7b55f6e3f9c0d3ede7fd8bb39ae4fa7a4f4e79e/contracts/lib/ERC721Enumerable.sol|ERC721Enumerable|407:222:9": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/ERC721TestToken.sol|ERC721TestToken|1132:252:0": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/ERC721TestToken.sol|ERC721TestToken|1990:177:0": {
+   "tags": [
+    "super_miss"
+   ]
+  },
+  "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155.sol|ERC1155|580:293:0": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155PresetMinterPauser.sol|ERC1155PresetMinterPauser|673:246:3": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc1155/ERC1155PresetMinterPauser.sol|ERC1155PresetMinterPauser|928:278:3": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721.sol|ERC721|835:288:0": {
+   "tags": [
+    "super_extra"
+   ]
+  },
+  "consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72|consensys-Zer0_zAuction/zAuction-50d3b6ce6d7ee00e7181d5b2a9a2eedcdd3fdb72/contracts/oz/erc721/ERC721Enumerable.sol|ERC721Enumerable|395:234:1": {
+   "tags": [
+    "super_miss"
+   ]
+  }
+ }
+}

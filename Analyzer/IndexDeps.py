@@ -34,6 +34,30 @@ import networkx as nx
 
 from Domain.IR import Expression
 
+
+def dispatch_overloads(ev, ccf, name, super_of=None, cur_fn=None) -> list:
+    """(2026-12-16 결함 수정, LOG_impl I-164 — tv9 Asset.markAsRedeemed, 진단 I-163) 이름 호출 `f(…)`·`this.f(…)`·`super.f(…)` 의 callee 후보를
+    해석기 디스패치(Evaluation._dispatch, 이름 호출은 allow_abstract)와 같게 고른다: 대상 ccf 의 C3 선형화에서 시그니처마다 **본문 있는 첫 함수**,
+    본문이 하나도 없으면 첫 선언(D2-37 미구현 요약이 받는다). 오버로드는 시그니처별로 모두 후보다(인자로 하나를 고르지 않는 과대 근사 — 예전과 같다).
+    super_of = True 면 `super.f()` — 선형화에서 cur_fn 의 소유 컨트랙트 **다음**부터(Evaluation 0-1 super 갈래). 소유 컨트랙트를 모르거나
+    선형화에 없으면 대상 자신만 뺀 전체(과대 근사, 빠지는 후보가 없게).
+    예전 칸 도출·규칙 A 는 Evaluation.find_function_overloads_in_hierarchy(대상, 그다음 부모를 선언 순서로 깊이 우선 내려가 그 이름을 처음 가진
+    컨트랙트의 집합 — 본문 없는 interface 선언이라도)를 써서, 첫 부모 쪽에 interface 선언이 있으면 실제로 실행되는 본문을 걷지 않았다
+    (Asset `ownerOf` → IERC721 선언, `_owners[tokenId]` 칸 없음). super 는 대상의 직속 부모마다의 합집합이라 부모 함수 안의 super 가
+    자기 자신으로 가 실제 대상을 놓쳤다(ERC721Enumerable 안 `super._beforeTokenTransfer` → ERC721 본문 빠짐, I-163 정적 걸음 14 함수)."""
+    if ev is None or ccf is None:
+        return []
+    L = ev.linearize(ccf)
+    if super_of:
+        names = [ev._cfg_name(c) for c in L]
+        fn = getattr(cur_fn, "_live_origin", cur_fn)
+        own = getattr(fn, "owner_contract", None)
+        L = L[names.index(own) + 1:] if own in names else L[1:]
+    out = []
+    for _sig, fs in ev._functions_named(L, name).items():
+        out.append(next((f for f in fs if getattr(f, "has_body", False)), fs[0]))
+    return out
+
 _GLOBAL_ROOTS = ("msg", "block", "tx")
 _ELEM = re.compile(r"^(u?int\d*|bytes\d*|address|bool|string|bytes|payable)$")
 _BUILTIN_FN = {"keccak256", "sha256", "ripemd160", "ecrecover", "addmod", "mulmod", "blockhash", "gasleft",
@@ -231,7 +255,7 @@ class IndexDepAnalyzer:
             if isinstance(x, Expression):
                 if _is_call(x):
                     try:
-                        for g, _r in self._callees(x, lib, env_objs, ltypes):
+                        for g, _r in self._callees(x, lib, env_objs, ltypes, cur=f):
                             add(g)
                     except Exception:           # noqa: BLE001
                         pass
@@ -587,7 +611,7 @@ class IndexDepAnalyzer:
             named_deps = {k: E(v) for k, v in named.items()}
             arg_locs = [loc_of(a) for a in args]
             named_locs = {k: loc_of(v) for k, v in named.items()}
-            cands = self._callees(e, lib, env_objs, ltypes)
+            cands = self._callees(e, lib, env_objs, ltypes, cur=f)
             if not cands:
                 fn = e.function
                 name = getattr(fn, "identifier", None) if getattr(fn, "base", None) is None else None
@@ -855,27 +879,24 @@ class IndexDepAnalyzer:
                 continue
         return None
 
-    def _callees(self, e, lib, env=None, ltypes=None):
-        """(callee FunctionCFG, 수신자 식 | None) — 내부 호출 후보 전부(오버로드 합집합, 과대 근사)."""
+    def _callees(self, e, lib, env=None, ltypes=None, cur=None):
+        """(callee FunctionCFG, 수신자 식 | None) — 내부 호출 후보 전부(오버로드 합집합, 과대 근사). cur = 호출이 든 함수(super 의 기준).
+        (2026-12-16, LOG_impl I-164) 이름·this·super 호출은 해석기 디스패치와 같은 후보(dispatch_overloads) — 칸 도출(engine_api.candidates)과 같다."""
         fn = e.function
         out = []
-        hier = getattr(self.ev, "find_function_overloads_in_hierarchy", None)
         if getattr(fn, "identifier", None) is not None and getattr(fn, "base", None) is None and not _is_member(fn):
             name = fn.identifier
             if lib is not None and name in (getattr(lib, "functions", {}) or {}):
                 out += [(g, None) for g in lib.functions[name].values()]
-            elif hier is not None and self.ccf is not None:
-                out += [(g, None) for g in (hier(self.ccf, name) or {}).values()]
+            elif self.ccf is not None:
+                out += [(g, None) for g in dispatch_overloads(self.ev, self.ccf, name)]
         elif _is_member(fn):
             base, member = _member_base(fn), fn.member
             bname = getattr(base, "identifier", None) if getattr(base, "base", None) is None else None
-            if bname == "super" and self.ccf is not None and hier is not None:
-                for pn in getattr(self.ccf, "parent_contracts", []) or []:
-                    pc = (getattr(self.ccf, "parent_cfgs", {}) or {}).get(pn) or self.contract_cfgs.get(pn)
-                    if pc is not None:
-                        out += [(g, None) for g in (hier(pc, member) or {}).values()]
-            elif bname == "this" and self.ccf is not None and hier is not None:
-                out += [(g, None) for g in (hier(self.ccf, member) or {}).values()]
+            if bname == "super" and self.ccf is not None:
+                out += [(g, None) for g in dispatch_overloads(self.ev, self.ccf, member, super_of=True, cur_fn=cur)]
+            elif bname == "this" and self.ccf is not None:
+                out += [(g, None) for g in dispatch_overloads(self.ev, self.ccf, member)]
             elif bname in self.libs:
                 out += [(g, None) for g in (self.libs[bname].functions.get(member) or {}).values()]
             elif self.ccf is not None:

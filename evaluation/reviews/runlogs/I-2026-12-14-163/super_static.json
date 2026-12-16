@@ -1,0 +1,35 @@
+{
+ "note": "(LOG_impl I-163, super 꼴 B') super.f() 후보 어긋남 — 칸 도출 candidates 의 super 갈래는 대상의 직속 부모마다 find_function_overloads_in_hierarchy(깊이 우선 첫 보유)의 합집합,\n해석기는 대상 C3 선형화에서 호출이 든 함수의 소유 컨트랙트 다음부터 본문 있는 첫 함수. miss = 해석기 대상 컨트랙트가 합집합에 없음(칸 빠짐), extra = 합집합에 해석기 대상 밖 컨트랙트가 있음(과대).\n(a1·a2 는 이 걸음에서 쓰지 않는다.) 아래는 원래 I-163 걸음 설명. tv9 Asset.markAsRedeemed 진단의 정적 규모 — 엔진 없음, solc AST 걸음(ast_conds.Walk d2-b.19)만, 선정 2,653 함수.\n(B) 이름 호출 callee 후보 어긋남: 칸 도출(engine_api candidates)은 이름 호출 `f(…)`·`this.f(…)` 의 callee 를\n    Evaluation.find_function_overloads_in_hierarchy 로 찾는다 — 대상 컨트랙트 자신, 그다음 부모를 **선언 순서로 깊이 우선** 내려가 그 이름의 함수를\n    (본문 없는 interface·abstract 선언이라도) 처음 가진 컨트랙트의 overload 집합. 해석기는 C3 선형화에서 본문 있는 첫 정의로 보낸다.\n    걸음이 지나는 이름 호출마다 두 규칙의 컨트랙트를 비교한다: dfs(첫 보유 컨트랙트, 그 함수의 본문 유무) 대 c3(본문 있는 첫 컨트랙트).\n(A) 글자 참조 칸: 칸 도출의 상태변수 스칼라 규칙은 footprint 참조 ∪ \"대상 함수 소스 글자에 단어로 나옴\"(_referenced). 글자가 문자열 리터럴에만\n    있으면(A1) 또는 코드 글자에는 있으나 footprint 어디서도 그 상태변수를 참조하지 않으면(A2 — 지역 변수·멤버 이름·함수 이름 등 같은 글자) 쓸모없는 칸이 생긴다.\n    (엔진 소스는 정규화로 주석이 없다.) footprint 참조 = 걸음이 지나는 Identifier·MemberAccess 의 referencedDeclaration 이 상태변수.\n사용: scan_i163.py <묶음 번호> <묶음 크기> → parts/s_<i>.json",
+ "counts": {
+  "fn_super": 92,
+  "fn_super_extra": 32,
+  "fn_super_miss": 14,
+  "functions": 2653
+ },
+ "kinds": {
+  "_beforeTokenTransfer in ERC721Enumerable: c3=ERC721 der=['ERC721Enumerable']": 9,
+  "balanceOf in AToken: c3=IncentivizedERC20 der=['IERC20', 'IncentivizedERC20']": 9,
+  "supportsInterface in ERC721: c3=ERC165 der=['ERC165', 'IERC165']": 3,
+  "supportsInterface in ERC721Enumerable: c3=ERC721 der=['ERC721', 'IERC165']": 3,
+  "supportsInterface in ERC721: c3=ERC165 der=['ERC721', 'IERC165']": 3,
+  "totalSupply in AToken: c3=IncentivizedERC20 der=['IERC20', 'IncentivizedERC20']": 3,
+  "_beforeTokenTransfer in ERC1155PresetMinterPauser: c3=ERC1155Pausable der=['ERC1155', 'ERC1155Pausable']": 2,
+  "_beforeTokenTransfer in ERC1155Pausable: c3=ERC1155 der=['ERC1155', 'ERC1155Pausable']": 2,
+  "_beforeTokenTransfer in ERC721TestToken: c3=ERC721Pausable der=['ERC721', 'ERC721Enumerable', 'ERC721Pausable']": 1,
+  "_beforeTokenTransfer in ERC721Pausable: c3=ERC721Enumerable der=['ERC721', 'ERC721Enumerable', 'ERC721Pausable']": 1,
+  "_beforeTokenTransfer in ERC721Enumerable: c3=ERC721 der=['ERC721', 'ERC721Enumerable', 'ERC721Pausable']": 1,
+  "supportsInterface in ERC721TestToken: c3=ERC721Enumerable der=['ERC721', 'ERC721Enumerable']": 1,
+  "supportsInterface in ERC721Enumerable: c3=ERC721 der=['ERC721', 'ERC721Enumerable']": 1,
+  "supportsInterface in ERC721: c3=ERC165 der=['ERC721', 'ERC721Enumerable']": 1,
+  "supportsInterface in ERC1155: c3=ERC165 der=['ERC165', 'IERC165']": 1,
+  "getY in BondingCurve: c3=Sigmoid der=['ICurve', 'Sigmoid']": 1,
+  "_setupRole in AccessControlEnumerable: c3=AccessControl der=['AccessControlEnumerable']": 1,
+  "supportsInterface in MerkleDistributor: c3=ERC721Enumerable der=['AccessControlEnumerable', 'ERC721Enumerable', 'IERC165']": 1,
+  "supportsInterface in ERC721Enumerable: c3=AccessControlEnumerable der=['AccessControlEnumerable', 'ERC721Enumerable', 'IERC165']": 1,
+  "supportsInterface in AccessControlEnumerable: c3=AccessControl der=['AccessControlEnumerable', 'ERC721Enumerable', 'IERC165']": 1,
+  "supportsInterface in AccessControl: c3=ERC721 der=['AccessControlEnumerable', 'ERC721Enumerable', 'IERC165']": 1,
+  "supportsInterface in ERC721: c3=ERC165 der=['AccessControlEnumerable', 'ERC721Enumerable', 'IERC165']": 1,
+  "tokenURI in MerkleDistributor: c3=ERC721 der=['ERC721', 'IERC721Metadata']": 1,
+  "supportsInterface in AccessControl: c3=ERC165 der=['AccessControl']": 1
+ }
+}

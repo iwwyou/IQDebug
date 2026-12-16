@@ -1,0 +1,722 @@
+{
+ "case_id": "BSB_StakingSoftStakers_f553f17d::BSB_StakingSoftStakers.getTimeToWithdraw(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol|BSB_StakingSoftStakers|18334:809:0",
+ "target": "Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol",
+ "file": "norm_sources/BSB_StakingSoftStakers_f553f17d/BSB_StakingSoftStakers.sol",
+ "contract": "BSB_StakingSoftStakers",
+ "function": "getTimeToWithdraw",
+ "sig": "getTimeToWithdraw(address)",
+ "tier": "T1",
+ "visibility": "public",
+ "mutability": "view",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000
+ },
+ "params": [
+  {
+   "name": "_staker",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "ended",
+   "slot": "ended",
+   "value": true,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "number_intervals",
+   "slot": "number_intervals",
+   "value": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000012",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "duration_interval",
+   "slot": "duration_interval",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000013",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakingTime[a1]",
+   "index_sources": [
+    "_staker"
+   ],
+   "slot": "stakingTime[_staker]",
+   "value": 10,
+   "storage": {
+    "slot": "0xb701c481e708351601aa74d6ddb684639204abecbd96c224cba2645c148b8810",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "alreadyProgUnstaked[a1]",
+   "index_sources": [
+    "_staker"
+   ],
+   "slot": "alreadyProgUnstaked[_staker]",
+   "value": 0,
+   "storage": {
+    "slot": "0x3f3fc9fd7c10d9375a0cc1ce2d7ebbf4dab6457a48226627f2eb6a31727e107c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "progressiveTime[a1]",
+   "index_sources": [
+    "_staker"
+   ],
+   "slot": "progressiveTime[_staker]",
+   "value": 20,
+   "storage": {
+    "slot": "0x94644a1687b47ef98cd315941c7ad28f3b3a7083cb4b088354f648788762aabb",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "stakingTime[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "stakingTime[msg.sender]",
+   "value": 1700000000,
+   "storage": {
+    "slot": "0x3eaabfacbcd0b91fc8b2264267784effa152bcd0ae18c28a9924d0385d593b0c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "depositedTokens[a1]",
+   "index_sources": [
+    "_staker"
+   ],
+   "slot": "depositedTokens[_staker]",
+   "value": 30,
+   "storage": {
+    "slot": "0xfcf75189655734d9d3eeee745fcf525afb607503a37a0e116bbd107c198127f7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "amountPerInterval[a1]",
+   "index_sources": [
+    "_staker"
+   ],
+   "slot": "amountPerInterval[_staker]",
+   "value": 40,
+   "storage": {
+    "slot": "0xae10742f9f43642c182170a4d640b59fdb02d1e6ce6e6f113497ef4f3803ddc7",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "duration_interval",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "slot": "stakingTime[_staker]",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "alreadyProgUnstaked[_staker]",
+    "center": 0,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "plain",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 619,
+      "src": "BSB_StakingSoftStakers.sol:14453:1251"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "progressiveTime[_staker]",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "stakingTime[msg.sender]",
+    "center": 1700000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999999,
+      1700000001
+     ],
+     "2": [
+      1699999998,
+      1700000002
+     ],
+     "3": [
+      1699999997,
+      1700000003
+     ],
+     "4": [
+      1699999996,
+      1700000004
+     ],
+     "5": [
+      1699999995,
+      1700000005
+     ]
+    },
+    "boundary": {
+     "op": "<=",
+     "c": 1700000000,
+     "kind": "assert",
+     "branch": "check",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 24,
+      "src": "BSB_StakingSoftStakers.sol:388:14"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "depositedTokens[_staker]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "amountPerInterval[_staker]",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "number_intervals",
+    "kind": "loop_bound",
+    "kinds": [
+     "loop_bound"
+    ]
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": [],
+   "z3_changed": [
+    {
+     "slot": "duration_interval",
+     "center": 1,
+     "op": "==",
+     "c": 0
+    }
+   ]
+  }
+ },
+ "iqdebug": {
+  "_staker": {
+   "t": "address",
+   "id": 65537
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "ended": {
+   "t": "bool",
+   "v": "true"
+  },
+  "number_intervals": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  },
+  "duration_interval": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "stakingTime[_staker]": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "alreadyProgUnstaked[_staker]": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "progressiveTime[_staker]": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "stakingTime[msg.sender]": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "depositedTokens[_staker]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "amountPerInterval[_staker]": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.20",
+  "centers": {
+   "alreadyProgUnstaked[_staker]": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 619,
+     "src": "BSB_StakingSoftStakers.sol:14453:1251"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   },
+   "stakingTime[msg.sender]": {
+    "kind": "assert",
+    "branch": "check",
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 24,
+     "src": "BSB_StakingSoftStakers.sol:388:14"
+    },
+    "context_const": "block.timestamp",
+    "op": "<=",
+    "c": 1700000000,
+    "truth": true
+   },
+   "duration_interval": {
+    "kind": "assert",
+    "branch": "check",
+    "where": {
+     "file": "BSB_StakingSoftStakers.sol",
+     "line": 12,
+     "src": "BSB_StakingSoftStakers.sol:149:28"
+    },
+    "op": "==",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 22,
+  "unmatched_why": {
+   "not_direct": 22
+  },
+  "early_return": 2,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 7,
+   "soft_sat": 7,
+   "changed": [
+    {
+     "slot": "duration_interval",
+     "from": 0,
+     "to": 1
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 722,
+      "src": "BSB_StakingSoftStakers.sol:18414:76"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 30,
+      "src": "BSB_StakingSoftStakers.sol:525:14"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 637,
+      "src": "BSB_StakingSoftStakers.sol:15097:71"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 30,
+      "src": "BSB_StakingSoftStakers.sol:525:14"
+     }
+    },
+    {
+     "why": [
+      "local_no_init",
+      "local_written"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 12,
+      "src": "BSB_StakingSoftStakers.sol:149:28"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 24,
+      "src": "BSB_StakingSoftStakers.sol:388:14"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 24,
+      "src": "BSB_StakingSoftStakers.sol:388:14"
+     }
+    },
+    {
+     "why": [
+      "local_written",
+      "loop_varying"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 30,
+      "src": "BSB_StakingSoftStakers.sol:525:14"
+     }
+    },
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 12,
+      "src": "BSB_StakingSoftStakers.sol:149:28"
+     }
+    },
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 30,
+      "src": "BSB_StakingSoftStakers.sol:525:14"
+     }
+    },
+    {
+     "why": [
+      "local_written"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "BSB_StakingSoftStakers.sol",
+      "line": 24,
+      "src": "BSB_StakingSoftStakers.sol:388:14"
+     }
+    }
+   ],
+   "arith": {
+    "total": 9,
+    "unresolved": 4,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 13
+  },
+  "loop_bound_value": {
+   "number_intervals": 3
+  },
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_staker": "direct",
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.20",
+  "engine_commit": "51cdbe019493fae8f7471ab0cdd8c834363131b1+dirty",
+  "slot_fingerprint": "26e785ae278f6cea",
+  "source_sha256": {
+   "BSB_StakingSoftStakers.sol": "cdad7046177915394f63628a38ea26535311ca241dba9c035368eb448be5361e"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 9,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,273 @@
+{
+ "case_id": "LockingVault_320db71b::LockingVault.queryVotePower(address,uint256,bytes)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90|Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/LockingVault.sol|LockingVault|1151:386:4",
+ "target": "Runtime_Vеrification-Element_Finance_Governance_Security_Audit_Report/council-3d751c959b42573c78ccd0bccbc80424bf6d9a90/contracts/vaults/LockingVault.sol",
+ "file": "norm_sources/LockingVault_320db71b/vaults/LockingVault.sol",
+ "contract": "LockingVault",
+ "function": "queryVotePower",
+ "sig": "queryVotePower(address,uint256,bytes)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "user",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "blockNumber",
+   "type": "uint256",
+   "value": 10
+  },
+  {
+   "name": "",
+   "type": "bytes"
+  }
+ ],
+ "state": [
+  {
+   "path": "staleBlockLag",
+   "slot": "staleBlockLag",
+   "value": 20,
+   "immutable": {
+    "code_refs": [
+     {
+      "length": 32,
+      "start": 1588
+     },
+     {
+      "length": 32,
+      "start": 1683
+     }
+    ],
+    "name": "staleBlockLag",
+    "declared_in": "LockingVault"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [],
+  "index_fixed": [],
+  "excluded": "rule_a_unknown",
+  "unknown": [
+   "_clear: 미지원 Yul `statement that does not parse on its own line` at `History._clear line 292`",
+   "_clear: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._clear line 289`",
+   "_getMapping: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._getMapping line 62`",
+   "_loadAndUnpack: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadAndUnpack line 316`",
+   "_loadBounds: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadBounds line 363`",
+   "_setBounds: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._setBounds line 347`",
+   "load: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History.load line 46`",
+   "mappingAddressToUnit256ArrayPtr: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.mappingAddressToUnit256ArrayPtr line 115`"
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "user": {
+   "t": "address",
+   "id": 65537
+  },
+  "blockNumber": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "staleBlockLag": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.20",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 5,
+  "unmatched_why": {
+   "not_direct": 5
+  },
+  "early_return": 1,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 1,
+   "soft_sat": 1,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "loop_varying"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "libraries/History.sol",
+      "line": 244,
+      "src": "libraries/History.sol:4239:344"
+     }
+    },
+    {
+     "why": [
+      "local_no_init"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "libraries/History.sol",
+      "line": 270,
+      "src": "libraries/History.sol:4702:52"
+     }
+    }
+   ],
+   "arith": {
+    "total": 7,
+    "unresolved": 6,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "user": "direct"
+  },
+  "unknown": [
+   "_clear: 미지원 Yul `statement that does not parse on its own line` at `History._clear line 292`",
+   "_clear: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._clear line 289`",
+   "_getMapping: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._getMapping line 62`",
+   "_loadAndUnpack: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadAndUnpack line 316`",
+   "_loadBounds: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadBounds line 363`",
+   "_setBounds: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._setBounds line 347`",
+   "load: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History.load line 46`",
+   "mappingAddressToUnit256ArrayPtr: 미지원 Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.mappingAddressToUnit256ArrayPtr line 115`"
+  ]
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.20",
+  "engine_commit": "51cdbe019493fae8f7471ab0cdd8c834363131b1+dirty",
+  "slot_fingerprint": "fe4f63325b5138d3",
+  "source_sha256": {
+   "interfaces/IERC20.sol": "38e5f66587c37d41ffe28c09d367a07a4a681de76846bd351ac68a0818098456",
+   "interfaces/IVotingVault.sol": "beae4902ba233995477e47d603821bf47e4625439bca4899c35b56eeb898ac07",
+   "libraries/History.sol": "c6f49582797f8cf3909f57cb7e298a46bd175c5461466e9f01c8444491f76747",
+   "libraries/Storage.sol": "5a05525efbec1bcf45947e8a7cb9f0fe940f7ba90f1ad25d2229d85698eec623",
+   "vaults/LockingVault.sol": "6d4ee92fdc1edb0f210cbf55678d033177eac575342a14d28ed6c71ca4747862"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 0,
+  "immutable_code_refs": 1,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "yul_unsupported",
+  "kind": "pointer",
+  "first": "YulUnsupported: inline assembly: Yul `storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.mappingAddressToUnit256ArrayPtr line 115` is not supported yet (Yul 제어 흐름·종료는 블록 단위 해석 단계에서"
+ },
+ "yul_static": [
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._clear line 289",
+   "_clear"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._getMapping line 62",
+   "_getMapping"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadAndUnpack line 316",
+   "_loadAndUnpack"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._loadBounds line 363",
+   "_loadBounds"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History._setBounds line 347",
+   "_setBounds"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `History.load line 46",
+   "load"
+  ],
+  [
+   "pointer",
+   "storage reference `.slot`/`.offset` (storage 칸 번호를 직접 다룸)` at `Storage.mappingAddressToUnit256ArrayPtr line 115",
+   "mappingAddressToUnit256ArrayPtr"
+  ],
+  [
+   "unparsed",
+   "statement that does not parse on its own line` at `History._clear line 292",
+   "_clear"
+  ]
+ ],
+ "unsupported_reasons": [
+  "yul"
+ ],
+ "unsupported_reason": "yul",
+ "unsupported_detail": "pointer"
+}

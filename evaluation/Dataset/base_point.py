@@ -30,7 +30,10 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.19"  # d2-b.19 (2026-12-16, tv8 회귀 수정 — 사용자 결정 "엔진 고침 (추천)", 검증 세션 전달, LOG_impl I-161):
+VERSION = "d2-b.20"  # d2-b.20 (2026-12-16, 검증 세션 제안, LOG_impl I-164): 진단 slot_check(gen_cases)의 AST 읽기 뿌리에서 constant·상수식 immutable 을
+#   뺀다 — 케이스 내용은 바뀌지 않는다(_validate rows 의 slot_check·manifest summary slot_check_ast_only 만). 같은 날 엔진 칸 도출 고침(callee 후보 =
+#   해석기 디스패치, 문자열 리터럴 글자 참조 제거 — engine_api·Analyzer/IndexDeps)은 엔진 쪽이라 생성기 판과 무관하지만 케이스 칸이 바뀔 수 있다.
+# d2-b.19 (2026-12-16, tv8 회귀 수정 — 사용자 결정 "엔진 고침 (추천)", 검증 세션 전달, LOG_impl I-161):
 #   자기 캐스트 판정(ast_conds._self_cast)은 바깥 형변환이 interface·contract 일 때만 — 엔진 IReturnKey.self_cast_receiver 와 같은 규칙(27-66).
 #   이 데이터셋에서 생성기 행동은 바뀌지 않는다(address(this) 의 using-for 호출 0 함수, 주소 내장 멤버는 생성기 걸음의 호출 대상이 아니다).
 # d2-b.18 (2026-12-16, 생성기 결함 수정 — 검증 세션 전달 tv7 LinearInterestModel.calculateInterestAmount, LOG_impl I-160):

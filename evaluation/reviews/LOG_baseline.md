@@ -5759,3 +5759,84 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - tv8: 새 결함 종류 1(엔진 자기 캐스트 회귀), 연속 수 0 확정.
 2. 다음: I-161(엔진 고침)이 끝나 커밋된 뒤 검증 세션 신호로 tv9 를 뽑는다(같은 규칙, seed "IQDebug tuning_v9", prior-batch v1b–v8). 그때까지 엔진·anvil 쓰지 않음.
 3. 상태: 기록 항목. 엔진 0, anvil 0.
+
+## B-2026-12-15-54 — 검증 알림 기록(I-161 커밋 51cdbe0), tv9 계속 대기 — 기록 알림
+
+1. 검증 알림: I-161(자기 캐스트 회귀 두 건)이 검증을 통과해 커밋 51cdbe0 으로 push 됨. 생성기 d2-b.19.
+2. 사용자가 엔진 고침 하나를 더 정함(자기 자신에게 하는 저수준 call·delegatecall 뒤 자기 상태 ⊤). tv9 는 그 고침이 커밋된 뒤 검증 세션 신호로 뽑는다(같은 규칙, seed "IQDebug tuning_v9", prior-batch v1b–v8). 시작할 때 HEAD·생성기 판·엔진 지문을 다시 적는다.
+3. 상태: 기록 항목. 엔진 0, anvil 0.
+
+## B-2026-12-15-55 — tv9 신호, tuning_v9 뽑음(엔진 없음), 생성·실행 시작 — 검증 요청
+
+1. 신호(검증 세션 전달, 사용자 결정): "한계로 기록하고 tv9 시작하자" — 자기 주소 저수준 호출(자기 자신에게 하는 call·delegatecall 뒤 자기 상태)은 엔진을 고치지 않고 한계로 기록한다. 낮 시간대지만 사용자가 지금 시작을 정함(걸린 시간은 측정값 아님). 엔진 HEAD 51cdbe0 그대로, 생성기 d2-b.19, 하네스 a27d30fb182d. 한 번에 한 프로세스, 남은 메모리 2 GB 아래면 멈춤. 뽑기 전 남은 메모리 6.19 GB, python·anvil·forge 0.
+   - tv8 이 새 결함 종류 1 로 연속 수 0 이므로 tv9 는 새로 세는 첫 묶음이다.
+2. tuning_v9 뽑기(엔진 없음): baselines 폴더에서 `tuning/draw_tuning.py --n 9 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json … tuning/tuning_v8.json --exclude-defs sealed/exclude_confirm.txt`(draw_tuning 8983baa5960b 그대로, 앞 묶음에 v8 추가).
+   - tuning/tuning_v9.json sha256 80240888e7eaa563eb37add7b1407093b8e0825f1f48be7d9aec3b15a158f929
+   - sealed/tuning_v9.sealed.json sha256 c1dc87e3a95ce68c5072cde172970574634db57c96c0d2f58f64edf2c6b91fce(봉인)
+   - tuning/tuning_v9.defs.txt sha256 7b5b3acef7af74e6e4a650bb8b5d8c5c4035690719908177c44f11270f7e3610(LF 150 줄, json 순서)
+   - seed 3528830468 = int(sha256("IQDebug tuning_v9")[:8], 16)(json 의 seed 와 같음). 모양 채움 0, 무작위 150. 이번 묶음 안 모양 함수 A15 2·A34 1·A35 1·A36 1.
+3. 자체 점검: runlogs/B-2026-12-15-55/defs_and_check_tv9.py 76ed9f0751ce → .out 892d97c4e87a: 150, 중복 0, sweep_defs_v1 밖 0, 파일럿·v1b–v8·exclude_confirm 겹침 0, 114 타깃, 같은 타깃 최대 2, CR 0, errors []. superseded v1·confirm_v1 겹침은 baseline 이 열지 않으므로 검증 세션 대조에 맡긴다. 목록은 구현 세션에 주지 않는다.
+4. 생성·실행 스크립트(tv8 것에서 번호·v8→v9·해시만 바꿈, 자체 점검에 v8 겹침 추가, 물려받은 주석 오타 둘 — usage 의 tv8·"목록만 v6" — 를 tv9·v9 로 고침): pre_gen.py ac30ba2e2c6c, run_tv9.sh a7183a337a04. 마른 점검 pre_gen_dry.out 242bda549778: exit 0, HEAD 51cdbe0 일치, 폐포 22 경로 dirty 0, base_point d2-b.19·gen_cases d2-a.17, deps 엔진 지문 a28eb72d578c(I-161 재빌드, tv8 의 7467ef26d022 에서 바뀜) 415 타깃 맞음.
+5. 다음: run_tv9.sh 를 바로 돌리고 메모리를 지켜본다(20 s, 2 GB 아래면 멈춤). 생성 끝·실행 끝·목록·manifest·jsonl·evidence 해시를 보낸다.
+6. 상태: 검증 요청(2–4). 엔진 곧 시작.
+
+## B-2026-12-15-56 — 검증 회신 기록(tv9 목록 통과), tv9 생성·실행 끝, 손 판정 증거 — 검증 요청
+
+1. 검증 회신(B-15-55 tv9 목록 통과, 독립 대조): 해시 3 개 같음, seed 3528830468 규칙대로, 150·중복 0·CR 0·defs 순서 = json 순서, sweep_defs_v1 밖 0, confirm_v1·superseded v1·exclude_confirm·v1b–v8·파일럿 겹침 0, 타깃 114·최대 2. 엔진 지문 a28eb72d578c 는 I-161 재빌드 판이라 7467ef26d022 와 다른 것이 맞음.
+2. 생성(run_tv9.sh, exit 0, 생성기 d2-b.19, engine_commit 51cdbe0, 걸린 시간 측정값 아님): 150 함수 stage ok 150, 케이스 150, invalid 0, Traceback 0. manifest.json sha256 03f6e68d93382cab6969afe1cdda01fd82e9658162d8ab7e4718f39375f680f3(runlogs/B-2026-12-15-55/manifest.sha256 와 같음).
+   - completeness full 76 / partial 48 / unsupported 26(yul 15, library_storage_param 5, eth_transfer 6). yul 세부 state_op 6·pointer 5·control 3·static:state_op 1.
+   - engine_check ok 135 / yul_unsupported 15 / engine_error 0. unfilled_by tool 95 / generator 27 / unknown 0. slot_check_ast_only 3(tv7 2 와 같은 항목), const_diff_functions 27. evaluate 60 s 넘음 0(최대 4.0 s), 상한 닿음 0.
+3. 실행(harness 폴더 run_exec_v2.py --out tv9, exit 0, 150 행 모두 하네스 판 case_v2 a27d30fb182d·exec_record fd48c6a9be79·run_exec_v2 551b76eb9e10·common 141a284dc6ba, runlogs/B-2026-12-15-55/harness.sha256 기록): 걸린 시간 측정값 아님.
+   - results/exec/tv9.jsonl 13c1e35913d3befb7875f2a0d40f14e773223d0d47c104a69afc9e604108041b, tv9.meta.json 39a5da72efb9, tv9.log 6b2a3cd5fd36, tv9.plans 149 파일. Traceback 0.
+   - OK 144(normal 118, revert 19, panic 0x11 6, panic 0x32 1), BAD 6 — 모두 이미 기록된 종류다.
+     - H3 unimplemented_reached 5(UsingLiquidityProtectionService.revokeBlocked, CToken.balanceOfUnderlying, WrappedPosition.withdraw·_positionWithdraw·withdrawUnderlying): 27-56(구현 없는 함수에 닿음, tv8 의 LPS·CToken 과 같은 종류).
+     - H1 storage_ref_param_external 1(VestingVault._syncVotingPower, struct storage 파라미터): 하네스 설계 때 정한 명시적 미지원.
+   - 메모리 감시(20 s, 2 GB 아래면 멈춤): 경고 0, 끝난 뒤 멈춤. 남은 python·anvil·forge 0, 남은 메모리 6.08 GB.
+4. 손 판정 증거(stop-causes-4, harness 폴더 `stop_causes.py --run tv9 --evidence --out ../../reviews/runlogs/B-2026-12-15-55/tv9_evidence`): evidence.json 9c0a7aedeaec403ce0b2db8dffdac7c21a61ac54044a53aa7e7913f896d72b27, n 21, carried 0, 판정할 것 21, 원문 못 찾음 0.
+5. tv9 연속 수: 지금까지 새 결함 종류 0(확정은 판정을 마친 뒤).
+6. 다음: 증거 21 을 독립 판정(판례는 labels_*_final), 해시 먼저 교환.
+7. 상태: 검증 요청(2–4). 엔진 0, anvil 0.
+
+## B-2026-12-15-57 — 검증 회신 기록(B-15-56 재계산 같음), tv9 판정 교환 20/21, #7 = ⑦(baseline 판정), 최종 집계, 결함 후보 1 — 검증 요청
+
+1. 검증 회신(B-15-56): manifest 03f6e68d9338·jsonl 13c1e35913d3·evidence 9c0a7aedeaec 다시 계산 같음. 집계 같음(engine_check ok 135·yul 15, full 76/partial 48/unsupported 26, OK 144·BAD 6(H3 5·H1 1), full 인데 unfilled 0).
+2. 해시 교환(이번에는 검증 세션이 먼저 보냄, 내용 보기 전): 검증 세션 verify_labels_tv9.json 0ff6f562920d710b79e324d079f38fcfabd1eebd1856a7bf4d39664d0cfcf8fc(evidence/verify/stop_causes_tv9/, 파일 sha256 직접 확인) ↔ baseline baseline_labels_tv9.json 8d05e831a5c2e7e236f9bb90ecb2c1f87ba490866bcef2625edfca39d46f6828(make_baseline_labels_tv9.py a52bd508642b, 판례는 labels_*_final 에서만). baseline 은 자기 해시를 보낸 뒤 검증 파일을 열었다.
+   - 판례 목록(scratchpad finals_all.txt)에 tv7·tv8 final 57 줄을 더했다(그 전 161 줄은 t1b_b13_h7–tv6).
+3. 대조: 21 건 중 20 건 같음. 불일치 1:
+   - #7 ConsiderationPure._assertValidBasicOrderParameterOffsets — baseline ⑦ ↔ 검증 ⑧. 검증 세션이 쓴 판례는 B-2026-12-14-24 labels_t1b_b13_final 의 ⑧ 인데, 그 판정은 사용자 결정(B-2026-12-14-27 2, "하네스 실패에 가까운")으로 B-14-27·B-14-46 최종에서 ⑦ 로 바뀌었다. 검증 세션이 baseline ⑦ 에 따르기로 했다(판례 검색이 가장 오래된 판만 남긴 탓, 앞으로 최신 final 사용). 새 결함 종류로 세지 않는다(기록된 한계).
+4. 최종 판정: runlogs/B-2026-12-15-55/make_tv9_final.py 8c267533b210(make_tv8_final 에서 번호·해시·21 과, 갈린 곳 [7] 을 baseline 판정으로 두는 부분만 바꿈 — tv6 판의 갈린 곳 처리와 같은 꼴) → labels_tv9_final.json 098b48b92d5bb6a55fb04b9ad232035942f502020de074ced8c4d6b24e6eac42(입력 해시·짝·갈린 곳 [7]·⑦/⑧·needs_label/stale 0 assert, src agree 20·baseline 1).
+5. 최종 집계(stop-causes-4, `stop_causes.py --run tv9 --labels …/labels_tv9_final.json --out …/tv9_classes`): classes.jsonl 18c82a2d32e40350ab70fa642112e3342eb5e7c490dfa375f46f92ff9a0deeff, summary.json d76038324fc5d3f61d2a52ac5860713caad40d213b380206e78b719295399caa.
+   - normal 118, 멈춤 32: ①a 4, ①b 6(손 2 + 자동 panic 0x11 4), ② 5, ⑥ 1(자동 panic 0x32), ⑦ 7(자동 BAD 6: H3 unimplemented_reached 5, H1 storage_ref_param_external 1 + 손 1 #7), ⑧ 9. label 21 / auto 11, 합 150.
+6. 결함 후보(두 판정이 같은 것을 따로 짚음): #2 Asset.markAsRedeemed — ERC721.ownerOf 안 지역변수 `address owner = _owners[tokenId]` 가 상속한 Ownable 의 상태변수 `address public owner`(slot 8)와 이름이 같다. 케이스에 _owners[tokenId] 칸이 없고(sload ERC721.sol 34 줄 0, in_case false, unfilled 에도 없음, completeness full), 대신 상태변수 owner 칸이 a1 로 들어 있다. 칸 도출이 callee 지역변수 이름에 상태변수를 잘못 묶은 것으로 보인다.
+   - 검증 세션: 최소 소스로는 재현되지 않음(_owners[id] 가 나옴), 실제 계층(AssetInterface is IERC721, AssetStorage is ERC721URIStorage is ERC721, Ownable)에서만 나는 것으로 보임. 구현 세션이 실제 함수로 진단 중.
+   - 판정은 둘 다 ⑧(케이스가 그 칸을 갖지 못한 탓). 결함으로 확인되면 새 결함 종류 1.
+7. tv9 연속 수: 구현 세션 진단 뒤 확정(결함이면 0, 아니면 1). 나머지 BAD 6 은 기록된 종류(27-56·명시적 미지원).
+8. 상태: 검증 요청(2–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-58 — 검증 회신 기록(B-15-55–57 통과), tv9 연속 수는 #2 진단 뒤 — 기록 알림
+
+1. 검증 회신(VERIFY_B-2026-12-15-55): B-15-55–57 통과(목록·생성·실행·손 판정·최종 집계). make_tv9_final 8c267533b210·labels_tv9_final 098b48b92d5b·classes 18c82a2d32e4·summary d76038324fc5 다시 계산 같음. 최종 판정과 검증 판정은 합의대로 #7 만 다름. 집계 150 = normal 118, ①a 4·①b 6·② 5·⑥ 1·⑦ 7·⑧ 9, label 21·auto 11.
+2. tv9 연속 수: #2 Asset.markAsRedeemed 결함 후보를 구현 세션이 엔진으로 진단 중이라 그 뒤 확정(결함이면 0, 아니면 1).
+3. 다음: 진단 결과와 다음 묶음 신호를 기다린다. 그때까지 엔진·anvil 쓰지 않음.
+4. 상태: 기록 항목. 엔진 0, anvil 0.
+
+## B-2026-12-15-59 — 검증 알림 기록(tv9 #2 결함 확정, 연속 수 0), tv10 대기 — 기록 알림
+
+1. 검증 알림: tv9 #2 Asset.markAsRedeemed 칸 누락을 결함으로 확정(검증 세션도 엔진으로 재현). tv9 = 새 결함 종류 1 → 연속 수 0.
+   - 원인(구현·검증 세션 진단): (B) 칸 도출의 callee 조회가 깊이 우선 첫 보유라 Asset 의 첫 부모 계열 IERC721 의 본문 없는 ownerOf 선언을 집었다. 해석기는 C3 선형화로 본문 있는 ERC721.ownerOf 로 가므로 _owners[tokenId] 칸이 빠졌다. (A) require 메시지 문자열 안 "owner" 가 Ownable.owner 칸으로 잡혔다(무해한 군더더기).
+   - 해석 자체는 건전했다(_owners[10] = ⊤ 라 revert 경로 포함).
+   - 규모: 실제 어긋남 Asset 2 함수, 문자열 리터럴 군더더기 8 함수.
+2. baseline 판정 기록 정정: labels_tv9_final #2 의 why 에 적은 원인 추정("상속 상태변수와 같은 이름의 callee 지역변수에 가려")은 틀렸다 — 실제 원인은 위 (B)·(A)다. class ⑧(케이스가 그 칸을 갖지 못한 탓)과 집계는 그대로라 파일은 다시 만들지 않는다(해시 098b48b92d5b 유지).
+3. 다음: 구현 세션이 코어 밖 결함 수정(재빌드·회귀·250 비교 포함)을 커밋한 뒤 검증 세션 신호로 tv10 을 뽑는다(같은 규칙, seed "IQDebug tuning_v10", prior-batch v1b–v9). 그때까지 엔진·anvil 쓰지 않음.
+4. 상태: 기록 항목. 엔진 0, anvil 0.
+
+## B-2026-12-15-60 — 검증 요청 기록: 묶음 점검에 slot_check_ast_only 추가(tv10 부터) — 기록 알림
+
+1. 검증 세션 요청: 생성 manifest summary 의 slot_check_ast_only(AST 가 읽는 상태변수 뿌리 중 엔진 칸이 없는 것의 수, 행별 _validate/rows.jsonl 의 slot_check.ast_only)를 tv10 부터 생성 뒤 점검에 넣는다.
+   - tv9 는 3 이었고 그중 _owners(Asset.markAsRedeemed)가 B-15-59 결함이었다 — 손 판정 전에 잡을 수 있었던 신호. 나머지 2 는 require 메시지에만 쓰는 string(lockedStakeMinTimeStr)이라 무해(검증 세션 판단).
+   - v2–v7 의 0 아닌 7 건은 모두 SpaceMonkey immutable deadAddress 거짓 양성이라 지난 묶음에서 놓친 결함 없음(검증 세션 확인).
+   - 구현 세션이 immutable·constant 를 신호에서 뺀다. 그 뒤로는 0 이 아니면 행마다 이유를 적고, 설명되지 않으면 결함 후보로 올린다.
+2. 준비(엔진 없음): 점검 스크립트 slot_check_report.py d5a397c9f20a(지금은 scratchpad, tv10 때 runlog 폴더로 복사해 해시 기록). manifest summary 값과 행별 수가 같은지 보고(다르면 exit 1), 0 아닌 행을 계약.함수·뿌리 이름만으로 적는다(정의 id 는 쓰지 않음).
+   - tv9 로 시험: manifest 3 = 행 3, StakingRewards.stakeLockedFor(lockedStakeMinTimeStr)·StakingRewardsDualV2.migratorStakeLockedFor(_lockedStakeMinTimeStr)·Asset.markAsRedeemed(_owners) — 검증 세션 설명과 같음.
+3. tv10 절차에 넣는 곳: run_tv10.sh 생성 끝 뒤 실행 전에 이 보고를 남기고(runlog 폴더 slot_check.out), 생성 끝 알림에 행별 이유와 함께 보낸다. 설명되지 않는 행이 있으면 실행은 하되 손 판정 전에 결함 후보로 올린다.
+4. 상태: 기록 항목. 엔진 0, anvil 0.

@@ -1,0 +1,586 @@
+{
+ "case_id": "VotingEscrow_02ba21bc::VotingEscrow.withdraw()#B0",
+ "case_kind": "B0",
+ "definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol|VotingEscrow|8366:713:1",
+ "target": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Governance/VotingEscrow.sol",
+ "file": "norm_sources/VotingEscrow_02ba21bc/Governance/VotingEscrow.sol",
+ "contract": "VotingEscrow",
+ "function": "withdraw",
+ "sig": "withdraw()",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.timestamp": 1700000000,
+  "block.number": 18000000
+ },
+ "params": [],
+ "state": [
+  {
+   "path": "amptToken",
+   "slot": "amptToken",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000004",
+    "offset": 0,
+    "type": "contract IERC20",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_totalSupply",
+   "slot": "_totalSupply",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "epoch",
+   "slot": "epoch",
+   "value": 1,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_status",
+   "slot": "_status",
+   "value": 3,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_lockedBalances[sender].end",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_lockedBalances[msg.sender].end",
+   "value": 1700000000,
+   "storage": {
+    "slot": "0xc50c4d60f8bbb6a70920d195c8852bc6d816d9f7bc643b500261fc4d9a03f08d",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_lockedBalances[sender].amount",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_lockedBalances[msg.sender].amount",
+   "value": 20,
+   "storage": {
+    "slot": "0xc50c4d60f8bbb6a70920d195c8852bc6d816d9f7bc643b500261fc4d9a03f08c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_operationBalances[sender].amount",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_operationBalances[msg.sender].amount",
+   "value": 30,
+   "storage": {
+    "slot": "0x42c9ecb41bbf615df9e85456012d62643406d811e5d8213a8a93f8f518fb8e47",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_operationBalances[sender].end",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "_operationBalances[msg.sender].end",
+   "value": 40,
+   "storage": {
+    "slot": "0x42c9ecb41bbf615df9e85456012d62643406d811e5d8213a8a93f8f518fb8e48",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "userPointEpoch[sender]",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "userPointEpoch[msg.sender]",
+   "value": 50,
+   "storage": {
+    "slot": "0x97de1e47b72f3681cfabddddef3e13a8b59ce5dd6ae1a2ee4cb8c1c9f590855c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "slopeChanges[40]",
+   "index_sources": [
+    "_operationBalances[msg.sender].end"
+   ],
+   "slot": "slopeChanges[_operationBalances[msg.sender].end]",
+   "value": 60,
+   "storage": {
+    "slot": "0x754cfc23aeef8290322b9ae53cbff63707e003f5167fb8fba773c072eeb5af7f",
+    "offset": 0,
+    "type": "int256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "pointHistory",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "slopeChanges",
+   "reason": "mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점에 알 수 없다",
+   "code": "whole_mapping",
+   "by": "generator"
+  },
+  {
+   "slot": "slopeChanges[_oldOperationLocked.end]",
+   "reason": "index 가 함수 지역변수라 진입 시점 값이 없다",
+   "code": "local_index",
+   "by": "generator"
+  },
+  {
+   "slot": "amptToken.transfer()",
+   "reason": "결과를 쓰는 비-view 외부 호출 — 반환값 입력 칸이 없다(⊤)",
+   "code": "nonview_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_totalSupply",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_status",
+    "center": 3,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      2,
+      4
+     ],
+     "2": [
+      1,
+      5
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "!=",
+     "c": 2,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "security/ReentrancyGuard.sol",
+      "line": 46,
+      "src": "security/ReentrancyGuard.sol:311:63"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_lockedBalances[msg.sender].end",
+    "center": 1700000000,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      1699999999,
+      1700000001
+     ],
+     "2": [
+      1699999998,
+      1700000002
+     ],
+     "3": [
+      1699999997,
+      1700000003
+     ],
+     "4": [
+      1699999996,
+      1700000004
+     ],
+     "5": [
+      1699999995,
+      1700000005
+     ]
+    },
+    "boundary": {
+     "op": "<=",
+     "c": 1700000000,
+     "kind": "require",
+     "branch": "check",
+     "where": {
+      "file": "Governance/VotingEscrow.sol",
+      "line": 351,
+      "src": "Governance/VotingEscrow.sol:8557:82"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "_lockedBalances[msg.sender].amount",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "epoch",
+    "kind": "data"
+   },
+   {
+    "slot": "_operationBalances[msg.sender].amount",
+    "kind": "data"
+   },
+   {
+    "slot": "_operationBalances[msg.sender].end",
+    "kind": "data"
+   },
+   {
+    "slot": "userPointEpoch[msg.sender]",
+    "kind": "data"
+   },
+   {
+    "slot": "slopeChanges[_operationBalances[msg.sender].end]",
+    "kind": "data"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 2,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "block.timestamp": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "amptToken": {
+   "t": "address",
+   "id": 65537
+  },
+  "_totalSupply": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "epoch": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "_status": {
+   "t": "interval",
+   "lo": "3",
+   "hi": "3"
+  },
+  "_lockedBalances[msg.sender].end": {
+   "t": "interval",
+   "lo": "1700000000",
+   "hi": "1700000000"
+  },
+  "_lockedBalances[msg.sender].amount": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_operationBalances[msg.sender].amount": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "_operationBalances[msg.sender].end": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "userPointEpoch[msg.sender]": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "slopeChanges[_operationBalances[msg.sender].end]": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.20",
+  "centers": {
+   "_status": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "security/ReentrancyGuard.sol",
+     "line": 46,
+     "src": "security/ReentrancyGuard.sol:311:63"
+    },
+    "op": "!=",
+    "c": 2,
+    "truth": true
+   },
+   "_lockedBalances[msg.sender].end": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "Governance/VotingEscrow.sol",
+     "line": 351,
+     "src": "Governance/VotingEscrow.sol:8557:82"
+    },
+    "getter": true,
+    "via_local": true,
+    "context_const": "block.timestamp",
+    "op": "<=",
+    "c": 1700000000,
+    "truth": true
+   },
+   "epoch": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Governance/VotingEscrow.sol",
+     "line": 527,
+     "src": "Governance/VotingEscrow.sol:14325:117"
+    },
+    "via_local": true,
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 20,
+  "unmatched_why": {
+   "context_fixed": 3,
+   "written_before": 7,
+   "slot_vs_slot": 3,
+   "not_direct": 7
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [
+    {
+     "slot": "_totalSupply",
+     "from": 10,
+     "to": 20
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "assert",
+     "where": {
+      "file": "Governance/VotingEscrow.sol",
+      "line": 366,
+      "src": "Governance/VotingEscrow.sol:9027:45"
+     }
+    }
+   ],
+   "arith": {
+    "total": 33,
+    "unresolved": 18,
+    "signed": 13
+   },
+   "unsat": [],
+   "calls": 11
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "_operationBalances.amount": "data",
+   "_operationBalances.end": "data",
+   "block.number": "data",
+   "block.timestamp": "data",
+   "epoch": "data",
+   "msg.sender": "direct",
+   "pointHistory.bias": "control",
+   "pointHistory.block": "data",
+   "pointHistory.slope": "data",
+   "pointHistory.ts": "data",
+   "slopeChanges": "data",
+   "userPointEpoch": "data"
+  },
+  "unknown": []
+ },
+ "completeness": "partial",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.20",
+  "engine_commit": "51cdbe019493fae8f7471ab0cdd8c834363131b1+dirty",
+  "slot_fingerprint": "81088b2e1aec0aa7",
+  "source_sha256": {
+   "ERC20/IERC20.sol": "0b2fc92f6425371d7840bdf0ff2a66a35e5f33d356524dd0c713b55879c6803c",
+   "Governance/VotingEscrow.sol": "afbb1b5f2621e718ad37d428a6adcc363359161214546d683088ae958f28caa1",
+   "security/ReentrancyGuard.sol": "73a86c05f132ddc12855a36a3be4127ff407dc7cf4f09b51d68a20348a3b36da",
+   "utils/SmartWalletWhitelist.sol": "4921a3cef9c204e1f21b2d36e0959a234b6d3ce5d1cbf699afe8ca1022707126"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 10,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}

@@ -1,0 +1,274 @@
+[AST 순회]
+  ok  순서: modifier → 본문, 호출 자리에서 callee(override → super → 라이브러리)
+  ok  constant 변수 LIMIT = 1000
+  ok  단위 5 ether = int_const
+  ok  지역변수 t 는 칸이 아니다(None)
+  ok  using-for: SafeM.sub(total, amount) 의 b <= a → amount <= total(파라미터 치환)
+  ok  !paused 는 비교가 아니다(비교 목록에 없음)
+  ok  읽는 뿌리: owner·paused·balances·fee·total·amount·cap·msg.sender
+  ok  결정성: 같은 입력 → 같은 비교 목록
+  ok  위치: 파일·줄
+[C0·C2·C3·CR — 엔진 슬롯 위에서]
+  ok  케이스 종류: C0, C2a, C2b, C3, CR
+  ok  C0: 정수는 서로 다른 작은 값(경계 계획 없음)
+  ok  C0: boundary 블록 없음
+  ok  C2a = amount ← LIMIT(1000) (첫 직접 상수 비교)
+  ok  C2b = amount ← 1 (다음 비교의 c)
+  ok  C2 는 그 칸만 바꾼다
+  ok  C3: owner = msg.sender 와 같은 별칭(sender)
+  ok  C3: owner 가 키인 경로도 다시 풀린다(balances[msg.sender] 경로 불변, owner 칸 = sender)
+  ok  CR: balances[msg.sender] >= amount → amount = balances[msg.sender] 값
+  ok  비교 통계: 직접·간접
+  ok  완전성: AST 만 읽는 뿌리 없음
+  ok  C3: msg.sender 칸은 바꾸지 않는다
+  ok  결정성: 같은 입력 → 같은 케이스
+  ok  --irel 없으면 CR 없음
+  ok  C0: 엔진이 입력을 받는다(입력 오류 없음)
+  ok  C2a: 엔진이 입력을 받는다(입력 오류 없음)
+  ok  C2b: 엔진이 입력을 받는다(입력 오류 없음)
+  ok  C3: 엔진이 입력을 받는다(입력 오류 없음)
+  ok  CR: 엔진이 입력을 받는다(입력 오류 없음)
+[반복 자리표시자 키 — 케이스 키에 callee 지역 이름 없음·엔진이 입력을 받는다]
+  ok  케이스 키에 반복 자리표시자(vars.*)가 남지 않는다
+  ok  struct 멤버 통째로 넘긴 칸(.cfg.data)이 형제 칸(.rate)과 같은 반복 키 처리(빈칸 행·사유가 같다)
+  ok  C0: 엔진이 입력을 받는다(오류 없음)
+[같은 칸 겹침 원인 — 구체 키마다 다른 주소·키 경로 수용·외부 반환 수신자·같은 키 값 하나]
+  ok  pick: 배열 펼침 arr[0..] 의 주소가 서로 다르다(틀 단위 별칭 아님)
+  ok  pick: same_cell 없음
+  ok  loopSum: 반복 펼침 list[0..] 의 주소가 서로 다르다
+  ok  loopSum: 이미 채운 구체 키(list[0]) 경로를 받는다 — loop_key_not_case_slot 없음, bal[list[k]] 칸 채움
+  ok  loopSum: same_cell 없음
+  ok  loopSum C0: 엔진이 입력을 받는다(오류 없음)
+  ok  ext: 수신자가 다른 외부 반환(IT(ta)·IT(tb) balanceOf)은 다른 칸 — 값이 다르고 same_cell 없음
+  ok  EM._get: 같은 구체 키를 두 번 놓지 않는다 — 자기 자신과의 same_cell 없음
+  ok  EM._get: baseline 값(params.fields)과 IQDebug 입력 값이 같다(a14 는 0x12 대 0x18 로 달랐다)
+[외부 반환값 — 인자가 달라지는 IReturn 칸 비우기·컨트랙트 타입 수신자 빈칸 행]
+  ok  loopVary: 반복마다 바뀌는 인자(assets[i])의 IReturn 칸 oracle.price() 는 비운다(ireturn_varying_args), 입력에 없음
+  ok  loopVary: 엔진이 입력을 받는다
+  ok  loopSame: 반복 안이어도 인자가 없으면 값 하나(oracle.latest() 채움)
+  ok  twoArgs: 같은 칸을 서로 다른 인자(a·b)로 두 곳에서 부르면 비운다
+  ok  sameArgs: 같은 인자로 두 번 부르면 값 하나(채움)
+  ok  viaContract: 컨트랙트 타입 수신자 k.get() — IReturn 칸 없음, 빈칸 행 contract_receiver_return(케이스 partial)
+  ok  viaContract: 엔진이 입력을 받는다
+  ok  viaGetter: 컨트랙트 타입 수신자의 public 상태변수 getter k.s() 도 빈칸 행 contract_receiver_return(VERIFY_I-48 (나))
+  ok  cacheAlias: memory struct 필드 복사(c.tok = tokAddr)를 따라 수신자 주소를 푼다 — receiver_address = tokAddr 의 별칭(27-37 (2))
+  ok  cacheAlias: 엔진이 입력을 받는다
+  ok  ptrAlias: callee 지역 storage 포인터(r = sm[k])를 지나 memory 복사된 수신자도 푼다 — receiver_address = sm[key].tok 의 별칭(27-37 (2))
+  ok  constRecv: 상수 주소 수신자(IO constant CO = IO(0x…1234))는 리터럴 별칭으로 receiver_address(27-37 (2))
+  ok  recvLoop: 반복마다 바뀌는 수신자(t = toks[i])의 IReturn 칸은 비운다(ireturn_varying_args, 27-37 (1))
+  ok  recvLoop: 엔진이 입력을 받는다
+    crossArgs 칸: ['IO(address(oracle)).price()', 'a', 'b', 'oracle', 'oracle.price()', 'z'] 빈칸: {'IO(address(oracle)).price()': 'ireturn_varying_args', 'oracle.price()': 'ireturn_varying_args'} same_cell: None
+  ok  crossArgs: 원문이 다른 두 칸(oracle.price()·IO(address(oracle)).price())이 같은 수신자로 묶이고 인자가 다르면 둘 다 비운다(검증 세션 지적, 27-35)
+  ok  crossArgs: 엔진이 입력을 받는다
+  ok  crossSame: 같은 인자면 묶어 값 하나(same_cell 한 행)
+[경계 중심 기준점 B0 — d2-b]
+  ok  f: require(msg.sender == owner) → owner = sender(검사가 강제한 주소 같음)
+  ok  f: require(!paused) → paused = false(bool 직접 검사 통과 쪽)
+  ok  f: if (amount == 0) return → 조기 return 을 피하는 쪽 경계 옆 1(첫 비교가 정함)
+  ok  f: if (to == address(0)) revert → to ≠ 0(기본 별칭 그대로)
+  ok  f: payable require(msg.value > 0) → msg.value = 1, 케이스 value 와 같다
+  ok  f: amount 폭 [v−w, v+w] 밀기 — w1 [0,2], w2 [0,4](uint 아래로 넘지 않음)
+  ok  f: 판단 기준 B — amount 의 기준 비교(== 0)를 w1 이 걸친다, 위반 0
+  ok  f: bal[owner]·bal[msg.sender] 는 같은 칸 — 사유 guard_equal, 케이스는 유효
+  ok  f: 엔진이 입력을 받는다
+  ok  castMax: `!= uint256(int256(-1))` 의 c = 2^256−1, 기준점 2^256−2, 기준 B 위반 0
+  ok  castNarrow: `<= uint112(int112(-1))` 의 c = 2^112−1(만족 불가 아님), 기준점 = c
+  ok  tauto: uint8 칸 `<= 255` 는 타입 안에서 갈리지 않는다 — 위반이 아니라 type_tautology
+  ok  idxMap: 배열 index 칸 idxA[a] = 0(source zero), 원소 수 3 안, conflicts 없음
+  ok  idxState: 배열 index 칸 posA = 0(source zero), 원소 수 3 안, conflicts 없음
+  ok  idxStruct: 배열 index 칸 usrS[a].at = 0(source zero), 원소 수 3 안, conflicts 없음
+  ok  idxPtr: 배열 index 칸 usrS[msg.sender].at = 0(source zero), 원소 수 3 안, conflicts 없음
+  ok  idxCheck: require(idxA[a] == 2) 가 정한 값 2 를 따른다(source check), 원소 수 3 안이라 conflicts 없음
+  ok  idxCheckOob: require(idxA[a] > 5) 의 기준점 6 을 따르고 배열 밖(원소 3)을 conflicts 에 남긴다
+  ok  idxExpr: index 가 식(idxA[a] - 1)이면 0 을 넣지 않는다(array_index 행 없음, 값은 예전 규칙)
+  ok  ctxReq: require(deadline >= block.timestamp) → deadline = 1700000000(경계 옆, context_const), 기준 B 위반 0
+  ok  ctxState: if (deadlineG > block.number) return → deadlineG = 18000000(조기 return 회피, 오른쪽 상수)
+  ok  ctxExpr: deadlineG > block.timestamp + d — 식인 쪽은 정하지 않고 사유 context_expr
+  ok  enumMap: ModeE(modeOf[a]) → modeOf[a] = 0(source zero, 멤버 3), conflicts 없음, 엔진이 받는다
+  ok  enumParam: ModeE(m) → m = 0(source zero, 멤버 3), conflicts 없음, 엔진이 받는다
+  ok  enumCheck: require(modeOf[a] == 2) 가 정한 2 를 따른다(source check), 멤버 안이라 conflicts 없음
+  ok  enumCheckOob: require(modeOf[a] > 4) 의 5 를 따르고 멤버 3 밖을 conflicts 에 남긴다
+  ok  enumExpr: ModeE(m / 7) — 식이면 0 을 넣지 않는다(enum_cast 행 없음)
+  ok  claimLike: SafeMath assert(b <= a) 와 바깥 `sub(..) > claimTimeG` 를 함께 푼다(startG ≤ lastG, lastG − startG > claimTimeG)
+  ok  tsCast: `uint32(block.timestamp)` getter 와 비교 — maturityG = 1700000001(z3 changed, 기준점은 못 정한 꼴)
+  ok  verifyT: callee 파라미터를 거친 시각 비교(if (start > now || end <= now) revert) — start ≤ TS < end
+  ok  unstakeLike: `totalG -= amt`(amt = stakeG[a]) 암묵 검사 — totalG ≥ stakeG[a], 산술 자리 1 이상
+  ok  twoIn: 두 입력 require(balL[a] >= amt) — 기준점은 정하지 않던 칸 대 칸을 z3 가 맞춘다
+  ok  tribeLike: 기준점 v = 101 과 `v < 50 + wG` 가 부딪침 — v 를 지키고 wG 를 가장 가까운 52 로(z3 changed, 기준 B 위반 0)
+  ok  z3Unsat: v > 100 과 v < 50 — 앞 검사를 받고 뒤 검사는 unsat(partial, soft 1/2), 값은 선호값 101 그대로
+  ok  uncheckedSub: unchecked 블록의 a − b 는 암묵 검사가 아니다(산술 자리 0, 값 그대로)
+  ok  hashReq: keccak256 비교는 번역하지 않고 untranslated(why hash)로 남긴다
+  ok  (가) `{ if (rev) revert; return false; }` 몸 = 탈출 갈래(return) — 바깥 조건을 피하는 값이 if-return 과 같다(s ≤ TS)
+  ok  (가) 음성: 몸이 탈출로 끝나지 않으면(`{ if (rev) revert; resG = 20; }`) plain — 피하는 쪽이 아니라 plain if 의 참 쪽(s = TS + 1, 27-31)
+  ok  (나) 정수 mapping 키로만 쓰이는 칸(latestG[msg.sender] — canceledG[lp] 의 키)은 묶지 않는다 — z3 가 C ≥ L > I 로 맞춘다
+  ok  (나) 음성: 배열 index 칸(posA)은 계속 묶는다 — `p + 1 > 7` 은 unsat(partial), posA = 0 그대로
+  ok  (다) storage 포인터의 나중 쓰기(`l.amount = 0`)가 앞 읽기(`v = l.amount`)에 끼지 않는다 — supplyG ≥ lockedG[msg.sender].amount
+  ok  (다) 음성: storage 포인터로 쓴 뒤 읽기(`l.amount = 0; require(l.amount + x > 5)`)는 진입 값이 아니다 — written_before 로 번역하지 않는다
+  ok  (다) memory 필드 별칭도 검사 시점으로 — `require(m.amount > 100)` 은 a 로 푼다(나중 `m.amount = b` 가 아니라), 값을 바꾸지 않는다
+  ok  (라) 이름 있는 반환 변수 직선 대입(`t = uint32(block.timestamp)`)을 반환식으로 — maturityG = TS + 1
+  ok  (라) 음성: 갈래 있는 이름 있는 반환(`if (f) t = 1; else t = …`)은 풀지 않는다 — maturityG 를 바꾸지 않는다
+  ok  (가) `if (ok) return …; else {늘 revert(assembly revert·revert(..))}` = 검사(check) — 통과 쪽 ok = true, z3 가 옮기지 않는다
+  ok  (가) 음성: else 가 revert 로 끝나지 않으면 그대로 if-return 회피(return) — ok = false
+  ok  (다) 반복 시작 칸(`for (i = at; i < n - 1; i++)` 의 at)은 반복 상한이 아니다 — loop_bound 없음, 배열 index 규칙으로 at = 0
+  ok  (다) 음성: 반복 변수 초기값 말고 조건에 남는 칸이 없으면(`j = k; while (j > 0) j--;`) k 는 그대로 반복 상한(폭 0, 상한 값)
+  ok  (나) 키 안의 직선 callee(`blackG[_msgS()]`, 반환 `payable(msg.sender)`)를 엔진 키로 풀어 검사 통과 쪽 false
+  ok  (라) enum 상태 변수 같음 검사(`stG == StG.Pre`) — stG = Pre
+  ok  (라) enum 다름 검사(`stG != StG.NotInit`) — 그 멤버가 아닌 첫 멤버(Pre)
+  ok  (사) 외부 반환을 거친 수신자 — `IPT(provG.getPool()).rd(a)` 의 수신자 = getPool() 칸 값, `ITS(r.tok)` 의 수신자 = rd().tok 칸 값
+  ok  (I-116 나) 못 푼 수신자 행이 하나뿐이면(다른 행은 주소를 풂) 값이 달라도 남긴다(receiver_unresolved 아님)
+  ok  (27-63) 쓰고 나서 부르는 수신자 `tokW = nt; ITS(tokW).f()` — 수신자 주소 = 파라미터 nt(진입 저장값 tokW 아님)
+  ok  (27-63) 음성: 부른 뒤에 쓰면 예전대로 진입 저장값 tokW
+  ok  (27-63) callee 안에서 쓴 뒤 부르는 수신자 `_setTokW(nt)` — 수신자 주소 = nt(callee 파라미터 치환을 따라감)
+  ok  (27-63) 쓴 값을 진입 이름 식으로 풀 수 없으면(삼항) 수신자 주소 없음 — 진입 저장값으로 풀지 않는다
+  ok  (27-63 보정) wroteInBranch — 갈래·반복 안 쓰기 뒤(밖) 또는 다른 갈래의 호출은 수신자 주소 없음(nt·진입 tokW 어느 쪽으로도 풀지 않음)
+  ok  (27-63 보정) wroteThenElse — 갈래·반복 안 쓰기 뒤(밖) 또는 다른 갈래의 호출은 수신자 주소 없음(nt·진입 tokW 어느 쪽으로도 풀지 않음)
+  ok  (27-63 보정) wroteInLoop — 갈래·반복 안 쓰기 뒤(밖) 또는 다른 갈래의 호출은 수신자 주소 없음(nt·진입 tokW 어느 쪽으로도 풀지 않음)
+  ok  (27-63 v3) 사슬 `cfgW = nt; tokW = cfgW; ITS(tokW).f()` — 수신자 주소 = nt(진입 cfgW·tokW 아님)
+  ok  (27-63 v3) `tokW = cfgW; cfgW = nt;` — 수신자 = 진입 cfgW(뒤의 cfgW 쓰기는 이미 정한 tokW 를 바꾸지 않는다)
+  ok  (27-63 보정) 같은 갈래 안에서 쓰고 부르면 그 쓰기가 지배한다 — 수신자 주소 = nt
+  ok  (사) 음성: 수신자를 풀 수 없는 행 둘(다시 쓰인 지역 t·u)의 값이 다르면 baseline 이 길을 가를 수 없어 둘 다 비운다(receiver_unresolved, ⊤), 푼 행은 남긴다
+  ok  (I-116 가) ERC721 _isApprovedOrOwner 꼴: `sp == o || apprG[id] == sp || opG[o][sp]` — 생성기가 비운 opG 를 false 로 번역해 앞 두 원자 중 하나를 맞춘다(z3 changed, unfilled_zero 뿌리 opG)
+  ok  (I-116 가) index 안에 호출이 있는 생성기 빈칸 행(`dG[_pickG(i)]`)도 저장 칸 — `v == 7 || dG[..] > 0` 을 `v == 7` 로(unfilled_zero 뿌리 dG)
+  ok  (I-116 가) 음성: `&&`·`||` 밖의 같은 원자(require(isAllG(o, sender)) 하나)는 0 으로 바꾸지 않는다 — untranslated 로 남음
+  ok  (I-117) 음성: ① 둘러싼 반복 안에서 같은 뿌리를 쓴다(`require(v == 7 || !usedG[k]); usedG[k] = true;`) — 생성기 빈칸 행(usedG)이 있어도 0 으로 보지 않는다(untranslated 로 남음)
+  ok  (I-117) 음성: ①′ 둘러싼 반복 안, 검사 뒤 storage 포인터로 같은 뿌리를 쓴다(`PG storage p = pgG[k]; p.u = true;`) — 생성기 빈칸 행(pgG)이 있어도 0 으로 보지 않는다(untranslated 로 남음)
+  ok  (I-117) 음성: ①″ 둘러싼 반복 안, 검사 뒤 callee 가 같은 뿌리를 쓴다(`_markG(k)` → `cgG[k] = true`) — 생성기 빈칸 행(cgG)이 있어도 0 으로 보지 않는다(untranslated 로 남음)
+  ok  (I-117) 음성: ② 그 자리 전에 같은 뿌리를 쓴다 — 왼쪽이 칸 키로 풀리지 않는 쓰기(`wbG[_pickU(i)] = true`) — 생성기 빈칸 행(wbG)이 있어도 0 으로 보지 않는다(untranslated 로 남음)
+  ok  (I-117) 음성: ③ 같은 뿌리 아래 케이스에 놓인 칸(plG[3])이 있다 — 생성기 빈칸 행(plG)이 있어도 0 으로 보지 않는다(untranslated 로 남음)
+  ok  (I-117) 음성: ④ 경로가 동적 배열 원소를 지난다(`dmG[k][0]` — 빈 배열 읽기는 revert) — 생성기 빈칸 행(dmG)이 있어도 0 으로 보지 않는다(untranslated 로 남음)
+  ok  (I-117) 음성: ⑤ 같은 뿌리 아래 도구 빈칸 행(sG[1].s dynamic_bytes)이 있다 — 생성기 빈칸 행(sG)이 있어도 0 으로 보지 않는다(untranslated 로 남음)
+  ok  (I-116 가) 음성: mock 이 정하는 외부 반환 빈칸(`v == 7 || INV(p).go()`, 비-view 반환)은 0 으로 보지 않는다 — untranslated 로 남음
+  ok  (마) 동적 배열 원소 필드(`linesG[id].closed == false`) — 묶인 index(id = 0)로 원소 칸 linesG[0].closed = false, 다른 원소는 그대로
+  ok  결정성: 같은 함수를 두 번 — z3 기록(ms 제외)·입력 값이 같다
+  ok  결정성(부하 아래): 다른 프로세스 둘이 CPU 를 쓰는 동안에도 claimLike·tribeLike 의 z3 기록·입력 값이 같다
+  ok  locConst: uint x = balL[a]; if (x == 0) return → balL[a] = 1(조기 return 회피, via_local)
+  ok  locMsg: require(x > 100), x = balL[msg.sender] → 101, 기준 B 가 걸침을 본다
+  ok  locPair: require(bal >= amt) — 진입 이름끼리 비교로 풀린다(slot_vs_slot, not_direct 아님)
+  ok  locStraight: x = _getB(a)(갈래 없는 getter) → balL[a] = 51, via_local
+  ok  locReassign: 비교 전 x = 5 재대입 → 풀지 않는다(not_direct, balL[a] 기준점 없음)
+  ok  locCompound: 비교 전 x += 1 복합 대입 → 풀지 않는다(not_direct, balL[a] 기준점 없음)
+  ok  locLoop: 비교 전 같은 반복 안의 x--(검사보다 뒤) → 풀지 않는다(not_direct, balL[a] 기준점 없음)
+  ok  locBranchy: 비교 전 갈래 있는 callee(_getBr)의 마지막 return 을 값 별칭으로 쓰는 → 풀지 않는다(not_direct, balL[a] 기준점 없음)
+  ok  g: 반복 상한 n 은 폭 0 고정(loop_bound)
+  ok  h: 배열 index i 는 폭 0 고정(array_index)
+  ok  cap: require(x > 1000) → x = 1001, w1 [1000,1002] 가 경계를 걸침
+  ok  wb: 조건 앞에서 쓰인 칸(x = x + 5)은 기준점을 정하지 않는다(written_before)
+  ok  mg: 같은 if (t != 0) 을 지나 둘 다 1 이 되던 a·c — 나중 칸 c 를 2 로 옮겨 lk[a]·lk[c] 가 다른 칸(27-39), 유효 케이스
+  ok  mg: 옮긴 칸은 판단 기준 B 위반이 아니다 — 범위 변수면 moved_for_distinct, 아니면 폭 0 고정(여기선 정수 mapping 키라 고정)
+  ok  loopStruct: struct 생성식 P({n: cnt}) 을 지난 반복 상한 cnt 는 폭 0 고정(VERIFY_I-54 지적, 27-31 (다))
+  ok  loopStruct: index 출처가 폭 0 이면 reinstantiate 행이 없다
+  ok  arrExpr: 지역 변수 식(last = m - 1)을 지난 배열 index m 는 폭 0 고정(VERIFY_I-54 지적, 27-31 (다))
+  ok  arrExpr: index 출처가 폭 0 이면 reinstantiate 행이 없다
+  ok  mkey: callee 파라미터를 지난 정수 mapping 키 catOf[u] 는 폭 0 고정(VERIFY_I-54 지적, 27-31 (다))
+  ok  mkey: index 출처가 폭 0 이면 reinstantiate 행이 없다
+  ok  addTok: 대입 왼쪽 index(owned[to][length] = …)와 호출 반환(length = _balOf(to))을 지난 bals[to] 는 폭 0 고정(VERIFY_I-54 지적, 27-31 (다))
+  ok  addTok: index 출처가 폭 0 이면 reinstantiate 행이 없다
+  ok  remTok: 식 안의 호출(last = _balOf(from) - 1)을 지난 bals[from] 는 폭 0 고정(VERIFY_I-54 지적, 27-31 (다))
+  ok  remTok: index 출처가 폭 0 이면 reinstantiate 행이 없다
+  ok  nv: 결과를 쓰는 비-view 외부 호출 minter.mint() → 빈칸 nonview_return
+  ok  ll: 결과를 쓰는 저수준 call → lowlevel_result(빈칸), value 전송은 빈칸 행이 아니다(27-46 — 케이스 unsupported eth_transfer)
+  ok  ll: Walk 가 ETH 전송 call{value: 1} 을 기록(eth_transfer)
+  ok  gl: gasleft() → 빈칸 gasleft
+  ok  wonly: 쓰기만 하는 칸 wo[t] 의 빈칸 행은 write_only(completeness 에서 뺀다)
+  ok  selfBal: address(this).balance 칸 값이 context 에도 실린다(하네스가 대상 잔고를 놓는다)
+  ok  mcopy: memory 복사본 index(sc[l.e])를 진입 키 sc[lk2[id].e] 로 채운다(27-40 (마))
+  ok  mcopy: 엔진이 그 키 입력을 받는다
+  ok  g: 반복 상한 n 의 값은 3(27-40 (바)), 사유는 목록(kinds)
+  ok  feeOnly: require(OWNER_C == msg.sender)(상수 주소) → sender 를 그 주소로(케이스 sender 별칭·IQDebug msg.sender 같은 id)
+  ok  feeOnly: 엔진이 입력을 받는다
+  ok  lenChk: require(vals.length > 4) → 원소 5 개(길이 기준점 5)
+  ok  lenChk: 엔진이 입력을 받는다
+  ok  dep: 고수준 외부 호출의 value 옵션(wt.deposit{value: amt}) → ETH 전송 opt_value
+  ok  zeroSend: callee 파라미터 v 가 이 호출 지점에서 리터럴 0 → ETH 전송 아님
+  ok  nzSend: 같은 callee, v = 파라미터 a → ETH 전송
+  ok  yulSend: Yul call(gas(), to, a, …) → yul_call
+  ok  yulZero: Yul call 의 value 리터럴 0 → 아님
+  ok  kill: selfdestruct(to) → selfdestruct
+  ok  mk: new Kid{value: v}() → new_value
+  ok  mkSalt: new Kid{salt: s, value: v}() → new_value
+  ok  mkZero: new Kid{value: 0}() → 아님
+  ok  mkZeroVia: callee 파라미터 v 가 이 호출 지점에서 리터럴 0 → 아님
+  ok  mkVia: 같은 callee, v = 파라미터 a → new_value
+  ok  mkSaltOnly: new Kid{salt: s}() (value 없음) → 아님
+  ok  gp: 직선 getter 펼치기 — !isPausedG() → pausedG=false, amt > thresholdG()(pure 100) → amt=101, ownerOfG(tid)(지역 반환) == msg.sender → ownersG[tid] = sender
+  ok  gp: 엔진이 입력을 받는다
+  ok  gb: 분기 있는 getter(branchyG)는 펼치지 않는다 — amt 는 기준점 없음
+  ok  arity: xs.length == ys.length 로 묶인 배열은 같은 길이 — xs.length != 0 → 둘 다 원소 1 개
+  ok  arity: 엔진이 입력을 받는다
+  ok  B0: case 하나·variant 없음 형식(build_case 반환이 몸통 하나)
+[memory 필드 별칭 — 쓰기 뒤 끊기]
+  ok  plain: struct 생성식 V(0, epoch) 의 필드 — pts[v.e] → pts[epoch]
+  ok  afterInc: v.e += 1 뒤의 pts[v.e] 는 풀지 않는다
+  ok  afterPP: v.e++ 뒤의 pts[v.e] 는 풀지 않는다
+  ok  copyInc: 쓰기 전 pts[v.a] 는 vs[id].a, 다른 필드 pts[v.e] 는 그대로 vs[id].e
+[빈 칸 code·by 분류]
+  ok  동적 bytes·string 은 IQDebug 입력 형 → ('dynamic_bytes', 'tool')
+  ok  storage 참조 파라미터의 후보 위치가 없다 → ('storage_ref_no_location', 'tool')
+  ok  엔진이 입력을 거부(index_var_range): 디 → ('engine_rejected', 'tool')
+  ok  location 값은 IQDebug 입력 형식이 없다 → ('no_input_format', 'tool')
+  ok  index 가 함수 지역변수라 진입 시점 값이 없다 → ('local_index', 'generator')
+  ok  index 에 함수 호출이 있어 진입 시점에 칸을 정할 → ('call_index', 'generator')
+  ok  index 가 반복 변수다 — 반복 값마다 구체 키로  → ('loop_index', 'generator')
+  ok  mapping 전체 슬롯 — 어떤 키를 쓸지 진입 시점 → ('whole_mapping', 'generator')
+  ok  반복 끝 값(n)을 이 케이스 입력으로 정할 수 없다 → ('loop_bound_unknown', 'generator')
+  ok  반복 키 12 개 중 앞 8 개만 채운다 → ('loop_cap', 'generator')
+  ok  반복 키의 index 가 이 케이스의 칸이 아니다 → ('loop_key_not_case_slot', 'generator')
+  ok  외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 —  → ('ireturn_varying_args', 'tool')
+  ok  컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태 → ('contract_receiver_return', 'tool')
+  ok  정적 배열 원소 10 개 중 앞 8 개만 채운다 → ('static_array_cap', 'generator')
+  ok  internal 대상의 calldata 직접 읽기 —  → ('calldata_read', 'tool')
+  ok  모르는 사유 → (unknown, None)
+[해시 시드와 무관한 케이스 바이트 — I-71]
+  ok  index 변수가 셋 이상(순서가 흔들릴 수 있는 예)
+  ok  케이스 rule_a.index_vars 키 = 이름순
+  ok  엔진 index_vars_info 키도 이름순(engine_api _mark_index_vars)
+  ok  시드 1·2·3·4242 의 케이스 바이트가 모두 같다
+[값이 소스로 정해지는 immutable — I-75]
+  ok  상수식 immutable fixedRate = 21 (const_expr)
+  ok  address(this) immutable selfAddr → self
+  ok  생성자 대입(단일·튜플) immutable 은 들지 않는다
+  ok  useSelf: selfAddr 는 엔진 입력 칸(상수식 아님)
+  ok  useSelf: selfAddr 칸 값 = self(배포 주소), IQDebug id 1
+  ok  useRate: 상수식 immutable fixedRate 는 엔진 입력 칸이 아니다(constant)
+[미구현 internal 호출 = 빈칸 사유 — I-106]
+  ok  useCash: 미구현 _cash() → 빈칸 사유 unimplemented_call(by tool), 쓰기 전용 아님
+  ok  useHook: 미구현 _hook() → 빈칸 사유 unimplemented_call(by tool), 쓰기 전용 아님
+  ok  useThis: 미구현 this.extCash() → 빈칸 사유 unimplemented_call(by tool), 쓰기 전용 아님
+  ok  viaThisImpl: this.pubCash() 안의 미구현 _cash() → 빈칸 사유 unimplemented_call
+  ok  plain: 미구현 호출이 없으면 그 사유가 없다
+[internal 대상의 calldata 직접 읽기 = 빈칸 사유 — I-120]
+  ok  _offs: internal 대상 본문의 Yul calldataload → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  _viaHelper: private 대상이 부르는 내부 함수의 Yul calldatasize → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  _sigOf: internal 대상의 msg.sig → 빈칸 사유 calldata_read(by tool), 쓰기 전용 아님 — 케이스 partial
+  ok  extOffs: external 대상은 calldata 가 파라미터로 정해진다 — calldata_read 빈칸이 없다
+  ok  pubCallsInternal: public 대상이 부르는 internal 함수의 calldataload 도 대상의 calldata — calldata_read 빈칸이 없다
+  ok  _viaThis: this.f() 본문의 calldata 는 그 호출이 만든 것(다른 실행 맥락) — calldata_read 빈칸이 없다
+[호출 자리 치환·bool 조건 사슬 callee — I-120]
+  ok  (A) burnFrom: onlyNB(_msgSender()) 의 검사 = bl[msg.sender] 기준점(거짓), onlyNB(account) 의 검사 = bl[who] — 둘 다
+  ok  (A) burnFrom: 케이스 bl[sender] = false·bl[a1] = false(둘 다 검사 통과 쪽)
+  ok  (A) burnSelf(음성): 한 번만 부르면 그대로 bl[who] 하나 — bl[msg.sender] 기준점이 없다
+  ok  (B) draw: require(_exists(id)) → proj[id] > 0 통과 쪽 (값 1)
+  ok  (B) draw: z3 untranslated 에 branchy_call 이 없다
+  ok  (B) drawRev: if (!_exists(id)) revert → proj[id] > 0 통과 쪽 (값 1)
+  ok  (B) drawRev: z3 untranslated 에 branchy_call 이 없다
+  ok  (B) drawClosed: require(_closed(id)) — `if (endT[id] > 5) return false; return true;` → endT[id] <= 5 (값 5)
+  ok  (B) peek(음성): 반환값이 검사에 쓰이지 않으면(return _exists(id)) callee 의 if 는 기준점을 정하지 않는다(조기 return 회피 아님)
+  ok  (B) drawLocal(음성): 지역 선언이 낀 callee 는 조건 사슬이 아니다 — 예전처럼 if-return 회피(진리 거짓)
+[d2-b.17 — IFace() 키 맞추기·반복 판정 별칭·자기 캐스트 호출]
+  ok  (27-66 가) 생성기 키 = 엔진 칸 키 IT().decimals()
+  ok  (27-66 가·나) 반복 안 callee 지역 별칭(v = u, u = us[i])을 따라 IT().decimals()·v.underlying() 는 비운다(ireturn_varying_args)
+  ok  (27-66) loopCallRecv: 엔진이 입력을 받는다
+  ok  (27-66) 음성: 반복 밖 IT().decimals() 는 값 하나(채움)
+  ok  (D2-47·27-66 다) 자기 캐스트 IP(address(this)).pay(5) — IReturn 칸·외부 호출 기록 없음, 본문이 읽는 bal 이 칸
+  ok  (D2-47) selfPay: 엔진이 입력을 받는다
+[d2-b.18 — 이름 없는 파라미터는 위치로]
+  ok  (d2-b.18) params 4 행 = 시그니처의 수·순서·타입(이름 없는 셋이 합쳐지지 않음)
+  ok  (d2-b.18) 이름 있는 a 는 값이 있고, 이름 없는 셋은 값·fields 가 없다(타입 기본값)
+  ok  (d2-b.18) 엔진이 입력을 받는다
+[d2-b.20 — slot_check 은 값이 정해진 상태변수를 빼고 센다]
+  ok  (d2-b.20) AST 는 상수식 immutable dead 를 읽는다(뺄 대상이 걸음에 있음 — constant LIM 은 걸음이 원래 읽기로 세지 않는다)
+  ok  (d2-b.20) 엔진 칸 그대로면 ast_only 없음 — constant LIM·상수식 immutable dead 는 빠진다
+  ok  (d2-b.20) 입력 칸인 immutable me 칸을 빼면 ast_only 로 드러난다
+  ok  (d2-b.20) 입력 칸인 immutable boss 칸을 빼면 ast_only 로 드러난다
+
+PASSED

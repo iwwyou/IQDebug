@@ -1,0 +1,176 @@
+{
+ "tool": "verify-session independent labels",
+ "evidence": "reviews/runlogs/B-2026-12-15-55/tv9_evidence/evidence.json sha256 9c0a7aedeaec",
+ "rules": "baselines/harness/stop_causes.py 분류표(stop-causes-4)와 판정 기준 보충 (가)–(마). 케이스가 채운 외부 반환은 입력, 빈 외부 반환·컨트랙트 타입 수신자(contract_receiver_return)를 mock 기본값이 정한 것·수신자 동작(ETH·mock·코드 유무)은 ②, 저장·파라미터 빈칸이나 케이스가 표현 못 하는 칸은 ⑧. Governor state()·Aave getFlags 비트 풀기 같은 저장값 조합 함수는 ③. 고정소수점·SafeMath 류 라이브러리 안 범위 검사는 ①b(ReplicationMath·Tribe 선례). 기준점이 잡지 않은 단일 입력 검사는 ⑧ 로 두고 결함 여부를 따로 적는다. 판정 전에 baseline 판정 파일을 열지 않았다.",
+ "scope": "n_to_judge 21 (tv9, d2-b.19, jsonl 13c1e35913d3, manifest 03f6e68d9338). 판정 전에 baseline 판정 파일을 열지 않았다. 판례는 labels_*_final 기준.",
+ "labels": [
+  {
+   "i": 0,
+   "fn": "AccessControl.grantRole",
+   "function_id": "AccessControl_c7635bbf::AccessControl.grantRole(bytes32,address)",
+   "revert_location_id": "access/AccessControl.sol:1069:349",
+   "class": "⑧",
+   "why": "_checkRole missing role — _roles[getRoleAdmin(role)].members[_msgSender()] 빈칸(call_index, generator)(AccessControl 판례)"
+  },
+  {
+   "i": 1,
+   "fn": "ArthPool.borrow",
+   "function_id": "ArthPool_bebc77b4::ArthPool.borrow(uint256)",
+   "revert_location_id": "Arth/Pools/ArthPool.sol:3928:64",
+   "class": "⑧",
+   "why": "hasRole(_AMO_ROLE, _msgSender()) — _roles[_AMO_ROLE].members[_msgSender()] 빈칸(call_index, generator)이라 0"
+  },
+  {
+   "i": 2,
+   "fn": "Asset.markAsRedeemed",
+   "function_id": "Asset_0064a1bb::Asset.markAsRedeemed(uint256)",
+   "revert_location_id": "ERC721/ERC721.sol:780:73",
+   "class": "⑧",
+   "why": "ERC721.ownerOf 의 require(owner != address(0)) — _owners[tokenId] 칸이 케이스에 없다(sload 34 케이스 밖, unfilled 에도 없음, full). 대신 Ownable 상태변수 owner 칸이 들어 있다 — 결함 후보(이름 가로채기 의심, 구현 세션 진단 중). 멈춤 자체는 케이스가 그 칸을 두지 않아서"
+  },
+  {
+   "i": 3,
+   "fn": "CErc20Delegator.balanceOf",
+   "function_id": "CErc20Delegator_b72f0db4::CErc20Delegator.balanceOf(address)",
+   "revert_location_id": "CErc20Delegator.sol:5232:31",
+   "class": "⑧",
+   "why": "delegateToViewImplementation: staticcall 결과 빈칸(lowlevel_result)·implementation 케이스 밖 → 빈 반환 → abi.decode revert(CErc20Delegator 판례)"
+  },
+  {
+   "i": 4,
+   "fn": "CEther.repayBorrow",
+   "function_id": "CEther_7064be0a::CEther.repayBorrow()",
+   "revert_location_id": "CToken.sol:13274:47",
+   "class": "②",
+   "why": "RepayBorrowComptrollerRejection — comptroller.repayBorrowAllowed() 컨트랙트 타입 수신자 반환(contract_receiver_return)을 mock 이 정함(mintFresh 판례)"
+  },
+  {
+   "i": 5,
+   "fn": "CompoundLens.getAccountLimits",
+   "function_id": "CompoundLens_abf584a1::CompoundLens.getAccountLimits(contract ComptrollerLensInterface,address)",
+   "revert_location_id": "Lens/CompoundLens.sol:6738:23",
+   "class": "⑧",
+   "why": "require(errorCode == 0) — errorCode 는 채운 외부 반환 getAccountLiquidity()[0] = 10. 단일 입력 대 상수 검사를 생성기가 기준점으로 잡지 않음(튜플 분해, 27-65 형태 기반 인식 한계; conduit 판례)"
+  },
+  {
+   "i": 6,
+   "fn": "ConsiderationInternal._callProxy",
+   "function_id": "ConsiderationInternal_1aec7f11::ConsiderationInternal._callProxy(address,address,bytes)",
+   "revert_location_id": "lib/ConsiderationInternal.sol:48522:35",
+   "class": "①a",
+   "why": "implementation() != _REQUIRED_PROXY_IMPLEMENTATION — 채운 외부 반환(a5)과 케이스 상태값(a4) 두 입력 사이 같음 관계"
+  },
+  {
+   "i": 7,
+   "fn": "ConsiderationPure._assertValidBasicOrderParameterOffsets",
+   "function_id": "ConsiderationPure_ff30358e::ConsiderationPure._assertValidBasicOrderParameterOffsets()",
+   "revert_location_id": "lib/ConsiderationPure.sol:28961:43",
+   "class": "⑧",
+   "why": "_assertValidBasicOrderParameterOffsets — calldataload 칸 없음(calldata_read)(14-24 판례)"
+  },
+  {
+   "i": 8,
+   "fn": "DepositSecurityModule.depositBufferedEther",
+   "function_id": "DepositSecurityModule_22b6e88d::DepositSecurityModule.depositBufferedEther(bytes32,uint256,uint256,bytes32,struct DepositSecurityModule.Signature[])",
+   "revert_location_id": "DepositSecurityModule.sol:9222:66",
+   "class": "①a",
+   "why": "require(depositRoot == onchainDepositRoot) — 파라미터 depositRoot(0x11…)와 채운 외부 반환 get_deposit_root(0x1a…) 두 입력 관계"
+  },
+  {
+   "i": 9,
+   "fn": "Genesis._distributeToUniswapPair",
+   "function_id": "Genesis_95428455::Genesis._distributeToUniswapPair(address,uint256)",
+   "revert_location_id": "Genesis/Genesis.sol:7272:292",
+   "class": "②",
+   "why": "_ROUTER.addLiquidityETH{value: amount} — ETH 보내기(eth_transfer)"
+  },
+  {
+   "i": 10,
+   "fn": "Governable.claimGovernance",
+   "function_id": "Governable_62faa128::Governable.claimGovernance()",
+   "revert_location_id": "Governable.sol:2712:127",
+   "class": "⑧",
+   "why": "require(msg.sender == _pendingGovernor()) — Yul .slot 저장 위치(unsupported yul, sload 케이스 밖)(Yul storage 판례)"
+  },
+  {
+   "i": 11,
+   "fn": "Governable.transferGovernance",
+   "function_id": "Governable_62faa128::Governable.transferGovernance(address)",
+   "revert_location_id": "Governable.sol:1476:51",
+   "class": "⑧",
+   "why": "require(isGovernor()) — governor 는 Yul .slot 저장 위치(unsupported yul)(Yul storage 판례)"
+  },
+  {
+   "i": 12,
+   "fn": "IncentiveController.getBuyIncentive",
+   "function_id": "IncentiveController_473f4e73::IncentiveController.getBuyIncentive(uint256)",
+   "revert_location_id": "utils/math/SafeMath.sol:1557:12",
+   "class": "①b",
+   "why": "SafeMath.sub panic 0x11 — 채운 외부 반환(decimals·getReserves, 보충 (가))으로 계산한 값 사이 뺄셈 넘침(tv7 IncentiveController 판례)"
+  },
+  {
+   "i": 13,
+   "fn": "MigratableFarmBSC.getReward",
+   "function_id": "MigratableFarmBSC_fe919443::MigratableFarmBSC.getReward()",
+   "revert_location_id": "Staking/MigratableFarmBSC.sol:14794:123",
+   "class": "②",
+   "why": "retroCatchUp: rewardRate0·rewardsDuration·(n+1) <= balance0 — balance0 = rewardsToken0.balanceOf() 빈칸(contract_receiver_return) mock 반환(MigratableFarmBSC 판례)"
+  },
+  {
+   "i": 14,
+   "fn": "Payments.claimAllAvailableTokens",
+   "function_id": "Payments_cdfa9f0b::Payments.claimAllAvailableTokens(uint256[])",
+   "revert_location_id": "Payments.sol:12377:87",
+   "class": "①a",
+   "why": "require(claimableAmount > 0) — claimableAmount 는 저장된 지급 일정과 시각으로 계산한 값(0). 산술을 거친 저장값·시각 관계(Payments.claimAvailableTokenAmounts 판례)"
+  },
+  {
+   "i": 15,
+   "fn": "PrimitiveEngine.create",
+   "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.create(uint256,uint64,uint32,uint256,uint256,bytes)",
+   "revert_location_id": "PrimitiveEngine.sol:5653:25",
+   "class": "①a",
+   "why": "PoolExpiredError — 파라미터 maturity 와 block.timestamp 비교(PrimitiveEngine.allocate 판례: 입력과 시각 비교)"
+  },
+  {
+   "i": 16,
+   "fn": "PrimitiveEngine.deposit",
+   "function_id": "PrimitiveEngine_58facc56::PrimitiveEngine.deposit(address,uint256,uint256,bytes)",
+   "revert_location_id": "PrimitiveEngine.sol:3133:52",
+   "class": "②",
+   "why": "RiskyBalanceError — balanceRisky() 의 risky.staticcall 결과(lowlevel_result)를 mock 이 정함(checkRiskyBalance 판례)"
+  },
+  {
+   "i": 17,
+   "fn": "MooMonsterTimelock.setPendingAdmin",
+   "function_id": "TImelock_5bf4f8b4::MooMonsterTimelock.setPendingAdmin(address)",
+   "revert_location_id": "TImelock.sol:2172:120",
+   "class": "⑧",
+   "why": "require(msg.sender == address(this)) — 단일 입력(msg.sender) 대 상수(this) 검사를 생성기가 기준점으로 잡지 않음(conduit 판례와 같은 꼴)"
+  },
+  {
+   "i": 18,
+   "fn": "UniswapV2Pair.swap",
+   "function_id": "UniswapV2Pair_3506098a::UniswapV2Pair.swap(uint256,uint256,address)",
+   "revert_location_id": "UniswapV2Pair.sol:6138:109",
+   "class": "①b",
+   "why": "K 검사 식의 balance0Adjusted − balance1Adjusted panic 0x11 — 채운 외부 반환 balanceOf(60·70)로 계산한 값 사이 뺄셈 넘침. 암묵 산술"
+  },
+  {
+   "i": 19,
+   "fn": "TestNFT.createFromERC20",
+   "function_id": "mynft_f11b0ff6::TestNFT.createFromERC20(address,uint256)",
+   "revert_location_id": "ERC721.sol:5532:58",
+   "class": "⑧",
+   "why": "_mint 의 require(!_exists(tokenId)) — 케이스가 _owners[tokenId] 를 a3 로 채워 이미 있는 토큰. 단일 칸 대 0 검사를 생성기가 기준점으로 잡지 않음(함수 _exists 를 거침)"
+  },
+  {
+   "i": 20,
+   "fn": "zAuctionAccountant.Withdraw",
+   "function_id": "zAuctionAccountant_72b76f9b::zAuctionAccountant.Withdraw(uint256)",
+   "revert_location_id": "zAuctionAccountant.sol:1240:36",
+   "class": "②",
+   "why": "payable(msg.sender).transfer(amount) — ETH 보내기(eth_transfer)"
+  }
+ ]
+}

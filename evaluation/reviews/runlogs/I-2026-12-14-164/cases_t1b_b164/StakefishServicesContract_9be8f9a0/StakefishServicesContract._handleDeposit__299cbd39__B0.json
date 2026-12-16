@@ -1,0 +1,285 @@
+{
+ "case_id": "StakefishServicesContract_9be8f9a0::StakefishServicesContract._handleDeposit(address)#B0",
+ "case_kind": "B0",
+ "definition_id": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26|Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishServicesContract.sol|StakefishServicesContract|9434:503:0",
+ "target": "Runtime_Vеrification-stakefish_ethereum_staking_audit_report/eth2-validation-services-contract-d91928f3a270f6115831fe3a21a69eb98bf57b26/contracts/StakefishServicesContract.sol",
+ "file": "norm_sources/StakefishServicesContract_9be8f9a0/StakefishServicesContract.sol",
+ "contract": "StakefishServicesContract",
+ "function": "_handleDeposit",
+ "sig": "_handleDeposit(address)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "msg.value": 0,
+  "address(this).balance": 10
+ },
+ "params": [
+  {
+   "name": "depositor",
+   "type": "address",
+   "value": "a1"
+  }
+ ],
+ "state": [
+  {
+   "path": "_totalDeposits",
+   "slot": "_totalDeposits",
+   "value": 20,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "_deposits[a1]",
+   "index_sources": [
+    "depositor"
+   ],
+   "slot": "_deposits[depositor]",
+   "value": 30,
+   "storage": {
+    "slot": "0x0121fc7a044bc5a1f5d713cea95662443d3bc2ec87bf4710110f41c204089f55",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "recipient.call",
+   "reason": "저수준 호출 결과 — 입력 칸이 없다(⊤)",
+   "code": "lowlevel_result",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "_totalDeposits",
+    "center": 20,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "_deposits[depositor]",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "depositor": {
+   "t": "address",
+   "id": 65537
+  },
+  "address(this).balance": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "msg.value": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "_totalDeposits": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "_deposits[depositor]": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.20",
+  "centers": {},
+  "conflicts": [],
+  "unmatched": 3,
+  "unmatched_why": {
+   "context_fixed": 1,
+   "not_direct": 2
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 0,
+   "soft_sat": 0,
+   "changed": [],
+   "untranslated": [
+    {
+     "why": [
+      "local_written",
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "libraries/Address.sol",
+      "line": 57,
+      "src": "libraries/Address.sol:368:73"
+     }
+    },
+    {
+     "why": [
+      "call"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "libraries/Address.sol",
+      "line": 60,
+      "src": "libraries/Address.sol:514:78"
+     }
+    }
+   ],
+   "arith": {
+    "total": 4,
+    "unresolved": 4,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 0
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "depositor": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.20",
+  "engine_commit": "51cdbe019493fae8f7471ab0cdd8c834363131b1+dirty",
+  "slot_fingerprint": "47d0608f3ddea014",
+  "source_sha256": {
+   "StakefishServicesContract.sol": "8bf4fe7a1474b409900c7c2eefc2d94d200182d1ee59d51ef19186d7544f6886",
+   "interfaces/IStakefishServicesContract.sol": "9000349aec847d6982e0999f0c7ea34481bfc558307b8fba914147cc1b5c0c4c",
+   "interfaces/deposit_contract.sol": "4d687719e520a4ec33fca5b149831bfb30971f063d9359bab41610cd3f708591",
+   "libraries/Address.sol": "ed2ab04799cae805c8d11bde0767ec68089e403d95dbddbf81985130f46db9af"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 2,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "eth_transfer"
+ ],
+ "eth_transfer": [
+  [
+   "call_value",
+   "recipient.call{value: amount}"
+  ]
+ ],
+ "unsupported_reason": "eth_transfer"
+}

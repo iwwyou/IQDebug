@@ -1,0 +1,711 @@
+{
+ "case_id": "CEther_7064be0a::CEther.borrow(uint256)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CEther.sol|CEther|980:129:0",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CEther.sol",
+ "file": "norm_sources/CEther_7064be0a/CEther.sol",
+ "contract": "CEther",
+ "function": "borrow",
+ "sig": "borrow(uint256)",
+ "tier": "T1",
+ "visibility": "external",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  },
+  "a2": {
+   "hex": "0x0000000000000000000000000000000000010002",
+   "id": 65538
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000,
+  "msg.value": 0,
+  "address(this).balance": 20
+ },
+ "params": [
+  {
+   "name": "borrowAmount",
+   "type": "uint256",
+   "value": 10
+  }
+ ],
+ "state": [
+  {
+   "path": "_notEntered",
+   "slot": "_notEntered",
+   "value": true,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "offset": 0,
+    "type": "bool",
+    "bytes": 1,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "comptroller",
+   "slot": "comptroller",
+   "value": "a1",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+    "offset": 0,
+    "type": "contract ComptrollerInterface",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "interestRateModel",
+   "slot": "interestRateModel",
+   "value": "a2",
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000006",
+    "offset": 0,
+    "type": "contract InterestRateModel",
+    "bytes": 20,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "reserveFactorMantissa",
+   "slot": "reserveFactorMantissa",
+   "value": 30,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "accrualBlockNumber",
+   "slot": "accrualBlockNumber",
+   "value": 17999999,
+   "storage": {
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "borrowIndex",
+   "slot": "borrowIndex",
+   "value": 40,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalBorrows",
+   "slot": "totalBorrows",
+   "value": 50,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "totalReserves",
+   "slot": "totalReserves",
+   "value": 60,
+   "storage": {
+    "slot": "0x000000000000000000000000000000000000000000000000000000000000000c",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "accountBorrows[sender].principal",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "accountBorrows[payable(msg.sender)].principal",
+   "value": 1,
+   "storage": {
+    "slot": "0x0dd9ffe6e7da5dbd455a04a675bc8481508f69983fcd64d38126d1b362a3db0a",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "accountBorrows[sender].interestIndex",
+   "index_sources": [
+    "msg.sender"
+   ],
+   "slot": "accountBorrows[payable(msg.sender)].interestIndex",
+   "value": 70,
+   "storage": {
+    "slot": "0x0dd9ffe6e7da5dbd455a04a675bc8481508f69983fcd64d38126d1b362a3db0b",
+    "offset": 0,
+    "type": "uint256",
+    "bytes": 32,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [
+  {
+   "slot": "interestRateModel.getBorrowRate()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, InterestRateModel.getBorrowRate view)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  },
+  {
+   "slot": "comptroller.borrowAllowed()",
+   "reason": "컨트랙트 타입 수신자의 외부 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(⊤, ComptrollerInterface.borrowAllowed nonpayable)",
+   "code": "contract_receiver_return",
+   "by": "tool"
+  }
+ ],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "borrowAmount",
+    "center": 10,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "reserveFactorMantissa",
+    "center": 30,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "accrualBlockNumber",
+    "center": 17999999,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      17999998,
+      18000000
+     ],
+     "2": [
+      17999997,
+      18000001
+     ],
+     "3": [
+      17999996,
+      18000002
+     ],
+     "4": [
+      17999995,
+      18000003
+     ],
+     "5": [
+      17999994,
+      18000004
+     ]
+    }
+   },
+   {
+    "slot": "borrowIndex",
+    "center": 40,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "totalBorrows",
+    "center": 50,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "totalReserves",
+    "center": 60,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "accountBorrows[payable(msg.sender)].principal",
+    "center": 1,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      0,
+      2
+     ],
+     "2": [
+      0,
+      4
+     ],
+     "3": [
+      0,
+      6
+     ],
+     "4": [
+      0,
+      8
+     ],
+     "5": [
+      0,
+      10
+     ]
+    },
+    "boundary": {
+     "op": "==",
+     "c": 0,
+     "kind": "IfStatement",
+     "branch": "return",
+     "where": {
+      "file": "CToken.sol",
+      "line": 259,
+      "src": "CToken.sol:5233:68"
+     },
+     "crosses_w1": true
+    }
+   },
+   {
+    "slot": "accountBorrows[payable(msg.sender)].interestIndex",
+    "center": 70,
+    "signed": false,
+    "bits": 256,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   }
+  ],
+  "index_fixed": [],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 1,
+   "violations": [],
+   "z3_changed": [
+    {
+     "slot": "accrualBlockNumber",
+     "center": 17999999,
+     "op": "==",
+     "c": 18000000
+    }
+   ]
+  }
+ },
+ "iqdebug": {
+  "borrowAmount": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "address(this).balance": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "msg.sender": {
+   "t": "address",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "msg.value": {
+   "t": "interval",
+   "lo": "0",
+   "hi": "0"
+  },
+  "_notEntered": {
+   "t": "bool",
+   "v": "true"
+  },
+  "comptroller": {
+   "t": "address",
+   "id": 65537
+  },
+  "interestRateModel": {
+   "t": "address",
+   "id": 65538
+  },
+  "reserveFactorMantissa": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "accrualBlockNumber": {
+   "t": "interval",
+   "lo": "17999999",
+   "hi": "17999999"
+  },
+  "borrowIndex": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "totalBorrows": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "totalReserves": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "accountBorrows[payable(msg.sender)].principal": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "accountBorrows[payable(msg.sender)].interestIndex": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.20",
+  "centers": {
+   "_notEntered": {
+    "kind": "require",
+    "branch": "check",
+    "where": {
+     "file": "CToken.sol",
+     "line": 1196,
+     "src": "CToken.sol:23792:34"
+    },
+    "truth": true
+   },
+   "accrualBlockNumber": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "CToken.sol",
+     "line": 333,
+     "src": "CToken.sol:6628:91"
+    },
+    "via_local": true,
+    "context_const": "block.number",
+    "op": "==",
+    "c": 18000000,
+    "truth": false
+   },
+   "accountBorrows[payable(msg.sender)].principal": {
+    "kind": "IfStatement",
+    "branch": "return",
+    "where": {
+     "file": "CToken.sol",
+     "line": 259,
+     "src": "CToken.sol:5233:68"
+    },
+    "via_local": true,
+    "op": "==",
+    "c": 0,
+    "truth": false
+   }
+  },
+  "conflicts": [],
+  "unmatched": 5,
+  "unmatched_why": {
+   "not_direct": 4,
+   "written_before": 1
+  },
+  "early_return": 2,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "changed",
+   "soft_total": 4,
+   "soft_sat": 4,
+   "changed": [
+    {
+     "slot": "accrualBlockNumber",
+     "from": 18000001,
+     "to": 17999999
+    }
+   ],
+   "untranslated": [
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "require",
+     "where": {
+      "file": "CToken.sol",
+      "line": 345,
+      "src": "CToken.sol:7011:84"
+     }
+    },
+    {
+     "why": [
+      "branchy_call"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "CToken.sol",
+      "line": 569,
+      "src": "CToken.sol:11252:89"
+     }
+    },
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "CToken.sol",
+      "line": 584,
+      "src": "CToken.sol:11589:85"
+     }
+    },
+    {
+     "why": [
+      "written_before"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "CToken.sol",
+      "line": 589,
+      "src": "CToken.sol:11685:98"
+     }
+    },
+    {
+     "why": [
+      "not_slot"
+     ],
+     "kind": "IfStatement",
+     "where": {
+      "file": "CToken.sol",
+      "line": 594,
+      "src": "CToken.sol:11794:91"
+     }
+    }
+   ],
+   "arith": {
+    "total": 7,
+    "unresolved": 6,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 9
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "msg.sender": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "unsupported",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.20",
+  "engine_commit": "51cdbe019493fae8f7471ab0cdd8c834363131b1+dirty",
+  "slot_fingerprint": "a160a7a0c1328b03",
+  "source_sha256": {
+   "CEther.sol": "f59f23dff247090edf75b11c24b000336768bd02539f83aae983ff32952b8cd7",
+   "CToken.sol": "c164ece7cb836ff73d10619a0421291fbafcaacaa6c9a7080b08c150e10d9a7e",
+   "CTokenInterfaces.sol": "79074fca0a0cac8562c7e1f58955cd83868b910cb501ca087a7ea7b9d66973c4",
+   "ComptrollerInterface.sol": "a1925546b30c19268eae8415064157e96df7934bb0644636bf2f93dc4268da53",
+   "EIP20Interface.sol": "3497810408c4e69001342543eb04c0ad85b7be513e57b123bc5ca778569e30f7",
+   "EIP20NonStandardInterface.sol": "a85637ccae29646451c6736c48077329f4e9be2d983403beb482b9acd1221190",
+   "ErrorReporter.sol": "5422b15627d16426a2b1af512734d80c1b200e0d3781978425a8bc0a149aff80",
+   "ExponentialNoError.sol": "f48d0e507e01f7de71ece7e10853c968ecbd62f930ffbe320628d558ae503788",
+   "InterestRateModel.sol": "676dc864c66bdcf236cd5fe443bf0ce70977ee65dd27bcca1c02dbf238f95808"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 10,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ },
+ "unsupported_reasons": [
+  "eth_transfer"
+ ],
+ "eth_transfer": [
+  [
+   "transfer",
+   "to.transfer(amount)"
+  ]
+ ],
+ "unsupported_reason": "eth_transfer"
+}

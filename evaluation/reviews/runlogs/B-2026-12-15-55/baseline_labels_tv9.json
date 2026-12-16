@@ -1,0 +1,219 @@
+{
+ "tool": "stop-causes-4",
+ "run": "tv9",
+ "evidence_sha256_12": "9c0a7aedeaec",
+ "by": "baseline",
+ "scope": "n_to_judge 21 (튜닝 묶음 9 새 함수 전부)",
+ "labels": {
+  "AccessControl_c7635bbf::AccessControl.grantRole(bytes32,address)#B0": {
+   "class": "⑧",
+   "why": "onlyRole(getRoleAdmin(role)) → _checkRole: _roles[getRoleAdmin(role)].members[msg.sender] 칸이 빈칸(call_index, 생성기)이라 0 → missing role. 저장 칸 빈칸(판정 기준 보충 (다), tv8 AccessControl.grantRole 과 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "loc": "access/AccessControl.sol:1069:349"
+   }
+  },
+  "ArthPool_bebc77b4::ArthPool.borrow(uint256)#B0": {
+   "class": "⑧",
+   "why": "onlyAMOS 의 require(hasRole(_AMO_ROLE, _msgSender())): _roles[_AMO_ROLE].members[_msgSender()] 칸이 빈칸(call_index, 생성기 — 키가 _msgSender() 호출을 거침)이라 sload 0 → forbidden. 저장 칸 빈칸(판정 기준 보충 (다), #0 과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ArthPool: forbidden",
+    "loc": "Arth/Pools/ArthPool.sol:3928:64"
+   }
+  },
+  "Asset_0064a1bb::Asset.markAsRedeemed(uint256)#B0": {
+   "class": "⑧",
+   "why": "ownerOf(tokenId) 의 require(owner != address(0)): 지역변수 owner = _owners[10] 인데 케이스에 _owners[tokenId] 칸이 없고(sload ERC721.sol 34 줄 0, in_case false), 대신 Ownable 의 상태변수 owner(slot 8) 칸이 a1 로 들어 있다. completeness full·빈칸 0 — 칸 도출이 상속 상태변수와 같은 이름의 callee 지역변수에 가려 읽는 칸을 빠뜨린 것으로 보인다(새 결함 종류 후보, 교환 뒤 따로 보고). 멈춤은 케이스가 그 칸을 갖지 못한 탓이라 저장 칸 누락(판정 기준 보충 (다), tv6 TimeLock.release 의 '케이스 full 인데 칸 없음' 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ERC721: owner query for nonexistent token",
+    "loc": "ERC721/ERC721.sol:780:73"
+   }
+  },
+  "CErc20Delegator_b72f0db4::CErc20Delegator.balanceOf(address)#B0": {
+   "class": "⑧",
+   "why": "delegateToViewImplementation: address(this).staticcall 결과가 빈칸(lowlevel_result, tool), 그 안에서 읽는 implementation 칸이 케이스 밖(sload 438 줄 0, in_case false) → 빈 반환 → abi.decode(data, (uint)) revert. 케이스가 표현하지 못하는 칸(자기 자신 저수준 호출 안 저장 칸, 판정 기준 보충 (다), tv8 CErc20Delegator.borrowRatePerBlock 과 같은 판정). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CErc20Delegator.sol:5232:31"
+   }
+  },
+  "CEther_7064be0a::CEther.repayBorrow()#B0": {
+   "class": "②",
+   "why": "repayBorrowFresh: comptroller.repayBorrowAllowed() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 ≠ 0 → RepayBorrowComptrollerRejection — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv8 CEther.mint 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:13274:47"
+   }
+  },
+  "CompoundLens_abf584a1::CompoundLens.getAccountLimits(contract ComptrollerLensInterface,address)#B0": {
+   "class": "⑧",
+   "why": "require(errorCode == 0): errorCode = comptroller.getAccountLiquidity()[0] 은 케이스가 채운 외부 반환 10(판정 기준 보충 (가) — 입력)이다. 생성기가 이 외부 반환 같음 검사를 기준점으로 맞추지 않음 — 생성기가 기준점을 잡지 않은 단일 입력 검사(tv4 Pool.dropReserve 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Lens/CompoundLens.sol:6738:23"
+   }
+  },
+  "ConsiderationInternal_1aec7f11::ConsiderationInternal._callProxy(address,address,bytes)#B0": {
+   "class": "①a",
+   "why": "ProxyInterface(proxy).implementation() != _REQUIRED_PROXY_IMPLEMENTATION: 왼쪽은 케이스가 채운 외부 반환 a5(판정 기준 보충 (가) — 입력, mock 이 그대로 돌려줌 sload 0x10005), 오른쪽은 저장 입력 a4 — 두 입력의 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternal.sol:48522:35"
+   }
+  },
+  "ConsiderationPure_ff30358e::ConsiderationPure._assertValidBasicOrderParameterOffsets()#B0": {
+   "class": "⑦",
+   "why": "assembly 로 calldataload(0x04)==0x20·calldataload(0x224)==0x240 등 원래 외부 입구 fulfillBasicOrder 의 calldata 배치를 검사한다. internal 대상이라 하네스 감싸개로 부르므로 calldata 배치가 달라 거짓 — 원인은 입력이 아니라 하네스의 호출 방식이다(t1b ConsiderationInternal._prepareBasicFulfillmentFromCalldata 와 같은 검사·같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationPure.sol:28961:43"
+   }
+  },
+  "DepositSecurityModule_22b6e88d::DepositSecurityModule.depositBufferedEther(bytes32,uint256,uint256,bytes32,struct DepositSecurityModule.Signature[])#B0": {
+   "class": "①a",
+   "why": "require(depositRoot == onchainDepositRoot): depositRoot 는 파라미터 0x11…, onchainDepositRoot 는 케이스가 채운 외부 반환 get_deposit_root() 0x1a…(판정 기준 보충 (가) — 입력) — 두 입력의 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "deposit root changed",
+    "loc": "DepositSecurityModule.sol:9222:66"
+   }
+  },
+  "Genesis_95428455::Genesis._distributeToUniswapPair(address,uint256)#B0": {
+   "class": "②",
+   "why": "_ROUTER.addLiquidityETH{value: amount 10}: 대상 ETH 잔고가 없어 value 를 보내지 못함 — ETH 보내기(케이스 unsupported eth_transfer, tv8 Genesis._distributeToWETHPool 과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Genesis/Genesis.sol:7272:292"
+   }
+  },
+  "Governable_62faa128::Governable.claimGovernance()#B0": {
+   "class": "⑧",
+   "why": "require(msg.sender == _pendingGovernor()): _pendingGovernor() 가 assembly sload(pendingGovernorPosition)(Yul 로 읽는 이름 있는 저장 칸)라 케이스 밖(sload 73 줄 0, in_case false) — 케이스가 표현하지 못하는 칸(판정 기준 보충 (다), tv8 MixOracle onlyGovernor 판정과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Only the pending Governor can complete the claim",
+    "loc": "Governable.sol:2712:127"
+   }
+  },
+  "Governable_62faa128::Governable.transferGovernance(address)#B0": {
+   "class": "⑧",
+   "why": "onlyGovernor 의 require(isGovernor()): _governor() 가 assembly sload(governorPosition)라 케이스 밖(sload 59 줄 0, in_case false) → msg.sender 와 같지 않음 — 케이스가 표현하지 못하는 칸(판정 기준 보충 (다), #10 과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Caller is not the Governor",
+    "loc": "Governable.sol:1476:51"
+   }
+  },
+  "IncentiveController_473f4e73::IncentiveController.getBuyIncentive(uint256)#B0": {
+   "class": "①b",
+   "why": "SafeMath.sub 의 a − b panic 0x11: 피연산자는 케이스가 채운 외부 반환(getReserves·가격·decimals, 판정 기준 보충 (가))과 저장값 targetPrice 에서 계산한 가격 편차라 입력 산술의 넘침(tv7 IncentiveController._incentivizeBuy 와 같은 꼴)",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "utils/math/SafeMath.sol:1557:12"
+   }
+  },
+  "MigratableFarmBSC_fe919443::MigratableFarmBSC.getReward()#B0": {
+   "class": "②",
+   "why": "retroCatchUp: rewardRate0·rewardsDuration·(n+1) <= balance0 실패. balance0 = rewardsToken0.balanceOf() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), 앞 묶음 MigratableFarmBSC 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Not enough FXS available for rewards!",
+    "loc": "Staking/MigratableFarmBSC.sol:14794:123"
+   }
+  },
+  "Payments_cdfa9f0b::Payments.claimAllAvailableTokens(uint256[])#B0": {
+   "class": "①a",
+   "why": "require(claimableAmount > 0): claimableBalance(10) 은 stopTime 80 < block.timestamp 라 elapsedTime = stopTime − startTime = 30 s, elapsedDays 0 < cliffDurationInDays 110 → 0. 저장 일정 칸들과 시각(상수) 사이 관계(tv3 Payments.claimAvailableTokenAmounts 의 elapsedDays < cliff 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Payments::claimAllAvailableTokens: claimableAmount is 0",
+    "loc": "Payments.sol:12377:87"
+   }
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.create(uint256,uint64,uint32,uint256,uint256,bytes)#B0": {
+   "class": "①a",
+   "why": "if (cal.lastTimestamp > cal.maturity) revert PoolExpiredError: lastTimestamp = block.timestamp 1700000000, maturity = 파라미터 10 — 입력과 시각(상수)의 비교",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "PrimitiveEngine.sol:5653:25"
+   }
+  },
+  "PrimitiveEngine_58facc56::PrimitiveEngine.deposit(address,uint256,uint256,bytes)#B0": {
+   "class": "②",
+   "why": "checkRiskyBalance: balanceRisky() = risky.staticcall(balanceOf) 결과가 빈칸(lowlevel_result, tool) → actualRisky = mock 반환 < 기대값 → RiskyBalanceError — 판정 기준 보충 (나)(tv6 PrimitiveEngine.checkRiskyBalance 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "PrimitiveEngine.sol:3133:52"
+   }
+  },
+  "TImelock_5bf4f8b4::MooMonsterTimelock.setPendingAdmin(address)#B0": {
+   "class": "⑧",
+   "why": "if (admin_initialized) 의 require(msg.sender == address(this)): 생성기는 else 갈래의 require(msg.sender == admin) 을 기준점으로 잡아 admin = sender 로 맞췄지만 갈래를 정하는 bool 칸 admin_initialized 는 true(반대쪽)로 두었다. 그래서 대상 자신만 부를 수 있는 갈래로 들어가 멈춤 — 생성기가 기준점을 반대쪽에 잡은 단일 입력 검사(tv2 AniaLottery.lotteryDraw 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Timelock::setPendingAdmin: Call must come from Timelock.",
+    "loc": "TImelock.sol:2172:120"
+   }
+  },
+  "UniswapV2Pair_3506098a::UniswapV2Pair.swap(uint256,uint256,address)#B0": {
+   "class": "①b",
+   "why": "require(balance0Adjusted − balance1Adjusted >= …) 의 뺄셈이 panic 0x11: balance0·balance1 은 케이스가 채운 외부 반환 60·70(판정 기준 보충 (가) — 입력)이라 59898 − 69898 이 넘침 — 입력 산술의 암묵 넘침(원문 K 검사가 곱 대신 뺄셈인 소스 그대로)",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "UniswapV2Pair.sol:6138:109"
+   }
+  },
+  "mynft_f11b0ff6::TestNFT.createFromERC20(address,uint256)#B0": {
+   "class": "⑧",
+   "why": "_safeMint → _mint 의 require(!_exists(tokenId)): tokenId = _currentTokenId 20 + 1 = 21 이고 케이스가 _owners[21] 칸에 a3 을 놓았다. 생성기가 구체 키 [21] 칸은 만들었지만 그 검사를 기준점으로 맞추지 않음 — 생성기가 기준점을 잡지 않은 단일 입력 검사(tv4 MerkleDistributor.updateMerkleRoot 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "ERC721: token already minted",
+    "loc": "ERC721.sol:5532:58"
+   }
+  },
+  "zAuctionAccountant_72b76f9b::zAuctionAccountant.Withdraw(uint256)#B0": {
+   "class": "②",
+   "why": "payable(msg.sender).transfer(10): 대상 ETH 잔고가 없어 보내지 못함 — ETH 보내기(케이스 unsupported eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "zAuctionAccountant.sol:1240:36"
+   }
+  }
+ }
+}

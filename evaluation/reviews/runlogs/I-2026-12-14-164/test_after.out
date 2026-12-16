@@ -1,0 +1,11 @@
+ok   1a A.m 칸에 _owners[id] (E.ownerOf 본문의 읽기)
+ok   1b A.m 칸에 owner 없음 (문자열 리터럴의 owner)
+ok   1c A.m 칸에 bal 없음 (문자열 리터럴의 bal — mapping 전체 칸)
+ok   1d _owners[id]=a1·msg.sender=a1 → 정상 종료
+ok   1e _owners[id]=0 → 늘 revert (ERC721 require)
+ok   1f this.ownerOf(id) 도 _owners[id] 칸
+ok   2a Top.m 칸에 y[k] (Mid._h)
+ok   2b Top.m 칸에 x[k] (Mid._h 의 super._h → Base._h)
+ok   2c 규칙 A: k = direct
+ok   2d x[k]=0 → 늘 revert (Base._h)
+ALL PASSED

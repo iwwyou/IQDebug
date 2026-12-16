@@ -1,0 +1,491 @@
+{
+ "case_id": "Comp_4cd6f076::Comp._writeCheckpoint(address,uint32,uint96,uint96)#B0",
+ "case_kind": "B0",
+ "definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/Comp.sol|Comp|7240:618:0",
+ "target": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/Governance/Comp.sol",
+ "file": "norm_sources/Comp_4cd6f076/Comp.sol",
+ "contract": "Comp",
+ "function": "_writeCheckpoint",
+ "sig": "_writeCheckpoint(address,uint32,uint96,uint96)",
+ "tier": "T2",
+ "visibility": "internal",
+ "mutability": "nonpayable",
+ "addresses": {
+  "sender": {
+   "hex": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "id": 1390849295786071768276380950238675083608645509734
+  },
+  "self": {
+   "hex": "deployed",
+   "id": 1
+  },
+  "zero": {
+   "hex": "0x0000000000000000000000000000000000000000",
+   "id": 0
+  },
+  "a1": {
+   "hex": "0x0000000000000000000000000000000000010001",
+   "id": 65537
+  }
+ },
+ "sender": "sender",
+ "value": 0,
+ "context": {
+  "block.number": 18000000
+ },
+ "params": [
+  {
+   "name": "delegatee",
+   "type": "address",
+   "value": "a1"
+  },
+  {
+   "name": "nCheckpoints",
+   "type": "uint32",
+   "value": 1
+  },
+  {
+   "name": "oldVotes",
+   "type": "uint96",
+   "value": 10
+  },
+  {
+   "name": "newVotes",
+   "type": "uint96",
+   "value": 20
+  }
+ ],
+ "state": [
+  {
+   "path": "checkpoints[a1][0].fromBlock",
+   "index_sources": [
+    "delegatee",
+    "nCheckpoints"
+   ],
+   "slot": "checkpoints[delegatee][nCheckpoints - 1].fromBlock",
+   "value": 30,
+   "storage": {
+    "slot": "0x3ef723e8fc9693138a9cc7d1525e9e3953d50f16c07e1aa3a3475547bbe5d012",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a1][0].votes",
+   "index_sources": [
+    "delegatee",
+    "nCheckpoints"
+   ],
+   "slot": "checkpoints[delegatee][nCheckpoints - 1].votes",
+   "value": 40,
+   "storage": {
+    "slot": "0x3ef723e8fc9693138a9cc7d1525e9e3953d50f16c07e1aa3a3475547bbe5d012",
+    "offset": 4,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a1][1].fromBlock",
+   "index_sources": [
+    "delegatee",
+    "nCheckpoints"
+   ],
+   "slot": "checkpoints[delegatee][nCheckpoints].fromBlock",
+   "value": 50,
+   "storage": {
+    "slot": "0xe9789596c6975253d137978cf4392a0ea145fc8ef30a86cafac7f5f7b76a4e52",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "checkpoints[a1][1].votes",
+   "index_sources": [
+    "delegatee",
+    "nCheckpoints"
+   ],
+   "slot": "checkpoints[delegatee][nCheckpoints].votes",
+   "value": 60,
+   "storage": {
+    "slot": "0xe9789596c6975253d137978cf4392a0ea145fc8ef30a86cafac7f5f7b76a4e52",
+    "offset": 4,
+    "type": "uint96",
+    "bytes": 12,
+    "encoding": "inplace"
+   }
+  },
+  {
+   "path": "numCheckpoints[a1]",
+   "index_sources": [
+    "delegatee"
+   ],
+   "slot": "numCheckpoints[delegatee]",
+   "value": 70,
+   "storage": {
+    "slot": "0x0121fc7a044bc5a1f5d713cea95662443d3bc2ec87bf4710110f41c204089f55",
+    "offset": 0,
+    "type": "uint32",
+    "bytes": 4,
+    "encoding": "inplace"
+   }
+  }
+ ],
+ "externals": [],
+ "unfilled": [],
+ "entry_keyed": [],
+ "range": {
+  "vars": [
+   {
+    "slot": "oldVotes",
+    "center": 10,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      9,
+      11
+     ],
+     "2": [
+      8,
+      12
+     ],
+     "3": [
+      7,
+      13
+     ],
+     "4": [
+      6,
+      14
+     ],
+     "5": [
+      5,
+      15
+     ]
+    }
+   },
+   {
+    "slot": "newVotes",
+    "center": 20,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      19,
+      21
+     ],
+     "2": [
+      18,
+      22
+     ],
+     "3": [
+      17,
+      23
+     ],
+     "4": [
+      16,
+      24
+     ],
+     "5": [
+      15,
+      25
+     ]
+    }
+   },
+   {
+    "slot": "checkpoints[delegatee][nCheckpoints - 1].fromBlock",
+    "center": 30,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      29,
+      31
+     ],
+     "2": [
+      28,
+      32
+     ],
+     "3": [
+      27,
+      33
+     ],
+     "4": [
+      26,
+      34
+     ],
+     "5": [
+      25,
+      35
+     ]
+    }
+   },
+   {
+    "slot": "checkpoints[delegatee][nCheckpoints - 1].votes",
+    "center": 40,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      39,
+      41
+     ],
+     "2": [
+      38,
+      42
+     ],
+     "3": [
+      37,
+      43
+     ],
+     "4": [
+      36,
+      44
+     ],
+     "5": [
+      35,
+      45
+     ]
+    }
+   },
+   {
+    "slot": "checkpoints[delegatee][nCheckpoints].fromBlock",
+    "center": 50,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      49,
+      51
+     ],
+     "2": [
+      48,
+      52
+     ],
+     "3": [
+      47,
+      53
+     ],
+     "4": [
+      46,
+      54
+     ],
+     "5": [
+      45,
+      55
+     ]
+    }
+   },
+   {
+    "slot": "checkpoints[delegatee][nCheckpoints].votes",
+    "center": 60,
+    "signed": false,
+    "bits": 96,
+    "bounds": {
+     "1": [
+      59,
+      61
+     ],
+     "2": [
+      58,
+      62
+     ],
+     "3": [
+      57,
+      63
+     ],
+     "4": [
+      56,
+      64
+     ],
+     "5": [
+      55,
+      65
+     ]
+    }
+   },
+   {
+    "slot": "numCheckpoints[delegatee]",
+    "center": 70,
+    "signed": false,
+    "bits": 32,
+    "bounds": {
+     "1": [
+      69,
+      71
+     ],
+     "2": [
+      68,
+      72
+     ],
+     "3": [
+      67,
+      73
+     ],
+     "4": [
+      66,
+      74
+     ],
+     "5": [
+      65,
+      75
+     ]
+    }
+   }
+  ],
+  "index_fixed": [
+   {
+    "slot": "nCheckpoints",
+    "kind": "direct"
+   }
+  ],
+  "widths": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "criterion_b": {
+   "checked": 0,
+   "violations": []
+  }
+ },
+ "iqdebug": {
+  "delegatee": {
+   "t": "address",
+   "id": 65537
+  },
+  "nCheckpoints": {
+   "t": "interval",
+   "lo": "1",
+   "hi": "1"
+  },
+  "oldVotes": {
+   "t": "interval",
+   "lo": "10",
+   "hi": "10"
+  },
+  "newVotes": {
+   "t": "interval",
+   "lo": "20",
+   "hi": "20"
+  },
+  "block.number": {
+   "t": "interval",
+   "lo": "18000000",
+   "hi": "18000000"
+  },
+  "checkpoints[delegatee][nCheckpoints - 1].fromBlock": {
+   "t": "interval",
+   "lo": "30",
+   "hi": "30"
+  },
+  "checkpoints[delegatee][nCheckpoints - 1].votes": {
+   "t": "interval",
+   "lo": "40",
+   "hi": "40"
+  },
+  "checkpoints[delegatee][nCheckpoints].fromBlock": {
+   "t": "interval",
+   "lo": "50",
+   "hi": "50"
+  },
+  "checkpoints[delegatee][nCheckpoints].votes": {
+   "t": "interval",
+   "lo": "60",
+   "hi": "60"
+  },
+  "numCheckpoints[delegatee]": {
+   "t": "interval",
+   "lo": "70",
+   "hi": "70"
+  }
+ },
+ "base_point": {
+  "version": "d2-b.20",
+  "centers": {
+   "nCheckpoints": {
+    "kind": "IfStatement",
+    "branch": "plain",
+    "where": {
+     "file": "Comp.sol",
+     "line": 265,
+     "src": "Comp.sol:7463:324"
+    },
+    "op": ">",
+    "c": 0,
+    "truth": true
+   }
+  },
+  "conflicts": [],
+  "unmatched": 2,
+  "unmatched_why": {
+   "context_fixed": 1,
+   "not_direct": 1
+  },
+  "early_return": 0,
+  "payable": false,
+  "guard_equal": [],
+  "moved": {},
+  "array_len": {},
+  "z3": {
+   "status": "kept",
+   "soft_total": 3,
+   "soft_sat": 3,
+   "changed": [],
+   "untranslated": [],
+   "arith": {
+    "total": 3,
+    "unresolved": 0,
+    "signed": 0
+   },
+   "unsat": [],
+   "calls": 1
+  },
+  "loop_bound_value": {},
+  "array_index": [],
+  "enum_cast": [],
+  "getter_expand": true
+ },
+ "rule_a": {
+  "index_vars": {
+   "delegatee": "direct",
+   "nCheckpoints": "direct"
+  },
+  "unknown": []
+ },
+ "completeness": "full",
+ "observe": {
+  "exit": [
+   "ret",
+   "state"
+  ]
+ },
+ "generator": {
+  "version": "d2-b.20",
+  "engine_commit": "51cdbe019493fae8f7471ab0cdd8c834363131b1+dirty",
+  "slot_fingerprint": "a5032e6f568868b0",
+  "source_sha256": {
+   "Comp.sol": "257d3c5dea6971dd522b3e5c6d64e39db68244143ca9167808ad582453b0c1d3"
+  }
+ },
+ "baseline": {
+  "storage_resolved": 5,
+  "immutable_code_refs": 0,
+  "immutable_harness": 0,
+  "storage_unresolved": 0,
+  "layout_error": null,
+  "externals_without_address": 0,
+  "ready": true
+ },
+ "engine_check": {
+  "status": "ok",
+  "rejected_to_unfilled": 0
+ }
+}
