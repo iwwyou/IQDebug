@@ -452,6 +452,9 @@ IQDebug 쪽은 같은 케이스에 대해 B.1 의 대응 지표(채운 슬롯 �
 공통 한계(하네스, 2026-12-14 추가, B-2026-12-14-31): 자기 자신을 외부 호출로 부르는 행(수신자 self, 예 `IERC721Ownable(address(this)).ownerOf()`)은 대상 코드가 돌아 케이스 반환값을 따를 수 없다 — 하네스는 mock 을 놓지 않고 H2 `cg2_receiver_has_code`(⑦)로 멈춘다. 케이스가 준 수신자 주소든 실행 중 찾은 주소든, 코드가 이미 있으면(대상 자신·배포된 계약) 같은 규칙이다.
   - 사용자 결정(검증 세션 전달, 선택지 A — mock 을 놓지 않고 H2 로 멈추고 한계로 기록 / B — self 수신자 지원): "이것도 정확한 semantics를 모르겠는데 일단 제안한대로 해주고 나중에 하네스 실패나 집계 항목에 대해서 자세히 정리한 파일을 따로 만들어야겟다."
   - 규모(B-2026-12-14-26 에서 셈): sweep_v2(d2-b.11, 확인 묶음 제외 2,503 함수)에서 케이스가 self 수신자를 준 함수는 NFTPermit.permit 1, t1b·파일럿 0. 고치기 전 하네스(case_v2 9040f2f4d13e)는 그 주소에 mock 을 설치해 대상 코드를 덮었고(tv2 에서 실행 문장 0, H4_observe 실패), 새 결함 종류 셈에서 하네스 결함 1 로 셌다(B-2026-12-14-26·30).
+공통 한계(하네스, 2026-12-16 추가, B-2026-12-15-74): 가스 소진은 exit kind revert·return 0x·revert_location 없음·cause unknown 으로 기록된다(하네스가 가스 소진을 revert 와 따로 표시하지 않는다). 손 판정은 증거(대상 opcode 집계에 REVERT·INVALID 가 없음·n_steps·마지막 문장)로 원인을 적는다.
+  - 사용자 결정(검증 세션 전달, 검증 세션 창 AskUserQuestion): "한계로 기록 (추천)" — 표시를 고치지 않고 한계로 적는다. 새 결함 종류로 세지 않는다. 사용자에게 보인 근거: 실패라는 결과는 맞고 표시만 거칠다, 이 함수는 yul 미지원이라 주 비교에서 빠진다, 가스는 모델 범위 밖이다.
+  - 규모: 지금까지 실행 기록(results/exec/*.jsonl 84 파일)의 revert 1,607 행 중 cause unknown 은 1 행(tv13 ConsiderationInternalView._getOrderHash — totalOriginalConsiderationItems 220 대 consideration 길이 3 으로 배열 끝 너머 memory 를 포인터로 읽다 가스 소진). 검증 세션이 센 수와 baseline 이 다시 센 수가 같다.
 `cast` 에는 `--dump` 가 없어서 스텝 전수 추출은 불가하다. 대신 stdin 명령으로 디버거를 구동한다.
 
 ### A.2 실험 설계에 영향을 준 실측

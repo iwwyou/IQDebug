@@ -6010,3 +6010,60 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
    - normal 123, 멈춤 27: ①a 1, ①b 4(손 1 + 자동 panic 0x11 3), ② 5, ④ 1, ⑦ 4(자동 BAD 4: H3 unimplemented_reached 3, H1 storage_ref_param_external 1), ⑧ 12. label 20 / auto 7, 합 150.
 6. tv12 연속 수: 새 결함 종류 0 → 2(tv11 1 다음). 세 번째 묶음(tv13)이 새 결함 0 이면 튜닝 멈춤 규칙(3 연속)을 채운다.
 7. 상태: 검증 요청(1–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-72 — 검증 회신 기록(B-15-69–71 통과, 연속 수 2, 커밋 e45e4e7), tv13 신호, tuning_v13 뽑음(엔진 없음), 생성 시작 — 검증 요청
+
+1. 검증 회신(VERIFY_B-2026-12-15-69): B-15-69–71 통과(새 결함 종류 0, 연속 수 2). make_tv12_final e46e931edb50·labels_tv12_final 536c9a1e8c35·classes a4dacdafda22·summary bdf2446bc406 다시 계산 같음, 최종 판정과 검증 판정 차이 0, 집계 150 같음. tv11·tv12 산출물 커밋 e45e4e7 push, 도구 파일은 b231041 이후 그대로.
+2. 신호(검증 세션 전달): tv13. 도구는 tv11·tv12 와 같아야 한다(엔진 지문 f1edb4b7d4a1·d2-b.20·하네스 5fc09049b65e·dirty 0). HEAD e45e4e7. 생성 뒤 실행 전에 slot_check.out, 한 번에 한 프로세스, 2 GB 감시. tv13 이 새 결함 0 이면 3 연속(27-45 (다))을 채우고, 확인 실험으로 넘어가기 전 순서는 검증 세션이 사용자와 정한다. 뽑기 전 남은 메모리 5.49 GB, python·anvil·forge 0.
+   - baseline 확인: `git diff --stat b231041 HEAD` 를 엔진 폴더(Interpreter·Analyzer·Domain·Utils·Parser·Dependencies)·engine_api.py·Dataset/*.py·harness/*.py 로 좁혀 보면 차이 0, case_v2 5fc09049b65e.
+3. tuning_v13 뽑기(엔진 없음): baselines 폴더에서 `tuning/draw_tuning.py --n 13 --size 150 --shapes A12_yul_env_global A15_crypto_precision A28_memory_copy_key A34_try_catch A35_new_contract A36_this_call B7_external_library --prior-batch tuning/tuning_v1b.json … tuning/tuning_v12.json --exclude-defs sealed/exclude_confirm.txt`(draw_tuning 8983baa5960b 그대로, 앞 묶음에 v12 추가).
+   - tuning/tuning_v13.json sha256 aff2781cad99f3a131f78e45030d5d5dc800edbf21298100c11601d5427e93eb
+   - sealed/tuning_v13.sealed.json sha256 671152ab0c8456e855fed6ab7eb55b32c49de0fca0f48753cf5417b2cb0bd83f(봉인)
+   - tuning/tuning_v13.defs.txt sha256 d7c22a01b7a69aaa4d91703d7ff5d93d44e5526a4dd845720cbfad8a9fc4d88e(LF 150 줄, json 순서)
+   - seed 3509766576 = int(sha256("IQDebug tuning_v13")[:8], 16)(json 의 seed 와 같음). 모양 채움 0, 무작위 150. 이번 묶음 안 모양 함수 A15 3·B7 5.
+4. 자체 점검: runlogs/B-2026-12-15-72/defs_and_check_tv13.py 55680061051c → .out f335ba1ab8df: 150, 중복 0, sweep_defs_v1 밖 0, 파일럿·v1b–v12·exclude_confirm 겹침 0, 112 타깃, 같은 타깃 최대 2, CR 0, errors []. superseded v1·confirm_v1 겹침은 검증 세션 대조에 맡긴다. 목록은 구현 세션에 주지 않는다.
+5. 스크립트(tv12 것에서 번호·v12→v13·해시만 바꾸고 자체 점검에 v12 겹침 추가): pre_gen.py 0c45eb9daec7, gen_tv13.sh 79d46d3f2d46, exec_tv13.sh cb582b1a840e, slot_check_report.py 146450ec5673(그대로).
+   - 마른 점검 pre_gen_dry.out 0e49891f23d3: exit 0, HEAD e45e4e7 일치, 폐포 22 경로 dirty 0, base_point d2-b.20·gen_cases d2-a.17, deps 엔진 지문 f1edb4b7d4a1 415 타깃 맞음 — tv11·tv12 와 같은 도구.
+6. 다음: gen_tv13.sh → slot_check.out 보냄 → exec_tv13.sh.
+7. 상태: 검증 요청(2–5). 엔진 곧 시작.
+
+## B-2026-12-15-73 — 검증 회신 기록(tv13 목록·slot_check 통과), tv13 실행 끝, 원문 못 찾음 3(그중 1 = 가스 소진으로 보이는 첫 꼴), 손 판정 증거 — 검증 요청
+
+1. 검증 회신: B-15-72 tv13 목록 통과(해시 3 개 같음, seed 3509766576 규칙대로, 150·중복 0·CR 0·순서 같음, sweep 밖 0, confirm_v1·superseded v1·exclude·v1b–v12·파일럿 겹침 0(이전 목록 14 개), 타깃 112·최대 2, 도구 파일 diff 0·작업 트리 변경 0 — tv11·tv12 와 같은 도구). 생성 보고 확인: manifest 255306150003 같음, slot_check 1 = StakingRewards.stakeLocked lockedStakeMinTimeStr — tv9 와 같은 꼴(require 메시지 strConcat 인자로만 읽히는 string), 결함 후보 아님에 동의.
+2. 생성(gen_tv13.sh, exit 0, 생성기 d2-b.20, engine_commit e45e4e7, 걸린 시간 측정값 아님): 150 함수 stage ok 150, 케이스 150, invalid 0, Traceback 0. manifest.json sha256 255306150003ad2e274fce3eb0ddf0501ad5fc8849a6ec3db15c43d4ddcf2065. pre_gen.out = 마른 점검.
+   - completeness full 86 / partial 40 / unsupported 24(yul 15, library_storage_param 6, eth_transfer 3). engine_check ok 136 / yul_unsupported 14 / engine_error 0. unfilled_by tool 134 / generator 21 / unknown 0. const_diff_functions 28. evaluate 60 s 넘음 1(최대 92.4 s), 상한 닿음 0.
+   - slot_check.out: 1 = 행 1(위 1). 이유: StakingRewards.sol 68 행 선언·339 행 setter 쓰기·559–565 행 require(secs >= lockedStakeMinTime, StringHelpers.strConcat('Minimum stake time not met (', lockedStakeMinTimeStr, ')')) 의 메시지 인자로만 읽힌다.
+3. 실행(exec_tv13.sh, exit 0, 150 행 모두 하네스 판 case_v2 5fc09049b65e·exec_record fd48c6a9be79·run_exec_v2 551b76eb9e10·common 141a284dc6ba): 걸린 시간 측정값 아님.
+   - results/exec/tv13.jsonl 69a5254281f8c5ed75a4472313818a5079f82307e077457d608c196660c21cb8, tv13.meta.json 39252edf5320, tv13.log 85f166642aef, tv13.plans 150 파일. Traceback 0.
+   - OK 145(normal 108, revert 31, panic 0x11 4, panic 0x32 2), BAD 5 — 모두 H3 unimplemented_reached(27-56): CToken._addReservesFresh — doTransferIn, CToken.mintInternal — getCashPrior, DebtTokenBase._decreaseBorrowAllowance — _getUnderlyingAssetAddress, Rewards.getNewBorrowIndex — getPoolInfo, Rewards.getSupplierAccruedAmount — getSupplierBalance.
+   - 메모리 감시: 생성·실행 모두 경고 0(끝 5.87·5.37 GB). 남은 python·anvil·forge 0.
+4. 손 판정 증거(stop-causes-4, `stop_causes.py --run tv13 --evidence --out ../../reviews/runlogs/B-2026-12-15-72/tv13_evidence`): evidence.json 1267d53c7db697d558379f9426b3555e4e47d79ad65a5d3b99e26130764ee49c, n 32, carried 0, 원문 못 찾음 3.
+   - BorrowLogic.rebalanceStableBorrowRate·swapBorrowRateMode(storage 참조 파라미터라 예전 판부터 감싸개 길): revert '2'(VL_NO_ACTIVE_RESERVE), cause target_on_env_value, revert_location·revert_at_top 없음. 지난 기록 가운데 같은 꼴은 tv3 BridgeLogic.backUnbacked(B-2026-12-14-37 "revert 자리가 라이브러리 안이라 revert_location 이 없다")뿐이고, 같은 Aave 라이브러리 감싸개 길이다. 이번 하네스 고침(B-15-65)과 무관한 길이다(storage 참조 함수는 고치기 전에도 감싸개 길).
+   - ConsiderationInternalView._getOrderHash(internal, 감싸개 길): exit kind revert, error_string 없음, return_data 0x, cause unknown, revert_location·revert_at_top 없음. 대상 쪽 opcode 집계에 REVERT·INVALID 가 하나도 없고(n_steps 3,928, 마지막 문장은 consideration 해시 assembly 반복), 케이스는 orderParameters.totalOriginalConsiderationItems 220 인데 consideration 배열 길이는 3 이다. 반복이 originalConsiderationLength(220)까지 돌며 배열 끝 너머의 memory 를 포인터로 읽어(mload(considerationArrPtr)) 엉뚱한 큰 주소로 memory 를 늘리다 가스가 바닥난 것으로 보인다 — 지금까지 실행 기록에서 처음 보는 꼴(가스 소진을 하네스가 따로 표시하지 않고 원인 모름 revert 로 남김).
+5. 쟁점(검증 세션 판단 요청): (가) _getOrderHash 판정 — 멈춘 원인은 케이스가 채운 두 값(totalOriginalConsiderationItems 220 과 consideration 길이 3)의 관계라 ①a 로 볼 수 있다(Seaport 는 바깥 입구에서 둘의 관계를 검사하고 이 internal 함수는 그것을 전제한다). (나) 하네스가 가스 소진을 revert 와 구별하지 않는 것(exit kind·cause)을 새 결함 종류로 셀지 — baseline 의견: 실행 자체는 맞고(실제 체인에서도 이 입력이면 가스 소진으로 되돌려진다) 관측 표시가 거친 것이라 결함 종류로 세지 않고 한계로 기록하는 쪽이 맞아 보이나, 표시(cause unknown)가 손 판정에 바로 쓰이는 값이라 검증 세션 판단을 따르겠다.
+6. 다음: 증거 32 를 독립 판정(판례는 최신 labels_*_final + B-15-68 ETH 양 판례), 해시 교환. 5 의 쟁점은 판정과 따로 회신을 받는다.
+7. 상태: 검증 요청(1–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-74 — 사용자 결정 기록(가스 소진 표시 = 한계로 기록, 새 결함 종류 아님), EXPERIMENT_PLAN 부록 A.1 에 한계 한 줄 — 검증 요청
+
+1. 사용자 결정(검증 세션 전달, 검증 세션 창 AskUserQuestion): B-15-73 쟁점 (나) — "한계로 기록 (추천)". 가스 소진을 revert(cause unknown)로 기록하는 하네스 표시는 고치지 않고 한계로 적는다. 새 결함 종류로 세지 않는다.
+   - 사용자에게 보인 근거(검증 세션): 실패라는 결과는 맞고 표시만 거칠다, revert 1,607 건 중 cause unknown 은 이 1 건뿐, 이 함수는 yul 미지원이라 주 비교에서 빠진다, 가스는 모델 범위 밖이다.
+   - (가) _getOrderHash 의 class 는 두 판정 대조 때 정한다(baseline 판정 ①a, 해시 191b2189f656 로 이미 보냄).
+2. 규모 다시 셈(baseline, 엔진 없음): results/exec/*.jsonl 84 파일의 exit kind revert 1,607 행 중 cause unknown 1 행(tv13 _getOrderHash) — 검증 세션 수와 같다.
+3. 한계 기록: evaluation/baselines/EXPERIMENT_PLAN.md 부록 A.1 "공통 한계" 줄들 뒤(self 수신자 한계 다음, `cast` --dump 줄 앞)에 세 줄을 더함: 6ecc67cae881 → 0bc5bd0b2450(LF, before = runlogs/B-2026-12-15-74/before/EXPERIMENT_PLAN.md, diff = 455–457 행 추가만).
+   - 본문: "가스 소진은 exit kind revert·return 0x·revert_location 없음·cause unknown 으로 기록된다(하네스가 가스 소진을 revert 와 따로 표시하지 않는다). 손 판정은 증거(대상 opcode 집계에 REVERT·INVALID 가 없음·n_steps·마지막 문장)로 원인을 적는다." + 사용자 결정 원문·근거 + 규모(1/1,607, 두 세션 수 같음).
+4. tv13 연속 수: 이 결정으로 가스 소진 표시는 새 결함 종류가 아니다. 판정 대조 뒤 다른 새 결함 종류가 없으면 tv13 = 3(3 연속, 27-45 (다) 채움).
+5. 상태: 검증 요청(2–3). 엔진 0, anvil 0.
+
+## B-2026-12-15-75 — tv13 판정 교환 32/32, 최종 집계, 연속 수 3(27-45 (다) 충족), 확인 실험 전 대기 — 검증 요청
+
+1. 해시 교환(baseline 먼저 보냄): baseline baseline_labels_tv13.json 191b2189f656f8f7b2e0513e091b0d52b454ef7c2d9a0302cede9f01f8d78279(make_baseline_labels_tv13.py cb60cafebef6, 판례는 최신 labels_*_final + B-15-68 ETH 양 판례, 판례 목록에 tv12 final 20 줄 추가) ↔ 검증 세션 verify_labels_tv13.json b7b0fe3703bb9442cc028dc6e47ca4911dceda1e656ace2b9191b2a9a10f899c(evidence/verify/stop_causes_tv13/, 파일 sha256 직접 확인). 두 해시가 모인 뒤 열었다.
+2. 대조: 32 건 모두 class 같음(불일치 0, 양쪽 각자 확인). 분포 ①a 9·①b 2·② 8·③ 6·⑧ 7. #12 _getOrderHash 도 둘 다 ①a(케이스가 채운 두 값 totalOriginalConsiderationItems 220 과 consideration 길이 3 의 관계, 가스 소진 표시는 B-15-74 한계).
+   - 검증 회신(B-15-74): EXPERIMENT_PLAN.md 0bc5bd0b2450 의 455–457 행에 한계 문장·사용자 결정 원문·규모 1/1,607 이 추가만으로 들어감 확인.
+3. 최종 판정: runlogs/B-2026-12-15-72/make_tv13_final.py 4d964c4a4d38(make_tv12_final 에서 번호·해시·32·BAD 설명만 바꿈 — 불일치 0 판) → labels_tv13_final.json 088d41f1cb6f7c91311493f94cb17ac896c690f4f852d395e48c6dfd9b8a15ba(src agree 32).
+4. 최종 집계(stop-causes-4, `stop_causes.py --run tv13 --labels …/labels_tv13_final.json --out …/tv13_classes`): classes.jsonl 90c279a27d7cead8c7491b09831b8558462f331c665c87e3d9cffc4487891435, summary.json 70b6dbccf97ccbd6a3726568da009e31f801106c7d9bd7ae4a8fe96ab09c1f80.
+   - normal 108, 멈춤 42: ①a 9, ①b 5(손 2 + 자동 panic 0x11 3), ② 8, ③ 6, ⑥ 2(자동 panic 0x32 2), ⑦ 5(자동 BAD 5: H3 unimplemented_reached 5), ⑧ 7. label 32 / auto 10, 합 150.
+   - panic 0x11 4 행 중 1 행(ArthPool.mint1t1ARTH)은 손 판정 ②.
+5. tv13 연속 수: 새 결함 종류 0 → 3(tv11·tv12·tv13). 튜닝 멈춤 규칙 3 연속(27-45 (다))을 채웠다. 세 묶음 모두 같은 도구(엔진 지문 f1edb4b7d4a1·생성기 d2-b.20·하네스 case_v2 5fc09049b65e).
+6. 다음: 확인 실험(confirm_v1)으로 넘어가는 순서·시점은 검증 세션이 사용자와 정한 뒤 알린다. 그때까지 엔진·anvil 쓰지 않음. confirm_v1 파일은 계속 열지 않는다.
+7. 상태: 검증 요청(1–5). 엔진 0, anvil 0.

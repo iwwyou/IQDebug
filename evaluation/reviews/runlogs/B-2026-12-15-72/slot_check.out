@@ -1,0 +1,15 @@
+{
+ "manifest_slot_check_ast_only": 1,
+ "rows": 150,
+ "rows_ast_only": 1,
+ "hits": [
+  {
+   "fn": "StakingRewards.stakeLocked",
+   "ast_only": [
+    "lockedStakeMinTimeStr"
+   ],
+   "slot_only": []
+  }
+ ],
+ "errors": []
+}

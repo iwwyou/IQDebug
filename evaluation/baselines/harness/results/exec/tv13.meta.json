@@ -1,0 +1,32 @@
+{
+ "started": "2026-12-16T16:49:31",
+ "argv": [
+  "--sample",
+  "../tuning/tuning_v13.json",
+  "--cases",
+  "../tuning/cases_tuning_v13",
+  "--first",
+  "150",
+  "--no-perturb",
+  "--out",
+  "tv13"
+ ],
+ "harness_version": {
+  "case_v2.py": "5fc09049b65e",
+  "exec_record.py": "fd48c6a9be79",
+  "run_exec_v2.py": "551b76eb9e10",
+  "common.py": "141a284dc6ba"
+ },
+ "cases_dir": "../baselines/tuning/cases_tuning_v13",
+ "generator": "d2-b.20",
+ "manifest_sha256": "255306150003ad2e274fce3eb0ddf0501ad5fc8849a6ec3db15c43d4ddcf2065",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0",
+ "ctor_deps": null,
+ "perturb": false,
+ "sample": {
+  "file": "../baselines/tuning/tuning_v13.json",
+  "sha256": "aff2781cad99f3a131f78e45030d5d5dc800edbf21298100c11601d5427e93eb",
+  "n": 150
+ }
+}

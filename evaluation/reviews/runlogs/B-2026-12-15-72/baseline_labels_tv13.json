@@ -1,0 +1,329 @@
+{
+ "tool": "stop-causes-4",
+ "run": "tv13",
+ "evidence_sha256_12": "1267d53c7db6",
+ "by": "baseline",
+ "scope": "n_to_judge 32 (튜닝 묶음 13 새 함수 전부)",
+ "labels": {
+  "ACLManager_0402c14f::ACLManager.addAssetListingAdmin(address)#B0": {
+   "class": "⑧",
+   "why": "grantRole → onlyRole(getRoleAdmin(ASSET_LISTING_ADMIN_ROLE)) → _checkRole: _roles[getRoleAdmin(…)].members[msg.sender] 칸이 빈칸(call_index, 생성기)이라 0 → missing role. 저장 칸 빈칸(판정 기준 보충 (다), 앞 묶음 ACLManager 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "AccessControl: account 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "loc": "dependencies/openzeppelin/contracts/AccessControl.sol:976:259"
+   }
+  },
+  "ArthLendingAMO_f944e9ba::ArthLendingAMO.creamDeposit_ARTH(uint256)#B0": {
+   "class": "②",
+   "why": "require(crARTH.mint(ARTH_amount) == 0): 반환이 빈칸(nonview_return, tool) → mock 반환 ≠ 0 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv5 ArthLendingAMO.creamWithdraw_ARTH 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Mint failed",
+    "loc": "amos/ArthLendingAMO.sol:7265:53"
+   }
+  },
+  "ArthPool_bebc77b4::ArthPool.mint1t1ARTH(uint256,uint256)#B0": {
+   "class": "②",
+   "why": "poolCeiling 검사의 _COLLATERAL.balanceOf(this).sub(unclaimedPoolCollateral) 에서 SafeMath.sub panic 0x11: balanceOf 반환이 빈칸(ireturn_varying_args, tool)이라 mock 반환 0 − 60 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv10 ArthPool.mintFractionalARTH 와 같은 꼴)",
+   "exit": {
+    "kind": "panic",
+    "panic_code": "0x11",
+    "error_string": null,
+    "loc": "utils/math/SafeMath.sol:1557:12"
+   }
+  },
+  "ArthPool_bebc77b4::ArthPool.recollateralizeARTH(uint256,uint256)#B0": {
+   "class": "①a",
+   "why": "require(arthxOutMin(20) <= arthxPaidBack): arthxPaidBack 은 collateralAmount 와 케이스가 채운 외부 반환(가격·totalSupply·balanceOf, 판정 기준 보충 (가))으로 계산한 값 — 파라미터와 계산 값의 관계(앞 묶음 ArthPool 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Slippage limit reached",
+    "loc": "Arth/Pools/ArthPool.sol:20465:63"
+   }
+  },
+  "BorrowLogic_7463c8f8::BorrowLogic.rebalanceStableBorrowRate(struct DataTypes.ReserveData,address,address)#B0": {
+   "class": "③",
+   "why": "revert '2'(VL_NO_ACTIVE_RESERVE): validateRebalanceStableBorrowRate 의 reserve.configuration.getFlags() 비트 풀기 결과 isActive = false(storage 참조 파라미터 행으로 놓인 configuration.data = 10) — 비트 묶음 설정 풀기(tv5 ValidationLogic.validateRebalanceStableBorrowRate 와 같은 꼴, 27-58 한계). 되돌림 자리 원문 못 찾음(tv3 BridgeLogic.backUnbacked 와 같은 라이브러리 감싸개 꼴)이라 error_string 으로 판정. 케이스 unsupported(library_storage_param)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": null
+   }
+  },
+  "BorrowLogic_7463c8f8::BorrowLogic.swapBorrowRateMode(struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,address,uint256)#B0": {
+   "class": "③",
+   "why": "revert '2'(VL_NO_ACTIVE_RESERVE): validateSwapRateMode 의 getFlags() 비트 풀기 결과 isActive = false(configuration.data = 10) — 비트 묶음 설정 풀기(tv3 Pool.swapBorrowRateMode 와 같은 꼴, 27-58 한계). 원문 못 찾음은 #4 와 같은 꼴. 케이스 unsupported(library_storage_param)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": null
+   }
+  },
+  "BytesLib_dfa52cbc::BytesLib.toUint256(bytes,uint256)#B0": {
+   "class": "⑧",
+   "why": "_bytes 가 빈칸(dynamic_bytes, tool)이라 길이 0 → require(_bytes.length >= _start + 32) 실패 — 파라미터 칸을 표현하지 못함(판정 기준 보충 (다), 앞 묶음 BytesLib 판정과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "toUint256_outOfBounds",
+    "loc": "BytesLib.sol:8180:62"
+   }
+  },
+  "CErc20Delegator_b72f0db4::CErc20Delegator.supplyRatePerBlock()#B0": {
+   "class": "⑧",
+   "why": "delegateToViewImplementation: address(this).staticcall 결과가 빈칸(lowlevel_result, tool), 그 안에서 읽는 implementation 칸이 케이스 밖(sload 438 줄 0, in_case false) → 빈 반환 → abi.decode(data, (uint)) revert. 케이스가 표현하지 못하는 칸(자기 자신 저수준 호출 안 저장 칸, 판정 기준 보충 (다), tv9 CErc20Delegator.balanceOf 와 같은 판정). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CErc20Delegator.sol:6255:31"
+   }
+  },
+  "CErc20_090f2d8f::CErc20.doTransferOut(address payable,uint256)#B0": {
+   "class": "②",
+   "why": "assembly switch returndatasize(): token.transfer 를 받은 mock 의 반환 길이가 0·32 가 아니라 default revert(0,0) — 수신자(mock) 동작(판정 기준 보충 (나), returndatasize 빈칸 yul_world_read, tv7 CErc20.doTransferIn 과 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CErc20.sol:3822:343"
+   }
+  },
+  "CEther_7064be0a::CEther.repayBorrowBehalf(address)#B0": {
+   "class": "②",
+   "why": "repayBorrowFresh: comptroller.repayBorrowAllowed() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 ≠ 0 → RepayBorrowComptrollerRejection — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv9 CEther.repayBorrow 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "CToken.sol:13274:47"
+   }
+  },
+  "CompoundLens_abf584a1::CompoundLens.setProposal(struct CompoundLens.GovProposal,contract GovernorAlpha,uint256)#B0": {
+   "class": "②",
+   "why": "governor.proposals(proposalId) 9 값 분해에서 revert: proposals() 반환이 빈칸(contract_receiver_return, tool) → mock 반환을 분해하지 못함 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), tv6 CompoundLens.getGovProposals 와 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "Lens/CompoundLens.sol:9004:277"
+   }
+  },
+  "ComptrollerG7_94a080c0::ComptrollerG7._setMarketBorrowCaps(contract CToken[],uint256[])#B0": {
+   "class": "①a",
+   "why": "require(numMarkets != 0 && numMarkets == numBorrowCaps): cTokens 길이 1(기준점이 != 0 만 잡음)과 newBorrowCaps 길이 3 — 두 파라미터 배열 길이의 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "invalid input",
+    "loc": "ComptrollerG7.sol:21495:72"
+   }
+  },
+  "ConsiderationInternalView_2843b878::ConsiderationInternalView._getOrderHash(struct OrderParameters,uint256)#B0": {
+   "class": "①a",
+   "why": "consideration 해시 assembly 반복이 orderParameters.totalOriginalConsiderationItems(220)까지 도는데 consideration 배열 길이는 3 이라, 배열 끝 너머 memory 를 원소 포인터로 읽어 엉뚱한 큰 주소로 memory 를 늘리다 가스 소진으로 되돌려진 것으로 본다(대상 opcode 에 REVERT·INVALID 0, return 0x, cause unknown, 원문 못 찾음). 케이스가 채운 두 값(220 과 길이 3)의 관계 — Seaport 는 바깥 입구에서 이 관계를 검사하고 이 internal 함수는 전제한다. 가스 소진 표시 문제는 B-2026-12-15-73 쟁점으로 따로. 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": null
+   }
+  },
+  "ConsiderationPure_ff30358e::ConsiderationPure._applyFraction(uint256,uint256,uint256,uint256,uint256,uint256,uint256,bool)#B0": {
+   "class": "①a",
+   "why": "exact = iszero(mulmod(value, numerator 30, denominator 40)) 가 거짓 → InexactFraction: 파라미터들(금액·분자·분모)이 나누어떨어지지 않는 관계 — 입력끼리의 관계",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationPure.sol:6534:24"
+   }
+  },
+  "Consideration_5c49ff12::Consideration.matchOrders(struct Order[],struct Fulfillment[])#B0": {
+   "class": "①a",
+   "why": "_verifyTime: orders[i].parameters 의 startTime·endTime 이 상수가 된 block.timestamp 1700000000 을 감싸지 않아 InvalidTime — 입력과 시각(상수)의 비교(반복 원소 안 필드라 기준점이 잡지 않음, tv4 Consideration.matchAdvancedOrders 와 같은 판정). 케이스 unsupported(yul·eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "lib/ConsiderationInternalView.sol:1389:20"
+   }
+  },
+  "CumulativeNormalDistribution_4665c0e7::CumulativeNormalDistribution.tail(int128)#B0": {
+   "class": "①b",
+   "why": "ABDKMath64x64.div 의 require(y != 0): 고정소수점 연산 안의 0 나누기 검사 — SafeMath 류 함수 안 검사(tv6 같은 라이브러리 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ABDKMath64x64.sol:4038:15"
+   }
+  },
+  "CumulativeNormalDistribution_63d9325a::CumulativeNormalDistribution.tail(int128)#B0": {
+   "class": "①b",
+   "why": "#15 와 같은 꼴(다른 타깃의 같은 함수): ABDKMath64x64.div 의 require(y != 0)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "ABDKMath64x64.sol:4038:15"
+   }
+  },
+  "FraxBond_NFT_9b295916::FraxBond_NFT.redeemBond(uint256)#B0": {
+   "class": "①a",
+   "why": "require(msg.sender == ownerOf(serial_number)): owner = _tokenOwners 의 값 0x12…(케이스 저장값) ≠ sender — sender 와 저장 주소 사이 관계(tv6 IndexERC721 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "You are not the bond owner",
+    "loc": "FXB/NFT/FraxBond_NFT.sol:6355:75"
+   }
+  },
+  "GovernorAlpha_d86ca7f9::GovernorAlpha._castVote(address,uint256,bool)#B0": {
+   "class": "③",
+   "why": "require(state(1) == Active): state() 가 갈래로 상태를 계산하고 기준점이 조기 return 들을 피해 endBlock < block.number → Active 가 아님 — Governor state() 류(tv7 GovernorAlpha.castVote 와 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorAlpha::_castVote: voting is closed",
+    "loc": "GovernorAlpha.sol:9241:96"
+   }
+  },
+  "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.castVoteWithReason(uint256,uint8,string)#B0": {
+   "class": "③",
+   "why": "castVoteInternal 의 require(state(21) == Active): state() 갈래 계산 결과 Active 아님 — Governor state() 류(#18 과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "GovernorBravo::castVoteInternal: voting is closed",
+    "loc": "GovernorBravoDelegate.sol:9577:103"
+   }
+  },
+  "IndexERC721_a03b7cf4::IndexERC721.withdrawERC20(address)#B0": {
+   "class": "①a",
+   "why": "require(_isApprovedOrOwner(msg.sender, 0)): owner = _tokenOwners 의 값 0x12…, _tokenApprovals[0] = a2, _operatorApprovals 는 빈칸(whole_mapping) → false. 통과하려면 sender 가 owner·approved·operator 중 하나 — sender 와 저장 주소 사이 관계(tv6 IndexERC721.withdrawETH 와 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "withdraw:not allowed",
+    "loc": "IndexERC721.sol:1573:66"
+   }
+  },
+  "MigratableFarmBSC_fe919443::MigratableFarmBSC.migrator_withdraw_locked(address,bytes32)#B0": {
+   "class": "②",
+   "why": "retroCatchUp: rewardRate0·rewardsDuration·(n+1) <= balance0 실패. balance0 = rewardsToken0.balanceOf() 반환이 빈칸(contract_receiver_return, tool) → mock 반환 — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나), 앞 묶음 MigratableFarmBSC 와 같은 꼴). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Not enough FXS available for rewards!",
+    "loc": "Staking/MigratableFarmBSC.sol:14794:123"
+   }
+  },
+  "PoolConfigurator_4832e4e1::PoolConfigurator.deactivateReserve(address)#B0": {
+   "class": "⑧",
+   "why": "_checkNoDepositors 의 require(totalATokens == 0): getATokenTotalSupply() 는 케이스가 채운 외부 반환 10(판정 기준 보충 (가) — 입력). 생성기가 이 외부 반환 같음 검사를 기준점으로 맞추지 않음 — 생성기가 기준점을 잡지 않은 단일 입력 검사(tv11 PoolConfigurator._checkNoDepositors 와 같은 판정)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "34",
+    "loc": "protocol/pool/PoolConfigurator.sol:13352:61"
+   }
+  },
+  "PoolConfigurator_4832e4e1::PoolConfigurator.setAssetEModeCategory(address,uint8)#B0": {
+   "class": "②",
+   "why": "_pool.getEModeCategoryData(categoryId) 반환이 빈칸(nonview_return, tool) → mock 반환을 EModeCategory memory 로 분해하지 못해 revert — 빈 외부 반환을 mock 이 정함(판정 기준 보충 (나))",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": null,
+    "loc": "protocol/pool/PoolConfigurator.sol:10190:84"
+   }
+  },
+  "Pool_ed7a711b::Pool.liquidationCall(address,address,address,uint256,bool)#B0": {
+   "class": "③",
+   "why": "validateLiquidationCall 의 require(collateralReserveActive && principalReserveActive): getFlags() 비트 풀기 결과 active 가 아님(_reserves[…].configuration.data 케이스 값) → '2' — 비트 묶음 설정 풀기(앞 묶음 Pool 판정과 같은 꼴, 27-58 한계)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:15234:115"
+   }
+  },
+  "SpaceMonkey_84e54382::SpaceMonkey._transfer(address,address,uint256)#B0": {
+   "class": "①a",
+   "why": "tokenFromReflection 의 require(rAmount <= _rTotal(20)) 실패 — 저장값끼리의 관계(앞 묶음 SpaceMonkey 판정과 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Amount must be less than total reflections",
+    "loc": "SPMK/SpaceMonkey.sol:3975:73"
+   }
+  },
+  "SupplyLogic_037c38b6::SupplyLogic.executeWithdraw(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteWithdrawParams)#B0": {
+   "class": "①a",
+   "why": "validateWithdraw 의 require(amount <= userBalance): userBalance = 케이스가 채운 외부 반환 scaledBalanceOf 130 × 저장 liquidityIndex(rayMul) — 파라미터 amount 와 계산 값의 관계(판정 기준 보충 (가)). 케이스 unsupported(library_storage_param)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "5",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:3118:75"
+   }
+  },
+  "Timelock_711adb34::Timelock.executeTransaction(address,uint256,string,bytes,uint256)#B0": {
+   "class": "⑧",
+   "why": "require(queuedTransactions[txHash]): txHash = keccak256(abi.encode(…)) 지역 값이라 그 칸이 빈칸(local_index, 생성기)이고 sload 85 줄 0(in_case false) — 저장 칸 빈칸(판정 기준 보충 (다), tv12 Timelock.executeTransaction 과 같은 판정). 케이스 unsupported(eth_transfer)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "Timelock::executeTransaction: Transaction hasn't been queued.",
+    "loc": "Timelock.sol:3570:100"
+   }
+  },
+  "TransferHelper_72707d83::TransferHelper.safeTransferETH(address,uint256)#B0": {
+   "class": "②",
+   "why": "to.call{value: 10}: 대상 ETH 잔고가 없어 보내지 못함 → ETH_TRANSFER_FAILED — ETH 보내기(케이스 unsupported eth_transfer, tv3 같은 함수 판정과 같음)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "TransferHelper: ETH_TRANSFER_FAILED",
+    "loc": "TransferHelper.sol:185:55"
+   }
+  },
+  "ValidationLogic_2b370493::ValidationLogic.validateRepay(struct DataTypes.ReserveCache,uint256,enum DataTypes.InterestRateMode,address,uint256,uint256)#B0": {
+   "class": "③",
+   "why": "require(isActive): reserveCache.reserveConfiguration.getFlags() 비트 풀기 결과 isActive = false(파라미터 필드) → '2' — 비트 묶음 설정 풀기(tv10 ValidationLogic.validateBorrow 와 같은 꼴, 27-58 한계)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "2",
+    "loc": "protocol/libraries/logic/ValidationLogic.sol:9419:46"
+   }
+  },
+  "VestingVault_02b48c03::VestingVault.deposit(uint256)#B0": {
+   "class": "⑧",
+   "why": "require(msg.sender == _manager().data): _manager() 가 Yul 로 이름 있는 저장 칸을 돌려주는 꼴이라 케이스 밖(sload 70 줄 0, in_case false) — 케이스가 표현하지 못하는 칸(판정 기준 보충 (다), tv11 VestingVault.changeUnvestedMultiplier 와 같은 판정). 케이스 unsupported(yul)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "!manager",
+    "loc": "vaults/VestingVault.sol:1744:50"
+   }
+  },
+  "deposit_contract_bf910ab7::DepositContract.deposit(bytes,bytes,bytes,bytes32)#B0": {
+   "class": "⑧",
+   "why": "require(pubkey.length == 48): pubkey 가 빈칸(dynamic_bytes, tool)이라 길이 0 — 파라미터 칸을 표현하지 못함(판정 기준 보충 (다), tv8 StakefishServicesContract.createValidator 와 같은 꼴)",
+   "exit": {
+    "kind": "revert",
+    "panic_code": null,
+    "error_string": "DepositContract: invalid pubkey length",
+    "loc": "deposit_contract.sol:2203:70"
+   }
+  }
+ }
+}
