@@ -6067,3 +6067,27 @@ B-2026-12-11-01 ~ 05 는 로그 체계(2026-12-11 도입) 이전 작업을 소�
 5. tv13 연속 수: 새 결함 종류 0 → 3(tv11·tv12·tv13). 튜닝 멈춤 규칙 3 연속(27-45 (다))을 채웠다. 세 묶음 모두 같은 도구(엔진 지문 f1edb4b7d4a1·생성기 d2-b.20·하네스 case_v2 5fc09049b65e).
 6. 다음: 확인 실험(confirm_v1)으로 넘어가는 순서·시점은 검증 세션이 사용자와 정한 뒤 알린다. 그때까지 엔진·anvil 쓰지 않음. confirm_v1 파일은 계속 열지 않는다.
 7. 상태: 검증 요청(1–5). 엔진 0, anvil 0.
+
+## B-2026-12-15-76 — 검증 회신 기록(B-15-72–75 통과, 3 연속), 사용자 결정(확인 묶음 먼저·시점은 사용자 요청 때), 확인 묶음 스크립트 준비(엔진 없음), 확인 묶음 seed 출력 실수와 즉시 정정 — 검증 요청
+
+1. 검증 회신(VERIFY_B-2026-12-15-72): B-15-72–75 통과(연속 수 3, 27-45 (다) 충족). make_tv13_final 4d964c4a4d38·labels_tv13_final 088d41f1cb6f·classes 90c279a27d7c·summary 70b6dbccf97c 다시 계산 같음, 최종 판정과 검증 판정 차이 0, 집계 150 같음.
+   - 검증 세션 메모: tv13 #12 는 B-15-73 에서 baseline 의견(①a)을 먼저 받아 그 1 건은 완전한 독립 판정이 아니라고 기록했다. 앞으로 쟁점을 올릴 때 class 의견은 해시 교환 뒤에 말한다 — 받아들임(B-15-73 5 (가)에 class 의견을 적은 것이 그 원인).
+   - tv13 산출물은 검증 세션이 커밋(a3c386d).
+2. 사용자 결정(검증 세션 전달, 검증 세션 창): 다음 단계 "확인 묶음 먼저 (추천)" — 도구를 고정하고 봉인된 confirm_v1(150)을 튜닝과 같은 깊이로 돌린다. 새 결함이 없으면 전체 실험으로, 있으면 그 묶음은 튜닝으로 돌리고 새로 뽑는다(27-45 (라)). 시점: "내가 요청할게 몇시가 될지 모르겠어서. 더 빠를수도 있고 아닐수도 있어" — 사용자가 요청하면 검증 세션이 신호를 준다. 그때까지 엔진·anvil 쓰지 않음.
+3. 준비(엔진·anvil 없음, runlogs/B-2026-12-15-76/):
+   - 목록 형식은 confirm_v1.json 을 열지 않고 sealed/draw_confirm.py 를 읽어 확인(body = {…, "functions": [definition_id …]}).
+   - make_confirm_defs.py 63528cd4f0ab → make_confirm_defs.out e98e3fdc0187: confirm_v1.json 을 스크립트로만 읽어 sealed/confirm_v1.defs.txt(정의 id 가 든 파일이라 sealed/ 안, LF 150 줄, json 순서) 를 만듦. json sha256 3f5a66bc93ea…(confirm_v1.sha256 봉인 값과 같음), defs sha256 d0d939775f268424916a168fd0143a5a39f5d4c40f5c5ad394ccf4f5f1afb388. 150, 중복 0, cap 2, 116 타깃, 같은 타깃 최대 2, sweep_defs_v1·파일럿·튜닝 v1b–v13·exclude_confirm 겹침 0, CR 0, errors []. 정의 id 는 출력하지 않음.
+   - pre_gen_confirm.py a0cff94a4b9d: 튜닝 pre_gen 점검(_git_check HEAD 일치·폐포 dirty 0, _deps_check 415) + 고정 판 점검 — base_point d2-b.20·gen_cases d2-a.17·엔진 지문 f1edb4b7d4a1…·하네스 case_v2 5fc09049b65e…, 도구 기준 커밋 b231041 과 HEAD 사이 엔진 폴더·engine_api·생성기 폐포·하네스 .py 28 경로 `git diff --name-only` 0. confirm_v1.json·defs 해시·150 줄·LF·출력 폴더 없음도 본다.
+   - 마른 점검 pre_gen_dry.out 899af382c4ca: exit 0, HEAD a3c386d, 폐포 22 경로 dirty 0, 고정 판 모두 맞음, 도구 diff 0(28 경로), deps 엔진 지문 f1edb4b7d4a1 415 타깃, errors [].
+   - gen_confirm.sh 9f8ce23452a7(pre_gen_confirm·harness.sha256·생성 evaluation/baselines/confirm/cases_confirm_v1·manifest.sha256·slot_check.out), exec_confirm.sh 4d7e553c25d9(run_exec_v2 --sample ../sealed/confirm_v1.json --cases ../confirm/cases_confirm_v1 --first 150 --no-perturb --out confirm_v1), slot_check_report.py 146450ec5673(그대로). 명령은 튜닝 gen/exec 와 같은 꼴이고 목록·출력 경로만 다르다.
+4. 실수와 정정: make_confirm_defs.py 첫 판이 튜닝 자체 점검을 본떠 confirm_v1.json 의 seed 값을 출력에 넣었다(첫 make_confirm_defs.out). 확인 묶음 seed 는 쓰지 않기로 한 값이다. 바로 그 출력 줄을 스크립트에서 빼고(주석 "seed 는 쓰지 않는다"), 첫 .out 과 sealed defs 를 지운 뒤 다시 만들었다(defs 해시 같음 d0d939775f26). 지금 runlogs/B-2026-12-15-76·LOG 에 그 값이 없음을 grep 으로 확인했고, 첫 .out 은 커밋 a3c386d 에 들지 않았다(B-76 폴더는 그때 추적되지 않음). 이 기록에도 값은 적지 않는다. 그 값은 이 세션 대화 기록에만 남는다.
+5. 다음: 검증 세션 신호를 기다린다. 신호가 오면 gen_confirm.sh <HEAD> → slot_check 보고 → exec_confirm.sh → 해시·증거 → 손 판정(해시 교환 뒤, class 의견은 교환 뒤에만).
+6. 상태: 검증 요청(1–4). 엔진 0, anvil 0.
+
+## B-2026-12-15-77 — 검증 회신 기록(B-15-76 통과, seed 처리 충분), sealed 읽는 스크립트 출력 허용 목록 규칙 — 기록 알림
+
+1. 검증 회신(B-15-76 통과): 준비 해시 8 개(make_confirm_defs.py 63528cd4f0ab·.out e98e3fdc0187·pre_gen_confirm a0cff94a4b9d·pre_gen_dry 899af382c4ca·gen_confirm.sh 9f8ce23452a7·exec_confirm.sh 4d7e553c25d9·confirm_v1.json 3f5a66bc93ea·confirm_v1.defs.txt d0d939775f26) 다시 계산 같음. defs 를 봉인 목록과 대조(150, 중복 0, 집합 같음). .out 에는 해시·개수·겹침만 있고 id·seed 없음.
+   - seed: 검증 세션이 봉인 seed 값으로 B-76 runlog 전체·reviews/*.md(LOG 포함)·baselines/confirm·harness·EXPERIMENT_PLAN·tuning json·git 전체 이력(git log --all -S)을 찾아 모두 0 건. sealed/ 는 .gitignore 92 행으로 추적되지 않음. 첫 .out 이 커밋 전에 지워졌고 목록을 봉인한 쪽(baseline) 대화 안에만 남았으니 충분하다는 판단. 구현 세션은 보지 않음.
+2. 규칙(검증 세션 요청, 받아들임): 앞으로 sealed/ 를 읽는 스크립트는 출력 키를 허용 목록(해시·개수·겹침)으로만 쓴다 — 원본 json 의 필드를 옮겨 적지 않는다.
+3. 다음: 사용자 요청 → 검증 세션 신호 → gen_confirm.sh. 그때까지 엔진·anvil 쓰지 않음.
+4. 상태: 기록 항목. 엔진 0, anvil 0.
