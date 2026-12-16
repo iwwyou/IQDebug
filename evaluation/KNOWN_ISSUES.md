@@ -477,6 +477,79 @@ F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1
 
 ---
 
+## I49. 중첩 callee 를 여러 경로에서 부르면 마지막 호출의 상태만 남는다 — Step Into 가 틀린 값을 보이고 종료 양상이 틀린다 (2026-12-17) — 고침 승인됨(DECISIONS C-42)
+
+재현(검증 세션 엔진 실행, VERIFY I-2026-12-14-167 회신, 엔진 지문 f1edb4b7d4a1):
+
+```solidity
+contract C {
+    uint256 x;                                   // 입력 [0,10]
+    uint256 public t;                            // 입력 [0,0]
+    function h(uint256 z) internal {
+        require(z > 5);
+        t = z;
+    }
+    function g(uint256 y) internal {
+        h(y);
+    }
+    function f() public {
+        g(x);
+        g(7);
+    }
+}
+```
+
+- 종료 양상이 `normal_only`, `sources` 가 빈 목록이다. 맞는 답은 `both`(첫 `g(x)` 에서 z ≤ 5 면 revert).
+- `callees` 에 h 가 하나뿐이다. require 를 뺀 같은 계약에서 그 상태는 z = [7,7] 이다. `g(x)` → `h` 로 들어가도 [7,7] 이 보인다. 맞는 값은 [0,10].
+- `g(7); g(x);` 순서이거나 h 를 바로 부르면(`h(x); h(7);`) `both` 로 맞다.
+
+원인: `Engine._capture_callee_states` 의 저장 키가 (바로 위 함수의 호출 노드, 순번, 컨트랙트, 함수)라서 `g` 안의 h 호출은 어느 경로로 왔든 같은 키다.
+`engine_api` 의 `callees`·`per_node`·C3 값이 모두 이 키를 쓴다.
+영향: Step Into 로 보는 callee 상태, `may_fail`, `termination`. 대상 함수의 상태와 출구 상태는 이 저장소를 쓰지 않는다.
+규모(solc AST 정적 상한, 선정 2,653): 겹치는 호출 자리가 있는 함수 375, 그중 겹치는 callee 에 직접 쓴 require·assert·revert 가 있는 함수 171.
+고침 설계: `evaluation/CALLEE_PATH_KEY_DESIGN.md`(LOG_impl I-168). 같은 자리의 다른 결함은 I51·I52 다.
+
+## I50. Continue 가 같은 함수의 두 호출을 구별하지 못해 도달 가능한 breakpoint 를 건너뛴다 (2026-12-17) — 고침 승인됨(DECISIONS C-42)
+
+재현(Node 로 `navCore.ts` 를 바로 실행, 손으로 만든 CFG, `evaluation/reviews/runlogs/I-2026-12-14-168/continue_memo_probe.test.ts`):
+대상의 두 줄이 같은 함수 h 를 부른다. h 안의 breakpoint 가 첫 호출에서는 도달 불가, 둘째 호출에서는 도달 가능하다.
+Continue 는 함수 끝(EXIT)으로 간다. 맞는 답은 둘째 호출 안의 breakpoint 다. 도달 가능한 쪽이 첫 호출이면 맞게 멈춘다.
+원인: `findNext` 의 `memoKey` 가 (파일, 노드, 깊이, `cfg.entry`)인데 같은 함수의 CFG 는 노드 uid 와 entry 가 같다. 첫 호출에서 얻은 "없음" 을 둘째 호출에 다시 쓴다.
+고침: `memoKey` 에 프레임의 `cfgKey` 를 넣는다. 범위: 같은 함수를 두 경로 이상에서 부르는 함수 815(정적 상한). 엔진과는 무관하다.
+
+## I51. 조건식 안에서 상태를 바꾸는 호출이 여러 번 실행되고 단락이 지켜지지 않는다 — 출구 상태가 틀린다 (2026-12-17) — 고침 승인됨(DECISIONS C-42)
+
+재현(검증 세션 엔진 실행 2026-12-17, 엔진 지문 f1edb4b7d4a1, `evaluation/reviews/runlogs/I-2026-12-14-172/test_cond_calls.draft.py` 와 `…-168/test_callee_paths.draft.py`).
+`inc()` 는 `t += 1; return true;`, `dec()` 는 `t -= 1; return t;` 다. 틀린 값 → 맞는 값:
+
+1. `require(inc() && inc())`, t = 0 → 출구 t = [4,4]. 맞는 값 2.
+2. `require(inc() && x < 100)` → t = [2,2]. 맞는 값 1.
+3. `require(inc() && t == 1)`, t = 0 → 출구 ⊥. 맞는 값 1.
+4. `require(t == 0 && inc())`, t = 0 → 출구 ⊥. 맞는 값 1.
+5. `if (x > 5 && inc())`, x = 1 → t = [1,1]. 맞는 값 0(오른쪽은 실행되지 않는다).
+6. `require(x == 1 || inc())`, x = 1 → t = [1,1]. 맞는 값 0.
+7. `while (dec() > 0) { x += 1; }`, t = 3, x = 0 → x = [0,0]. 맞는 값 2.
+
+조건 전체가 호출 하나이면(`require(inc())`, `if (add())`) 맞다.
+
+원인: 조건식 하나를 여러 자리에서 평가하고, 평가할 때마다 안의 호출이 환경에 쓴다.
+- `Refine._update_logical_condition` 이 정제 전에 왼쪽과 오른쪽을 모두 평가한다(단락 없음). `_update_comparison_condition`·`_update_single_condition` 도 평가한다.
+- 정제한 그 환경에서 `Engine._branch_feasible` 이 조건 전체를 다시 평가한다. 루프는 지연값을 정하는 `_estimate_loop_iterations` 도 진입 환경에서 평가한다.
+- 호출 하나뿐인 조건이 맞는 까닭: 호출식의 연산자는 `'()'` 라 정제가 아무것도 하지 않고 돌아간다. 그래서 `_branch_feasible` 의 한 번만 남는다. 한 번만 실행하는 장치가 따로 있는 것은 아니다.
+- 반대 방향의 잘못도 있다. 오른쪽에만 호출이 있으면 `_short_circuit` 이 환경의 **사본**에서 오른쪽을 평가하고 버린다. 조건이 아닌 문장(`bool ok = x > 5 && inc();`)이면 쓰기가 사라진다(코드 읽기, 미재현).
+
+규모(solc AST 정적 상한, 선정 2,653, `runlogs/I-2026-12-14-174/shapes_static.json`): 조건식에서 쓰는 내부 호출이 있는 함수 16. 그중 호출 하나뿐인 조건 9(지금도 맞다), 비교와 섞인 것 7(CToken 4, Borrowable·Pool 3 — 여러 번 실행된다),
+`&&`·`||`·`!`·반복문과 섞인 것 0. 조건이 아닌 문장의 단락 오른쪽·삼항 갈래·대입 왼쪽에 쓰는 호출이 있는 함수 0.
+
+## I52. callee 기록이 실제로 실행된 것과 다르다 — 조건식 안 호출의 값, 루프 탈출 요약, 오버로드·modifier 의 구조 (2026-12-17) — 고침 승인됨(DECISIONS C-42)
+
+재현(I51 과 같은 실행, `test_callee_paths.draft.py` S1–S3). 대상 함수의 상태에는 영향이 없고 Step Into 와 종료 양상에 영향이 있다.
+
+1. **조건식 안 호출(S1):** `require(h(x) && x > 5)`, x = [0,10] → h 의 z 가 [6,10]. 맞는 값 [0,10]. 정제한 환경에서 다시 평가한 호출의 기록이 남는다. 정적 상한 736 함수.
+2. **루프 탈출 요약(S2):** `h(x); h(7);` 에서 두 h 의 탈출 경로가 모두 `normal` 이다. 맞는 값은 첫 h 에 `return` 도 있어야 한다. 요약을 살아 있는 노드에서 마지막에 읽기 때문이다. 정적 상한 89 함수.
+3. **오버로드(S3):** `h(x, 1)` 로 들어가면 다른 오버로드 `h(uint256)` 의 구조가 나오고 상태가 없다. 구조를 이름으로만 다시 찾기 때문이다. 정적 상한 548 함수.
+4. **modifier(S3):** modifier 가 붙은 callee 로 들어가면 modifier 의 줄(require 노드)이 없다. 합치기 전 구조를 쓰기 때문이다. 정적 상한 118 함수.
+
 ## 해결됨
 
 ### I33. 같은 mapping 에 구체 키 칸이 있으면 옮길 수 없는 접근의 "전체" 칸이 사라진다 — 완전성 표시 누락 (2026-12-07) — ✅ 2026-12-10

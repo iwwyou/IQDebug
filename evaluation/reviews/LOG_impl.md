@@ -4819,3 +4819,132 @@ CLAUDE.md 28bcab695792 -> 498728a09d06 (before/ 사본: runlogs/I-2026-12-14-150
 ## I-2026-12-14-166 상태 — 검증 통과 (2026-12-17, 문서만)
 
 검증 세션 회신: 통과. ROADMAP 31713d886220 은 248행, DECISIONS b9a24424b887 은 279행 한 줄씩만 바뀌었고 옛 문장·원문·출처가 맞다. ROADMAP 155행(verdict 문단)은 논문 세션 답이 올 때까지 고치지 않는다. 스택 리셋 7 곳은 검증 세션이 논문 세션에 전하고, ROADMAP 247행·DECISIONS D-9 는 구현 서술로 그대로 둔다. 확인 묶음은 생성 중이며 끝났다는 알림 전까지 엔진을 쓰지 않는다.
+
+## I-2026-12-14-167 — 전체 실험 뒤 IQDebug 쪽 측정 준비 점검: C1–C8·RQ1 성공의 정의를 (가)(나)(다)로 분류 (2026-12-17, 문서만 — 엔진 실행 0, 코드 변경 0)
+
+요청: 검증 세션 전달(2026-12-17). 확인 묶음은 새 결함 종류 0(VERIFY_B-2026-12-15-79), 도구 고정(C-38)은 전체 실험이 끝날 때까지 이어진다. 엔진·anvil 은 시작 전에 검증 세션에 묻는다.
+
+산출물: `evaluation/MEASUREMENT_READINESS.md` fa15f74b9bd6 (새 파일). 코드 읽기로만 만들었다. (나)는 (나-1) 출력·케이스·AST 집계와 (나-2) 소스는 그대로 두고 실행 중에 함수를 감싸거나 세션 내부 객체를 읽는 것으로 나눴다.
+
+요점:
+1. 필수 값 중 엔진·engine_api 수정이 꼭 필요한 것은 없다. 조건: "CG3 반환 의존 ⊤" 를 solc AST 의존 분석으로 판정할 때. 이 판정 방식은 ROADMAP §0.3-2 에 미결로 남아 있다. 엔진 데이터 흐름으로 정하면 (다)라 고정이 깨진다. 권장 AST, 사용자 결정 필요.
+2. 이름 없는 반환값이 CfgWithStates 에 없다(C-4 의 주 측정 지점). (나-2)로 받는다.
+3. 정수 ⊤ 는 top_vars 에 없고 직렬화된 글에는 타입 폭이 없다. (나-2)로 값 객체에서 센다.
+4. evaluate 시간에 C3 계산이 들어 있다. 시간 실행과 세는 실행을 나누고 C3 몫을 따로 적는다.
+5. C8 의 Continue memo 적중률은 프론트 수정이 필요하나 RQ 에 쓰는 자리가 없어 빼기를 권한다.
+6. 의심(미실행): callee 상태·C3 값의 저장 키가 바로 위 함수의 호출 노드라, 중첩 callee 를 여러 문맥에서 부르면 마지막 것만 남는다. termination 이 both 대신 normal_only 로 나올 수 있다. temp/test_c3.py 는 한 단계 호출만 덮는다. 확인에는 짧은 엔진 차례가 필요하다. 사실이어도 (나-2)로 모을 수 있다.
+7. 새 스크립트는 고정 밖의 새 폴더 evaluation/measure/ 에 둔다. f0_measure.py 는 정본 케이스가 아닌 자체 기본 입력을 쓰고 S1–S4 를 대상 CFG 에서만 보며 termination 을 남기지 않아 그대로 쓸 수 없다.
+
+## I-2026-12-14-168 — callee 상태 저장 키를 호출 경로로: 설계, KNOWN_ISSUES I49·I50, 정적 규모 (2026-12-17, 문서와 정적 집계만 — 엔진 실행 0, 코드 변경 0)
+
+요청: 검증 세션 회신(2026-12-17). I-167 통과, §4 의심은 엔진 실행으로 사실 확인. 고치는 방법은 사용자에게 묻는 중이라 설계만 한다. (나-2) 방식은 고정 규칙에 맞음 — 조건: 시간 재는 실행과 나눌 것, 감싼 실행과 안 감싼 실행의 출력이 같다는 점검을 넣을 것. C8 memo 적중률은 뺀다.
+
+1. 설계: 엔진 코어를 고치지 않고 engine_api 만으로 된다. callee_capture_hook 이 불릴 때 _call_frames 의 길이로 깊이를 알아 호출 나무를 만든다. 첫 단계 키는 지금과 같다. 엔진 지문·의존성 빌드는 그대로다. engine_api 도 고정 대상이므로 시점은 사용자 결정이다.
+2. 프론트는 새 키를 그대로 받는다. 별개 결함 I50(Continue 의 memoKey)을 찾아 Node 로 확인했다. 엔진은 쓰지 않았다.
+3. 규모(solc AST 정적 상한, 2,653, 오류 0): 겹치는 함수 375, 겹치는 callee 에 직접 쓴 require·assert·revert 가 있는 것 171, 같은 함수를 두 경로 이상에서 부르는 것 815. 키 수 합 16,441 → 21,716. 세는 법은 답을 아는 함수 4 개로 점검했다(check_scan.py, 4/4).
+4. 새 의심(코드 읽기만, 미확인): 조건식 안 호출이 좁힌 환경의 값으로 남는다(사실이면 코어 수정 필요) · callee 의 loop_exits 가 마지막 호출 것이다 · 오버로드·modifier callee 의 구조가 실행된 것과 다르다.
+5. I-167 바로잡음: MEASUREMENT_READINESS §2-7 에 "오버로드 callee 가 callees 에서 빠진다" 고 적은 것은 틀렸다. get_function_cfg(이름)은 첫 번째 오버로드를 돌려준다.
+6. 회귀 시험은 초안으로 둔다(실행한 적 없음). 지금 temp/ 에 넣으면 고치기 전까지 회귀가 실패한다.
+
+파일: evaluation/CALLEE_PATH_KEY_DESIGN.md 4fa19a44d98b, evaluation/KNOWN_ISSUES.md 8526fed051bc, evaluation/MEASUREMENT_READINESS.md 5975bfe87fa1, runlogs/I-2026-12-14-168/scan_paths.py 876fbc941da4, runlogs/I-2026-12-14-168/run_paths.py 12ab7b11b308, runlogs/I-2026-12-14-168/check_scan.py e0c1a0258716, runlogs/I-2026-12-14-168/paths_static.json 3a31a0f9127c, runlogs/I-2026-12-14-168/paths_rows.json 2469858ee936, runlogs/I-2026-12-14-168/test_callee_paths.draft.py 4fe4dd6b156e, runlogs/I-2026-12-14-168/continue_memo_probe.test.ts 12b03bc34cf4
+바꾸기 전 사본: before/ (KNOWN_ISSUES.md db363cc54b3c, MEASUREMENT_READINESS.md fa15f74b9bd6).
+
+## I-2026-12-14-168 상태 — 설계 통과, 보탤 것 둘 반영 (2026-12-17, 문서만)
+
+검증 세션 회신: 통과. I50 은 검증 세션도 Node 로 재현. 보탬 (가) 남의 자식을 가져가지 않게 — 호출 노드 uid 가 부모 그래프의 노드인지 보고 아니면 예외. (나) 반복 안에서 불가가 된 자리의 자식 — 부모를 넣을 때 호출 노드가 최종 ⊥ 인 자식을 뺀다, 시험 N1 추가. 생성 결과 비교 범위는 250 대신 2,653 전체(baseline 실행). c3_replay 250 은 그대로.
+
+## I-2026-12-14-169 — 측정 스크립트 evaluation/measure/ (2026-12-17, 새 파일만 — 엔진 실행 0, 고정 코드 변경 0)
+
+1. run_iq.py: record(결과 원본 + 반환값 + ⊤ 표시)·count(C1 단계별·C2·C6)·time(준비 1 + 반복 5, 감싸지 않음)·selfcheck(감싼 실행과 안 감싼 실행의 결과가 같은지, 검증 세션 조건). 케이스·폭마다 새 프로세스, 직렬.
+2. summarize_rq1.py: record 저장본만 읽어 RQ1 값을 낸다. nav_measure.ts: 저장본 위에서 navCore 의 연산 시간과 후속 수.
+3. 시험한 것(엔진 없이): I-137 에 저장된 실제 엔진 결과 223 건에 집계와 탐색을 돌렸다. 오류 0. 후속 수 분포가 파이썬 이식판과 navGraph.ts 에서 같다(0: 3, 1: 283, 2: 14). 감싸기는 가짜 객체로 되돌리기·고정점 세기를 점검했다(6/6). 이 수치는 옛 판·튜닝 케이스라 논문 수치가 아니다.
+4. 시험하지 못한 것: run_iq.py 의 실제 실행 전부(반환값 받기, ⊤ 표시, count, time, selfcheck). 엔진 차례에 함수 몇 개로 selfcheck 부터 돌려야 한다.
+5. 알림: 폭 w 의 입력은 케이스의 range.vars[].bounds 를 쓴다. make_cases.iqdebug_values 는 옛 폭 규칙([c - w/2, c + w/2])이라 B0 케이스와 맞지 않는다. CASE_SCHEMA 223행이 아직 이 함수를 가리킨다. Dataset 은 고정이라 고치지 않았다.
+6. 외부 반환 의존 ⊤ 와 RQ2 재관찰 C(update) 측정은 아직 없다.
+파일: evaluation/measure/common.py 19b42eea61a9, evaluation/measure/run_iq.py f56d2e0a6427, evaluation/measure/summarize_rq1.py 1d0bcd98ed9c, evaluation/measure/nav_measure.ts e934d64b8acc, runlogs/I-2026-12-14-169/check_wraps.py 26c8eab536ab, runlogs/I-2026-12-14-169/adapt_replay.py 0e4ea3086448, runlogs/I-2026-12-14-169/rq1_on_i137.json e53365f95e59, runlogs/I-2026-12-14-169/nav_on_i137.json 5f2e673efe9c
+
+## I-2026-12-14-170 — 외부 반환 ⊤ 판정 검토(DECISIONS C-40), 기록 문제의 근본 해결 비교, 새 의심 S4 (2026-12-17, 문서와 정적 집계만 — 엔진 실행 0, 코드 변경 0)
+
+1. C-40 기록: 엔진을 두 번 돌려 비교한다(사용자 원문 포함, 구체 규칙은 확인 대기). ROADMAP 98행·§0.3-2 "남은 것" 에 덧붙였다.
+2. 검토(EXTERNAL_TOP_DESIGN.md): 외부 반환 ⊤ 를 만드는 네 곳 모두 감쌀 수 있다. 값 하나 대신 넓지만 ⊤ 가 아닌 범위를 권한다. bool 은 두 값을 따로 돌려야 해 일부 함수는 세 번이다. 세는 칸 다섯. 대상 1,090 함수.
+3. 근본 해결 비교(CALLEE_PATH_KEY_DESIGN.md §5a): 안 1(경로 키 + 기록 끄기), 안 2(끝난 뒤 다시 실행), 안 3(조건식 호출을 한 번만 실행 + 루프만 따로 기록 + 경로 키). "확정된 값으로, 경로마다, 정확히 한 번" 을 구조로 보장하는 것은 안 3 이다.
+4. 새 의심 S4(미확인): 조건식을 여러 번 평가하면서 그 안의 호출이 상태에 쓴 것도 여러 번 적용된다. 사실이면 출구 상태가 틀린다(RQ3 주 측정). 정적 상한 16 함수, 옛 값에 기대는 쓰기가 보이는 것 9. 조건식에서 내부 함수를 부르는 함수는 736. 시험은 초안의 S4.
+5. 사용자 물음 "너가 제안한게 근본 해결책이야?" 에 대한 답: 처음 설계(경로 키)는 겹치는 문제의 해결이고, 기록이 계산의 부수효과라는 원인은 남는다. S4 확인 뒤 안을 정한다.
+파일: evaluation/EXTERNAL_TOP_DESIGN.md e8ed3ca5cff0, evaluation/CALLEE_PATH_KEY_DESIGN.md c39bf2672db6, evaluation/DECISIONS.md bab5c831ea63, evaluation/ROADMAP.md 84538a905cb3, evaluation/MEASUREMENT_READINESS.md e3e07b7cfd43, runlogs/I-2026-12-14-168/test_callee_paths.draft.py 5e7576f88806, runlogs/I-2026-12-14-170/scan_cond_calls.py 52b62ab33717, runlogs/I-2026-12-14-170/run_cond.py cd34664e08d6, runlogs/I-2026-12-14-170/cond_static.json 1577f569a931, runlogs/I-2026-12-14-170/cond_rows.json c9ecb855702d, runlogs/I-2026-12-14-170/edit_docs.py a909bd017fa4
+
+## I-2026-12-14-169 정정 — 감싸기 점검 수 6/6 → 5/5 (2026-12-17, 문서만)
+
+check_wraps.py 의 점검은 다섯이고 모두 통과했다(모두 감쌌다·예외 뒤 되돌림·고정점 세기·폭 1·폭 0). 다른 내용은 그대로다.
+
+## I-2026-12-14-171 — DECISIONS C-20 변경·C-41(첫 관찰), 시간 실행기를 새 조건으로 (2026-12-17, 엔진 실행 0, 고정 코드 변경 0)
+
+1. 사용자 결정 기록(검증 세션 전달, 원문 포함)
+   - C-20: 전체 2,653 을 한 바퀴씩 세 번, 원값 모두 기록, 대푯값과 추가 실험은 결과를 본 뒤. 30 s 판정의 대푯값은 미정. 60 s 창과 측정 범위는 그대로.
+   - C-41: RQ2 시간의 첫 관찰. 세부 정의는 세션 합의(FIRST_OBSERVATION_OPTIONS.md)라고 구분해 적었다.
+2. 시간 실행기: 바퀴 단위로 세 번, 감싸지 않음, 원값 전부, 60 s 창. 끝 = 관찰 지점 노드에서 볼 변수의 값을 읽은 때. 엔진 결과를 받은 때도 단계별 값으로 계산할 수 있다. 다른 하네스가 부를 time-one 을 더했다. 설계는 evaluation/measure/TIME_DESIGN.md.
+3. 시험(엔진 없음): check_time.py 8/8. 저장된 실제 결과 223 건의 착지 줄 1,733 곳에서 읽은 값이 그 노드의 IN 값과 같았다(도달 가능 1,382, 불가 351). 단계 합·60 s 검열·바퀴 순서는 가짜 세션으로 봤다. check_wraps.py 도 다시 통과. 실제 엔진으로는 돌려 보지 않았다.
+4. 미정(묻거나 맞출 것): 준비 회, 27-36 의 "최소 5 회 반복" 에도 미치는지, 관찰이 안 되는 함수를 시간 비교에서 세는 법, baseline 하네스와의 파일 형식.
+파일: evaluation/DECISIONS.md d7e0b42eb85e, evaluation/measure/TIME_DESIGN.md 05b5da0faee8, evaluation/measure/run_iq.py 91fe480d4402, evaluation/measure/common.py f9fdf0190336, runlogs/I-2026-12-14-171/check_time.py 079b07621fb1, runlogs/I-2026-12-14-171/edit.py 031ce5da4550
+바꾸기 전 사본: runlogs/I-2026-12-14-171/before/ (DECISIONS bab5c831ea63, run_iq f56d2e0a6427, common 19b42eea61a9).
+
+## I-2026-12-14-168·169·170·171 상태 — 검증 통과 (2026-12-17)
+
+검증 세션 회신: 통과. S4 는 코드로 봐서 사실일 가능성이 높다고 봄. 전체 실험을 c01 끝에서 멈추고 S4, S1, S2·S3, N1 순서로 엔진에서 확인할 예정(결과 대기).
+
+## I-2026-12-14-172 — C-20 준비 회 바로잡음, 안 3 을 좁힌 판과 물음 셋의 답 (2026-12-17, 문서만 — 엔진 실행 0, 코드 변경 0)
+
+1. DECISIONS C-20: "준비 회를 따로 둘지는 물음에 없었다" 는 틀렸다. 물음 위 설명에 준비 없이 세 번이라고 적혀 있었다(검증 세션). "준비 회는 없다" 로 고쳤다. TIME_DESIGN §4 도 맞췄다.
+2. 27-36(범위 실험 최소 5 회)은 그대로다. 관찰이 안 되는 함수는 시간 비교에서 빼고 성공률에서 실패로 세는 안(검증 세션, 사용자 확인 대기).
+3. 안 3 을 좁혔다(안 3′): 쓰는 호출만 앞세우고 쓰지 않는 호출은 그대로 두며 기록만 나눈다. 값 계산이 바뀌는 범위가 736 에서 16 함수(정적 상한)로 준다.
+4. 물음 셋(코드 읽기): (가) 호출 결과는 지금도 좁히지 않으므로 같다, 호출이 index 에 든 식만 조심. (나) 왼쪽부터, 앞에서 읽은 값은 떠 둔다. (다) 효과가 조건 노드에 붙어 반복마다 한 번 실행된다.
+파일: evaluation/DECISIONS.md c7b7f028a92f, evaluation/CALLEE_PATH_KEY_DESIGN.md fce8aab73389, evaluation/measure/TIME_DESIGN.md eaeacee2905c, runlogs/I-2026-12-14-172/test_cond_calls.draft.py 24d0a11745b7
+
+## I-2026-12-14-173 — 시간 창을 프로세스 시작부터, start_s 에 엔진 불러오기 포함 (2026-12-17, 엔진 실행 0, 고정 코드 변경 0)
+
+I-172 는 검증 통과. 검증 세션 요청으로 run_iq.py 의 60 초 창을 프로세스 시작부터 세게 했다.
+1. 빠진 시간을 찾아 고쳤다: 예전 start_s 는 파이썬 시작만이라 start_s + t_tgt_s 에 엔진 불러오기(import)가 들지 않았다. 우리 도구에 유리한 빠뜨림이다. 이제 start_s = 프로세스 시작 + 엔진 불러오기이고, 합을 t_total_s 로 바로 남긴다. 크기는 이 기계에서 약 0.1 초였다(모듈을 불러오기만 3 번, 해석 없음, 측정 조건 아님).
+2. 창도 같은 기준이다. 하네스가 케이스를 찾는 시간(inputs)은 어느 쪽에도 넣지 않고 따로 남긴다.
+3. 점검: check_time.py 10/10(새 두 경우 포함), 가짜 세션.
+4. 안 3' 의 합격 기준을 설계에 적었다: 대상 함수의 값이 달라진 함수는 모두 정적 상한 16 안에 들어야 한다.
+5. 본문 값을 시작을 넣은 합으로 하는 안은 사용자 확인 대기다.
+파일: evaluation/measure/run_iq.py 463a995eb492, evaluation/measure/TIME_DESIGN.md 2dc7d5629e30, evaluation/CALLEE_PATH_KEY_DESIGN.md 304a06a479f0, runlogs/I-2026-12-14-171/check_time.py f7ed444c1e04
+
+## I-2026-12-14-173 상태 — 검증 통과 (2026-12-17)
+
+## I-2026-12-14-174 — 엔진 고침 승인 기록(C-42, C-38 예외), I51·I52, 코드 초안과 비교 도구 (2026-12-17, 엔진 실행 0, 이 폴더의 엔진·engine_api·프론트 변경 0)
+
+1. 사용자 승인("둘 다 추천대로 진행해줘")을 DECISIONS C-42 와 C-38 예외 조건으로 적었다. S1-S4 엔진 확인 결과를 KNOWN_ISSUES I51(조건 안 쓰기의 반복과 단락)·I52(callee 기록의 값·루프 탈출·구조)로 올렸다.
+2. 호출 하나뿐인 조건이 맞는 까닭: 호출식의 연산자는 '()' 라 정제가 아무것도 하지 않고 돌아가서 _branch_feasible 의 한 번만 남는다. 따로 막는 장치는 없다. 부정·비교·논리와 섞이면 여러 번이다.
+   첫 예에서 x 가 전체 범위로 나온 것은 결함이 아니다. 그 계약은 x 를 읽지 않아 입력 칸이 없고, 넣지 않은 값은 모름이다.
+3. 정적 분류: 16 함수 중 호출 하나뿐인 조건 9(지금도 맞다), 비교와 섞임 7(CToken 4, Borrowable 1, Pool 2), 논리·부정·반복문 0. 조건이 아닌 문장의 단락 오른쪽·삼항·대입 왼쪽 0.
+4. 코드: HEAD 의 사본(스크래치패드)에서 썼다. core42.patch 는 이 폴더에 그대로 적용되는 것을 검사만 했다. 설계와 달라진 점은 설계 문서 §5d.
+5. 확인한 것(엔진 없음): 프론트 시험 36/36(I50 새 시험 포함), tsc 출력 없음, CondExec 논리 점검 14/14(가짜 해석기), 비교 스크립트는 같은 저장본 223 건에서 차이 0, 심은 변화 세 건을 모두 찾음.
+   확인하지 못한 것: 고친 엔진의 실행 전부.
+6. record 2,653 예상(폭 0 한 번): 시간 2-3.5 시간, 디스크 100 MB 안쪽. 근거는 I-137 의 250 케이스 재실행 합 824 초(상위 셋이 399 초)와 gz 1.2 MB 이고, 프로세스 시작과 반환값·모름 표시의 몫을 어림으로 더했다. 실제 측정이 아니다.
+파일: evaluation/DECISIONS.md ee641466faa4, evaluation/KNOWN_ISSUES.md aed0921ebdc4, evaluation/CALLEE_PATH_KEY_DESIGN.md 023863d37bf7, evaluation/measure/compare_records.py ad0ed845bc20, evaluation/measure/run_iq.py 4681318df1db, evaluation/measure/common.py eb01ede48dfe, runlogs/I-2026-12-14-174/core42.patch 1024a6168a26, runlogs/I-2026-12-14-174/check_condexec.py e98d7cc69143, runlogs/I-2026-12-14-174/scan_shapes.py 8aabf831b808, runlogs/I-2026-12-14-174/shapes_static.json 6a0ccf19e222, runlogs/I-2026-12-14-174/shapes_rows.json 6b18767375b1
+
+## I-2026-12-14-174 정정 — core42.patch 다시 만듦 (2026-12-17)
+
+위 4 번의 "그대로 적용되는 것을 검사만 했다" 는 적을 때 사실이 아니었다. 처음 묶음(1024a6168a26)에는 파이썬 캐시 파일이 섞여 적용 검사가 실패했다. 캐시를 빼고 다시 만든 묶음은 5d3210676e2c 이고, 이 폴더에 대한 검사(git apply --check)를 통과했으며 HEAD 의 빈 사본에 실제로 적용해 초안과 같은 파일이 나오는 것을 확인했다. 앞의 묶음은 쓰지 않는다.
+
+## I-2026-12-14-175 — 엔진 고침 초안 둘째 판, 기록 스크립트 확정 (2026-12-17, 엔진 실행 0, 이 폴더의 엔진 변경 0)
+
+I-174 는 조건부 통과. 검토 의견 (가)-(마)를 반영했다.
+1. 초안의 결함을 찾아 고쳤다: 호출이 썼는지를 값이 달라졌는가로 정하면, 모름인 칸에 쓴 호출을 놓쳐 inc() && t == 5 의 참 갈래가 사라진다. 쓰기가 일어난 자리를 적는 방식으로 바꿨다(설계 §5e).
+2. 의견 반영: (가) 왼쪽이 늘 revert 면 오른쪽을 실행하지 않음. (나) recaptured·cond_fixed·callee_records 를 record 행에. (다)(라)(마) temp/test_cond_calls.py 를 37 경우로 늘림 — 방문마다 달라지는 쓰기 둘, 삼항 넷, for·do-while·중첩 루프, struct·mapping·배열·memory 인자·집합·index 안 호출, 비운 칸.
+3. 같은 시험이 forge 시험 파일도 만든다(--forge). solc 0.8.38 로 컴파일되는 것까지 봤고 forge 실행은 차례를 기다린다.
+4. 정적 상한: 단락 오른쪽·삼항 갈래의 호출에 revert 가 있는 함수 78, 단락 양쪽에 호출이 있는 함수 62. compare_records.py 가 이 표지와, 16 밖에서 고정이 일어난 케이스를 낸다.
+5. 확인한 것: CondExec 논리 점검 19/19(가짜 해석기), 프론트 36/36, 묶음을 HEAD 의 빈 사본에 적용해 초안과 같음, 이 폴더에 대한 적용 검사 통과. 고친 엔진은 아직 한 번도 돌리지 않았다.
+6. 확정: run_iq.py 와 common.py 는 고친 뒤 기록이 끝날 때까지 바꾸지 않는다.
+앞의 묶음 5d3210676e2c 는 쓰지 않는다.
+파일: runlogs/I-2026-12-14-175/core42_v2.patch 11a037f66b2c, runlogs/I-2026-12-14-175/v1_to_v2.diff c5ccfc5242da, runlogs/I-2026-12-14-175/check_condexec.py b2c48dbfe792, runlogs/I-2026-12-14-175/scan_right.py 16513b395c08, runlogs/I-2026-12-14-175/right_static.json 5054aa81bc28, runlogs/I-2026-12-14-175/right_rows.json 470ac3ffdb09, evaluation/CALLEE_PATH_KEY_DESIGN.md 0ccd16a0dec6, evaluation/measure/run_iq.py e837ac13b8af, evaluation/measure/common.py 682c667fdc51, evaluation/measure/compare_records.py 5d8dff304e97
+
+## I-2026-12-14-176 — 엔진 고침 셋째 판: 요약으로 처리하는 호출의 쓰기 (2026-12-17, 엔진 실행 0, 이 폴더의 엔진 변경 0)
+
+I-175 는 통과, 보탤 것 하나를 반영했다.
+1. 구현 없는 함수·재귀·함수 타입 변수의 요약이 상태를 모름으로 만드는 것도 쓰기로 적는다. Engine._havoc 한 곳이다. 조건에서 이런 호출에 닿는 선정 함수는 4(정적 상한)라 넣었다. 구현 없는 view·pure 가 참조 인자를 받는 경우는 0 이다.
+2. 시험 두 경우를 더해 temp/test_cond_calls.py 는 39 경우다. 새 두 경우는 abstract 계약이라 forge 로 돌릴 수 없고 엔진만 본다.
+3. compare_records.py: 대상의 값이 달라진 함수를 표지별로 따로 센다. 양쪽 호출 표지만 있는 함수는 target_changed_I51_both_call_only 다.
+4. 확인한 것(엔진 없음): 논리 점검 19/19, solc 로 시험 계약이 컴파일됨, 묶음을 HEAD 의 빈 사본에 적용해 초안과 같음, 이 폴더에 대한 적용 검사 통과. 고친 엔진은 아직 한 번도 돌리지 않았다.
+첫 판 5d3210676e2c 와 둘째 판 11a037f66b2c 는 쓰지 않는다.
+파일: runlogs/I-2026-12-14-176/core42_v3.patch 87f57af38236, runlogs/I-2026-12-14-176/v2_to_v3.diff 152a02e03e3f, runlogs/I-2026-12-14-176/scan_summary.py 9ca8f6627fa7, runlogs/I-2026-12-14-176/summary_static.json a496b32758b9, runlogs/I-2026-12-14-176/summary_rows.json f5a2df6e91bc, evaluation/CALLEE_PATH_KEY_DESIGN.md 8268684f14fb, evaluation/measure/compare_records.py bb7edd1df13a

@@ -1,0 +1,2 @@
+ComptrollerG7_94a080c0::ComptrollerG7.getHypotheticalAccountLiquidityInternal(address,contract CToken,uint256,uint256)#B0
+SafeBEP20_9a7b7ca9::SafeBEP20.safeIncreaseAllowance(contract IBEP20,address,uint256)#B0

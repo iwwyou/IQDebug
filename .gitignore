@@ -95,3 +95,9 @@ evaluation/baselines/sealed/
 #   (2026-12-17, 검증 세션, VERIFY_B-2026-12-15-79 §6). 내용은 LOG_baseline 의 sha256 으로 대조한다.
 evaluation/baselines/confirm/
 evaluation/baselines/harness/results/exec/confirm_v1.log
+
+# 전체 실험 첫 단계의 산출물 — 완전성·성공 여부가 드러난다. 실험이 끝날 때까지 추적하지 않고, 끝난 뒤 다시 분류한다
+#   (2026-12-17, 검증 세션). 내용은 LOG_baseline 의 sha256 과 full/state/*.done.json 으로 대조한다.
+evaluation/baselines/full/
+evaluation/baselines/harness/results/exec/full_v1_*.log
+evaluation/baselines/harness/results/exec/full_v1_*.meta.json

@@ -1,0 +1,11 @@
+{
+ "cond_functions": 16,
+ "only_single": 9,
+ "repeated": 7,
+ "shapes": {
+  "compare": 7,
+  "single": 9
+ },
+ "stmt_functions": 0,
+ "stmt_shapes": {}
+}

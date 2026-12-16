@@ -1,0 +1,61 @@
+12-17 02:12:38 gen c01 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 gen c01 끝(0.0 s) {"functions": 3, "cases": 3, "invalid_cases": null, "stage": null, "slot_check_ast_only": null, "engine_check": null, "completeness": null, "functions_without_case": 0}
+12-17 02:12:38 gen c02 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 gen c02 끝(0.0 s) {"functions": 3, "cases": 3, "invalid_cases": null, "stage": null, "slot_check_ast_only": null, "engine_check": null, "completeness": null, "functions_without_case": 0}
+12-17 02:12:38 gen c03 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 gen c01 건너뜀(끝나 있음)
+12-17 02:12:38 gen c02 건너뜀(끝나 있음)
+12-17 02:12:38 gen c03 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 gen c03 끝(0.0 s) {"functions": 3, "cases": 3, "invalid_cases": null, "stage": null, "slot_check_ast_only": null, "engine_check": null, "completeness": null, "functions_without_case": 0}
+12-17 02:12:38 gen STOP 파일 — c04 앞에서 멈춤
+12-17 02:12:38 gen c01 건너뜀(끝나 있음)
+12-17 02:12:38 gen c02 건너뜀(끝나 있음)
+12-17 02:12:38 gen c03 건너뜀(끝나 있음)
+12-17 02:12:38 gen c04 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 gen c04 실패(0.0 s): 종료 코드 1
+12-17 02:12:38 gen c05 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 gen c05 끝(0.0 s) {"functions": 3, "cases": 3, "invalid_cases": null, "stage": null, "slot_check_ast_only": null, "engine_check": null, "completeness": null, "functions_without_case": 0}
+12-17 02:12:38 gen 전체 끝 — 실패 묶음 ['c04']
+12-17 02:12:38 gen c01 건너뜀(끝나 있음)
+12-17 02:12:38 gen c02 건너뜀(끝나 있음)
+12-17 02:12:38 gen c03 건너뜀(끝나 있음)
+12-17 02:12:38 gen c04 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 gen c04 끝(0.0 s) {"functions": 3, "cases": 3, "invalid_cases": null, "stage": null, "slot_check_ast_only": null, "engine_check": null, "completeness": null, "functions_without_case": 0}
+12-17 02:12:38 gen c05 건너뜀(끝나 있음)
+12-17 02:12:38 gen 전체 끝 — 실패 묶음 []
+12-17 02:12:38 exec c01 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 exec c01 끝(0.0 s) {"rows": 3, "bad": {}}
+12-17 02:12:38 exec c02 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 exec c02 실패(0.0 s): 행 수 2 != 3
+12-17 02:12:38 exec c03 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 exec c03 끝(0.0 s) {"rows": 3, "bad": {}}
+12-17 02:12:38 exec c04 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 exec c04 끝(0.0 s) {"rows": 3, "bad": {}}
+12-17 02:12:38 exec c05 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 exec c05 끝(0.0 s) {"rows": 3, "bad": {}}
+12-17 02:12:38 exec 전체 끝 — 실패 묶음 ['c02']
+12-17 02:12:38 exec c01 건너뜀(끝나 있음)
+12-17 02:12:38 exec c02 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 exec c02 끝(0.0 s) {"rows": 3, "bad": {}}
+12-17 02:12:38 exec c03 건너뜀(끝나 있음)
+12-17 02:12:38 exec c04 건너뜀(끝나 있음)
+12-17 02:12:38 exec c05 건너뜀(끝나 있음)
+12-17 02:12:38 exec 전체 끝 — 실패 묶음 []
+12-17 02:12:38 gen c01 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 gen c01 실패(0.0 s): 종료 코드 1
+12-17 02:12:38 gen c02 시작(함수 3, 여유 6.43 GB)
+12-17 02:12:38 gen c02 실패(0.0 s): 종료 코드 1
+12-17 02:12:38 gen 두 묶음이 이어서 실패 — 멈춤
+12-17 02:12:38 gen 여유 메모리 6.43 GB — c01 앞에서 멈춤
+{
+ "1 끊긴 묶음은 done 없음": true,
+ "2 이어 돌리기 = 끝난 둘 건너뛰고 c03 부터, STOP 에서 멈춤(3)": true,
+ "3 실패 하나는 기록하고 다음으로(6)": true,
+ "4 생성이 안 끝나면 exec 거부": true,
+ "5 실패한 묶음만 다시(0)": true,
+ "6 행 수가 모자라면 실패로(6)": true,
+ "7 그 묶음만 다시(0)": true,
+ "8 끝난 산출물이 바뀌면 멈춤": true,
+ "9 두 묶음 이어 실패면 멈춤(5)": true,
+ "10 메모리 하한에서 멈춤(4)": true
+}

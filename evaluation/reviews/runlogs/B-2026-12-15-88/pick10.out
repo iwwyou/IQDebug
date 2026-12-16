@@ -1,0 +1,10 @@
+값 타입만 읽는 return, 정상: 후보 114 → tv13 T1 full return normal 기준 실행 2.3 s
+상태를 쓴 뒤의 emit: 후보 39 → tv13 T1 full emit normal 기준 실행 3.0 s
+멈춘 함수, 멈춘 문장 자신: 후보 12 → tv11 T2 full require·assert·revert revert 기준 실행 23.3 s
+멈춘 함수, 멈춘 자리는 modifier·callee 안: 후보 26 → tv12 T1 partial 호출문 revert 기준 실행 2.6 s
+else if 조건(앞에 바로 넣을 수 없음): 후보 3 → tv12 T1 full if 조건 normal 기준 실행 2.3 s
+참조 변수뿐: 후보 12 → tv13 T1 full return normal 기준 실행 2.1 s
+여러 줄에 걸친 문장: 후보 52 → tv11 T1 full 호출문 normal 기준 실행 8.6 s
+라이브러리 pure 함수: 후보 40 → tv11 T2 full return normal 기준 실행 3.6 s
+감싼 내부 함수: 후보 81 → tv12 T2 full 그 밖(RevertStatement/None) revert 기준 실행 6.9 s
+T2, 기준 실행이 가장 오래 걸린 쪽: 후보 4 → tv13 T2 partial emit normal 기준 실행 15.0 s

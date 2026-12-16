@@ -1,0 +1,785 @@
+{
+ "n": 380,
+ "no_text": 6,
+ "split": [
+  {
+   "classes": {
+    "①b": 5,
+    "②": 2
+   },
+   "same_function_name": true,
+   "rows": [
+    {
+     "batch": "b11_ga100",
+     "case": "StakingRewardsDualV2_91973e0e::StakingRewardsDualV2.setRewardRates(uint256,uint256,bool)#B0",
+     "class": "①b",
+     "stop_in": "sub",
+     "stmt": "return a - b"
+    },
+    {
+     "batch": "tv5",
+     "case": "StakingRewards_4ae532aa::StakingRewards._retroCatchUp()#B0",
+     "class": "①b",
+     "stop_in": "sub",
+     "stmt": "return a - b"
+    },
+    {
+     "batch": "tv7",
+     "case": "IncentiveController_473f4e73::IncentiveController._incentivizeBuy(address,uint256)#B0",
+     "class": "①b",
+     "stop_in": "sub",
+     "stmt": "return a - b"
+    },
+    {
+     "batch": "tv9",
+     "case": "IncentiveController_473f4e73::IncentiveController.getBuyIncentive(uint256)#B0",
+     "class": "①b",
+     "stop_in": "sub",
+     "stmt": "return a - b"
+    },
+    {
+     "batch": "tv10",
+     "case": "ArthPool_bebc77b4::ArthPool.mintFractionalARTH(uint256,uint256,uint256)#B0",
+     "class": "②",
+     "stop_in": "sub",
+     "stmt": "return a - b"
+    },
+    {
+     "batch": "tv10",
+     "case": "StakingRewards_4ae532aa::StakingRewards.renewIfApplicable()#B0",
+     "class": "①b",
+     "stop_in": "sub",
+     "stmt": "return a - b"
+    },
+    {
+     "batch": "tv13",
+     "case": "ArthPool_bebc77b4::ArthPool.mint1t1ARTH(uint256,uint256)#B0",
+     "class": "②",
+     "stop_in": "sub",
+     "stmt": "return a - b"
+    }
+   ]
+  },
+  {
+   "classes": {
+    "⑧": 11,
+    "①b": 1
+   },
+   "same_function_name": false,
+   "rows": [
+    {
+     "batch": "tv2_h7",
+     "case": "Comp_4cd6f076::Comp._delegate(address,address)#B0",
+     "class": "⑧",
+     "stop_in": "sub96",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv3_h7",
+     "case": "Comp_7e6f9eb1::Comp.delegate(address)#B0",
+     "class": "⑧",
+     "stop_in": "sub96",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv4hf",
+     "case": "Tribe_8282a333::Tribe._delegate(address,address)#B0",
+     "class": "⑧",
+     "stop_in": "sub96",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv5",
+     "case": "Comp_7e6f9eb1::Comp._delegate(address,address)#B0",
+     "class": "⑧",
+     "stop_in": "sub96",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv5",
+     "case": "Tribe_8282a333::Tribe.delegate(address)#B0",
+     "class": "⑧",
+     "stop_in": "sub96",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv6",
+     "case": "AMPTChild_506988c1::AMPTChild._delegate(address,address)#B0",
+     "class": "⑧",
+     "stop_in": "safeSub",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv7",
+     "case": "AMPT_34a137ee::AMPT._delegate(address,address)#B0",
+     "class": "⑧",
+     "stop_in": "safeSub",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv8",
+     "case": "Controller_5e5fc878::Controller.repayAllowed(address,address,address,uint256)#B0",
+     "class": "①b",
+     "stop_in": "sub_",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv11",
+     "case": "AMPTChild_10491ce7::AMPTChild._delegate(address,address)#B0",
+     "class": "⑧",
+     "stop_in": "safeSub",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv11",
+     "case": "AMPTChild_506988c1::AMPTChild.delegate(address)#B0",
+     "class": "⑧",
+     "stop_in": "safeSub",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv11",
+     "case": "Comp_4cd6f076::Comp.delegate(address)#B0",
+     "class": "⑧",
+     "stop_in": "sub96",
+     "stmt": "require(b <= a, errorMessage)"
+    },
+    {
+     "batch": "tv12",
+     "case": "AMPTChild_10491ce7::AMPTChild.delegate(address)#B0",
+     "class": "⑧",
+     "stop_in": "safeSub",
+     "stmt": "require(b <= a, errorMessage)"
+    }
+   ]
+  },
+  {
+   "classes": {
+    "⑧": 1,
+    "③": 1
+   },
+   "same_function_name": true,
+   "rows": [
+    {
+     "batch": "tv2_h7",
+     "case": "FlashLoanLogic_cbeffac2::FlashLoanLogic.executeFlashLoan(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,struct DataTypes.FlashloanParams)#B0",
+     "class": "⑧",
+     "stop_in": "validateFlashloan",
+     "stmt": "require(reservesData[assets[i]].configuration.getActive(), Errors.VL_NO_ACTIVE_RESERVE)"
+    },
+    {
+     "batch": "tv8",
+     "case": "ValidationLogic_2b370493::ValidationLogic.validateFlashloan(address[],uint256[],mapping(address => struct DataTypes.ReserveData))#B0",
+     "class": "③",
+     "stop_in": "validateFlashloan",
+     "stmt": "require(reservesData[assets[i]].configuration.getActive(), Errors.VL_NO_ACTIVE_RESERVE)"
+    }
+   ]
+  },
+  {
+   "classes": {
+    "①b": 1,
+    "②": 1
+   },
+   "same_function_name": true,
+   "rows": [
+    {
+     "batch": "tv3_h7",
+     "case": "CEther_7064be0a::CEther.redeem(uint256)#B0",
+     "class": "①b",
+     "stop_in": "div_",
+     "stmt": "return a / b"
+    },
+    {
+     "batch": "tv6",
+     "case": "Comptroller_7c2ded7e::Comptroller.liquidateCalculateSeizeTokens(address,address,uint256)#B0",
+     "class": "②",
+     "stop_in": "div_",
+     "stmt": "return a / b"
+    }
+   ]
+  },
+  {
+   "classes": {
+    "②": 1,
+    "⑧": 7
+   },
+   "same_function_name": false,
+   "rows": [
+    {
+     "batch": "tv3_h7",
+     "case": "DyDxFlashLoans_acfe1334::DyDxFlashloanBase._getMarketIdFromTokenAddress(contract ISoloMargin,address)#B0",
+     "class": "②",
+     "stop_in": "_getMarketIdFromTokenAddress",
+     "stmt": "revert(\"No marketId found\")"
+    },
+    {
+     "batch": "tv5",
+     "case": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferERC20(address,address,address,uint256,address)#B0",
+     "class": "⑧",
+     "stop_in": "_transferERC20",
+     "stmt": "revert(\"Not yet implemented\")"
+    },
+    {
+     "batch": "tv5",
+     "case": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferERC721(address,address,address,uint256,uint256,address)#B0",
+     "class": "⑧",
+     "stop_in": "_transferERC721",
+     "stmt": "revert(\"Not yet implemented\")"
+    },
+    {
+     "batch": "tv5",
+     "case": "ECDSA_5ea0c716::ECDSA.recover(bytes32,bytes)#B0",
+     "class": "⑧",
+     "stop_in": "recover",
+     "stmt": "revert(\"ECDSA: invalid signature length\")"
+    },
+    {
+     "batch": "tv10",
+     "case": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferERC1155(address,address,address,uint256,uint256,address)#B0",
+     "class": "⑧",
+     "stop_in": "_transferERC1155",
+     "stmt": "revert(\"Not yet implemented\")"
+    },
+    {
+     "batch": "tv12",
+     "case": "zAuction_f7c4d091::zAuction.acceptBid(bytes,uint256,address,uint256,address,uint256)#B0",
+     "class": "⑧",
+     "stop_in": "recover",
+     "stmt": "revert(\"ECDSA: invalid signature length\")"
+    },
+    {
+     "batch": "tv12",
+     "case": "zAuction_f7c4d091::zAuction.acceptWethBid(bytes,uint256,address,uint256,address,uint256)#B0",
+     "class": "⑧",
+     "stop_in": "recover",
+     "stmt": "revert(\"ECDSA: invalid signature length\")"
+    },
+    {
+     "batch": "confirm_v1",
+     "case": "#30",
+     "class": "⑧"
+    }
+   ]
+  }
+ ],
+ "eth": [
+  {
+   "batch": "b11_ga100",
+   "case": "Consideration_5c49ff12::Consideration.fulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0",
+   "class": "①a",
+   "stop_in": "_validateOrderAndUpdateStatus",
+   "stmt": "revert PartialFillsNotEnabledForOrder()",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "b11_ga100",
+   "case": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transfer(struct ReceivedItem,address,address)#B0",
+   "class": "②",
+   "stop_in": "_transferEth",
+   "stmt": "revert EtherTransferGenericFailure(to, amount)",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "b11_ga100",
+   "case": "ERC721TokenVault_a6ab271f::TokenVault._sendETHOrWETH(address,uint256)#B0",
+   "class": "②",
+   "stop_in": "_sendETHOrWETH",
+   "stmt": "IWETH(weth).deposit{value: amount}()",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "b11_ga100",
+   "case": "SpaceMonkey_84e54382::SpaceMonkey.transferToAddressETH(address payable,uint256)#B0",
+   "class": "②",
+   "stop_in": "transferToAddressETH",
+   "stmt": "recipient.transfer(amount)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "b11_ga100",
+   "case": "Staking_ee890a71::Staking.unstake(address)#B0",
+   "class": "②",
+   "stop_in": "_unstake",
+   "stmt": "payable(delegator).transfer(amount)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "t1b_b13_h7",
+   "case": "CEther_7064be0a::CEther.borrow(uint256)#B0",
+   "class": "②",
+   "stop_in": "borrowFresh",
+   "stmt": "revert BorrowComptrollerRejection(allowed)",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "t1b_b13_h7",
+   "case": "GovernorAlpha_d86ca7f9::GovernorAlpha.execute(uint256)#B0",
+   "class": "②",
+   "stop_in": "execute",
+   "stmt": "timelock.executeTransaction{value: proposal.values[i]}(proposal.targets[i], proposal.values[i], proposal.signatures[i], proposal.calldatas[i], proposal.eta)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "t1b_b13_h7",
+   "case": "Staking_ee890a71::Staking._unstake(address)#B0",
+   "class": "②",
+   "stop_in": "_unstake",
+   "stmt": "payable(delegator).transfer(amount)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "t1b_b13_h7",
+   "case": "GovernorAlpha_ee535697::GovernorAlpha.execute(uint256)#B0",
+   "class": "②",
+   "stop_in": "execute",
+   "stmt": "timelock.executeTransaction{value : proposal.values[i]}(proposal.targets[i], proposal.values[i], proposal.signatures[i], proposal.calldatas[i], proposal.eta)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv2_h7",
+   "case": "PullPayment_f7a61772::PullPayment._asyncTransfer(address,uint256)#B0",
+   "class": "②",
+   "stop_in": "_asyncTransfer",
+   "stmt": "_escrow.deposit{ value: amount }(dest)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv2_h7",
+   "case": "WETH9_ac3dbc1a::WETH9.withdraw(uint256)#B0",
+   "class": "②",
+   "stop_in": "withdraw",
+   "stmt": "payable(msg.sender).transfer(wad)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv2_h7",
+   "case": "WithdrawalUtils_f92f23e9::WithdrawalUtils.fulfillWithdrawal(bytes32,address,address)#B0",
+   "class": "④",
+   "stop_in": "fulfillWithdrawal",
+   "stmt": "require( withdrawalRequestIdToParameters[withdrawalRequestId] == keccak256(abi.encodePacked(airnode, sponsor, msg.sender)), \"Invalid withdrawal fulfillment\" )",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv2_h7",
+   "case": "mynft_f11b0ff6::TestNFT.create(uint256,string,uint256,bytes)#B0",
+   "class": "⑧",
+   "stop_in": "splitSignature",
+   "stmt": "require(sig.length == 65)",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv3_h7",
+   "case": "CEther_7064be0a::CEther.redeem(uint256)#B0",
+   "class": "①b",
+   "stop_in": "div_",
+   "stmt": "return a / b",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv3_h7",
+   "case": "ConsiderationInternal_1aec7f11::ConsiderationInternal._fulfillAdvancedOrders(struct AdvancedOrder[],struct Fulfillment[])#B0",
+   "class": "⑥",
+   "stop_in": "_aggregateValidFulfillmentConsiderationItems",
+   "stmt": "revert InvalidFulfillmentComponentData()",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv3_h7",
+   "case": "ConsiderationInternal_1aec7f11::ConsiderationInternal._validateAndFulfillAdvancedOrder(struct AdvancedOrder,struct CriteriaResolver[],address)#B0",
+   "class": "①a",
+   "stop_in": "_validateOrderAndUpdateStatus",
+   "stmt": "revert PartialFillsNotEnabledForOrder()",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv3_h7",
+   "case": "TransferHelper_e7ef5bc2::TransferHelper.safeTransferETH(address,uint256)#B0",
+   "class": "②",
+   "stop_in": "safeTransferETH",
+   "stmt": "require(success, \"ETF\")",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv3_h7",
+   "case": "WETH_3f4ba140::WETH.withdraw(uint256)#B0",
+   "class": "②",
+   "stop_in": "withdraw",
+   "stmt": "require(success, 'Withdraw failed')",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv4hf",
+   "case": "Consideration_5c49ff12::Consideration.matchAdvancedOrders(struct AdvancedOrder[],struct CriteriaResolver[],struct Fulfillment[])#B0",
+   "class": "①a",
+   "stop_in": "_verifyTime",
+   "stmt": "revert InvalidTime()",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv5",
+   "case": "Consideration_5c49ff12::Consideration.fulfillAvailableAdvancedOrders(struct AdvancedOrder[],struct CriteriaResolver[],struct FulfillmentComponent[][],struct FulfillmentComponent[][],address)#B0",
+   "class": "⑥",
+   "stop_in": "_applyCriteriaResolvers",
+   "stmt": "revert OrderCriteriaResolverOutOfRange()",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv5",
+   "case": "ERC721TokenVault_a6ab271f::TokenVault.bid()#B0",
+   "class": "②",
+   "stop_in": "bid",
+   "stmt": "require(msg.value >= livePrice * increase / 1000, \"bid:too low bid\")",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv5",
+   "case": "betting_9bf96d3b::betting.claim(uint256)#B0",
+   "class": "②",
+   "stop_in": "claim",
+   "stmt": "payable(msg.sender).transfer(userBalance)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv6",
+   "case": "IndexERC721_a03b7cf4::IndexERC721.withdrawETH()#B0",
+   "class": "①a",
+   "stop_in": "withdrawETH",
+   "stmt": "require(_isApprovedOrOwner(msg.sender, 0), \"withdraw:not allowed\")",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv6",
+   "case": "VVET9_334e6a15::VVET9.withdraw(uint256)#B0",
+   "class": "②",
+   "stop_in": "withdraw",
+   "stmt": "payable(msg.sender).transfer(wad)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv7",
+   "case": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferEth(address payable,uint256)#B0",
+   "class": "②",
+   "stop_in": "_transferEth",
+   "stmt": "revert EtherTransferGenericFailure(to, amount)",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv7",
+   "case": "SafeToken_97edd53f::SafeToken.safeTransferETH(address,uint256)#B0",
+   "class": "②",
+   "stop_in": "safeTransferETH",
+   "stmt": "require(success, \"!safeTransferETH\")",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv7",
+   "case": "TimelockController_561f5c55::TimelockController.execute(address,uint256,bytes,bytes32,bytes32)#B0",
+   "class": "⑧",
+   "stop_in": "_beforeCall",
+   "stmt": "require(isOperationReady(id), \"TimelockController: operation is not ready\")",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv7",
+   "case": "Timelock_627aba94::Timelock.executeTransaction(address,uint256,string,bytes,uint256)#B0",
+   "class": "⑧",
+   "stop_in": "executeTransaction",
+   "stmt": "require( queuedTransactions[txHash], \"Timelock::executeTransaction: Transaction hasn't been queued.\" )",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv8",
+   "case": "AToken_c4caaada::AToken._transfer(address,address,uint256,bool)#B0",
+   "class": "①b",
+   "stop_in": "_transfer",
+   "stmt": "_userState[sender].balance = oldSenderBalance - amount",
+   "by": [
+    "stmt"
+   ]
+  },
+  {
+   "batch": "tv8",
+   "case": "Address_0190b642::Address._functionCallWithValue(address,bytes,uint256,string)#B0",
+   "class": "②",
+   "stop_in": "_functionCallWithValue",
+   "stmt": "require(isContract(target), 'Address: call to non-contract')",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv8",
+   "case": "ConsiderationInternal_1aec7f11::ConsiderationInternal._fulfillAvailableOrders(struct AdvancedOrder[],struct FulfillmentComponent[][],struct FulfillmentComponent[][],address)#B0",
+   "class": "⑥",
+   "stop_in": "_aggregateAvailable",
+   "stmt": "revert FulfilledOrderIndexOutOfRange()",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv8",
+   "case": "Genesis_95428455::Genesis._distributeToWETHPool(uint256)#B0",
+   "class": "②",
+   "stop_in": "_distributeToWETHPool",
+   "stmt": "_WETH.deposit{value: amount}()",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv8",
+   "case": "StakefishServicesContract_9be8f9a0::StakefishServicesContract.createValidator(bytes,bytes,bytes32,uint64)#B0",
+   "class": "⑧",
+   "stop_in": "createValidator",
+   "stmt": "require(validatorPubKey.length == 48, \"Invalid validator public key\")",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv8",
+   "case": "TravelCare_1e261514::TravelCare.withdrawBNB(uint256)#B0",
+   "class": "②",
+   "stop_in": "withdrawBNB",
+   "stmt": "payable(msg.sender).transfer(_amount)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv9",
+   "case": "Genesis_95428455::Genesis._distributeToUniswapPair(address,uint256)#B0",
+   "class": "②",
+   "stop_in": "_distributeToUniswapPair",
+   "stmt": "(uint256 amountToken, uint256 amountETH, uint256 liquidity) = _ROUTER.addLiquidityETH{value: amount}( tokenAddress, amount, amount, amount, address(this), block.timestamp )",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv9",
+   "case": "zAuctionAccountant_72b76f9b::zAuctionAccountant.Withdraw(uint256)#B0",
+   "class": "②",
+   "stop_in": "Withdraw",
+   "stmt": "payable(msg.sender).transfer(amount)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv10",
+   "case": "CEther_7064be0a::CEther.doTransferOut(address payable,uint256)#B0",
+   "class": "②",
+   "stop_in": "doTransferOut",
+   "stmt": "to.transfer(amount)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv10",
+   "case": "ConsiderationInternal_1aec7f11::ConsiderationInternal._transferEthAndFinalize(uint256,struct BasicOrderParameters)#B0",
+   "class": "②",
+   "stop_in": "_transferEthAndFinalize",
+   "stmt": "revert InsufficientEtherSupplied()",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv10",
+   "case": "betting_9bf96d3b::betting.doBetting(bool)#B0",
+   "class": "①a",
+   "stop_in": "doBetting",
+   "stmt": "require(matchInfo[matchLength-1].betEndTime>block.timestamp-1, \"error\")",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv11",
+   "case": "CEther_7064be0a::CEther.redeemUnderlying(uint256)#B0",
+   "class": "②",
+   "stop_in": "redeemFresh",
+   "stmt": "revert RedeemComptrollerRejection(allowed)",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv11",
+   "case": "Escrow_099102c9::Escrow.withdraw(address payable)#B0",
+   "class": "②",
+   "stop_in": "sendValue",
+   "stmt": "require( address(this).balance >= amount, 'Address: insufficient balance' )",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv11",
+   "case": "GovernorBravoDelegate_a9457620::GovernorBravoDelegate.execute(uint256)#B0",
+   "class": "②",
+   "stop_in": "execute",
+   "stmt": "timelock.executeTransaction{value: proposal.values[i]}(proposal.targets[i], proposal.values[i], proposal.signatures[i], proposal.calldatas[i], proposal.eta)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv12",
+   "case": "Consideration_5c49ff12::Consideration.fulfillBasicOrder(struct BasicOrderParameters)#B0",
+   "class": "②",
+   "stop_in": "fulfillBasicOrder",
+   "stmt": "revert InvalidMsgValue(msg.value)",
+   "by": [
+    "stmt",
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv12",
+   "case": "TimelockController_561f5c55::TimelockController._call(bytes32,uint256,address,uint256,bytes)#B0",
+   "class": "②",
+   "stop_in": "_call",
+   "stmt": "require(success, \"TimelockController: underlying transaction reverted\")",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv12",
+   "case": "TimelockController_561f5c55::TimelockController.executeBatch(address[],uint256[],bytes[],bytes32,bytes32)#B0",
+   "class": "⑧",
+   "stop_in": "_beforeCall",
+   "stmt": "require(isOperationReady(id), \"TimelockController: operation is not ready\")",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv12",
+   "case": "Timelock_e958da61::Timelock.executeTransaction(address,uint256,string,bytes,uint256)#B0",
+   "class": "⑧",
+   "stop_in": "executeTransaction",
+   "stmt": "require(queuedTransactions[txHash], \"transaction has not been queued\")",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv13",
+   "case": "Consideration_5c49ff12::Consideration.matchOrders(struct Order[],struct Fulfillment[])#B0",
+   "class": "①a",
+   "stop_in": "_verifyTime",
+   "stmt": "revert InvalidTime()",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv13",
+   "case": "Timelock_711adb34::Timelock.executeTransaction(address,uint256,string,bytes,uint256)#B0",
+   "class": "⑧",
+   "stop_in": "executeTransaction",
+   "stmt": "require(queuedTransactions[txHash], \"Timelock::executeTransaction: Transaction hasn't been queued.\")",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "tv13",
+   "case": "TransferHelper_72707d83::TransferHelper.safeTransferETH(address,uint256)#B0",
+   "class": "②",
+   "stop_in": "safeTransferETH",
+   "stmt": "require(success, 'TransferHelper: ETH_TRANSFER_FAILED')",
+   "by": [
+    "eth_transfer"
+   ]
+  },
+  {
+   "batch": "confirm_v1",
+   "case": "#1",
+   "class": "①b",
+   "by": [
+    "stmt"
+   ]
+  }
+ ]
+}

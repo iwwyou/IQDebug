@@ -1,0 +1,32 @@
+{
+ "functions": 2653,
+ "errors": 0,
+ "with_internal_call": 1855,
+ "depth2plus": 998,
+ "clash_functions": 375,
+ "clash_fail_functions": 171,
+ "same_callee_twice": 815,
+ "loop_callee_twice": 89,
+ "overloaded_callee": 548,
+ "callee_with_modifier": 118,
+ "capped": 0,
+ "sum_keys": 16441,
+ "sum_paths": 21716,
+ "ratio_all": {
+  "median": 1.0,
+  "p90": 1.25,
+  "p99": 2.0833333333333335,
+  "max": 5.836363636363636
+ },
+ "clash_paths": {
+  "median": 28,
+  "max": 433
+ },
+ "paths_over": {
+  "50": 98,
+  "100": 41,
+  "500": 0,
+  "1000": 0
+ },
+ "max_depth": 8
+}

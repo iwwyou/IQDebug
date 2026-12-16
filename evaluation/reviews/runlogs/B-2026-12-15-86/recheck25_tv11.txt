@@ -1,0 +1,11 @@
+Payments_cdfa9f0b::Payments.createPaymentWithPermit(address,address,address,uint48,uint256,uint256,uint16,uint256,uint8,bytes32,bytes32)#B0
+SpaceMonkey_84e54382::SpaceMonkey._getRate()#B0
+UniswapPairOracle_438dc37b::UniswapPairOracle.update()#B0
+Lockup_bea75be1::Lockup.deposit(uint256,uint256)#B0
+Payments_cdfa9f0b::Payments._claimTokens(uint256,uint256)#B0
+RewardsManager_5daae4e9::RewardsManager.emergencyWithdraw(uint256)#B0
+StableCoin_bb5e73ab::StableCoin.insert(struct StableCoin.Data,address)#B0
+StableCoin_bb5e73ab::StableCoin.remove(struct StableCoin.Data,address)#B0
+StakingRewardsDual_f83592cb::StakingRewardsDual.withdraw(uint256)#B0
+CEther_7064be0a::CEther.redeemUnderlying(uint256)#B0
+EnumerableSet_58f012c6::EnumerableSet._remove(struct EnumerableSet.Set,bytes32)#B0

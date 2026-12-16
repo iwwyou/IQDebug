@@ -1,0 +1,1404 @@
+diff --git a/Interpreter/Engine.py b/Interpreter/Engine.py
+index da1c675..a67d8d7 100644
+--- a/Interpreter/Engine.py
++++ b/Interpreter/Engine.py
+@@ -15,6 +15,7 @@ from Domain.Annotation import CompoundDuringAnnotation, CompoundPostAnnotation
+ from Utils.CFG import CFGNode, FunctionCFG
+ from Utils.Helper import VariableEnv
+ from Interpreter.Semantics.Evaluation import coerce_to_declared
++from Interpreter.Semantics.CondExec import CondExec, has_call, is_tmp, strip_tmps
+ from collections import deque
+ from typing import cast
+ 
+@@ -45,6 +46,9 @@ class Engine:
+         self._record_enabled: bool = True
+         self._suppress_stmt_records: bool = False  # 고정점 중 문장 기록 억제
+         self._in_widening_mode: bool = False  # widening 중에는 side-effect 억제
++        # (2026-12-17 사용자 승인, DECISIONS C-42) 조건식 한 번 실행(CondExec)과 callee 기록 나무 — 아래 `_capture_callee_states`
++        self._write_log: set | None = None    # 지켜보는 동안(CondExec.run_tracked) 일어난 상태·memory 쓰기의 뿌리 이름
++        self._capture_stack: list = []        # 기록 중인 프레임마다 {자리: 항목} — 맨 아래 = 대상 함수
+         self._unchecked: bool = False  # (Phase 2) 지금 해석 중인 문장이 `unchecked { }` 안인가 → unsigned 뺄셈 wrap
+ 
+     # ── lazy properties (그대로 유지) ──────────────────────────────────
+@@ -117,8 +121,31 @@ class Engine:
+         return c
+ 
+     def _cond_expr(self, node):
++        """정제·가능성 검사가 보는 조건식. (C-42) 이번 방문에서 한 번 실행하며 호출을 임시 값으로 바꿨으면 그 식."""
+         c = self._cond_of(node)
+-        return c[1] if c is not None else None
++        if c is None:
++            return None
++        r = node.__dict__.get("_cond_run")
++        return r[1] if r is not None and r[0] is c[1] else c[1]
++
++    def _execute_cond(self, node, env):
++        """(2026-12-17, C-42) 조건식을 들어온 환경에서 한 번 실행한다 → 노드의 출력 환경. 바뀐 것이 없으면 env 그대로(같은 객체)."""
++        node.__dict__.pop("_cond_run", None)
++        c = self._cond_of(node)
++        if c is None or not has_call(c[1]):
++            return env
++        old_unchecked, self._unchecked = self._unchecked, bool(getattr(node, "unchecked_block", False))
++        self._call_site_node = node
++        try:
++            e, out = CondExec(self).execute(c[1], env)
++        finally:
++            self._unchecked = old_unchecked
++        if e is not c[1]:
++            node._cond_run = (c[1], e)
++            f = getattr(self.an, "_cond_fixed", None)
++            if f is not None:                    # 점검·측정용 — 어느 조건의 호출을 고정했나
++                f.add((getattr(self.an, "current_target_function", None), getattr(node, "src_line", None)))
++        return out
+ 
+     def _apply_cond_effects(self, node, env):
+         """조건식 안의 부수효과를 노드의 출력 상태에 한 번 적용한다(정제·가능성 검사는 부수효과 없는 식으로)."""
+@@ -351,6 +378,8 @@ class Engine:
+         while getattr(root, "context", None) in ("MemberAccessContext", "IndexAccessContext"):
+             root = root.base
+         multi = st.is_multi(variables, getattr(root, "identifier", "") or "")
++        if self._write_log is not None:                     # (C-42) memory 객체의 칸을 바꾼다 — update_left_var 를 지나지 않는 쓰기
++            self._write_log.add(getattr(root, "identifier", "") or "*")
+         if path.context == "MemberAccessContext":
+             ptr.identifier = path.member
+             old = container.members.get(path.member)
+@@ -685,6 +714,7 @@ class Engine:
+                 env_out = self.update_statement_with_variables(st, env_out, node=node)
+         if getattr(node, "condition_node", False):
+             env_out = self._apply_cond_effects(node, env_out)     # (2026-11-30) 조건식 안의 부수효과
++            env_out = self._execute_cond(node, env_out)           # (2026-12-17, C-42) 조건식 안의 호출 — 방문마다 한 번
+         node.variables = VariableEnv.copy_variables(env_out)
+         return env_out
+ 
+@@ -793,15 +823,57 @@ class Engine:
+     # =================================================================
+     def fixpoint(self, head: CFGNode) -> CFGNode:
+         # ★ (Phase 1a) 루프 해석 중 예외가 나도 기록 억제·widening 플래그를 복원한다.
++        # (2026-12-17, C-42) 반복하는 동안은 callee 를 기록하지 않는다 — 수렴한 뒤 루프 노드를 한 번 돌며 기록한다(_record_loop).
+         old_sup, old_widening = self._suppress_stmt_records, self._in_widening_mode
+         try:
+-            return self._fixpoint_impl(head)
++            with self._no_callee_capture():
++                out, visits = self._fixpoint_impl(head)
++            self._record_loop(visits)
++            return out
+         finally:
+             self._suppress_stmt_records = old_sup
+             self._in_widening_mode = old_widening
+ 
+-    def _fixpoint_impl(self, head: CFGNode) -> CFGNode:
++    def _record_loop(self, visits) -> None:
++        """(2026-12-17, C-42) 수렴한 루프의 노드를 마지막 계산과 같은 입력·같은 방식으로 한 번씩 실행해 그 안의 호출을 기록한다.
++        계산한 값은 버린다(노드 상태는 고정점의 것). visits = [(노드, 마지막 입력, widening 방식이었나)]."""
++        if not getattr(self.an, "_capture_debug_fcfg", False):
++            return
++        self._suppress_stmt_records = True
++        for node, env_in, widening in visits:
++            c = self._cond_of(node)
++            if not (any(self._stmt_has_call(st) for st in getattr(node, "statements", None) or [])
++                    or (c is not None and has_call(node.condition_expr))):
++                continue
++            kept = node.variables, node.__dict__.get("_cond_run")
++            self._in_widening_mode = widening
++            try:
++                self.transfer_function(node, env_in)
++            finally:
++                node.variables = kept[0]
++                if kept[1] is not None:
++                    node._cond_run = kept[1]
++                else:
++                    node.__dict__.pop("_cond_run", None)
++        self._in_widening_mode = False
++
++    @staticmethod
++    def _stmt_has_call(st) -> bool:
++        def walk(v):
++            if isinstance(v, Expression):
++                return has_call(v) or any(walk(x) for k, x in vars(v).items()
++                                          if k != "_se_orig" and isinstance(x, (Expression, list, tuple, dict)))
++            if isinstance(v, dict):
++                return any(walk(x) for x in v.values())
++            return isinstance(v, (list, tuple)) and any(walk(x) for x in v)
++        r = st.__dict__.get("_has_call")
++        if r is None:
++            r = st.__dict__["_has_call"] = any(walk(v) for v in list(vars(st).values()) if isinstance(v, (Expression, list, tuple, dict)))
++        return r
++
++    def _fixpoint_impl(self, head: CFGNode):
+         G = self.an.current_target_function_cfg.graph
++        last_mode: dict = {}                 # (C-42) 노드 → 마지막 계산이 widening 방식이었나
+         ref = self.ref; rec = self.rec
+ 
+         inner_loop_nodes = {}       # 루프 join → 그 루프의 노드 집합 (이 루프 안의 중첩 루프 포함)
+@@ -862,6 +934,7 @@ class Engine:
+                     ref.update_variables_with_condition(base, cond_expr, want_true)
+                     if not self._branch_feasible(base, cond_expr, want_true):
+                         return None
++                strip_tmps(base)                # (C-42) 조건의 임시 값은 조건 노드에만 있다
+             # (2026-12-04 사용자 승인) 블록을 빠져나가는 간선(분기 합류·루프 출구)이면 이 간선에서 닫는다 — 합류 전(`_exit_block_on_edge`)
+             if getattr(succ, "scope_anchor", None) is not None and base:
+                 base = self._exit_block_on_edge(G, succ, base, _anchor_keys(succ.scope_anchor))
+@@ -940,7 +1013,14 @@ class Engine:
+         self._suppress_stmt_records = True
+ 
+         # Loop 반복 횟수 추정 (조건식 기반)
+-        widening_threshold = (self._estimate_loop_iterations(head, in_vars[head]))
++        # (C-42) 조건에 호출이 있으면 사본에서 한 번 실행한 뒤의 조건으로 잰다 — 예전엔 진입 환경을 바꾸며 평가했다
++        est_env = in_vars[head]
++        head.__dict__.pop("_cond_run", None)
++        if has_call(getattr(head, "condition_expr", None)):
++            ran = self._execute_cond(head, self._apply_cond_effects(head, VariableEnv.copy_variables(in_vars[head])))
++            if "_cond_run" in head.__dict__:
++                est_env = ran
++        widening_threshold = (self._estimate_loop_iterations(head, est_env))
+ 
+         # ★ widening - 초기 WL은 head만 (join 노드는 predecessor가 준비되면 자동으로 추가됨)
+         # (2026-10-23) 자원 상한 W_MAX 에 닿아도 수렴 전 상태를 결과로 내지 않는다(예전엔 작업 목록이 남은 채 빠져나와 narrowing 으로
+@@ -982,6 +1062,7 @@ class Engine:
+             if forced or visit_cnt[node] > widening_threshold:
+                 self._in_widening_mode = True
+ 
++            last_mode[node] = self._in_widening_mode
+             out_raw = self.transfer_function(node, in_vars[node])
+ 
+             # ★ widening 모드 복원
+@@ -1075,6 +1156,7 @@ class Engine:
+                 # 이 노드는 unreachable (모든 predecessor의 flow가 None)
+                 continue
+ 
++            last_mode[node] = self._in_widening_mode
+             tmp_out = self.transfer_function(node, in_vars[node])
+             narrowed = (VariableEnv.narrow_variables(out_vars[node], tmp_out)
+                         if getattr(node, "fixpoint_evaluation_node", False)
+@@ -1215,7 +1297,9 @@ class Engine:
+                             replace_rule=lambda old, new: old.get("kind") == new["kind"],
+                         )
+ 
+-        return exit_node
++        # (C-42) 기록할 것 = 도달한 노드의 마지막 입력. 좁힌 뒤 도달 불가가 된 노드(입력 없음)는 빠진다
++        visits = [(n, in_vars[n], last_mode.get(n, False)) for n in loop_nodes if n in last_mode and in_vars.get(n)]
++        return exit_node, visits
+ 
+     # =================================================================
+     #  interpret_function_cfg (Case B: 내부 함수 호출용)
+@@ -1539,6 +1623,9 @@ class Engine:
+         _saved_node_vars = self._reset_node_vars(fcfg)
+         an.storage.push_frame(fcfg.function_name, _aliases)
+         self._call_stack().append(self._func_key(fcfg))
++        capturing = bool(getattr(an, "_capture_debug_fcfg", False)) and bool(self._capture_stack)
++        if capturing:
++            self._capture_stack.append({})               # (C-42) 이 호출 안에서 일어난 호출들
+         # ★ (Phase 1a) 해석 중 예외가 나도 callee 노드·컨텍스트·플래그를 반드시 복원한다.
+         #   예전엔 복원이 정상 경로에만 있어서, 예외 한 번이면 `_record_enabled=False` 와
+         #   callee 컨텍스트가 남아 이후 기록·During 검증이 조용히 꺼졌다.
+@@ -1546,6 +1633,8 @@ class Engine:
+             return self._interpret_callee_body(fcfg, caller_env, _call_site_node, param_bindings, param_sources,
+                                                _call_expr, frame_kind)
+         finally:
++            if capturing:
++                self._capture_stack.pop()
+             self._call_stack().pop()
+             an.storage.pop_frame()
+             for blk, saved_vars in _saved_node_vars.items():
+@@ -1806,6 +1895,9 @@ class Engine:
+             # ★ N4/S1. 이번 해석에서 떠낼 callee 상태를 새로 모은다(이전 회차 잔류 방지).
+             #   역색인도 무효화 — 의존성이 추가됐을 수 있다.
+             an._frozen_callee_states = {}
++            an._callee_recaptured = 0
++            an._cond_fixed = set()
++            self._capture_stack = [an._frozen_callee_states]
+             an._fcfg_owner_index = None
+ 
+             # debug-patched related_variables로 assign_env / entry_env 갱신
+@@ -1847,6 +1939,7 @@ class Engine:
+             if getattr(an, "_capture_debug_fcfg", False):
+                 an._frozen_debug_fcfg = run
+         finally:
++            self._capture_stack = []
+             self._call_site_node = None
+             an.current_target_function = _old_func
+             an.current_target_function_cfg = _old_fcfg
+@@ -1924,14 +2017,17 @@ class Engine:
+           호출 횟수와 무관하게 한 번만 직렬화하면 된다(`engine_api` 가 live fcfg 에서 읽는다).
+           전수 pickle 은 측정상 evaluate 의 2%·1.5MB 였지만 호출 수에 선형으로 늘어난다.
+ 
+-        ★ 키 = **호출 지점 + callee**. 함수 이름만으로 키를 잡으면 같은 callee 를 두 지점에서
+-          부를 때 마지막 호출이 앞을 덮어 `half(i)` 에 Step Into 했는데 `half(acc)` 의 상태가
+-          보인다. 같은 호출 지점의 반복 해석(fixpoint)은 **마지막 = 수렴값**이 남는 게 맞다.
++        ★ (2026-12-17 사용자 승인, DECISIONS C-42, KNOWN_ISSUES I49·I52) 기록은 **호출 경로마다** 하나다. 호출한 프레임의 칸에
++          자리(호출 노드·순번·callee) → 항목으로 넣고, 항목은 그 안에서 일어난 호출들(`children`)을 갖는 나무다. 예전엔 자리만으로
++          키를 잡아 `g(x); g(7);` 안의 `h` 가 마지막 호출의 것 하나만 남았다.
++          기록은 확정된 입력에서 한 번만 한다: 루프 밖 문장은 한 번 실행되고, 조건식은 `_execute_cond` 의 한 번, 루프는 `_record_loop` 의
++          한 번이다. 정제·가능성 검사·고정점 반복 중에는 꺼져 있다.
++          구조(`fcfg`)는 실제로 실행한 그래프다 — 오버로드가 정해지고 modifier 가 합쳐진 것. 루프 탈출 요약도 이 호출의 것을 떠낸다.
+         """
+         an = self.an
+-        store = getattr(an, "_frozen_callee_states", None)
+-        if store is None:
+-            store = an._frozen_callee_states = {}
++        if len(self._capture_stack) < 2:
++            return                          # 대상 함수를 해석하는 중이 아니다
++        store, children = self._capture_stack[-2], self._capture_stack[-1]
+         cname, fname = self._fcfg_owner(fcfg)
+         # (2026-10-22) 노드 식별 = uid (이름은 줄 이동 시 중복될 수 있다) + 노드 안 호출 순번
+         site = getattr(call_site_node, "uid", None) or "?"
+@@ -1941,7 +2037,7 @@ class Engine:
+         def _flat(env) -> dict[str, str]:
+             flat: dict[str, str] = {}
+             for k, var in (env or {}).items():
+-                if self.SHADOW_SEP in k:      # (Phase 3b) 보관된 바깥 binding — 내부용
++                if self.SHADOW_SEP in k or is_tmp(k):      # (Phase 3b) 보관된 바깥 binding · (C-42) 조건의 임시 값 — 내부용
+                     continue
+                 self.rec._flatten_var(var, k, flat)
+             return {kk: ("⊥" if vv == "[None,None]" else vv) for kk, vv in flat.items()}
+@@ -1955,12 +2051,19 @@ class Engine:
+             inn = getattr(n, "in_variables", None)
+             if inn is not None:
+                 in_states[n.uid] = _flat(inn)
+-        store[(site, ordinal, cname, fname)] = {"state": states, "in_state": in_states}
++        exits = {n.uid: [dict(d, env=None, state=(_flat(d["env"]) if d.get("env") is not None else {})) for d in n.loop_exits]
++                 for n in fcfg.graph.nodes() if getattr(n, "loop_exits", None) and n.uid in states}
++        entry = {"state": states, "in_state": in_states, "loop_exits": exits, "fcfg": fcfg, "children": children, "c3": None}
++        seg = (site, ordinal, cname, fname)
++        if seg in store:
++            an._callee_recaptured = getattr(an, "_callee_recaptured", 0) + 1     # 한 번만 기록한다는 성질의 점검용(시험이 본다)
++            del store[seg]
++        store[seg] = entry
+         # (2026-12-14 사용자 결정 DECISIONS C-37 덧붙임 (1), LOG_impl I-128) callee 상태를 떠내는 자리의 명시적 고리 — 기본 None 이면 아무 일도 하지 않는다.
+         #   engine_api 가 evaluate 동안만 C3(require·assert 실패 쪽 MayFail) 계산 함수를 단다. 살아 있는 callee 환경은 이 순간에만 있다.
+         hook = getattr(an, "callee_capture_hook", None)
+         if hook is not None:
+-            hook(self, fcfg, (site, ordinal, cname, fname))
++            entry["c3"] = hook(self, fcfg)
+ 
+     def _reset_node_vars(self, fcfg: FunctionCFG) -> dict:
+         """node variables 백업 및 초기화. 백업 dict 반환."""
+@@ -1969,6 +2072,7 @@ class Engine:
+         for blk in fcfg.graph.nodes:
+             blk.variables = {}
+             blk.in_variables = None
++            blk.loop_exits = None               # (C-42) 이번 호출에서 닿지 않은 루프에 앞 호출의 요약이 남지 않게
+             for st in blk.statements:
+                 ln = getattr(st, "src_line", None)
+                 if ln is not None and ln in an.analysis_per_line:
+@@ -2265,7 +2369,7 @@ class Engine:
+             base = VariableEnv.copy_variables(getattr(pred, "variables", {}) or {})
+             # BOTTOM env는 refine 불필요 (BOTTOM ⊓ cond = BOTTOM)
+             if self._is_bottom_env(base):
+-                return base
++                return strip_tmps(base)
+             if getattr(pred, "condition_node", False):
+                 cond_expr = self._cond_expr(pred)       # (2026-11-30) 부수효과 없는 식
+                 ed = G.get_edge_data(pred, succ, default=None)
+@@ -2275,6 +2379,7 @@ class Engine:
+                     self.ref.update_variables_with_condition(base, cond_expr, want_true)
+                     if not self._branch_feasible(base, cond_expr, want_true):
+                         return None
++                strip_tmps(base)                # (C-42) 조건의 임시 값은 조건 노드에만 있다
+             return base
+ 
+         work = deque([start_block])
+@@ -2365,13 +2470,26 @@ class Engine:
+                 # (2026-11-30) 조건식 안의 부수효과 — 노드 출력 상태에 한 번 적용(IN 은 적용 전)
+                 if node.in_variables is None:
+                     node.in_variables = VariableEnv.copy_variables(cur_vars)
+-                cur_vars = self._apply_cond_effects(node, cur_vars)
++                if node.condition_node_type in ("while", "for", "do_while"):
++                    with self._no_callee_capture():          # (C-42) 루프 조건 안의 호출은 _record_loop 가 기록한다
++                        cur_vars = self._apply_cond_effects(node, cur_vars)
++                else:
++                    cur_vars = self._apply_cond_effects(node, cur_vars)
+                 node.variables = cur_vars
+ 
++            if node.condition_node and node.condition_node_type in ("if", "else if", "require", "assert") \
++                    and not self._is_bottom_env(cur_vars):
++                # (2026-12-17, C-42) 조건식 안의 호출 — 들어온 환경에서 한 번 실행한다(루프 조건은 고정점이 방문마다 실행)
++                ran = self._execute_cond(node, cur_vars)
++                if ran is not cur_vars:
++                    if node.in_variables is None:
++                        node.in_variables = VariableEnv.copy_variables(cur_vars)
++                    cur_vars = node.variables = ran
++
+             if self._is_bottom_env(cur_vars):
+                 for nxt in list(G.successors(node)):
+                     if _is_sink(nxt): continue
+-                    nxt.variables = VariableEnv.copy_variables(cur_vars)
++                    nxt.variables = strip_tmps(VariableEnv.copy_variables(cur_vars))
+                     work.append(nxt)
+                 continue
+ 
+@@ -2396,16 +2514,19 @@ class Engine:
+                     # (2026-11-30) 두 갈래가 모두 불가(조건식 평가가 ⊥ — 예: 0 으로 나누는 경로뿐)여도 후속 노드에 ⊥ 를 넣어
+                     #   전파한다. 예전엔 여기서 `continue` 해 후속 노드가 해석되지 않은 채 남았다(불변식 오류, FullMath).
+ 
++                    strip_tmps(true_variables), strip_tmps(false_variables)
+                     t = true_succs[0]; f = false_succs[0]
+                     if can_true:
+                         t.variables = true_variables;  work.append(t)
+                     else:
+                         t.variables = VariableEnv.copy_variables(cur_vars)
++                        strip_tmps(t.variables)
+                         self._set_bottom_env(t.variables); work.append(t)
+                     if can_false:
+                         f.variables = false_variables; work.append(f)
+                     else:
+                         f.variables = VariableEnv.copy_variables(cur_vars)
++                        strip_tmps(f.variables)
+                         self._set_bottom_env(f.variables); work.append(f)
+                     continue
+ 
+@@ -2415,6 +2536,7 @@ class Engine:
+                     self._call_site_node = node   # (2026-10-22) 조건식 안의 호출도 호출 지점 = 이 조건 노드 (예전엔 직전 문장 노드가 남아 엉뚱한 노드에 캡처됐다)
+                     self.ref.update_variables_with_condition(true_variables, condition_expr, True)
+                     can_true = self._branch_feasible(true_variables, condition_expr, True)
++                    strip_tmps(true_variables)
+ 
+                     if can_true:
+                         t.variables = true_variables; work.append(t)
+@@ -2427,7 +2549,7 @@ class Engine:
+                         #   으로 전혀 퍼지지 않아 이후 노드·EXIT 가 전부 빈 {} 로 남는다.
+                         #   빈 {} 는 _is_bottom_env 가 False 를 주므로 도달불가를 놓치고,
+                         #   @Post 는 "internal error: ... may not be declared" 로 둔갑했다.
+-                        t.variables = VariableEnv.copy_variables(cur_vars)
++                        t.variables = strip_tmps(VariableEnv.copy_variables(cur_vars))
+                         self._set_bottom_env(t.variables)
+                         work.append(t)
+ 
+@@ -2678,6 +2800,10 @@ class Engine:
+     #  Helpers (branch feasible, bottom, EXIT sync, line utils)
+     # =================================================================
+     def _branch_feasible(self, env: dict, cond: Expression, assume_true: bool) -> bool:
++        # (2026-12-17, C-42) 확인용 계산이다 — 그 안의 호출은 기록하지 않는다
++        if has_call(cond) and getattr(self.an, "_capture_debug_fcfg", False):
++            with self._no_callee_capture():
++                return self._branch_feasible(env, cond, assume_true)
+         # (2026-12-03 사용자 승인) 좁힌 환경이 ⊥ 이면 그 간선은 갈 수 없다 — 조건을 ⊥ 환경에서 다시 평가하지 않는다(예전엔 [0,1] 이나
+         #   예외가 나와 도달 불가 환경이 루프 본문으로 들어가 부수효과까지 실행했다, Seaport _splitExecution).
+         if self._is_bottom_env(env):
+diff --git a/Interpreter/Semantics/CondExec.py b/Interpreter/Semantics/CondExec.py
+new file mode 100644
+index 0000000..192b3d0
+--- /dev/null
++++ b/Interpreter/Semantics/CondExec.py
+@@ -0,0 +1,243 @@
++"""(2026-12-17 사용자 승인, DECISIONS C-42 — KNOWN_ISSUES I51, 설계 evaluation/CALLEE_PATH_KEY_DESIGN.md §5b) 조건식을 실제 실행처럼 한 번 실행한다.
++
++해석기는 조건식 하나를 여러 자리에서 평가한다(정제·가능성 검사·간선마다 다시·루프 지연값). 그 안의 호출이 상태를 바꾸면 쓰기가 평가
++횟수만큼 적용되고, `&&`·`||` 의 오른쪽은 실행되지 않을 때도 쓰였다. 여기서는 조건 노드를 방문할 때 들어온 환경의 **사본**에서 조건식을
++왼쪽부터, 단락을 지키며 **한 번** 실행한다. callee 기록(Step Into)도 이 한 번에서만 남는다.
++
++    execute(cond, env) → (cond′, env′)
++
++  · 아무 호출도 상태·memory 에 쓰지 않았고 늘 revert 하는 오른쪽도 없으면 cond′ = cond, env′ = env(같은 객체) — 값 계산은 예전 그대로다.
++  · 쓴 호출은 임시 값 `TMP…`(그 호출의 반환)으로 바꾸고 쓰기는 env′ 에 한 번 들어간다. 그 뒤의 정제·가능성 검사는 임시 값만 본다.
++  · 임시 값으로 바뀐 호출보다 왼쪽에 있고 그 호출이 바꾼 것을 읽는 부분식은 쓰기 전 값을 임시 값으로 떠 둔다(`t == 0 && inc()`).
++  · 실행될 수 없는 오른쪽이 정제 때 쓰기나 ⊥ 를 만들면 버린다 — 왼쪽이 이미 결과를 정한다(`x > 5 && inc()`, x = 1).
++  · 실행되면 늘 revert 하는 오른쪽이면 왼쪽이 단락시키는 경로만 남는다(`x == 0 || fail()`).
++
++썼는가는 정적 추측도 값의 비교도 아니라 이 실행에서 **쓰기가 일어났는가**(Engine._write_log)로 정한다. 값 비교로는 모자란다: t = ⊤ 이면
++`t += 1` 뒤에도 ⊤ 라 달라지지 않지만, `inc() && t == 5` 처럼 정제가 t 를 좁힌 뒤 다시 실행하면 6 이 되어 참 갈래가 사라진다.
++좁힌 환경에서 일어날 수 있는 쓰기는 넓은 환경에서도 일어나므로, 여기서 쓰지 않은 호출은 정제가 다시 실행해도 쓰지 않는다.
++"""
++from __future__ import annotations
++
++from Domain.IR import Expression
++from Domain.Variable import StorageRef, Variables
++from Interpreter.Semantics.SideEffects import _derive
++from Utils.Helper import VariableEnv
++
++TMP = "\x1d"                # 임시 값 이름의 앞 글자 — SHADOW_SEP(\x1f)·REF_SEP(\x1e) 와 다르다. 조건 노드의 환경에만 있고 간선에서 지운다
++_LOGIC = ("&&", "||")
++
++
++def is_tmp(name) -> bool:
++    return isinstance(name, str) and name.startswith(TMP)
++
++
++def strip_tmps(env):
++    """간선으로 나가는 환경에서 임시 값을 지운다(제자리)."""
++    if env:
++        for k in [k for k in env if is_tmp(k)]:
++            del env[k]
++    return env
++
++
++def has_call(e) -> bool:
++    """식 안에 호출 모양이 있는가(형변환·생성자 포함, 보수적). 식마다 한 번만 센다."""
++    if not isinstance(e, Expression):
++        return False
++    c = e.__dict__.get("_has_call")
++    if c is None:
++        from Interpreter.Semantics.Evaluation import _expr_has_call
++        c = e.__dict__["_has_call"] = _expr_has_call(e)
++    return c
++
++
++# ── 왼쪽 식이 읽는 것 ──────────────────────────────────────────────
++def _reads(e, acc: set) -> bool:
++    """식이 읽는 이름을 acc 에 모은다. 호출이 있으면 True(무엇을 읽는지 모른다)."""
++    if not isinstance(e, Expression):
++        return False
++    call = getattr(e, "context", None) in ("FunctionCallContext", "FunctionCallOptionContext")
++    if getattr(e, "context", None) == "IdentifierExpContext" and e.identifier:
++        acc.add(e.identifier)
++    for f in ("left", "right", "function", "base", "index", "expression", "condition", "true_expr", "false_expr"):
++        call = _reads(getattr(e, f, None), acc) or call
++    if getattr(e, "context", None) == "MemberAccessContext" and getattr(e.base, "identifier", None) and e.member:
++        acc.add("%s.%s" % (e.base.identifier, e.member))            # msg.sender 같은 전역
++    for x in (getattr(e, "arguments", None) or []) + (getattr(e, "elements", None) or []):
++        call = _reads(x, acc) or call
++    return call
++
++
++def run_tracked(eng, expr, env, call_ctx=None, caller=None):
++    """식을 env 에서 평가한다(제자리). (값, ⊥ 가 됐나, 쓴 이름들). 이름 = 상태변수 이름 · 전부터 있던 memory 객체 키 · "*"(무엇인지 모름).
++    이 식 안의 호출이 새로 만든 memory 객체에 쓴 것은 세지 않는다 — 밖에서 볼 수 없다."""
++    heap = eng.an.storage.HEAP + eng.an.storage.REF_SEP
++    had = {k for k in env if k.startswith(heap)}
++    outer, eng._write_log = eng._write_log, set()
++    try:
++        v = eng.eval.evaluate_expression(expr, env, caller, call_ctx)
++        log = eng._write_log
++    finally:
++        if outer is not None:
++            outer |= eng._write_log
++        eng._write_log = outer
++    return v, eng._is_bottom_env(env), {n for n in log if not n.startswith(heap) or n in had}
++
++
++def replace_env(env: dict, new: dict) -> None:
++    """env 의 내용을 new 로 바꾼다(호출자가 같은 dict 를 들고 있다)."""
++    if env is not new:
++        items = dict(new)
++        env.clear()
++        env.update(items)
++
++
++class CondExec:
++    """조건식 한 번의 실행. 엔진마다 하나, 실행마다 임시 이름 번호를 새로 센다."""
++
++    def __init__(self, engine):
++        self.eng = engine
++
++    # ── 입구 ──
++    def execute(self, cond, env):
++        """조건식 cond 를 env 의 사본에서 한 번 실행한다. (cond′, env′) — 바뀐 것이 없으면 (cond, env) 그대로."""
++        if not has_call(cond) or not env or self.eng._is_bottom_env(env):
++            return cond, env
++        self._hoisted, self._pos, self._wrote = False, {}, set()
++        self._number(cond)
++        e, out = self._exec(cond, VariableEnv.copy_variables(env))
++        if not self._hoisted:
++            return cond, env
++        return e, out
++
++    # ── 한 걸음 ──
++    def _exec(self, e, env):
++        """e 를 env 에서 실행한다(env 는 이 함수의 것 — 제자리에서 바뀐다). (e′, 실행 뒤 환경)."""
++        if not has_call(e):
++            return e, env
++        ctx, op = getattr(e, "context", None), getattr(e, "operator", None)
++        if ctx == "TupleExpressionContext" and len(getattr(e, "elements", None) or []) == 1:
++            x, env = self._exec(e.elements[0], env)
++            return self._with(e, elements=[x]), env
++        if op == "!" and isinstance(getattr(e, "expression", None), Expression):
++            x, env = self._exec(e.expression, env)
++            return self._with(e, expression=x), env
++        if isinstance(getattr(e, "left", None), Expression) and isinstance(getattr(e, "right", None), Expression):
++            return self._logic(e, env) if op in _LOGIC else self._binary(e, env)
++        return self._unit(e, env)
++
++    def _binary(self, e, env):
++        left, env = self._exec(e.left, env)
++        if not has_call(e.right) or self.eng._is_bottom_env(env):      # 왼쪽이 늘 revert 면 오른쪽은 실행되지 않는다
++            return self._with(e, left=left), env
++        pre = VariableEnv.copy_variables(env)
++        mark, self._wrote = self._wrote, set()
++        right, env = self._exec(e.right, env)
++        if self._wrote and not self.eng._is_bottom_env(env):
++            left, env = self._keep_left(left, pre, env, e)
++        self._wrote |= mark
++        return self._with(e, left=left, right=right), env
++
++    def _logic(self, e, env):
++        eng, go = self.eng, e.operator == "&&"
++        left, env = self._exec(e.left, env)
++        if not has_call(e.right) or eng._is_bottom_env(env):
++            return self._with(e, left=left), env
++        # 오른쪽은 왼쪽이 참(||: 거짓)인 환경에서만 실행된다
++        run = VariableEnv.copy_variables(env)
++        eng.ref.update_variables_with_condition(run, left, go)
++        if not eng._branch_feasible(run, left, go):
++            if self._harmless(e.right, env):
++                return self._with(e, left=left), env
++            self._hoisted = True                    # 실행되지 않는다 — 결과는 왼쪽이 정한다
++            return left, env
++        pre = VariableEnv.copy_variables(run)
++        mark, self._hoisted = self._hoisted, False
++        before, self._wrote = self._wrote, set()
++        right, run = self._exec(e.right, run)
++        changed, self._hoisted = self._hoisted, self._hoisted or mark      # 오른쪽 식이나 환경이 달라졌나
++        here, self._wrote = self._wrote, self._wrote | before
++        skip = VariableEnv.copy_variables(env)
++        can_skip = eng._branch_feasible(skip, left, not go)
++        if eng._is_bottom_env(run):                 # 실행되면 늘 revert — 단락시키는 경로만 남는다
++            if not can_skip:                        # 조건 전체가 늘 revert — 정제가 같은 환경에서 ⊥ 를 만든다(예전 그대로)
++                self._hoisted = mark
++                return self._with(e, left=left), run
++            self._hoisted = True
++            eng.ref.update_variables_with_condition(skip, left, not go)
++            return left, skip
++        if not changed:
++            if self._harmless(e.right, env):
++                return self._with(e, left=left), env
++            # 왼쪽이 막아 주던 ⊥·쓰기를 정제가 다시 만들지 않게 실행한 값으로 고정한다
++            with eng._no_callee_capture():
++                v = eng.eval.evaluate_expression(e.right, VariableEnv.copy_variables(pre), None, None)
++            self._hoisted = True
++            return self._with(e, left=left, right=self._tmp(v, env, e.right)), env
++        if here:
++            self._wrote, all_ = here, self._wrote
++            left, run = self._keep_left(left, pre, run, e, also=env)
++            self._wrote = all_
++        if can_skip:
++            run = VariableEnv.join_variables_simple(skip, run)
++        return self._with(e, left=left, right=right), run
++
++    def _unit(self, e, env):
++        """호출이 든 식 하나를 통째로 실행한다. 바뀐 것이 있으면 값 전체를 임시 값으로."""
++        v, bottom, wrote = run_tracked(self.eng, e, env)
++        if bottom or not wrote:                     # 늘 revert 면 정제도 같은 환경에서 ⊥ 를 만든다(예전 그대로)
++            return e, env
++        self._hoisted = True
++        self._wrote |= wrote
++        return self._tmp(v, env, e), env
++
++    # ── 보조 ──
++    def _with(self, e, **kw):
++        if all(getattr(e, k) is v or (isinstance(v, list) and len(v) == 1 and getattr(e, k)[0] is v[0]) for k, v in kw.items()):
++            return e
++        out = _derive(e)
++        out.__dict__.pop("_has_call", None)
++        for k, v in kw.items():
++            setattr(out, k, v)
++        return out
++
++    def _number(self, e):
++        """식마다 번호(앞에서부터) — 같은 자리의 임시 값은 방문마다 같은 이름이라 고정점의 join 이 맞는 것끼리 합친다."""
++        if isinstance(e, Expression) and id(e) not in self._pos:
++            self._pos[id(e)] = len(self._pos)
++            for f in ("expression", "left", "right"):
++                self._number(getattr(e, f, None))
++            for x in getattr(e, "elements", None) or []:
++                self._number(x)
++
++    def _tmp(self, value, env, e, kind="c"):
++        name = "%s%s%d" % (TMP, kind, self._pos[id(e)])
++        if isinstance(value, Variables):
++            v = VariableEnv.copy_single_variable(value)
++            if not isinstance(v, StorageRef):
++                v.identifier = name
++        else:
++            v = Variables(identifier=name, value=VariableEnv._copy_value(value), scope="local")
++        env[name] = v
++        return Expression(identifier=name, context="IdentifierExpContext")
++
++    def _keep_left(self, left, pre, env, e, also=None):
++        """오른쪽 실행이 왼쪽 식이 읽는 것을 바꿨으면, 쓰기 전 환경(pre)에서의 왼쪽 값을 임시 값으로 떠 둔다.
++        also = 오른쪽을 실행하지 않은 경로의 환경 — 왼쪽의 값은 그 경로 것까지 담아야 한다."""
++        if isinstance(left, Expression) and getattr(left, "identifier", None) and is_tmp(left.identifier):
++            return left, env
++        names = set()
++        call = _reads(left, names)
++        # 호출이 있거나 참조(storage 위치·memory 객체)를 거쳐 읽으면 무엇을 읽는지 이름으로 알 수 없다 — 겹친다고 본다
++        loose = call or any(isinstance(pre.get(n), StorageRef) for n in names)
++        if not names and not call or not (loose or "*" in self._wrote or names & self._wrote
++                                          or any(n.startswith(self.eng.an.storage.HEAP) for n in self._wrote)):
++            return left, env
++        with self.eng._no_callee_capture():
++            v = self.eng.eval.evaluate_expression(left, VariableEnv.copy_variables(also if also is not None else pre), None, None)
++        return self._tmp(v, env, e.left, "k"), env
++
++    def _harmless(self, e, env) -> bool:
++        """정제가 하듯 오른쪽을 왼쪽 조건 없이 평가해도 쓰기도 ⊥ 도 없는가."""
++        with self.eng._no_callee_capture():
++            _v, bottom, wrote = run_tracked(self.eng, e, VariableEnv.copy_variables(env))
++        return not bottom and not wrote
+diff --git a/Interpreter/Semantics/Evaluation.py b/Interpreter/Semantics/Evaluation.py
+index cbefcd9..e3376bf 100644
+--- a/Interpreter/Semantics/Evaluation.py
++++ b/Interpreter/Semantics/Evaluation.py
+@@ -16,6 +16,7 @@ from Domain.IR import Expression
+ from Utils.Helper import VariableEnv
+ from Utils.TypeKey import canonical_type
+ from Interpreter.Semantics.Storage import _join_into, is_composite
++from Interpreter.Semantics.CondExec import has_call as _has_call, replace_env, run_tracked
+ 
+ from decimal import Decimal, InvalidOperation
+ import re
+@@ -2617,6 +2618,8 @@ class Evaluation :
+                 #   겹칠 수 있는 원소와 summary 에 weak update. 예전엔 elements 에 append 해 "원소 수 = 길이" 로 취급했다.
+                 L = array_length(baseVal)
+                 engine = getattr(self.an, 'engine', None)
++                if engine is not None and engine._write_log is not None:
++                    engine._write_log.add("*")          # (C-42) push·pop 은 storage 배열만 — 뿌리 이름은 여기서 모른다
+                 in_widening = bool(engine and getattr(engine, '_in_widening_mode', False))
+                 if expr.member == "push":
+                     args, self._call_args = getattr(self, "_call_args", None) or [], None
+@@ -3080,6 +3083,23 @@ class Evaluation :
+             if cond_val.min_value == 0 and cond_val.max_value == 0:
+                 return self.evaluate_expression(expr.false_expr, variables, callerObject, "ConditionalExp")
+ 
++            # (2026-12-17 사용자 승인, C-42) 갈래 안에 호출이 있으면 갈래마다 따로 실행하고 쓰기를 합친다. 한 갈래가 늘 revert 하면 다른
++            #   갈래만 남는다. 쓰기도 ⊥ 도 없으면 예전과 같다(예전엔 두 갈래의 쓰기가 차례로 모두 적용됐다).
++            if _has_call(expr.true_expr) or _has_call(expr.false_expr):
++                base = VariableEnv.copy_variables(variables)
++                tv, t_bot, t_w = run_tracked(self.engine, expr.true_expr, variables, "ConditionalExp", callerObject)
++                after_t = None
++                if t_bot or t_w:
++                    after_t = VariableEnv.copy_variables(variables)
++                    replace_env(variables, base)
++                pre_f = VariableEnv.copy_variables(variables)
++                fv, f_bot, f_w = run_tracked(self.engine, expr.false_expr, variables, "ConditionalExp", callerObject)
++                if t_bot or t_w or f_bot or f_w:
++                    replace_env(variables, VariableEnv.join_variables_simple(after_t if after_t is not None else pre_f, variables))
++                if t_bot != f_bot:
++                    return fv if t_bot else tv
++                return self._join_branch_values(tv, fv)
++
+             # (c) cond_val이 [0,1] => 부분적 => 두 branch 모두 해석 후 join
+             true_val = self.evaluate_expression(expr.true_expr, variables, callerObject, "ConditionalExp")
+             false_val = self.evaluate_expression(expr.false_expr, variables, callerObject, "ConditionalExp")
+@@ -3204,7 +3224,9 @@ class Evaluation :
+     def _short_circuit(self, expr, variables):
+         """(2026-11-30) `A && B` / `A || B` 의 단락 평가 — B 는 A 가 참(||: 거짓)인 상태에서만 평가된다.
+         예전엔 B 를 전체 상태에서 평가해 `i < len && arr[i] < v` 의 `arr[i]` 범위 밖 접근(⊥)이 식 전체를 ⊥ 로 만들었다(MinHeap).
+-        A 에 함수 호출이 있으면(정제가 호출을 다시 해석한다) None — 예전 방식으로."""
++        A 에 함수 호출이 있으면(정제가 호출을 다시 해석한다) None — 예전 방식으로(`_guarded_right`).
++        (2026-12-17 사용자 승인, DECISIONS C-42, KNOWN_ISSUES I51) B 안의 호출이 상태를 바꾸면 그 쓰기를 variables 에 남긴다 — 예전엔
++        사본에서 평가하고 버렸다. B 가 실행되면 늘 revert 하면 A 가 단락시키는 경로만 남는다(예전엔 전체가 ⊥)."""
+         op = expr.operator
+         if _expr_has_call(expr.left):
+             return None
+@@ -3217,7 +3239,16 @@ class Evaluation :
+             return BoolInterval(1, 1)
+         env = VariableEnv.copy_variables(variables)
+         self.an.refiner.update_variables_with_condition(env, expr.left, op == "&&")
+-        b = self.evaluate_expression(expr.right, env, None, "Binary")
++        may_short = a.min_value == 0 if op == "&&" else a.max_value == 1
++        if _has_call(expr.right):
++            b, bottom, wrote = run_tracked(self.engine, expr.right, env, "Binary")
++            if bottom and may_short:
++                self.an.refiner.update_variables_with_condition(variables, expr.left, op != "&&")
++                return BoolInterval(0, 0) if op == "&&" else BoolInterval(1, 1)
++            if wrote:
++                replace_env(variables, VariableEnv.join_variables_simple(variables, env) if may_short else env)
++        else:
++            b = self.evaluate_expression(expr.right, env, None, "Binary")
+         if VariableEnv.is_interval(b) and not isinstance(b, BoolInterval):
+             b = VariableEnv.convert_int_to_bool_interval(b)
+         if not isinstance(b, BoolInterval):
+@@ -3231,13 +3262,34 @@ class Evaluation :
+             vals.update(range(b.min_value, b.max_value + 1))
+         return BoolInterval(min(vals), max(vals)) if vals else BoolInterval.bottom()
+ 
++    def _guarded_right(self, op, a, right, variables):
++        """(2026-12-17, C-42) 왼쪽(값 a)을 이미 실행한 `A && B`·`A || B` 의 B — 단락이면 실행하지 않고, 실행됐을 수도 아닐 수도 있으면
++        쓰기를 합친다. 쓰기도 ⊥ 도 없으면 예전과 같다."""
++        if not isinstance(a, BoolInterval) or a.is_bottom() or self.engine._is_bottom_env(variables):
++            return self.evaluate_expression(right, variables, None, "Binary")
++        s = 0 if op == "&&" else 1
++        if a.min_value == a.max_value == s:
++            return BoolInterval(s, s)
++        may_short = a.min_value <= s <= a.max_value
++        pre = VariableEnv.copy_variables(variables)
++        b, bottom, wrote = run_tracked(self.engine, right, variables, "Binary")
++        if bottom and may_short:
++            replace_env(variables, pre)
++            return BoolInterval(s, s)
++        if wrote and may_short:
++            replace_env(variables, VariableEnv.join_variables_simple(pre, variables))
++        return b
++
+     def evaluate_binary_operator(self, expr, variables, callerObject=None, callerContext=None):
+         if expr.operator in ("&&", "||"):
+             sc = self._short_circuit(expr, variables)
+             if sc is not None:
+                 return sc
+         leftInterval = self.evaluate_expression(expr.left, variables, None, "Binary")
+-        rightInterval = self.evaluate_expression(expr.right, variables, None, "Binary")
++        if expr.operator in ("&&", "||") and _has_call(expr.right):
++            rightInterval = self._guarded_right(expr.operator, leftInterval, expr.right, variables)
++        else:
++            rightInterval = self.evaluate_expression(expr.right, variables, None, "Binary")
+         operator = expr.operator
+ 
+         result = None
+diff --git a/Interpreter/Semantics/Refine.py b/Interpreter/Semantics/Refine.py
+index 348ef9f..a207eb6 100644
+--- a/Interpreter/Semantics/Refine.py
++++ b/Interpreter/Semantics/Refine.py
+@@ -11,6 +11,7 @@ from Domain.Variable import Variables
+ from Domain.IR import Expression
+ from Domain.AddressSet import AddressSet
+ from Utils.Helper import VariableEnv
++from Interpreter.Semantics.CondExec import has_call
+ 
+ 
+ class Refine:
+@@ -42,6 +43,10 @@ class Refine:
+         #   한쪽을 좁혀 ⊥ 가 된 뒤 나머지를 계속 좁히다 ⊥ index 로 터졌다(MinHeap `i < size && heap[i] != v`).
+         if VariableEnv.is_bottom_env(variables):
+             return
++        # (2026-12-17 사용자 승인, DECISIONS C-42) 좁히기는 확인용 계산이다 — 그 안의 호출은 기록하지 않는다(Step Into 는 한 번 실행한 것만)
++        if getattr(self.an, "_capture_debug_fcfg", False) and has_call(condition_expr):
++            with self.an.engine._no_callee_capture():
++                return self.update_variables_with_condition(variables, condition_expr, is_true_branch)
+         if self._is_read_only_expr(condition_expr, variables): return
+ 
+         # 1) condition_expr.operator 파악
+diff --git a/Interpreter/Semantics/Update.py b/Interpreter/Semantics/Update.py
+index d6efb28..e018a83 100644
+--- a/Interpreter/Semantics/Update.py
++++ b/Interpreter/Semantics/Update.py
+@@ -197,6 +197,30 @@ class Update :
+             self.an.storage.propagate(c, res, obj, _path_below(lhs, node), variables)
+         for root in _lhs_roots(lhs):
+             self.an.storage.on_assign(variables, root)
++        self._note_write(lhs, variables)
++
++    def _note_write(self, lhs, variables):
++        """(2026-12-17 사용자 승인, DECISIONS C-42) 호출자도 볼 수 있는 쓰기(상태변수·memory 객체·storage 파라미터)의 뿌리를 적는다 — CondExec 가 지켜볼 때만."""
++        log = getattr(getattr(self.an, "engine", None), "_write_log", None)
++        if log is None or lhs is None:
++            return
++        if lhs.context == "TupleExpressionContext":
++            for x in lhs.elements or []:
++                self._note_write(x, variables)
++            return
++        while lhs.base is not None and lhs.identifier is None:
++            lhs = lhs.base
++        name = lhs.identifier
++        if not name:
++            log.add("*")                                    # 호출 결과 등 뿌리 이름이 없는 위치
++            return
++        v = variables.get(name)
++        if getattr(lhs, "_state_root", False) or getattr(v, "scope", None) == "state" or \
++                name.startswith(self.an.storage.HEAP + self.an.storage.REF_SEP):
++            log.add(name)
++        elif isinstance(v, (ArrayVariable, StructVariable, MappingVariable)) and \
++                getattr(getattr(v, "typeInfo", None), "dataLocation", None) == "storage":
++            log.add("*")                                    # 대상 자신의 storage 파라미터 — 호출자 객체에 되쓴다
+ 
+     def flush_resolved_write(self):
+         """resolve_lhs_expr 로 찾은 객체를 호출자가 직접 바꾼 뒤(delete 등) — 그 쓰기의 전파·무효화."""
+@@ -431,6 +455,9 @@ class Update :
+                 v.value = VariableEnv.top_from_soltype(v.typeInfo, v.identifier).value
+ 
+         heap = self.an.storage.HEAP + self.an.storage.REF_SEP
++        log = getattr(getattr(self.an, "engine", None), "_write_log", None)
++        if log is not None:
++            log.add("*")                        # (C-42) 어느 bytes 인지 모르는 memory 쓰기
+         for k, v in list(env.items()):
+             walk(v, k.startswith(heap))
+ 
+diff --git a/engine_api.py b/engine_api.py
+index fbe4b9d..196b216 100644
+--- a/engine_api.py
++++ b/engine_api.py
+@@ -104,7 +104,7 @@ SlotKey = str  # "balance" | "a" | "msg.sender" | "token.balanceOf()"
+ @dataclass
+ class CalleeRef:
+     """이 노드에서 일어나는 함수 호출 하나 (N4 Step Into 대상 또는 opaque 사유)."""
+-    key: str                           # callees 맵 키 = "<호출노드>#<컨트랙트>.<함수>"
++    key: str                           # callees 맵 키 = 호출 경로. 자리 "<호출노드>#<순번>#<컨트랙트>.<함수>" 를 대상부터 ">" 로 잇는다(C-42)
+     label: str                         # "Math.mulDiv" — UI 표시용
+     enterable: bool                    # False = opaque
+     contract: Optional[str] = None
+@@ -415,7 +415,7 @@ def _serialize_node_state(n, recorder, env=None) -> dict[str, str]:
+     RecordManager._flatten_var 는 인스턴스 상태에 의존하지 않는 순수 평탄화라 재사용 가능."""
+     flat: dict[str, str] = {}
+     for name, var in (getattr(n, "variables", {}) if env is None else env).items():
+-        if "" in name or "" in name:      # 내부용 키 (shadowing 보관 · storage 참조의 숨은 index)
++        if name.startswith("\x1d") or "" in name or "" in name:      # 내부용 키 (shadowing 보관 · storage 참조의 숨은 index · (C-42) 조건의 임시 값)
+             continue
+         recorder._flatten_var(var, name, flat)  # fail-loud: 직렬화 구멍은 그대로 터뜨림
+     from Domain.Variable import StorageRef
+@@ -710,39 +710,42 @@ def _build_callees(fcfg, ca, ext_roots):
+       들어갈 수 있다고 표시한다.
+     ★ **opaque 목록은 외부 호출 스캔**에서 만든다 — 외부 호출은 하강 자체가 없어 포착되지 않는다.
+     """
++    # (2026-12-17 사용자 승인, DECISIONS C-42, KNOWN_ISSUES I49·I52) 포착본은 호출 나무다(자리 → 항목, 항목의 children = 그 안의 호출).
++    #   callee 는 **호출 경로마다** 하나이고 키 = 대상부터의 자리를 ">" 로 이은 것(첫 단계 키는 예전과 같다). 같은 정적 노드라도 경로마다
++    #   다른 키를 가리켜야 하므로 노드 → CalleeRef 표도 경로(그 CFG)마다 따로 만든다.
+     cfgs: dict = {}
+-    per_node: dict = {}
+-    pending = []
+-    captured = getattr(ca, "_frozen_callee_states", None) or {}
+-    # ── 1차: CalleeRef 를 전부 만든다 (직렬화는 2차에서) ──────────────
+-    for (site, ordinal, cname, cfunc), states in captured.items():
+-        ccf = ((getattr(ca, "contract_cfgs", None) or {}).get(cname)
+-               or (getattr(ca, "library_cfgs", None) or {}).get(cname))     # (2026-10-23) library callee 도 소유자가 잡힌다
+-        callee_fcfg = ccf.get_function_cfg(cfunc) if ccf is not None else None
+-        if callee_fcfg is None or isinstance(callee_fcfg, dict):
+-            continue        # 못 찾음 / 오버로드 모호 → 들어갈 대상에서 제외
+-        key = "%s#%d#%s.%s" % (site, ordinal, cname or "?", cfunc)
+-        lo, hi = _node_line_span(callee_fcfg)
+-        # 의존성 callee 는 소스가 세션에 없다 → 빌드 시점 display_line 만 쓴다(세션 줄로 계산하면 다른 파일 줄이 섞인다)
+-        pending.append((key, callee_fcfg, states, None if getattr(ccf, "from_dependency", False)
+-                        else ca.sa.full_code_lines))
+-        per_node.setdefault(site, []).append(CalleeRef(
+-            key=key, label="%s.%s" % (cname or "?", cfunc), enterable=True,
+-            contract=cname, name=cfunc, start_line=lo, end_line=hi))
++
++    def refs_of(children, prefix):
++        """한 CFG 안의 호출 자리들 → {노드 uid: [CalleeRef]}. 안쪽 callee CFG 도 여기서 직렬화한다."""
++        per_node: dict = {}
++        for (site, ordinal, cname, cfunc), ent in children.items():
++            ccf = ((getattr(ca, "contract_cfgs", None) or {}).get(cname)
++                   or (getattr(ca, "library_cfgs", None) or {}).get(cname))     # (2026-10-23) library callee 도 소유자가 잡힌다
++            if ccf is None:
++                continue
++            key = "%s%s#%d#%s.%s" % (prefix + ">" if prefix else "", site, ordinal, cname or "?", cfunc)
++            # 구조 = 실제로 실행한 그래프(오버로드가 정해지고 modifier 가 합쳐진 것). 소스 범위는 합치기 전 함수의 것
++            fc = ent["fcfg"]
++            lo, hi = _node_line_span(getattr(fc, "_live_origin", fc))
++            per_node.setdefault(site, []).append(CalleeRef(
++                key=key, label="%s.%s" % (cname or "?", cfunc), enterable=True,
++                contract=cname, name=cfunc, start_line=lo, end_line=hi))
++            # ⚠ callee 에는 loop_delta 를 붙이지 않는다 — ledger 는 **라인 번호** 키라서
++            #   pkl callee 의 라인이 사용자 파일의 라인과 겹치면 엉뚱한 delta 가 붙는다.
++            # 의존성 callee 는 소스가 세션에 없다 → 빌드 시점 display_line 만 쓴다(세션 줄로 계산하면 다른 파일 줄이 섞인다)
++            cfgs[key] = None                    # 순서 = 바깥이 먼저
++            cfgs[key] = _serialize_cfg(fc, ca.recorder, with_states=True,
++                                       states_override=ent["state"], in_states_override=ent["in_state"],
++                                       node_callees=refs_of(ent["children"], key), with_loop_delta=False,
++                                       code_lines=None if getattr(ccf, "from_dependency", False) else ca.sa.full_code_lines,
++                                       loop_exits_override=ent["loop_exits"])
++        return per_node
++
++    per_node = refs_of(getattr(ca, "_frozen_callee_states", None) or {}, "")
+     for site, labels in _external_call_nodes(fcfg, ext_roots).items():
+         for lb in labels:
+             per_node.setdefault(site, []).append(CalleeRef(
+                 key="", label=lb, enterable=False, reason=_OPAQUE_REASON))
+-    # ── 2차: 직렬화. callee CFG **에도** `per_node` 를 넘겨 중첩 Step Into 를 가능하게 한다
+-    #   (`_pct` 안의 `Math.mulDiv` 호출 지점이 `_pct` 의 CFG 에서도 보여야 한다).
+-    #   `per_node` 는 노드 **uid** 키다(2026-10-22 — 예전 노드명 키는 줄 이동·다른 파일 같은 줄에서 겹쳤다).
+-    # ⚠ callee 에는 loop_delta 를 붙이지 않는다 — ledger 는 **라인 번호** 키라서
+-    #   pkl callee 의 라인이 사용자 파일의 라인과 겹치면 엉뚱한 delta 가 붙는다.
+-    for key, callee_fcfg, states, code_lines in pending:
+-        cfgs[key] = _serialize_cfg(callee_fcfg, ca.recorder, with_states=True,
+-                                   states_override=states["state"],
+-                                   in_states_override=states["in_state"], node_callees=per_node,
+-                                   with_loop_delta=False, code_lines=code_lines)
+     return cfgs, per_node
+ 
+ 
+@@ -796,7 +799,7 @@ def _c3_node_values(engine, ca, fcfg, frozen_ctx=None) -> dict:
+     from Utils.Helper import VariableEnv
+     saved = (getattr(ca, "current_target_function_cfg", None), engine._record_enabled,
+              getattr(engine, "_call_site_node", None), getattr(ca, "callee_capture_hook", None))
+-    saved_store = dict(getattr(ca, "_frozen_callee_states", None) or {})
++    saved_capture, ca._capture_debug_fcfg = getattr(ca, "_capture_debug_fcfg", False), False      # (C-42) 확인용 계산 — callee 를 기록하지 않는다
+     led = ca.analysis_per_line
+     saved_led = {k: (list(v) if isinstance(v, list) else v) for k, v in led.items()}
+     if frozen_ctx is not None:
+@@ -834,7 +837,7 @@ def _c3_node_values(engine, ca, fcfg, frozen_ctx=None) -> dict:
+                     out["%s>loop_exit" % n.uid] = "may_fail"
+     finally:
+         ca.current_target_function_cfg, engine._record_enabled, engine._call_site_node, ca.callee_capture_hook = saved
+-        ca._frozen_callee_states = saved_store
++        ca._capture_debug_fcfg = saved_capture
+         led.clear()
+         led.update(saved_led)
+     return out
+@@ -864,7 +867,7 @@ def _c3_tags(fcfgs, cfgs) -> list:
+ 
+ def _serialize_cfg(fcfg, recorder, with_states: bool, states_override=None,
+                    node_callees=None, with_loop_delta: bool = True, in_states_override=None,
+-                   code_lines=None) -> CFG:
++                   code_lines=None, loop_exits_override=None) -> CFG:
+     """엔진 FunctionCFG(graph=networkx DiGraph, 노드=CFGNode) → 프론트 CFG.
+     with_states=False 면 state={} (analyze 구조 단계). True 면 추상상태 채움(evaluate)."""
+     nodes: list[CFGNode] = []
+@@ -920,7 +923,10 @@ def _serialize_cfg(fcfg, recorder, with_states: bool, states_override=None,
+             loop_delta=(_loop_delta(n, recorder, nested_heads)
+                         if (with_states and with_loop_delta) else None),
+             # (K3) 구조 단계엔 값이 없다 → 탈출 요약도 내보내지 않는다(loop_delta 와 같은 계약).
+-            loop_exits=(_loop_exits(n, recorder) if with_states else None),
++            #   callee 는 떠낼 때 함께 떠낸 요약을 쓴다 — 살아 있는 노드에는 마지막 호출의 것이 남는다(C-42, KNOWN_ISSUES I52).
++            loop_exits=(None if not with_states else _loop_exits(n, recorder) if loop_exits_override is None else
++                        [LoopExit(kind=d["kind"], from_=d["from"], to=d["to"], feasible=bool(d["feasible"]), state=d["state"])
++                         for d in loop_exits_override.get(n.uid, ())] or None),
+             origin=(NodeOrigin(**n.modifier_origin) if getattr(n, "modifier_origin", None) else None),
+             modifier_site=(ModifierSite(**n.modifier_site) if getattr(n, "modifier_site", None) else None),
+         ))
+@@ -1092,7 +1098,7 @@ def _collect_top_vars(fcfg, scope: str) -> list[TopVar]:
+     seen: set[str] = set()
+     for n in fcfg.graph.nodes():
+         for name, var in getattr(n, "variables", {}).items():
+-            if "\x1f" in name or "\x1e" in name:      # 내부용 키 (shadowing 보관 · storage 참조의 숨은 index)
++            if name.startswith("\x1d") or "\x1f" in name or "\x1e" in name:      # 내부용 키 (shadowing 보관 · storage 참조의 숨은 index)
+                 continue
+             val = getattr(var, "value", None)
+             # AddressSet/BytesSet.is_top 는 bool 속성. interval 의 is_top 은 메서드라
+@@ -5650,10 +5656,9 @@ class EngineSession:
+         self._last_debug_values = debug_values
+ 
+         # (C-37) callee 상태를 떠낼 때마다 그 callee 의 MayFail 을 계산해 둔다 — 기존 출력에는 끼어들지 않는다(_c3_node_values)
+-        self._c3_callee, _eng = {}, self._ca.engine
+-
+-        def _c3_hook(engine, cfcg, key):
+-            self._c3_callee[key] = _c3_node_values(engine, self._ca, cfcg)
++        #   (C-42) 값은 그 기록 항목에 붙는다(호출 경로마다 하나)
++        def _c3_hook(engine, cfcg):
++            return _c3_node_values(engine, self._ca, cfcg)
+         self._ca.callee_capture_hook = _c3_hook
+         try:
+             fcfg, frozen = self._interpret()
+@@ -5707,8 +5712,12 @@ class EngineSession:
+             n.may_fail = vals.get(n.id)
+         sources = sorted(u for u, v in vals.items() if v == "may_fail")
+         unknown = sorted(u for u, v in vals.items() if v.startswith("unknown"))
+-        for (site, ordinal, cname, fname), cv in sorted((getattr(self, "_c3_callee", None) or {}).items(), key=str):
+-            key = "%s#%d#%s.%s" % (site, ordinal, cname or "?", fname)
++        def walk(children, prefix):                     # (C-42) 호출 나무 — 키는 _build_callees 와 같다
++            for (site, ordinal, cname, fname), ent in children.items():
++                key = "%s%s#%d#%s.%s" % (prefix + ">" if prefix else "", site, ordinal, cname or "?", fname)
++                yield key, ent["c3"] or {}
++                yield from walk(ent["children"], key)
++        for key, cv in sorted(walk(getattr(self._ca, "_frozen_callee_states", None) or {}, "")):
+             c = callee_cfgs.get(key)
+             if c is not None:
+                 for n in c.nodes:
+diff --git a/frontend/src/debug/navCore.ts b/frontend/src/debug/navCore.ts
+index 3b05f25..1d4f13e 100644
+--- a/frontend/src/debug/navCore.ts
++++ b/frontend/src/debug/navCore.ts
+@@ -250,10 +250,11 @@ function findNext(ctx: NavCtx, bps: ReadonlySet<string>, frames: Frame[]): { fra
+   const calleeStops = (r: CalleeRef, depth: number): Stop[] => {
+     if (depth >= MAX_CALL_DEPTH) return []
+     const cfg = cfgOf(ctx, r.key)
+-    return stopsFrom(cfg, fileKeyOf(ctx, r.contract, r.name), cfg.entry, depth, false)
++    return stopsFrom(r.key, cfg, fileKeyOf(ctx, r.contract, r.name), cfg.entry, depth, false)
+   }
+-  function stopsFrom(cfg: CFG, fileKey: string, id: string, depth: number, includeSelf: boolean, fromCallee = 0): Stop[] {
+-    const memoKey = `${fileKey}|${id}|${includeSelf}|${fromCallee}|${depth}|${cfg.entry}`
++  function stopsFrom(cfgKey: string | null, cfg: CFG, fileKey: string, id: string, depth: number, includeSelf: boolean, fromCallee = 0): Stop[] {
++    // (2026-12-17, KNOWN_ISSUES I50) 같은 함수를 두 번 부르면 CFG 의 노드 id 가 같다 — 어느 호출의 CFG 인지(cfgKey)로 구별한다.
++    const memoKey = `${cfgKey ?? ''}|${fileKey}|${id}|${includeSelf}|${fromCallee}|${depth}`
+     const hit = memo.get(memoKey)
+     if (hit) return hit
+     memo.set(memoKey, []) // 순환 방지(구조상 DAG 이지만 방어)
+@@ -269,7 +270,7 @@ function findNext(ctx: NavCtx, bps: ReadonlySet<string>, frames: Frame[]): { fra
+       if (res.length === 0) {
+         const seen = new Set<string>()
+         for (const nx of forwardCands(cfg, id)) {
+-          for (const s of stopsFrom(cfg, fileKey, nx, depth, true)) {
++          for (const s of stopsFrom(cfgKey, cfg, fileKey, nx, depth, true)) {
+             const k = s.enter ? `${s.node}#${s.enter.idx}` : s.node
+             if (!seen.has(k)) { seen.add(k); res.push(s) }
+           }
+@@ -303,7 +304,7 @@ function findNext(ctx: NavCtx, bps: ReadonlySet<string>, frames: Frame[]): { fra
+     const cfg = cfgOf(ctx, f.cfgKey)
+     let cur = f.node
+     for (let i = 0; i < 10000; i++) {
+-      const cands = forwardCands(cfg, cur).filter((nx) => stopsFrom(cfg, f.fileKey, nx, fs.length, true).length > 0)
++      const cands = forwardCands(cfg, cur).filter((nx) => stopsFrom(f.cfgKey, cfg, f.fileKey, nx, fs.length, true).length > 0)
+       if (cands.length !== 1) break
+       cur = cands[0]
+     }
+@@ -315,7 +316,7 @@ function findNext(ctx: NavCtx, bps: ReadonlySet<string>, frames: Frame[]): { fra
+   let fs = frames.slice()
+   while (fs.length > 0) {
+     const f = fs[fs.length - 1]
+-    const ss = stopsFrom(cfgOf(ctx, f.cfgKey), f.fileKey, f.node, fs.length, false, f.calleeIdx)
++    const ss = stopsFrom(f.cfgKey, cfgOf(ctx, f.cfgKey), f.fileKey, f.node, fs.length, false, f.calleeIdx)
+     if (ss.length > 0) return { frames: resolveStops(fs, ss), branch: ss.length > 1 }
+     if (fs.length === 1) return null
+     fs = fs.slice(0, -1) // callee 끝 — 부모의 호출 지점(calleeIdx 는 이미 다음 callee)에서 이어서
+diff --git a/frontend/src/types/result.ts b/frontend/src/types/result.ts
+index 10f59fe..df6fb43 100644
+--- a/frontend/src/types/result.ts
++++ b/frontend/src/types/result.ts
+@@ -95,7 +95,7 @@ export interface ModifierSite {
+ 
+ /** N4: 이 노드에서 일어나는 함수 호출 하나. */
+ export interface CalleeRef {
+-  /** `AnalysisResult.callees` 의 키 = "<호출노드>#<컨트랙트>.<함수>". opaque 면 빈 문자열. */
++  /** `AnalysisResult.callees` 의 키 = 호출 경로(자리 "<호출노드>#<순번>#<컨트랙트>.<함수>" 를 대상부터 ">" 로 잇는다). opaque 면 빈 문자열. */
+   key: string
+   /** "Math.mulDiv" — UI 표시용 */
+   label: string
+diff --git a/frontend/test/navCore.test.ts b/frontend/test/navCore.test.ts
+index 8418417..fc014fd 100644
+--- a/frontend/test/navCore.test.ts
++++ b/frontend/test/navCore.test.ts
+@@ -311,3 +311,26 @@ test('Jump — 줄만 주면 편집 중인 파일, 헤더 줄은 함수 진입
+   assert.equal(cur(ctx, N.jumpToLine(ctx, start(ctx), 5, 'dep:Guard')), 'g5')
+   assert.equal(cur(ctx, N.jumpToLine(ctx, N.jumpToLine(ctx, start(ctx), 5), 22)), 'A0')
+ })
++
++// (2026-12-17, KNOWN_ISSUES I50) 같은 함수의 두 호출은 CFG 의 노드 id 가 같다 — Continue 의 기억(memo)이 둘을 섞으면 안 된다.
++test('Continue 는 같은 함수의 두 호출을 구별한다', () => {
++  const r = (key: string) => ({ ...ref, key, label: 'C.h', contract: 'C', name: 'h' })
++  const h = (deadB: boolean) => ({
++    entry: 'HE', exit: 'HX',
++    nodes: [node({ id: 'HE', line: -1 }), node({ id: 'p', line: 15, flags: ['condition'], cond: 'if' }),
++      node({ id: 'td', line: 15, flags: ['branch_then'] }), node({ id: 'a', line: 16 }),
++      node({ id: 'fd', line: 16, flags: ['branch_else'], dead: deadB }), node({ id: 'b', line: 17, dead: deadB }),
++      node({ id: 'j', line: 18, flags: ['merge'] }), node({ id: 'HX', line: 19, flags: ['exit'] })],
++    edges: [edge('HE', 'p'), edge('p', 'td', 'true'), edge('p', 'fd', 'false'), edge('td', 'a'), edge('fd', 'b'),
++      edge('a', 'j'), edge('b', 'j'), edge('j', 'HX')],
++  })
++  const f = { entry: 'E', exit: 'X', nodes: [node({ id: 'E', line: -1 }), node({ id: 'n1', line: 2, callees: [r('k1')] }),
++    node({ id: 'n2', line: 3, callees: [r('k2')] }), node({ id: 'X', line: 4, flags: ['exit'] })],
++    edges: [edge('E', 'n1'), edge('n1', 'n2'), edge('n2', 'X')] }
++  for (const [first, second, want] of [[true, false, 'n2>b'], [false, true, 'n1>b']] as const) {
++    const ctx = ctxOf(f)
++    Object.assign(ctx.result!, { callees: { k1: h(first), k2: h(second) } })
++    const c = N.continueRun(ctx, { ...start(ctx), bps: new Set([N.bpKey('', 17)]) })
++    assert.equal(c.stack.map((x) => x.node).join('>'), want)
++  }
++})
+diff --git a/temp/test_callee_paths.py b/temp/test_callee_paths.py
+new file mode 100644
+index 0000000..63511ea
+--- /dev/null
++++ b/temp/test_callee_paths.py
+@@ -0,0 +1,112 @@
++# -*- coding: utf-8 -*-
++"""(2026-12-17, DECISIONS C-42, KNOWN_ISSUES I49·I51·I52) callee 기록은 확정된 값으로, 호출 경로마다, 한 번이다.
++A–E 와 상태 계약은 검증 세션 재현(c3_nested_probe.py·c3_nested_states.py). S1 조건식 안 호출 · S2 루프 탈출 요약 · S3 오버로드·modifier 구조 · S4 조건식 안 쓰기 · N1 좁힌 뒤 불가가 된 갈래."""
++import contextlib, io, os, sys
++sys.path.insert(0, os.environ.get("IQDEBUG_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++import engine_api
++from Dependencies.main import slice_solidity
++
++FAILS, RECAP = [], []
++
++
++def check(name, ok, extra=""):
++    print(("PASS " if ok else "FAIL ") + name + ("" if ok else "  — %s" % (extra,)))
++    if not ok:
++        FAILS.append(name)
++
++
++def run(body):
++    src = "contract C {\n    uint256 x;\n    uint256 public t;\n%s\n}" % body
++    with contextlib.redirect_stdout(io.StringIO()):
++        s = engine_api.EngineSession()
++        st = s.analyze(slice_solidity(src), contract="C", func="f")
++        v = {d.key: {"t": "interval", "lo": "0", "hi": "10" if d.key == "x" else "0"} for d in st.debug_slots
++             if d.kind == "StateVar" and d.valueKind == "interval"}
++        ev = s.evaluate(v, contract="C", func="f")
++    RECAP.append(s._ca._callee_recaptured)
++    return ev
++
++
++def follow(ev, *names):
++    """대상에서 이름 순서로 Step Into 해서 닿는 callee CFG 들(refs 를 따라간다)."""
++    cfgs = [ev.cfg]
++    for nm in names:
++        cfgs = [ev.callees[r.key] for c in cfgs for n in c.nodes for r in (n.callees or []) if r.enterable and r.name == nm]
++    return cfgs
++
++
++def seen(cfg, var):
++    return sorted({n.in_state[var] for n in cfg.nodes if var in (n.in_state or {})})
++
++
++H = """    function h(uint256 z) internal {
++        require(z > 5);
++        t = z;
++    }
++"""
++G = """    function g(uint256 y) internal {
++        h(y);
++    }
++"""
++F = "    function f() public {\n%s\n    }"
++for name, body, want in [
++        ("A g(x); g(7)", H + G + F % "        g(x);\n        g(7);", "both"),
++        ("B g(7); g(x)", H + G + F % "        g(7);\n        g(x);", "both"),
++        ("C h(x); h(7)", H + F % "        h(x);\n        h(7);", "both"),
++        ("D g(x)", H + G + F % "        g(x);", "both"),
++        ("E g 안에서 h(y); h(7)", H + "    function g(uint256 y) internal {\n        h(y);\n        h(7);\n    }\n" + F % "        g(x);", "both")]:
++    ev = run(body)
++    check("%s — 종료 양상" % name, ev.termination["mode"] == want, ev.termination)
++
++HS = "    function h(uint256 z) internal {\n        t = z;\n    }\n"
++ev = run(HS + G + F % "        g(x);\n        g(7);")
++got = [seen(c, "z") for c in follow(ev, "g", "h")]
++check("경로마다 h 의 z", got == [["[0,10]"], ["[7,7]"]], got)
++
++# S1 조건식 안의 호출 — h 가 받는 값은 좁히기 전의 x
++ev = run("    function h(uint256 z) internal pure returns (bool) {\n        return z < 100;\n    }\n"
++         + F % "        require(h(x) && x > 5);\n        t = x;")
++got = [seen(c, "z") for c in follow(ev, "h")]
++check("S1 조건식 안 호출의 z", got == [["[0,10]"]], got)
++
++# S2 루프 탈출 요약 — 첫 호출은 return 으로 나갈 수 있고 둘째는 없다
++ev = run("    function h(uint256 z) internal {\n        for (uint256 i = 0; i < 3; i++) {\n            if (z < 5) {\n                return;\n"
++         "            }\n        }\n        t = z;\n    }\n" + F % "        h(x);\n        h(7);")
++got = [sorted(e.kind for n in c.nodes for e in (n.loop_exits or []) if e.feasible) for c in follow(ev, "h")]
++check("S2 호출마다 루프 탈출 경로", len(got) == 2 and "return" in got[0] and "return" not in got[1], got)
++
++# S3 오버로드·modifier 있는 callee 의 구조
++ev = run("    function h(uint256 z) internal {\n        t = z;\n    }\n    function h(uint256 z, uint256 w) internal {\n        t = z + w;\n    }\n"
++         + F % "        h(x, 1);")
++got = [seen(c, "w") for c in follow(ev, "h")]
++check("S3 오버로드 callee 의 w", got == [["[1,1]"]], got)
++ev = run("    modifier m() {\n        require(x < 100);\n        _;\n    }\n    function h(uint256 z) internal m {\n        t = z;\n    }\n"
++         + F % "        h(x);")
++got = [sorted({n.cond_type for n in c.nodes if n.cond_type}) for c in follow(ev, "h")]
++check("S3 modifier 의 require 노드", got == [["require"]], got)
++
++# N1 넓힌 뒤에만 들어갔다가 좁힌 뒤 불가가 된 갈래 — 도달 불가 노드에 매달린 호출이 남지 않는다
++ev = run("    function h(uint256 z) internal {\n        require(z > 5);\n        t = z;\n    }\n"
++         + F % "        for (uint256 i = 0; i < 400; i++) {\n            if (i > 500) {\n                h(0);\n            }\n        }")
++bad = [(n.name, r.label) for n in ev.cfg.nodes for r in (n.callees or []) if r.enterable and any("⊥" in v for v in n.state.values())]
++dead = [s for s in ev.termination["sources"] if ":" in s]
++check("N1 도달 불가 노드에 callee 없음", not bad and not (dead and not follow(ev, "h")), (bad, ev.termination))
++
++
++# S4 조건식 안 호출의 쓰기는 한 번 — 출구 상태(실제 EVM: t = 1, 둘째는 t = 7 이고 참 갈래로 간다)
++def exit_t(ev):
++    return next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit).state.get("t")
++
++
++INC = "    function inc() internal returns (bool) {\n        t += 1;\n        return true;\n    }\n"
++for nm, b in [("require(inc())", "        require(inc());"), ("if (inc())", "        if (inc()) {\n            x = 0;\n        }"),
++              ("require(inc() && x < 100)", "        require(inc() && x < 100);")]:
++    ev = run(INC + F % b)
++    check("S4 %s 의 출구 t" % nm, exit_t(ev) == "[1,1]", exit_t(ev))
++ADD = "    function add() internal returns (bool) {\n        if (t == 0) {\n            t = 1;\n            return true;\n        }\n        return false;\n    }\n"
++ev = run(ADD + F % "        if (add()) {\n            t = 7;\n        }")
++check("S4 if (add()) 참 갈래", exit_t(ev) == "[7,7]", exit_t(ev))
++
++check("어느 경우에도 같은 자리를 두 번 기록하지 않았다", not any(RECAP), RECAP)
++print("ALL PASSED" if not FAILS else "FAILED %d" % len(FAILS))
++sys.exit(bool(FAILS))
+diff --git a/temp/test_cond_calls.py b/temp/test_cond_calls.py
+new file mode 100644
+index 0000000..3bb888a
+--- /dev/null
++++ b/temp/test_cond_calls.py
+@@ -0,0 +1,216 @@
++# -*- coding: utf-8 -*-
++"""(2026-12-17, DECISIONS C-42, KNOWN_ISSUES I51) 조건식 안 호출은 실제 실행처럼 왼쪽부터, 필요할 때만, 한 번 실행된다.
++
++기대값은 Solidity 실행을 손으로 따라간 값이다. 문자열 = 엔진의 구간과 정확히 같음, 정수 = 그 값을 담음(루프는 넓혀져 정확할 수 없다),
++"⊥" = 늘 revert. 실제 EVM 값은 forge 로 잰다(C-18):
++  test_cond_calls.py --forge DIR    경우마다 입력 끝값으로 실행해 "EVM 경우 x0 t0 ok x t" 를 찍는 forge 시험을 만든다
++  test_cond_calls.py --evm LOG      그 출력을 읽어 실제 값이 엔진 구간에 드는지까지 본다"""
++import contextlib, io, os, re, sys
++sys.path.insert(0, os.environ.get("IQDEBUG_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++FAILS, RECAP = [], []
++LIB = """    struct S {
++        uint256 n;
++    }
++    struct Set {
++        uint256[] vals;
++        mapping(uint256 => uint256) idx;
++    }
++    uint256 x;
++    uint256 public t;
++    S s;
++    mapping(uint256 => uint256) m;
++    uint256[3] a;
++    Set set;
++    function inc() internal returns (bool) {
++        t += 1;
++        return true;
++    }
++    function dec() internal returns (uint256) {
++        t -= 1;
++        return t;
++    }
++    function id(uint256 z) internal pure returns (uint256) {
++        return z;
++    }
++    function fail() internal pure returns (bool) {
++        require(false);
++        return true;
++    }
++    function bad() internal pure returns (uint256) {
++        require(false);
++        return 1;
++    }
++    function touch(uint256 i, uint256 k) internal returns (bool) {
++        if (i == k) {
++            t += 1;
++        }
++        return true;
++    }
++    function bumpS() internal returns (bool) {
++        s.n += 1;
++        return true;
++    }
++    function bumpM(uint256 k) internal returns (uint256) {
++        m[k] += 1;
++        return m[k];
++    }
++    function bumpA(uint256 k) internal returns (uint256) {
++        a[k] += 1;
++        return a[k];
++    }
++    function bumpP(S memory p) internal pure returns (bool) {
++        p.n += 1;
++        return true;
++    }
++    function add(Set storage q, uint256 v) internal returns (bool) {
++        if (q.idx[v] == 0) {
++            q.vals.push(v);
++            q.idx[v] = q.vals.length;
++            return true;
++        }
++        return false;
++    }
++    function readM(uint256 k) internal view returns (uint256) {
++        return m[k];
++    }
++"""
++MAX = 2 ** 256 - 1
++I = "        "
++CASES = [  # 이름, x, t, 본문 줄들, 출구 x, 출구 t — None 은 보지 않는다
++    ("호출 결과로는 좁히지 않고 변수 쪽만 좁힌다", (0, 10), (0, 0), ["require(id(3) < x);"], "[4,10]", None),
++    ("쓰지 않는 호출은 예전과 같다", (0, 10), (0, 0), ["if (id(x) > 0) {", "    t = 1;", "}"], None, "[0,1]"),
++    ("두 호출 모두 한 번씩", (1, 1), (0, 0), ["require(inc() && inc());"], None, "[2,2]"),
++    ("앞의 쓰기를 뒤의 식이 읽는다", (1, 1), (0, 0), ["require(inc() && t == 1);"], None, "[1,1]"),
++    ("앞에서 읽은 값은 쓰기 전 값", (1, 1), (0, 0), ["require(t == 0 && inc());"], None, "[1,1]"),
++    ("앞의 호출이 읽은 값도 쓰기 전 값", (1, 1), (0, 0), ["require(id(t) == 0 && inc());"], None, "[1,1]"),
++    ("&& 앞이 거짓이면 실행하지 않는다", (1, 1), (0, 0), ["if (x > 5 && inc()) {", "    x = 9;", "}"], "[1,1]", "[0,0]"),
++    ("|| 앞이 참이면 실행하지 않는다", (1, 1), (0, 0), ["require(x == 1 || inc());"], None, "[0,0]"),
++    ("비교에 섞인 호출", (0, 0), (0, 0), ["require(inc() == true);"], None, "[1,1]"),
++    ("부정", (0, 0), (0, 0), ["if (!inc()) {", "    x = 9;", "}"], None, "[1,1]"),
++    ("값이 모름이어도 쓰기는 쓰기", (1, 1), (0, MAX - 1), ["require(inc() && t == 5);"], None, "[5,5]"),
++    ("비운 칸에 쓰는 호출", (1, 1), None, ["require(inc() && t == 5);"], None, "[5,5]"),
++    ("중첩된 &&", (1, 1), (0, 0), ["require((inc() && t == 1) && (inc() && t == 2));"], None, "[2,2]"),
++    ("오른쪽이 늘 revert — 단락 경로만 남는다", (0, 10), (0, 0), ["require(x == 0 || fail());"], "[0,0]", None),
++    ("왼쪽이 늘 revert — 오른쪽은 실행되지 않는다", (0, 0), (5, 5), ["require(bad() > dec());"], "⊥", "⊥"),
++    # 조건이 아닌 문장
++    ("문장의 && 오른쪽, 실행됨", (9, 9), (0, 0), ["bool ok = x > 5 && inc();", "require(ok);"], None, "[1,1]"),
++    ("문장의 && 오른쪽, 실행 안 됨", (1, 1), (0, 0), ["bool ok = x > 5 && inc();", "require(!ok);"], None, "[0,0]"),
++    ("삼항 — 한 갈래의 쓰기만", (1, 1), (5, 5), ["uint256 y = x == 1 ? dec() : id(3);", "x = y;"], "[4,4]", "[4,4]"),
++    ("삼항 — 조건을 모르면 쓰기를 합친다", (0, 1), (5, 5), ["uint256 y = x == 1 ? dec() : id(3);", "x = y;"], "[3,4]", "[4,5]"),
++    ("삼항 — 두 갈래 모두 늘 revert", (0, 1), (5, 5), ["uint256 y = x == 1 ? bad() : bad();", "x = y;"], "⊥", "⊥"),
++    ("삼항 — 한 갈래만 늘 revert", (0, 1), (5, 5), ["uint256 y = x == 1 ? bad() : id(3);", "x = y;"], "[3,3]", None),
++    ("조건 안의 삼항", (0, 0), (5, 5), ["require((x == 1 ? dec() : id(3)) == 3);"], None, "[5,5]"),
++    # 루프
++    ("while 조건은 반복마다 한 번", (0, 0), (3, 3), ["while (dec() > 0) {", "    x += 1;", "}"], 2, 0),
++    ("for 조건", (0, 0), (3, 3), ["for (uint256 i = 0; dec() > 0; i++) {", "    x += 1;", "}"], 2, 0),
++    ("do-while 조건", (0, 0), (3, 3), ["do {", "    x += 1;", "} while (dec() > 0);"], 3, 0),
++    ("중첩 루프 안의 조건 호출", (0, 0), (6, 6), ["for (uint256 i = 0; i < 2; i++) {", "    while (dec() > 3) {", "        x += 1;", "    }", "}"], 2, 2),
++    ("둘째 방문부터 쓴다", (0, 0), (0, 0), ["for (uint256 i = 0; i < 3 && touch(i, 1); i++) {", "    x += 1;", "}"], 3, 1),
++    ("첫 방문에만 쓴다", (0, 0), (0, 0), ["for (uint256 i = 0; i < 3 && touch(i, 0); i++) {", "    x += 1;", "}"], 3, 1),
++    ("루프 안 if 의 조건 호출", (0, 0), (0, 0), ["for (uint256 i = 0; i < 3; i++) {", "    if (touch(i, 2) && i == 2) {", "        x += 1;", "    }", "}"], 1, 1),
++    # 쓰는 곳의 꼴
++    ("struct 칸", (0, 0), (0, 0), ["s.n = 0;", "require(bumpS() && s.n == 1);", "x = s.n;"], "[1,1]", None),
++    ("mapping 칸", (7, 7), (0, 0), ["m[7] = 0;", "require(bumpM(x) == 1);", "t = m[7];"], None, "[1,1]"),
++    ("배열 칸", (0, 0), (0, 0), ["a[1] = 0;", "require(bumpA(1) == 1 && a[1] == 1);", "x = a[1];"], "[1,1]", None),
++    ("호출이 index 에 든 식", (0, 0), (0, 0), ["m[1] = 4;", "require(m[t + (inc() ? 1 : 0)] == 4);"], None, "[1,1]"),
++    ("memory 인자", (0, 0), (0, 0), ["S memory p = S(0);", "require(bumpP(p) && p.n == 1);", "x = p.n;"], "[1,1]", None),
++    ("집합에 넣기", (0, 0), (0, 0), ["delete set.vals;", "set.idx[7] = 0;", "if (add(set, 7)) {", "    x = 1;", "} else {", "    x = 2;", "}", "t = set.vals.length;"], "[1,1]", "[1,1]"),
++    ("집합에 두 번 넣기", (0, 0), (0, 0), ["delete set.vals;", "set.idx[7] = 0;", "require(add(set, 7) && !add(set, 7));", "t = set.vals.length;"], None, "[1,1]"),
++    ("읽기만 하는 호출", (3, 3), (0, 0), ["m[3] = 8;", "require(readM(x) == 8 && readM(x) > t);", "t = m[3];"], None, "[8,8]"),
++]
++
++
++def source(name, body):
++    return "contract %s {\n%s    function f() public {\n%s\n    }\n}" % (name, LIB, "\n".join(I + b for b in body))
++
++
++def ends(x, t, body):
++    import engine_api
++    from Dependencies.main import slice_solidity
++    with contextlib.redirect_stdout(io.StringIO()):
++        s = engine_api.EngineSession()
++        st = s.analyze(slice_solidity(source("C", body)), contract="C", func="f")
++        v = {k: {"t": "interval", "lo": str(r[0]), "hi": str(r[1])} for k, r in (("x", x), ("t", t))
++             if r is not None and any(d.key == k for d in st.debug_slots)}
++        ev = s.evaluate(v, contract="C", func="f")
++    RECAP.append(getattr(s._ca, "_callee_recaptured", None))
++    bad = [d.message for d in ev.diagnostics if d.severity == "error"]
++    if bad:
++        raise RuntimeError("입력 오류: %s" % bad)
++    e = next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit).state
++    return e.get("x"), e.get("t")
++
++
++def holds(want, got):
++    if want is None:
++        return True
++    if isinstance(want, str):
++        return want == got
++    m = re.fullmatch(r"\[(\d+),(\d+)\]", got or "")
++    return bool(m) and int(m.group(1)) <= want <= int(m.group(2))
++
++
++def forge_source():
++    out = ["// SPDX-License-Identifier: MIT", "pragma solidity ^0.8.0;", "// temp/test_cond_calls.py --forge 가 만든 파일 — 손으로 고치지 않는다"]
++    calls = []
++    for i, (nm, x, t, body, _wx, _wt) in enumerate(CASES):
++        out.append(source("K%d" % i, body)[:-1] + "    function setIn(uint256 x0, uint256 t0) external {\n        x = x0;\n        t = t0;\n    }\n"
++                   "    function get() external view returns (uint256, uint256) {\n        return (x, t);\n    }\n}")
++        ts = sorted(set(t)) if t is not None and t[1] < MAX - 1 else [0, 4, 9]
++        calls += ["        go(%d, address(new K%d()), %d, %d);" % (i, i, x0, t0) for x0 in sorted(set(x)) for t0 in ts]
++    out.append("""interface IK {
++    function setIn(uint256 x0, uint256 t0) external;
++    function f() external;
++    function get() external view returns (uint256, uint256);
++}
++contract CondCallsTest {
++    function say(string memory k, uint256 a, uint256 b, uint256 c) internal view {
++        (bool r, ) = address(0x000000000000000000636F6e736F6c652e6c6f67).staticcall(abi.encodeWithSignature("log(string,uint256,uint256,uint256)", k, a, b, c));
++        r;
++    }
++    function go(uint256 i, address k, uint256 x0, uint256 t0) internal {
++        IK(k).setIn(x0, t0);
++        (bool ok, ) = k.call(abi.encodeWithSignature("f()"));
++        (uint256 x, uint256 t) = IK(k).get();
++        say("IN", i, x0, t0);
++        say(ok ? "OK" : "REVERT", i, x, t);
++    }
++    function test_all() public {
++%s
++    }
++}""" % "\n".join(calls))
++    return "\n".join(out) + "\n"
++
++
++def main():
++    if "--forge" in sys.argv:
++        d = sys.argv[sys.argv.index("--forge") + 1]
++        os.makedirs(os.path.join(d, "test"), exist_ok=True)
++        with open(os.path.join(d, "test", "CondCalls.t.sol"), "w", encoding="utf-8", newline="\n") as f:
++            f.write(forge_source())
++        return
++    evm = {}
++    if "--evm" in sys.argv:                           # "OK|REVERT i x t"
++        for m in re.finditer(r"\b(OK|REVERT) (\d+) (\d+) (\d+)", open(sys.argv[sys.argv.index("--evm") + 1], encoding="utf-8").read()):
++            evm.setdefault(int(m.group(2)), []).append((m.group(1) == "OK", int(m.group(3)), int(m.group(4))))
++        assert set(evm) == set(range(len(CASES))), "EVM 결과가 빠진 경우: %s" % sorted(set(range(len(CASES))) - set(evm))
++    for i, (nm, x, t, body, wx, wt) in enumerate(CASES):
++        try:
++            got = ends(x, t, body)
++        except Exception as e:                        # noqa: BLE001
++            got = ("%s: %s" % (type(e).__name__, str(e)[:160]),) * 2
++        bad = [] if holds(wx, got[0]) and holds(wt, got[1]) else ["기대 %s" % ((wx, wt),)]
++        for ok, ex, et in evm.get(i, ()):             # 정상으로 끝난 실제 실행의 값은 구간 안이어야 한다
++            if ok and not (holds(ex, got[0]) and holds(et, got[1])):
++                bad.append("EVM x=%d t=%d" % (ex, et))
++        print(("FAIL " if bad else "PASS ") + nm + ("  — got %s, %s" % (got, "; ".join(bad)) if bad else ""))
++        FAILS.extend([nm] if bad else [])
++    if any(RECAP):
++        FAILS.append("recaptured")
++        print("FAIL 같은 자리를 두 번 기록했다", RECAP)
++    print("ALL PASSED %d" % len(CASES) if not FAILS else "FAILED %d" % len(FAILS))
++    sys.exit(bool(FAILS))
++
++
++if __name__ == "__main__":
++    main()

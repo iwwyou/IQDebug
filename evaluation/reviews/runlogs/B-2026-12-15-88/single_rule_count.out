@@ -1,0 +1,86 @@
+{
+ "전체": {
+  "적용한 행": 435,
+  "정상 함수: 지점 있음": 338,
+  "멈춘 함수: 지점 있음": 79,
+  "마지막 문장이 아니라 그 앞 문장이 뽑힘": 75,
+  "  건너뛴 마지막 문장: Return": 55,
+  "  멈춘 함수의 지점이 부른 문장(멈춘 자리는 본문 밖)": 44,
+  "  멈춘 함수의 지점이 멈춘 문장 자신": 30,
+  "하네스 실패(적용 안 함)": 15,
+  "루프 조건 때문에 바뀜": 15,
+  "  그중 루프 안 문장 → 루프 밖 문장": 10,
+  "  건너뛴 마지막 문장: ExpressionStatement": 7,
+  "  멈춘 함수의 지점이 멈춘 문장보다 앞(멈춘 문장에 볼 변수가 없거나 루프 안)": 5,
+  "  건너뛴 마지막 문장: EmitStatement": 5,
+  "  그중 루프 안 문장 → 지점 없음": 5,
+  "  건너뛴 마지막 문장: InlineAssembly": 4,
+  "  건너뛴 마지막 문장: RevertStatement": 2,
+  "  건너뛴 마지막 문장: VariableDeclarationStatement": 1,
+  "  건너뛴 마지막 문장: IfStatement": 1
+ },
+ "(가) 지점 없음": {
+  "합": 18,
+  "볼 변수가 있는 문장이 없음": 7,
+  "볼 변수가 루프 안에만 있음": 5,
+  "assembly 만 실행됨": 3,
+  "실행된 본문 문장이 없음": 3
+ },
+ "(나) 문장 종류": {
+  "return": 150,
+  "호출문": 107,
+  "emit": 43,
+  "require·assert·revert": 33,
+  "상태 쓰기": 30,
+  "변수 선언(초기식을 읽음)": 20,
+  "if 조건": 18,
+  "지역변수 대입": 14,
+  "그 밖(RevertStatement/None)": 2
+ },
+ "(라) 넓힌 안과 다른 줄": {
+  "다른 줄이 뽑힘": 50,
+  "  넓힌 안 상태 쓰기 → 새 안 emit": 34,
+  "  넓힌 안 상태 쓰기 → 새 안 호출문": 7,
+  "  넓힌 안 상태 쓰기 → 새 안 return": 3,
+  "  넓힌 안 상태 쓰기 → 새 안 변수 선언(초기식을 읽음)": 2,
+  "  넓힌 안 상태 쓰기 → 새 안 require·assert·revert": 2,
+  "  넓힌 안 상태 쓰기 → 새 안 if 조건": 1,
+  "  넓힌 안 상태 쓰기 → 새 안 지역변수 대입": 1
+ },
+ "(라) 예": [
+  "Comptroller._supportMarket: 넓힌 안 `newMarket.collateralFactorMantissa = 0` → 새 안 `emit MarketListed(cToken)`",
+  "ComptrollerG7._setContributorCompSpeed: 넓힌 안 `compContributorSpeeds[contributor] = compSpeed` → 새 안 `emit ContributorCompSpeedUpdated(contributor, compSpeed)`",
+  "Comp.approve: 넓힌 안 `allowances[msg.sender][spender] = amount` → 새 안 `emit Approval(msg.sender, spender, amount)`",
+  "Unitroller._setPendingAdmin: 넓힌 안 `pendingAdmin = newPendingAdmin` → 새 안 `emit NewPendingAdmin(oldPendingAdmin, newPendingAdmin)`",
+  "ERC20._mint: 넓힌 안 `_balances[account] += amount` → 새 안 `_afterTokenTransfer(address(0), account, amount)`",
+  "BSB_StakingSmartStakers.withdraw2: 넓힌 안 `totalDeposited = totalDeposited.sub(amountToWithdraw)` → 새 안 `if (holders.contains(msg.sender) && depositedTokens[msg.sender] == 0 && getPendingRewards(msg.sender) == 0) { `",
+  "Lockup.deposit: 넓힌 안 `deposits[msg.sender][side] = deposits[msg.sender][side] + amount` → 새 안 `emit Deposit(msg.sender, side, amount)`",
+  "StakingRewardsDual.withdraw: 넓힌 안 `_stakingTokenBoostedSupply = _stakingTokenBoostedSupply.sub(amount)` → 새 안 `emit Withdrawn(msg.sender, amount)`",
+  "Escrow.withdraw: 넓힌 안 `_deposits[payee] = 0` → 새 안 `payee.sendValue(payment)`",
+  "StableDebtToken.initialize: 넓힌 안 `DOMAIN_SEPARATOR = keccak256( abi.encode( EIP712_DOMAIN, keccak256(bytes(debtTokenName)), keccak256(EIP712_REV` → 새 안 `emit Initialized( underlyingAsset, address(_pool), address(incentivesController), debtTokenDecimals, debtToken`",
+  "AgriUTToken.freezeAccount: 넓힌 안 `_frozenAccounts[target] = freeze` → 새 안 `emit FrozenFunds(target, freeze)`",
+  "Controller.blacklistLender: 넓힌 안 `borrowerWhitelists[msg.sender][_lender] = false` → 새 안 `emit LenderBlacklisted(_lender, msg.sender)`"
+ ],
+ "볼 변수 종류": {
+  "값 타입 변수가 하나 이상": 372,
+  "볼 변수가 파라미터뿐": 145,
+  "참조·string·bytes 뿐": 45,
+  "  참조·string·bytes 뿐: 같은 문장에 index 접근 없음": 39,
+  "  참조·string·bytes 뿐: 같은 문장에 index 접근이 있음": 6,
+  "볼 변수가 이름 있는 반환 변수뿐": 2
+ },
+ "중단점 방문": {
+  "방문 1": 417
+ },
+ "호출 없이 여러 번 방문": [],
+ "줄": {
+  "문장이 여러 줄에 걸침": 63,
+  "문장이 그 줄의 처음이 아님": 3
+ },
+ "console.log 자리": {
+  "문장의 부모가 블록(앞에 넣을 수 있음)": 414,
+  "함수가 view": 109,
+  "함수가 pure": 65,
+  "부모가 블록이 아님: IfStatement": 3
+ }
+}

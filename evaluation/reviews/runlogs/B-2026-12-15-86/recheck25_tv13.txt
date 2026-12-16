@@ -1,0 +1,12 @@
+BorrowLogic_7463c8f8::BorrowLogic.rebalanceStableBorrowRate(struct DataTypes.ReserveData,address,address)#B0
+ArthPool_bebc77b4::ArthPool.mint1t1ARTH(uint256,uint256)#B0
+Consideration_5c49ff12::Consideration.matchOrders(struct Order[],struct Fulfillment[])#B0
+Borrower_6d46a2b2::Borrowable.getBorrowerBalance(address)#B0
+BorrowLogic_7463c8f8::BorrowLogic.swapBorrowRateMode(struct DataTypes.ReserveData,struct DataTypes.UserConfigurationMap,address,uint256)#B0
+Pool_ed7a711b::Pool.liquidationCall(address,address,address,uint256,bool)#B0
+SupplyLogic_037c38b6::SupplyLogic.executeWithdraw(mapping(address => struct DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => struct DataTypes.EModeCategory),struct DataTypes.UserConfigurationMap,struct DataTypes.ExecuteWithdrawParams)#B0
+StakingRewards_4ae532aa::StakingRewards.stakeLocked(uint256,uint256)#B0
+ArthPool_bebc77b4::ArthPool.recollateralizeARTH(uint256,uint256)#B0
+ERC721TokenVault_a6ab271f::TokenVault.cash()#B0
+EnumerableMap_055c0044::EnumerableMap._tryGet(struct EnumerableMap.Map,bytes32)#B0
+MigratableFarmBSC_fe919443::MigratableFarmBSC.migrator_withdraw_locked(address,bytes32)#B0

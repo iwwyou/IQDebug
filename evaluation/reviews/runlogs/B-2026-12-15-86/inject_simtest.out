@@ -1,0 +1,20 @@
+12-17 02:18:39 gen c01 시작(함수 1, 여유 6.25 GB)
+12-17 02:18:39 gen c01 끝(0.0 s) {"eligible": 1, "rows": 3, "tools": {"W1": {"outcome=same": 1, "post=True": 1}, "W2": {"outcome=same": 1, "post=True": 1}, "W3b": {"outcome=same": 1, "post=True": 1}}}
+12-17 02:18:39 gen c02 시작(함수 1, 여유 6.25 GB)
+12-17 02:18:39 gen c01 건너뜀(끝나 있음)
+12-17 02:18:39 gen c02 시작(함수 1, 여유 6.25 GB)
+12-17 02:18:39 gen c02 실패(0.0 s): 행 2 — 대상 1 × 3 과 다름
+12-17 02:18:39 gen c03 시작(함수 1, 여유 6.25 GB)
+12-17 02:18:39 gen c03 끝(0.0 s) {"eligible": 1, "rows": 3, "tools": {"W1": {"outcome=same": 1, "post=True": 1}, "W2": {"outcome=same": 1, "post=True": 1}, "W3b": {"outcome=same": 1, "post=True": 1}}}
+12-17 02:18:39 gen 전체 끝 — 실패 묶음 ['c02']
+12-17 02:18:39 gen c01 건너뜀(끝나 있음)
+12-17 02:18:39 gen c02 시작(함수 1, 여유 6.25 GB)
+12-17 02:18:39 gen c02 끝(0.0 s) {"eligible": 1, "rows": 3, "tools": {"W1": {"outcome=same": 1, "post=True": 1}, "W2": {"outcome=same": 1, "post=True": 1}, "W3b": {"outcome=same": 1, "post=True": 1}}}
+12-17 02:18:39 gen c03 건너뜀(끝나 있음)
+12-17 02:18:39 gen 전체 끝 — 실패 묶음 []
+{
+ "1 끊긴 묶음만 남음": true,
+ "2 도구 한 줄이 빠지면 실패로 기록하고 다음으로": true,
+ "3 그 묶음만 다시": true,
+ "4 기준 실행이 안 끝났으면 거부": true
+}

@@ -1,0 +1,210 @@
+[
+{
+"definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|3459:229:0",
+"name": "CToken.balanceOfUnderlying",
+"cond": [
+[
+"compare",
+"exchangeRateCurrent",
+"accrueInterest",
+275
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|4483:186:0",
+"name": "CToken.totalBorrowsCurrent",
+"cond": [
+[
+"compare",
+"totalBorrowsCurrent",
+"accrueInterest",
+224
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|4680:218:0",
+"name": "CToken.borrowBalanceCurrent",
+"cond": [
+[
+"compare",
+"borrowBalanceCurrent",
+"accrueInterest",
+234
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c|Chainsecurity-Compound  cToken unredacted/compound-protocol-4a54ec5c55b66ea67d44b76f3056f0ed7229db8c/contracts/CToken.sol|CToken|5463:192:0",
+"name": "CToken.exchangeRateCurrent",
+"cond": [
+[
+"compare",
+"exchangeRateCurrent",
+"accrueInterest",
+275
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSmartStakers.sol|BSB_StakingSmartStakers|12796:1542:0",
+"name": "BSB_StakingSmartStakers.deposit",
+"cond": [
+[
+"single",
+"deposit",
+"updateAccount",
+583
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingSoftStakers.sol|BSB_StakingSoftStakers|12793:1542:0",
+"name": "BSB_StakingSoftStakers.deposit",
+"cond": [
+[
+"single",
+"deposit",
+"updateAccount",
+582
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Hacken-Bitcoin SB-V2/code|Hacken-Bitcoin SB-V2/code/BSB_StakingStrongStakers.sol|BSB_StakingStrongStakers|12798:1542:0",
+"name": "BSB_StakingStrongStakers.deposit",
+"cond": [
+[
+"single",
+"deposit",
+"updateAccount",
+582
+]
+],
+"stmt": []
+},
+{
+"definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Controller/Controller.sol|Controller|11902:119:1",
+"name": "Controller.addStableCoin",
+"cond": [
+[
+"single",
+"addStableCoin",
+"insert",
+313
+]
+],
+"stmt": []
+},
+{
+"definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|7531:1958:0",
+"name": "Borrowable.repayInternal",
+"cond": [
+[
+"compare",
+"repayInternal",
+"closeCreditLineInternal",
+249
+]
+],
+"stmt": []
+},
+{
+"definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol|Pool|4910:151:10",
+"name": "Pool.repay",
+"cond": [
+[
+"compare",
+"repayInternal",
+"closeCreditLineInternal",
+249
+]
+],
+"stmt": []
+},
+{
+"definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Pool.sol|Pool|5067:173:10",
+"name": "Pool.repayBehalf",
+"cond": [
+[
+"compare",
+"repayInternal",
+"closeCreditLineInternal",
+249
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Governance/AccessControl.sol|AccessControl|1399:223:1",
+"name": "AccessControl.grantRole",
+"cond": [
+[
+"single",
+"_grantRole",
+"add",
+207
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Governance/AccessControl.sol|AccessControl|1637:226:1",
+"name": "AccessControl.revokeRole",
+"cond": [
+[
+"single",
+"_revokeRole",
+"remove",
+213
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Governance/AccessControl.sol|AccessControl|1883:205:1",
+"name": "AccessControl.renounceRole",
+"cond": [
+[
+"single",
+"_revokeRole",
+"remove",
+213
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Governance/AccessControl.sol|AccessControl|2433:184:1",
+"name": "AccessControl._grantRole",
+"cond": [
+[
+"single",
+"_grantRole",
+"add",
+207
+]
+],
+"stmt": []
+},
+{
+"definition_id": "Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e|Trail_of_Bits-FraxFinance/frax-solidity-3f0993a70e3496fd27887db7754d68709c84015e/contracts/ERC721/V8_0_0/Governance/AccessControl.sol|AccessControl|2623:188:1",
+"name": "AccessControl._revokeRole",
+"cond": [
+[
+"single",
+"_revokeRole",
+"remove",
+213
+]
+],
+"stmt": []
+}
+]

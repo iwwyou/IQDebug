@@ -1,0 +1,295 @@
+diff -ru --strip-trailing-cr -x .git v1/Interpreter/Engine.py v2/Interpreter/Engine.py
+--- v1/Interpreter/Engine.py	2026-12-17 03:14:23.557863800 +0900
++++ v2/Interpreter/Engine.py	2026-12-17 03:14:23.817947700 +0900
+@@ -47,7 +47,7 @@
+         self._suppress_stmt_records: bool = False  # 고정점 중 문장 기록 억제
+         self._in_widening_mode: bool = False  # widening 중에는 side-effect 억제
+         # (2026-12-17 사용자 승인, DECISIONS C-42) 조건식 한 번 실행(CondExec)과 callee 기록 나무 — 아래 `_capture_callee_states`
+-        self._nonview_entered: bool = False   # 마지막으로 내린 뒤 view·pure 가 아닌 함수에 들어갔는가
++        self._write_log: set | None = None    # 지켜보는 동안(CondExec.run_tracked) 일어난 상태·memory 쓰기의 뿌리 이름
+         self._capture_stack: list = []        # 기록 중인 프레임마다 {자리: 항목} — 맨 아래 = 대상 함수
+         self._unchecked: bool = False  # (Phase 2) 지금 해석 중인 문장이 `unchecked { }` 안인가 → unsigned 뺄셈 wrap
+ 
+@@ -142,6 +142,9 @@
+             self._unchecked = old_unchecked
+         if e is not c[1]:
+             node._cond_run = (c[1], e)
++            f = getattr(self.an, "_cond_fixed", None)
++            if f is not None:                    # 점검·측정용 — 어느 조건의 호출을 고정했나
++                f.add((getattr(self.an, "current_target_function", None), getattr(node, "src_line", None)))
+         return out
+ 
+     def _apply_cond_effects(self, node, env):
+@@ -375,6 +378,8 @@
+         while getattr(root, "context", None) in ("MemberAccessContext", "IndexAccessContext"):
+             root = root.base
+         multi = st.is_multi(variables, getattr(root, "identifier", "") or "")
++        if self._write_log is not None:                     # (C-42) memory 객체의 칸을 바꾼다 — update_left_var 를 지나지 않는 쓰기
++            self._write_log.add(getattr(root, "identifier", "") or "*")
+         if path.context == "MemberAccessContext":
+             ptr.identifier = path.member
+             old = container.members.get(path.member)
+@@ -1601,8 +1606,6 @@
+         _call_site_node = getattr(self, "_call_site_node", None)
+         _call_expr = getattr(self, "_pending_call_expr", None)
+         self._pending_call_expr = None
+-        if getattr(fcfg, "mutability", None) not in ("view", "pure"):
+-            self._nonview_entered = True                 # (C-42) CondExec — 상태를 바꿀 수 있는 함수에 들어갔다
+         _aliases = getattr(self, "_pending_aliases", None) or {}
+         self._pending_aliases = None
+ 
+@@ -1893,6 +1896,7 @@
+             #   역색인도 무효화 — 의존성이 추가됐을 수 있다.
+             an._frozen_callee_states = {}
+             an._callee_recaptured = 0
++            an._cond_fixed = set()
+             self._capture_stack = [an._frozen_callee_states]
+             an._fcfg_owner_index = None
+ 
+diff -ru --strip-trailing-cr -x .git v1/Interpreter/Semantics/CondExec.py v2/Interpreter/Semantics/CondExec.py
+--- v1/Interpreter/Semantics/CondExec.py	2026-12-17 03:14:23.558873500 +0900
++++ v2/Interpreter/Semantics/CondExec.py	2026-12-17 03:14:23.819947900 +0900
+@@ -6,20 +6,20 @@
+ 
+     execute(cond, env) → (cond′, env′)
+ 
+-  · 아무 호출도 상태를 바꾸지 않았고 늘 revert 하는 오른쪽도 없으면 cond′ = cond, env′ = env(같은 객체) — 값 계산은 예전 그대로다.
+-  · 상태를 바꾼 호출은 임시 값 `TMP…`(그 호출의 반환)으로 바꾸고 쓰기는 env′ 에 한 번 들어간다. 그 뒤의 정제·가능성 검사는 임시 값만 본다.
++  · 아무 호출도 상태·memory 에 쓰지 않았고 늘 revert 하는 오른쪽도 없으면 cond′ = cond, env′ = env(같은 객체) — 값 계산은 예전 그대로다.
++  · 쓴 호출은 임시 값 `TMP…`(그 호출의 반환)으로 바꾸고 쓰기는 env′ 에 한 번 들어간다. 그 뒤의 정제·가능성 검사는 임시 값만 본다.
+   · 임시 값으로 바뀐 호출보다 왼쪽에 있고 그 호출이 바꾼 것을 읽는 부분식은 쓰기 전 값을 임시 값으로 떠 둔다(`t == 0 && inc()`).
+   · 실행될 수 없는 오른쪽이 정제 때 쓰기나 ⊥ 를 만들면 버린다 — 왼쪽이 이미 결과를 정한다(`x > 5 && inc()`, x = 1).
+   · 실행되면 늘 revert 하는 오른쪽이면 왼쪽이 단락시키는 경로만 남는다(`x == 0 || fail()`).
+ 
+-바뀌었는가는 정적 추측이 아니라 이 실행에서 환경이 달라졌는가로 정한다. view·pure 함수만 실행됐으면 상태는 바뀔 수 없으므로(solc 보장)
+-memory 만 본다 — mapping 칸을 읽어 구체화한 것을 쓰기로 잘못 보지 않게.
++썼는가는 정적 추측도 값의 비교도 아니라 이 실행에서 **쓰기가 일어났는가**(Engine._write_log)로 정한다. 값 비교로는 모자란다: t = ⊤ 이면
++`t += 1` 뒤에도 ⊤ 라 달라지지 않지만, `inc() && t == 5` 처럼 정제가 t 를 좁힌 뒤 다시 실행하면 6 이 되어 참 갈래가 사라진다.
++좁힌 환경에서 일어날 수 있는 쓰기는 넓은 환경에서도 일어나므로, 여기서 쓰지 않은 호출은 정제가 다시 실행해도 쓰지 않는다.
+ """
+ from __future__ import annotations
+ 
+-from Domain.Interval import BoolInterval
+ from Domain.IR import Expression
+-from Domain.Variable import ArrayVariable, MappingVariable, StructVariable, StorageRef, Variables
++from Domain.Variable import StorageRef, Variables
+ from Interpreter.Semantics.SideEffects import _derive
+ from Utils.Helper import VariableEnv
+ 
+@@ -50,49 +50,7 @@
+     return c
+ 
+ 
+-# ── 바뀐 것 ─────────────────────────────────────────────────────────
+-def _same(a, b) -> bool:
+-    """의미상 같은 값인가 — 한쪽만 구체화한 mapping·배열 칸은 기본값(Read)과 비교한다."""
+-    if type(a) is not type(b):
+-        return False
+-    if isinstance(a, MappingVariable):
+-        for k in set(a.mapping) | set(b.mapping):
+-            x, y = a.mapping.get(k), b.mapping.get(k)
+-            if not _same(x if x is not None else a.fresh_entry(k), y if y is not None else b.fresh_entry(k)):
+-                return False
+-        return _same_opt(a.summary, b.summary)
+-    if isinstance(a, ArrayVariable):
+-        for k in set(a.elements) | set(b.elements):
+-            if not _same(a.read_element(k), b.read_element(k)):
+-                return False
+-        for k in set(a.sym_cells) | set(b.sym_cells):
+-            x, y = a.sym_cells.get(k), b.sym_cells.get(k)
+-            if not _same(x if x is not None else a.fresh_element(k), y if y is not None else b.fresh_element(k)):
+-                return False
+-        return _same_opt(a.summary, b.summary) and VariableEnv._opt_value_equal(a.length, b.length)
+-    if isinstance(a, StructVariable):
+-        return a.members.keys() == b.members.keys() and all(_same(a.members[k], b.members[k]) for k in a.members)
+-    return VariableEnv._single_equal(a, b)
+-
+-
+-def _same_opt(a, b) -> bool:
+-    if a is None or b is None:
+-        return a is b
+-    return _same(a, b)
+-
+-
+-def changed_names(before: dict, after: dict, state: bool, heap_prefix: str) -> set:
+-    """before → after 에서 값이 달라진 이름. state=False 면 memory 객체만 본다. 새로 생긴 이름(호출이 만든 memory 객체)은 쓰기가 아니다."""
+-    out = set()
+-    for k, v in before.items():
+-        if not (state or k.startswith(heap_prefix)):
+-            continue
+-        w = after.get(k)
+-        if w is not None and w is not v and not _same(v, w):
+-            out.add(k)
+-    return out
+-
+-
++# ── 왼쪽 식이 읽는 것 ──────────────────────────────────────────────
+ def _reads(e, acc: set) -> bool:
+     """식이 읽는 이름을 acc 에 모은다. 호출이 있으면 True(무엇을 읽는지 모른다)."""
+     if not isinstance(e, Expression):
+@@ -110,17 +68,19 @@
+ 
+ 
+ def run_tracked(eng, expr, env, call_ctx=None, caller=None):
+-    """식을 env 에서 평가한다(제자리). (값, ⊥ 가 됐나, 바뀐 이름들). 바뀐 이름은 ⊥ 가 아닐 때만 센다."""
+-    before = VariableEnv.copy_variables(env)
+-    seen, eng._nonview_entered = eng._nonview_entered, False
++    """식을 env 에서 평가한다(제자리). (값, ⊥ 가 됐나, 쓴 이름들). 이름 = 상태변수 이름 · 전부터 있던 memory 객체 키 · "*"(무엇인지 모름).
++    이 식 안의 호출이 새로 만든 memory 객체에 쓴 것은 세지 않는다 — 밖에서 볼 수 없다."""
++    heap = eng.an.storage.HEAP + eng.an.storage.REF_SEP
++    had = {k for k in env if k.startswith(heap)}
++    outer, eng._write_log = eng._write_log, set()
+     try:
+         v = eng.eval.evaluate_expression(expr, env, caller, call_ctx)
+-        state = eng._nonview_entered
++        log = eng._write_log
+     finally:
+-        eng._nonview_entered = eng._nonview_entered or seen
+-    if eng._is_bottom_env(env):
+-        return v, True, set()
+-    return v, False, changed_names(before, env, state, eng.an.storage.HEAP + eng.an.storage.REF_SEP)
++        if outer is not None:
++            outer |= eng._write_log
++        eng._write_log = outer
++    return v, eng._is_bottom_env(env), {n for n in log if not n.startswith(heap) or n in had}
+ 
+ 
+ def replace_env(env: dict, new: dict) -> None:
+@@ -142,7 +102,7 @@
+         """조건식 cond 를 env 의 사본에서 한 번 실행한다. (cond′, env′) — 바뀐 것이 없으면 (cond, env) 그대로."""
+         if not has_call(cond) or not env or self.eng._is_bottom_env(env):
+             return cond, env
+-        self._hoisted, self._pos = False, {}
++        self._hoisted, self._pos, self._wrote = False, {}, set()
+         self._number(cond)
+         e, out = self._exec(cond, VariableEnv.copy_variables(env))
+         if not self._hoisted:
+@@ -167,14 +127,14 @@
+ 
+     def _binary(self, e, env):
+         left, env = self._exec(e.left, env)
+-        if not has_call(e.right):
++        if not has_call(e.right) or self.eng._is_bottom_env(env):      # 왼쪽이 늘 revert 면 오른쪽은 실행되지 않는다
+             return self._with(e, left=left), env
+         pre = VariableEnv.copy_variables(env)
+-        mark, self._hoisted = self._hoisted, False
++        mark, self._wrote = self._wrote, set()
+         right, env = self._exec(e.right, env)
+-        if self._hoisted and not self.eng._is_bottom_env(env):
++        if self._wrote and not self.eng._is_bottom_env(env):
+             left, env = self._keep_left(left, pre, env, e)
+-        self._hoisted = self._hoisted or mark
++        self._wrote |= mark
+         return self._with(e, left=left, right=right), env
+ 
+     def _logic(self, e, env):
+@@ -192,8 +152,10 @@
+             return left, env
+         pre = VariableEnv.copy_variables(run)
+         mark, self._hoisted = self._hoisted, False
++        before, self._wrote = self._wrote, set()
+         right, run = self._exec(e.right, run)
+-        wrote, self._hoisted = self._hoisted, self._hoisted or mark
++        changed, self._hoisted = self._hoisted, self._hoisted or mark      # 오른쪽 식이나 환경이 달라졌나
++        here, self._wrote = self._wrote, self._wrote | before
+         skip = VariableEnv.copy_variables(env)
+         can_skip = eng._branch_feasible(skip, left, not go)
+         if eng._is_bottom_env(run):                 # 실행되면 늘 revert — 단락시키는 경로만 남는다
+@@ -203,7 +165,7 @@
+             self._hoisted = True
+             eng.ref.update_variables_with_condition(skip, left, not go)
+             return left, skip
+-        if not wrote:
++        if not changed:
+             if self._harmless(e.right, env):
+                 return self._with(e, left=left), env
+             # 왼쪽이 막아 주던 ⊥·쓰기를 정제가 다시 만들지 않게 실행한 값으로 고정한다
+@@ -211,7 +173,10 @@
+                 v = eng.eval.evaluate_expression(e.right, VariableEnv.copy_variables(pre), None, None)
+             self._hoisted = True
+             return self._with(e, left=left, right=self._tmp(v, env, e.right)), env
+-        left, run = self._keep_left(left, pre, run, e, also=env)
++        if here:
++            self._wrote, all_ = here, self._wrote
++            left, run = self._keep_left(left, pre, run, e, also=env)
++            self._wrote = all_
+         if can_skip:
+             run = VariableEnv.join_variables_simple(skip, run)
+         return self._with(e, left=left, right=right), run
+@@ -222,6 +187,7 @@
+         if bottom or not wrote:                     # 늘 revert 면 정제도 같은 환경에서 ⊥ 를 만든다(예전 그대로)
+             return e, env
+         self._hoisted = True
++        self._wrote |= wrote
+         return self._tmp(v, env, e), env
+ 
+     # ── 보조 ──
+@@ -261,8 +227,10 @@
+             return left, env
+         names = set()
+         call = _reads(left, names)
+-        ch = changed_names(pre, env, True, "")
+-        if not ch or not (call or any(n in ch for n in names) or any(k.startswith(self.eng.an.storage.HEAP) for k in ch)):
++        # 호출이 있거나 참조(storage 위치·memory 객체)를 거쳐 읽으면 무엇을 읽는지 이름으로 알 수 없다 — 겹친다고 본다
++        loose = call or any(isinstance(pre.get(n), StorageRef) for n in names)
++        if not names and not call or not (loose or "*" in self._wrote or names & self._wrote
++                                          or any(n.startswith(self.eng.an.storage.HEAP) for n in self._wrote)):
+             return left, env
+         with self.eng._no_callee_capture():
+             v = self.eng.eval.evaluate_expression(left, VariableEnv.copy_variables(also if also is not None else pre), None, None)
+diff -ru --strip-trailing-cr -x .git v1/Interpreter/Semantics/Evaluation.py v2/Interpreter/Semantics/Evaluation.py
+--- v1/Interpreter/Semantics/Evaluation.py	2026-12-17 03:14:23.560872800 +0900
++++ v2/Interpreter/Semantics/Evaluation.py	2026-12-17 03:14:23.823947600 +0900
+@@ -2618,6 +2618,8 @@
+                 #   겹칠 수 있는 원소와 summary 에 weak update. 예전엔 elements 에 append 해 "원소 수 = 길이" 로 취급했다.
+                 L = array_length(baseVal)
+                 engine = getattr(self.an, 'engine', None)
++                if engine is not None and engine._write_log is not None:
++                    engine._write_log.add("*")          # (C-42) push·pop 은 storage 배열만 — 뿌리 이름은 여기서 모른다
+                 in_widening = bool(engine and getattr(engine, '_in_widening_mode', False))
+                 if expr.member == "push":
+                     args, self._call_args = getattr(self, "_call_args", None) or [], None
+diff -ru --strip-trailing-cr -x .git v1/Interpreter/Semantics/Update.py v2/Interpreter/Semantics/Update.py
+--- v1/Interpreter/Semantics/Update.py	2026-12-17 02:01:03.000000000 +0900
++++ v2/Interpreter/Semantics/Update.py	2026-12-17 03:14:23.827455500 +0900
+@@ -197,6 +197,30 @@
+             self.an.storage.propagate(c, res, obj, _path_below(lhs, node), variables)
+         for root in _lhs_roots(lhs):
+             self.an.storage.on_assign(variables, root)
++        self._note_write(lhs, variables)
++
++    def _note_write(self, lhs, variables):
++        """(2026-12-17 사용자 승인, DECISIONS C-42) 호출자도 볼 수 있는 쓰기(상태변수·memory 객체·storage 파라미터)의 뿌리를 적는다 — CondExec 가 지켜볼 때만."""
++        log = getattr(getattr(self.an, "engine", None), "_write_log", None)
++        if log is None or lhs is None:
++            return
++        if lhs.context == "TupleExpressionContext":
++            for x in lhs.elements or []:
++                self._note_write(x, variables)
++            return
++        while lhs.base is not None and lhs.identifier is None:
++            lhs = lhs.base
++        name = lhs.identifier
++        if not name:
++            log.add("*")                                    # 호출 결과 등 뿌리 이름이 없는 위치
++            return
++        v = variables.get(name)
++        if getattr(lhs, "_state_root", False) or getattr(v, "scope", None) == "state" or \
++                name.startswith(self.an.storage.HEAP + self.an.storage.REF_SEP):
++            log.add(name)
++        elif isinstance(v, (ArrayVariable, StructVariable, MappingVariable)) and \
++                getattr(getattr(v, "typeInfo", None), "dataLocation", None) == "storage":
++            log.add("*")                                    # 대상 자신의 storage 파라미터 — 호출자 객체에 되쓴다
+ 
+     def flush_resolved_write(self):
+         """resolve_lhs_expr 로 찾은 객체를 호출자가 직접 바꾼 뒤(delete 등) — 그 쓰기의 전파·무효화."""
+@@ -431,6 +455,9 @@
+                 v.value = VariableEnv.top_from_soltype(v.typeInfo, v.identifier).value
+ 
+         heap = self.an.storage.HEAP + self.an.storage.REF_SEP
++        log = getattr(getattr(self.an, "engine", None), "_write_log", None)
++        if log is not None:
++            log.add("*")                        # (C-42) 어느 bytes 인지 모르는 memory 쓰기
+         for k, v in list(env.items()):
+             walk(v, k.startswith(heap))
+ 

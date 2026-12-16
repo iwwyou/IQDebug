@@ -1,0 +1,54 @@
+[
+{
+"definition_id": "Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607|Coinfabrik-MintingFactoryV2, BaseUpgradableMarketplace & KODAV3UpgradableGatedMarketplace/known-origin-contracts-v3-d592c5f4fa4e0b6fc65a1fce43e302706aedf607/contracts/spikes/core/mixins/MintBatchViaSig.sol|MintBatchViaSig|248:901:0",
+"unimpl": [
+[
+"_hasMinterRole",
+"mintBatchEditionViaSig"
+]
+],
+"unimpl_ref": [],
+"recur": [],
+"fptr": []
+},
+{
+"definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|5935:1395:0",
+"unimpl": [
+[
+"_transferTokensOnBorrow",
+"borrowInternal"
+]
+],
+"unimpl_ref": [],
+"recur": [],
+"fptr": []
+},
+{
+"definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Borrower.sol|Borrowable|7531:1958:0",
+"unimpl": [
+[
+"_transferTokensOnRepay",
+"repayInternal"
+],
+[
+"redeemAsset",
+"repayInternal"
+]
+],
+"unimpl_ref": [],
+"recur": [],
+"fptr": []
+},
+{
+"definition_id": "QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8|QuillAudits-Amplify Smart Contract/contracts-d8af5f11f3b6ab59d09a56ebc229012900dc1cc8/protocol/contracts/Liquidity/Lender.sol|Lendable|771:906:4",
+"unimpl": [
+[
+"_transferTokens",
+"lendInternal"
+]
+],
+"unimpl_ref": [],
+"recur": [],
+"fptr": []
+}
+]

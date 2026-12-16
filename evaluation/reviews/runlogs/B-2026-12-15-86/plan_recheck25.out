@@ -1,0 +1,43 @@
+{
+ "pool": 435,
+ "chosen": 25,
+ "per_run": {
+  "tv11": 11,
+  "tv12": 2,
+  "tv13": 12
+ },
+ "covered": "30/30",
+ "not_covered": [],
+ "features": [
+  "cg2_mock",
+  "cg2_tuple",
+  "chainid_read",
+  "completeness:full",
+  "completeness:partial",
+  "completeness:unsupported",
+  "context",
+  "env_mock",
+  "exit:normal",
+  "exit:panic0x11",
+  "exit:panic0x32",
+  "exit:revert",
+  "external_library_link",
+  "immutable",
+  "inherit_harness",
+  "library_wrapper",
+  "msg_value",
+  "other_code",
+  "private",
+  "storage",
+  "storage_array_length",
+  "storage_mapping_or_array",
+  "storage_mapping_struct",
+  "storage_ref_param",
+  "storage_struct",
+  "target_balance",
+  "target_balance_read",
+  "unsup:eth_transfer",
+  "unsup:library_storage_param",
+  "unsup:yul"
+ ]
+}
