@@ -87,6 +87,7 @@ class StorageRef(Variables):
         # (2026-11-26) 후보 위치 목록 — 경로마다 다른 곳을 가리키면 합류에서 여럿이 된다(path-insensitive)
         self.targets = list(targets) if targets is not None else ([target] if target is not None else [])
         self.hidden = hidden or {}
+        self.aliases = {}           # 돌려준 참조만 — 숨은 index → (부른 쪽의 선택자, 그때의 시각). Storage.receive
         self.dangling = None        # pop·delete 로 배열 밖이 된 원소를 가리키면 그 이유(쓰면 오류) — Storage.mark_dangling
         # (2026-12-03 사용자 승인) 도달 불가 경로의 참조(⊥) — "아직 묶이지 않은 참조"(targets 빈 선언)와 구분한다
         self.bottom = False
@@ -295,6 +296,12 @@ class ArrayVariable(Variables):
     def fresh_default(self):
         """summary 가 없을 때의 기본값(선언 기본값)."""
         return self._create_new_array_element("*")
+
+    def fresh_default_of(self):
+        """요약이 선언 기본값에서 바뀌었는지 견줄 때의 기본값 — 이름까지 `x[*]` 로 맞춘다."""
+        v = self.fresh_default()
+        rename_tree(v, f"{self.identifier}[*]")
+        return v
 
 
     # ────────────────────────── public API ──────────────────────────

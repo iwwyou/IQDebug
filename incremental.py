@@ -64,6 +64,8 @@ def kind_of(code: str) -> str:
         return "return"
     if t.startswith("revert"):
         return "revert"
+    if t.replace(" ", "").startswith("selfdestruct("):
+        return "return"             # 실행을 끝내는 문장 — return 과 같은 배선이라 지울 때도 같다
     if t.startswith("break"):
         return "break"
     if t.startswith("continue"):

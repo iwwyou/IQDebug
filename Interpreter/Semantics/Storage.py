@@ -65,6 +65,7 @@ class Storage:
 
     def __init__(self, an: "ContractAnalyzer"):
         self.an = an
+        self._filling = []                  # (I59) 기본 원소를 만들고 있는 struct 타입 — 자기를 담는 타입을 알아본다
         self.dep_names: set[str] = set()     # 어떤 선택자 셀이든 의존한 적 있는 이름 (무효화 빠른 경로)
         self._assume_pending: list = []      # assume 로 고른 선택자 셀 — 값이 놓인 뒤 summary 에 join
         # 호출 프레임 스택: (함수 이름, {파라미터: (호출자 프레임의 선택자 텍스트, 그 프레임, 의존 변수)})
@@ -74,6 +75,7 @@ class Storage:
         #   호출 대응(`frames`)과 같은 must-alias 이고, 같은 무효화로 끊는다(x·참조 재대입, 프레임 전환).
         self.ref_alias: dict = {}
         self._frozen_aliases: dict = {}
+        self._tick, self._assigned = 0, {}      # 대입의 순번과 이름마다 마지막 대입(돌려준 참조의 선택자가 아직 맞는지 — _live_aliases)
 
     @property
     def ev(self):
@@ -156,11 +158,56 @@ class Storage:
         # 숨은 index 변수 = 묶은 index 식의 지금 값 → 그 식을 다시 대입하기 전까지 같은 선택자 칸 (on_assign 뒤에 둔다 — 앞의 무효화가 지우지 않게)
         self.ref_alias.update(aliases)
 
+    def place_root(self, expr, variables):
+        """(2026-12-17 사용자 승인, KNOWN_ISSUES I66) 쓰는 자리의 뿌리가 변수가 아니라 호출·삼항식이면(`ptr(2).n = 7`, `(c ? s : t).n += 1`) 그 결과가
+        가리키는 위치로 바꾼 식 — `P storage d = ptr(2); d.n = 7;` 과 같다. 호출은 순서 표가 이미 한 번 실행했고 여기서는 그 결과를 쓴다(C-43)."""
+        path, r = [], expr
+        while isinstance(r, Expression) and r.base is not None and r.context in ("MemberAccessContext", "IndexAccessContext"):
+            path.append(r)
+            r = r.base
+        while getattr(r, "context", None) == "TupleExpressionContext" and len(r.elements or []) == 1:
+            r = r.elements[0]
+        if not path or getattr(r, "context", None) not in ("FunctionCallContext", "ConditionalExpContext"):
+            return expr
+        ref = self.ev.memory_pointer(r, variables)
+        if ref is None and r.context == "FunctionCallContext":
+            v = self.ev.evaluate_ref_call(r, variables)
+            ref = v if self.is_memory_ref(v) else None
+        if ref is None:
+            ref, hidden = self.freeze_ref(f"{self.HEAP}{self.REF_SEP}w{id(r):x}", None, r, variables, site_expr=r)
+            aliases, self._frozen_aliases = self._frozen_aliases, {}
+            for hk, hv in hidden.items():           # bind_ref 와 같은 순서 — 숨은 index 는 그 식을 다시 대입하기 전까지 같은 선택자 칸이다
+                variables[hk] = hv
+                self.on_assign(variables, hk)
+            self.ref_alias.update(aliases)
+        elif getattr(ref, "hidden", None):
+            variables.update(ref.hidden)
+        if self.ev.engine._is_bottom_env(variables) or ref.target is None:
+            return expr
+        import copy as _copy
+        out = ref.target
+        for p in reversed(path):
+            p = _copy.copy(p)
+            p.base, out = out, p
+        return out
+
     def returned_ref(self, expr, type_info, variables):
         """`return 경로;` (storage 반환) — 위치와 그 숨은 index 값을 함께 내보낸다."""
         ref, hidden = self.freeze_ref("@ret", type_info, expr, variables)
         ref.hidden = hidden
+        ref.aliases = {hk: (al, self._tick) for hk, al in self._frozen_aliases.items()}
         return ref
+
+    def _live_aliases(self, ref) -> dict:
+        """돌려준 참조의 숨은 index → 선택자. 돌려준 뒤 그 선택자가 읽는 변수에 대입이 있었으면 뺀다."""
+        return {hk: al for hk, (al, t) in (getattr(ref, "aliases", None) or {}).items() if all(self._assigned.get(d, 0) <= t for d in al[2])}
+
+    def receive(self, ref, variables) -> None:
+        """호출이 돌려준 storage 참조를 이 자리에서 읽는다. (2026-12-17, KNOWN_ISSUES I70) 숨은 index 의 이름은 **return 자리**마다 하나라, 같은 함수를
+        다른 인자로 다시 부르면 같은 이름이 다른 칸을 뜻한다 — 새로 대입한 것과 같으므로 앞의 호출이 남긴 선택자 칸을 버린다."""
+        for hk in ref.hidden:
+            self.on_assign(variables, hk)
+        self.ref_alias.update(self._live_aliases(ref))
 
     def export_ref(self, ref, variables):
         """환경의 참조(named return 등)를 함수 밖으로 — 숨은 index 값을 함께 담은 사본."""
@@ -169,6 +216,7 @@ class Storage:
         out = StorageRef(identifier=ref.identifier, typeInfo=ref.typeInfo, targets=ref.targets)
         out.hidden = {k: VariableEnv.copy_single_variable(v) for k, v in variables.items()
                       if k.startswith(ref.identifier + self.REF_SEP)}
+        out.aliases = {hk: (self.ref_alias[hk], self._tick) for hk in out.hidden if hk in self.ref_alias}
         out.dangling = ref.dangling
         out.memory = getattr(ref, "memory", False)
         return out
@@ -191,6 +239,8 @@ class Storage:
         for k, v in b.hidden.items():
             hidden[k] = VariableEnv._merge_values(hidden[k], v, "join") if k in hidden else v
         out.hidden = hidden
+        pa, pb = getattr(a, "aliases", None) or {}, getattr(b, "aliases", None) or {}
+        out.aliases = {k: v for k, v in {**pa, **pb}.items() if (k not in a.hidden or pa.get(k) == v) and (k not in b.hidden or pb.get(k) == v)}
         out.dangling = getattr(a, "dangling", None) or getattr(b, "dangling", None)
         out.memory = getattr(a, "memory", False) or getattr(b, "memory", False)
         return out
@@ -217,8 +267,81 @@ class Storage:
     def multi_key(self, hk) -> str:
         return f"{hk}{self.REF_SEP}{self.MULTI}"
 
+    # (2026-12-17, KNOWN_ISSUES I59) 복합 원소를 가진 memory 배열의 요약 원소(구체화하지 않은 원소 모두)도 **늘 참조**다 — 가리키는 것은
+    #   그 배열의 기본 원소 객체 `<배열 키>[*]`. 요약이 없는(None) 것은 길이가 0 인 배열뿐이고, 그런 배열에는 원소가 없다(합류에서
+    #   아무것도 보태지 않는다, VariableEnv). 예전엔 요약이 None 이면 없는 원소를 읽을 때 struct 본체가 만들어져 참조와 만나면 멈췄다.
+    #   정해진 칸을 처음 고르면 기본 원소의 내용으로 그 칸 자신의 객체를 만든다(_own_cell). 단 기본 원소를 가리키는 참조가 이미 나갔으면
+    #   (정해지지 않은 index 로 읽음 — 표시 = 숨은 칸 `<키>␞shared`) 어느 칸인지 모르는 별칭이 있으므로 나누지 않는다.
+    SHARED = "shared"
+
+    def shared_key(self, hk) -> str:
+        return f"{hk}{self.REF_SEP}{self.SHARED}"
+
+    @staticmethod
+    def composite_elements(c) -> bool:
+        return isinstance(c, ArrayVariable) and getattr(c.typeInfo.arrayBaseType, "typeCategory", None) in ("struct", "array")
+
+    def missing(self, c):
+        """배열 c 에 **없는** 원소의 값(요약이 None 인 memory 배열 = 길이 0, 길이 밖의 칸, ⊥ index) — 복합 원소를 가진 memory 객체면 ⊥ 참조
+        (원소는 늘 참조이고 ⊥ 참조는 합류의 항등원이다), 그 밖의 배열은 None(부른 쪽이 본체를 만든다)."""
+        if not (str(getattr(c, "identifier", None) or "").startswith(self.HEAP + self.REF_SEP) and self.composite_elements(c)):
+            return None
+        return self.bottom_ref(f"{c.identifier}[⊥]", c.typeInfo.arrayBaseType)
+
+    def bottom_ref(self, name, type_info):
+        """도달하지 않는 경로의 memory 참조 — 합류의 항등원."""
+        ref = StorageRef(identifier=name, typeInfo=type_info)
+        ref.memory = True
+        self.an.engine._make_bottom(ref)
+        return ref
+
+    def _own_default(self, c, variables):
+        """c 의 요약이 자기 기본 원소 객체 하나를 가리키면 그 객체의 키."""
+        s = c.summary if isinstance(c, ArrayVariable) else None
+        if variables is None or not self.is_memory_ref(s) or len(s.targets or []) != 1:
+            return None
+        hk = getattr(s.targets[0], "identifier", None)
+        return hk if hk == f"{c.identifier}[*]" and hk in variables and variables.get(c.identifier) is c else None
+
+    def _own_cell(self, c, idx, variables) -> bool:
+        hk = self._own_default(c, variables)
+        if hk is None or self.shared_key(hk) in variables:
+            return False
+        head = len(self.HEAP) + len(self.REF_SEP)
+        merged = self.an.engine._alloc_merged
+        ptr = self.alloc(variables, f"{c.identifier[head:]}[{idx}]", self.materialize(c.summary, variables), c.summary.typeInfo,
+                         multi=self.is_multi(variables, c.identifier))
+        self.an.engine._alloc_merged = merged           # 읽기가 칸을 구체화한 것 — 새 할당이 아니다
+        ptr.identifier = f"{c.identifier}[{idx}]"
+        c.elements[idx] = ptr
+        return True
+
+    def _share_default(self, c, variables):
+        """요약의 참조가 밖으로 나간다 — 가리키는 기본 원소 객체마다 표시한다(후보를 합친 임시 배열의 요약은 남의 기본 원소를 가리킨다)."""
+        if variables is None or not self.is_memory_ref(c.summary):
+            return
+        for t in c.summary.targets or []:
+            for e in (getattr(t, "elements", None) or [t]):
+                hk = getattr(e, "identifier", None)
+                if hk in variables and self.shared_key(hk) not in variables:
+                    k = self.shared_key(hk)
+                    variables[k] = Variables(identifier=k, value=BoolInterval(1, 1), scope="local")
+
+    def refill(self, variables, v):
+        """제자리에서 다시 채운 memory 객체(havoc·delete) — 인라인으로 들어간 복합 칸을 다시 객체로."""
+        hk = getattr(v, "identifier", None) or ""
+        head = self.HEAP + self.REF_SEP
+        if str(hk).startswith(head) and variables is not None and variables.get(hk) is v:
+            self._heapify(variables, v, hk[len(head):], self.is_multi(variables, hk))
+
     def is_multi(self, variables, hk) -> bool:
         return self.multi_key(hk) in variables
+
+    @staticmethod
+    def _max_length(c):
+        from Domain.Variable import array_length
+        n = array_length(c)
+        return 0 if n.is_bottom() else n.max_value
 
     def _heapify(self, variables, obj, key, multi):
         """obj(heap 객체 본체) 안의 인라인 복합 멤버·원소를 각자의 heap 객체로 옮기고 포인터로 바꾼다(제자리). 요약 원소는 다중 객체."""
@@ -235,7 +358,17 @@ class Storage:
         elif isinstance(obj, ArrayVariable):
             for k, ev_ in list(obj.elements.items()):
                 obj.elements[k] = child(ev_, f"{key}[{k}]", multi)
-            if getattr(obj, "summary", None) is not None:
+            if getattr(obj, "summary", None) is None and self.composite_elements(obj) and self._max_length(obj) > 0:
+                t = obj.typeInfo.arrayBaseType
+                kind = (getattr(t, "structTypeName", None), tuple(getattr(obj.fresh_default(), "members", None) or ()))
+                if kind[0] is not None and kind in self._filling:
+                    raise ValueError(f"memory struct `{kind[0]}` 는 자기 자신의 배열을 담는다 — 지원하지 않는다")
+                self._filling.append(kind)
+                try:
+                    obj.summary = child(obj.fresh_default(), f"{key}[*]", True)
+                finally:
+                    self._filling.pop()
+            elif getattr(obj, "summary", None) is not None:
                 obj.summary = child(obj.summary, f"{key}[*]", True)
             for k, ev_ in list((getattr(obj, "sym_cells", None) or {}).items()):
                 obj.sym_cells[k] = child(ev_, f"{key}[?{k}]", True)
@@ -254,6 +387,8 @@ class Storage:
         old = variables.get(hk)
         many = multi or old is not None or self.is_multi(variables, hk)
         self._heapify(variables, new, key, many)
+        if old is not None:
+            self.an.engine._alloc_merged = True
         if many:
             variables[self.multi_key(hk)] = Variables(identifier=self.multi_key(hk), value=BoolInterval(1, 1), scope="local")
         variables[hk] = VariableEnv._merge_values(old, new, "join") if old is not None else new
@@ -295,7 +430,11 @@ class Storage:
         """참조(storage·memory)가 가리키는 위치의 값 — 후보 위치가 여럿이면 그 값들의 join. 숨은 index 는 참조가 들고 온 값.
         ⊥ 참조의 값은 그 타입의 ⊥(2026-12-03)."""
         if v.is_bottom():
-            out = VariableEnv.top_from_soltype(v.typeInfo, v.identifier)
+            out = VariableEnv.top_from_soltype(v.typeInfo, self.heap_name("⊥") if self.is_memory_ref(v) else v.identifier)
+            if self.is_memory_ref(v) and isinstance(out, StructVariable):      # (2026-12-17, I59) memory 객체의 복합 멤버는 ⊥ 도 참조다
+                for m, mv in out.members.items():
+                    if isinstance(mv, (StructVariable, ArrayVariable)):
+                        out.members[m] = self.bottom_ref(m, mv.typeInfo)
             self.an.engine._make_bottom(out)
             return out
         if not v.targets:
@@ -349,6 +488,10 @@ class Storage:
                     nv = self.materialize(ev_, variables, depth + 1)
                     nv.identifier = getattr(ev_, "identifier", None)
                     out.elements[k] = nv
+            if self.is_memory_ref(out.summary):
+                nv = self.materialize(out.summary, variables, depth + 1)
+                rename_tree(nv, f"{out.identifier}[*]")
+                out.summary = None if VariableEnv._single_equal(nv, out.fresh_default_of()) else nv
         return out
 
     def has_pointer(self, v, depth=0) -> bool:
@@ -413,6 +556,7 @@ class Storage:
         counter = [0]
         hidden = {}
         aliases = {}
+        received = {}                                   # 호출이 돌려준 참조의 숨은 index(이 환경의 변수가 아니다) → 선택자 | None
         site = f"{id(site_expr if site_expr is not None else init_expr):x}"
 
         def hidden_key(container, value, index_expr=None):
@@ -421,7 +565,9 @@ class Storage:
             kt = (container.typeInfo.mappingKeyType if isinstance(container, MappingVariable)
                   else _UINT256)
             hidden[hk] = Variables(identifier=hk, value=VariableEnv._copy_value(value), scope="local", typeInfo=kt)
-            al = self._index_alias(index_expr)
+            src = getattr(index_expr, "identifier", None)
+            #   (2026-12-17, I70) 예전엔 돌려준 참조의 숨은 이름을 그대로 선택자로 삼아, `d = ptr(i); e = ptr(j);` 의 두 위치가 같은 칸이 됐다
+            al = received[src] if src in received else self._index_alias(index_expr)
             if al is not None:
                 aliases[hk] = al
             return Expression(identifier=hk, context="IdentifierExpContext")
@@ -446,6 +592,10 @@ class Storage:
                 if not isinstance(v, StorageRef) or not v.targets:
                     raise ValueError(f"storage 참조 '{name}' = `{e}`: 호출이 storage 위치를 반환하지 않았다")
                 env = {**variables, **v.hidden}
+                live = self._live_aliases(v)
+                received.update({hk: live.get(hk) for hk in v.hidden})
+                for hk in v.hidden:
+                    self.on_assign(variables, hk)
                 return [t for x in v.targets for t in freeze(x, env)]
             if ctx == "IdentifierExpContext":
                 key = state_root_key(e, variables)
@@ -489,6 +639,8 @@ class Storage:
         if index_expr is None:
             return None
         hk = getattr(index_expr, "identifier", None)
+        if self.ev.moved(index_expr) is not None:
+            return None                                 # (C-43) index 를 읽은 뒤 호출이 그 값을 바꿨다 — 글이 같다고 같은 자리가 아니다
         if hk is not None and index_expr.base is None and index_expr.function is None and hk in self.ref_alias:
             al = self.ref_alias[hk]
             return al if al[1] == self._scope() else None
@@ -514,7 +666,7 @@ class Storage:
         if key is not None:
             return KeyRes("concrete", key=key, vals=_point(v))
         deps = _pure_deps(expr)
-        if deps is None:
+        if deps is None or self.ev.moved(expr) is not None:     # (C-43) 읽은 뒤에 바뀐 index — 글을 선택자로 쓰지 않는다
             return KeyRes("range", vals=v)
         if expr.identifier is not None and expr.base is None and expr.function is None:
             al = self._aliases().get(expr.identifier)
@@ -604,7 +756,7 @@ class Storage:
         """res 가 고를 수 있는 모든 위치 값의 join — 겹칠 수 있는 셀들 + (구체화 안 된 위치가 있으면) summary."""
         parts = [obj for _k, _key, obj, vals in self.cells(c) if _may_equal(res.vals, vals)]
         if not parts or self._has_unmaterialized(c, res):
-            parts.append(c.summary if c.summary is not None else c.fresh_default())
+            parts.append(c.summary if c.summary is not None else self.missing(c) or c.fresh_default())
         out = VariableEnv.copy_single_variable(parts[0])
         for p in parts[1:]:
             out = VariableEnv._merge_values(out, p, "join")
@@ -613,10 +765,16 @@ class Storage:
         return out
 
     # ───────────────────────────── 선택 ─────────────────────────────
-    def select(self, c, res: KeyRes, *, create=True):
-        """res 가 고르는 셀 객체. Range/Bottom 이면 저장하지 않는 가상 셀."""
+    def select(self, c, res: KeyRes, variables=None, *, create=True):
+        """res 가 고르는 셀 객체. Range/Bottom 이면 저장하지 않는 가상 셀. variables 는 memory 배열의 원소 객체를 둘 환경."""
+        if isinstance(c, ArrayVariable) and c.summary is not None:
+            if res.kind == "concrete" and int(res.key) >= 0 and int(res.key) not in c.elements and c.in_static_range(int(res.key)):
+                if not self._own_cell(c, int(res.key), variables):
+                    self._share_default(c, variables)
+            elif res.kind in ("symbolic", "range") and self._has_unmaterialized(c, res):
+                self._share_default(c, variables)
         if res.kind == "bottom":
-            return c.fresh_entry("⊥") if isinstance(c, MappingVariable) else c.fresh_element("⊥")
+            return c.fresh_entry("⊥") if isinstance(c, MappingVariable) else self.missing(c) or c.fresh_element("⊥")
         if res.kind == "concrete":
             if isinstance(c, MappingVariable):
                 return c.get_or_create(res.key)
@@ -660,9 +818,15 @@ class Storage:
         lo = getattr(res.vals, "min_value", None) if isinstance(res.vals, _INTERVALS) else None
         return lo is not None and lo >= n
 
-    def bottom_cell(self, c):
-        """도달하지 않는 접근의 값 — ⊥ (그 값을 쓰는 경로가 도달 불가가 된다)."""
-        cell = c.fresh_element("⊥") if isinstance(c, ArrayVariable) else c.fresh_entry("⊥")
+    def bottom_cell(self, c, body=False):
+        """도달하지 않는 접근의 값 — ⊥ (그 값을 쓰는 경로가 도달 불가가 된다). body=True 는 쓰기 경로의 중간 단계: 그 아래 멤버·원소로 계속
+        내려가므로 참조가 아니라 어디에도 매이지 않은 ⊥ 본체를 준다(쓴 값은 버려진다)."""
+        ref = self.missing(c)
+        if ref is not None and not body:
+            return ref
+        cell = c.fresh_default() if ref is not None else c.fresh_element("⊥") if isinstance(c, ArrayVariable) else c.fresh_entry("⊥")
+        if ref is not None:
+            rename_tree(cell, "⊥")                      # memory 객체가 아니다 — 안쪽의 복합 칸도 모두 본체
         self.an.engine._make_bottom(cell)
         return cell
 
@@ -671,7 +835,7 @@ class Storage:
         res = self.resolve(c, index_expr, variables)
         if self.out_of_bounds(c, res):
             return self.bottom_cell(c)
-        return self.select(c, res)
+        return self.select(c, res, variables)
 
     # ───────────────────────────── 쓰기 후 전파 ─────────────────────────────
     def propagate(self, c, res: KeyRes, obj, path, variables):
@@ -698,7 +862,7 @@ class Storage:
             if kind == "member":
                 obj = obj.members[x]
             else:
-                obj = self.select(obj, self.resolve(obj, x, variables))
+                obj = self.select(obj, self.resolve(obj, x, variables), variables)
         return obj
 
     def _weak_write(self, cell, path, written, variables):
@@ -711,7 +875,7 @@ class Storage:
             self._weak_write(cell.members[x], path[1:], written, variables)
             return
         res = self.resolve(cell, x, variables)
-        sub = self.select(cell, res)
+        sub = self.select(cell, res, variables)
         self._weak_write(sub, path[1:], written, variables)
         self.propagate(cell, res, sub, path[1:], variables)
 
@@ -742,7 +906,7 @@ class Storage:
             if lo is not None and lo >= n:
                 raise DebugInputError("type_path", f"잘못된 디버깅 입력 `{label}`: 인덱스 `{index_expr}` 가 길이 {n} 인 정적 배열 "
                                                    f"`{c.identifier}` 의 범위 밖이다 (그런 위치가 없다)")
-        obj = self.select(c, res)
+        obj = self.select(c, res, variables)
         if res.kind == "symbolic":
             self._assume_pending.append((c, res, obj))
         return obj
@@ -761,6 +925,8 @@ class Storage:
     def on_assign(self, variables, name):
         """변수 name 에 대입 — name 을 읽는 선택자 셀의 바인딩을 버린다 (모든 프레임; 과하게 버리는 것은 sound).
         호출 대응도 끊는다: 현재 프레임의 파라미터 name 을 다시 대입했거나, 대응이 name 에 의존하면."""
+        self._tick += 1
+        self._assigned[name] = self._tick
         if self.frames:
             top = self._aliases()
             top.pop(name, None)

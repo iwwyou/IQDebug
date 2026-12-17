@@ -42,6 +42,7 @@ import f0_measure as F                                   # noqa: E402  데이터
 import storage_paths as SP                                # noqa: E402  (d1-c.1) baseline 용 storage 위치
 import z3_plan as ZP                                      # noqa: E402  (d1-c.7) 진입 조건 함께 풀기 — DECISIONS B-27-10
 from engine_api import _parse_label                       # noqa: E402
+from engine_values import case_key, for_engine            # noqa: E402
 
 VERSION = "d1-c.7-pre"
 # (2026-12-05, d1-c.7) if 갈래를 "revert 갈래" 로 볼 기준 — must = 그 갈래의 모든 길이 revert(엔진 `*_reverts`), may = 어떤 길이 revert
@@ -1272,7 +1273,7 @@ def _drop_rejected(case, rejected):
     unfilled 에 사유(엔진 판정)와 함께 남긴다. 돌려주는 값 = 뺀 키 목록."""
     keys = {}
     for d in rejected:
-        k = str(d.message).split(":", 1)[0].strip()
+        k = case_key(str(d.message).split(":", 1)[0].strip())
         keys[k] = "엔진이 입력을 거부(%s): %s" % (getattr(d, "inputReason", None), str(d.message).split(":", 1)[-1].strip()[:120])
     norm = lambda x: (x or "").replace(" ", "")
     nk = {norm(k): (k, why) for k, why in keys.items()}
@@ -1601,7 +1602,7 @@ def worker(target, validate, commit):
                 row["stage"] = "evaluate"
                 t0 = time.time()
                 with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                    ev = s.evaluate(case["iqdebug"], contract=f["contract"], func=f["name"])
+                    ev = s.evaluate(for_engine(case["iqdebug"]), contract=f["contract"], func=f["name"])
                 row["eval_sec"] = round(time.time() - t0, 3)
                 errs = [d for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
                 rej = [d for d in errs if getattr(d, "inputReason", None)]
@@ -1613,7 +1614,7 @@ def worker(target, validate, commit):
                     dropped = _drop_rejected(case, rej)
                     row["rejected_to_unfilled"] = len(dropped)
                     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                        ev = s.evaluate(case["iqdebug"], contract=f["contract"], func=f["name"])
+                        ev = s.evaluate(for_engine(case["iqdebug"]), contract=f["contract"], func=f["name"])
                     errs = [d for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
                     other = errs
                 if other:

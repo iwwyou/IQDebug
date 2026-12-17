@@ -11,8 +11,17 @@ from Utils.Errors import UnsupportedShadowing
 from Domain.Interval import UnsignedIntegerInterval, IntegerInterval, BoolInterval
 from Domain.Variable import StorageRef, GlobalVariable, Variables, ArrayVariable, StructVariable, EnumVariable, MappingVariable
 from Domain.AddressSet import AddressSet
+from Domain.Builtins import GLOBALS, OWN_BALANCE
 from Domain.FunctionRef import FunctionRef
 from Domain.Type import SolType
+
+HIDDEN_PARAM = "\x1earg"      # (2026-12-17 사용자 승인, KNOWN_ISSUES I65) 이름 없는 파라미터의 자리 — 소스에서 쓸 수 없고 화면·칸에 나오지 않는 이름
+
+
+def param_name(name, i) -> str:
+    """i 째 파라미터의 이름. 없으면 숨은 이름 — 목록에서 빼면 뒤의 인자가 한 자리씩 어긋나고 인자 수가 맞지 않는다."""
+    return name or f"{HIDDEN_PARAM}{i}"
+
 
 class StaticCFGFactory:
 
@@ -22,97 +31,25 @@ class StaticCFGFactory:
         글로벌 변수 테이블 생성 (block, msg, tx 등)
         ContractCFG와 AbstractContractCFG 모두에서 사용
         """
-        def _u256() -> UnsignedIntegerInterval:
-            """미지정 환경값 = uint256 전체 범위(⊤).
-            ★ (2026-10-20, 사용자 승인) 예전엔 [0,0] 이었다. block.timestamp 등은 Solidity 의 "기본값" 이 아니라
-              호출 시점의 환경이므로, @GlobalVar 로 지정하지 않으면 **알 수 없는 값**이다 — IntentChecker 원고
-              (debug 어노테이션은 "otherwise unknown" 값을 대체한다, 제약이 없으면 ⊤ 로 남는다)와 일치시킨다.
-              msg.value 는 non-payable 함수에서 EVM 이 0 을 강제하므로 ContractAnalyzer 가 함수별로 [0,0] 으로 좁힌다."""
-            return UnsignedIntegerInterval.top(256)
-
-        def _addr_fixed(nid: int) -> AddressSet:
-            """symbolicAddress nid → AddressSet({nid})"""
-            return an.addr_mgr.make_symbolic_address(nid)
-
-        def _sol_elem(name: str, bits: int | None = None) -> SolType:
+        # 이름과 타입은 Domain/Builtins 의 표. 값은 모두 **그 타입의 모름**이다 —
+        # ★ (2026-10-20, 사용자 승인) 예전엔 [0,0] 이었다. block.timestamp 등은 Solidity 의 "기본값" 이 아니라 호출 시점의 환경이므로, @GlobalVar 로
+        #   지정하지 않으면 알 수 없는 값이다. msg.value 는 non-payable 함수에서 EVM 이 0 을 강제하므로 ContractAnalyzer 가 함수별로 [0,0] 으로 좁힌다.
+        # ★ (2026-12-16, 사용자 결정 안 B, LOG_impl I-2026-12-14-155, ADDRESS_INPUT_DESIGN §7) 빈 msg.sender·tx.origin 도 모름. 예전엔 기호 주소
+        #   101·100 이라 다른 모든 주소와 달랐다(`require(msg.sender == owner)` 가 빈칸이어도 늘 거짓). 101·100 은 화면이 미리 채우는 값으로 옮겼다.
+        # ★ (2026-12-17 사용자 승인, KNOWN_ISSUES I68) 같은 뿌리의 남은 둘 — block.coinbase 는 주소 0 으로 고정돼 `block.coinbase != address(0)` 이
+        #   거짓이 됐고, msg.sig 는 bytes4 인데 글이라 bytes4 값과 합칠 수 없었다.
+        out = {}
+        # ★ (2026-12-17, I68) 이 컨트랙트의 잔고도 여기서 — 예전엔 입력했을 때만 cfg.globals 에 생기고 함수 환경에는 없어, 갈래의 합류와 부른 쪽으로의
+        #   되쓰기가 "보낸 뒤에는 모름" 을 잃고 입력한 값으로 돌아갔다.
+        for name, ty in {**GLOBALS, OWN_BALANCE: "uint256"}.items():
             T = SolType()
             T.typeCategory = "elementary"
-            T.elementaryTypeName = name
-            if bits is not None:
-                T.intTypeLength = bits
-            return T
-
-        return {
-            # --- block ---
-            "block.basefee": GlobalVariable(
-                identifier="block.basefee",
-                value=_u256(),
-                typeInfo=_sol_elem("uint")),
-            "block.blobbasefee": GlobalVariable(
-                identifier="block.blobbasefee",
-                value=_u256(),
-                typeInfo=_sol_elem("uint")),
-            "block.chainid": GlobalVariable(
-                identifier="block.chainid",
-                value=_u256(),
-                typeInfo=_sol_elem("uint")),
-            "block.coinbase": GlobalVariable(
-                identifier="block.coinbase",
-                value=_addr_fixed(0),
-                typeInfo=_sol_elem("address")),
-            "block.difficulty": GlobalVariable(
-                identifier="block.difficulty",
-                value=_u256(),
-                typeInfo=_sol_elem("uint")),
-            "block.gaslimit": GlobalVariable(
-                identifier="block.gaslimit",
-                value=_u256(),
-                typeInfo=_sol_elem("uint")),
-            "block.number": GlobalVariable(
-                identifier="block.number",
-                value=_u256(),
-                typeInfo=_sol_elem("uint")),
-            "block.prevrandao": GlobalVariable(
-                identifier="block.prevrandao",
-                value=_u256(),
-                typeInfo=_sol_elem("uint")),
-            "block.timestamp": GlobalVariable(
-                identifier="block.timestamp",
-                value=_u256(),
-                typeInfo=_sol_elem("uint")),
-
-            # --- msg ---
-            # ★ (2026-12-16, 사용자 결정 안 B, LOG_impl I-2026-12-14-155, ADDRESS_INPUT_DESIGN §7) 빈 msg.sender·tx.origin = 제약 없음(⊤).
-            #   예전엔 기호 주소 101·100 이라 다른 모든 주소와 달랐다 — `require(msg.sender == owner)` 가 빈칸이어도 늘 거짓,
-            #   `require(msg.sender == tx.origin)` 도 늘 거짓이었다. 빈 주소 상태변수·파라미터(아래 AddressSet.top())와 같게 한다.
-            #   101·100 은 화면이 두 칸에 미리 채우는 값으로 옮겼다(엔진 입력 글은 그대로 `symbolicAddress 101`·`100`).
-            "msg.sender": GlobalVariable(
-                identifier="msg.sender",
-                value=AddressSet.top(),
-                typeInfo=_sol_elem("address")),
-            "msg.value": GlobalVariable(
-                identifier="msg.value",
-                value=_u256(),
-                typeInfo=_sol_elem("uint")),
-            "msg.data": GlobalVariable(
-                identifier="msg.data",
-                value="symbol_msg.data",
-                typeInfo=_sol_elem("bytes")),
-            "msg.sig": GlobalVariable(
-                identifier="msg.sig",
-                value="symbol_msg.sig",
-                typeInfo=_sol_elem("bytes4")),
-
-            # --- tx ---
-            "tx.gasprice": GlobalVariable(
-                identifier="tx.gasprice",
-                value=_u256(),
-                typeInfo=_sol_elem("uint")),
-            "tx.origin": GlobalVariable(
-                identifier="tx.origin",
-                value=AddressSet.top(),  # (2026-12-16, I-155) 위 msg.sender 와 같은 이유
-                typeInfo=_sol_elem("address")),
-        }
+            T.elementaryTypeName = "uint" if ty == "uint256" else ty
+            if ty.startswith("uint") and ty != "uint256":
+                T.intTypeLength = int(ty[4:])
+            value = f"symbol_{name}" if ty == "bytes" else VariableEnv.top_from_soltype(T, name).value
+            out[name] = GlobalVariable(identifier=name, value=value, typeInfo=T)
+        return out
 
     @staticmethod
     def make_contract_cfg(an:ContractAnalyzer, contract_name: str) -> ContractCFG:
@@ -223,16 +160,16 @@ class StaticCFGFactory:
         cfg.modifier_invocations = list(modifiers or [])
 
         # 파라미터->Variables
-        for typ, pname in params:
-            if pname:
-                var = StaticCFGFactory.make_param_variable(
-                    an,  # 🔑 ContractAnalyzer 인스턴스
-                    typ,  # SolType
-                    pname,  # 식별자
-                    scope="local"
-                )
-                cfg.add_related_variable(var)
-                cfg.parameters.append(pname)
+        for i, (typ, pname) in enumerate(params):
+            pname = param_name(pname, i)
+            var = StaticCFGFactory.make_param_variable(
+                an,  # 🔑 ContractAnalyzer 인스턴스
+                typ,  # SolType
+                pname,  # 식별자
+                scope="local"
+            )
+            cfg.add_related_variable(var)
+            cfg.parameters.append(pname)
 
         # 상태·글로벌 변수 복사
         ccf = an.contract_cfgs[an.current_target_contract]
@@ -276,25 +213,27 @@ class StaticCFGFactory:
 
         fcfg = FunctionCFG(function_type="function", function_name=name)
 
-        for p_type, p_name in params:
+        for i, (p_type, p_name) in enumerate(params):
             # parameter_types에 타입 기록 (overloading signature용)
             fcfg.parameter_types.append(StaticCFGFactory.param_type_str(p_type))
-
-            if p_name:  # 이름이 있는 것만 변수화
-                var = StaticCFGFactory.make_param_variable(
-                    an,  # 🔑
-                    p_type,
-                    p_name,
-                    scope="local"
-                )
-                fcfg.add_related_variable(var)
-                fcfg.parameters.append(p_name)
+            p_name = param_name(p_name, i)
+            var = StaticCFGFactory.make_param_variable(
+                an,  # 🔑
+                p_type,
+                p_name,
+                scope="local"
+            )
+            fcfg.add_related_variable(var)
+            fcfg.parameters.append(p_name)
 
         # (Phase 4, D6) modifier 는 구성 시점에 splice 하지 않는다 — (이름, 인자 식) 만 기록하고,
         #   디버깅 해석 때 실행 사본 위에서 합성한다(`Engine._compose_modifiers`). 정의가 뒤에 와도 된다.
         fcfg.modifier_invocations = list(modifiers or [])
 
-        for r_type, r_name in returns:
+        mixed = any(n for _t, n in returns) and not all(n for _t, n in returns)
+        for i, (r_type, r_name) in enumerate(returns):
+            if mixed and not r_name:                # (I65) 순서를 잃지 않게 — 이름 없는 반환도 값이 0 인 변수다
+                r_name = f"\x1eret{i}"
             if r_name:
                 rv = StaticCFGFactory.make_param_variable(
                     an,  # 🔑

@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ADDRESS_LIMIT, CALLER_PREFILL, addrText, formatAddressId, parseAddress } from '../src/debug/address.ts'
+import { ADDRESS_LIMIT, CALLER_PREFILL, THIS_ADDRESS, addrText, formatAddressId, parseAddress } from '../src/debug/address.ts'
 import { callerPrefill, emptyValue, valueToText, withCallerDefaults } from '../src/debug/serialize.ts'
 import type { RangeValue } from '../src/types/result.ts'
 
@@ -43,14 +43,19 @@ test('빈칸·공백 = 미입력, 옛 숫자 id 도 받는다', () => {
   assert.equal((parseAddress(161) as { value: bigint }).value, 161n)
 })
 
-test('예약 id 1·100·101 은 받고 경고, 0 은 경고 없음', () => {
-  for (const [s, name] of [['0x1', 'address(this)'], ['100', 'tx.origin'], ['0x65', 'msg.sender']]) {
+test('예약 id this·100·101 은 받고 경고, 0 과 1 은 경고 없음(1 은 실제 주소 0x…01, I46), 글 this 는 그 주소', () => {
+  for (const [s, name] of [['0xf104d9013875ebcd124b5eda47022de8b004b8c5', 'address(this)'], ['100', 'tx.origin'], ['0x65', 'msg.sender']]) {
     const p = parseAddress(s)
     assert.equal(p.kind, 'ok')
     assert.ok(p.kind === 'ok' && p.warning && p.warning.includes(name) && p.warning.includes('주소 상수'), s)
   }
   const z = parseAddress('0x0')
   assert.ok(z.kind === 'ok' && z.value === 0n && !z.warning)
+  const one = parseAddress('0x1')
+  assert.ok(one.kind === 'ok' && one.value === 1n && !one.warning)
+  const self = parseAddress(' this ')
+  assert.ok(self.kind === 'ok' && self.value === THIS_ADDRESS && !self.warning)
+  assert.equal(valueToText({ t: 'address', id: 'this' }), `symbolicAddress ${THIS_ADDRESS}`)
 })
 
 test('엔진에 보내는 글 — 정수(십진), 빈칸은 보내지 않음, 잘못된 글은 그대로(engine_api 가 거부)', () => {
@@ -66,7 +71,7 @@ test('화면 표기 — 값·변수 이름·slotCells 안의 주소 id 를 16진
   assert.equal(formatAddressId(161n), '0xa1')
   assert.equal(formatAddressId('101'), 'msg.sender(0x65)')
   assert.equal(addrText('address({161})'), 'address(0xa1)')
-  assert.equal(addrText('address({1, 101})'), 'address({this(0x1), msg.sender(0x65)})')
+  assert.equal(addrText(`address({1, 101, ${THIS_ADDRESS}})`), 'address({0x1, msg.sender(0x65), this(0xf104d9013875ebcd124b5eda47022de8b004b8c5)})')
   assert.equal(addrText('address(⊤)'), 'address(⊤)')
   assert.equal(addrText('address(⊥)'), 'address(⊥)')
   assert.equal(addrText('grants[AddressSet({178})].amount'), 'grants[address(0xb2)].amount')
@@ -121,13 +126,13 @@ test('withCallerDefaults — 손대지 않음 → 미리 채운 값을 보냄, �
   assert.equal(withCallerDefaults([OWNER], noCaller), noCaller) // 호출자 칸이 없으면 같은 객체
 })
 
-test('경고 범위 — 호출자 칸에서 100·101 은 경고 없음, 1 은 경고, 다른 칸은 1·100·101 모두 경고(새 문구)', () => {
+test('경고 범위 — 호출자 칸에서 100·101 은 경고 없음, this 의 기본 주소는 경고, 다른 칸은 모두 경고(새 문구)', () => {
   for (const key of ['msg.sender', 'tx.origin']) {
     for (const s of ['0x65', '0x64', '101', '100']) {
       const p = parseAddress(s, key)
       assert.ok(p.kind === 'ok' && !p.warning, `${key} ${s}`)
     }
-    const t = parseAddress('0x1', key)
+    const t = parseAddress('0xf104d9013875ebcd124b5eda47022de8b004b8c5', key)
     assert.ok(t.kind === 'ok' && t.warning && t.warning.includes('address(this)'), key)
   }
   const o = parseAddress('0x65', 'owner')

@@ -201,6 +201,8 @@ def _derive(e):
     `init(p, v)` 사본으로 바꾼 뒤 원래 식에서 그 사본을 찾다 실패했다(ProxyFactory). 사본의 사본도 맨 처음 원본을 가리킨다."""
     out = _copy.copy(e)
     out._se_orig = getattr(e, "_se_orig", e)
+    for k in ("_pid", "_numbered", "_active"):  # (C-43) 고쳐 만들 식이다 — 원래 식에 붙인 결과·성질을 물려받지 않는다
+        out.__dict__.pop(k, None)
     return out
 
 

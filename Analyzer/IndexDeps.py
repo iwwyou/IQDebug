@@ -58,10 +58,11 @@ def dispatch_overloads(ev, ccf, name, super_of=None, cur_fn=None) -> list:
         out.append(next((f for f in fs if getattr(f, "has_body", False)), fs[0]))
     return out
 
+from Domain.Builtins import FUNCTIONS
+
 _GLOBAL_ROOTS = ("msg", "block", "tx")
 _ELEM = re.compile(r"^(u?int\d*|bytes\d*|address|bool|string|bytes|payable)$")
-_BUILTIN_FN = {"keccak256", "sha256", "ripemd160", "ecrecover", "addmod", "mulmod", "blockhash", "gasleft",
-               "require", "assert", "type"}
+_BUILTIN_FN = set(FUNCTIONS) | {"require", "assert", "type"}
 # 저장소·메모리를 직접 쓰거나 슬롯 번호로 읽는 Yul builtin — 의존을 따라가지 못한다(unknown)
 _YUL_UNTRACKED = {"sstore", "sload", "tstore", "tload", "mstore", "mstore8", "mcopy", "calldatacopy", "codecopy",
                   "returndatacopy", "extcodecopy", "call", "callcode", "delegatecall", "staticcall"}

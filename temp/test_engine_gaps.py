@@ -376,7 +376,8 @@ st, err = run("""contract C {
         (vars.a, vars.b) = g(k);
         return vars.a;
     }
-}""", vals={"k": {"t": "interval", "lo": "1", "hi": "1"}, "owner": {"t": "address", "id": 1001}})
+}""", vals={"k": {"t": "interval", "lo": "1", "hi": "1"}, "owner": {"t": "address", "id": 1001},
+         "msg.sender": {"t": "address", "id": 1002}})      # (2026-12-17) 호출자 빈칸 = 모름(DECISIONS 26-3) — 늘 revert 하려면 owner 가 아닌 값을 준다
 check("assignment from always-reverting callee", st is not None and any("⊥" in str(v) for v in st.values()), err or st)
 
 # 17. (2026-12-01) 배열 전체 슬롯(통째로 callee 에 넘김)의 원소 입력 `xs[0]`·`ps[1].amt` — 길이 = 입력한 원소 수
@@ -404,3 +405,5 @@ check("whole-array slot element inputs", st is not None and norm(st.get("r")) ==
       err or (st.get("r"), st.get("r2")))
 
 print("\n" + ("ALL PASS" if not FAILS else f"FAILED: {FAILS}"))
+import sys
+sys.exit(bool(FAILS))

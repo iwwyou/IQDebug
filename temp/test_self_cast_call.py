@@ -162,7 +162,7 @@ check("3 viaLocal(I(self)) 는 외부 호출 그대로 → normal_only, bal 칸 
 
 # 4. this 프레임 — 안쪽 msg.sender = this, 복귀 뒤 호출자 msg.sender 복원
 st, ev = run("frame", {"msg.sender": A("0xA1"), "t1": I(0)})
-check("4a 안쪽 msg.sender = this → w = address({1})", exit_val(ev, "w") == "address({1})", exit_val(ev, "w"))
+check("4a 안쪽 msg.sender = this → w = THIS_ADDRESS", exit_val(ev, "w") == "address({1375974882530718055837310483096072268509759191237})", exit_val(ev, "w"))
 check("4b 복귀 뒤 msg.sender 복원 → normal_only, t1=[1,1]", mode(ev) == "normal_only" and exit_val(ev, "t1") == "[1,1]",
       (mode(ev), exit_val(ev, "t1")))
 

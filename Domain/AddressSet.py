@@ -1,5 +1,9 @@
 from Domain.Interval import BoolInterval
 
+# (2026-12-17 사용자 결정, KNOWN_ISSUES I46) address(this) 의 기본 주소 = keccak256("address(this)") 의 아래 160 비트. 예전 번호 1 은 실제 주소 0x…01
+#   (ecrecover precompile)과 같은 주소가 됐다. 값은 정해진 것이 아니므로 정수로 바꾸면 모름이다(Evaluation._convert_to_integer).
+THIS_ADDRESS = 0xf104d9013875ebcd124b5eda47022de8b004b8c5
+
 class AddressSet:
     """
     Address를 set domain으로 추상화

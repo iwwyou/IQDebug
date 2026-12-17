@@ -13,7 +13,7 @@ export type NodeFlag =
   | 'loop_incr'  // (K1) for 헤더의 incr 블록 — back edge 쪽
   | 'exit'
   | 'call'    // N4: 이 노드에 함수 호출이 있다
-  | 'opaque'  // N4: 그 호출로는 들어갈 수 없다 (외부 호출)
+  | 'opaque'  // N4: 그 호출로는 들어갈 수 없다 (외부 호출, 실행하지 않은 오류 문구 함수)
 
 export type EdgeKind = 'normal' | 'true' | 'false' | 'back_edge'
 
@@ -95,11 +95,11 @@ export interface ModifierSite {
 
 /** N4: 이 노드에서 일어나는 함수 호출 하나. */
 export interface CalleeRef {
-  /** `AnalysisResult.callees` 의 키 = "<호출노드>#<컨트랙트>.<함수>". opaque 면 빈 문자열. */
+  /** `AnalysisResult.callees` 의 키 = 호출 경로(자리 "<호출노드>#<순번>#<컨트랙트>.<함수>" 를 대상부터 ">" 로 잇는다). opaque 면 빈 문자열. */
   key: string
   /** "Math.mulDiv" — UI 표시용 */
   label: string
-  /** false = opaque. 외부 호출은 전부 false (callee 코드가 타입으로 정해지지 않음) */
+  /** false = opaque. 외부 호출은 전부 false (callee 코드가 타입으로 정해지지 않음), 오류 문구를 만드는 함수도 false (실행하지 않음 — reason) */
   enterable: boolean
   contract?: string | null
   name?: string | null

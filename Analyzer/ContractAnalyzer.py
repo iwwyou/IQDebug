@@ -1648,10 +1648,14 @@ class ContractAnalyzer:
             raise ValueError("No active function CFG.")
         fcfg = self.current_target_function_cfg
         cur_blk = self.builder.get_current_block()
-        self.builder.build_function_call_statement(
+        blk = self.builder.build_function_call_statement(
             cur_block=cur_blk, expr=expr,
             line_no=self.current_start_line, fcfg=fcfg, line_info=self.sa.line_info,
         )
+        from Domain.Builtins import ENDS
+        fn = getattr(expr, "function", None)
+        if getattr(fn, "context", None) == "IdentifierExpContext" and fn.identifier in ENDS and fn.identifier not in (ccf.functions or {}):
+            self.builder.end_execution(blk, fcfg)
         ccf.update_function_cfg(self.current_target_function, fcfg)
         self.contract_cfgs[self.current_target_contract] = ccf
 
@@ -2314,6 +2318,7 @@ class ContractAnalyzer:
         true_succs = self.builder.build_require_statement(
             cur_block=cur_blk,
             condition_expr=condition_expr,
+            message_expr=string_literal,
             line_no=self.current_start_line,
             fcfg=self.current_target_function_cfg,
             line_info=self.sa.line_info,

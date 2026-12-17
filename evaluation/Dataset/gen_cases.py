@@ -35,6 +35,7 @@ import make_cases as MC                   # noqa: E402
 import storage_paths as SP                # noqa: E402
 import ast_conds as AC                    # noqa: E402
 import base_point as BP                   # noqa: E402
+from engine_values import for_engine      # noqa: E402
 
 VERSION = "d2-a.17"   # d2-a.2 (2026-12-10): constant 값 = solc AST(contract_constants), string 키 slot
 #                      d2-a.3 (2026-12-10): engine_error 케이스 completeness = unsupported
@@ -358,7 +359,7 @@ def worker(target, commit, irel):
                         time.sleep(float(os.environ["IQDEBUG_GEN_TEST_EVAL_SLEEP"]))
                     try:
                         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                            return s.evaluate(case["iqdebug"], contract=f["contract"], func=f["name"])
+                            return s.evaluate(for_engine(case["iqdebug"]), contract=f["contract"], func=f["name"])
                     finally:
                         tm.setdefault("evaluate", []).append(round(_pc() - _e0, 3))
                 def _finish(case):

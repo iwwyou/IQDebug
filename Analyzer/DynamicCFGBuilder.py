@@ -183,6 +183,17 @@ class DynamicCFGBuilder:
 
         return new_block
 
+    @staticmethod
+    def end_execution(block: CFGNode, fcfg: FunctionCFG) -> None:
+        """(2026-12-17 사용자 승인, I68) selfdestruct — 뒤의 문장으로 가지 않고 지금 상태로 정상 종료한다(return 과 같은 배선). 실행 전체를 끝내므로
+        return 과 달리 modifier 의 `_` 뒤로도 가지 않는다(Engine._compose_modifiers 가 이 표시를 본다)."""
+        G = fcfg.graph
+        block.dead_next = list(G.successors(block))
+        for s in block.dead_next:
+            G.remove_edge(block, s)
+        G.add_edge(block, fcfg.get_return_exit_node())
+        block.ends_execution = True
+
     def build_expression_statement(self, *, cur_block: CFGNode, expr, line_no: int,
                                    fcfg: FunctionCFG, line_info: dict) -> CFGNode:
         """값만 있는 식 문장 — 함수 호출문과 같은 배선(새 문장 블록)."""
@@ -598,6 +609,7 @@ class DynamicCFGBuilder:
                        if getattr(p, "is_for_increment", False)), join)
 
         old_succs = list(G.successors(new_block))  # insert가 붙여 놓은 원래 후속들
+        new_block.dead_next = old_succs
         for s in old_succs:
             G.remove_edge(new_block, s)
         G.add_edge(new_block, target)
@@ -672,6 +684,7 @@ class DynamicCFGBuilder:
 
         # 4) RETURN_EXIT 로 재배선
         return_exit_n = fcfg.get_return_exit_node()
+        new_block.dead_next = old_succs             # 실행을 끝내지 않았다면 갔을 곳(get_current_block)
         for s in old_succs:
             G.remove_edge(new_block, s)
         G.add_edge(new_block, return_exit_n)
@@ -707,6 +720,7 @@ class DynamicCFGBuilder:
 
         # 4) new_block 의 기본 후속 제거 → loop-exit 으로 재배선
         old_succs = list(G.successors(new_block))
+        new_block.dead_next = old_succs
         for s in old_succs:
             G.remove_edge(new_block, s)
         G.add_edge(new_block, exit_node)
@@ -750,6 +764,7 @@ class DynamicCFGBuilder:
         # predecessor 로 기다리는 join 노드가 영원히 unvisited 로 남아 _run_worklist 가
         # 무한 재큐잉에 빠진다(livelock 근본 원인, Guardian 2026-09-02 확인).
         error_exit_n = fcfg.get_error_exit_node()
+        new_block.dead_next = old_succs
         for s in old_succs:
             g.remove_edge(new_block, s)
         g.add_edge(new_block, error_exit_n)
@@ -768,6 +783,7 @@ class DynamicCFGBuilder:
             *,
             cur_block: CFGNode,
             condition_expr: Expression,
+            message_expr: Expression | None = None,
             line_no: int,
             fcfg: FunctionCFG,
             line_info: dict,
@@ -784,6 +800,10 @@ class DynamicCFGBuilder:
             is_loop_body=cur_block.is_loop_body
         )
         cond.condition_expr = condition_expr
+        # (2026-12-17 사용자 승인, DECISIONS C-43) 되돌림 글 — 조건이 참이어도 평가되므로 안의 내부 호출이 실행된다. 글의 값은 쓰지 않고,
+        #   입력 칸 도출은 이 식을 보지 않는다(칸 목록은 그대로 — 글이 읽는 상태변수는 모름).
+        if message_expr is not None and not isinstance(message_expr, str):
+            cond.message_expr = message_expr
 
         # ── True 블록
         t_blk = CFGNode(
@@ -1341,7 +1361,23 @@ class DynamicCFGBuilder:
         
         return new_block
 
-    def get_current_block(self, context: str = "statement") :
+    def get_current_block(self, context: str = "statement"):
+        """새 문장을 붙일 자리(_current_block). 그 자리가 실행을 끝내는 문장이면(return·revert·break·continue·selfdestruct) 그 뒤는 실행되지 않으므로,
+        선행이 없는 빈 노드를 만들어 준다 — 뒤 문장은 원래의 다음 자리로만 이어진다. (2026-12-17, KNOWN_ISSUES I71) 예전엔 종료문과 그 도착점
+        사이에 끼어들어 죽은 문장이 실행됐다(`if (c) { return; x = 2; }` 뒤 x = 2)."""
+        b = self._current_block(context)
+        if context != "statement" or getattr(b, "dead_next", None) is None:
+            return b
+        G = self.an.current_target_function_cfg.graph
+        d = CFGNode(f"dead_{b.src_line}", is_loop_body=b.is_loop_body)
+        G.add_node(d)
+        for s in b.dead_next:
+            if s in G:
+                G.add_edge(d, s)
+        b.dead_next = [d]
+        return d
+
+    def _current_block(self, context: str = "statement") :
         """
         Return the predecessor anchor where a new statement-block will be inserted,
         or the condition node for special contexts (else/else-if/catch).
@@ -1535,7 +1571,8 @@ class DynamicCFGBuilder:
         #is_exit = _is_loop_exit(L_plus_1_node)
         #is_join = _is_join(L_plus_1_node)
 
-        if _is_loop_exit(L_plus_1_node) or _is_join(L_plus_1_node):
+        #   (2026-12-17, KNOWN_ISSUES I71) 선행이 없으면(앞 문장이 return·revert 로 끝남) 앞줄에서 찾는다 — 예전엔 ENTRY 를 돌려줘 죽은 문장이 함수 맨 앞에 붙었다
+        if _is_loop_exit(L_plus_1_node) or _is_join(L_plus_1_node) or not list(G.predecessors(L_plus_1_node)):
             # Look at L-1 nodes (L_start - 1) and search upward if empty
             search_line = L_start - 1
             L_minus_1_nodes = []
@@ -1760,6 +1797,12 @@ class DynamicCFGBuilder:
         if len(preds) != 1:
             return []
         pred = preds[0]
+        dead = [s for s in getattr(node, "dead_next", None) or [] if s in G and not list(G.predecessors(s))]
+        if dead:                             # (I71) 뒤에 죽은 문장이 있었다 — 종료문이 사라지면 그 문장이 이어진다
+            data = {k: v for k, v in (G.get_edge_data(pred, node) or {}).items() if k == "condition"}
+            G.remove_node(node)
+            G.add_edge(pred, dead[0], **data)
+            return dead
         cond = self._walk_up_to_cond(pred, fcfg)
         if cond is None:
             return []

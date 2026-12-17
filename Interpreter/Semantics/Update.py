@@ -8,7 +8,7 @@ if TYPE_CHECKING:                                         # 타입 검사 전용
 
 from Domain.Interval import *
 from Domain.AddressSet import AddressSet, address_manager
-from Domain.Variable import Variables, ArrayVariable, MappingVariable, StructVariable, EnumVariable
+from Domain.Variable import StorageRef, Variables, ArrayVariable, MappingVariable, StructVariable, EnumVariable
 from Domain.IR import Expression
 from Utils.Helper import VariableEnv
 from Interpreter.Semantics.Evaluation import coerce_to_declared
@@ -64,6 +64,15 @@ def _is_dyn_bytes(v) -> bool:
     return getattr(t, "typeCategory", None) not in ("array", "mapping", "struct") and         getattr(t, "elementaryTypeName", None) in ("bytes", "string")
 
 class Update :
+    # (2026-12-17, KNOWN_ISSUES I69) 실제로 값을 쓴 횟수(대입마다 0 부터 — 안쪽에서 실행된 다른 대입의 쓰기는 세지 않는다). 대입 하나를
+    #   실행하고도 0 이면 쓰기가 사라진 것이다 — 조용히 지나가지 않고 멈춘다
+    #   (`_expect_write`). 갈래마다 "더 깊은 접근의 중간 단계" 와 "대입의 끝자리" 를 따로 가려서, 하나가 빠져도 드러나지 않았다.
+    _writes = 0
+
+    def _expect_write(self, before, expr, rVal, variables) -> None:
+        if Update._writes == before and not self.an.engine._is_bottom_env(variables):
+            raise ValueError(f"assignment to `{expr}` was not performed (value {type(rVal).__name__})")
+
 
     def __init__(self, an: "ContractAnalyzer"):
         self.an = an
@@ -98,16 +107,39 @@ class Update :
         재할당 코드가 이미 member별 deep-copy를 하던 것과 같은 이유).
         """
         if isinstance(dst, ArrayVariable) and isinstance(src, ArrayVariable):
-            location = dst.typeInfo.dataLocation              # 위치는 dst 의 선언이 정한다
-            dst.typeInfo = copy.copy(src.typeInfo)
+            from Utils.TypeKey import same_type, type_str
+            decl, st = dst.typeInfo, src.typeInfo
+            if not st.isDynamicArray and (decl.isDynamicArray or not same_type(type_str(decl.arrayBaseType), type_str(st.arrayBaseType))):
+                # (2026-12-17, KNOWN_ISSUES I64) 정적 배열을 동적 배열이나 원소 폭이 다른 배열에 넣는다(`uint256[2] s; s = [1, 2];`) — 원소마다
+                #   변환하고 왼쪽의 선언 타입은 그대로 둔다. 예전엔 타입까지 오른쪽 것이 되어 뒤의 계산이 좁은 폭에서 넘쳤고 push 를 못 했다.
+                def cell(v, name):
+                    new = VariableEnv.top_from_soltype(decl.arrayBaseType, name)
+                    if isinstance(new, (ArrayVariable, StructVariable)):
+                        if not Update._assign_whole_composite(new, v):
+                            raise ValueError(f"cannot assign {type(v).__name__} to element of '{dst.identifier}'")
+                    else:
+                        new.value = coerce_to_declared(v.value, decl.arrayBaseType, f"element of '{dst.identifier}'")
+                    return new
+                dst.elements = {i: cell(e, f"{dst.identifier}[{i}]") for i, e in src.elements.items()}
+                dst.summary = cell(src.summary, f"{dst.identifier}[*]") if src.summary is not None else None
+                dst.sym_cells, dst.sym = {}, {}
+                if decl.isDynamicArray:
+                    dst.length = UnsignedIntegerInterval(st.arrayLength, st.arrayLength, 256)
+                Update._writes += 1
+                return True
+            location = decl.dataLocation                      # 위치는 dst 의 선언이 정한다
+            dst.typeInfo = copy.copy(st)
             dst.typeInfo.dataLocation = location
             VariableEnv.adopt_storage(dst, src)
+            Update._writes += 1
             return True
         if isinstance(dst, StructVariable) and isinstance(src, StructVariable):
             dst.members = VariableEnv.copy_variables(src.members)
+            Update._writes += 1
             return True
         if isinstance(dst, MappingVariable) and isinstance(src, MappingVariable):
             VariableEnv.adopt_storage(dst, src)
+            Update._writes += 1
             return True
         return False
 
@@ -138,7 +170,7 @@ class Update :
                                          log, line_no, top_expr)
         # (2026-11-26) storage 참조를 통한 쓰기 = 그 위치에 쓰기 — 경로를 펼친 LHS 로 (전파·무효화도 원래 경로 기준)
         from Interpreter.Semantics.Storage import expand_refs, split_choice, _join_into
-        expr = expand_refs(expr, variables)
+        expr = expand_refs(self.an.storage.place_root(expr, variables), variables)
         expr = self.an.storage.expand_pointers(expr, variables)      # (M3b) 경로 안의 memory 포인터
         if isinstance(rVal, (StructVariable, ArrayVariable)) and self.an.storage.has_pointer(rVal) and \
                 not self._heap_rooted(expr):
@@ -179,17 +211,20 @@ class Update :
         saved = (self._pending, self._assume)
         self._pending, self._assume = [], assume
         self._depth += 1
+        outer, Update._writes = Update._writes, 0
         try:
             out = self._update_left_var(expr, rVal, operator, variables, callerObject, callerContext,
                                         log, line_no, top_expr)
             if rVal is None:
                 self._resolved = (self._pending, variables, expr)
             elif not assume:
+                self._expect_write(0, expr, rVal, variables)
                 self._finish_write(self._pending, variables, expr)
             return out
         finally:
             self._depth -= 1
             self._pending, self._assume = saved
+            Update._writes = outer
 
     def _finish_write(self, pending, variables, lhs):
         for c, res, obj, node in reversed(pending):
@@ -197,6 +232,30 @@ class Update :
             self.an.storage.propagate(c, res, obj, _path_below(lhs, node), variables)
         for root in _lhs_roots(lhs):
             self.an.storage.on_assign(variables, root)
+        self._note_write(lhs, variables)
+
+    def _note_write(self, lhs, variables):
+        """(2026-12-17 사용자 승인, DECISIONS C-42) 호출자도 볼 수 있는 쓰기(상태변수·memory 객체·storage 파라미터)의 뿌리를 적는다 — CondExec 가 지켜볼 때만."""
+        log = getattr(getattr(self.an, "engine", None), "_write_log", None)
+        if log is None or lhs is None:
+            return
+        if lhs.context == "TupleExpressionContext":
+            for x in lhs.elements or []:
+                self._note_write(x, variables)
+            return
+        while lhs.base is not None and lhs.identifier is None:
+            lhs = lhs.base
+        name = lhs.identifier
+        if not name:
+            log.add("*")                                    # 호출 결과 등 뿌리 이름이 없는 위치
+            return
+        v = variables.get(name)
+        if getattr(lhs, "_state_root", False) or getattr(v, "scope", None) == "state" or \
+                name.startswith(self.an.storage.HEAP + self.an.storage.REF_SEP):
+            log.add(name)
+        elif isinstance(v, (ArrayVariable, StructVariable, MappingVariable)) and \
+                getattr(getattr(v, "typeInfo", None), "dataLocation", None) == "storage":
+            log.add("*")                                    # 대상 자신의 storage 파라미터 — 호출자 객체에 되쓴다
 
     def flush_resolved_write(self):
         """resolve_lhs_expr 로 찾은 객체를 호출자가 직접 바꾼 뒤(delete 등) — 그 쓰기의 전파·무효화."""
@@ -264,8 +323,11 @@ class Update :
             for idx, target in enumerate(expr.elements):
                 if target is None or idx >= len(rVal):
                     continue
+                before = Update._writes
                 self._update_left_var(target, rVal[idx], operator, variables,
                                       None, None, log, line_no, top_expr)
+                if not self._assume:
+                    self._expect_write(before, target, rVal[idx], variables)
             return None
 
         # ★ 위 named-context 어디에도 안 걸리는 인덱스 표현식(예: cast
@@ -431,6 +493,9 @@ class Update :
                 v.value = VariableEnv.top_from_soltype(v.typeInfo, v.identifier).value
 
         heap = self.an.storage.HEAP + self.an.storage.REF_SEP
+        log = getattr(getattr(self.an, "engine", None), "_write_log", None)
+        if log is not None:
+            log.add("*")                        # (C-42) 어느 bytes 인지 모르는 memory 쓰기
         for k, v in list(env.items()):
             walk(v, k.startswith(heap))
 
@@ -451,6 +516,7 @@ class Update :
         #   ⊤(Engine.invoke_callee). 예전엔 `Literal context '0' not handled` 로 실패했다(KNOWN_ISSUES I24-3).
         if _is_dyn_bytes(base_obj):
             base_obj.value = VariableEnv.top_from_soltype(base_obj.typeInfo, base_obj.identifier).value
+            Update._writes += 1
             if getattr(base_obj.typeInfo, "dataLocation", None) != "storage":
                 self.havoc_memory_bytes(variables)
                 self.an.memory_bytes_writes = getattr(self.an, "memory_bytes_writes", 0) + 1
@@ -472,11 +538,15 @@ class Update :
         res = storage.resolve(c, expr.index, variables)
         if self._assume and res.kind in ("range", "bottom"):
             return None                      # 미확정 위치는 좁힐 대상이 없다
-        if not self._assume and storage.out_of_bounds(c, res):
+        absent = storage.out_of_bounds(c, res)
+        if not self._assume and absent:
             # (2026-11-26) 길이 밖 쓰기 = 이 실행은 revert — 이 경로는 도달하지 않는다
             self.an.engine._set_bottom_env(variables)
-            return storage.bottom_cell(c) if (callerContext is not None or rVal is None) else None
-        cell = storage.select(c, res)
+            return storage.bottom_cell(c, body=True) if (callerContext is not None or rVal is None) else None
+        if (absent or res.kind == "bottom") and storage.missing(c) is not None:
+            # (2026-12-17, KNOWN_ISSUES I59) 없는 원소 아래로 내려가는 좁히기·⊥ index 쓰기 — memory 배열에 칸을 만들지 않는다
+            return storage.bottom_cell(c, body=True) if (callerContext is not None or rVal is None) else None
+        cell = storage.select(c, res, variables)
         if not self._assume:
             self._pending.append((c, res, cell, expr))
         # 더 깊은 접근(m[i].x / a[i][j])의 중간 단계이거나 객체 찾기만 하는 호출 → 셀을 돌려준다
@@ -614,8 +684,17 @@ class Update :
         nested = base_obj.members[member]
 
         if isinstance(nested, (StructVariable, ArrayVariable, MappingVariable)):
-            # 더 깊은 member access가 이어질 수 있으므로 그대로 반환
-            return nested
+            if callerContext is not None or rVal is None:
+                return nested                   # 더 깊은 접근의 중간 단계이거나 객체 찾기
+            # (2026-12-17, KNOWN_ISSUES I69) 이 멤버가 대입의 끝자리다(`p.targets = targets`) — 내용을 통째로 바꾼다(index 로 끝나는 자리와 같은 규칙).
+            #   예전엔 여기서도 객체만 돌려주어 쓰기가 오류 없이 사라졌다.
+            if not self._assign_whole_composite(nested, rVal):
+                raise ValueError(f"cannot assign {type(rVal).__name__} to composite '{nested.identifier}'")
+            if log:
+                self.an.recorder.record_assignment(
+                    line_no=line_no if line_no is not None else self.an.current_start_line,
+                    expr=top_expr if top_expr is not None else expr, var_obj=nested, base_obj=base_obj)
+            return None
 
         # ── elementary / enum ──────────────────────────────
         if isinstance(nested, (Variables, EnumVariable)):
@@ -856,6 +935,7 @@ class Update :
             if isinstance(conv_val, AddressSet):
                 if operator == '=':
                     var_obj.value = conv_val
+                    Update._writes += 1
                 else:
                     raise ValueError(f"AddressSet does not support compound operator: {operator}")
             else:
@@ -1200,6 +1280,9 @@ class Update :
 
     def _store(self, var_obj, new_val):
         """leaf 변수에 값 기록 — 선언 타입으로 암묵 변환(`coerce_to_declared`, Phase 4b)."""
+        if isinstance(var_obj, StorageRef) and not var_obj.is_bottom():
+            raise ValueError(f"'{var_obj.identifier}' 는 참조가 든 칸이다 — 값을 덮어쓸 수 없다")
+        Update._writes += 1
         var_obj.value = coerce_to_declared(new_val, getattr(var_obj, "typeInfo", None),
                                            f"value assigned to '{getattr(var_obj, 'identifier', '?')}'")
 
@@ -1323,8 +1406,7 @@ class Update :
 
         # 1) elementary 타입 확인
         if not (var_obj.typeInfo and var_obj.typeInfo.elementaryTypeName):
-            print(f"[Info] _apply_new_value_to_variable: skip non-elementary '{var_obj.identifier}'")
-            return
+            raise ValueError(f"cannot write {type(new_value).__name__} to non-elementary '{var_obj.identifier}'")     # (I69) 예전엔 건너뛰었다
 
         etype = var_obj.typeInfo.elementaryTypeName
         bits = var_obj.typeInfo.intTypeLength or 256
@@ -1387,6 +1469,7 @@ class Update :
         • ArrayVariable 인 경우 list 가 오면 _fill_array 로 교체
         • 그 외는 _apply_new_value_to_variable 로 기존 처리
         """
+        Update._writes += 1
         if isinstance(var_obj, ArrayVariable) and isinstance(new_val, list):
             self._fill_array(var_obj, new_val)
         else:

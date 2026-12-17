@@ -104,7 +104,7 @@ SlotKey = str  # "balance" | "a" | "msg.sender" | "token.balanceOf()"
 @dataclass
 class CalleeRef:
     """이 노드에서 일어나는 함수 호출 하나 (N4 Step Into 대상 또는 opaque 사유)."""
-    key: str                           # callees 맵 키 = "<호출노드>#<컨트랙트>.<함수>"
+    key: str                           # callees 맵 키 = 호출 경로. 자리 "<호출노드>#<순번>#<컨트랙트>.<함수>" 를 대상부터 ">" 로 잇는다(C-42)
     label: str                         # "Math.mulDiv" — UI 표시용
     enterable: bool                    # False = opaque
     contract: Optional[str] = None
@@ -415,13 +415,13 @@ def _serialize_node_state(n, recorder, env=None) -> dict[str, str]:
     RecordManager._flatten_var 는 인스턴스 상태에 의존하지 않는 순수 평탄화라 재사용 가능."""
     flat: dict[str, str] = {}
     for name, var in (getattr(n, "variables", {}) if env is None else env).items():
-        if "" in name or "" in name:      # 내부용 키 (shadowing 보관 · storage 참조의 숨은 index)
+        if name.startswith("\x1d") or "" in name or "" in name:      # 내부용 키 (shadowing 보관 · storage 참조의 숨은 index · (C-42) 조건의 임시 값)
             continue
         recorder._flatten_var(var, name, flat)  # fail-loud: 직렬화 구멍은 그대로 터뜨림
     from Domain.Variable import StorageRef
     # (2026-11-27) storage 참조의 표시 — 숨은 index 이름(`pool␞site.k0`)을 그 값으로 바꾼다(`poolInfo[0]`)
     vars_ = getattr(n, "variables", {}) if env is None else env
-    hidden = {k: v for k, v in vars_.items() if "\x1e" in k}
+    hidden = _hidden_texts(vars_)
     for name, var in vars_.items():
         if isinstance(var, StorageRef) and getattr(var, "memory", False) and "\x1e" not in name:
             # (2026-11-27, 4단계) memory 변수 = 가리키는 heap 객체의 값(후보가 여럿이면 합친 값)
@@ -438,12 +438,47 @@ def _serialize_node_state(n, recorder, env=None) -> dict[str, str]:
             continue
         if isinstance(var, StorageRef) and name in flat and "\x1e" not in name:
             txt = flat[name]
-            for hk, hv in {**hidden, **(getattr(var, "hidden", None) or {})}.items():
+            for hk, text in {**hidden, **{k: _index_value_text(v) for k, v in (getattr(var, "hidden", None) or {}).items()}}.items():
                 if hk in txt:
-                    txt = txt.replace(hk, _index_value_text(hv))
+                    txt = txt.replace(hk, text)
             flat[name] = txt
+    flat = _plain_names(flat, hidden)
     # ⊥(bottom = 도달 불가 분기) 가독화: "[None,None]" → "⊥"
     return {k: ("⊥" if v == "[None,None]" else v) for k, v in flat.items()}
+
+
+def _hidden_texts(env) -> dict:
+    """환경의 숨은 이름 → 밖에 적을 글. 숨은 index 는 그 값이다. memory 객체(`@heap…`)는 값이 없으므로 그 객체만 가리키는 보이는 변수가 하나일 때 그 이름으로
+    적는다(`reserves[params.asset]`). 둘 이상이거나 없으면 `?`."""
+    from Domain.Variable import StorageRef
+    own: dict = {}
+    for name, v in env.items():
+        if isinstance(v, StorageRef) and getattr(v, "memory", False) and not any(c in name for c in "\x1d\x1e\x1f"):
+            ts = {getattr(t, "identifier", None) for t in (v.targets or [])}
+            if len(ts) == 1:
+                own.setdefault(ts.pop(), []).append(name)
+    return {k: (own[k][0] if len(own.get(k, ())) == 1 else "?") if k.startswith("@heap") else _index_value_text(v) for k, v in env.items() if "\x1e" in k}
+
+
+def _plain_names(flat, hidden) -> dict:
+    """(2026-12-17, KNOWN_ISSUES I70) 칸 이름 속 숨은 이름을 _hidden_texts 의 글로 적는다(참조의 표시와 같은 규칙) — `s[d␞7f2c.k0].n` → `s[[0,1]].n`. 환경에 없는 것은 `?`.
+    같은 글이 되는 다른 칸은 번호로 가른다."""
+    if not any("\x1e" in k for k in flat):
+        return flat
+    out = {k: v for k, v in flat.items() if "\x1e" not in k}
+    for k, v in flat.items():
+        if "\x1e" not in k:
+            continue
+        for hk in sorted(hidden, key=len, reverse=True):
+            if hk in k and hidden[hk] != "?":            # 모르는 것은 아래에서 대괄호 안 전체를 `?` 로
+                k = k.replace(hk, _re.sub(r"\w*Interval\(\[(-?\d+), ?(-?\d+)\]\)", r"[\1,\2]", hidden[hk]))
+        k = _re.sub(r"[^\[\].]*\x1e[^\[\]]*", "?", k)
+        n, name = 1, k
+        while name in out:
+            n += 1
+            name = f"{k} ({n})"
+        out[name] = v
+    return out
 
 
 def _display_materialize(obj, env, depth=0):
@@ -473,6 +508,14 @@ def _display_materialize(obj, env, depth=0):
                     items[k] = rv
             elif isinstance(v, (StructVariable, ArrayVariable)):
                 items[k] = _display_materialize(v, env, depth + 1)
+        if isinstance(out, ArrayVariable) and isinstance(out.summary, StorageRef) and getattr(out.summary, "memory", False):
+            # (I59) 구체화하지 않은 원소의 기본 객체 — 선언 기본값 그대로면 보이지 않는다(_flatten_summary 와 같은 규칙)
+            from Domain.Variable import rename_tree
+            rv = resolve(out.summary)
+            if rv is not None:
+                rv = _VE.copy_single_variable(rv)
+                rename_tree(rv, f"{out.identifier}[*]")
+                out.summary = None if _VE._single_equal(rv, out.fresh_default_of()) else rv
         return out
     return obj
 
@@ -663,40 +706,7 @@ def _node_line_span(fcfg):
     return (min(lns), max(lns)) if lns else (None, None)
 
 
-def _external_call_nodes(fcfg, ext_roots) -> dict:
-    """노드명 → 그 노드의 **외부 호출** 라벨들.
-
-    판정 규칙은 `_external_call_roots` 와 공유한다(= @IReturn 슬롯과 같은 기준).
-    루트가 외부 호출 대상 타입/핸들이고 **accessor 에 call 이 있을 때만** 호출로 센다
-    (`v` 를 그냥 주소로 읽는 것은 호출이 아니다).
-    """
-    from Domain.IR import Expression
-    out: dict = {}
-
-    def scan(e, acc):
-        if not isinstance(e, Expression):
-            return
-        if _ap_is_access(e):
-            root, accs = _ap_spine(e)
-            nm = (root.identifier if _ap_is_ident(root)
-                  else getattr(root, "typeName", None))
-            if nm in ext_roots and any(k == "call" for k, _ in accs):
-                acc.append(_ap_label(e))
-                for side in _ap_side_exprs(e):
-                    scan(side, acc)
-                return
-        for c in _ap_children(e):
-            scan(c, acc)
-
-    for n in fcfg.graph.nodes():
-        acc: list = []
-        for e in _ap_node_exprs(n):
-            scan(e, acc)
-        if acc:
-            out[n.uid] = sorted(set(acc))
-    return out
-
-
+_MESSAGE_REASON = "오류 문구를 만드는 함수라 실행하지 않음"
 _OPAQUE_REASON = ("외부 호출 — callee 코드가 타입으로 정해지지 않습니다 "
                   "(컨트랙트 타입 캐스트는 런타임 검사가 없어 주소에 배포된 코드가 실행됩니다). "
                   "@IReturn 으로 반환값을 지정하세요.")
@@ -708,42 +718,50 @@ def _build_callees(fcfg, ca, ext_roots):
     ★ **enterable 목록은 실제로 하강한 것**(`Engine._capture_callee_states` 적재분)에서만
       만든다. 정적 스캔으로 추정하면 "호출처럼 보이지만 하강하지 않은 것" 을 잘못
       들어갈 수 있다고 표시한다.
-    ★ **opaque 목록은 외부 호출 스캔**에서 만든다 — 외부 호출은 하강 자체가 없어 포착되지 않는다.
+    ★ **opaque 목록도 실행한 것**에서 만든다(C-45) — 외부 호출을 해석한 자리가 남긴 목록(Engine._trace_call).
     """
+    # (2026-12-17 사용자 승인, DECISIONS C-42, KNOWN_ISSUES I49·I52) 포착본은 호출 나무다(자리 → 항목, 항목의 children = 그 안의 호출).
+    #   callee 는 **호출 경로마다** 하나이고 키 = 대상부터의 자리를 ">" 로 이은 것(첫 단계 키는 예전과 같다). 같은 정적 노드라도 경로마다
+    #   다른 키를 가리켜야 하므로 노드 → CalleeRef 표도 경로(그 CFG)마다 따로 만든다.
     cfgs: dict = {}
-    per_node: dict = {}
-    pending = []
-    captured = getattr(ca, "_frozen_callee_states", None) or {}
-    # ── 1차: CalleeRef 를 전부 만든다 (직렬화는 2차에서) ──────────────
-    for (site, ordinal, cname, cfunc), states in captured.items():
-        ccf = ((getattr(ca, "contract_cfgs", None) or {}).get(cname)
-               or (getattr(ca, "library_cfgs", None) or {}).get(cname))     # (2026-10-23) library callee 도 소유자가 잡힌다
-        callee_fcfg = ccf.get_function_cfg(cfunc) if ccf is not None else None
-        if callee_fcfg is None or isinstance(callee_fcfg, dict):
-            continue        # 못 찾음 / 오버로드 모호 → 들어갈 대상에서 제외
-        key = "%s#%d#%s.%s" % (site, ordinal, cname or "?", cfunc)
-        lo, hi = _node_line_span(callee_fcfg)
-        # 의존성 callee 는 소스가 세션에 없다 → 빌드 시점 display_line 만 쓴다(세션 줄로 계산하면 다른 파일 줄이 섞인다)
-        pending.append((key, callee_fcfg, states, None if getattr(ccf, "from_dependency", False)
-                        else ca.sa.full_code_lines))
-        per_node.setdefault(site, []).append(CalleeRef(
-            key=key, label="%s.%s" % (cname or "?", cfunc), enterable=True,
-            contract=cname, name=cfunc, start_line=lo, end_line=hi))
-    for site, labels in _external_call_nodes(fcfg, ext_roots).items():
-        for lb in labels:
+
+    def refs_of(children, prefix, trace):
+        """한 CFG 안의 호출 자리들 → {노드 uid: [CalleeRef]}. 안쪽 callee CFG 도 여기서 직렬화한다.
+        (2026-12-17 사용자 결정 "실제 실행 순서대로 해줘"·"화면에도 보여줘", DECISIONS C-44·C-45) 순서 = 실행이 끝난 순서(Engine._trace_call).
+        외부 호출은 들어갈 수 없는 항목으로 제자리에 놓는다. 실행되지 않은 호출은 없다."""
+        per_node: dict = {}
+        inner = {(site, ordinal) for site, ordinal, _c, _f in children}
+        place = {(site, ordinal): i for i, (site, ordinal, _x) in reversed(list(enumerate(trace)))}
+        items = [(place.get(k[:2], len(trace)), k, ent) for k, ent in children.items()] + \
+                [(i, (site, None, None, label), None) for i, (site, ordinal, label) in enumerate(trace) if label and (site, ordinal) not in inner]
+        for _i, (site, ordinal, cname, cfunc), ent in sorted(items, key=lambda x: x[0]):
+            if ent is None:
+                label, why = (cfunc[1], _MESSAGE_REASON) if isinstance(cfunc, tuple) else (cfunc, _OPAQUE_REASON)
+                per_node.setdefault(site, []).append(CalleeRef(key="", label=label, enterable=False, reason=why))
+                continue
+            ccf = ((getattr(ca, "contract_cfgs", None) or {}).get(cname)
+                   or (getattr(ca, "library_cfgs", None) or {}).get(cname))     # (2026-10-23) library callee 도 소유자가 잡힌다
+            if ccf is None:
+                continue
+            key = "%s%s#%d#%s.%s" % (prefix + ">" if prefix else "", site, ordinal, cname or "?", cfunc)
+            # 구조 = 실제로 실행한 그래프(오버로드가 정해지고 modifier 가 합쳐진 것). 소스 범위는 합치기 전 함수의 것
+            fc = ent["fcfg"]
+            lo, hi = _node_line_span(getattr(fc, "_live_origin", fc))
             per_node.setdefault(site, []).append(CalleeRef(
-                key="", label=lb, enterable=False, reason=_OPAQUE_REASON))
-    # ── 2차: 직렬화. callee CFG **에도** `per_node` 를 넘겨 중첩 Step Into 를 가능하게 한다
-    #   (`_pct` 안의 `Math.mulDiv` 호출 지점이 `_pct` 의 CFG 에서도 보여야 한다).
-    #   `per_node` 는 노드 **uid** 키다(2026-10-22 — 예전 노드명 키는 줄 이동·다른 파일 같은 줄에서 겹쳤다).
-    # ⚠ callee 에는 loop_delta 를 붙이지 않는다 — ledger 는 **라인 번호** 키라서
-    #   pkl callee 의 라인이 사용자 파일의 라인과 겹치면 엉뚱한 delta 가 붙는다.
-    for key, callee_fcfg, states, code_lines in pending:
-        cfgs[key] = _serialize_cfg(callee_fcfg, ca.recorder, with_states=True,
-                                   states_override=states["state"],
-                                   in_states_override=states["in_state"], node_callees=per_node,
-                                   with_loop_delta=False, code_lines=code_lines)
-    return cfgs, per_node
+                key=key, label="%s.%s" % (cname or "?", cfunc), enterable=True,
+                contract=cname, name=cfunc, start_line=lo, end_line=hi))
+            # ⚠ callee 에는 loop_delta 를 붙이지 않는다 — ledger 는 **라인 번호** 키라서
+            #   pkl callee 의 라인이 사용자 파일의 라인과 겹치면 엉뚱한 delta 가 붙는다.
+            # 의존성 callee 는 소스가 세션에 없다 → 빌드 시점 display_line 만 쓴다(세션 줄로 계산하면 다른 파일 줄이 섞인다)
+            cfgs[key] = None                    # 순서 = 바깥이 먼저
+            cfgs[key] = _serialize_cfg(fc, ca.recorder, with_states=True,
+                                       states_override=ent["state"], in_states_override=ent["in_state"],
+                                       node_callees=refs_of(ent["children"], key, ent["trace"]), with_loop_delta=False,
+                                       code_lines=None if getattr(ccf, "from_dependency", False) else ca.sa.full_code_lines,
+                                       loop_exits_override=ent["loop_exits"])
+        return per_node
+
+    return cfgs, refs_of(getattr(ca, "_frozen_callee_states", None) or {}, "", getattr(ca, "_call_trace", None) or [])
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -751,10 +769,13 @@ def _build_callees(fcfg, ca, ext_roots):
 #   추가 정보일 뿐 기존 출력에 끼어들지 않는다 — 대상 쪽은 직렬화가 끝난 뒤, callee 쪽은 엔진 고리(callee_capture_hook)에서
 #   상태를 떠낸 뒤에 계산하고, 계산이 건드릴 수 있는 엔진 상태(_frozen_callee_states·analysis_per_line·호출 지점·기록 스위치)는 되돌린다.
 #   값: unreachable(IN ⊥) | may_fail(refine(IN, ¬cond) ≠ ⊥ ∧ cond 가 거짓일 수 있음) | never_fails | unknown:<사유>.
-#   ERROR 직전의 revert 문 노드는 도달하면 may_fail. 범위 v1(C3_SCOPE) — 다른 revert 원인은 꼬리표(tags)만.
+#   ERROR 직전의 revert 문 노드는 도달하면 may_fail. 범위 v2(C3_SCOPE) — 다른 revert 원인은 꼬리표(tags)만.
 # ─────────────────────────────────────────────────────────────────────────────
-C3_SCOPE = ("v1: require·assert·revert 문·루프 탈출 revert(K3)·callee 안의 같은 것. "
-            "checked 산술 넘침·0 나누기·배열 범위·외부 호출 revert 는 계산하지 않고 tags 로만 표시")
+C3_SCOPE = ("v2: 소스에 적힌 되돌림만 계산한다 — require·assert·revert 문(assembly 안의 revert·invalid 문 포함)·루프 탈출 revert(K3)·callee 안의 같은 것. "
+            "코드에 적히지 않고 컴파일러나 EVM 이 만드는 되돌림은 계산하지 않는다 — checked 산술 넘침, 외부 호출의 되돌림, 배열 범위, 0 나누기, abi.decode 실패, "
+            "ETH 전송 실패(transfer — 외부 호출과 따로), 너무 큰 memory 할당, 그 밖에 enum 변환, 빈 배열 pop, calldata 슬라이스 범위, payable 아닌 함수에 ETH, 계약 생성 실패, gas 부족. "
+            "checked 산술·나누기·index 접근·외부 호출은 코드에 있는지만 tags 로 적는다. "
+            "오류 문구를 만드는 함수는 실행하지 않으므로(view·pure 이고 memory 변수를 받지 않을 때) 그 안의 되돌림도 계산하지 않는다")
 
 
 def _c3_iter_ir(x, depth=0, seen=None):
@@ -796,7 +817,7 @@ def _c3_node_values(engine, ca, fcfg, frozen_ctx=None) -> dict:
     from Utils.Helper import VariableEnv
     saved = (getattr(ca, "current_target_function_cfg", None), engine._record_enabled,
              getattr(engine, "_call_site_node", None), getattr(ca, "callee_capture_hook", None))
-    saved_store = dict(getattr(ca, "_frozen_callee_states", None) or {})
+    saved_capture, ca._capture_debug_fcfg = getattr(ca, "_capture_debug_fcfg", False), False      # (C-42) 확인용 계산 — callee 를 기록하지 않는다
     led = ca.analysis_per_line
     saved_led = {k: (list(v) if isinstance(v, list) else v) for k, v in led.items()}
     if frozen_ctx is not None:
@@ -834,7 +855,7 @@ def _c3_node_values(engine, ca, fcfg, frozen_ctx=None) -> dict:
                     out["%s>loop_exit" % n.uid] = "may_fail"
     finally:
         ca.current_target_function_cfg, engine._record_enabled, engine._call_site_node, ca.callee_capture_hook = saved
-        ca._frozen_callee_states = saved_store
+        ca._capture_debug_fcfg = saved_capture
         led.clear()
         led.update(saved_led)
     return out
@@ -856,7 +877,7 @@ def _c3_tags(fcfgs, cfgs) -> list:
                     tags.add("has_index_access")
     for c in cfgs:
         for n in c.nodes:
-            if any(not r.enterable for r in (n.callees or [])):
+            if any(not r.enterable and r.reason != _MESSAGE_REASON for r in (n.callees or [])):      # 건너뛴 오류 문구 함수는 외부 호출이 아니다
                 tags.add("has_external_call")
     return sorted(tags)
 
@@ -864,7 +885,7 @@ def _c3_tags(fcfgs, cfgs) -> list:
 
 def _serialize_cfg(fcfg, recorder, with_states: bool, states_override=None,
                    node_callees=None, with_loop_delta: bool = True, in_states_override=None,
-                   code_lines=None) -> CFG:
+                   code_lines=None, loop_exits_override=None) -> CFG:
     """엔진 FunctionCFG(graph=networkx DiGraph, 노드=CFGNode) → 프론트 CFG.
     with_states=False 면 state={} (analyze 구조 단계). True 면 추상상태 채움(evaluate)."""
     nodes: list[CFGNode] = []
@@ -920,7 +941,10 @@ def _serialize_cfg(fcfg, recorder, with_states: bool, states_override=None,
             loop_delta=(_loop_delta(n, recorder, nested_heads)
                         if (with_states and with_loop_delta) else None),
             # (K3) 구조 단계엔 값이 없다 → 탈출 요약도 내보내지 않는다(loop_delta 와 같은 계약).
-            loop_exits=(_loop_exits(n, recorder) if with_states else None),
+            #   callee 는 떠낼 때 함께 떠낸 요약을 쓴다 — 살아 있는 노드에는 마지막 호출의 것이 남는다(C-42, KNOWN_ISSUES I52).
+            loop_exits=(None if not with_states else _loop_exits(n, recorder) if loop_exits_override is None else
+                        [LoopExit(kind=d["kind"], from_=d["from"], to=d["to"], feasible=bool(d["feasible"]), state=d["state"])
+                         for d in loop_exits_override.get(n.uid, ())] or None),
             origin=(NodeOrigin(**n.modifier_origin) if getattr(n, "modifier_origin", None) else None),
             modifier_site=(ModifierSite(**n.modifier_site) if getattr(n, "modifier_site", None) else None),
         ))
@@ -973,6 +997,9 @@ def _parse_address_id(raw):
     t = raw.strip()
     if t == "":
         return None, None
+    if t == "this":                                     # (2026-12-17, KNOWN_ISSUES I46) 이 컨트랙트 — `1` 은 이제 실제 주소 0x…01 이다
+        from Domain.AddressSet import THIS_ADDRESS
+        return THIS_ADDRESS, None
     if t[:2] in ("0x", "0X") and len(t) > 2 and all(c in _HEXDIGITS for c in t[2:]):
         if len(t) - 2 > 40:
             return None, f"주소는 160 비트(16진수 40 자리)다 — '{t}'"
@@ -980,7 +1007,7 @@ def _parse_address_id(raw):
     elif t.isascii() and t.isdigit() and (t == "0" or t[0] != "0"):
         n = int(t)
     else:
-        return None, f"주소로 읽을 수 없다 — '{t}' (0x 뒤 16진수 40 자리까지, 또는 앞자리 0 없는 십진수)"
+        return None, f"주소로 읽을 수 없다 — '{t}' (0x 뒤 16진수 40 자리까지, 앞자리 0 없는 십진수, 또는 this)"
     if n >= _ADDR_LIMIT:
         return None, f"주소는 160 비트다 — '{t}' 는 2^160 이상"
     return n, None
@@ -1092,7 +1119,7 @@ def _collect_top_vars(fcfg, scope: str) -> list[TopVar]:
     seen: set[str] = set()
     for n in fcfg.graph.nodes():
         for name, var in getattr(n, "variables", {}).items():
-            if "\x1f" in name or "\x1e" in name:      # 내부용 키 (shadowing 보관 · storage 참조의 숨은 index)
+            if name.startswith("\x1d") or "\x1f" in name or "\x1e" in name:      # 내부용 키 (shadowing 보관 · storage 참조의 숨은 index)
                 continue
             val = getattr(var, "value", None)
             # AddressSet/BytesSet.is_top 는 bool 속성. interval 의 is_top 은 메서드라
@@ -1168,6 +1195,94 @@ def _cfg_to_dict(cfg: CFG) -> dict:
     return d
 
 
+def _rename_all(text: str, to: dict) -> str:
+    """(2026-12-17, KNOWN_ISSUES I73) 글 속의 이름들을 **한꺼번에** 바꾼다. 하나씩 차례로 바꾸면 `w(b, a)`(파라미터 a, b)에서 a → b 로 바꾼 것을 다시 a 로 바꿔
+    `d[a][b]` 가 `d[b][a]` 아닌 `d[a][a]` 가 됐다 — 앞에서 쓴 칸을 알아보지 못해 입력 칸이 빠졌다."""
+    if not to:
+        return text
+    rx = "|".join(_re.escape(n) for n in sorted(to, key=lambda n: (-len(n), n)))
+    return _re.sub(r"(?<![\w$.])(?:%s)(?![\w$])" % rx, lambda m: to[m[0]], text)
+
+
+def _callee_view(cfg: CFG) -> dict:
+    """(2026-12-17, KNOWN_ISSUES I72) callee CFG → 프론트 JSON. callee 의 상태는 엔진이 실행 중에 글로 떠낸 것이라 내부 이름(`@heap␞…`, `z␞….k0`)이 남아 있다 —
+    화면으로 보낼 때만 보이는 이름으로 바꾼다. evaluate 의 결과(기록)는 그대로다."""
+    d = _cfg_to_dict(cfg)
+    for n in d["nodes"]:
+        for k in ("state", "in_state"):
+            if n.get(k):
+                n[k] = _view_state(n[k])
+        for x in n.get("loop_exits") or []:
+            x["state"] = _view_state(x["state"])
+    return d
+
+
+def _join_texts(vs) -> str:
+    """가리키는 객체가 여럿일 때 한 칸의 글 — 같은 글이면 그 글, 구간들은 합친 구간, ⊥ 가 있으면 ⊥(그 환경은 도달 불가다), 그 밖은 나란히 적는다."""
+    vs = list(dict.fromkeys(vs))
+    if len(vs) == 1:
+        return vs[0]
+    if any("⊥" in v for v in vs):
+        return "⊥"
+    iv = [_re.fullmatch(r"\[(-?\d+), ?(-?\d+)\]", v) for v in vs]
+    if all(iv):
+        return "[%d,%d]" % (min(int(m[1]) for m in iv), max(int(m[2]) for m in iv))
+    return " | ".join(vs)
+
+
+def _view_state(flat: dict) -> dict:
+    """글로 떠낸 상태의 내부 이름을 없앤다 — memory 변수 `q: → @heap␞i` 는 그 객체의 칸(`q.asset`)으로, 칸 이름·참조 글 속의 객체는 그것을 가리키는 변수 하나의
+    이름으로(둘 이상이거나 없으면 `?`), 숨은 index 는 그 값으로 적는다. 대상 함수의 _serialize_node_state 와 같은 규칙이다."""
+    if not any("\x1e" in k or "\x1e" in str(v) for k, v in flat.items()):
+        return flat
+    heap = lambda v: v[2:].split(" | ") if str(v).startswith("→ @heap") else []
+    ids = sorted({t for v in flat.values() for t in heap(v)}, key=len, reverse=True)
+    cells: dict = {}                                    # 객체 → {뒤에 붙는 글(`.asset`·`[0]`): 값}
+    for k, v in flat.items():
+        o = next((i for i in ids if k == i or k.startswith((i + ".", i + "["))), None) if k.startswith("@heap") else None
+        if o is not None:
+            cells.setdefault(o, {})[k[len(o):]] = v
+
+    def open_(v, depth):
+        """참조의 글 → {뒤에 붙는 글: 값}. 객체를 모르거나 너무 깊으면 빈 것."""
+        got: dict = {}
+        for o in heap(v):
+            own_ = cells.get(o, {})
+            for tail, x in own_.items():
+                if any(heap(own_.get(tail[:i])) for i in range(1, len(tail)) if tail[i] in ".["):
+                    continue                        # 멤버가 다른 객체를 가리키면 그 아래 이름은 더 쓰이지 않는 옛 객체(`…o.p`)의 칸이다
+                inner = open_(x, depth + 1) if heap(x) and depth < 4 else {}
+                for t2, y in (inner or {"": x}).items():
+                    got.setdefault(tail + t2, []).append(y)
+        return {t: _join_texts(ys) for t, ys in got.items()}
+    own: dict = {}
+    for k, v in flat.items():
+        if "\x1e" not in k and len(heap(v)) == 1:
+            own.setdefault(heap(v)[0], []).append(k)
+    hidden = {o: own[o][0] if len(own.get(o, ())) == 1 else "?" for o in ids}
+    for k, v in flat.items():
+        if "\x1e" in k and not k.startswith("@heap") and "[" not in k and "→" not in str(v):      # 숨은 index 변수와 그 값
+            one = _re.fullmatch(r"\[(-?\d+), ?(-?\d+)\]", str(v))
+            ad = _re.fullmatch(r"address\(\{(\d+)\}\)", str(v))
+            hidden[k] = one[1] if one and one[1] == one[2] else f"symbolicAddress {ad[1]}" if ad else _re.sub(r"^address\(", "AddressSet(", str(v))
+
+    def text(v):
+        for h in sorted(hidden, key=len, reverse=True):
+            v = v.replace(h, hidden[h])
+        return _re.sub(r"[^\[\].\s|]*\x1e[^\[\]\s|]*", "?", v)
+    out: dict = {}
+    for k, v in flat.items():
+        if "\x1e" not in k:
+            got = open_(v, 0) if heap(v) else {}
+            for t, x in (got or {"": v}).items():
+                out[k + t] = text(x) if "\x1e" in str(x) else x
+    out.update(_plain_names({k: text(v) if "\x1e" in str(v) else v for k, v in flat.items()
+                             if "\x1e" in k and not k.startswith("@heap") and k not in hidden}, hidden))
+    if any("⊥" in str(v) for v in flat.values()) and not any("⊥" in str(v) for v in out.values()):
+        out = {k: "⊥" for k in out}                     # 도달 불가라는 것은 잃지 않는다(프론트는 ⊥ 가 하나라도 있는지를 본다)
+    return out
+
+
 import re as _re
 import json as _json
 
@@ -1229,6 +1344,26 @@ def _referenced(name: str, text: str) -> bool:
 # ── 통합 접근-경로 스캐너 (decision #34): compound(mapping/struct/array) + @IReturn 슬롯 도출 ──
 #   슬롯 = ROOT + accessor* , key = _ap_label(maximal_expr). node.statements AST 를 정적 순회(재평가 X).
 #   evaluator 가 아닌 이유: 재귀 bottom-up 이라 maximal 경로 경계를 모름 + fixpoint 로 여러 번·값 있을 때만 실행.
+def _reads_msg(f) -> bool:
+    """함수 본문(호출한 것은 빼고)이 msg.* 를 읽는가 — 자기 호출 안에서는 타깃의 msg 와 다른 값이다."""
+    out = getattr(f, "_reads_msg_memo", None)
+    if out is None:
+        def walk(v, depth=0):
+            if isinstance(v, (list, tuple)):
+                return any(walk(x, depth + 1) for x in v)
+            if isinstance(v, dict):
+                return any(walk(x, depth + 1) for x in v.values())
+            if type(v).__name__ != "Expression" or depth > 60:
+                return False
+            if getattr(v, "member", None) is not None and getattr(getattr(v, "base", None), "identifier", None) == "msg":
+                return True
+            return any(walk(x, depth + 1) for k, x in vars(v).items() if not k.startswith("_") and x is not None and not isinstance(x, (str, int, bool)))
+        g = getattr(f, "graph", None)
+        out = g is not None and any(walk(x) for n in g.nodes() for x in [getattr(n, "condition_expr", None), *(y for st in (n.statements or []) for y in vars(st).values())])
+        f._reads_msg_memo = out
+    return out
+
+
 def _ap_member_base(e):
     b = getattr(e, "base", None)
     return b if b is not None else getattr(e, "expression", None)
@@ -1767,7 +1902,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
 
     statevars = {k: v for k, v in _all_state_vars(ccf, contract_cfgs).items() if not getattr(v, "isConstant", False)}
     ext_roots = _external_call_roots(ccf, interface_names, contract_cfgs)
-    params = list(getattr(fcfg, "parameters", []) or [])
+    params = [p for p in (getattr(fcfg, "parameters", []) or []) if "\x1e" not in p]      # 이름 없는 파라미터는 함수 안에서 읽을 수 없어 칸이 없다
     param_objs = getattr(fcfg, "related_variables", {}) or {}
     evaluator = getattr(an, "evaluator", None) if an is not None else None
     libs = dict(getattr(an, "library_cfgs", {}) or {}) if an is not None else {}
@@ -1843,8 +1978,20 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         if _ap_is_index(e):
             return f"{lab(e.base, frame, eq)}[{lab(e.index, frame, eq)}]"
         if _ap_is_member(e):
-            return f"{lab(_ap_member_base(e), frame, eq)}.{e.member}"
+            mb = _ap_member_base(e)
+            if frame.get("ext") and _ap_is_ident(mb) and str(mb.identifier) == "msg" and "msg" not in frame["sub"] and "msg" not in frame["locs"]:
+                # (2026-12-17 사용자 승인, KNOWN_ISSUES I67) 자기 호출(`this.f()`·`I(address(this)).f()`) 안의 msg 는 타깃에 들어온 것이 아니다 —
+                #   보낸 쪽은 이 컨트랙트, 값은 0(해석기의 this 프레임과 같은 규칙). 예전엔 `balances[msg.sender]` 가 호출한 사람의 칸이 됐다.
+                if e.member not in ("sender", "value"):
+                    raise _Untranslatable(f"msg.{e.member}")
+                return "address(this)" if e.member == "sender" else "0"
+            return f"{lab(mb, frame, eq)}.{e.member}"
         if _ap_is_call(e) and eq:
+            return eq_call(e, frame)
+        if _ap_is_call(e) and frame.get("ext") and _ap_is_ident(e.function) and str(e.function.identifier) not in type_names \
+                and not _TYPE_WORD.fullmatch(str(e.function.identifier)) \
+                and any(_reads_msg(g) for g, _r in candidates(e, frame)):
+            # (2026-12-17, I67) `balances[_msgSender()]` — 이 글자를 타깃의 이름으로 두면 타깃에서 다시 부를 때 뜻이 달라진다(부른 사람)
             return eq_call(e, frame)
         if _ap_is_call(e):
             # (2026-11-27) 메서드 호출도 인자를 남긴다 — 예전엔 `holders.at(i)` 를 `holders.at()` 로 적어 인자의 지역변수(`i`)가
@@ -1899,8 +2046,8 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         nm = str(fn.member) if based else str(fn.identifier)
         if not based and (_TYPE_WORD.fullmatch(nm) or nm in type_names):
             return f"{nm}({','.join(lab(a, frame, True) for a in args)})"   # 형변환
-        if frame.get("ext") or frame.get("eqd", 0) > 4:
-            raise _Untranslatable(nm)               # this.f() 를 거친 문맥 — msg.sender 가 타깃 진입 값이 아니다
+        if frame.get("eqd", 0) > 4:
+            raise _Untranslatable(nm)
         cands = [g for g, _r in candidates(e, frame)
                  if getattr(g, "graph", None) is not None and len(getattr(g, "parameters", []) or []) == len(args)]
         if len(cands) != 1:
@@ -1912,8 +2059,8 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         ps = list(getattr(g, "parameters", []) or [])
         subeq = {pn: lab(a, frame, True) for pn, a in zip(ps, args)}
         fr = {"sub": {pn: (v, None) for pn, v in subeq.items()}, "subeq": subeq, "locs": declared_locals(g) - set(ps),
-              "lib": lib_of(g), "strict": True, "ifc": {}, "fn": g, "ext": False, "eqd": frame.get("eqd", 0) + 1}
-        return lab(body, fr, True)
+              "lib": lib_of(g), "strict": True, "ifc": {}, "fn": g, "ext": bool(frame.get("ext")), "eqd": frame.get("eqd", 0) + 1}
+        return lab(body, fr, True)      # 자기 호출을 거친 문맥은 이어진다 — 그 안의 msg 는 위의 규칙으로 옮긴다
 
     _local_def_memo: dict = {}
 
@@ -3750,16 +3897,9 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                     continue
                 nl = None
                 if lbl is not None:
-                    nl = lbl
-                    for nm in sorted(_idents_in(lbl), key=len, reverse=True):
-                        if nm in hp:
-                            if argl.get(nm) is None:
-                                nl = None
-                                break
-                            nl = _re.sub(r"(?<![\w$.])%s(?![\w$])" % _re.escape(nm), argl[nm], nl)
-                        elif nm in hloc:
-                            nl = None
-                            break
+                    ids = _idents_in(lbl)
+                    if not any(argl.get(nm) is None if nm in hp else nm in hloc for nm in ids):
+                        nl = _rename_all(lbl, {nm: argl[nm] for nm in ids if nm in hp})
                 for rr in roots:
                     out.add((rr, nl if nl is not None and label_root_name(nl) == rr else None))
         return out
@@ -3810,18 +3950,11 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         sub, subeq, locs = frame["sub"], frame.get("subeq") or {}, frame["locs"]
         for r, lbl in pairs:
             for tr in to_target({r}, frame):
-                nl = lbl
-                if nl is not None:
-                    for nm in sorted(_idents_in(nl), key=len, reverse=True):
-                        if nm in sub:
-                            v = subeq.get(nm)
-                            if v is None:
-                                nl = None
-                                break
-                            nl = _re.sub(r"(?<![\w$.])%s(?![\w$])" % _re.escape(nm), v, nl)
-                        elif nm in locs:
-                            nl = None
-                            break
+                nl = None
+                if lbl is not None:
+                    ids = _idents_in(lbl)
+                    if not any(subeq.get(nm) is None if nm in sub else nm in locs for nm in ids):
+                        nl = _rename_all(lbl, {nm: subeq[nm] for nm in ids if nm in sub})
                 out.add((tr, nl if nl is not None and label_root_name(nl) == tr else None))
         return out
 
@@ -5650,10 +5783,9 @@ class EngineSession:
         self._last_debug_values = debug_values
 
         # (C-37) callee 상태를 떠낼 때마다 그 callee 의 MayFail 을 계산해 둔다 — 기존 출력에는 끼어들지 않는다(_c3_node_values)
-        self._c3_callee, _eng = {}, self._ca.engine
-
-        def _c3_hook(engine, cfcg, key):
-            self._c3_callee[key] = _c3_node_values(engine, self._ca, cfcg)
+        #   (C-42) 값은 그 기록 항목에 붙는다(호출 경로마다 하나)
+        def _c3_hook(engine, cfcg):
+            return _c3_node_values(engine, self._ca, cfcg)
         self._ca.callee_capture_hook = _c3_hook
         try:
             fcfg, frozen = self._interpret()
@@ -5705,16 +5837,21 @@ class EngineSession:
         vals = _c3_node_values(engine, self._ca, frozen, frozen_ctx=frozen)
         for n in cfg.nodes:
             n.may_fail = vals.get(n.id)
-        sources = sorted(u for u, v in vals.items() if v == "may_fail")
-        unknown = sorted(u for u, v in vals.items() if v.startswith("unknown"))
-        for (site, ordinal, cname, fname), cv in sorted((getattr(self, "_c3_callee", None) or {}).items(), key=str):
-            key = "%s#%d#%s.%s" % (site, ordinal, cname or "?", fname)
+        # (2026-12-17) 순서 = CFG 노드의 순서, callee 는 실행한 순서. 예전엔 노드 uid 로 정렬했는데 uid 는 실행마다 무작위라 같은 결과의 나열이 달라졌다
+        sources = [u for u, v in vals.items() if v == "may_fail"]
+        unknown = [u for u, v in vals.items() if v.startswith("unknown")]
+        def walk(children, prefix):                     # (C-42) 호출 나무 — 키는 _build_callees 와 같다
+            for (site, ordinal, cname, fname), ent in children.items():
+                key = "%s%s#%d#%s.%s" % (prefix + ">" if prefix else "", site, ordinal, cname or "?", fname)
+                yield key, ent["c3"] or {}
+                yield from walk(ent["children"], key)
+        for key, cv in walk(getattr(self._ca, "_frozen_callee_states", None) or {}, ""):
             c = callee_cfgs.get(key)
             if c is not None:
                 for n in c.nodes:
                     n.may_fail = cv.get(n.id)
-            sources += ["%s:%s" % (key, u) for u, v in sorted(cv.items()) if v == "may_fail"]
-            unknown += ["%s:%s" % (key, u) for u, v in sorted(cv.items()) if v.startswith("unknown")]
+            sources += ["%s:%s" % (key, u) for u, v in cv.items() if v == "may_fail"]
+            unknown += ["%s:%s" % (key, u) for u, v in cv.items() if v.startswith("unknown")]
 
         def live_exit(x):
             v = getattr(x, "variables", None) if x is not None else None
@@ -5841,7 +5978,7 @@ def to_analysis_result(
         "scope": asdict(scope),
         "cfg": _cfg_to_dict(cfg),
         # N4: Step Into 대상 callee 들의 CFG. 키 = CFGNode.callees[].key
-        "callees": {k: _cfg_to_dict(v) for k, v in ((states.callees if states else None) or {}).items()},
+        "callees": {k: _callee_view(v) for k, v in ((states.callees if states else None) or {}).items()},
         "verdict": [asdict(v) for v in verdict],
         "top_vars": [asdict(t) for t in top_vars],
         "intents": [asdict(i) for i in intents],

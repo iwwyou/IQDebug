@@ -215,15 +215,23 @@ export function selectPredecessor(ctx: NavCtx, c: Config, id: string): Config {
 }
 
 // ───────────────────── 프레임 이동 ─────────────────────
+/** 들어갈 수 없는 호출의 짧은 이유 — 외부 호출이거나, 실행하지 않은 오류 문구 함수(엔진이 준 글 그대로, DECISIONS C-45 의 예외). */
+export const whyNotEnter = (r: CalleeRef): string => (r.reason?.startsWith('오류 문구') ? r.reason : '외부 호출이라 들어갈 수 없음')
+
 // ★ N4. callee CFG 로 하강(push). 같은 노드에서 반복하면 **엔진 평가 순서대로** 다음 callee 로.
 export function stepInto(ctx: NavCtx, c: Config): Config {
   const { node } = view(ctx, c)
   const refs = enterableRefs(ctx, node)
   const i = topOf(c)?.calleeIdx ?? 0
-  if (i >= refs.length)
-    return withMsg(c, refs.length === 0
-      ? ((node?.callees ?? []).length > 0 ? '들어갈 수 있는 호출이 없습니다 (외부 호출은 opaque).' : '이 줄에는 호출이 없습니다.')
-      : '이 줄의 호출을 모두 지났습니다.')
+  if (i >= refs.length) {
+    // (2026-12-17 사용자 결정, DECISIONS C-45) 남은 것이 들어갈 수 없는 호출뿐이면 그 이름과 이유를 말한다
+    const last = enterableRefs(ctx, node)[refs.length - 1]
+    const all = node?.callees ?? []
+    const rest = all.slice(last ? all.lastIndexOf(last) + 1 : 0).filter((r) => !r.enterable)
+    const why = [...new Set(rest.map(whyNotEnter))].map((w) => `${rest.filter((r) => whyNotEnter(r) === w).map((r) => r.label).join(', ')} — ${w}`)
+    return withMsg(c, rest.length > 0 ? `${why.join(' · ')}.`
+      : refs.length === 0 ? '이 줄에는 들어갈 수 있는 호출이 없습니다.' : '이 줄의 호출을 모두 지났습니다.')
+  }
   if (c.stack.length >= MAX_CALL_DEPTH) return c // 안전 상한 (재귀 처리는 보류)
   const r = refs[i]
   const stack = c.stack.slice()
@@ -250,10 +258,11 @@ function findNext(ctx: NavCtx, bps: ReadonlySet<string>, frames: Frame[]): { fra
   const calleeStops = (r: CalleeRef, depth: number): Stop[] => {
     if (depth >= MAX_CALL_DEPTH) return []
     const cfg = cfgOf(ctx, r.key)
-    return stopsFrom(cfg, fileKeyOf(ctx, r.contract, r.name), cfg.entry, depth, false)
+    return stopsFrom(r.key, cfg, fileKeyOf(ctx, r.contract, r.name), cfg.entry, depth, false)
   }
-  function stopsFrom(cfg: CFG, fileKey: string, id: string, depth: number, includeSelf: boolean, fromCallee = 0): Stop[] {
-    const memoKey = `${fileKey}|${id}|${includeSelf}|${fromCallee}|${depth}|${cfg.entry}`
+  function stopsFrom(cfgKey: string | null, cfg: CFG, fileKey: string, id: string, depth: number, includeSelf: boolean, fromCallee = 0): Stop[] {
+    // (2026-12-17, KNOWN_ISSUES I50) 같은 함수를 두 번 부르면 CFG 의 노드 id 가 같다 — 어느 호출의 CFG 인지(cfgKey)로 구별한다.
+    const memoKey = `${cfgKey ?? ''}|${fileKey}|${id}|${includeSelf}|${fromCallee}|${depth}`
     const hit = memo.get(memoKey)
     if (hit) return hit
     memo.set(memoKey, []) // 순환 방지(구조상 DAG 이지만 방어)
@@ -269,7 +278,7 @@ function findNext(ctx: NavCtx, bps: ReadonlySet<string>, frames: Frame[]): { fra
       if (res.length === 0) {
         const seen = new Set<string>()
         for (const nx of forwardCands(cfg, id)) {
-          for (const s of stopsFrom(cfg, fileKey, nx, depth, true)) {
+          for (const s of stopsFrom(cfgKey, cfg, fileKey, nx, depth, true)) {
             const k = s.enter ? `${s.node}#${s.enter.idx}` : s.node
             if (!seen.has(k)) { seen.add(k); res.push(s) }
           }
@@ -303,7 +312,7 @@ function findNext(ctx: NavCtx, bps: ReadonlySet<string>, frames: Frame[]): { fra
     const cfg = cfgOf(ctx, f.cfgKey)
     let cur = f.node
     for (let i = 0; i < 10000; i++) {
-      const cands = forwardCands(cfg, cur).filter((nx) => stopsFrom(cfg, f.fileKey, nx, fs.length, true).length > 0)
+      const cands = forwardCands(cfg, cur).filter((nx) => stopsFrom(f.cfgKey, cfg, f.fileKey, nx, fs.length, true).length > 0)
       if (cands.length !== 1) break
       cur = cands[0]
     }
@@ -315,7 +324,7 @@ function findNext(ctx: NavCtx, bps: ReadonlySet<string>, frames: Frame[]): { fra
   let fs = frames.slice()
   while (fs.length > 0) {
     const f = fs[fs.length - 1]
-    const ss = stopsFrom(cfgOf(ctx, f.cfgKey), f.fileKey, f.node, fs.length, false, f.calleeIdx)
+    const ss = stopsFrom(f.cfgKey, cfgOf(ctx, f.cfgKey), f.fileKey, f.node, fs.length, false, f.calleeIdx)
     if (ss.length > 0) return { frames: resolveStops(fs, ss), branch: ss.length > 1 }
     if (fs.length === 1) return null
     fs = fs.slice(0, -1) // callee 끝 — 부모의 호출 지점(calleeIdx 는 이미 다음 callee)에서 이어서

@@ -138,6 +138,18 @@ CASES = [
      "require(n > 3);\ntotal = 1;"),
     ("루프 본문 마지막 require 삭제", "while (total < n) {\n    total = total + 1;\n    require(total < 8);\n}",
      "while (total < n) {\n    total = total + 1;\n}"),
+    # (2026-12-17, I68) selfdestruct = 실행을 끝내는 문장(return 과 같은 배선)
+    ("if 안의 selfdestruct 삭제", "total = 1;\nif (n > 2) {\n    total = 3;\n    selfdestruct(payable(msg.sender));\n}\ntotal = total + 2;",
+     "total = 1;\nif (n > 2) {\n    total = 3;\n}\ntotal = total + 2;"),
+    ("if 안에 selfdestruct 추가", "total = 1;\nif (n > 2) {\n    total = 3;\n}\ntotal = total + 2;",
+     "total = 1;\nif (n > 2) {\n    total = 3;\n    selfdestruct(payable(msg.sender));\n}\ntotal = total + 2;"),
+    # (2026-12-17, I71) 종료문 뒤의 죽은 문장 — 종료문을 지우면 살아난다
+    ("죽은 문장 앞의 return 삭제", "total = 1;\nif (n > 2) {\n    return;\n    total = 3;\n}\ntotal = total + 2;", "total = 1;\nif (n > 2) {\n    total = 3;\n}\ntotal = total + 2;"),
+    ("마지막 return 삭제(뒤에 죽은 문장)", "total = 1;\nreturn;\ntotal = 3;", "total = 1;\ntotal = 3;"),
+    ("죽은 문장이 있는 return 앞에 문장 추가", "total = 1;\nif (n > 2) {\n    return;\n    total = 3;\n}\ntotal = total + 2;", "total = 1;\nif (n > 2) {\n    total = 5;\n    return;\n    total = 3;\n}\ntotal = total + 2;"),
+    ("죽은 문장 삭제", "total = 1;\nif (n > 2) {\n    return;\n    total = 3;\n}\ntotal = total + 2;", "total = 1;\nif (n > 2) {\n    return;\n}\ntotal = total + 2;"),
+    ("죽은 if 삭제", "total = 1;\nreturn;\nif (n > 2) {\n    total = 3;\n}", "total = 1;\nreturn;"),
+    ("return 뒤에 문장 추가", "total = 1;\nif (n > 2) {\n    return;\n}\ntotal = total + 2;", "total = 1;\nif (n > 2) {\n    return;\n    total = 3;\n}\ntotal = total + 2;"),
 ]
 
 print("[1] 증분 update ≡ 새 analyze (EXIT 값·분기 라벨·sink 도달)")
@@ -151,8 +163,8 @@ for name, b, a in CASES:
         check(name, False, "update 거부 %s" % r.get("diagnostics"))
         continue
     problems = []
-    if not inc["exit_reachable"]:
-        problems.append("EXIT 미도달")
+    if inc["exit_reachable"] != fresh["exit_reachable"]:        # 늘 return 으로 끝나는 본문은 새 분석에서도 EXIT 로 가는 간선이 없다
+        problems.append("EXIT 도달 증분=%s 새분석=%s" % (inc["exit_reachable"], fresh["exit_reachable"]))
     if inc["exit"] != fresh["exit"]:
         problems.append("EXIT 증분=%s 새분석=%s" % (inc["exit"], fresh["exit"]))
     if inc["exit_line"] != fresh["exit_line"]:

@@ -29,7 +29,7 @@ from pydantic import BaseModel
 
 from Dependencies.main import slice_solidity
 import engine_api
-from engine_api import EngineSession, IntentItem, _cfg_to_dict
+from engine_api import EngineSession, IntentItem, _callee_view, _cfg_to_dict
 
 app = FastAPI(title="IQDebug engine_api")
 app.add_middleware(
@@ -210,7 +210,7 @@ def evaluate(r: Req) -> dict:
         "scope": asdict(ev.scope),
         "cfg": _cfg_to_dict(ev.cfg),
         # (2026-10-22) Step Into 대상 callee CFG(상태 포함) — 예전엔 보내지 않아 실제 UI 에선 Step Into 가 불가능했다
-        "callees": {k: _cfg_to_dict(c) for k, c in (ev.callees or {}).items()},
+        "callees": {k: _callee_view(c) for k, c in (ev.callees or {}).items()},
         "top_vars": [asdict(t) for t in ev.top_vars],
         "diagnostics": [asdict(d) for d in ev.diagnostics],
         "slotCells": ev.slotCells,     # (2026-11-27) 변수 방식 입력이 고른 칸 — 화면의 "지금 → 칸"

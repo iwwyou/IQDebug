@@ -9,7 +9,7 @@ import { addrText } from './address'
 //   엔진 worklist 가 선행 join·scope 정리 직후의 환경을 저장하므로 join·loop exit 에도 착지할 수 있다.
 //   함수 EXIT 만 "최종 상태"(IN == OUT).
 const isGlobal = (k: string) =>
-  k.startsWith('block.') || k.startsWith('msg.') || k.startsWith('tx.')
+  k.startsWith('block.') || k.startsWith('msg.') || k.startsWith('tx.') || k === 'address(this).balance'
 
 export default function StateLocals({ nav, result }: { nav: NavState; result: AnalysisResult }) {
   const node = nav.node

@@ -42,6 +42,7 @@ sys.path.insert(0, str(R / "evaluation" / "Dataset"))
 import f0_measure as F                      # noqa: E402
 import solc_gate                            # noqa: E402
 from Utils.TypeKey import canonical_type    # noqa: E402
+from engine_values import for_engine        # noqa: E402
 
 _SOLC_SUFFIX = re.compile(r"\s+(?:pointer|ref|slice)\b")
 
@@ -230,7 +231,7 @@ def main():
                     s.analyze_source(source)
                     s.set_target_param_types([F.engine_param_type(p["type"]) for p in f["params"]])
                     s.structure(contract=f["contract"], func=f["name"])
-                    s.evaluate(case["iqdebug"], contract=f["contract"], func=f["name"])
+                    s.evaluate(for_engine(case["iqdebug"]), contract=f["contract"], func=f["name"])
             except Exception as e:                  # noqa: BLE001
                 errors.append({"id": tid, "sig": f["sig"], "stage": "evaluate",
                                "error": f"{type(e).__name__}: {e}"[:300]})

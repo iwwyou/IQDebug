@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 from Domain.Variable import Variables, ArrayVariable, StructVariable, MappingVariable, EnumVariable
 from Domain.Type import SolType
 from Domain.Interval import Interval, IntegerInterval, BoolInterval, UnsignedIntegerInterval
-from Domain.AddressSet import AddressSet
+from Domain.AddressSet import THIS_ADDRESS, AddressSet
 from Domain.IR import Expression
 
 from Utils.Helper import VariableEnv
@@ -764,14 +764,14 @@ class DebugInitializer:
 
     def _resolve_mapping_key(self, ident: str, caller_object, variables: dict) -> str:
         """mapping key 문자열을 evaluator와 동일한 방식으로 resolve.
-        address(this) → AddressSet({1}), 숫자 → AddressSet({N}) or str(N), 등"""
+        address(this) → AddressSet({THIS_ADDRESS}), 숫자 → AddressSet({N}) or str(N), 등"""
         key_type = getattr(caller_object.typeInfo, 'mappingKeyType', None)
         key_type_name = getattr(key_type, 'elementaryTypeName', None) if key_type else None
 
         if key_type_name == "address":
-            # address(this) → symbolic address 1
+            # address(this) → THIS_ADDRESS
             if ident == "address(this)":
-                return str(AddressSet(ids={self.an.addr_mgr.make_symbolic_address(1, "this").ids.copy().pop()}))
+                return str(AddressSet(ids={self.an.addr_mgr.make_symbolic_address(THIS_ADDRESS, "this").ids.copy().pop()}))
             # 숫자 literal → AddressSet
             try:
                 addr_id = int(ident)

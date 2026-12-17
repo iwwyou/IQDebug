@@ -170,9 +170,9 @@ test('Step Into / Step Out — 평가 순서대로 다음 callee, Out 은 호출
   assert.equal(N.stepInto(ctx, out).msg, '이 줄의 호출을 모두 지났습니다.')
   assert.equal(N.stepOut(ctx, s0), s0)                  // 루트에서 Out = 그대로
   const atC = N.stepForward(ctx, s0)
-  assert.equal(N.stepInto(ctx, atC).msg, '이 줄에는 호출이 없습니다.')
+  assert.equal(N.stepInto(ctx, atC).msg, '이 줄에는 들어갈 수 있는 호출이 없습니다.')
   const noCallee = ctxOf(target(), { callees: false })
-  assert.match(N.stepInto(noCallee, start(noCallee)).msg, /opaque/)
+  assert.match(N.stepInto(noCallee, start(noCallee)).msg, /들어갈 수 있는 호출이 없습니다/)
 })
 
 test('Continue — callee 안의 breakpoint 까지 내려간다 (키 = 파일, 줄)', () => {
@@ -310,4 +310,70 @@ test('Jump — 줄만 주면 편집 중인 파일, 헤더 줄은 함수 진입�
   assert.equal(cur(ctx, N.jumpToLine(ctx, start(ctx), 5)), 'b5')
   assert.equal(cur(ctx, N.jumpToLine(ctx, start(ctx), 5, 'dep:Guard')), 'g5')
   assert.equal(cur(ctx, N.jumpToLine(ctx, N.jumpToLine(ctx, start(ctx), 5), 22)), 'A0')
+})
+
+// (2026-12-17, KNOWN_ISSUES I50) 같은 함수의 두 호출은 CFG 의 노드 id 가 같다 — Continue 의 기억(memo)이 둘을 섞으면 안 된다.
+test('Continue 는 같은 함수의 두 호출을 구별한다', () => {
+  const r = (key: string) => ({ ...ref, key, label: 'C.h', contract: 'C', name: 'h' })
+  const h = (deadB: boolean) => ({
+    entry: 'HE', exit: 'HX',
+    nodes: [node({ id: 'HE', line: -1 }), node({ id: 'p', line: 15, flags: ['condition'], cond: 'if' }),
+      node({ id: 'td', line: 15, flags: ['branch_then'] }), node({ id: 'a', line: 16 }),
+      node({ id: 'fd', line: 16, flags: ['branch_else'], dead: deadB }), node({ id: 'b', line: 17, dead: deadB }),
+      node({ id: 'j', line: 18, flags: ['merge'] }), node({ id: 'HX', line: 19, flags: ['exit'] })],
+    edges: [edge('HE', 'p'), edge('p', 'td', 'true'), edge('p', 'fd', 'false'), edge('td', 'a'), edge('fd', 'b'),
+      edge('a', 'j'), edge('b', 'j'), edge('j', 'HX')],
+  })
+  const f = { entry: 'E', exit: 'X', nodes: [node({ id: 'E', line: -1 }), node({ id: 'n1', line: 2, callees: [r('k1')] }),
+    node({ id: 'n2', line: 3, callees: [r('k2')] }), node({ id: 'X', line: 4, flags: ['exit'] })],
+    edges: [edge('E', 'n1'), edge('n1', 'n2'), edge('n2', 'X')] }
+  for (const [first, second, want] of [[true, false, 'n2>b'], [false, true, 'n1>b']] as const) {
+    const ctx = ctxOf(f)
+    Object.assign(ctx.result!, { callees: { k1: h(first), k2: h(second) } })
+    const c = N.continueRun(ctx, { ...start(ctx), bps: new Set([N.bpKey('', 17)]) })
+    assert.equal(c.stack.map((x) => x.node).join('>'), want)
+  }
+})
+
+// (2026-12-17 사용자 결정, DECISIONS C-44) 한 노드의 호출들은 callees 의 순서 = 실제 실행 순서로 지난다 — `owner() == _msgSender()` 는 _msgSender 가 먼저.
+test('Into 와 Continue 는 한 노드의 호출들을 실행 순서로 지난다', () => {
+  const r = (key: string) => ({ ...ref, key, label: `C.${key}`, contract: 'C', name: key })
+  const h = (id: string, line: number) => ({ entry: `${id}E`, exit: `${id}X`,
+    nodes: [node({ id: `${id}E`, line: -1 }), node({ id, line }), node({ id: `${id}X`, line: line + 1, flags: ['exit'] })],
+    edges: [edge(`${id}E`, id), edge(id, `${id}X`)] })
+  const f = { entry: 'E', exit: 'X', nodes: [node({ id: 'E', line: -1 }), node({ id: 'n', line: 2, callees: [r('sender'), r('owner')] }),
+    node({ id: 'X', line: 4, flags: ['exit'] })], edges: [edge('E', 'n'), edge('n', 'X')] }
+  const ctx = ctxOf(f)
+  Object.assign(ctx.result!, { callees: { sender: h('s', 20), owner: h('o', 10) } })
+  const one = N.stepInto(ctx, start(ctx))
+  const two = N.stepInto(ctx, N.stepOut(ctx, one))
+  assert.deepEqual([cur(ctx, one), cur(ctx, two)], ['s', 'o'])
+  const bps = new Set([N.bpKey('', 10), N.bpKey('', 20)])
+  const c1 = N.continueRun(ctx, { ...start(ctx), bps })
+  assert.deepEqual([cur(ctx, c1), cur(ctx, N.continueRun(ctx, c1))], ['s', 'o'])
+})
+
+// (2026-12-17 사용자 결정, DECISIONS C-45) `token.transfer(to, a.sub(b))` — sub 에는 들어가고, 남은 외부 호출은 이유를 말한다. 실행되지 않은 호출은 목록에 없다.
+test('Into 는 들어갈 수 없는 호출을 건너뛰고 남으면 이유를 말한다', () => {
+  const sub = { ...ref, key: 'sub', label: 'L.sub', contract: 'L', name: 'sub' }
+  const ext = { key: '', label: 'token.transfer', enterable: false, reason: '외부 호출' }
+  const h = { entry: 'sE', exit: 'sX', nodes: [node({ id: 'sE', line: -1 }), node({ id: 's', line: 20 }), node({ id: 'sX', line: 21, flags: ['exit'] })],
+    edges: [edge('sE', 's'), edge('s', 'sX')] }
+  const line = (callees: unknown[]) => ({ entry: 'E', exit: 'X', nodes: [node({ id: 'E', line: -1 }), node({ id: 'n', line: 2, callees }),
+    node({ id: 'X', line: 4, flags: ['exit'] })], edges: [edge('E', 'n'), edge('n', 'X')] })
+  const ctx = ctxOf(line([sub, ext]))
+  Object.assign(ctx.result!, { callees: { sub: h } })
+  const into = N.stepInto(ctx, start(ctx))
+  assert.equal(cur(ctx, into), 's')
+  const again = N.stepInto(ctx, N.stepOut(ctx, into))
+  assert.equal(cur(ctx, again), 'n')
+  assert.match(again.msg, /token\.transfer — 외부 호출이라/)
+  const only = ctxOf(line([ext]))
+  assert.match(N.stepInto(only, start(only)).msg, /token\.transfer — 외부 호출이라/)
+  // 실행하지 않은 오류 문구 함수는 외부 호출이라고 말하지 않는다
+  const text = { key: '', label: 'C.hex', enterable: false, reason: '오류 문구를 만드는 함수라 실행하지 않음' }
+  assert.equal(N.whyNotEnter(text as never), text.reason)
+  assert.equal(N.whyNotEnter(ext as never), '외부 호출이라 들어갈 수 없음')
+  const none = ctxOf(line([]))
+  assert.match(N.stepInto(none, start(none)).msg, /들어갈 수 있는 호출이 없습니다/)
 })

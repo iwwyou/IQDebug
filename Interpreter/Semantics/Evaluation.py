@@ -9,13 +9,16 @@ from Domain.FunctionRef import FunctionRef
 from Domain.Variable import StorageRef, Variables, ArrayVariable, StructVariable, MappingVariable, EnumVariable, EnumDefinition, array_length
 from Domain.Type import SolType
 from Domain.Interval import Interval, IntegerInterval, BoolInterval, UnsignedIntegerInterval
-from Domain.AddressSet import AddressSet
+from Domain.AddressSet import THIS_ADDRESS, AddressSet
 from Domain.BytesSet import BytesSet
 from Domain.IR import Expression
 
+from Domain.Builtins import ADDRESS_CALLS, ADDRESS_VALUES, ENDS, FUNCTIONS, GLOBALS, OWN_BALANCE, SENDS, TYPE_FUNCTIONS
 from Utils.Helper import VariableEnv
 from Utils.TypeKey import canonical_type
 from Interpreter.Semantics.Storage import _join_into, is_composite
+from Interpreter.Semantics.CondExec import detached, replace_env, run_tracked
+from Interpreter.Semantics.CallOnce import _BASE_CTX, GUARDED, CallOnce, active, effect
 
 from decimal import Decimal, InvalidOperation
 import re
@@ -238,7 +241,7 @@ def _expr_has_call(e) -> bool:
         return False
     if getattr(e, "context", None) in ("FunctionCallContext", "FunctionCallOptionContext"):
         return True
-    for f in ("left", "right", "base", "index", "expression", "condition", "true_expr", "false_expr"):
+    for f in ("left", "right", "base", "index", "start_index", "end_index", "expression", "condition", "true_expr", "false_expr"):
         if _expr_has_call(getattr(e, f, None)):
             return True
     return any(_expr_has_call(x) for x in (getattr(e, "arguments", None) or []) + (getattr(e, "elements", None) or []))
@@ -277,7 +280,7 @@ def _const_bytes(e):
     return None
 
 
-class Evaluation :
+class Evaluation (CallOnce):
 
     def __init__(self, analyzer: "ContractAnalyzer"):
         # ContractAnalyzer 인스턴스만 보관해 두고,
@@ -820,18 +823,24 @@ class Evaluation :
             gname = (getattr(base_e, "identifier", None)
                      if getattr(base_e, "context", None) == "IdentifierExpContext" else None)
             if gname in ("msg", "block", "tx") and gname not in variables:
-                ety = self._GLOBAL_MEMBER_TYPES.get(f"{gname}.{member}")
+                ety = GLOBALS.get(f"{gname}.{member}")
                 return self._elementary_type(ety) if ety else None
             base_t = self._static_type_of(base_e, variables)
             if base_t is None or member is None:
-                return None
+                # (2026-12-17, I64) `E.A`·`C.E.A` — 타입 이름에 붙은 enum 멤버. 그 밖의 이름(컨트랙트·라이브러리의 상수 등)은 모른다
+                en = self._enum_def_named(str(base_e)) if isinstance(base_e, Expression) and member is not None and gname not in variables else None
+                if en is None or member not in (en.members or []):
+                    return None
+                t = SolType()
+                t.typeCategory, t.enumTypeName, t.enumDef = "enum", en.enum_name, en
+                return t
             cat = getattr(base_t, "typeCategory", None)
             ety = getattr(base_t, "elementaryTypeName", None)
             # (2026-10-23) 내장 멤버 — using-for 수신자 타입을 정적 타입으로 정하면서 필요해졌다
             if member == "length" and (cat == "array" or ety in ("bytes", "string")):
                 return self._elementary_type("uint256")
-            if member == "balance" and ety in ("address", "address payable"):
-                return self._elementary_type("uint256")
+            if member in ADDRESS_VALUES and ety in ("address", "address payable", "addresspayable"):
+                return self._elementary_type(ADDRESS_VALUES[member])
             if cat == "struct":
                 if base_t.structDef is not None:
                     return base_t.structDef.members.get(member)
@@ -847,6 +856,28 @@ class Evaluation :
                 return getattr(base_t, "mappingValueType", None)
             return None
 
+        # ── 삼항: 두 갈래의 공통 타입 `(c ? y : 2).plus(3)` (2026-12-17, I64) — 예전 자리는 만들지 않는 이름("ConditionalContext")을 찾고 있었다
+        if ctx == "ConditionalExpContext":
+            ts = [self._mobile_type(expr.true_expr, variables), self._mobile_type(expr.false_expr, variables)]
+            return self._common_type(ts)
+
+        # ── 배열 리터럴 (2026-12-17, I64)
+        if ctx == "InlineArrayExpressionContext":
+            base = self._common_type([self._mobile_type(e, variables) for e in expr.elements or []])
+            if base is None:
+                return None
+            t = SolType()
+            t.typeCategory, t.arrayBaseType, t.arrayLength, t.isDynamicArray, t.dataLocation = "array", base, len(expr.elements), False, "memory"
+            return t
+
+        # ── 슬라이스 `d[a:b]` — 자른 값의 타입은 바탕과 같다
+        if ctx == "IndexRangeAccessContext":
+            return self._static_type_of(expr.base, variables)
+
+        # ── 비교·논리 = bool (2026-12-17) — 예전엔 아래에서 피연산자의 타입을 냈다
+        if getattr(expr, "operator", None) in ("==", "!=", "<", ">", "<=", ">=", "&&", "||", "!"):
+            return self._elementary_type("bool")
+
         # ── 산술/비트 연산: 피연산자에서 유도 (아는 쪽, 둘 다 알면 넓은 쪽)
         if getattr(expr, "left", None) is not None and getattr(expr, "right", None) is not None:
             lt = self._static_type_of(expr.left, variables)
@@ -859,21 +890,46 @@ class Evaluation :
             rl = getattr(rt, "intTypeLength", None) or 0
             return lt if ll >= rl else rt
 
-        # ── 삼항: true/false 분기
-        if ctx in ("ConditionalContext", "TernaryContext"):
-            return (self._static_type_of(getattr(expr, "true_expr", None), variables)
-                    or self._static_type_of(getattr(expr, "false_expr", None), variables))
-
         # ── 리터럴: Solidity 의미론상 독립 타입이 없다
         return None
 
-    _GLOBAL_MEMBER_TYPES = {
-        "msg.sender": "address", "msg.value": "uint256", "msg.data": "bytes", "msg.sig": "bytes4",
-        "tx.origin": "address", "tx.gasprice": "uint256",
-        "block.timestamp": "uint256", "block.number": "uint256", "block.difficulty": "uint256",
-        "block.prevrandao": "uint256", "block.gaslimit": "uint256", "block.chainid": "uint256",
-        "block.basefee": "uint256", "block.coinbase": "address",
-    }
+    def _mobile_type(self, expr, variables):
+        """다른 식과 타입을 맞출 때의 타입 — `_static_type_of` 에 더해 리터럴·상수식은 그 값이 들어가는 가장 작은 정수 타입(solc 의 mobile type),
+        bool·글 리터럴은 bool·string. 모르면 None."""
+        if expr is None:
+            return None
+        if getattr(expr, "context", None) == "TupleExpressionContext" and len(expr.elements or []) == 1:
+            return self._mobile_type(expr.elements[0], variables)
+        if not _is_constant_expr(expr) and getattr(expr, "context", None) != "LiteralExpContext":
+            return self._static_type_of(expr, variables)
+        v = self.evaluate_expression(expr, variables, None, None)
+        if isinstance(v, (IntegerInterval, UnsignedIntegerInterval)) and v.min_value == v.max_value and not v.is_bottom():
+            n = int(v.min_value)
+            bits = next(b for b in range(8, 257, 8) if (0 <= n < 2 ** b if n >= 0 else -2 ** (b - 1) <= n))
+            return self._elementary_type(("uint" if n >= 0 else "int") + str(bits))
+        if isinstance(v, BoolInterval):
+            return self._elementary_type("bool")
+        if isinstance(v, AddressSet):
+            return self._elementary_type("address")
+        if isinstance(v, BytesSet):
+            return self._elementary_type(f"bytes{v.byte_size}")
+        return self._elementary_type("string") if isinstance(v, str) else None
+
+    def _common_type(self, types):
+        """식 여럿(삼항식의 두 갈래, 배열 리터럴의 원소)의 공통 타입. 정수는 넓은 폭, 부호 있는 것이 하나라도 있으면 부호 있는 것 가운데 넓은 폭
+        (부호가 안 맞는 조합은 solc 가 거부한다), address payable 은 address. 그 밖에는 모두 같아야 한다 — 모르거나 다르면 None(쓰는 쪽이 오류를 낸다)."""
+        from Utils.TypeKey import same_type
+        if not types or any(t is None for t in types):
+            return None
+        names = [getattr(t, "elementaryTypeName", None) or "" if getattr(t, "typeCategory", None) == "elementary" else "" for t in types]
+        if all(n.startswith(("int", "uint")) for n in names):
+            signed = [t for t, n in zip(types, names) if n.startswith("int")]
+            return max(signed or types, key=lambda t: getattr(t, "intTypeLength", None) or 256)
+        if all(n.startswith("address") for n in names):
+            return self._elementary_type("address")
+        if any(not same_type(self._type_name(types[0]), self._type_name(t)) for t in types[1:]):
+            return None
+        return types[0]
 
     @staticmethod
     def _elementary_type(name: str):
@@ -1529,8 +1585,7 @@ class Evaluation :
             if values:
                 joined_val = values[0]
                 for v in values[1:]:
-                    if hasattr(joined_val, 'join') and hasattr(v, 'join'):
-                        joined_val = joined_val.join(v)
+                    joined_val = VariableEnv._merge_values(joined_val, v, "join")       # 종류가 다르면 오류 — 조용히 빼지 않는다(I63)
 
                 # 결과 저장
                 if isinstance(result.members[field_name], Variables):
@@ -1567,11 +1622,10 @@ class Evaluation :
                         if field in joined.members:
                             elem_val = elem.members[field].value if hasattr(elem.members[field], 'value') else elem.members[field]
                             joined_val = joined.members[field].value if hasattr(joined.members[field], 'value') else joined.members[field]
-                            if hasattr(elem_val, 'join') and hasattr(joined_val, 'join'):
-                                joined.members[field].value = joined_val.join(elem_val)
+                            joined.members[field].value = VariableEnv._merge_values(joined_val, elem_val, "join")
             else:
                 val = elem.value if hasattr(elem, 'value') else elem
-                joined = val if joined is None else joined.join(val)
+                joined = val if joined is None else VariableEnv._merge_values(joined, val, "join")
 
         return joined
 
@@ -1596,8 +1650,7 @@ class Evaluation :
                         if field in joined.members:
                             val = val_obj.members[field].value if hasattr(val_obj.members[field], 'value') else val_obj.members[field]
                             joined_val = joined.members[field].value if hasattr(joined.members[field], 'value') else joined.members[field]
-                            if hasattr(val, 'join') and hasattr(joined_val, 'join'):
-                                joined.members[field].value = joined_val.join(val)
+                            joined.members[field].value = VariableEnv._merge_values(joined_val, val, "join")
             # 기본 타입: value join
             elif isinstance(val_obj, (ArrayVariable, MappingVariable)):
                 # 복합 타입은 첫 것만 사용
@@ -1605,11 +1658,21 @@ class Evaluation :
                     joined = val_obj
             else:
                 val = val_obj.value if hasattr(val_obj, "value") else val_obj
-                joined = val if joined is None else joined.join(val)
+                joined = val if joined is None else VariableEnv._merge_values(joined, val, "join")
 
         return joined
 
     def evaluate_expression(self, expr: Expression, variables, callerObject=None, callerContext=None):
+        if self._scope is not None and callerObject is None:
+            # (2026-12-17 사용자 승인, C-43) 이 문장에서 이미 실행한 식이면 그 결과, 읽은 뒤에 바뀐 식이면 그때 읽은 값(CallOnce)
+            if expr.context in GUARDED or effect(expr):
+                hit = self._scope.done.get(expr.__dict__.get("_pid"))
+                if hit is not None:
+                    return self._again(hit, variables)
+            if callerContext not in _BASE_CTX:
+                h = self.moved(expr)
+                if h is not None:
+                    return detached(h.value)
         if callerObject is None and callerContext is None and expr is not None \
                 and expr.context in ("MemberAccessContext", "IndexAccessContext") and isinstance(variables, dict):
             # (2026-11-26) 후보가 여럿인 storage 참조를 지나는 접근식 — 후보마다 평가해 join
@@ -1663,14 +1726,17 @@ class Evaluation :
             return self.evaluate_type_conversion_context(expr, variables, callerObject, callerContext)
         elif expr.context == "ConditionalExpContext":
             return self.evaluate_conditional_expression_context(expr, variables, callerObject, callerContext)
-        elif expr.context == "InlineArrayExpression":
-            return self.evaluate_inline_array_expression_context(expr, variables, callerObject, callerContext)
+        elif expr.context == "InlineArrayExpressionContext":
+            return self.evaluate_inline_array_expression_context(expr, variables)
+        elif expr.context == "IndexRangeAccessContext":
+            return self.evaluate_index_range_access_context(expr, variables)
         elif expr.context == "TypeWrapUnwrapContext":
             return self.evaluate_type_wrap_unwrap(expr, variables, callerObject, callerContext)
         elif expr.context == "FunctionCallContext":
             res = self.evaluate_function_call_context(expr, variables, callerObject, callerContext)
             if isinstance(res, StorageRef) and not getattr(self, "_keep_ref", False):
                 # (2026-11-26) storage 를 반환한 호출을 값으로 쓴다 — 그 위치의 칸 (`getPool(id).acc`)
+                self.an.storage.receive(res, variables)
                 return self.evaluate_expression(res.target, {**variables, **res.hidden}, callerObject, callerContext)
             return res
         elif expr.context == "FunctionCallOptionContext":
@@ -1699,6 +1765,10 @@ class Evaluation :
         # 이항 연산자
         if expr.left is not None and expr.right is not None:
             return self.evaluate_binary_operator(expr, variables, callerObject, callerContext)
+
+        # (2026-12-17 사용자 승인, KNOWN_ISSUES I64) 모르는 종류의 식에 조용히 빈 값(None)을 내지 않는다 — 만드는 쪽(방문자)과 여기의 이름이
+        #   어긋나도 드러나지 않았다(배열 리터럴·슬라이스).
+        raise ValueError(f"evaluation of expression kind '{expr.context}' is not supported: `{expr}`")
 
     def evaluate_new_expression_context(self, expr: Expression,
                                         variables, callerObject=None, callerContext=None):
@@ -1978,6 +2048,13 @@ class Evaluation :
         `new`, struct 생성자, storage·calldata 에서 복사)."""
         from Interpreter.Semantics.Storage import Storage
         ctx = getattr(expr, "context", None)
+        h = self.moved(expr)
+        if h is not None and Storage.is_memory_ref(h.value):
+            return detached(h.value)                # (C-43) 이 칸을 읽은 뒤에 호출이 바꿨다 — 그때 들어 있던 참조
+        if ctx == "FunctionCallContext" and h is None and self._scope is not None:
+            # (C-43) 이미 실행한 호출이 돌려준 참조 — `set(same(p), 4)` 의 인자는 p 가 가리키는 그 객체다(예전엔 사본을 넘겨 쓰기가 사라졌다)
+            hit = self._scope.done.get(expr.__dict__.get("_pid"))
+            return detached(hit[0]) if hit is not None and Storage.is_memory_ref(hit[0]) else None
         if ctx == "TupleExpressionContext" and len(getattr(expr, "elements", None) or []) == 1:
             return self.memory_pointer(expr.elements[0], variables)
         if ctx == "IdentifierExpContext":
@@ -2018,6 +2095,9 @@ class Evaluation :
             cur = self.evaluate_expression(ex, variables, None, None)
             if Storage.is_memory_ref(cur):
                 return cur
+            if isinstance(cur, (StructVariable, ArrayVariable)) and VariableEnv.is_bottom_var(cur):
+                # (2026-12-17, I59) 없는 원소 아래의 복합 칸(`r[3].o.items[0]`) — 도달하지 않는 경로의 참조
+                return st.bottom_ref(cur.identifier, cur.typeInfo)
             # (2026-12-05 사용자 승인) 숨은 index 이름의 자리 = 원래 식 `expr`(문장에 붙은 객체) — 계산은 펼친 사본 `ex` 로 하지만
             #   `ex` 는 호출마다 새 객체라 그 주소로 이름을 지으면 루프에서 반복마다 새 숨은 변수가 생긴다(KNOWN_ISSUES I31, D2-42).
             ref, hidden = st.freeze_ref(f"{heap}p{id(expr):x}", None, ex, variables, site_expr=expr)
@@ -2140,7 +2220,7 @@ class Evaluation :
                         for i, elem in enumerate(_cands):
                             val = getattr(elem, "value", elem)
                             # print(f"[ARRAY DEBUG]   element[{i}] = {val}")
-                            joined = val if joined is None else joined.join(val)
+                            joined = val if joined is None else VariableEnv._merge_values(joined, val, "join")
                         # print(f"[ARRAY DEBUG]   joined result = {joined}")
                         return joined
 
@@ -2483,10 +2563,13 @@ class Evaluation :
 
             # this.balance → GlobalVar에 값이 있으면 사용, 없으면 Top
             if member == "balance":
-                gv_val = self._get_address_this_balance(variables)
-                return gv_val if gv_val is not None else UnsignedIntegerInterval.top()
+                return self._get_address_this_balance(variables)
 
-            # 기타 this 멤버 접근은 심볼릭으로 처리
+            # `this.f` 는 함수 값의 이름이다(`.selector`·`.address` 가 이어진다). 이 컨트랙트에 없는 이름이면 값이 아니다
+            L = self.linearize(self._dispatch_root_cfg())
+            if not self._functions_named(L, member) and not any(
+                    member in (getattr(getattr(c, "state_variable_node", None), "variables", None) or {}) for c in L):
+                raise ValueError(f"unknown member `this.{member}`")
             return f"this.{member}"
 
         # ──────────────────────────────────────────────────────────────
@@ -2565,20 +2648,10 @@ class Evaluation :
                     if full_name in variables:  # ← added
                         return variables[full_name].value  # (Variables → 값))
                     else:
-                        raise ValueError(f"There is no global variable in function")
+                        raise ValueError(f"unknown global value `{full_name}`")
 
             # (2026-12-03 사용자 승인) 예전 문자열 기반 `type(...)` 분기(member == "max" 일 때만 들어가던 죽은 코드)는 지웠다 —
             #   `type(T)` 는 MetaTypeContext → {"isType": True} 하나로만 평가되고 그 멤버는 아래 5 절 하나에서 처리한다.
-
-            # address.code / address.code.length
-            if baseVal == "code":
-                if member == "length":
-                    # 코드 사이즈 – 예시로 고정 상수
-                    return UnsignedIntegerInterval(0, 24_000, 256)
-                return member  # address.code → 다음 단계에서 .length 접근
-
-            if member == "code":  # <addr>.code
-                return "code"  # 상위 계층에서 재귀적으로 처리
 
             # interface cast된 address에서 interface 함수 호출 (IERC20(x).balanceOf())
             cast_ifc = getattr(baseVal, '_cast_interface', None)
@@ -2617,6 +2690,8 @@ class Evaluation :
                 #   겹칠 수 있는 원소와 summary 에 weak update. 예전엔 elements 에 append 해 "원소 수 = 길이" 로 취급했다.
                 L = array_length(baseVal)
                 engine = getattr(self.an, 'engine', None)
+                if engine is not None and engine._write_log is not None:
+                    engine._write_log.add("*")          # (C-42) push·pop 은 storage 배열만 — 뿌리 이름은 여기서 모른다
                 in_widening = bool(engine and getattr(engine, '_in_widening_mode', False))
                 if expr.member == "push":
                     args, self._call_args = getattr(self, "_call_args", None) or [], None
@@ -2709,37 +2784,22 @@ class Evaluation :
         # 3-A. AddressSet  (address.balance, address.transfer(), address.send())
         # ──────────────────────────────────────────────────────────────
         if isinstance(baseVal, AddressSet):
-            # address.balance → GlobalVar에 address(this).balance가 있으면 사용
+            # 주소의 내장 멤버(Domain/Builtins) — 값은 그 타입의 모름이다
             if member == "balance":
-                gv_val = self._get_address_this_balance(variables)
-                return gv_val if gv_val is not None else UnsignedIntegerInterval.top()
+                # (2026-12-17 사용자 승인, I68) 입력한 잔고는 **이 컨트랙트의 것**이다 — 주소가 이 컨트랙트 하나로 정해질 때만 쓴다. 예전엔 어느
+                #   주소든 그 값을 돌려줬다(`who.balance` 가 내 잔고). 잔고의 변화는 모델링하지 않는다(DECISIONS 27-46, KNOWN_ISSUES I43)
+                own = None
+                if not baseVal.is_top and set(baseVal.ids) == set(self.an.addr_mgr.make_symbolic_address(THIS_ADDRESS, "this").ids):
+                    own = self._get_address_this_balance(variables)
+                return own if own is not None else self._top_value("uint256")
+            if member in ADDRESS_VALUES:
+                return self._top_value(ADDRESS_VALUES[member])
 
-            # address.code → bytes Top
-            if member == "code":
-                return "code"  # 상위 계층에서 .length 접근 처리
-
-            # address.codehash → bytes32 Top
-            if member == "codehash":
-                return BytesSet.top(32)
-
-            # 함수 호출 컨텍스트에서의 처리
-            if callerContext == "functionCallContext":
-                # address.transfer(amount) → void (reverts on failure)
-                if member == "transfer":
-                    # transfer는 실패 시 revert하므로 리턴값 없음
-                    # 단순히 None 반환 (상태 변경 없음으로 가정)
-                    return None
-
-                # address.send(amount) → bool (true=success, false=failure)
-                if member == "send":
-                    # send는 성공/실패를 bool로 반환
-                    return BoolInterval.top()  # [0,1] 둘 다 가능
-
-                # address.call/delegatecall/staticcall(data) → (bool success, bytes memory data)
-                #   (Phase 4b) 예전엔 bool ⊤ 하나만 돌려 `(bool ok, bytes memory d) = a.call(...)` 의 튜플 대입이
-                #   터졌다. 다중 반환은 리스트로 표현한다(슬롯 위치 보존). bytes 는 다른 동적 bytes 와 같이 심볼.
+            # 주소의 내장 호출 — 여러 값이면 자리를 지키는 목록, bytes 는 다른 동적 bytes 와 같이 심볼. ETH 를 보낸 효과는 호출식이 낸다(_forget_balance)
+            if callerContext == "functionCallContext" and member in ADDRESS_CALLS:
                 if member in ("call", "delegatecall", "staticcall"):
                     return [BoolInterval.top(), f"symbol_{member}_returndata"]
+                return BoolInterval.top() if member == "send" else None
 
             # interface cast된 address의 함수 호출 (IERC20(x).balanceOf())
             #   (2026-12-03 사용자 승인) 어느 인터페이스인지는 **수신자 식의 정적 타입**으로 정한다(Solidity 와 같다). 값의 태그
@@ -2987,8 +3047,8 @@ class Evaluation :
                 addr_int = int(sub_val, 16)
                 addr_result = AddressSet(ids={addr_int})
             elif isinstance(sub_val, str) and sub_val == "this":
-                # ★ address(this): 현재 컨트랙트 주소 (symbolic ID 1)
-                addr_result = self.an.addr_mgr.make_symbolic_address(1, "this")
+                # ★ address(this): 현재 컨트랙트 주소 (THIS_ADDRESS)
+                addr_result = self.an.addr_mgr.make_symbolic_address(THIS_ADDRESS, "this")
             else:
                 addr_result = AddressSet.top()
 
@@ -3019,7 +3079,7 @@ class Evaluation :
                 addr_int = int(sub_val, 16)
                 return AddressSet(ids={addr_int})
             if isinstance(sub_val, str) and sub_val == "this":
-                return self.an.addr_mgr.make_symbolic_address(1, "this")
+                return self.an.addr_mgr.make_symbolic_address(THIS_ADDRESS, "this")
             return AddressSet.top()
 
         # bytes32, bytes16 등 고정 크기 바이트 배열 타입 변환
@@ -3074,11 +3134,32 @@ class Evaluation :
         if isinstance(cond_val, BoolInterval):
             # (a) cond_val이 [1,1] => 항상 true
             if cond_val.min_value == 1 and cond_val.max_value == 1:
-                return self.evaluate_expression(expr.true_expr, variables, callerObject, "ConditionalExp")
+                return self.run(expr.true_expr, variables, callerObject, "ConditionalExp")
 
             # (b) cond_val이 [0,0] => 항상 false
             if cond_val.min_value == 0 and cond_val.max_value == 0:
-                return self.evaluate_expression(expr.false_expr, variables, callerObject, "ConditionalExp")
+                return self.run(expr.false_expr, variables, callerObject, "ConditionalExp")
+
+            # (2026-12-17 사용자 승인, C-42) 갈래 안에 호출이 있으면 갈래마다 따로 실행하고 쓰기를 합친다. 한 갈래가 늘 revert 하면 다른
+            #   갈래만 남는다. 쓰기도 ⊥ 도 없으면 예전과 같다(예전엔 두 갈래의 쓰기가 차례로 모두 적용됐다).
+            if active(expr.true_expr) or active(expr.false_expr):
+                base = VariableEnv.copy_variables(variables)
+                tv, t_bot, t_w = run_tracked(self.engine, expr.true_expr, variables, "ConditionalExp", callerObject)
+                after_t = None
+                if t_bot or t_w:
+                    after_t = VariableEnv.copy_variables(variables)
+                    tv = detached(tv)
+                    replace_env(variables, base)
+                pre_f = VariableEnv.copy_variables(variables)
+                fv, f_bot, f_w = run_tracked(self.engine, expr.false_expr, variables, "ConditionalExp", callerObject)
+                if t_bot or t_w or f_bot or f_w:
+                    tv, fv = detached(tv), detached(fv)
+                    replace_env(variables, VariableEnv.join_variables_simple(after_t if after_t is not None else pre_f, variables))
+                if t_bot and f_bot:
+                    return None                     # 두 갈래 모두 늘 되돌린다 — 값이 없고 환경은 ⊥ 다
+                if t_bot != f_bot:
+                    return fv if t_bot else tv
+                return self._join_branch_values(tv, fv)
 
             # (c) cond_val이 [0,1] => 부분적 => 두 branch 모두 해석 후 join
             true_val = self.evaluate_expression(expr.true_expr, variables, callerObject, "ConditionalExp")
@@ -3101,37 +3182,67 @@ class Evaluation :
             #   값 범위는 그대로, 폭만 넓힌다(Payments `stopTime - startTime : block.timestamp - startTime`).
             w = max(a.type_length, b.type_length)
             a, b = (type(a)(a.min_value, a.max_value, w), type(b)(b.min_value, b.max_value, w))
-        if hasattr(a, 'join') and hasattr(b, 'join') and type(a) == type(b):
-            return a.join(b)
+        if VariableEnv.joinable(a, b):
+            return VariableEnv._merge_values(a, b, "join")
         if isinstance(a, Variables) and isinstance(b, Variables):
             return VariableEnv._merge_values(a, b, "join")
         raise ValueError(f"conditional expression: cannot join branch values "
                          f"{type(a).__name__} / {type(b).__name__}")
 
-    def evaluate_inline_array_expression_context(self, expr, variables, callerObject=None, callerContext=None):
-        """
-        expr: Expression(
-           elements = [ expr1, expr2, ... ],
-           expr_type = 'array',
-           context   = 'InlineArrayExpressionContext'
-        )
+    def evaluate_inline_array_expression_context(self, expr, variables):
+        """배열 리터럴 `[a, b]` = 원소 수가 길이인 새 정적 memory 배열. 원소 타입 = 원소들의 공통 타입(`_common_type`, solc 로 확인) — 리터럴 `[1, 2]` 는
+        uint8[2] 이고 이 폭에서 넘치면 되돌린다. struct·배열 원소는 memory 객체의 규칙대로 참조다(I59). 원소는 앞에서부터 실행한다(C-43 순서 표)."""
+        elems = list(expr.elements or [])
+        base = self._common_type([self._mobile_type(e, variables) for e in elems])
+        if base is None:
+            raise ValueError(f"array literal `{expr}`: the common type of its elements is not known")
+        name = "@literal"
+        arr = ArrayVariable(identifier=name, base_type=base, array_length=len(elems), scope="memory", is_dynamic=False, data_location="memory")
+        for i, e in enumerate(elems):
+            cell = VariableEnv.top_from_soltype(base, f"{name}[{i}]")
+            if is_composite(cell):
+                cell = self._member_pointer(e, cell, variables)
+            else:
+                v = self.evaluate_expression(e, variables, None, None)
+                if isinstance(v, Variables):
+                    v = v.value
+                cell.value = coerce_to_declared(v, base, f"element {i} of array literal")
+            arr.elements[i] = cell
+        return arr
 
-        이 배열 표현식은 예: [1,2,3], [0x123, 0x456], [true, false], ...
-        각 요소를 재귀적으로 evaluate_expression으로 해석하고, 그 결과들을 리스트로 만든다.
-        """
+    def evaluate_index_range_access_context(self, expr, variables):
+        """calldata 슬라이스 `d[a:b]` (a 없으면 0, b 없으면 길이). a <= b <= 길이가 아니면 되돌린다. bytes 는 내용을 모르는 글이고, 배열은 a 만큼 당긴
+        원소와 길이 b - a 를 가진 배열이다. 모르는 것을 아는 것보다 좁게 내지 않는다."""
+        base = self.an.storage.deref(self.evaluate_expression(expr.base, variables, None, None), variables)
+        size = array_length(base) if isinstance(base, ArrayVariable) else UnsignedIntegerInterval.top(256)
 
-        results = []
-        for elem_expr in expr.elements:
-            # 각 요소를 재귀 해석
-            # callerObject, callerContext는 "inline array element"로 명시
-            val = self.evaluate_expression(elem_expr, variables, None, "InlineArrayElement")
-            results.append(val)
-
-        # -- 2) 여기서 optional로, 모든 요소가 Interval인지, BoolInterval인지, etc.를 확인해
-        #       "동일한 타입"인지 검사하거나, 적절히 symbolic 처리할 수도 있음.
-        # 여기서는 단순히 그대로 반환
-
-        return results
+        def bound(e, dflt):
+            v = self.evaluate_expression(e, variables, None, None) if e is not None else dflt
+            return v.value if isinstance(v, Variables) else v
+        lo, hi = bound(expr.start_index, UnsignedIntegerInterval(0, 0, 256)), bound(expr.end_index, size)
+        if lo.is_bottom() or hi.is_bottom() or size.is_bottom() or lo.min_value > hi.max_value or hi.min_value > size.max_value:
+            self.engine._set_bottom_env(variables)      # 늘 되돌린다(Panic)
+        from Utils.Helper import STR_TOP
+        if not isinstance(base, ArrayVariable):
+            if not isinstance(base, str):
+                raise ValueError(f"slice of `{expr.base}`: not a dynamic calldata value ({type(base).__name__})")
+            return STR_TOP
+        out = ArrayVariable(identifier="@slice", base_type=base.typeInfo.arrayBaseType, array_length=None, scope=base.scope, is_dynamic=True,
+                            data_location=base.typeInfo.dataLocation)
+        if self.engine._is_bottom_env(variables):
+            return out
+        lo_min, lo_max, hi_max = lo.min_value, min(lo.max_value, hi.max_value), min(hi.max_value, size.max_value)
+        out.length = UnsignedIntegerInterval(max(0, hi.min_value - lo_max), max(0, hi_max - lo_min), 256)
+        rest = VariableEnv.copy_single_variable(base.summary if base.summary is not None else base.fresh_default())
+        for k, v in base.elements.items():
+            if lo_min <= k < hi_max:
+                rest = VariableEnv._merge_values(rest, v, "join")
+            if lo_min == lo_max and lo_min <= k and k - lo_min < out.length.max_value:
+                out.elements[k - lo_min] = VariableEnv.copy_single_variable(v)
+        for v in base.sym_cells.values():
+            rest = VariableEnv._merge_values(rest, v, "join")
+        out.summary = rest
+        return out
 
     def evaluate_assignment_expression(self, expr, variables,
                                        callerObject=None, callerContext=None):
@@ -3204,7 +3315,9 @@ class Evaluation :
     def _short_circuit(self, expr, variables):
         """(2026-11-30) `A && B` / `A || B` 의 단락 평가 — B 는 A 가 참(||: 거짓)인 상태에서만 평가된다.
         예전엔 B 를 전체 상태에서 평가해 `i < len && arr[i] < v` 의 `arr[i]` 범위 밖 접근(⊥)이 식 전체를 ⊥ 로 만들었다(MinHeap).
-        A 에 함수 호출이 있으면(정제가 호출을 다시 해석한다) None — 예전 방식으로."""
+        A 에 함수 호출이 있으면(정제가 호출을 다시 해석한다) None — 예전 방식으로(`_guarded_right`).
+        (2026-12-17 사용자 승인, DECISIONS C-42, KNOWN_ISSUES I51) B 안의 호출이 상태를 바꾸면 그 쓰기를 variables 에 남긴다 — 예전엔
+        사본에서 평가하고 버렸다. B 가 실행되면 늘 revert 하면 A 가 단락시키는 경로만 남는다(예전엔 전체가 ⊥)."""
         op = expr.operator
         if _expr_has_call(expr.left):
             return None
@@ -3217,7 +3330,16 @@ class Evaluation :
             return BoolInterval(1, 1)
         env = VariableEnv.copy_variables(variables)
         self.an.refiner.update_variables_with_condition(env, expr.left, op == "&&")
-        b = self.evaluate_expression(expr.right, env, None, "Binary")
+        may_short = a.min_value == 0 if op == "&&" else a.max_value == 1
+        if active(expr.right):
+            b, bottom, wrote = run_tracked(self.engine, expr.right, env, "Binary")
+            if bottom and may_short:
+                self.an.refiner.update_variables_with_condition(variables, expr.left, op != "&&")
+                return BoolInterval(0, 0) if op == "&&" else BoolInterval(1, 1)
+            if wrote:
+                replace_env(variables, VariableEnv.join_variables_simple(variables, env) if may_short else env)
+        else:
+            b = self.evaluate_expression(expr.right, env, None, "Binary")
         if VariableEnv.is_interval(b) and not isinstance(b, BoolInterval):
             b = VariableEnv.convert_int_to_bool_interval(b)
         if not isinstance(b, BoolInterval):
@@ -3231,13 +3353,34 @@ class Evaluation :
             vals.update(range(b.min_value, b.max_value + 1))
         return BoolInterval(min(vals), max(vals)) if vals else BoolInterval.bottom()
 
+    def _guarded_right(self, op, a, right, variables):
+        """(2026-12-17, C-42) 왼쪽(값 a)을 이미 실행한 `A && B`·`A || B` 의 B — 단락이면 실행하지 않고, 실행됐을 수도 아닐 수도 있으면
+        쓰기를 합친다. 쓰기도 ⊥ 도 없으면 예전과 같다."""
+        if not isinstance(a, BoolInterval) or a.is_bottom() or self.engine._is_bottom_env(variables):
+            return self.evaluate_expression(right, variables, None, "Binary")
+        s = 0 if op == "&&" else 1
+        if a.min_value == a.max_value == s:
+            return BoolInterval(s, s)
+        may_short = a.min_value <= s <= a.max_value
+        pre = VariableEnv.copy_variables(variables)
+        b, bottom, wrote = run_tracked(self.engine, right, variables, "Binary")
+        if bottom and may_short:
+            replace_env(variables, pre)
+            return BoolInterval(s, s)
+        if wrote and may_short:
+            replace_env(variables, VariableEnv.join_variables_simple(pre, variables))
+        return b
+
     def evaluate_binary_operator(self, expr, variables, callerObject=None, callerContext=None):
         if expr.operator in ("&&", "||"):
             sc = self._short_circuit(expr, variables)
             if sc is not None:
                 return sc
         leftInterval = self.evaluate_expression(expr.left, variables, None, "Binary")
-        rightInterval = self.evaluate_expression(expr.right, variables, None, "Binary")
+        if expr.operator in ("&&", "||") and active(expr.right):
+            rightInterval = self._guarded_right(expr.operator, leftInterval, expr.right, variables)
+        else:
+            rightInterval = self.evaluate_expression(expr.right, variables, None, "Binary")
         operator = expr.operator
 
         result = None
@@ -3558,7 +3701,71 @@ class Evaluation :
 
         raise ValueError(f"abi.{member_name} is not a recognised abi function")
 
+    def _again(self, hit, variables):
+        """이미 실행한 식의 결과. 늘 되돌려진 실행이면 지금 환경도 도달하지 않는다."""
+        v, bottom = hit
+        if bottom and not self.engine._is_bottom_env(variables):
+            self.engine._set_bottom_env(variables)
+        return detached(v)
+
     def evaluate_function_call_context(self, expr, variables, callerObject=None, callerContext=None):
+        """호출식 하나. (2026-12-17 사용자 승인, DECISIONS C-43) 문장을 실행하는 중이면 같은 호출식은 한 번만 실행하고 결과를 다시 쓴다(CallOnce)."""
+        s = self._scope
+        if s is None:
+            return self._evaluate_function_call(expr, variables, callerObject, callerContext)
+        hit = s.done.get(expr.__dict__.get("_pid"))
+        if hit is not None:
+            v = self._again(hit, variables)
+            return v if callerObject is None else self._mapping_lookup_if_needed(v, callerObject)
+        if callerObject is not None:
+            return self._evaluate_function_call(expr, variables, callerObject, callerContext)
+        return self._finish(expr, variables, lambda: self._evaluate_function_call(expr, variables, callerObject, callerContext))
+
+    @staticmethod
+    def _top_value(type_name):
+        """내장 표의 타입 이름 → 그 타입의 모름."""
+        v = VariableEnv.top_from_soltype(Evaluation._elementary_type(type_name), "@builtin").value
+        if type_name in ("bytes", "string"):
+            from Utils.Helper import STR_TOP
+            return STR_TOP
+        return v
+
+    def _sends_value(self, expr, variables) -> bool:
+        """ETH 를 보낼 수 있는 호출인가 — `{value: v}`(v 가 늘 0 이면 아니다), 주소의 transfer·send, selfdestruct."""
+        fn, value = getattr(expr, "function", None), None
+        while getattr(fn, "context", None) == "FunctionCallOptionContext":
+            value = (fn.options or {}).get("value", value)
+            fn = fn.function
+        if value is None and getattr(fn, "context", None) == "MemberAccessContext" and fn.member in SENDS and len(expr.arguments or []) == 1:
+            ty = getattr(self._static_type_of(fn.base, variables), "elementaryTypeName", None) or ""
+            if ty.startswith("address") and not self.bound_to_library(fn, variables):
+                value = expr.arguments[0]
+        if value is None:
+            return getattr(fn, "context", None) == "IdentifierExpContext" and fn.identifier in ENDS
+        v = self.evaluate_expression(value, variables, None, None)
+        return not (VariableEnv.is_interval(v) and not v.is_bottom() and v.min_value == v.max_value == 0)
+
+    def _forget_balance(self, variables) -> None:
+        """(2026-12-17 사용자 승인, I68) ETH 를 보낸 뒤 이 컨트랙트의 잔고는 모름이다 — 예전엔 입력한 값 그대로였다. 얼마나 줄었는지는 계산하지 않고
+        (DECISIONS 27-46), 외부 호출이 ETH 를 보내 오는 것은 다루지 않는다(KNOWN_ISSUES I43)."""
+        if self.engine._is_bottom_env(variables):
+            return
+        old = variables.get(OWN_BALANCE)
+        new = VariableEnv.copy_single_variable(old) if old is not None else Variables(identifier=OWN_BALANCE, typeInfo=self._elementary_type("uint256"))
+        new.value = UnsignedIntegerInterval.top(256)
+        variables[OWN_BALANCE] = new
+        if self.engine._write_log is not None:
+            self.engine._write_log.add(OWN_BALANCE)
+
+    def _evaluate_function_call(self, expr, variables, callerObject=None, callerContext=None):
+        # 보내는 값은 부르기 **전에** 본다 — 호출이 그 값이 읽는 것을 바꿀 수 있다. 이미 모름이면 볼 일이 없다
+        sends = not self._get_address_this_balance(variables).is_top() and self._sends_value(expr, variables)
+        v = self._evaluate_function_call_value(expr, variables, callerObject, callerContext)
+        if sends:
+            self._forget_balance(variables)
+        return v
+
+    def _evaluate_function_call_value(self, expr, variables, callerObject=None, callerContext=None):
         # [TRACE]
         _fn = getattr(expr, 'function', None)
         _fn_ctx = getattr(_fn, 'context', None) if _fn else None
@@ -3574,6 +3781,11 @@ class Evaluation :
             # 반환 (.call()/.staticcall()이 이미 인자를 보지 않고 top을 반환하는 것과 동일한 패턴).
             if getattr(base_expr, 'identifier', None) == 'abi':
                 return self._evaluate_abi_call(expr, member_name)
+            if getattr(base_expr, "context", None) == "TypeNameExprContext":       # `bytes.concat(..)`·`string.concat(..)`
+                ty = TYPE_FUNCTIONS.get((base_expr.identifier, member_name))
+                if ty is None:
+                    raise ValueError(f"unknown function `{base_expr.identifier}.{member_name}`")
+                return self._top_value(ty)
 
             # (2026-12-16 사용자 결정 "엔진 고침", LOG_impl I-157, evaluation/SELF_CAST_CALL_DESIGN.md) 자기 캐스트 호출 `I(address(this)).f()` 는
             #   같은 인스턴스의 메시지 호출이다 — this.f() 와 같은 길(대상의 가장 파생된 f, this 프레임). 예전엔 아래 interface 호출 길로 가서
@@ -3785,6 +3997,11 @@ class Evaluation :
             raise ValueError(f"There is no function name in function call context")
 
         # 1-B) Solidity built-in 함수 처리
+        if function_name in ENDS:
+            for a in expr.arguments or []:
+                self.evaluate_expression(a, variables, None, None)
+            self.engine._end_execution(variables)
+            return None
         builtin_result = self._evaluate_builtin_function(function_name, expr, variables, callerObject)
         if builtin_result is not None:
             return builtin_result
@@ -3859,19 +4076,17 @@ class Evaluation :
         args = [self.evaluate_expression(a, variables, None, None) for a in (expr.arguments or [])]
         args += [self.evaluate_expression(a, variables, None, None) for a in (expr.named_arguments or {}).values()]
         owner_cfg = self._executing_contract_cfg()
+        refs = {}
         if getattr(ft, "functionVisibility", "internal") == "internal":
             for name, v in list(variables.items()):
                 if "." not in name and getattr(v, "scope", None) == "state" and not getattr(v, "isConstant", False) \
                         and not getattr(v, "isImmutable", False):
                     self.engine._havoc(v, owner_cfg)
-            for a in args:
-                if isinstance(a, (StructVariable, ArrayVariable, MappingVariable)):
-                    self.engine._havoc(a, owner_cfg)
+            refs = self.engine._havoc_args(self.engine._arg_places(args, [*(expr.arguments or []), *(expr.named_arguments or {}).values()], variables),
+                                                 owner_cfg, variables, f"{id(expr):x}")
         rts = list(getattr(ft, "functionReturnTypes", None) or [])
-        tops = [self._top_of_type(t, owner_cfg, f"{fp.identifier}_ret{i}") for i, t in enumerate(rts)]
-        if not tops:
-            return None
-        return self._mapping_lookup_if_needed(tops[0], callerObject) if len(tops) == 1 else tops
+        out = self.engine._summary_returns(rts, owner_cfg, fp.identifier, refs)
+        return self._mapping_lookup_if_needed(out, callerObject) if len(rts) == 1 else out
 
     def _resolve_and_call_internal(self, expr, variables, callerObject, callerContext, function_name, contract_cfg):
         """이름 호출 `f(args)` — 정적 스코프로 callee 를 찾아 공통 진입점으로 해석 (Phase 4)."""
@@ -4010,14 +4225,9 @@ class Evaluation :
                 if "." not in name and getattr(v, "scope", None) == "state" and not getattr(v, "isConstant", False) \
                         and not getattr(v, "isImmutable", False):
                     self.engine._havoc(v, owner_cfg)
-        for a in args:
-            if isinstance(a, (StructVariable, ArrayVariable, MappingVariable)):
-                self.engine._havoc(a, owner_cfg)
-        rts = self.declared_return_types(fcfg)
-        tops = [self._top_of_type(t, owner_cfg, f"{fcfg.function_name}_ret{i}") for i, t in enumerate(rts)]
-        if not tops:
-            return None
-        return tops[0] if len(tops) == 1 else tops
+        refs = self.engine._havoc_args(self.engine._arg_places(args, [*(expr.arguments or []), *(expr.named_arguments or {}).values()], variables),
+                                                 owner_cfg, variables, f"{id(expr):x}")
+        return self.engine._summary_returns(self.declared_return_types(fcfg), owner_cfg, fcfg.function_name, refs)
 
     def _ordered_call_args(self, arguments, named_arguments, param_names, variables, function_name):
         """위치 인자 + 이름 인자 → 파라미터 순서의 값 리스트 (caller env 에서 평가)."""
@@ -4094,7 +4304,7 @@ class Evaluation :
     def convert_to_uint(self, sub_val, bits):
         """명시적 변환 `uintN(x)` 의 값. (2026-12-03 사용자 승인) 원천 타입별 Solidity 규칙:
         정수 → 2의 보수 자르기(_wrap_integer_range), bool → 0/1, bytesN → 그 바이트열의 big-endian 정수값(크기가 같아야 하는 변환),
-        주소 → 160 비트 값(주소 id 불변식, §3.4 — 예약 기호 id 1·100·101 과 여러 id 는 값을 모르므로 타입 전체),
+        주소 → 160 비트 값(주소 id 불변식, §3.4 — this 의 기본 주소와 100·101, 여러 id 는 값을 모르므로 타입 전체),
         hex 문자열 리터럴 → 그 값. 그 밖의 값(동적 string 심볼 등)은 Solidity 가 허용하지 않는 변환이거나 엔진 표현 오류이므로
         명시적 예외 — 예전엔 `"symbolicUintN(..)"` 문자열을 값 자리에 돌려줘 다음 연산에서 엉뚱하게 터졌다(StringHelpers)."""
         return self._convert_to_integer(sub_val, bits, signed=False)
@@ -4128,7 +4338,7 @@ class Evaluation :
                 return mk(None, None, bits)
             ids = list(getattr(sub_val, "ids", None) or [])
             if (not getattr(sub_val, "is_top", False) and len(ids) == 1 and isinstance(ids[0], int)
-                    and ids[0] not in (1, 100, 101) and ids[0] >= 0):
+                    and ids[0] not in (THIS_ADDRESS, 100, 101) and ids[0] >= 0):
                 return rng(ids[0], ids[0])
             return full()
         if isinstance(sub_val, bool):
@@ -4324,36 +4534,17 @@ class Evaluation :
                 from Utils.Keccak import keccak256 as _k
                 return self._mapping_lookup_if_needed(BytesSet(values={int.from_bytes(_k(raw), "big")}, byte_size=32),
                                                       callerObject)
-        # keccak256, sha256, blockhash → bytes32 ⊤, ripemd160 → bytes20 ⊤ — (2026-12-03 사용자 승인) Solidity 반환 타입대로. 예전엔 uint ⊤ 를
-        #   돌려줘 bytes32 변수와 합류할 때 값 종류가 어긋났다(get_deposit_root `node = sha256(..)`).
-        if function_name in ("keccak256", "sha256", "ripemd160", "blockhash"):
-            return self._mapping_lookup_if_needed(BytesSet.top(20 if function_name == "ripemd160" else 32), callerObject)
-
-        # ecrecover → TOP (address)
-        if function_name == "ecrecover":
-            return self._mapping_lookup_if_needed(AddressSet.top(), callerObject)
-
-        # gasleft → TOP (uint256)
-        if function_name == "gasleft":
-            return self._mapping_lookup_if_needed(UnsignedIntegerInterval.top(), callerObject)
+        # 그 밖의 내장 함수 = 선언된 반환 타입의 모름(Domain/Builtins)
+        ty = FUNCTIONS.get(function_name)
+        if ty is not None:
+            return self._mapping_lookup_if_needed(self._top_value(ty), callerObject)
 
         return None  # built-in이 아님
 
     def _get_address_this_balance(self, variables):
-        """GlobalVar에서 address(this).balance 값을 조회. 없으면 None."""
-        gv_name = "address(this).balance"
-        # 1) variables(함수 env)에 있는지
-        if gv_name in variables:
-            v = variables[gv_name]
-            return v.value if hasattr(v, "value") else v
-        # 2) contract globals에 있는지
-        contract_name = self.an.current_target_contract
-        if contract_name and contract_name in self.an.contract_cfgs:
-            cfg = self.an.contract_cfgs[contract_name]
-            if gv_name in cfg.globals:
-                g = cfg.globals[gv_name]
-                return g.value
-        return None
+        """이 컨트랙트의 잔고 — 함수 환경의 전역 값(입력이 없으면 모름)."""
+        v = variables.get(OWN_BALANCE)
+        return v.value if v is not None else UnsignedIntegerInterval.top(256)
 
     def convert_to_bool(self, sub_val):
         """
@@ -4496,7 +4687,7 @@ class Evaluation :
 
             # "this" → 현재 컨트랙트 주소
             if isinstance(sub_val, str) and sub_val == "this":
-                return self.an.addr_mgr.make_symbolic_address(1, "this")
+                return self.an.addr_mgr.make_symbolic_address(THIS_ADDRESS, "this")
 
         # 기타 경우 → Top
         return AddressSet.top()

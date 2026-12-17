@@ -8,7 +8,7 @@
   run_iq.py selfcheck --out DIR CASES...   감싸지 않은 실행과 record·count 실행의 결과가 같은지(식별자 정규화 뒤 해시)
   공통: --widths 0,1,…(기본 = 케이스가 정한 폭) --defs 파일(definition_id 목록만) --timeout 초 --resume(이미 있는 행은 건너뜀)
 
-출력: DIR/rows.jsonl(한 실행 한 줄), record 는 DIR/full/<sha1>_w<폭>.json.gz. 있는 rows.jsonl 은 --resume 없이는 덮거나 잇지 않는다."""
+출력: DIR/rows.jsonl(한 실행 한 줄), record 는 DIR/full/<sha1>_w<폭>.json.gz(result·ret·tops, 실제 값과 견줄 exit·inputs — common.exit_values·slots_of). 있는 rows.jsonl 은 --resume 없이는 덮거나 잇지 않는다."""
 import argparse, dataclasses, gzip, json, os, pathlib, subprocess, sys, threading, time
 
 T_ENTER = time.time()                                 # 이 프로세스가 파이썬 코드를 시작한 때
@@ -57,6 +57,7 @@ def _worker(mode, path, w, out):
                     last[0] = time.perf_counter()
         with M.Patches() as ps:
             tap = M.ReturnTap(ps) if mode == "record" else None
+            held = M.HeldTap(ps) if mode == "record" else None
             cnt = M.Counters(ps) if mode == "count" else None
             with M.quiet():
                 s, f, st = M.open_session(case, lap_time if mode == "time" else lap)
@@ -79,6 +80,9 @@ def _worker(mode, path, w, out):
             res = _asdict(ev)
             row.update(M.capture_facts(s._ca))
             row["canon"] = M.canon_sha(res)
+            if os.environ.get("IQ_KEEP"):             # selfcheck — 다를 때 어디가 다른지 보려고 정규화한 글을 남긴다
+                with gzip.open(os.environ["IQ_KEEP"], "wt", encoding="utf-8") as g:
+                    g.write(M.canon_text(res))
             if cnt is not None:
                 row.update(cnt.result())
             if tap is not None:
@@ -86,9 +90,10 @@ def _worker(mode, path, w, out):
                 if tap.seen != 1:
                     raise RuntimeError("return tap: target interpreted %d times" % tap.seen)
                 full = {"case_id": case["case_id"], "file": str(path), "w": w, "result": res,
-                        "ret": M.flat_return(s, tap.value, fr),
+                        "ret": M.flat_return(s, tap.value, fr), "exit": M.exit_values(s, fr, tap.value), "inputs": M.slots_of(s, st, vals),
                         "tops": {n.uid: {"in": (M.env_tops(n, n.in_variables) if n.in_variables is not None else None),
                                          "out": M.env_tops(n, n.variables)} for n in fr.graph.nodes() if n.variables}}
+                row["held"] = held.result()           # 호출이 든 대입의 쓰기가 사라졌나·같은 호출을 되풀이했나(I53)
                 with gzip.open(pathlib.Path(out) / "full" / M.out_name(case["case_id"], w), "wt", encoding="utf-8") as g:
                     json.dump(full, g, ensure_ascii=False)
         row["status"] = "ok"
@@ -181,7 +186,10 @@ def main():
                 for mode, rep in jobs:
                     if (str(p), w, mode, rep) in done:
                         continue
-                    r = _spawn(mode, p, w, out, a.timeout or HARD_LIMIT[mode])
+                    keep = out / "canon" / ("%s_%s.gz" % (M.out_name(case["case_id"], w), mode))
+                    if a.mode == "selfcheck":
+                        keep.parent.mkdir(exist_ok=True)
+                    r = _spawn(mode, p, w, out, a.timeout or HARD_LIMIT[mode], {"IQ_KEEP": str(keep)} if a.mode == "selfcheck" else None)
                     r["rep"] = rep
                     rows.append(r)
                     log.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -190,6 +198,11 @@ def main():
                     sig = {(r["status"], r.get("canon"), r.get("error_type")) for r in rows}
                     bad += len(sig) != 1
                     print("%s w%d %s" % (case["case_id"], w, "same" if len(sig) == 1 else "DIFF %s" % sorted(map(str, sig))), flush=True)
+                    kept = [gzip.open(out / "canon" / ("%s_%s.gz" % (M.out_name(case["case_id"], w), m)), "rt", encoding="utf-8").read()
+                            for m, _ in jobs if (out / "canon" / ("%s_%s.gz" % (M.out_name(case["case_id"], w), m))).exists()]
+                    for m, t in zip([m for m, _ in jobs][1:], kept[1:]) if len(sig) != 1 else ():
+                        for d in M.first_diffs(kept[0], t):
+                            print("   plain ↔ %s: %s" % (m, json.dumps(d, ensure_ascii=False)), flush=True)
     if a.mode == "selfcheck":
         print("selfcheck:", "ALL SAME" if not bad else "DIFF %d" % bad)
         sys.exit(bool(bad))

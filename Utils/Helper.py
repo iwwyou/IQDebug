@@ -359,6 +359,12 @@ class VariableEnv:
 
     # ─────────────────────────────────────────── join / widen / narrow
     @staticmethod
+    def joinable(a, b) -> bool:
+        """두 값(변수 객체가 아닌 값)을 합칠 수 있는가 — 종류가 같고 값 도메인이거나 둘 다 글. (2026-12-17, KNOWN_ISSUES I63) `hasattr(a, "join")`
+        만 보면 파이썬 문자열도 통과해 str.join 이 글자 사이에 끼워 넣은 엉뚱한 글을 만든다."""
+        return type(a) is type(b) and (isinstance(a, str) or (hasattr(a, "join") and not isinstance(a, (list, tuple))))
+
+    @staticmethod
     def _merge_values(v1: Any, v2: Any, mode: str = "join") -> Any:
 
         def _should_widen(val):  # 작은 헬퍼
@@ -422,7 +428,7 @@ class VariableEnv:
         if isinstance(v1, ArrayVariable):
             #   (희소 배열) 키 합집합에서 Read₁(k) ⊔ Read₂(k) — 한쪽에 구체화되지 않은 원소는 그쪽 D(summary)에서 만든다.
             new_arr = copy.copy(v1)
-            new_arr.elements = {k: VariableEnv._merge_values(v1.read_element(k), v2.read_element(k), mode)
+            new_arr.elements = {k: VariableEnv._merge_element(v1, v2, k, mode)
                                 for k in sorted(set(v1.elements) | set(v2.elements))}
             new_arr.sym_cells, new_arr.sym = VariableEnv._merge_sym_cells(v1, v2, v1.sym_cells, v2.sym_cells, mode)
             new_arr.summary = VariableEnv._merge_summary(v1, v2, mode)
@@ -437,7 +443,7 @@ class VariableEnv:
         if isinstance(v1, StructVariable):
             new_st = copy.copy(v1)
             new_st.members = {}
-            for m in v1.members.keys() | v2.members.keys():
+            for m in [*v1.members, *(x for x in v2.members if x not in v1.members)]:      # 정해진 순서(집합은 해시 시드마다 다르다)
                 if m in v1.members and m in v2.members:
                     new_st.members[m] = VariableEnv._merge_values(v1.members[m], v2.members[m], mode)
                 else:
@@ -478,10 +484,38 @@ class VariableEnv:
                       "vals": VariableEnv._merge_values(m1["vals"], m2["vals"], "join")}
         return cells, sym
 
+    # (2026-12-17, KNOWN_ISSUES I59) memory 배열의 길이는 만들 때 정해진다 — 길이 밖의 원소는 없으므로 합류에서 아무것도 보태지 않는다.
+    #   복합 원소(struct·배열)를 가진 memory 배열에만 쓴다: 그 원소는 참조인데 없는 원소에서는 참조를 만들 수 없다.
+    @staticmethod
+    def _fixed_refs(a) -> bool:
+        return isinstance(a, ArrayVariable) and getattr(a.typeInfo, "dataLocation", None) == "memory" and \
+            getattr(a.typeInfo.arrayBaseType, "typeCategory", None) in ("struct", "array")
+
+    @staticmethod
+    def _no_rest(a) -> bool:
+        """구체화하지 않은 원소가 하나도 없는가(길이 안의 칸이 모두 구체 칸)."""
+        from Domain.Variable import array_length
+        n = array_length(a)
+        return n.is_bottom() or (n.max_value <= len(a.elements) and all(k in a.elements for k in range(n.max_value)))
+
+    @staticmethod
+    def _merge_element(v1, v2, k, mode):
+        if VariableEnv._fixed_refs(v1) and VariableEnv._fixed_refs(v2):
+            from Domain.Variable import array_length
+            for a, b in ((v1, v2), (v2, v1)):
+                n = array_length(a)
+                if k not in a.elements and (n.is_bottom() or n.max_value <= k):
+                    return VariableEnv.copy_single_variable(b.elements[k])
+        return VariableEnv._merge_values(v1.read_element(k), v2.read_element(k), mode)
+
     @staticmethod
     def _merge_summary(c1, c2, mode):
         if c1.summary is None and c2.summary is None:
             return None
+        if VariableEnv._fixed_refs(c1) and VariableEnv._fixed_refs(c2) and (c1.summary is None or c2.summary is None):
+            a, b = (c1, c2) if c1.summary is None else (c2, c1)
+            if VariableEnv._no_rest(a):
+                return VariableEnv.copy_single_variable(b.summary)
         a = c1.summary if c1.summary is not None else c1.fresh_default()
         b = c2.summary if c2.summary is not None else c2.fresh_default()
         return VariableEnv._merge_values(a, b, mode)

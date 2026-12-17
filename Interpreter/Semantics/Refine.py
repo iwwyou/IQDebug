@@ -11,6 +11,7 @@ from Domain.Variable import Variables
 from Domain.IR import Expression
 from Domain.AddressSet import AddressSet
 from Utils.Helper import VariableEnv
+from Interpreter.Semantics.CondExec import has_call
 
 
 class Refine:
@@ -42,6 +43,10 @@ class Refine:
         #   한쪽을 좁혀 ⊥ 가 된 뒤 나머지를 계속 좁히다 ⊥ index 로 터졌다(MinHeap `i < size && heap[i] != v`).
         if VariableEnv.is_bottom_env(variables):
             return
+        # (2026-12-17 사용자 승인, DECISIONS C-42) 좁히기는 확인용 계산이다 — 그 안의 호출은 기록하지 않는다(Step Into 는 한 번 실행한 것만)
+        if getattr(self.an, "_capture_debug_fcfg", False) and has_call(condition_expr):
+            with self.an.engine._no_callee_capture():
+                return self.update_variables_with_condition(variables, condition_expr, is_true_branch)
         if self._is_read_only_expr(condition_expr, variables): return
 
         # 1) condition_expr.operator 파악

@@ -484,9 +484,9 @@ class EnhancedSolidityVisitor(SolidityVisitor):
             param_list = self.visitParameterList(ctx.parameterList())
             # list[tuple[SolType, name]] → dict[name, SolType]
             parameters = {}
-            for sol_type, param_name in param_list:
-                if param_name:
-                    parameters[param_name] = sol_type
+            from Analyzer.StaticCFGFactory import param_name as slot_name
+            for i, (sol_type, param_name) in enumerate(param_list):
+                parameters[slot_name(param_name, i)] = sol_type
 
         self.contract_analyzer.process_modifier_definition(modifier_name, parameters)
 
@@ -1000,19 +1000,16 @@ class EnhancedSolidityVisitor(SolidityVisitor):
         right = ctx.intentMemberName().getText() if ctx.intentMemberName() else None
         gname = f"{left}.{right}" if right else left
 
-        valid = {
-            "block.basefee", "block.blobbasefee", "block.chainid", "block.coinbase",
-            "block.difficulty", "block.gaslimit", "block.number", "block.prevrandao",
-            "block.timestamp", "msg.sender", "msg.value", "tx.gasprice", "tx.origin"
-        }
-        if gname not in valid:
+        from Domain.Builtins import GLOBALS
+        ty = GLOBALS.get(gname)                 # 정수·주소만 입력할 수 있다(msg.data·msg.sig 는 아니다)
+        if ty is None or not ty.startswith(("uint", "address")):
             raise ValueError(f"invalid global '{gname}'")
 
         value = self._parse_debug_value(ctx.debugValue())
 
         # elementary 타입 정보
-        is_addr = gname in {"block.coinbase", "msg.sender", "tx.origin"}
-        bit_len = 160 if is_addr else 256
+        is_addr = ty == "address"
+        bit_len = 160 if is_addr else int(ty[4:])
         st = SolType()
         st.typeCategory = "elementary"
         st.elementaryTypeName = "address" if is_addr else "uint"
