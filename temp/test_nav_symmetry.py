@@ -78,6 +78,11 @@ class NG:
         env = n.in_state if n.in_state else n.state
         return any(BOTTOM in v for v in env.values())
 
+    @staticmethod
+    def ends_here(n):
+        """실행하면 늘 되돌려지는 지점 — 실행한 직후의 상태가 ⊥ (navGraph.ts `endsHere`, 2026-12-18)."""
+        return any(BOTTOM in v for v in n.state.values())
+
     def is_collapsed_join(self, n):
         if not has(n, "merge"):
             return False
@@ -150,7 +155,7 @@ class NG:
         for n in self.cfg.nodes:
             if n.id != self.cfg.entry and not self.is_landable(n):
                 continue
-            if n.id != self.cfg.entry and self.is_dead(n.id):
+            if n.id != self.cfg.entry and (self.is_dead(n.id) or self.ends_here(n)):
                 continue
             if is_loop_head(n):
                 le = self._loop_exit_edges(n)

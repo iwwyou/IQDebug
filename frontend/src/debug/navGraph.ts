@@ -59,6 +59,9 @@ export function isDead(cfg: CFG, id: string | undefined): boolean {
   return Object.values(env).some((v) => v.includes('⊥'))
 }
 
+/** 이 지점을 실행하면 늘 되돌려지는가 — 실행한 직후의 상태가 ⊥ (늘 되돌리는 호출이 든 문장 등). 다른 길로 함수 끝이 살아 있어도 이 지점에서는 갈 곳이 없다. */
+export const endsHere = (n: CFGNode | undefined): boolean => !!n && Object.values(n.state).some((v) => v.includes('⊥'))
+
 /** 루프 헤더의 forward 는 loop exit(false) 하나뿐 — 루프 본문에 들어가지 않는다. */
 function fwdEdges(cfg: CFG, id: string): CFGEdge[] {
   const ix = navIndex(cfg)
@@ -163,7 +166,7 @@ export function navEdges(cfg: CFG): NavEdge[] {
   const ix = navIndex(cfg)
   for (const n of cfg.nodes) {
     if (n.id !== cfg.entry && !isLandable(cfg, n)) continue
-    if (n.id !== cfg.entry && isDead(cfg, n.id)) continue
+    if (n.id !== cfg.entry && (isDead(cfg, n.id) || endsHere(n))) continue     // (2026-12-18 사용자 결정) 늘 되돌리는 return 에서 ⊥ 인 함수 끝으로 가지 않는다
     if (isLoopHead(n)) {
       const le = loopExitEdges(cfg, n)
       if (le) { es.push(...le); continue }   // 요약이 있으면 그것이 유일한 출구 정의

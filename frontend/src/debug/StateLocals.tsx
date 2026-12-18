@@ -110,6 +110,14 @@ export default function StateLocals({ nav, result }: { nav: NavState; result: An
       {stateNote && <div className="state-note">{stateNote}</div>}
       {unreachableNote && <div className="state-note" style={{ color: '#d16969' }}>{unreachableNote}</div>}
       {nav.message && <div className="state-note" style={{ color: '#c98a3a' }}>{nav.message}</div>}
+      {nav.reverts.some((r) => r.go) && (
+        <div className="state-note">
+          되돌려진 자리로 가기:{' '}
+          {nav.reverts.map((r, i) => r.go && (
+            <button key={i} className="spec-btn" onClick={() => nav.goToRevert(i)}>{r.label}</button>
+          ))}
+        </div>
+      )}
       {flags.length > 0 && (
         <div style={{ fontSize: 11, color: '#c586c0', marginBottom: 6 }}>{flags.join(', ')}</div>
       )}

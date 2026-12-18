@@ -13,6 +13,7 @@
 //   · Step Into: 엔진 평가 순서대로 — 같은 노드에서 Into 를 반복하면 다음 callee 로 들어간다. 외부 호출과 반복문(본문·헤더)의 호출에는 들어가지 않는다.
 //   · Continue: callee 안의 breakpoint 까지 내려간다. breakpoint 키 = (소스 파일, 줄) (U6) — 그 줄의 착지 노드 모두에서 멈춘다.
 //     feasible 분기 여러 개에 서로 다른 breakpoint 가 있으면 분기점에서 멈추고 고르게 한다(U2).
+//   · 늘 되돌리는 지점에서는 Step Forward 가 움직이지 않고 되돌림의 자리를 보인다. 누르면 그 자리로 간다.
 //   · 루프 본문 줄에는 breakpoint 를 걸 수 없다(U5). Step Over Branch 는 이번 범위에서 제외(F3).
 //
 // (2026-11-30 B1) 연산의 의미론은 순수 모듈 `navCore.ts`(설정 C → C')로 옮겼다. 이 훅은 설정 하나를 React
@@ -44,6 +45,8 @@ export interface NavState {
   activeCfg: CFG
   /** 커서 노드의 호출 목록(실행 순서). */
   calls: CalleeRef[]
+  /** 여기서 늘 되돌려질 때 되돌림의 자리들 — `go` 가 있으면 눌러서 갈 수 있다. */
+  reverts: N.RevertSite[]
   /** 지금 보이는 파일 = 커서 노드의 파일 ('' 편집 중 파일, `dep:<컨트랙트>`). 다른 파일 modifier 본문이면 그 파일. */
   fileKey: string
   /** 지금 보이는 파일의 breakpoint 줄. */
@@ -63,6 +66,7 @@ export interface NavState {
   nextBreakpoint: () => void
   nextIntent: () => void
   prevIntent: () => void
+  goToRevert: (i: number) => void
   restart: () => void
   jumpToLine: (line: number) => void
   toggleBreakpoint: (line: number) => void
@@ -106,6 +110,7 @@ export function useNavigation(result: AnalysisResult | undefined): NavState {
     stack: c.stack,
     activeCfg: v.activeCfg,
     calls: v.calls,
+    reverts: v.reverts,
     fileKey: v.fileKey,
     breakpoints: v.breakpoints,
     lineOf: (id) => {
@@ -125,6 +130,7 @@ export function useNavigation(result: AnalysisResult | undefined): NavState {
     nextBreakpoint: () => apply(N.nextBreakpoint),
     nextIntent: () => apply(N.nextIntent),
     prevIntent: () => apply(N.prevIntent),
+    goToRevert: (i) => apply((x, y) => N.goToRevert(x, y, i)),
     restart: () => apply(N.restart),
     jumpToLine: (line) => apply((x, y) => N.jumpToLine(x, y, line)),
     toggleBreakpoint: (line) => apply((x, y) => N.toggleBreakpoint(x, y, line)),

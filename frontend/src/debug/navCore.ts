@@ -12,7 +12,7 @@
 // 이 파일은 Node 의 type stripping 으로 바로 실행되므로 지울 수 있는 TS 문법만 쓰고, 값 import 는 `.ts` 확장자를 붙인다.
 
 import type { AnalysisResult, CalleeRef, CFG, CFGNode } from '../types/result'
-import { anchorsAt, backwardCands, firstLanding, forwardCands, has, headerParts, isDead, isLandable, isLoopHead, navIndex, nodeFileKey } from './navGraph.ts'
+import { anchorsAt, backwardCands, endsHere, firstLanding, forwardCands, has, headerParts, isDead, isLandable, isLoopHead, navIndex, nodeFileKey } from './navGraph.ts'
 
 // ★ N4. 호출 스택 한 칸. `cfgKey === null` 이 타겟 함수 프레임이다.
 //   callee 프레임은 `result.callees[cfgKey]` 의 CFG 위에서 움직인다.
@@ -130,6 +130,8 @@ export interface NavView {
   activeCfg: CFG
   /** 커서 노드의 호출 목록(실행 순서) — 들어가지 않는 것은 이유가 붙는다. */
   calls: CalleeRef[]
+  /** 이 지점에서 더 갈 수 없을 때, 여기서 시작한 되돌림의 자리들(실행 순서). */
+  reverts: RevertSite[]
   /** 지금 보이는 파일 = 커서 노드의 파일 (다른 파일 modifier 본문이면 그 파일). */
   fileKey: string
   /** 지금 보이는 파일의 breakpoint 줄. */
@@ -160,11 +162,88 @@ export function view(ctx: NavCtx, c: Config): NavView {
     node,
     activeCfg,
     calls: callsAt(activeCfg, node),
+    reverts: node && cursor !== activeCfg.exit && !isDead(activeCfg, cursor) && forwardCands(activeCfg, cursor).length === 0 ? revertsFrom(ctx, top?.cfgKey ?? null, node) : [],
     fileKey,
     breakpoints,
     succCandidates: fc.length > 1 ? fc : [],
     predCandidates: bc.length > 1 ? bc : [],
   }
+}
+
+// ───────────────────── 늘 되돌리는 지점 (2026-12-18 사용자 결정) ─────────────────────
+//   `return _castVote(…);` 에서 부른 함수가 늘 되돌리면 Step Forward 는 커서를 옮기지 않고 어느 require·revert 에서 되돌려졌는지 보인다.
+//   자리는 엔진의 종료 기록(termination.sources — "<지점>" 또는 "<호출 경로>:<지점>", 실행 순서)에서 이 지점 아래의 것이다.
+export interface RevertSite {
+  /** 화면의 글 — "_castVote 273행 require", 이 지점 자신이면 "이 줄의 require" */
+  label: string
+  /** 그 자리까지의 호출 경로(지금 프레임 아래, 바깥부터)와 그 지점. 들어가지 않는 호출 안이거나 설 수 없는 지점이면 없다. */
+  go?: { keys: string[]; node: string }
+}
+
+const siteOf = (cfg: CFG, key: string): CFGNode | undefined => cfg.nodes.find((n) => n.callees?.some((r) => r.key === key))
+
+/** 루프 헤더면 본문과 헤더 줄의 지점들까지, 아니면 그 지점 하나 — 되돌림이 이 지점에서 시작했는가를 가리는 범위. */
+function ownNodes(cfg: CFG, n: CFGNode): Set<string> {
+  const own = new Set(headerParts(cfg, n).map((p) => p.id))
+  if (!isLoopHead(n)) return own
+  const ix = navIndex(cfg)
+  const todo = (ix.succ.get(n.id) ?? []).filter((e) => e.kind === 'true').map((e) => e.to)
+  while (todo.length) {
+    const id = todo.pop()!
+    if (own.has(id) || !has(ix.byId.get(id), 'loop_body')) continue
+    own.add(id)
+    for (const e of ix.succ.get(id) ?? []) todo.push(e.to)
+  }
+  return own
+}
+
+function revertsFrom(ctx: NavCtx, frameKey: string | null, at: CFGNode): RevertSite[] {
+  const callees = ctx.result?.callees ?? {}
+  const frameCfg = cfgOf(ctx, frameKey)
+  const own = ownNodes(frameCfg, at)
+  const under = (k: string) => (frameKey === null ? true : k === frameKey || k.startsWith(`${frameKey}>`))
+  const out: RevertSite[] = []
+  for (const s of ctx.result?.termination?.sources ?? []) {
+    const key = Object.keys(callees).find((k) => s.startsWith(`${k}:`) && navIndex(callees[k]).byId.has(s.slice(k.length + 1))) ?? null
+    const cfg = cfgOf(ctx, key)
+    const n = navIndex(cfg).byId.get(key === null ? s : s.slice(key.length + 1))
+    if (!n || (key === null ? frameKey !== null : !under(key))) continue
+    const kind = n.cond_type ?? 'revert'
+    if (key === frameKey) {
+      if (own.has(n.id)) out.push({ label: n.id === at.id ? `이 줄의 ${kind}` : `${n.display_line}행 ${kind}` })
+      continue
+    }
+    // 지금 프레임에서 그 자리까지의 호출들, 바깥부터
+    const keys = Object.keys(callees).filter((k) => k !== frameKey && under(k) && (k === key || key!.startsWith(`${k}>`))).sort((a, b) => a.length - b.length)
+    const first = siteOf(frameCfg, keys[0])
+    if (!first || !own.has(first.id)) continue
+    let cur = frameCfg
+    let enter = isLandable(cfg, n)
+    for (const k of keys) {
+      const site = siteOf(cur, k)
+      enter = enter && isLandable(cur, site) && enterableRefs(ctx, cur, site).some((r) => r.key === k)
+      cur = cfgOf(ctx, k)
+    }
+    const ref = siteOf(cfgOf(ctx, keys.length > 1 ? keys[keys.length - 2] : frameKey), key!)!.callees!.find((r) => r.key === key)!
+    out.push({ label: `${ref.name ?? ref.label} ${n.display_line}행 ${kind}`, go: enter ? { keys, node: n.id } : undefined })
+  }
+  return out
+}
+
+/** 되돌림의 자리로 간다 — Step Into 로 들어간 것과 같은 프레임(부른 지점, 다음 호출 번호)을 쌓는다. 갈 수 없는 자리면 그대로. */
+export function goToRevert(ctx: NavCtx, c: Config, i: number): Config {
+  const go = view(ctx, c).reverts[i]?.go
+  if (!go) return c
+  const stack = c.stack.slice()
+  go.keys.forEach((k, d) => {
+    const top = stack[stack.length - 1]
+    const cfg = cfgOf(ctx, top.cfgKey)
+    const site = d === 0 ? navIndex(cfg).byId.get(top.node)! : siteOf(cfg, k)!
+    const idx = enterableRefs(ctx, cfg, site).findIndex((r) => r.key === k)
+    stack[stack.length - 1] = { ...top, node: site.id, calleeIdx: idx + 1 }
+    stack.push(calleeFrame(ctx, enterableRefs(ctx, cfg, site)[idx], d === go.keys.length - 1 ? go.node : cfgOf(ctx, k).entry))
+  })
+  return cleared({ ...c, stack })
 }
 
 // ───────────────────── 결과가 바뀔 때 ─────────────────────
@@ -194,10 +273,14 @@ export function onStructureChange(ctx: NavCtx, c: Config): Config {
 //   분기마다 feasible 경로가 몇 개인지가 매번 드러난다 — 추상 디버거에서는 비용이 아니라
 //   정보다(구체 실행은 한쪽만 일어나니 애초에 질문이 성립하지 않는다).
 export function stepForward(ctx: NavCtx, c: Config): Config {
-  const { activeCfg, cursor } = view(ctx, c)
+  const { activeCfg, cursor, node, reverts } = view(ctx, c)
   const cands = forwardCands(activeCfg, cursor)
   if (cands.length === 0) {
-    if (cursor !== activeCfg.exit) return withMsg(c, '이후 모든 경로가 도달 불가(⊥)입니다.')
+    if (cursor !== activeCfg.exit)
+      return withMsg(c, isDead(activeCfg, cursor) ? '도달 불가(⊥)인 지점입니다.'
+        : reverts.length > 0 ? `여기서 항상 되돌려집니다 — ${reverts.map((r) => r.label).join(', ')}`
+          : endsHere(node) ? '여기서 항상 되돌려집니다. 코드에 적힌 require·revert 때문은 아닙니다(산술 넘침, 0 으로 나누기, 배열 범위 등).'
+            : '이후 모든 경로가 도달 불가(⊥)입니다.')
     if (c.stack.length <= 1) return withMsg(c, '함수 끝입니다.')
     // (2026-12-18 사용자 결정) 불린 함수의 끝에서는 부른 자리로 돌아간다 — Step Out 과 같다(부모의 node·calleeIdx 유지). 끝이 ⊥ 이면 돌아가는 실행이 없다.
     return isDead(activeCfg, cursor) ? withMsg(c, '함수 끝입니다. 이 호출은 정상으로 끝나지 않아 부른 자리로 돌아가지 않습니다.') : stepOut(ctx, c)

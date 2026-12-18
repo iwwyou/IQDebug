@@ -449,3 +449,58 @@ test('불린 함수의 끝에서 Step Forward 는 부른 자리로 돌아간다'
   assert.deepEqual([cur(dead, stay), depth(stay)], ['KX', 2])
   assert.match(stay.msg, /돌아가지 않습니다/)
 })
+
+// (2026-12-18 사용자 결정) 늘 되돌리는 지점 — GovernorAlpha.castVote 의 `return _castVote(…);`. 커서는 그대로 두고 되돌림의 자리를 보이며, 누르면 Step Into 로 들어간 것과 같은 프레임으로 간다.
+test('늘 되돌리는 지점에서 Step Forward 는 멈추고 되돌림의 자리로 갈 수 있다', () => {
+  const V = '_castVote'
+  const ref1 = (key: string, name: string) => ({ ...ref, key, label: `C.${name}`, contract: 'C', name })
+  // f: 2행 if → 3행 return g(id()) (늘 되돌림) / 5행 return 1 → EXIT 는 살아 있다
+  const outDead = (n: ReturnType<typeof node>) => Object.assign(n, { state: { x: '⊥' } })
+  const ok = { entry: 'iE', exit: 'iX', nodes: [node({ id: 'iE', line: -1 }), node({ id: 'i1', line: 30 }), node({ id: 'iX', line: 31, flags: ['exit'] })], edges: [edge('iE', 'i1'), edge('i1', 'iX')] }
+  const g = { entry: 'gE', exit: 'gX', nodes: [node({ id: 'gE', line: -1 }), node({ id: 'g1', line: 10, flags: ['condition'], cond: 'require' }),
+    node({ id: 'gt', line: 10, flags: ['branch_then'] }), outDead(node({ id: 'g2', line: 11, callees: [ref1('a#1#C.g>g2#0#C.h', 'h')] })), node({ id: 'gX', line: 12, flags: ['exit'], dead: true })],
+    edges: [edge('gE', 'g1'), edge('g1', 'gt', 'true'), edge('gt', 'g2'), edge('g2', 'gX')] }
+  // h: 반복문 안의 p(), 그리고 반복문 뒤의 revert
+  const h = { entry: 'hE', exit: 'hX', nodes: [node({ id: 'hE', line: -1 }), node({ id: 'hh', line: 20, flags: ['condition'], cond: 'while' }),
+    node({ id: 'hb', line: 21, flags: ['loop_body'], callees: [ref1('a#1#C.g>g2#0#C.h>hb#0#C.p', 'p')] }), node({ id: 'hl', line: 22, flags: ['loop_exit'] }), node({ id: 'm#0:hr', line: 23 }), node({ id: 'hX', line: 24, flags: ['exit'], dead: true })],
+    edges: [edge('hE', 'hh'), edge('hh', 'hb', 'true'), edge('hb', 'hh', 'back_edge'), edge('hh', 'hl', 'false'), edge('hl', 'm#0:hr')] }
+  const p = { entry: 'pE', exit: 'pX', nodes: [node({ id: 'pE', line: -1 }), node({ id: 'p1', line: 40, flags: ['condition'], cond: 'require' }), node({ id: 'pX', line: 41, flags: ['exit'] })], edges: [edge('pE', 'p1'), edge('p1', 'pX', 'true')] }
+  const f = { entry: 'E', exit: 'X', return_exit: 'R', nodes: [node({ id: 'E', line: -1 }), node({ id: 'c', line: 2, flags: ['condition'], cond: 'if' }), node({ id: 'ct', line: 2, flags: ['branch_then'] }),
+    outDead(node({ id: 'a', line: 3, callees: [ref1('a#0#C.id', 'id'), { ...ref1('a#1#C.g', V) }] })), node({ id: 'cf', line: 4, flags: ['branch_else'] }), node({ id: 'b', line: 5 }),
+    node({ id: 'R', line: -1, flags: ['exit'] }), node({ id: 'X', line: 6, flags: ['exit'] })],
+    edges: [edge('E', 'c'), edge('c', 'ct', 'true'), edge('c', 'cf', 'false'), edge('ct', 'a'), edge('cf', 'b'), edge('a', 'R'), edge('b', 'R')] }
+  const K = 'a#1#C.g', KH = `${K}>g2#0#C.h`, KP = `${KH}>hb#0#C.p`
+  const ctx = ctxOf(f)
+  const term = (sources: string[]) => ({ mode: 'both', normal_exit: true, revert_reach: true, sources, unknown: [], tags: [], scope: '' })
+  Object.assign(ctx.result!, { callees: { 'a#0#C.id': ok, [K]: g, [KH]: h, [KP]: p }, termination: term(['zz', `${K}:g1`, `${KP}:p1`, `${KH}:m#0:hr`]) })
+  const atA = N.selectSuccessor(ctx, N.stepForward(ctx, start(ctx)), 'a')
+  assert.equal(cur(ctx, atA), 'a')
+  assert.deepEqual(forwardCands(f as never, 'a'), [])                       // ⊥ 로 끝나는 return 에서 함수 끝으로 가지 않는다
+  assert.deepEqual(forwardCands(f as never, 'b'), ['X'])
+  const sf = N.stepForward(ctx, atA)
+  assert.deepEqual(sf.stack, atA.stack)                                       // 커서도 스택도 그대로
+  assert.equal(sf.msg, '여기서 항상 되돌려집니다 — _castVote 10행 require, p 40행 require, h 23행 revert')
+  const rs = N.view(ctx, sf).reverts
+  assert.deepEqual(rs.map((r) => !!r.go), [true, false, true])               // 반복문 안의 호출은 이름과 줄만
+  assert.equal(N.goToRevert(ctx, sf, 1), sf)
+  // 바로 아래 — Step Into 두 번째(id 다음)로 들어가 그 지점에 선 것과 같다
+  const go0 = N.goToRevert(ctx, sf, 0)
+  const byHand = N.stepInto(ctx, N.stepOut(ctx, N.stepInto(ctx, atA)))
+  assert.deepEqual(go0.stack, byHand.stack)
+  assert.equal(cur(ctx, go0), 'g1')
+  // 두 단계 아래
+  const go2 = N.goToRevert(ctx, sf, 2)
+  assert.deepEqual(go2.stack.map((x) => [x.node, x.calleeIdx]), [['a', 2], ['g2', 1], ['m#0:hr', 0]])
+  assert.deepEqual(N.stepOut(ctx, N.stepOut(ctx, go2)).stack, [{ ...atA.stack[0], calleeIdx: 2 }])
+  // 불린 함수 안에서도 같다 — 자리는 그 프레임 아래의 것만
+  const inG = N.stepForward(ctx, go0)
+  assert.equal(cur(ctx, inG), 'g2')
+  assert.equal(N.stepForward(ctx, inG).msg, '여기서 항상 되돌려집니다 — p 40행 require, h 23행 revert')
+  // revert 문 자신
+  assert.equal(N.stepForward(ctx, go2).msg, '여기서 항상 되돌려집니다 — 이 줄의 revert')
+  // 적힌 자리가 없으면 그렇게 말한다, 종료 기록이 없어도(옛 결과) 멈추기만 한다
+  Object.assign(ctx.result!, { termination: term([]) })
+  assert.match(N.stepForward(ctx, atA).msg, /require·revert 때문은 아닙니다/)
+  Object.assign(ctx.result!, { termination: null })
+  assert.equal(cur(ctx, N.stepForward(ctx, atA)), 'a')
+})
