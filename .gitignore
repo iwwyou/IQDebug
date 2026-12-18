@@ -101,3 +101,10 @@ evaluation/baselines/harness/results/exec/confirm_v1.log
 evaluation/baselines/full/
 evaluation/baselines/harness/results/exec/full_v1_*.log
 evaluation/baselines/harness/results/exec/full_v1_*.meta.json
+
+# 다시 만든 입력(full_v18)과 첫 실험 정리 — full/ 과 같은 까닭으로 실험이 끝날 때까지 추적하지 않는다 (2026-12-18, 검증 세션)
+evaluation/baselines/full_v18/
+evaluation/baselines/full_v18_one/
+evaluation/baselines/first_experiment/
+evaluation/baselines/FIRST_EXPERIMENT_RESULTS.md
+evaluation/baselines/HARNESS_STEPS_AND_STOP_CAUSES.md

@@ -238,7 +238,7 @@ storage 위치로만 쓰이는 식(storage 참조 인자·포인터 초기화식
    (baseline 은 빈 값 — 이번 판 범위 밖).
 4. **동적 배열** = 원소 3 개(길이 3 — 처음·중간·끝이 모두 있게, 2026-12-01). 원소가 정수면 원소마다 범위 변수라 조합 수 (w+1)^k 가 그만큼 는다. **정적 배열**의 변수 index 슬롯 = 원소 전부(최대 8, 넘으면 나머지 `unfilled`).
 5. **mapping** — 변수 방식 슬롯(`m[x]`)은 IQDebug 에 키 그대로, baseline 경로는 index 를 진입값으로 바꾼 것.
-   변수 방식이 안 되는 슬롯(index 가 지역변수·함수 안에서 바뀜·함수 호출)은 `unfilled`. 리터럴 index 는 그대로.
+   키 그대로 적을 수 없는 슬롯(index 가 지역변수·함수 호출)은 `unfilled`(index 가 함수 안에서 바뀌는 것은 2026-12-01 부터 괜찮다; 다음 판의 구체 키 채우기는 DECISIONS 27-18). 리터럴 index 는 그대로.
 6. **storage 참조 파라미터** = 첫 후보 위치, `[]` 는 첫 힌트 이름. 힌트가 없으면 `unfilled`.
 7. **블록 문맥** — `block.timestamp` 1700000000, `block.number` 18000000, `block.chainid` 1, `msg.value` 0, 그 밖의 블록 값 1.
 8. **immutable** — 입력 슬롯이면 정수·주소 규칙 그대로. immutable 은 storage 가 아니라 배포 코드에 박히므로 그 `state` 줄에는 `storage` 대신

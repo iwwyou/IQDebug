@@ -170,9 +170,9 @@ test('Step Into / Step Out — 평가 순서대로 다음 callee, Out 은 호출
   assert.equal(N.stepInto(ctx, out).msg, '이 줄의 호출을 모두 지났습니다.')
   assert.equal(N.stepOut(ctx, s0), s0)                  // 루트에서 Out = 그대로
   const atC = N.stepForward(ctx, s0)
-  assert.equal(N.stepInto(ctx, atC).msg, '이 줄에는 들어갈 수 있는 호출이 없습니다.')
+  assert.match(N.stepInto(ctx, atC).msg, /^이 줄에는 들어가는 호출이 없습니다\. 재귀로 다시 부른 호출과 본문 없는 함수/)
   const noCallee = ctxOf(target(), { callees: false })
-  assert.match(N.stepInto(noCallee, start(noCallee)).msg, /들어갈 수 있는 호출이 없습니다/)
+  assert.match(N.stepInto(noCallee, start(noCallee)).msg, /들어가는 호출이 없습니다/)
 })
 
 test('Continue — callee 안의 breakpoint 까지 내려간다 (키 = 파일, 줄)', () => {
@@ -278,9 +278,9 @@ test('modifier — 실행 순서대로 헤더 줄을 다시 방문하고, 다른
   assert.deepEqual(seq, [['A0', ''], ['g5', 'dep:Guard'], ['A1', ''], ['b5', ''], ['g8', 'dep:Guard'], ['X', '']])
 })
 
-test('S2 (파일, 줄, modifier 호출) — 줄 기준 착지는 위치마다 하나', () => {
+test('S2 (파일, 줄, modifier 호출) — 위치마다 착지 하나, 헤더 줄에는 modifier 수만큼', () => {
   const cfg = modCfg() as never
-  assert.deepEqual(anchorsAt(cfg, '', '', 22).map((n) => n.id), ['A0'])      // 헤더 줄 = 첫 호출(함수 진입점)
+  assert.deepEqual(anchorsAt(cfg, '', '', 22).map((n) => n.id), ['A0', 'A1'])  // 헤더 줄 = modifier 호출 순서대로
   assert.deepEqual(anchorsAt(cfg, '', '', 5).map((n) => n.id), ['b5'])       // 타깃 5행
   assert.deepEqual(anchorsAt(cfg, '', 'dep:Guard', 5).map((n) => n.id), ['g5'])  // Guard.sol 5행
 })
@@ -296,12 +296,13 @@ test('breakpoint 는 (파일, 줄) — 같은 줄 번호라도 파일이 다르�
   const bpT = N.toggleBreakpoint(ctx, start(ctx), 5)
   assert.ok(bpT.bps.has(':5'))
   assert.equal(cur(ctx, N.continueRun(ctx, bpT)), 'b5')
-  // 헤더 줄 breakpoint 는 첫 호출에서 한 번만 멈춘다 — 거기서 Continue 하면 끝까지
+  // (2026-12-18 사용자 결정) 헤더 줄 breakpoint 는 그 줄의 modifier 호출 모두에서 멈춘다
   const bpH = N.toggleBreakpoint(ctx, N.stepForward(ctx, start(ctx)), 22)      // 커서 g5(Guard) 에서 토글 → Guard 22행
   assert.ok(bpH.bps.has('dep:Guard:22'))
   const bpH2 = N.toggleBreakpoint(ctx, start(ctx), 22)
   const r0 = N.restart(ctx, bpH2)
-  assert.equal(cur(ctx, N.continueRun(ctx, N.stepForward(ctx, r0))), 'X')   // A1 에서 멈추지 않는다
+  assert.equal(cur(ctx, N.continueRun(ctx, N.stepForward(ctx, r0))), 'A1')
+  assert.equal(cur(ctx, N.continueRun(ctx, N.continueRun(ctx, r0))), 'X')
   assert.equal(N.view(ctx, N.stepForward(ctx, start(ctx))).breakpoints.size, 0) // Guard 화면엔 타깃 줄 bp 가 안 보인다
 })
 
@@ -354,7 +355,7 @@ test('Into 와 Continue 는 한 노드의 호출들을 실행 순서로 지난�
 })
 
 // (2026-12-17 사용자 결정, DECISIONS C-45) `token.transfer(to, a.sub(b))` — sub 에는 들어가고, 남은 외부 호출은 이유를 말한다. 실행되지 않은 호출은 목록에 없다.
-test('Into 는 들어갈 수 없는 호출을 건너뛰고 남으면 이유를 말한다', () => {
+test('Into 는 들어가지 않는 호출을 건너뛰고 남으면 이유를 말한다', () => {
   const sub = { ...ref, key: 'sub', label: 'L.sub', contract: 'L', name: 'sub' }
   const ext = { key: '', label: 'token.transfer', enterable: false, reason: '외부 호출' }
   const h = { entry: 'sE', exit: 'sX', nodes: [node({ id: 'sE', line: -1 }), node({ id: 's', line: 20 }), node({ id: 'sX', line: 21, flags: ['exit'] })],
@@ -373,7 +374,78 @@ test('Into 는 들어갈 수 없는 호출을 건너뛰고 남으면 이유를 �
   // 실행하지 않은 오류 문구 함수는 외부 호출이라고 말하지 않는다
   const text = { key: '', label: 'C.hex', enterable: false, reason: '오류 문구를 만드는 함수라 실행하지 않음' }
   assert.equal(N.whyNotEnter(text as never), text.reason)
-  assert.equal(N.whyNotEnter(ext as never), '외부 호출이라 들어갈 수 없음')
+  assert.equal(N.whyNotEnter(ext as never), '외부 호출이라 들어가지 않음')
   const none = ctxOf(line([]))
-  assert.match(N.stepInto(none, start(none)).msg, /들어갈 수 있는 호출이 없습니다/)
+  assert.match(N.stepInto(none, start(none)).msg, /들어가는 호출이 없습니다/)
+})
+
+// (2026-12-18 사용자 결정 "반복문은 들어가지 말자. 조건식에 있더라도.") for 의 초기식·조건·증가식과 while 조건의 호출 — 이름과 이유만 보이고 Continue 도 그 안을 찾지 않는다.
+test('반복문 헤더의 호출에는 들어가지 않는다', () => {
+  const r = (key: string) => ({ ...ref, key, label: `C.${key}`, contract: 'C', name: key })
+  const h = (id: string, line: number) => ({ entry: `${id}E`, exit: `${id}X`,
+    nodes: [node({ id: `${id}E`, line: -1 }), node({ id, line }), node({ id: `${id}X`, line: line + 1, flags: ['exit'] })],
+    edges: [edge(`${id}E`, id), edge(id, `${id}X`)] })
+  // 엔진의 for: s → init → φ → cond → body → incr → φ
+  const f = { entry: 'E', exit: 'X', nodes: [node({ id: 'E', line: -1 }), node({ id: 's', line: 2, callees: [r('before')] }),
+    node({ id: 'i', line: 3, flags: ['loop_init'], callees: [r('init')] }), node({ id: 'phi', line: 3, flags: ['fixpoint_evaluation'] }),
+    node({ id: 'h', line: 3, flags: ['condition'], cond: 'for', callees: [r('cond')] }), node({ id: 'b', line: 4, flags: ['loop_body'], callees: [r('body')] }),
+    node({ id: 'inc', line: 3, flags: ['loop_incr'], callees: [r('incr')] }), node({ id: 'le', line: 5, flags: ['loop_exit'] }), node({ id: 'X', line: 6, flags: ['exit'] })],
+    edges: [edge('E', 's'), edge('s', 'i'), edge('i', 'phi'), edge('phi', 'h'), edge('h', 'b', 'true'), edge('b', 'inc'), edge('inc', 'phi', 'back_edge'),
+      edge('h', 'le', 'false'), edge('le', 'X')] }
+  const ctx = ctxOf(f)
+  Object.assign(ctx.result!, { callees: Object.fromEntries(['before', 'init', 'cond', 'body', 'incr'].map((k, i) => [k, h(k, 20 + 10 * i)])) })
+  const s = start(ctx)
+  assert.equal(depth(N.stepInto(ctx, s)), 2)                       // 반복문 앞의 호출에는 들어간다
+  const atH = N.stepForward(ctx, s)
+  assert.equal(cur(ctx, atH), 'h')
+  assert.deepEqual(N.view(ctx, atH).calls.map((c) => [c.label, c.enterable]), [['C.init', false], ['C.cond', false], ['C.incr', false]])
+  const into = N.stepInto(ctx, atH)
+  assert.equal(depth(into), 1)
+  assert.equal(into.msg, 'C.init, C.cond, C.incr — 반복문의 호출에는 들어가지 않습니다.')
+  const bps = new Set([30, 40, 50, 60].map((l) => N.bpKey('', l)))     // init·cond·body·incr 안
+  assert.equal(cur(ctx, N.continueRun(ctx, { ...s, bps })), 'X')
+  assert.equal(cur(ctx, N.continueRun(ctx, { ...s, bps: new Set([N.bpKey('', 20)]) })), 'before')
+  // while 의 조건도 같다
+  const w = loopCfg(); Object.assign(w.nodes[2], { callees: [r('cond')] })
+  const wc = ctxOf(w); Object.assign(wc.result!, { callees: { cond: h('cond', 40) } })
+  assert.match(N.stepInto(wc, N.stepForward(wc, start(wc))).msg, /^C\.cond — 반복문의 호출/)
+})
+
+// (2026-12-18 사용자 결정) 호출 깊이의 상한이 없다 — 예전엔 16 에서 말없이 멈췄다. Into 와 Continue 모두 17 단계 아래까지 간다.
+test('깊이 상한 없이 끝까지 들어간다', () => {
+  const D = 40
+  const r = (k: number) => ({ ...ref, key: `k${k}`, label: `C.f${k}`, contract: 'C', name: `f${k}` })
+  const body = (k: number) => ({ entry: `E${k}`, exit: `X${k}`,
+    nodes: [node({ id: `E${k}`, line: -1 }), node({ id: `n${k}`, line: 100 + k, callees: k < D ? [r(k + 1)] : [] }), node({ id: `X${k}`, line: 200 + k, flags: ['exit'] })],
+    edges: [edge(`E${k}`, `n${k}`), edge(`n${k}`, `X${k}`)] })
+  const ctx = ctxOf(body(0))
+  Object.assign(ctx.result!, { callees: Object.fromEntries(Array.from({ length: D }, (_, i) => [`k${i + 1}`, body(i + 1)])) })
+  let c = start(ctx)
+  for (let i = 0; i < D; i++) { c = N.stepInto(ctx, c); assert.equal(depth(c), i + 2) }
+  assert.equal(cur(ctx, c), `n${D}`)
+  for (const k of [16, 17, D]) {
+    const hit = N.continueRun(ctx, { ...start(ctx), bps: new Set([N.bpKey('', 100 + k)]) })
+    assert.deepEqual([cur(ctx, hit), depth(hit)], [`n${k}`, k + 1])
+  }
+})
+
+// (2026-12-18 사용자 결정) 불린 함수의 끝에서 Step Forward = 부른 자리로. 다음 Step Into 는 다음 호출로 간다.
+test('불린 함수의 끝에서 Step Forward 는 부른 자리로 돌아간다', () => {
+  const ctx = ctxOf(target())
+  const atEnd = run(ctx, start(ctx), N.stepInto, N.stepForward, N.stepForward)
+  assert.deepEqual([cur(ctx, atEnd), depth(atEnd)], ['KX', 2])
+  const back = N.stepForward(ctx, atEnd)
+  assert.deepEqual(back, N.stepOut(ctx, atEnd))
+  assert.deepEqual([cur(ctx, back), depth(back), back.stack[0].calleeIdx], ['n1', 1, 1])
+  assert.equal(cur(ctx, N.stepForward(ctx, back)), 'c')
+  // 대상 함수의 끝은 그대로
+  const end = N.continueRun(ctx, start(ctx))
+  assert.deepEqual([cur(ctx, end), N.stepForward(ctx, end).msg], ['X', '함수 끝입니다.'])
+  // 끝이 ⊥ 인 호출에서는 돌아가지 않는다(Jump 로 끝에 선 경우)
+  const k = callee(); Object.assign(k.nodes[3], { in_state: { x: '⊥' }, state: { x: '⊥' } })
+  const dead = ctxOf(target()); Object.assign(dead.result!, { callees: { [CALLEE_KEY]: k } })
+  const atDead = N.jumpToLine(dead, N.stepInto(dead, start(dead)), 14, 'dep:Lib')
+  const stay = N.stepForward(dead, atDead)
+  assert.deepEqual([cur(dead, stay), depth(stay)], ['KX', 2])
+  assert.match(stay.msg, /돌아가지 않습니다/)
 })

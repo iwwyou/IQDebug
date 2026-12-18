@@ -200,10 +200,11 @@ export default function DebugInputPanel({ result }: { result: AnalysisResult }) 
         인덱스가 함수 지역변수(루프 <code>i</code> 등)인 경로는 진입 시점 값이 없으므로 원소를 지정해야만 입력된다.
         반복 변수면 <b>+ 원소</b>가 반복 머리(<code>i = 1 … i &lt;= 4</code>)대로 다음 키를 만들고, 진입 시점 키로 바꿔 쓸 수 있는
         경로는 그 키를 먼저 제안한다(값은 직접 넣는다).
-        <br />mapping 은 <b>변수 방식</b>(코드의 <code>m[x]</code> 그대로 — 진입 시점 <code>x</code> 가 고르는 칸)과
-        <b>값 방식</b>(칸을 구체값으로 추가) 중 하나로 입력한다. 동적 배열은 원소 목록이고 길이는 입력한 원소 수다.
+        <br />mapping 은 코드에 적힌 그대로(<code>m[x]</code> — 진입 시점 <code>x</code> 가 고르는 칸)와 칸을 값으로 추가하는 것(<code>m[3]</code>)을
+        함께 쓸 수 있다. 같은 칸을 두 번 적으면 두 값의 겹치는 부분이고, 겹치지 않으면 오류로 알린다.
+        동적 배열은 원소 목록이고 길이는 가장 큰 index + 1 이다. 원소를 넣지 않으면 길이도 모르는 것으로 둔다.
         <br />storage 파라미터는 가리킬 곳을 고른다. 비우면 상태변수와 겹치지 않는 별도 칸이다.
-        <br />값 입력 후 <b>적용</b>을 눌러야 실행됩니다. breakpoint 있으면 그 지점까지, 없으면 함수 끝(EXIT)에서 정지.
+        <br />값 입력 후 <b>적용</b>을 눌러야 실행됩니다. 실행한 뒤 커서는 함수의 첫 지점에 놓입니다.
       </div>
     </div>
   )
@@ -653,24 +654,17 @@ function ContainerBlock({
   const specOf = (s: DebugSlot) => extraKeys.filter((k) => matchesTemplate(k, s))
   const valueEntries = slots.flatMap(specOf)
   const varEntries = slots.filter((s) => !literalSlot(s) && entered(s.key)).map((s) => s.key)
-  const canVar = isMap && slots.some((s) => s.varMode)
-  const [modePick, setMode] = useState<'var' | 'value' | null>(null)
   const [more, setMore] = useState(false)
-  // 입력이 있으면 그 방식, 없으면 사용자가 고른 방식, 그것도 없으면 가능할 때 변수 방식
-  const mode: 'var' | 'value' =
-    varEntries.length > 0 ? 'var' : valueEntries.length > 0 ? 'value' : (modePick ?? (canVar ? 'var' : 'value'))
   const errOf = (k: string) => errors.find((m) => m.startsWith(`${k}:`))
   const blockErr = errors.find((m) => m.startsWith(`${container}:`))
-  const why = slots.find((s) => s.varModeReason)?.varModeReason
 
-  // 동적 배열 길이 = 입력한 가장 큰 첫 index + 1 (엔진 finalize_entry_arrays 와 같은 규칙)
+  // 동적 배열 길이 = 입력한 가장 큰 첫 index + 1, 넣은 원소가 없으면 모름(null) (엔진 finalize_entry_arrays 와 같은 규칙, DECISIONS A-30)
   let length: number | null = null
   if (kind === 'array') {
-    length = 0
     const keys = [...valueEntries, ...slots.filter((s) => literalSlot(s) && entered(s.key)).map((s) => s.key)]
     for (const k of keys) {
       const i = firstIndex(k)
-      if (i !== null && entered(k)) length = Math.max(length, i + 1)
+      if (i !== null && entered(k)) length = Math.max(length ?? 0, i + 1)
     }
   } else if (kind === 'static-array') length = slots[0].containerLength ?? null
 
@@ -692,72 +686,47 @@ function ContainerBlock({
       <summary>
         <span className="blk-name">{container}</span>
         <span className="badge kind">{isMap ? 'mapping' : kind === 'array' ? '동적 배열' : '정적 배열'}</span>
-        {length !== null && (
+        {(length !== null || kind === 'array') && (
           <span className="blk-len" title={kind === 'array' ? '진입 길이 = 입력한 원소 수 (가장 큰 index + 1)' : '선언 길이'}>
-            length = {length}
+            length = {length ?? '모름'}
           </span>
         )}
         <span className="blk-count">
-          {slots.length}칸{valueEntries.length > 0 ? ` · 입력 ${valueEntries.length}` : ''}
+          {slots.length}칸{valueEntries.length + varEntries.length > 0 ? ` · 입력 ${valueEntries.length + varEntries.length}` : ''}
         </span>
       </summary>
       {blockErr && <div className="value-error">⚠ {blockErr.slice(container.length + 1).trim()}</div>}
-      {isMap && (
-        <div className="mode-toggle" role="radiogroup" aria-label={`${container} 입력 방식`}>
-          <button
-            className={mode === 'var' ? 'on' : ''}
-            disabled={!canVar || valueEntries.length > 0}
-            title={
-              !canVar
-                ? (why ?? '변수 방식을 쓸 수 없다')
-                : valueEntries.length > 0
-                  ? '값 방식 입력을 먼저 지운다'
-                  : '코드의 index 식 그대로 — 진입 시점 값이 고르는 칸'
-            }
-            onClick={() => setMode('var')}
-          >
-            변수 방식
-          </button>
-          <button
-            className={mode === 'value' ? 'on' : ''}
-            disabled={varEntries.length > 0}
-            title={varEntries.length > 0 ? '변수 방식 입력을 먼저 지운다' : '칸을 구체값으로 추가한다(추가하지 않은 칸 = ⊤)'}
-            onClick={() => setMode('value')}
-          >
-            값 방식
-          </button>
-          {!canVar && why && <span className="mode-why">{why}</span>}
-        </div>
-      )}
       {shown.map((slot) => {
-        const direct = literalSlot(slot) || (isMap && mode === 'var' && !!slot.varMode)
+        const direct = literalSlot(slot) || (isMap && !!slot.varMode)      // 키 그대로 값을 적는 칸
+        const addable = isMap && direct && !literalSlot(slot)             // 거기에 값으로 적은 칸을 더할 수 있다(섞어도 된다)
         const cell = slotCells[slot.key]
         const err = errOf(slot.key)
         return (
           <div key={slot.key} className={err ? 'row-error' : ''}>
             {direct ? (
-              <SlotRow slot={slot} value={values[slot.key] ?? emptyValue(slot)} onChange={(v) => onChange(slot.key, v)} />
+              <SlotRow
+                slot={slot}
+                value={values[slot.key] ?? emptyValue(slot)}
+                onChange={(v) => onChange(slot.key, v)}
+                onSpecialize={addable ? () => onSpecialize(slot) : undefined}
+                onAddAll={addable ? () => onAddAll(slot) : undefined}
+              />
             ) : (
               <div className="input-row">
                 <span className="var tmpl" title={slot.label}>
                   {slot.label}
                 </span>
-                {isMap && mode === 'var' ? (
-                  <span className="needs-index">{slot.varModeReason ?? '변수 방식 불가'}</span>
-                ) : (
-                  <>
-                    <button className="spec-btn" onClick={() => onSpecialize(slot)}>
-                      {isMap ? '+ 칸 추가' : '+ 원소'}
-                    </button>
-                    <AddAllButton slot={slot} onAddAll={() => onAddAll(slot)} />
-                  </>
-                )}
+                <button className="spec-btn" onClick={() => onSpecialize(slot)}>
+                  {isMap ? '+ 칸 추가' : '+ 원소'}
+                </button>
+                <AddAllButton slot={slot} onAddAll={() => onAddAll(slot)} />
               </div>
             )}
+            {isMap && !direct && slot.varModeReason && <div className="cell-note">키 그대로는 적지 않는다 — {slot.varModeReason}</div>}
             {!direct && <SuggestNote slot={slot} />}
             {cell && direct && <div className="cell-note">지금 → {addrText(cell)}</div>}
             {err && <div className="value-error">⚠ {err.slice(slot.key.length + 1).trim()}</div>}
-            {!direct &&
+            {(!direct || addable) &&
               specOf(slot).map((k) => {
                 const e = errOf(k)
                 return (

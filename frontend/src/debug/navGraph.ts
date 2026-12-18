@@ -39,6 +39,16 @@ const locKey = (n: CFGNode): string =>
 export const isLoopHead = (n: CFGNode | undefined): boolean =>
   has(n, 'condition') && ['while', 'for', 'do_while'].includes(n?.cond_type ?? '')
 
+/** 루프 헤더 줄에 적힌 노드들(실행 순서) — for 의 초기식, 조건, 증가식. 루프 헤더가 아니면 그 노드 하나. */
+export function headerParts(cfg: CFG, n: CFGNode): CFGNode[] {
+  if (!isLoopHead(n)) return [n]
+  const byId = navIndex(cfg).byId
+  const predsOf = (id: string) => cfg.edges.filter((e) => e.to === id).map((e) => byId.get(e.from))   // back edge 도 본다
+  const around = predsOf(n.id).flatMap((p) => (has(p, 'fixpoint_evaluation') ? predsOf(p!.id) : [p]))
+  const part = (f: string) => [...new Set(around)].filter((p): p is CFGNode => has(p, f))
+  return [...part('loop_init'), n, ...part('loop_incr')]
+}
+
 /** 도달 불가(⊥) — 엔진 `_is_bottom_env`("하나라도 BOTTOM")와 같은 기준. require 실패 sink 도 죽은 곳. */
 export function isDead(cfg: CFG, id: string | undefined): boolean {
   if (!id) return true
@@ -196,20 +206,17 @@ export function firstLanding(cfg: CFG): string {
 // (2026-11-30) 노드의 위치 = (파일, 줄). 프레임의 파일이 기본이고, 다른 파일에 정의된 modifier 를 펼쳐 넣은 노드는
 //   그 정의 파일이다(`origin`) — 줄 번호가 그 파일 기준이라 프레임 파일 줄과 섞이면 안 된다(KNOWN_ISSUES I20-9).
 //   한 헤더 줄의 modifier 인자 바인딩(`M::ARGS`)은 modifier 호출마다 하나씩 실제로 방문되며(실행 순서 그대로 둔다),
-//   위치를 (파일, 줄, modifier 호출 순번) 으로 구별한다. **줄만** 주는 연산(breakpoint·Jump)은 그 줄의 첫 호출
-//   = 함수 진입점을 가리킨다 — `isLineAnchor`.
+//   위치를 (파일, 줄, modifier 호출 순번) 으로 구별한다. breakpoint 는 (파일, 줄)이고 그 줄의 착지 노드 **모두**에서 멈춘다
+//   (2026-12-18 사용자 결정 — 예전엔 첫 modifier 호출에서만). Jump 는 한 곳으로 가야 하므로 첫 호출 = 함수 진입점이다(`anchorsAt` 의 맨 앞).
 
 /** 노드가 놓인 파일 키 — '' = 편집 중인 파일, `dep:<컨트랙트>` = 의존성 파일. */
 export const nodeFileKey = (frameFileKey: string, n: CFGNode | undefined): string =>
   n?.origin ? (n.origin.dependency ? `dep:${n.origin.contract ?? '?'}` : '') : frameFileKey
 
-/** 줄 단위 연산(breakpoint·Jump·줄 표시)이 가리키는 착지 노드인가 — 헤더 줄의 두 번째 이후 modifier 호출은 아니다. */
-export const isLineAnchor = (cfg: CFG, n: CFGNode | undefined): boolean =>
-  isLandable(cfg, n) && !((n?.modifier_site?.index ?? 0) > 0)
-
-/** (파일, 줄) 의 줄 기준 착지 노드들. */
+/** (파일, 줄) 의 착지 노드들 — 헤더 줄이면 modifier 호출 순서대로. */
 export const anchorsAt = (cfg: CFG, frameFileKey: string, fileKey: string, line: number): CFGNode[] =>
-  cfg.nodes.filter((n) => n.display_line === line && isLineAnchor(cfg, n) && nodeFileKey(frameFileKey, n) === fileKey)
+  cfg.nodes.filter((n) => n.display_line === line && isLandable(cfg, n) && nodeFileKey(frameFileKey, n) === fileKey)
+    .sort((a, b) => (a.modifier_site?.index ?? 0) - (b.modifier_site?.index ?? 0))
 
 /** 이 줄에 breakpoint 를 걸 수 있나 — 착지 노드가 있는 줄만 (루프 본문 줄은 불가, U5). */
 export const canBreakpointOnLine = (cfg: CFG, frameFileKey: string, fileKey: string, line: number): boolean =>

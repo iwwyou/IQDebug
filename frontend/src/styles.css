@@ -270,12 +270,6 @@ body {
 .dbg-block .badge.kind { background: #2a2f3a; color: #c586c0; }
 .dbg-block .blk-len { color: #b5cea8; font-family: 'Consolas', monospace; font-size: 11px; }
 .dbg-block .blk-count { color: #777; font-size: 11px; margin-left: auto; }
-.mode-toggle { display: flex; align-items: center; gap: 4px; margin: 3px 0; flex-wrap: wrap; }
-.mode-toggle button { background: #2d2d2d; color: #aaa; border: 1px solid #3a3a3a; border-radius: 3px;
-  font-size: 11px; padding: 1px 8px; cursor: pointer; }
-.mode-toggle button.on { color: #fff; border-color: #4fc1ff; background: #1f3a4f; }
-.mode-toggle button:disabled { opacity: 0.45; cursor: default; }
-.mode-toggle .mode-why { font-size: 11px; color: #d7ba7d; font-style: italic; }
 .input-row .var.tmpl { color: #7a9fb5; }
 .cell-note { font-size: 11px; color: #9a9a9a; margin: 0 0 3px 14px; font-family: 'Consolas', monospace; }
 .row-error .input-row .var { color: #f48771; }

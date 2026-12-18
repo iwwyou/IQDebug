@@ -321,7 +321,7 @@ callee storage 파라미터(EnumerableSet 류)는 세지 않았다. 실제 선�
    - 표본 S2 위반 8 함수(f0_new27)의 원인은 I3·I8 이 아니라 **modifier** 두 가지였다:
      (가) 한 헤더 줄에 modifier 마다 인자 바인딩 노드(`M::ARGS`)가 하나씩 — StakingRewards `_stake` 22행에 셋.
      실행 순서(헤더 → modifier 본문 → 헤더 → …)는 실제 실행에 충실하므로 그대로 두고(사용자 결정), 위치를 (파일, 줄, modifier 호출 순번)으로
-     세분했다. 줄만 주는 연산(breakpoint·Jump)은 첫 호출 = 함수 진입점(`navGraph.isLineAnchor`, K1 과 같은 원칙). 코드 창은 지금 들어가는
+     세분했다. 줄만 주는 연산(breakpoint·Jump)은 첫 호출 = 함수 진입점(`navGraph.isLineAnchor`, K1 과 같은 원칙). [2026-12-18 개정: breakpoint 는 그 줄의 modifier 호출 모두에서 멈춘다, Jump 만 첫 호출 — DECISIONS D-17] 코드 창은 지금 들어가는
      modifier 호출 토큰을 표시한다.
      (나) 의존성 파일 부모의 modifier 본문(I20-9). 프레임은 그대로 두고 **노드 단위로 파일을 따라간다**(사용자 결정 — modifier 는 `_` 로 본문을
      감싸므로 호출 프레임이 아니다): 엔진이 펼친 modifier 노드에 출처(`origin` = 정의 컨트랙트·의존성 여부·줄 범위)를 붙이고
@@ -474,6 +474,27 @@ F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1
 2. ConsiderationInternal `_performFinalChecksAndExecuteOrders` 의 `merge: Variables 와 StorageRef` 는 같은 계열로 추정 — 지금은 Yul `mstore` 에
    가려져 확인할 수 없다.
 3. Yul — Seaport 2(함수 타입·enum 변수에 Yul 대입)와 288 은 명시적 미지원(DECISIONS E-14).
+
+---
+
+## I75. bool 칸이 잘못된 글을 거부하지 않는다 (2026-12-18) — 미수정, 기록만
+
+**증상.** bool 칸의 입력이 `true`·`false`·`any` 가 아닌 글이면(예: 파이썬 `True` 를 그대로 넘긴 스크립트) 오류를 내지 않고 글자로 저장한다. 상태에 `[1,1]` 대신 `True` 가 보인다.
+**원인.** `engine_api._debug_value_text` 가 bool 값을 검사 없이 넘기고, 입력 문법이 그 글을 enum 멤버 이름으로 읽는다. 정수와 주소 칸은 잘못된 글을 거부한다.
+**범위.** 화면과 입력 생성기는 `"true"`·`"false"`·`"any"` 만 보내므로 걸리지 않는다. 첫 실험 기록과 무관하다. `"true"` 는 `[1,1]` 로 저장된다(검증 세션이 다시 돌려 확인, LOG_impl I-2026-12-18-185).
+
+---
+
+## I76. `try` 의 실패한 길이 성공한 뒤의 상태로 이어진다 — unsound (2026-12-18, 검증 세션 발견) — 고치는 중
+
+**재현.** `runlogs/V-2026-12-17-1/try_this.py`. `s = 1; try this.bad(a) returns (uint256 r) { return r; } catch { return s; }`, `bad` 는 `s = 7; require(a > 10);`.
+a = 3 이면 엔진은 revert_only 이고 출구가 ⊥ 다. 실제로는 catch 로 정상 종료하고 s = 1 이다(도달할 수 있는 길을 도달 불가로 낸다). a = [5, 15] 면 출구 s 가 [7,7] 인데 실제는 1 또는 7 이다.
+**원인.** 호출은 try 노드의 문장이고, 그 문장을 실행한 **뒤의** 상태 하나를 성공 쪽과 catch 쪽에 똑같이 넘긴다(`Engine._run_worklist` 의 try/catch 갈래, 루프 안은 `_edge_flow_from_node_out`,
+합류에서 다시 셈할 때는 `_edge_env_from_pred`). 이 구조는 "외부 호출은 본문을 실행하지 않고 되돌림도 없다" 를 전제로 했는데(`DynamicCFGBuilder.build_try_skeleton` 의 주석 ①), `this.f()` 와
+자기 캐스트 `I(address(this)).f()` 는 본문을 실행한다. 그래서 (1) 늘 되돌리면 상태가 ⊥ 라 catch 도 죽고, (2) 되돌릴 수도 있으면 catch 가 성공한 실행의 상태를 본다 — 부른 함수가 쓴 값이 되돌려지지 않는다.
+**같은 뿌리.** 본문을 실행하는 모든 try: `try this.f()`, 자기 캐스트, 라이브러리의 public·external 함수(`try L.f()`, Solidity 가 허용). 내부 함수에는 try 를 쓸 수 없다(solc 거부).
+`try new C()` 는 입력 단계에서 거부한다(`Dependencies/main.py:99`). 다른 계약을 부르는 꼴은 본문을 실행하지 않으므로 상태가 그대로이고 두 길에 모두 닿는다(`try_ext.py`) — 해당 없음.
+**범위.** 데이터셋 소스의 서로 다른 try 문 10 곳은 모두 다른 계약을 부른다(`runlogs/I-2026-12-18-186/try_forms.py`). 선정 함수 가운데 try 에 닿는 34 도 같다(검증 세션 `scan_try.py`). 옛 엔진도 같은 결함이 있다(검증 세션 확인).
 
 ---
 

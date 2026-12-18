@@ -10,8 +10,8 @@
 //   · 루프에는 들어가지 않는다: 루프 헤더(Before = 루프 밖에서 들어오는 상태) → loop exit(루프 후 상태).
 //   · 분기: Step Forward 는 분기에서 멈추고 후보를 하이라이트, Select Successor/Predecessor 로 고른다.
 //     Select 는 분기의 첫 문장에 착지한다(더미를 건너뜀).
-//   · Step Into: 엔진 평가 순서대로 — 같은 노드에서 Into 를 반복하면 다음 callee 로 들어간다. 외부 호출은 opaque.
-//   · Continue: callee 안의 breakpoint 까지 내려간다. breakpoint 키 = (소스 파일, 줄) (U6).
+//   · Step Into: 엔진 평가 순서대로 — 같은 노드에서 Into 를 반복하면 다음 callee 로 들어간다. 외부 호출과 반복문(본문·헤더)의 호출에는 들어가지 않는다.
+//   · Continue: callee 안의 breakpoint 까지 내려간다. breakpoint 키 = (소스 파일, 줄) (U6) — 그 줄의 착지 노드 모두에서 멈춘다.
 //     feasible 분기 여러 개에 서로 다른 breakpoint 가 있으면 분기점에서 멈추고 고르게 한다(U2).
 //   · 루프 본문 줄에는 breakpoint 를 걸 수 없다(U5). Step Over Branch 는 이번 범위에서 제외(F3).
 //
@@ -20,10 +20,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../state/store'
-import type { AnalysisResult, CFG, CFGNode } from '../types/result'
+import type { AnalysisResult, CalleeRef, CFG, CFGNode } from '../types/result'
 import * as N from './navCore'
 export type { Frame } from './navCore'
-export { MAX_CALL_DEPTH } from './navCore'
 export { isDead, isLoopHead, whyUnreachable } from './navGraph'
 import { canBreakpointOnLine, isLineUnreachable, navIndex, nodeFileKey } from './navGraph'
 
@@ -43,6 +42,8 @@ export interface NavState {
   stack: N.Frame[]
   /** 현재 프레임의 CFG — succ/pred/state 가 모두 이것 위에서 움직인다. */
   activeCfg: CFG
+  /** 커서 노드의 호출 목록(실행 순서). */
+  calls: CalleeRef[]
   /** 지금 보이는 파일 = 커서 노드의 파일 ('' 편집 중 파일, `dep:<컨트랙트>`). 다른 파일 modifier 본문이면 그 파일. */
   fileKey: string
   /** 지금 보이는 파일의 breakpoint 줄. */
@@ -104,6 +105,7 @@ export function useNavigation(result: AnalysisResult | undefined): NavState {
     message: c.msg,
     stack: c.stack,
     activeCfg: v.activeCfg,
+    calls: v.calls,
     fileKey: v.fileKey,
     breakpoints: v.breakpoints,
     lineOf: (id) => {

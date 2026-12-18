@@ -13,7 +13,7 @@ export type NodeFlag =
   | 'loop_incr'  // (K1) for 헤더의 incr 블록 — back edge 쪽
   | 'exit'
   | 'call'    // N4: 이 노드에 함수 호출이 있다
-  | 'opaque'  // N4: 그 호출로는 들어갈 수 없다 (외부 호출, 실행하지 않은 오류 문구 함수)
+  | 'opaque'  // N4: 그 호출로는 들어가지 않는다 (외부 호출, 실행하지 않은 오류 문구 함수)
 
 export type EdgeKind = 'normal' | 'true' | 'false' | 'back_edge'
 
@@ -206,7 +206,7 @@ export interface DebugSlot {
   container?: string | null
   containerKind?: 'mapping' | 'array' | 'static-array' | null
   containerLength?: number | null
-  /** 변수 방식(`m[x]` 키 그대로) 입력 가능 여부 — mapping 이고 index 가 함수 안에서 바뀌지 않을 때만 */
+  /** 코드에 적힌 키 그대로(`m[x]`) 입력할 수 있나 — mapping 이고 index 가 반복 변수·지역변수·함수 호출이 아닐 때. 값으로 적은 칸(`m[3]`)과 섞어도 된다 */
   varMode?: boolean
   varModeReason?: string | null
   /** valueKind = 'location' (타깃 storage 파라미터) — 가리킬 곳 후보. `[]` 는 사용자가 채우는 index */
