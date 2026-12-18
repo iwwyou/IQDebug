@@ -104,6 +104,14 @@ def _checked_signed(lo: int, hi: int, w: int):
     return max(lo, b_lo), min(hi, b_hi)
 
 
+def _fit_min(lo: int, hi: int, w: int):
+    """(2026-12-19 사용자 승인, KNOWN_ISSUES I89) unchecked 의 단항 `-` 와 나눗셈 — 넘을 수 있는 결과는 2^(w-1) 하나뿐이고(최솟값의 부호 바꾸기,
+    최솟값 / -1) 그때 실제 값은 최솟값이다. 그 값 하나면 최솟값, 다른 값과 섞이면 TOP."""
+    if lo == hi == 1 << (w - 1):
+        return -lo, -lo
+    return _fit_signed(lo, hi, w)
+
+
 def _checked_unsigned(lo: int, hi: int, w: int):
     """unsigned 판 `_checked_signed` (unsigned 뺄셈의 checked 규칙과 같다)."""
     b_hi = (1 << w) - 1
@@ -306,11 +314,11 @@ class IntegerInterval(Interval):
     # ---------- 산술 연산 ----------
     # (2026-12-12 사용자 승인, DECISIONS D2-45) checked=True = Solidity checked 산술(넘는 경로 revert → 범위 교집합, 전부 넘으면 ⊥).
     #   기본값 False 는 예전 그대로(넘으면 TOP) — unchecked 블록·addmod/mulmod 중간값 등 wrap/정밀 산술 호출용.
-    def _result(self, lo, hi, checked):
+    def _result(self, lo, hi, checked, fit=_fit_signed):
         if checked:
             r = _checked_signed(lo, hi, self.type_length)
             return self.make_bottom() if r is None else IntegerInterval(r[0], r[1], self.type_length)
-        lo, hi = _fit_signed(lo, hi, self.type_length)
+        lo, hi = fit(lo, hi, self.type_length)
         return IntegerInterval(lo, hi, self.type_length)
 
     def add(self, other, checked: bool = False):
@@ -334,75 +342,40 @@ class IntegerInterval(Interval):
             return self._result(min(candidates), max(candidates), checked)
         return Interval._bottom_propagate(self, other, _mul)
 
-    def divide(self, other: "IntegerInterval") -> "IntegerInterval":
-        """
-        self / other
-        · 분모가 정확히 [0,0]이면 항상 revert → BOTTOM
-        · 분모가 0을 포함하면 0 제외 후 두 구간으로 나눠 계산, 보수적 합산
-        · 아니면 4 개의 끝점 조합을 // 로 계산해 [min, max] 보수적 추정
-        """
+    def divide(self, other: "IntegerInterval", checked: bool = False) -> "IntegerInterval":
+        """self / other — 0 쪽으로 자른다. 나누는 값은 음수 부분과 양수 부분으로 나눠 끝점끼리 계산한다(0 은 revert 라 뺀다, 0 뿐이면 ⊥).
+        (2026-12-19 사용자 승인, KNOWN_ISSUES I89) 예전엔 파이썬의 `//` 라 아래로 잘라 `-7 / 2` 가 -4 였고(실제 -3), 최솟값 / -1 은 타입 밖의
+        2^(w-1) 이었다."""
+        def _sdiv(a: int, b: int) -> int:
+            q = abs(a) // abs(b)
+            return q if (a < 0) == (b < 0) else -q
+
         def _impl(x: "IntegerInterval", y: "IntegerInterval") -> "IntegerInterval":
-            # 정확히 [0,0]이면 항상 revert → BOTTOM
-            if y.min_value == 0 and y.max_value == 0:
-                return x.make_bottom()
-
-            def _sdiv(a: int, b: int) -> int:
-                return a // b
-
-            def _div_range(x_interval, y_min, y_max):
-                vals = [
-                    _sdiv(x_interval.min_value, y_min),
-                    _sdiv(x_interval.min_value, y_max),
-                    _sdiv(x_interval.max_value, y_min),
-                    _sdiv(x_interval.max_value, y_max),
-                ]
-                return min(vals), max(vals)
-
-            if y.min_value <= 0 <= y.max_value:
-                # 0을 포함 → 음수부 [-min, -1]과 양수부 [1, max]로 분리, 보수적 합산
-                all_mins, all_maxs = [], []
-                if y.min_value < 0:
-                    lo, hi = _div_range(x, y.min_value, -1)
-                    all_mins.append(lo); all_maxs.append(hi)
-                if y.max_value > 0:
-                    lo, hi = _div_range(x, 1, y.max_value)
-                    all_mins.append(lo); all_maxs.append(hi)
-                if not all_mins:
-                    return x.make_bottom()
-                return IntegerInterval(min(all_mins), max(all_maxs), x.type_length)
-
-            vals = [
-                _sdiv(x.min_value, y.min_value),
-                _sdiv(x.min_value, y.max_value),
-                _sdiv(x.max_value, y.min_value),
-                _sdiv(x.max_value, y.max_value),
-            ]
-            return IntegerInterval(min(vals), max(vals), x.type_length)
+            vals = [_sdiv(a, b) for lo, hi in ((y.min_value, min(y.max_value, -1)), (max(y.min_value, 1), y.max_value)) if lo <= hi
+                    for a in (x.min_value, x.max_value) for b in (lo, hi)]
+            return x._result(min(vals), max(vals), checked, _fit_min) if vals else x.make_bottom()
 
         return Interval._bottom_propagate(self, other, _impl)
     # ---------- 산술 연산 ----------
-    def exponentiate(self, other: "IntegerInterval") -> "IntegerInterval":
+    def exponentiate(self, other: "IntegerInterval", checked: bool = False) -> "IntegerInterval":
         """
-        a ** b  (b ≥ 0 가정).  음수 지수·bottom 전파·오버플로 클램프 포함.
+        a ** b  (b ≥ 0 가정).  음수 지수·bottom 전파·타입 범위 맞춤 포함.
+        (2026-12-19 사용자 승인, KNOWN_ISSUES I89) 밑이 음수일 수 있으면 끝점만으로는 모자란다 — 짝수 지수의 최솟값은 0 근처에서(`[-3,2] ** 2`),
+        부호는 이웃한 지수에서 바뀐다(`(-2) ** [1,3]`). 예전엔 사이 값을 놓쳤다.
         """
-        def _clamp(v: int, bits: int) -> int:
-            lo, hi = -(1 << (bits - 1)), (1 << (bits - 1)) - 1
-            return max(lo, min(hi, v))
-
         def _impl(x: "IntegerInterval", y: "IntegerInterval") -> "IntegerInterval":
             # 음수 지수 → bottom
             if y.min_value < 0:
                 return x.make_bottom()
 
             w = self.type_length
-            base_cand = [x.min_value, x.max_value]
-            exp_cand  = [y.min_value, y.max_value]
+            base_cand = {x.min_value, x.max_value} | {v for v in (-1, 0, 1) if x.min_value <= v <= x.max_value}
+            exp_cand = {y.min_value, min(y.min_value + 1, y.max_value), max(y.max_value - 1, y.min_value), y.max_value}
             # ★ pow 를 실제로 계산하기 전에 비트수로 판정한다 — pow(2, 2**255) 는 멈춘다.
             if not all(_pow_fits(a, b, w) for a in base_cand for b in exp_cand):
                 return IntegerInterval.top(w)
             vals = [pow(a, b) for a in base_cand for b in exp_cand]
-            lo, hi = _fit_signed(min(vals), max(vals), w)
-            return IntegerInterval(lo, hi, w)
+            return x._result(min(vals), max(vals), checked)
 
         return Interval._bottom_propagate(self, other, _impl)
 
@@ -491,13 +464,14 @@ class IntegerInterval(Interval):
         return Interval._bottom_propagate(self, other, _impl)
 
     # ---------- 단항 연산 ----------
-    def negate(self) -> "IntegerInterval":
+    def negate(self, checked: bool = False) -> "IntegerInterval":
         """
-        단항 ‘-’  (bottom 전파)
+        단항 ‘-’  (bottom 전파). (2026-12-19 사용자 승인, KNOWN_ISSUES I89) 최솟값은 부호를 바꾸면 타입을 넘는다 — checked 면 revert, unchecked 면 그대로.
+        예전엔 타입 밖의 2^(w-1) 을 냈다.
         """
         if self.is_bottom():
             return self
-        return IntegerInterval(-self.max_value, -self.min_value, self.type_length)
+        return self._result(-self.max_value, -self.min_value, checked, _fit_min)
 
     # Interval.py  ─ IntegerInterval 안쪽, 앞/뒤 어디든 메서드 하나만 삽입
     # ---------- 단항 연산 ----------

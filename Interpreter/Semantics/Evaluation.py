@@ -2685,14 +2685,6 @@ class Evaluation (CallOnce):
                     raise ValueError("push / pop available only on dynamic arrays")
                 elemType = baseVal.typeInfo.arrayBaseType
 
-                # (2026-10-23) push/pop 은 추상 길이(baseVal.length)를 갱신한다. 새 원소의 위치 = 현재 길이 —
-                #   길이가 정해져 있으면 그 원소에 strong update, 아니면(미지 길이·widening) 그 위치가 미확정이므로
-                #   겹칠 수 있는 원소와 summary 에 weak update. 예전엔 elements 에 append 해 "원소 수 = 길이" 로 취급했다.
-                L = array_length(baseVal)
-                engine = getattr(self.an, 'engine', None)
-                if engine is not None and engine._write_log is not None:
-                    engine._write_log.add("*")          # (C-42) push·pop 은 storage 배열만 — 뿌리 이름은 여기서 모른다
-                in_widening = bool(engine and getattr(engine, '_in_widening_mode', False))
                 if expr.member == "push":
                     args, self._call_args = getattr(self, "_call_args", None) or [], None
                     val = self.evaluate_expression(args[0], variables) if args else None
@@ -2700,41 +2692,10 @@ class Evaluation (CallOnce):
                         val = val.value
                     if val is not None and not is_composite(val):      # 원소의 선언 타입으로 (대입과 같은 암묵 변환)
                         val = coerce_to_declared(val, elemType, f"value pushed to '{baseVal.identifier}'")
-                    if L.min_value == L.max_value and not in_widening:
-                        n = L.min_value
-                        elem = baseVal.get_or_create_element(n)
-                        if is_composite(val):
-                            self.an.updater._assign_whole_composite(elem, val)
-                        elif val is not None:
-                            elem.value = val
-                        baseVal.length = UnsignedIntegerInterval(n + 1, n + 1, 256)
-                    else:
-                        new = baseVal._create_new_array_element("*")
-                        if is_composite(val):
-                            self.an.updater._assign_whole_composite(new, val)
-                        elif val is not None:
-                            new.value = val
-                        hi = L.max_value
-                        for i, e in baseVal.elements.items():
-                            if L.min_value <= i <= hi:
-                                _join_into(e, new)
-                        if baseVal.summary is None:
-                            baseVal.summary = baseVal.fresh_default()
-                        _join_into(baseVal.summary, new)
-                        mx = 2 ** 256 - 1
-                        baseVal.length = (UnsignedIntegerInterval.top(256) if in_widening else
-                                          UnsignedIntegerInterval(min(L.min_value + 1, mx), min(hi + 1, mx), 256))
+                    self.an.storage.resize(expr.base, variables, "push", val, bool(args))
                     return None  # Solidity push 는 값 반환 X
-
                 if expr.member == "pop":
-                    if L.max_value == 0:  # 빈 배열 pop → revert — 이 경로는 도달하지 않는다
-                        self.an.engine._set_bottom_env(variables)
-                        return None
-                    if L.min_value == L.max_value:
-                        n = L.min_value
-                        baseVal.elements = {k: v for k, v in baseVal.elements.items() if k < n - 1}
-                    baseVal.length = UnsignedIntegerInterval(max(L.min_value, 1) - 1, L.max_value - 1, 256)
-                    self.an.storage.mark_dangling(variables, baseVal, "pop")
+                    self.an.storage.resize(expr.base, variables, "pop")
                     return None
 
         # ──────────────────────────────────────────────────────────────
@@ -2947,7 +2908,8 @@ class Evaluation (CallOnce):
             et = getattr(bt, "elementaryTypeName", None) if getattr(bt, "typeCategory", None) not in \
                 ("array", "mapping", "struct") else None
             if et in ("bytes", "string") or (et and et.startswith("bytes") and et[5:].isdigit()):
-                self.evaluate_expression(expr.index, variables, None, None)     # index 식 자체의 오류는 그대로 드러낸다
+                if self.is_dead_value(self.evaluate_expression(expr.index, variables, None, None)):     # index 식 자체의 오류는 그대로 드러낸다
+                    return BytesSet.bot(1)
                 return BytesSet.top(1)
             return self.evaluate_expression(expr.index, variables, base_val, "IndexAccessContext")
         else:
@@ -3290,7 +3252,7 @@ class Evaluation (CallOnce):
             #   예전엔 uint256 리터럴에 wrap 을 적용해 `return -1;`(int256) 이 2^256-1 이 됐다.
             return IntegerInterval(-operand_val.max_value, -operand_val.min_value, 256)
         if op == '-':
-            result = operand_val.negate()
+            result = operand_val.negate(checked=not self.engine._unchecked) if isinstance(operand_val, IntegerInterval) else operand_val.negate()
         elif op == '!':
             result = operand_val.logical_not()
         elif op == '~':
@@ -3430,6 +3392,7 @@ class Evaluation (CallOnce):
         #   범위 안쪽만 남는다(unsigned 뺄셈은 Phase 2 부터 이미 그랬다). 예전엔 넘으면 TOP 이라 widening 뒤 `x += 1` 이 하한까지 잃었다.
         _chk = {"checked": not self.an.engine._unchecked} \
             if isinstance(leftInterval, (IntegerInterval, UnsignedIntegerInterval)) else {}
+        _signed = _chk if isinstance(leftInterval, IntegerInterval) else {}      # (2026-12-19, I89) 부호 있는 `/`·`**` 도 타입 범위에 맞춘다
         if operator == '+':
             result = leftInterval.add(rightInterval, **_chk)
         elif operator == '-':
@@ -3441,11 +3404,11 @@ class Evaluation (CallOnce):
         elif operator == '*':
             result = leftInterval.multiply(rightInterval, **_chk)
         elif operator == '/':
-            result = leftInterval.divide(rightInterval)
+            result = leftInterval.divide(rightInterval, **_signed)
         elif operator == '%':
             result = leftInterval.modulo(rightInterval)
         elif operator == '**':
-            result = leftInterval.exponentiate(rightInterval)
+            result = leftInterval.exponentiate(rightInterval, **_signed)
         # 시프트 연산자 처리
         # ★ Solidity 에서 시프트는 산술이 아니다 — 좌변=피시프트값 / 우변=시프트양 으로
         #   역할이 다르고, 시프트 양은 **부호 없는 타입**이며 좌변은 signed 여도 된다.
@@ -3757,8 +3720,42 @@ class Evaluation (CallOnce):
         if self.engine._write_log is not None:
             self.engine._write_log.add(OWN_BALANCE)
 
+    @staticmethod
+    def is_dead_value(v) -> bool:
+        """⊥ 인 값인가 — 여러 값이면 하나라도."""
+        if isinstance(v, (list, tuple)):
+            return any(Evaluation.is_dead_value(x) for x in v)
+        if isinstance(v, Variables):
+            return VariableEnv.is_bottom_var(v)
+        return callable(getattr(v, "is_bottom", None)) and bool(v.is_bottom())
+
+    @staticmethod
+    def _can_fail(e) -> bool:
+        """계산하다 되돌려질 수 있는 것(산술·index)이 들어 있는가 — 호출은 스스로 환경을 ⊥ 로 만든다."""
+        if not isinstance(e, Expression):
+            return False
+        r = e.__dict__.get("_can_fail_")
+        if r is None:
+            kids = [x for k, v in vars(e).items() if not k.startswith("_") for x in (v if isinstance(v, (list, tuple)) else v.values() if isinstance(v, dict) else [v])]
+            r = e.__dict__["_can_fail_"] = e.context in ("AdditiveOpContext", "MultiplicativeOpContext", "ExponentiationContext", "UnaryPrefixOpContext", "IndexAccessContext") \
+                or any(Evaluation._can_fail(x) for x in kids)
+        return r
+
+    def _dead_argument(self, expr, variables) -> bool:
+        if not isinstance(variables, dict) or self.engine._is_bottom_env(variables):
+            return False
+        fn, args = getattr(expr, "function", None), [*(expr.arguments or []), *(expr.named_arguments or {}).values()]
+        if getattr(fn, "context", None) == "FunctionCallOptionContext":
+            args += list((fn.options or {}).values())
+        if getattr(fn, "context", None) == "MemberAccessContext" and fn.member == "decode" and getattr(fn.base, "identifier", None) == "abi":
+            args = args[:1]                             # 둘째 인자 `(uint256[], uint256)` 는 값이 아니라 타입이다
+        return any(self.is_dead_value(self.evaluate_expression(a, variables, None, None)) for a in args if self._can_fail(a))
+
     def _evaluate_function_call(self, expr, variables, callerObject=None, callerContext=None):
         # 보내는 값은 부르기 **전에** 본다 — 호출이 그 값이 읽는 것을 바꿀 수 있다. 이미 모름이면 볼 일이 없다
+        if self._dead_argument(expr, variables):        # (2026-12-18 사용자 승인, I84) 인자를 계산하다 늘 되돌려진다 — 부르지 않는다
+            self.engine._set_bottom_env(variables)
+            return None
         sends = not self._get_address_this_balance(variables).is_top() and self._sends_value(expr, variables)
         v = self._evaluate_function_call_value(expr, variables, callerObject, callerContext)
         if sends:
@@ -3989,7 +3986,16 @@ class Evaluation (CallOnce):
             plain = Expression(function=expr.function.function, arguments=expr.arguments,
                                named_arguments=expr.named_arguments, operator=expr.operator,
                                context=expr.context)
-            return self.evaluate_function_call_context(plain, variables, callerObject, callerContext)
+            # (2026-12-18 사용자 승인, KNOWN_ISSUES I81) 벗긴 식은 같은 호출이다 — 번호를 물려받아 callee 기록이 자리를 찾는다(예전엔 `this.f{gas: g}(a)` 가
+            #   "call expression not found" 로 멈췄다). `{value: v}` 는 불린 쪽의 msg.value 다.
+            from Interpreter.Semantics.CallOnce import pid
+            plain.__dict__["_pid"] = pid(expr)
+            value = (expr.function.options or {}).get("value")
+            saved, self.engine._call_value = self.engine._call_value, None if value is None else self.evaluate_expression(value, variables, None, None)
+            try:
+                return self._evaluate_function_call_value(plain, variables, callerObject, callerContext)
+            finally:
+                self.engine._call_value = saved
 
         elif expr.function.context == "IdentifierExpContext":
             function_name = expr.function.identifier
@@ -4084,6 +4090,7 @@ class Evaluation (CallOnce):
                     self.engine._havoc(v, owner_cfg)
             refs = self.engine._havoc_args(self.engine._arg_places(args, [*(expr.arguments or []), *(expr.named_arguments or {}).values()], variables),
                                                  owner_cfg, variables, f"{id(expr):x}")
+        self.engine._skipped_call = (expr, "variable", str(expr.function))        # (2026-12-18, C-45) 화면의 호출 목록
         rts = list(getattr(ft, "functionReturnTypes", None) or [])
         out = self.engine._summary_returns(rts, owner_cfg, fp.identifier, refs)
         return self._mapping_lookup_if_needed(out, callerObject) if len(rts) == 1 else out
@@ -4227,6 +4234,7 @@ class Evaluation (CallOnce):
                     self.engine._havoc(v, owner_cfg)
         refs = self.engine._havoc_args(self.engine._arg_places(args, [*(expr.arguments or []), *(expr.named_arguments or {}).values()], variables),
                                                  owner_cfg, variables, f"{id(expr):x}")
+        self.engine._skipped_call = (expr, "no_body", "%s.%s" % self.engine._fcfg_owner(fcfg))     # (2026-12-18, C-45) 화면의 호출 목록
         return self.engine._summary_returns(self.declared_return_types(fcfg), owner_cfg, fcfg.function_name, refs)
 
     def _ordered_call_args(self, arguments, named_arguments, param_names, variables, function_name):

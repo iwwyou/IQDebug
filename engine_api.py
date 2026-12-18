@@ -707,6 +707,11 @@ def _node_line_span(fcfg):
 
 
 _MESSAGE_REASON = "오류 문구를 만드는 함수라 실행하지 않음"
+# 본문을 펼치지 않은 내부 호출의 까닭(Engine._skipped_call 의 종류) — 외부 호출이 아니다
+_SKIP_REASON = {"message": _MESSAGE_REASON,
+                "recursion": "이미 실행 중인 함수를 다시 부르는 호출이라 들어가지 않음(요약)",
+                "no_body": "본문이 없는 함수라 들어가지 않음",
+                "variable": "함수 타입 변수로 부른 호출이라 들어가지 않음"}
 _OPAQUE_REASON = ("외부 호출 — callee 코드가 타입으로 정해지지 않습니다 "
                   "(컨트랙트 타입 캐스트는 런타임 검사가 없어 주소에 배포된 코드가 실행됩니다). "
                   "@IReturn 으로 반환값을 지정하세요.")
@@ -736,7 +741,7 @@ def _build_callees(fcfg, ca, ext_roots):
                 [(i, (site, None, None, label), None) for i, (site, ordinal, label) in enumerate(trace) if label and (site, ordinal) not in inner]
         for _i, (site, ordinal, cname, cfunc), ent in sorted(items, key=lambda x: x[0]):
             if ent is None:
-                label, why = (cfunc[1], _MESSAGE_REASON) if isinstance(cfunc, tuple) else (cfunc, _OPAQUE_REASON)
+                label, why = (cfunc[1], _SKIP_REASON[cfunc[0]]) if isinstance(cfunc, tuple) else (cfunc, _OPAQUE_REASON)
                 per_node.setdefault(site, []).append(CalleeRef(key="", label=label, enterable=False, reason=why))
                 continue
             ccf = ((getattr(ca, "contract_cfgs", None) or {}).get(cname)
@@ -877,7 +882,7 @@ def _c3_tags(fcfgs, cfgs) -> list:
                     tags.add("has_index_access")
     for c in cfgs:
         for n in c.nodes:
-            if any(not r.enterable and r.reason != _MESSAGE_REASON for r in (n.callees or [])):      # 건너뛴 오류 문구 함수는 외부 호출이 아니다
+            if any(not r.enterable and r.reason == _OPAQUE_REASON for r in (n.callees or [])):      # 본문을 펼치지 않은 내부 호출은 외부 호출이 아니다
                 tags.add("has_external_call")
     return sorted(tags)
 
@@ -900,7 +905,8 @@ def _serialize_cfg(fcfg, recorder, with_states: bool, states_override=None,
         # 루프 본문(fixpoint 가 처리) — 실행 전 상태를 따로 갖지 않으므로 비워 둔다(프론트는 루프에 들어가지 않는다).
         if ist_given is not None:
             return ist_given
-        return st if not getattr(n, "statements", None) else {}
+        #   catch 의 파라미터 선언만 있는 지점은 문장이 없는 분기 지점과 같다(2026-12-18, KNOWN_ISSUES I80)
+        return st if all(getattr(s, "unknown", False) for s in getattr(n, "statements", None) or []) else {}
 
     for n in fcfg.graph.nodes():
         join_from = None
@@ -5840,16 +5846,19 @@ class EngineSession:
         # (2026-12-17) 순서 = CFG 노드의 순서, callee 는 실행한 순서. 예전엔 노드 uid 로 정렬했는데 uid 는 실행마다 무작위라 같은 결과의 나열이 달라졌다
         sources = [u for u, v in vals.items() if v == "may_fail"]
         unknown = [u for u, v in vals.items() if v.startswith("unknown")]
-        def walk(children, prefix):                     # (C-42) 호출 나무 — 키는 _build_callees 와 같다
+        def walk(children, prefix, caught=False):       # (C-42) 호출 나무 — 키는 _build_callees 와 같다
             for (site, ordinal, cname, fname), ent in children.items():
                 key = "%s%s#%d#%s.%s" % (prefix + ">" if prefix else "", site, ordinal, cname or "?", fname)
-                yield key, ent["c3"] or {}
-                yield from walk(ent["children"], key)
-        for key, cv in walk(getattr(self._ca, "_frozen_callee_states", None) or {}, ""):
+                inside = caught or ent["caught"]        # (2026-12-18, I76) try 가 잡은 호출과 그 안의 호출 — 대상 함수의 되돌림 자리가 아니다
+                yield key, ent["c3"] or {}, inside
+                yield from walk(ent["children"], key, inside)
+        for key, cv, caught in walk(getattr(self._ca, "_frozen_callee_states", None) or {}, ""):
             c = callee_cfgs.get(key)
             if c is not None:
                 for n in c.nodes:
                     n.may_fail = cv.get(n.id)
+            if caught:
+                continue
             sources += ["%s:%s" % (key, u) for u, v in cv.items() if v == "may_fail"]
             unknown += ["%s:%s" % (key, u) for u, v in cv.items() if v.startswith("unknown")]
 

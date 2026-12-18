@@ -232,6 +232,7 @@ class CallOnce:
         if e.context == "FunctionCallContext":
             heap = self.an.storage.HEAP + self.an.storage.REF_SEP
             had = {k for k in env if k.startswith(heap)} if later and role == "copy" else None
+            self.engine._note_try_call(e, env)          # (I76) 인자까지 실행했고 아직 부르지 않았다
             v = self.evaluate_function_call_context(e, env)
             if had is not None and not self.engine._is_bottom_env(env):
                 self._hold_fresh(e, v, env, had)

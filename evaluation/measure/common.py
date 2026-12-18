@@ -335,13 +335,17 @@ class HeldTap:
     """KNOWN_ISSUES I53 의 점검(LOG_impl I-178) — 엔진을 바꾸지 않고 밖에서 감싼다. 고치기 전·후 엔진에 같이 쓴다.
     lost    호출이 든 대입이 쓴 칸의 바탕(배열·mapping·memory 객체)이 지금 환경에 달려 있지 않다 — 쓰기가 사라졌다. push 는 인자의 호출 앞뒤로 배열 객체가 바뀐 것
     repeat  한 문장 실행에서 같은 호출식이 두 번 이상 실행됐다
-    sites   [갈래, 함수, 줄] 목록. probes = 실제로 감싼 자리(엔진에 그 이름이 없으면 빠진다)"""
+    sites   [갈래, 함수, 줄] 목록. probes = 실제로 감싼 자리(엔진에 그 이름이 없으면 빠진다)
+    (LOG_impl I-193) v19 의 push·pop 은 delete 와 같은 쓰기 길을 지난다 — 인자를 다 계산한 뒤 칸을 찾으므로 사라졌는지는 _finish 가 본다(lost_write).
+    looked  갈래마다 실제로 들여다본 횟수. 감싼 자리가 있어도 엔진의 안쪽이 바뀌면 조용히 아무것도 보지 않을 수 있다 — 기록에는 넣지 않고
+            temp/test_measure_tap.py 가 0 이 아님을 본다. v18 의 기록에서 lost_pointer 는 보지 않은 것이다(deref 가 _memory_cell 로 옮겨짐)."""
 
     def __init__(self, patches):
         from Interpreter.Engine import Engine
         from Interpreter.Semantics.Evaluation import Evaluation
         from Interpreter.Semantics.Update import Update
         self.lost, self.repeat, self.sites, self.probes = 0, 0, collections.Counter(), []
+        self.looked = collections.Counter()
         self.gen, self._at, self._stmts, self._line = 0, [None], [], [None]     # _at = 왼쪽 자리를 찾기 시작한 때의 gen
         for cls, name, make in ((Engine, "_dispatch_statement", self._stmt), (Engine, "invoke_callee", self._call),
                                 (Update, "update_left_var", self._enter), (Update, "_finish_write", self._finish),
@@ -372,6 +376,7 @@ class HeldTap:
         def w(eng, fcfg, args, env, *, kind, call_expr=None):
             top = self._stmts[-1] if self._stmts else None
             if top is not None and call_expr is not None:
+                self.looked["repeat"] += 1
                 top[id(call_expr)] = top.get(id(call_expr), 0) + 1
                 if top[id(call_expr)] > 1:
                     self._note("repeat", eng.an)
@@ -403,18 +408,31 @@ class HeldTap:
                 continue
             seen.add(id(v))
             want.discard(id(v))
-            for f in ("members", "elements", "mapping", "sym_cells"):
+            for f in ("members", "elements", "mapping", "sym_cells", "gone"):      # gone = 배열에서 빠진 칸(v19)
                 todo.extend((getattr(v, f, None) or {}).values())
             if getattr(v, "summary", None) is not None:
                 todo.append(v.summary)
         return not want
 
+    @staticmethod
+    def _stored(pending, storage):
+        """쓴 칸의 바탕 가운데 환경에 달려 있어야 하는 것. v19 에서 어느 칸인지 하나로 정해지지 않는 단계를 지나면 그 아래는 사본이고, 쓴 값은 전파가
+        실제 칸들에 나눠 준다 — 사본이 달려 있지 않은 것은 사라진 쓰기가 아니다. v18 의 KeyRes 에는 bound 가 없어 예전처럼 모두 본다."""
+        out = []
+        for c, res, *_rest in pending:
+            out.append(c)
+            if hasattr(res, "bound") and (res.kind == "range" or storage.undecided(c, res)):
+                break
+        return out
+
     def _finish(self, orig):
-        def w(up, pending, variables, lhs):
-            # _at 의 끝이 None = delete(자리를 먼저 찾고 쓰기를 따로 마친다) — 그사이를 모르므로 늘 본다
-            if pending and self._at[-1] != self.gen and not self._attached(variables, [p[0] for p in pending]):
-                self._note("lost_write", up.an)
-            return orig(up, pending, variables, lhs)
+        def w(up, pending, variables, *rest):
+            # _at 의 끝이 None = delete(자리를 먼저 찾고 쓰기를 따로 마친다, v19 는 push·pop 도) — 그사이를 모르므로 늘 본다
+            if pending and self._at[-1] != self.gen:
+                self.looked["lost_write"] += 1
+                if not self._attached(variables, self._stored(pending, up.an.storage)):
+                    self._note("lost_write", up.an)
+            return orig(up, pending, variables, *rest)
         return w
 
     def _pointer(self, orig):
@@ -424,7 +442,7 @@ class HeldTap:
 
             def tap(v, env):
                 r = deref(v, env)
-                if env is variables and sys._getframe(1).f_code.co_name == "_store_memory_pointer":
+                if env is variables and sys._getframe(1).f_code.co_name in ("_store_memory_pointer", "_memory_cell"):     # 뒤의 것은 v18 부터
                     got.append(r)
                 return r
             st.deref = tap
@@ -435,6 +453,7 @@ class HeldTap:
                     st.deref = deref
                 else:
                     del st.deref
+            self.looked["lost_pointer"] += bool(done and got)
             if done and got and self.gen != g and not eng._is_bottom_env(variables) and not self._attached(variables, got[-1:]):
                 self._note("lost_pointer", eng.an)
             return done
@@ -446,7 +465,8 @@ class HeldTap:
 
         def w(ev, expr, variables, callerObject=None, callerContext=None):
             if getattr(expr, "member", None) != "push" or callerContext != "functionCallContext" or not getattr(ev, "_call_args", None) \
-                    or _expr_has_call(expr.base):     # 바탕에 호출이 있으면 미리 읽지 않는다(호출이 늘어난다)
+                    or hasattr(ev.an.storage, "resize") \
+                    or _expr_has_call(expr.base):     # v19 는 _finish 가 본다 · 바탕에 호출이 있으면 미리 읽지 않는다(호출이 늘어난다)
                 return orig(ev, expr, variables, callerObject, callerContext)
             g, args = self.gen, ev._call_args
             ev._call_args = None                      # 바탕만 읽는다 — push 가 잡을 객체와 같은 것
@@ -455,6 +475,7 @@ class HeldTap:
             finally:
                 ev._call_args = args
             old = ev.an.storage.deref(old, variables)
+            self.looked["lost_push"] += isinstance(old, ArrayVariable)
             r = orig(ev, expr, variables, callerObject, callerContext)
             if isinstance(old, ArrayVariable) and self.gen != g and not ev.engine._is_bottom_env(variables) and not self._attached(variables, [old]):
                 self._note("lost_push", ev.an)

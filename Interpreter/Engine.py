@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Optional
 if TYPE_CHECKING:
     from Analyzer.ContractAnalyzer import ContractAnalyzer
 
+from Interpreter.Semantics import Removed
 from Domain.Variable import StorageRef, Variables, MappingVariable, ArrayVariable, StructVariable, EnumVariable
 from Domain.IR import Expression
 from Domain.Interval import UnsignedIntegerInterval, IntegerInterval, BoolInterval
@@ -54,6 +55,8 @@ class Engine:
         self._alloc_merged: bool = False      # (C-43) 같은 할당 지점의 memory 객체가 합쳐졌나 — 합쳐지면 먼저 읽은 값이 넓어진다(CallOnce._finish)
         self._capture_stack: list = []        # 기록 중인 프레임마다 {자리: 항목} — 맨 아래 = 대상 함수
         self._in_message = False                # 오류 문구(require 의 글, revert·사용자 오류의 인자)를 평가하는 중
+        self._call_value = None                 # (2026-12-18, I81) 지금 부르는 자기 호출의 `{value: v}` — _interpret_callee_body 가 msg.value 로 쓴다
+        self._try_run = None                    # (2026-12-18, I76) 실행 중인 try 의 바깥 호출 — {pid, pre, entered, node}
         self._skipped_call = None               # 그래서 본문을 실행하지 않은 호출 (호출식, 이름) — 화면의 호출 목록이 이유를 적는다
         self._trace_stack: list = []          # (C-44) 기록 중인 프레임마다 실행이 끝난 호출 [(노드, 순번, 외부 호출 이름|None)] — calls(n) 의 순서
         self._unchecked: bool = False  # (Phase 2) 지금 해석 중인 문장이 `unchecked { }` 안인가 → unsigned 뺄셈 wrap
@@ -249,7 +252,7 @@ class Engine:
             return self._interpret_emit(stmt, current_variables)
         elif typ == 'expression':
             if not self._is_bottom_env(current_variables):
-                self.eval.evaluate_expression(stmt.expression, current_variables, None, None)
+                self._used(self.eval.evaluate_expression(stmt.expression, current_variables, None, None), current_variables)
             return current_variables
         else:
             raise ValueError(f"Statement '{typ}' is not implemented.")
@@ -259,8 +262,14 @@ class Engine:
         if self._is_bottom_env(variables):
             return variables
         for arg in stmt.arguments:
-            self.eval.evaluate_expression(arg, variables, None, None)
+            self._used(self.eval.evaluate_expression(arg, variables, None, None), variables)
         return variables
+
+    def _used(self, value, variables) -> None:
+        """(2026-12-18 사용자 승인, KNOWN_ISSUES I84) 문장이 변수에 담지 않고 쓰는 값 — ⊥ 이면 그것을 계산하다 늘 되돌려진 것이므로 문장 뒤는 도달하지 않는다.
+        올 수 없음의 판정은 환경의 변수만 본다. 예전엔 `return a - 10;`(a = 5)·`emit E(a - 10);` 뒤가 정상 종료로 남았다."""
+        if self.eval.is_dead_value(value) and not self._is_bottom_env(variables):
+            self._set_bottom_env(variables)
 
     def _interpret_var_decl(self, stmt, variables, declare_only=False):
         var_type = stmt.type_obj
@@ -275,6 +284,10 @@ class Engine:
             variables[f"{var_name}{self.SHADOW_SEP}shadow@{id(stmt)}"] = variables[var_name]
         # (2026-10-23) 새 바인딩 — 이 이름을 읽던 선택자 셀(`m[i]`)은 이제 다른 위치를 가리킨다
         self.an.storage.on_assign(variables, var_name)
+        if getattr(stmt, "unknown", False):                 # (2026-12-18, I80) catch 의 파라미터
+            variables[var_name] = v = VariableEnv.top_from_soltype(var_type, var_name)
+            v.scope = "local"
+            return variables
 
         # ──────────────────────────────────────────────────────────────
         # 1. 선언 = 매 실행마다 새 변수
@@ -326,18 +339,7 @@ class Engine:
         # 1-b. 초기화식이 없으면 Solidity 기본값(0 / false / address(0) / 빈 동적 배열 / 0 으로 채운 struct·정적 배열).
         #   ★ (Phase 3a, D2) 예전엔 ⊤ 로 두었다(건전하지만 부정확). 파라미터·상태변수(⊤)와 달리 지역변수는 값이 정해져 있다.
         if init_expr is None:
-            var = variables[var_name]
-            if isinstance(var, (ArrayVariable, StructVariable)):
-                self._delete_composite(var)
-            elif isinstance(var, EnumVariable):
-                var.set_zero()                  # (2026-11-27) 첫 멤버 [0,0]
-            # (2026-12-04 사용자 승인) 값이 심볼 문자열인 선언(bytesN·string·bytes)도 0 값으로 — 예전엔 문자열이면 건너뛰어
-            #   `bytes32 node;` 가 0 이 아니라 `symbol_node` 로 남았다(deposit_contract `get_deposit_root`). 함수 포인터만 제외.
-            elif not isinstance(var, MappingVariable) and not isinstance(getattr(var, "value", None), FunctionRef):
-                zero = self._zero_of(var)
-                if isinstance(zero, AddressSet) and isinstance(getattr(var, "value", None), AddressSet):
-                    zero._cast_interface = getattr(var.value, "_cast_interface", None)
-                var.value = zero
+            self.zero_init(variables[var_name])
 
         # ──────────────────────────────────────────────────────────────
         # 2. 초기화식이 있으면 항상 평가 (변수가 이미 있어도)
@@ -626,11 +628,18 @@ class Engine:
             if isinstance(target, (ArrayVariable, StructVariable, MappingVariable)):
                 # ★ (Phase 3a) 예전엔 구성 시점(`ContractAnalyzer.handle_delete._wipe`)에만 타입별 0 초기화가 있었고,
                 #   해석기는 피연산자에 정수 0 을 대입했다(복합 타입이면 틀린 결과). 의미를 해석기로 옮긴다.
-                self._delete_composite(target)
-                self.an.storage.refill(variables, target)
-                self.up.flush_resolved_write()      # (2026-10-23) `delete m[a]` 도 쓰기 — alias 전파
-                if isinstance(target, ArrayVariable) and target.typeInfo.isDynamicArray:
-                    self.an.storage.mark_dangling(variables, target, "delete")   # 길이 0 — 원소를 가리키던 참조는 떠 있다
+                wipe = None
+                if self.up._heap_rooted(self.up._resolved[2]):
+                    self._delete_composite(target)
+                    self.an.storage.refill(variables, target)
+                else:                               # (2026-12-19, I90) 배열의 칸은 길이 밖에 남는다
+                    place = self.up._resolved[2]
+
+                    def wipe(v):
+                        Removed.clear(v)
+                        self.an.storage.loosen(v, place)
+                    wipe(target)
+                self.up.flush_resolved_write(wipe)  # (2026-10-23) `delete m[a]` 도 쓰기 — alias 전파
             else:
                 self.up.update_left_var(operand, self._zero_of(target), '=', variables, None, None,
                                         (self._record_enabled and not self._suppress_stmt_records))
@@ -643,12 +652,31 @@ class Engine:
         raise ValueError(f"unary statement operator '{op}' is not supported")
 
     @staticmethod
+    def zero_init(var) -> None:
+        """var 를 Solidity 의 기본값으로(제자리) — 초기화식 없는 지역변수와 이름 있는 반환이 함께 쓴다.
+        (2026-12-19 사용자 승인, KNOWN_ISSUES I86) 예전엔 반환 변수가 타입마다 따로 0 을 만들어 memory struct·동적 배열의 길이·주소 등을 담은
+        고정 배열·interface 타입이 모름에서 시작했다. mapping 과 함수 포인터는 모름 그대로다."""
+        if isinstance(var, (ArrayVariable, StructVariable)):
+            Engine._delete_composite(var)
+        elif isinstance(var, EnumVariable):
+            var.set_zero()                  # (2026-11-27) 첫 멤버 [0,0]
+        # (2026-12-04 사용자 승인) 값이 심볼 문자열인 선언(bytesN·string·bytes)도 0 값으로 — 예전엔 문자열이면 건너뛰어
+        #   `bytes32 node;` 가 0 이 아니라 `symbol_node` 로 남았다(deposit_contract `get_deposit_root`).
+        elif not isinstance(var, MappingVariable):
+            zero = Engine._zero_of(var)
+            if isinstance(zero, AddressSet) and isinstance(getattr(var, "value", None), AddressSet):
+                zero._cast_interface = getattr(var.value, "_cast_interface", None)
+            var.value = zero
+
+    @staticmethod
     def _zero_of(var):
         """`delete x` 의 결과 = 타입의 0 값 (uint/int/bool/address/enum/bytesN)."""
         from Domain.BytesSet import BytesSet
         if isinstance(var, EnumVariable):
             return UnsignedIntegerInterval(0, 0, EnumVariable.BITS)     # (2026-11-27) 첫 멤버
         val = getattr(var, "value", None)
+        if isinstance(val, FunctionRef):
+            return val                      # 함수 포인터의 값은 모름 하나만 표현한다(Domain/FunctionRef.py)
         ti = getattr(var, "typeInfo", None)
         et = getattr(ti, "elementaryTypeName", "") or ""
         bits = getattr(ti, "intTypeLength", None) or 256
@@ -669,8 +697,9 @@ class Engine:
             return BytesSet(values={0}, byte_size=int(et[5:]))
         raise ValueError(f"delete: zero value of type '{et or type(val).__name__}' is not modeled")
 
-    def _delete_composite(self, obj):
-        """`delete` on struct/array (Solidity): 동적 배열 → 길이 0, 정적 배열·struct → 원소/멤버 재귀 0, mapping 은 영향 없음."""
+    @staticmethod
+    def _delete_composite(obj):
+        """동적 배열 → 길이 0, 정적 배열·struct → 원소/멤버 재귀 0, mapping 은 영향 없음. storage 의 `delete` 는 Removed.clear(빠진 칸이 남는다)."""
         if isinstance(obj, MappingVariable):
             return
         if isinstance(obj, ArrayVariable):
@@ -685,19 +714,19 @@ class Engine:
                 # (2026-10-23, 희소 배열) 모든 원소 = 0 → 구체 셀을 버리고 D(summary) = 0 셀. 초기화식 없는 지역 정적 배열도
                 #   이 경로로 0 이 된다(예전엔 원소 list 가 비어 있어 아무것도 안 했고, 이후 접근이 범위 오류였다).
                 z = obj.fresh_default()
-                self._delete_composite(z) if isinstance(z, (ArrayVariable, StructVariable, MappingVariable)) \
-                    else setattr(z, "value", self._zero_of(z))
+                Engine._delete_composite(z) if isinstance(z, (ArrayVariable, StructVariable, MappingVariable)) \
+                    else setattr(z, "value", Engine._zero_of(z))
                 obj.elements = {}
                 obj.summary = z
             return
         if isinstance(obj, StructVariable):
             for m in obj.members.values():
                 if isinstance(m, (ArrayVariable, StructVariable, MappingVariable)):
-                    self._delete_composite(m)
+                    Engine._delete_composite(m)
                 elif isinstance(m, EnumVariable):
                     m.set_zero()
                 else:
-                    m.value = self._zero_of(m)
+                    m.value = Engine._zero_of(m)
 
     def _interpret_func_call(self, stmt, variables, node=None):
         # ★ infeasible branch(BOTTOM env)에서는 함수 호출 스킵
@@ -743,6 +772,7 @@ class Engine:
                 return_val=r_val,
                 fn_cfg=self.an.current_target_function_cfg
             )
+        self._used(r_val, variables)
         exit_node = self.an.current_target_function_cfg.get_exit_node()
         exit_node.return_vals[stmt.src_line] = r_val
         if ret_acc is not None:
@@ -865,7 +895,9 @@ class Engine:
             node.variables = VariableEnv.copy_variables(env_in)
             return env_in
         env_out = VariableEnv.copy_variables(env_in)
-        if getattr(node, "statements", None):
+        if getattr(node, "condition_node_type", None) == "try":
+            env_out = self._run_try(node, env_out)
+        elif getattr(node, "statements", None):
             for st in node.statements:
                 env_out = self.update_statement_with_variables(st, env_out, node=node)
         if getattr(node, "condition_node", False):
@@ -877,6 +909,61 @@ class Engine:
     # =================================================================
     #  Loop Condition Convergence Check & Iteration Estimation
     # =================================================================
+    # ── (2026-12-18 사용자 승인, KNOWN_ISSUES I76) try 의 두 길 ─────────────────
+    #   성공 쪽 = 호출한 뒤의 상태. 실패 쪽 = 인자까지 계산하고 **부르기 직전**의 상태 — 불린 함수가 쓴 것은 되돌려지고 인자 계산이 쓴 것은 남는다.
+    #   예전엔 호출한 뒤의 상태 하나를 두 쪽에 넘겨, 본문을 실행하는 호출(this.f(), 자기 캐스트, 라이브러리 public 함수)에서 늘 되돌리면 catch 도 ⊥,
+    #   되돌릴 수도 있으면 catch 가 성공한 실행의 상태를 봤다. 실패 쪽은 호출에 이르면 늘 갈 수 있다(gas 부족은 세지 않으므로 좁힐 근거가 없다).
+    def _run_try(self, node, env, return_values=None) -> dict:
+        """try 노드를 실행한다. 두 길은 node._try_out = (성공 쪽, 실패 쪽), 돌려주는 값 = 노드의 OUT = 둘을 합친 것."""
+        from Interpreter.Semantics.CallOnce import number, pid
+        node._try_keys, node._try_out = set(env), None      # 블록을 닫을 때 남길 이름 = 실행하기 전의 이름(returns 로 선언한 이름은 성공 쪽 것)
+        if self._is_bottom_env(env):
+            return env
+        last = node.statements[-1]
+        number(last)
+        call = {"variableDeclaration": "init_expr", "assignment": "right", "functionCall": "function_expr"}[last.statement_type]
+        run = {"pid": pid(getattr(last, call)), "pre": None, "entered": False, "node": node}
+        saved, self._try_run = self._try_run, run
+        try:
+            for st in node.statements:
+                env = self.update_statement_with_variables(st, env, return_values, node=node)
+        finally:
+            self._try_run = saved
+        dead = self._is_bottom_env(env)
+        if dead:                                            # 한 이름만 ⊥ 이면(`returns (uint256 r)` 의 r) 블록이 닫히며 지워져 되살아난다
+            self._set_bottom_env(env)
+        if dead and not run["entered"]:                     # 인자를 계산하다 되돌렸다 — 호출에 이르지 않아 catch 가 잡지 않는다
+            return env
+        if run["pre"] is None:
+            raise ValueError(f"interpreter invariant: the call of try node '{node.name}' was not executed")
+        fail = self._restrict_scope(run["pre"], node._try_keys)
+        node._try_out = (env, fail)
+        if dead:
+            return VariableEnv.copy_variables(fail)
+        seen = VariableEnv.copy_variables(fail)             # 합칠 때 returns 의 이름은 성공 쪽 것 — 가려진 바깥 이름은 보관 키로 옮겨 견준다
+        for k in [k for k in env if self.SHADOW_SEP in k and k not in seen]:
+            name = k.split(self.SHADOW_SEP, 1)[0]
+            if name in seen:
+                seen[k] = seen.pop(name)
+        return VariableEnv.join_variables_simple(VariableEnv.copy_variables(env), seen)
+
+    def _note_try_call(self, e, env, entered=False, args=()) -> None:
+        """실행 중인 try 의 바깥 호출을 지금 부른다 — 부르기 직전의 상태를 떠 둔다."""
+        run = self._try_run
+        if run is None or env is None or getattr(e, "_pid", None) != run["pid"]:
+            return
+        # 인자가 ⊥ (`100 / a` 에서 a = 0)면 인자를 계산하다 되돌린 것이다
+        entered = entered and not any(callable(getattr(v, "is_bottom", None)) and v.is_bottom() for v in args)
+        run["pre"], run["entered"] = VariableEnv.copy_variables(env), entered
+
+    @staticmethod
+    def _try_side(node, edge, pair=None):
+        """try 노드에서 나가는 간선의 상태. 두 길로 나뉘지 않으면(도달 불가, 인자에서 되돌림) None."""
+        pair = pair if pair is not None else getattr(node, "_try_out", None)
+        if getattr(node, "condition_node_type", None) != "try" or pair is None:
+            return None
+        return pair[0] if (edge or {}).get("condition") is True else pair[1]
+
     def _check_loop_condition_converged(self, cond_expr: Expression,
                                        prev_env: dict[str, Variables],
                                        curr_env: dict[str, Variables]) -> bool:
@@ -1001,12 +1088,14 @@ class Engine:
             if not (any(self._stmt_has_call(st) for st in getattr(node, "statements", None) or [])
                     or (c is not None and (has_call(node.condition_expr) or active(getattr(node, "message_expr", None))))):
                 continue
-            kept = node.variables, node.__dict__.get("_cond_run")
+            kept = node.variables, node.__dict__.get("_cond_run"), node.__dict__.get("_try_out")
             self._in_widening_mode = widening
             try:
                 self.transfer_function(node, env_in)
             finally:
                 node.variables = kept[0]
+                if kept[2] is not None:
+                    node._try_out = kept[2]
                 if kept[1] is not None:
                     node._cond_run = kept[1]
                 else:
@@ -1075,7 +1164,8 @@ class Engine:
             return keys
 
         def _edge_flow_from_node_out(node, succ, node_out_env):
-            base = VariableEnv.copy_variables(node_out_env or {})
+            side = self._try_side(node, G.get_edge_data(node, succ, default=None), try_out.get(node))
+            base = VariableEnv.copy_variables(node_out_env or {}) if side is None else VariableEnv.copy_variables(side)
             # (Phase 3b, D8) back-edge(본문 → 루프 join): 본문에서 선언된 이름은 다음 반복으로 넘어가지 않는다.
             #   (2026-12-04) 이 루프만이 아니라 중첩 while/for 의 back-edge 도 — 예전엔 안쪽 루프 본문의 지역변수가 다음 반복으로 넘어갔다.
             if base and ((succ is join_node_ref and node in loop_nodes)
@@ -1124,6 +1214,7 @@ class Engine:
         visit_cnt: defaultdict[CFGNode, int] = defaultdict(int)
         in_vars: dict[CFGNode, dict[str, Variables] | None] = {n: None for n in loop_nodes}
         out_vars: dict[CFGNode, dict[str, Variables] | None] = {n: None for n in loop_nodes}
+        try_out: dict = {}                  # (I76) try 노드 → (성공 쪽, 실패 쪽) — out_vars 와 같은 방식으로 쌓고 견준다
 
         # ★ fixpoint 시작 전에 join 노드의 cached fixpoint vars 초기화
         for n in loop_nodes:
@@ -1233,6 +1324,12 @@ class Engine:
                 node.fixpoint_evaluation_node_vars = VariableEnv.copy_variables(out_joined)
 
             equal = VariableEnv.variables_equal(out_old, out_joined)
+            if getattr(node, "_try_out", None) is not None:
+                # OUT 이 그대로여도 한쪽만 바뀌었을 수 있다(성공 쪽이 계속 ⊥ 등)
+                old = try_out.get(node) or (None, None)
+                new = tuple(VariableEnv.join_variables_simple(o, n) for o, n in zip(old, node._try_out))
+                equal = equal and all(o is not None and VariableEnv.variables_equal(o, n) for o, n in zip(old, new))
+                try_out[node] = node._try_out = new
 
             if equal:
                 out_vars[node] = out_joined; continue
@@ -1318,7 +1415,11 @@ class Engine:
                         if getattr(node, "fixpoint_evaluation_node", False)
                         else tmp_out)
 
-            if VariableEnv.variables_equal(out_vars[node], narrowed):
+            same = VariableEnv.variables_equal(out_vars[node], narrowed)
+            if getattr(node, "_try_out", None) is not None:
+                old, try_out[node] = try_out.get(node), node._try_out
+                same = same and old is not None and all(VariableEnv.variables_equal(o, n) for o, n in zip(old, node._try_out))
+            if same:
                 continue
             out_vars[node] = narrowed
 
@@ -1479,6 +1580,21 @@ class Engine:
             return True
         return getattr(var, "scope", None) == "state"
 
+    def _state_place(self, env, name: str):
+        """(2026-12-18, I78) 상태변수 name 이 env 의 어느 칸에 있는가 — 지역 이름에 가려졌으면 보관 키(`이름␟…`), 아니면 이름. 없으면 None."""
+        kept = [k for k in env if k.startswith(name + self.SHADOW_SEP) and getattr(env[k], "scope", None) == "state"]
+        if len(kept) > 1:
+            raise ValueError(f"interpreter invariant: state variable '{name}' has {len(kept)} hidden cells")
+        if kept:
+            return kept[0]
+        return name if getattr(env.get(name), "scope", None) == "state" else None
+
+    def _own_names(self, fcfg) -> set:
+        """(2026-12-18, I78) 부른 쪽의 상태변수와 이름이 같아도 다른 것인 이름 — 파라미터·이름 있는 반환, 라이브러리면 자기 상수까지."""
+        lib = getattr(fcfg, "owner_contract", None) in (self.an.library_cfgs or {})
+        return {n for n, v in (fcfg.related_variables or {}).items() if "." not in n and (lib or getattr(v, "scope", None) == "local")} \
+            | set(getattr(fcfg, "parameters", None) or [])
+
     # ── (2026-10-23) 재귀 호출 요약 ─────────────────────────────────────────
     #   내부 호출은 callee 본문을 매번 펼쳐 해석하므로, 재귀는 깊이에 끝이 없다(n=⊤ 이면 Python RecursionError).
     #   이미 실행 중인 함수를 다시 부르면 본문을 펼치지 않고 그 호출의 **효과를 요약**한다:
@@ -1629,6 +1745,7 @@ class Engine:
             v.mapping.clear()
             v.sym.clear()
             v.summary = None                      # None = 선언 기본값(⊤, D5)
+            Removed.unknown(v)
             return
         if isinstance(v, ArrayVariable):
             v.elements = {}                       # 모든 원소 ⊤ = 구체 셀 없음 + D 기본값(⊤)
@@ -1637,6 +1754,8 @@ class Engine:
             v.summary = None
             if v.typeInfo.isDynamicArray:
                 v.length = None                   # 미지 길이(⊤)
+            if not self.an.storage.heap_object(v):
+                Removed.unknown(v)                # (2026-12-19, I90) 안에서 칸을 빼고 참조로 썼을 수 있다
             return
         if isinstance(v, StructVariable):
             for m in v.members.values():
@@ -1755,7 +1874,7 @@ class Engine:
         allw, own = self._write_set(fcfg)
         if caller_env is not None:
             for name in sorted(allw):
-                v = caller_env.get(name)
+                v = caller_env.get(self._state_place(caller_env, name) or name)
                 if v is not None and "." not in name and getattr(v, "scope", None) == "state":
                     self._havoc(v, owner_cfg)
         if kind != "this":                        # this.f() 는 외부 호출 — 인자는 ABI 복사라 호출자 객체가 바뀌지 않는다
@@ -1798,10 +1917,11 @@ class Engine:
     def invoke_callee(self, fcfg: FunctionCFG, arg_values: list, caller_env: dict | None, *, kind: str, call_expr=None):
         """내부 호출의 입구 — 오류 문구 안의 호출은 _message_only 면 선언한 반환 타입의 모름이다. 들어간 본문은 다시 보통의 실행이다."""
         msg, self._in_message = self._in_message, False
+        self._note_try_call(call_expr, caller_env, entered=True, args=arg_values)        # (I76) 본문에 들어가기 직전
         try:
             if msg and self._message_only(fcfg, call_expr, kind, caller_env):
                 owner, name = self._fcfg_owner(fcfg)
-                self._skipped_call = (call_expr, f"{owner}.{name}")
+                self._skipped_call = (call_expr, "message", f"{owner}.{name}")
                 return self._summary_returns(self.eval.declared_return_types(fcfg), self._owner_cfg(fcfg), name, {})
             return self._invoke_callee(fcfg, arg_values, caller_env, kind=kind, call_expr=call_expr)
         finally:
@@ -1822,6 +1942,7 @@ class Engine:
             raise ValueError(f"call to '{fcfg.function_name}': expected {len(params)} arguments, got {len(arg_values)}")
         # (2026-10-23) 재귀 — 이미 실행 중인 함수를 다시 부르면 본문을 펼치지 않고 요약한다(예전엔 Python RecursionError)
         if self._func_key(fcfg) in self._call_stack():
+            self._skipped_call = (call_expr, "recursion", "%s.%s" % self._fcfg_owner(fcfg))     # (2026-12-18, C-45) 화면의 호출 목록에 이름과 까닭
             return self._recursive_call_summary(fcfg, arg_values, caller_env, kind, call_expr)
         bindings, sources = {}, {}
         storage = self.an.storage
@@ -2011,16 +2132,23 @@ class Engine:
         #     scope='state' → state 변수·상수  · scope=None + 이름에 '.' → block/msg/tx 전역
         #     scope='local' → 지역변수·파라미터·named return  ← 공유 금지
         if caller_env is not None:
-            param_names = set(getattr(fcfg, 'parameters', []))
             _heap = an.storage.HEAP + an.storage.REF_SEP
+            own = self._own_names(fcfg)
             for k, v in caller_env.items():
                 if not self._is_shared_storage(k, v) and not k.startswith(_heap):   # (2026-11-27) heap = 같은 memory
                     continue
-                if k in param_names:
+                if "." not in k and not k.startswith(_heap):
+                    # (2026-12-18 사용자 승인, KNOWN_ISSUES I78) 이름이 아니라 **상태변수**로 잇는다 — 부른 쪽에서 가려져 보관 키에 있으면 그것이
+                    #   상태변수이고, 이름 그대로의 칸은 부른 라이브러리 자신의 상수다. 예전엔 보관 키를 그대로 넘겨, 끝날 때 되돌린 값이
+                    #   부른 쪽의 같은 이름(지역변수·파라미터)을 덮었다.
+                    if self.SHADOW_SEP not in k and self._state_place(caller_env, k) != k:
+                        continue
+                    k = k.split(self.SHADOW_SEP, 1)[0]
+                if k in own:
                     # (2026-12-03 사용자 승인) 파라미터 이름이 상태변수를 가린다 — 이름으로는 못 쓰지만 storage 는 같다. 보관 키에 두어
                     #   storage 참조(상태변수 뿌리)가 찾고, 함수 종료 때 _restore_all_shadows 가 이름으로 되돌려 호출자에게 되쓴다.
-                    if self._is_shared_storage(k, v) and "." not in k:
-                        start_block.variables[k + self.SHADOW_SEP + "state"] = VariableEnv.copy_single_variable(v)
+                    #   (2026-12-18) 라이브러리의 이름 있는 반환과 상수도 같다
+                    start_block.variables[k + self.SHADOW_SEP + "state"] = VariableEnv.copy_single_variable(v)
                     continue
                 start_block.variables[k] = VariableEnv.copy_single_variable(v)
 
@@ -2036,7 +2164,8 @@ class Engine:
             _mv = start_block.variables.get("msg.value")
             if _mv is not None:
                 _mv = VariableEnv.copy_single_variable(_mv)
-                _mv.value = UnsignedIntegerInterval(0, 0, 256)
+                _mv.value = UnsignedIntegerInterval(0, 0, 256) if self._call_value is None else \
+                    coerce_to_declared(getattr(self._call_value, "value", self._call_value), getattr(_mv, "typeInfo", None), "msg.value")
                 start_block.variables["msg.value"] = _mv
 
         # (Phase 4) 인자 바인딩 — invoke_callee 가 만든 새 파라미터 객체
@@ -2046,15 +2175,21 @@ class Engine:
         # (2026-10-23) 이 함수 프레임의 선택자 셀은 이 호출에서 새로 묶인다 — 이전 호출(같은 함수)이 남긴 셀을 쓰지 않는다
         an.storage.purge_scope(start_block.variables, fcfg.function_name)
 
-        return_values = self._run_worklist(fcfg, start_block)
+        _value, self._call_value = self._call_value, None        # 이 안의 호출은 자기 것을 쓴다
+        try:
+            return_values = self._run_worklist(fcfg, start_block)
+        finally:
+            self._call_value = _value
 
         self._force_join_before_exit(fcfg)
-        self._restore_all_shadows(fcfg.get_exit_node().variables)   # (Phase 3b, D8)
         self._sync_named_return_vars(fcfg)
 
         # exit env를 node 복원 전에 캡처
         _exit_env = VariableEnv.copy_variables(fcfg.get_exit_node().variables) if caller_env is not None else None
         if _exit_env is not None:
+            # (2026-12-18, I78) 가린 상태변수를 되돌리는 것은 부른 쪽에 되쓸 사본에서만 — 출구 자신에는 이 함수의 이름(이름 있는 반환·파라미터)이 남는다
+            _hidden_state = {k.split(self.SHADOW_SEP, 1)[0] for k in _exit_env if self.SHADOW_SEP in k}
+            self._restore_all_shadows(_exit_env)
             # (2026-10-23) callee 프레임의 선택자(파라미터·지역변수)는 복귀하면 사라진다 — 바인딩만 버린다(쓰기 효과는 남는다)
             an.storage.purge_scope(_exit_env, fcfg.function_name)
 
@@ -2112,8 +2247,13 @@ class Engine:
                 # (2026-11-16) `this.f()` 프레임의 msg.* 는 callee 의 것 — 호출자 컨텍스트에 되쓰지 않는다
                 if frame_kind == "this" and k.startswith("msg."):
                     continue
-                if k in caller_env:
-                    cv = caller_env[k]
+                place = k
+                if "." not in k:
+                    if k in own and k not in _hidden_state:
+                        continue                            # 라이브러리 자신의 상수 — 부른 쪽의 것이 아니다
+                    place = self._state_place(caller_env, k) or k
+                if place in caller_env:
+                    cv = caller_env[place]
                     if isinstance(v, (MappingVariable, ArrayVariable)) and type(cv) is type(v):
                         VariableEnv.adopt_storage(cv, v)
                     elif isinstance(v, StructVariable) and isinstance(cv, StructVariable):
@@ -2124,7 +2264,7 @@ class Engine:
                     elif hasattr(cv, "value"):
                         cv.value = v.value
                     else:
-                        caller_env[k] = v
+                        caller_env[place] = v
                 elif isinstance(v, (MappingVariable, ArrayVariable)):
                     caller_env[k] = v
 
@@ -2248,6 +2388,8 @@ class Engine:
             for p, path in (getattr(an, "_pending_ref_bindings", None) or {}).items():
                 an.storage.bind_ref(start_block.variables, p, an.parse_expression_text(path))
 
+            an.storage.open_params = {p: v.typeInfo for p in (run.parameters or []) for v in [start_block.variables.get(p)]
+                                      if v is not None and not isinstance(v, StorageRef) and getattr(v.typeInfo, "dataLocation", None) == "storage"}
             self._call_frames = [self._func_key(run)]     # (2026-10-23) 재귀 감지 — 타깃 함수가 바닥 프레임
             try:
                 return_values = self._run_worklist(run, start_block)
@@ -2307,7 +2449,7 @@ class Engine:
         k = self._call_ordinal(node, e, missing=None)
         if k is not None:
             sk = self._skipped_call
-            label = ("message", sk[1]) if sk is not None and sk[0] is e else self.eval.external_label(e, env)
+            label = sk[1:] if sk is not None and sk[0] is e else self.eval.external_label(e, env)
             self._trace_stack[-1].append((getattr(node, "uid", None) or "?", k, label))
 
     @staticmethod
@@ -2396,7 +2538,9 @@ class Engine:
                 in_states[n.uid] = _flat(inn)
         exits = {n.uid: [dict(d, env=None, state=(_flat(d["env"]) if d.get("env") is not None else {})) for d in n.loop_exits]
                  for n in fcfg.graph.nodes() if getattr(n, "loop_exits", None) and n.uid in states}
-        entry = {"state": states, "in_state": in_states, "loop_exits": exits, "fcfg": fcfg, "children": children, "c3": None,
+        run = self._try_run                 # (I76) 모든 되돌림을 잡는 try 의 바깥 호출인가 — 그 안의 되돌림은 부른 함수의 되돌림이 아니다
+        caught = run is not None and getattr(call_expr, "_pid", None) == run["pid"] and bool(getattr(run["node"], "catches_all", False))
+        entry = {"state": states, "in_state": in_states, "loop_exits": exits, "fcfg": fcfg, "children": children, "c3": None, "caught": caught,
                  "trace": self._trace_stack[-1]}
         seg = (site, ordinal, cname, fname)
         if seg in store:
@@ -2643,16 +2787,19 @@ class Engine:
         #   그 이름은 try 성공 블록 소속이라 join 에서 사라져야 하는데, anchor(= try_cond)의
         #   `variables` 는 statement 실행 **후** 환경이라 이미 그 이름을 담고 있다.
         #   for-init 과 같은 처리로 자기 선언문 이름을 뺀다.
+        #   (2026-12-18) 선언문 이름을 빼는 대신 **실행하기 전의 이름**을 쓴다 — `returns (uint256 s)` 가 바깥 `s` 를 가리면 바깥 것까지
+        #   지워 "선언되지 않은 이름" 으로 멈췄다.
         if getattr(anchor, "condition_node_type", None) == "try":
-            return (set(anchor.variables or {})
-                    - {st.var_name for st in anchor.statements
-                       if st.statement_type == "variableDeclaration"})
+            return set(anchor._try_keys)
         return set(anchor.variables or {})
 
     def _restrict_scope(self, env: dict, keep: set) -> dict:
         """블록 종료: 보관된 바깥 binding 복원 → keep 밖의 이름(블록 지역변수·이 블록의 보관 키) 제거."""
         if not env:
             return env
+        if self._is_bottom_env(env):
+            # (2026-12-18 사용자 승인, KNOWN_ISSUES I79) ⊥ 인 이름만 지우면 살아 있는 환경이 된다 — 닫기 전에 전체를 ⊥ 로
+            self._set_bottom_env(env)
         sep = self.SHADOW_SEP
         for k in [k for k in env if sep in k and k not in keep]:
             env[k.split(sep, 1)[0]] = env.pop(k)
@@ -2713,7 +2860,8 @@ class Engine:
             return base
 
         def _edge_env_inner(pred: CFGNode, succ: CFGNode):
-            base = VariableEnv.copy_variables(getattr(pred, "variables", {}) or {})
+            side = self._try_side(pred, G.get_edge_data(pred, succ, default=None))
+            base = VariableEnv.copy_variables((getattr(pred, "variables", {}) if side is None else side) or {})
             # BOTTOM env는 refine 불필요 (BOTTOM ⊓ cond = BOTTOM)
             if self._is_bottom_env(base):
                 return strip_tmps(base)
@@ -2821,6 +2969,8 @@ class Engine:
 
             cur_vars = node.variables
             node.evaluated = True
+            if getattr(node, "condition_node_type", None) == "try":
+                node._try_keys, node._try_out = set(cur_vars), None          # 앞 방문(같은 함수의 앞 호출)의 것이 남지 않게
 
             if node.condition_node and self._cond_of(node) and self._cond_of(node)[2] \
                     and not self._is_bottom_env(cur_vars):
@@ -2960,8 +3110,9 @@ class Engine:
                     #   실행을 타지 않는다. try 노드는 **호출을 statement 로** 들고 있으므로
                     #   여기서 직접 돌려야 한다 — 평문 경로와 **같은 함수**를 쓴다(Engine 머리말:
                     #   두 statement 실행 경로가 어긋나면 안 된다).
-                    for stmt in node.statements:
-                        cur_vars = self.update_statement_with_variables(stmt, cur_vars, return_values, node=node)
+                    #   (2026-12-18, I76) try 는 성공 쪽과 실패 쪽의 상태가 다르다 — `_run_try`. catch 는 문장이 없다.
+                    if node.condition_node_type == "try":
+                        cur_vars = self._run_try(node, cur_vars, return_values)
                     node.variables = cur_vars       # (2026-12-04) 반환값이 노드 OUT — 아래 일반 문장 경로 주석
                     # false 간선은 마지막 절에는 없다(맞는 catch 가 없으면 예외가 전파된다) —
                     #   있는 후속만 전파한다.
@@ -2969,7 +3120,8 @@ class Engine:
                     f_succs = [s for s in G.successors(node) if G.edges[node, s].get('condition') is False]
                     for s in (t_succs + f_succs):
                         if _is_sink(s): continue
-                        _feed(s, VariableEnv.copy_variables(cur_vars))
+                        side = self._try_side(node, G.edges[node, s])
+                        _feed(s, VariableEnv.copy_variables(cur_vars if side is None else side))
                     continue
 
                 else:

@@ -197,7 +197,7 @@ D storage d = a;  if (c) { d = b; }  d.v = 1;
 | `delete x` | 값 = 0, struct·정적 배열 = 재귀 0, 동적 배열 = 길이 0, mapping = 영향 없음 | ✅ (참조 경유 포함) |
 | `arr.push(v)` · `arr.pop()` | 길이 ±1, 원소 쓰기. 빈 배열 `pop` 은 그 경로 revert | ✅ 2026-11-26 (push 한 값이 늘 ⊤ 이던 결함 수정 — 인자를 멤버 접근식에서 찾았다) |
 | 배열 원소 접근 `arr[k]` | 길이 밖임이 확실하면(index 최솟값 ≥ 길이 최댓값) 그 경로 revert(⊥). 범위 index 는 길이 안 원소만 join | ✅ 2026-11-26 |
-| pop·delete 뒤 그 원소를 가리키던 참조 사용 | 실제로는 배열 밖 storage 칸에 읽고 쓴다(`[forge]` 쓴 값이 다음 `push()` 원소로 나타남). index 가 새 길이 밖임이 확실하면 그 참조를 쓸 때 오류(`Storage.mark_dangling`) | ⛔ ✅ 2026-11-26 |
+| pop·delete·짧은 대입 뒤 그 원소를 가리키던 참조 사용 | 배열의 자리는 남는다 — 참조는 길이를 검사하지 않고 그 칸을 읽고 쓰며, 쓴 값은 다음 `push()` 의 원소로 나타난다(`[forge]`). 길이 밖의 칸을 따로 든다(`Removed.py`, KNOWN_ISSUES I90). v18 까지는 명시적 오류였다 | ✅ 2026-12-19 (v19) |
 | `require(c)` · `if (c)` | 조건으로 상태를 좁힌다(refine). 참조 경유도 원래 칸을 좁힌다(`[forge]` 아님, 예제 `[4,10]`) | ✅ |
 | `return e` | 반환값 모음(3.3) | ✅ |
 | 내부 호출 | 3절 | ✅ (memory 별칭은 4단계) |
@@ -227,7 +227,7 @@ D storage d = a;  if (c) { d = b; }  d.v = 1;
 
 명시적 오류를 내고 조용히 해석하지 않는다.
 
-- pop·delete 뒤 떠 있는 참조 사용, assembly `.slot`·`.offset`
+- assembly `.slot`·`.offset`
 - 후보가 여럿인 참조를 통한 `delete`(쓰기·읽기·`+=` 는 된다)
 - Yul 제어 흐름(`if`·`for`·`switch`·`function`)·`return`·`stop`·여러 줄 Yul 식
 - Yul memory·storage 직접 연산(`mload`·`mstore`·`sload`·`sstore`·`*copy` 등)·Yul 외부 호출·`create`

@@ -170,9 +170,9 @@ test('Step Into / Step Out — 평가 순서대로 다음 callee, Out 은 호출
   assert.equal(N.stepInto(ctx, out).msg, '이 줄의 호출을 모두 지났습니다.')
   assert.equal(N.stepOut(ctx, s0), s0)                  // 루트에서 Out = 그대로
   const atC = N.stepForward(ctx, s0)
-  assert.match(N.stepInto(ctx, atC).msg, /^이 줄에는 들어가는 호출이 없습니다\. 재귀로 다시 부른 호출과 본문 없는 함수/)
+  assert.equal(N.stepInto(ctx, atC).msg, '이 줄에는 호출이 없습니다.')
   const noCallee = ctxOf(target(), { callees: false })
-  assert.match(N.stepInto(noCallee, start(noCallee)).msg, /들어가는 호출이 없습니다/)
+  assert.match(N.stepInto(noCallee, start(noCallee)).msg, /호출이 없습니다/)
 })
 
 test('Continue — callee 안의 breakpoint 까지 내려간다 (키 = 파일, 줄)', () => {
@@ -374,9 +374,11 @@ test('Into 는 들어가지 않는 호출을 건너뛰고 남으면 이유를 �
   // 실행하지 않은 오류 문구 함수는 외부 호출이라고 말하지 않는다
   const text = { key: '', label: 'C.hex', enterable: false, reason: '오류 문구를 만드는 함수라 실행하지 않음' }
   assert.equal(N.whyNotEnter(text as never), text.reason)
+  const rec = { key: '', label: 'C.f', enterable: false, reason: '이미 실행 중인 함수를 다시 부르는 호출이라 들어가지 않음(요약)' }
+  assert.equal(N.stepInto(ctxOf(line([rec])), start(ctxOf(line([rec])))).msg, `C.f — ${rec.reason}.`)
   assert.equal(N.whyNotEnter(ext as never), '외부 호출이라 들어가지 않음')
   const none = ctxOf(line([]))
-  assert.match(N.stepInto(none, start(none)).msg, /들어가는 호출이 없습니다/)
+  assert.match(N.stepInto(none, start(none)).msg, /호출이 없습니다/)
 })
 
 // (2026-12-18 사용자 결정 "반복문은 들어가지 말자. 조건식에 있더라도.") for 의 초기식·조건·증가식과 while 조건의 호출 — 이름과 이유만 보이고 Continue 도 그 안을 찾지 않는다.

@@ -2525,17 +2525,23 @@ class ContractAnalyzer:
             line_no=self.current_start_line, fcfg=fcfg, line_info=self.sa.line_info,
             end_line=self.current_end_line
         )
+        # (2026-12-18, KNOWN_ISSUES I76) 이름 없는 절(`catch {`, `catch (bytes memory b) {`)은 모든 되돌림을 잡는다. `Error`·`Panic` 뿐이면 잡히지 않고
+        #   밖으로 나갈 수 있다 — 종료 기록(engine_api._c3_fill)이 본다.
+        cond.try_node = getattr(prev_cond, "try_node", None) or prev_cond
+        if not catch_ident:
+            cond.try_node.catches_all = True
 
         # catch 파라미터 로컬 — 이 절의 true 블록 소속. `local_join.scope_anchor = cond` 라
         #   절이 끝나는 join 에서 사라진다.
         for ty, nm in (params or []):
             if not nm:
                 continue
-            v = Variables(identifier=nm, scope="local")
-            v.typeInfo = ty
-            v.value = None
-            t_blk.variables[nm] = v
-            fcfg.add_related_variable(v)
+            # (2026-12-18 사용자 승인, KNOWN_ISSUES I80) 선언 문장으로 둔다 — 예전엔 함수 전체의 변수로 등록하고 값을 주지 않아 모든 지점에 `None` 으로
+            #   보였고, 같은 이름의 상태변수를 덮었다. 값은 되돌림이 실어 온 것이라 모름이다.
+            t_blk.add_variable_declaration_statement(ty, nm, None, self.current_start_line)
+            t_blk.statements[-1].unknown = True
+            # 바깥 이름을 가리는가는 try 가 놓인 자리에서 본다(절의 머리 줄은 앞 절의 안으로 읽힌다). 절이 끝나는 합류가 되돌리므로 블록의 종류는 상관없다
+            t_blk.statements[-1].shadows, t_blk.statements[-1].shadow_unsupported = self.shadowing_info(fcfg, nm, cond.try_node.src_line)[0], False
 
         # ★ 합류점에서 재해석 시작
 

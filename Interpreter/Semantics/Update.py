@@ -143,6 +143,27 @@ class Update :
             return True
         return False
 
+    def assign_stored(self, dst, src) -> bool:
+        """storage 의 칸 dst 에 src 를 통째로 대입 — 배열이 짧아지면 빠진 칸이 남는다(Removed.py)."""
+        from Interpreter.Semantics import Removed
+        old = Removed.before(dst)
+        done = self._assign_whole_composite(dst, src)
+        if done and old is not None:
+            Removed.inherit(dst, old)
+        return done
+
+    def _assign(self, dst, src) -> bool:
+        """지금 대입하는 자리(update_left_var)의 복합 칸에 통째 대입."""
+        if self._stored is None:
+            from Interpreter.Semantics import Removed
+            done = self._assign_whole_composite(dst, src)
+            Removed.forget(dst)
+            return done
+        done = self.assign_stored(dst, src)
+        if done:
+            self.an.storage.loosen(dst, self._stored)
+        return done
+
     def _multi_rooted(self, expr, variables) -> bool:
         """경로의 뿌리가 다중 heap 객체인가(Storage.MULTI)."""
         r = expr
@@ -212,6 +233,7 @@ class Update :
         self._pending, self._assume = [], assume
         self._depth += 1
         outer, Update._writes = Update._writes, 0
+        self._stored = None if self._heap_rooted(expr) else expr
         try:
             out = self._update_left_var(expr, rVal, operator, variables, callerObject, callerContext,
                                         log, line_no, top_expr)
@@ -226,10 +248,10 @@ class Update :
             self._pending, self._assume = saved
             Update._writes = outer
 
-    def _finish_write(self, pending, variables, lhs):
+    def _finish_write(self, pending, variables, lhs, change=None):
         for c, res, obj, node in reversed(pending):
             # 이 인덱스 단계 아래로 LHS 가 실제로 쓴 경로(`s[a].v` 면 .v) — alias 셀에는 그 위치에만 weak update
-            self.an.storage.propagate(c, res, obj, _path_below(lhs, node), variables)
+            self.an.storage.propagate(c, res, obj, _path_below(lhs, node), variables, change)
         for root in _lhs_roots(lhs):
             self.an.storage.on_assign(variables, root)
         self._note_write(lhs, variables)
@@ -257,12 +279,12 @@ class Update :
                 getattr(getattr(v, "typeInfo", None), "dataLocation", None) == "storage":
             log.add("*")                                    # 대상 자신의 storage 파라미터 — 호출자 객체에 되쓴다
 
-    def flush_resolved_write(self):
-        """resolve_lhs_expr 로 찾은 객체를 호출자가 직접 바꾼 뒤(delete 등) — 그 쓰기의 전파·무효화."""
+    def flush_resolved_write(self, change=None):
+        """resolve_lhs_expr 로 찾은 객체를 호출자가 직접 바꾼 뒤(delete 등) — 그 쓰기의 전파·무효화. change = 그 객체를 바꾼 동작(Storage.propagate)."""
         pending, variables, lhs = self._resolved
         self._resolved = ([], None, None)
         if variables is not None:
-            self._finish_write(pending, variables, lhs)
+            self._finish_write(pending, variables, lhs, change)
 
     def _update_left_var(self, expr, rVal, operator, variables, callerObject=None, callerContext=None,
                          log:bool=False, line_no:int=None, top_expr=None):
@@ -536,10 +558,10 @@ class Update :
         최상위 대입이 끝난 뒤 alias 전파를 받게 한다."""
         storage = self.an.storage
         res = storage.resolve(c, expr.index, variables)
-        if self._assume and res.kind in ("range", "bottom"):
+        if self._assume and (res.kind in ("range", "bottom") or storage.undecided(c, res)):
             return None                      # 미확정 위치는 좁힐 대상이 없다
         absent = storage.out_of_bounds(c, res)
-        if not self._assume and absent:
+        if not self._assume and (absent or res.kind == "bottom"):       # (2026-12-18, I84) ⊥ index — 계산하다 늘 되돌려진다
             # (2026-11-26) 길이 밖 쓰기 = 이 실행은 revert — 이 경로는 도달하지 않는다
             self.an.engine._set_bottom_env(variables)
             return storage.bottom_cell(c, body=True) if (callerContext is not None or rVal is None) else None
@@ -553,7 +575,7 @@ class Update :
         if callerContext is not None or rVal is None:
             return cell
         if isinstance(cell, (ArrayVariable, StructVariable, MappingVariable)):
-            if not self._assign_whole_composite(cell, rVal):
+            if not self._assign(cell, rVal):
                 raise ValueError(f"cannot assign {type(rVal).__name__} to composite '{cell.identifier}'")
             if log:
                 self.an.recorder.record_assignment(
@@ -674,6 +696,8 @@ class Update :
             return base_obj  # 깊은 체이닝 대비 그대로 전달
 
             # ② base 가 StructVariable 인지 확인
+        if self._assume and base_obj is None:
+            return None                             # 조건으로 좁힐 칸이 정해지지 않았다(_update_indexed) — 건너뛴다(건전)
         if not isinstance(base_obj, StructVariable):
             raise ValueError(f"Member access on non-struct '{base_obj.identifier}'")
 
@@ -688,7 +712,7 @@ class Update :
                 return nested                   # 더 깊은 접근의 중간 단계이거나 객체 찾기
             # (2026-12-17, KNOWN_ISSUES I69) 이 멤버가 대입의 끝자리다(`p.targets = targets`) — 내용을 통째로 바꾼다(index 로 끝나는 자리와 같은 규칙).
             #   예전엔 여기서도 객체만 돌려주어 쓰기가 오류 없이 사라졌다.
-            if not self._assign_whole_composite(nested, rVal):
+            if not self._assign(nested, rVal):
                 raise ValueError(f"cannot assign {type(rVal).__name__} to composite '{nested.identifier}'")
             if log:
                 self.an.recorder.record_assignment(
@@ -854,7 +878,7 @@ class Update :
             # ── (a) nested composite 먼저 체크 (순서 이유는 위 ArrayVariable
             # 분기 주석 참고 — 같은 이유로 여기도 leaf 체크보다 앞서야 함) ──
             if isinstance(entry, (ArrayVariable, StructVariable, MappingVariable)):
-                if self._assign_whole_composite(entry, r_val):
+                if self._assign(entry, r_val):
                     if log:
                         self.an.recorder.record_assignment(
                             line_no=self.an.current_start_line,
@@ -1050,7 +1074,7 @@ class Update :
                 raise ValueError(f"Struct '{caller_object.identifier}' has no member '{ident}'")
             mem = caller_object.members[ident]
             if isinstance(mem, (StructVariable, ArrayVariable, MappingVariable)):
-                if self._assign_whole_composite(mem, r_val):
+                if self._assign(mem, r_val):
                     if log:
                         self.an.recorder.record_assignment(
                             line_no=actual_line_no,
@@ -1165,7 +1189,7 @@ class Update :
         # 안 됨 — r_val이 이미 올바르게 구성한 내부 상태(elements/members/mapping)가
         # 통째로 버려지고 tgt는 예전 상태(예: 선언 시점의 빈 배열) 그대로 남아
         # 이후 인덱스/멤버 접근이 깨짐(web3bugs_35_H_08/35_H_12에서 발견).
-        if self._assign_whole_composite(tgt, r_val):
+        if self._assign(tgt, r_val):
             if log:
                 self.an.recorder.record_assignment(
                     line_no=actual_line_no,
@@ -1324,7 +1348,7 @@ class Update :
                 a.subtract(b, wrapping=self.an.engine._unchecked)
                 if isinstance(a, UnsignedIntegerInterval) else a.subtract(b, **_chk(a)))),
             '*=': lambda l, r: _arith_safe(l, r, lambda a, b: a.multiply(b, **_chk(a))),
-            '/=': lambda l, r: _arith_safe(l, r, lambda a, b: a.divide(b)),
+            '/=': lambda l, r: _arith_safe(l, r, lambda a, b: a.divide(b, **_chk(a)) if isinstance(a, IntegerInterval) else a.divide(b)),
             '%=': lambda l, r: _arith_safe(l, r, lambda a, b: a.modulo(b)),
             '|=': lambda l, r: _arith_safe(l, r, lambda a, b: a.bitwise('|', b)),
             '^=': lambda l, r: _arith_safe(l, r, lambda a, b: a.bitwise('^', b)),

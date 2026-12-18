@@ -88,7 +88,6 @@ class StorageRef(Variables):
         self.targets = list(targets) if targets is not None else ([target] if target is not None else [])
         self.hidden = hidden or {}
         self.aliases = {}           # 돌려준 참조만 — 숨은 index → (부른 쪽의 선택자, 그때의 시각). Storage.receive
-        self.dangling = None        # pop·delete 로 배열 밖이 된 원소를 가리키면 그 이유(쓰면 오류) — Storage.mark_dangling
         # (2026-12-03 사용자 승인) 도달 불가 경로의 참조(⊥) — "아직 묶이지 않은 참조"(targets 빈 선언)와 구분한다
         self.bottom = False
         self.value = "→ " + " | ".join(str(t) for t in self.targets) if self.targets else "→ (unbound)"
@@ -140,12 +139,18 @@ class ArrayVariable(Variables):
         self.sym_cells: dict[str, Variables] = {}   # 선택자 셀(arr[i]) — 메타는 self.sym
         # (2026-10-23) 추상 길이. None = 선언에서 유도(array_length) — 구체화한 원소 수와는 별개다.
         self.length = None
+        # (2026-12-19 사용자 승인, KNOWN_ISSUES I90) 길이 밖의 칸 — 뜻은 Interpreter/Semantics/Removed.py
+        self.gone: dict[int, Variables] = {}
+        self.loose = self.shrunk = False
 
     def __setstate__(self, state):
         self.__dict__.update(state)
         _init_indexed_storage(self)
         self.__dict__.setdefault("sym_cells", {})
         self.__dict__.setdefault("length", None)
+        self.__dict__.setdefault("gone", {})
+        self.__dict__.setdefault("loose", False)
+        self.__dict__.setdefault("shrunk", False)
         if isinstance(self.__dict__.get("elements"), list):      # 예전 pkl (조밀한 list)
             self.elements = dict(enumerate(self.elements))
 
@@ -334,8 +339,8 @@ class ArrayVariable(Variables):
                              scope=self.scope, typeInfo=baseT)
         return self._create_new_array_element(idx)
 
-    def initialize_default_by_base_type(self, is_return_param: bool = False):
-        """base_type을 보고 numeric/bool이면 initialize_elements(TOP 또는 0),
+    def initialize_default_by_base_type(self):
+        """base_type을 보고 numeric/bool이면 initialize_elements(TOP),
         아니면 initialize_not_abstracted_type()으로 위임 — make_param_variable/
         top_from_soltype/MappingVariable._make_value 세 호출부가 공유하는
         단일 진실 공급원(예전엔 세 곳이 서로 다르게 복붙돼 있어서 두 곳이
@@ -346,14 +351,14 @@ class ArrayVariable(Variables):
 
         if et and et.startswith("int"):
             bits = bt.intTypeLength or 256
-            val = IntegerInterval(0, 0, bits) if is_return_param else IntegerInterval.top(bits)
+            val = IntegerInterval.top(bits)
             self.initialize_elements(val)
         elif et and et.startswith("uint"):
             bits = bt.intTypeLength or 256
-            val = UnsignedIntegerInterval(0, 0, bits) if is_return_param else UnsignedIntegerInterval.top(bits)
+            val = UnsignedIntegerInterval.top(bits)
             self.initialize_elements(val)
         elif et == "bool":
-            val = BoolInterval(0, 0) if is_return_param else BoolInterval.top()
+            val = BoolInterval.top()
             self.initialize_elements(val)
         else:
             self.initialize_not_abstracted_type()
@@ -658,6 +663,8 @@ def rename_tree(v, new_id):
         for i, e in v.elements.items():
             rename_tree(e, f"{new_id}[{i}]")
         for k, e in v.sym_cells.items():
+            rename_tree(e, f"{new_id}[{k}]")
+        for k, e in v.gone.items():
             rename_tree(e, f"{new_id}[{k}]")
         if v.summary is not None:
             rename_tree(v.summary, f"{new_id}[*]")

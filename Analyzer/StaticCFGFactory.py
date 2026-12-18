@@ -300,8 +300,22 @@ class StaticCFGFactory:
 
         ★ is_return_param=True인 경우, Solidity 규약에 따라 0으로 초기화 (sound & precise)
            - input parameter: TOP으로 초기화 (호출자가 어떤 값이든 전달 가능)
-           - return parameter: 0으로 초기화 (Solidity가 자동으로 0 초기화)
+           - return parameter: 0으로 초기화 — 지역변수 선언과 같은 `Engine.zero_init` (2026-12-19, KNOWN_ISSUES I86)
         """
+        # (2026-11-26) named storage 반환 `returns (D storage d)` = 묶이지 않은 참조 — 함수 안에서 `d = 경로` 로 묶는다
+        if is_return_param and getattr(sol_type, "dataLocation", None) == "storage" \
+                and sol_type.typeCategory in ("struct", "array", "mapping"):
+            ref = StorageRef(identifier=ident, typeInfo=sol_type, scope=scope)
+            an.register_var(ref)
+            return ref
+        v = StaticCFGFactory._top_variable(an, sol_type, ident, scope)
+        if is_return_param:
+            an.engine.zero_init(v)
+        return v
+
+    @staticmethod
+    def _top_variable(an: ContractAnalyzer, sol_type: SolType, ident: str, scope: str):
+        """선언 타입의 ⊤ 를 값으로 갖는 변수 하나."""
         ccf = an.contract_cfgs[an.current_target_contract]
 
         # ──────────────────────────── ① array ────────────────────────────
@@ -315,17 +329,10 @@ class StaticCFGFactory:
                 data_location=sol_type.dataLocation,
             )
 
-            arr.initialize_default_by_base_type(is_return_param=is_return_param)
+            arr.initialize_default_by_base_type()
 
             an.register_var(arr)
             return arr
-
-        # (2026-11-26) named storage 반환 `returns (D storage d)` = 묶이지 않은 참조 — 함수 안에서 `d = 경로` 로 묶는다
-        if is_return_param and getattr(sol_type, "dataLocation", None) == "storage" \
-                and sol_type.typeCategory in ("struct", "array", "mapping"):
-            ref = StorageRef(identifier=ident, typeInfo=sol_type, scope=scope)
-            an.register_var(ref)
-            return ref
 
         # ──────────────────────────── ② struct ───────────────────────────
         if sol_type.typeCategory == "struct":
@@ -340,10 +347,7 @@ class StaticCFGFactory:
             ev = EnumVariable(identifier=ident,
                               enum_type=sol_type,
                               scope=scope)
-            # (2026-11-27) 파라미터 = 모름(생성자 기본), named return 변수 = 0 값(첫 멤버)
-            if is_return_param:
-                ev.set_zero()
-            return ev
+            return ev                       # (2026-11-27) 생성자 기본 = 모름
 
         # ──────────────────────────── ④ interface (address로 취급) ────────
         if sol_type.typeCategory == "interface":
@@ -389,24 +393,18 @@ class StaticCFGFactory:
 
             if et.startswith("int"):
                 bits = sol_type.intTypeLength or 256
-                v.value = IntegerInterval(0, 0, bits) if is_return_param else IntegerInterval.top(bits)
+                v.value = IntegerInterval.top(bits)
             elif et.startswith("uint"):
                 bits = sol_type.intTypeLength or 256
-                v.value = UnsignedIntegerInterval(0, 0, bits) if is_return_param else UnsignedIntegerInterval.top(bits)
+                v.value = UnsignedIntegerInterval.top(bits)
             elif et == "bool":
-                v.value = BoolInterval(0, 0) if is_return_param else BoolInterval.top()
+                v.value = BoolInterval.top()
             elif et == "address":
-                # address의 기본값은 address(0)
-                v.value = AddressSet(ids={0}) if is_return_param else AddressSet.top()
+                v.value = AddressSet.top()
             elif et.startswith("bytes") and et[5:].isdigit():
-                # (2026-12-04 사용자 승인) bytesN — 이름 붙은 반환 변수는 0 으로 시작한다(Solidity 기본값). 예전엔 둘 다 심볼 문자열이라
-                #   0 으로 초기화되지 않았고 BytesSet 과 합류하면 예외였다.
                 from Domain.BytesSet import BytesSet
-                n = int(et[5:])
-                v.value = BytesSet(values={0}, byte_size=n) if is_return_param else BytesSet.top(n)
-            elif et in ("string", "bytes") and is_return_param:
-                v.value = ""                # (2026-12-04) 빈 문자열·빈 bytes 로 시작(지역변수의 기본값과 같은 표현)
-            else:  # 파라미터 string / bytes — 심볼(입력마다 다른 값)
+                v.value = BytesSet.top(int(et[5:]))      # (2026-12-04) 심볼 문자열이면 BytesSet 과 합류할 때 예외였다
+            else:  # string / bytes — 심볼(입력마다 다른 값)
                 v.value = f"symbol_{ident}"
 
             an.register_var(v)

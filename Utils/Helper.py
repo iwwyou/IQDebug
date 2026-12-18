@@ -168,6 +168,8 @@ class VariableEnv:
             VariableEnv._copy_indexed_state(new_arr, v)
             new_arr.sym_cells = VariableEnv.copy_variables(v.sym_cells)
             new_arr.length = v.length.copy() if v.length is not None else None
+            new_arr.gone = {i: VariableEnv.copy_single_variable(e) for i, e in v.gone.items()}
+            new_arr.loose, new_arr.shrunk = v.loose, v.shrunk
             return new_arr
 
         if isinstance(v, StructVariable):
@@ -222,6 +224,8 @@ class VariableEnv:
             dst.elements = {i: VariableEnv.copy_single_variable(e) for i, e in src.elements.items()}
             dst.sym_cells = VariableEnv.copy_variables(src.sym_cells)
             dst.length = src.length.copy() if src.length is not None else None
+            dst.gone = {i: VariableEnv.copy_single_variable(e) for i, e in src.gone.items()}
+            dst.loose, dst.shrunk = src.loose, src.shrunk
         VariableEnv._copy_indexed_state(dst, src)
 
     @staticmethod
@@ -317,10 +321,12 @@ class VariableEnv:
         if not isinstance(v1, Variables):              # 원소 자리에 값이 그대로 들어 있는 경우
             return v1.equals(v2) if hasattr(v1, "equals") else v1 == v2
         if isinstance(v1, ArrayVariable):
+            from Interpreter.Semantics import Removed
             return (VariableEnv._compare_array_elements(v1, v2)
                     and VariableEnv._indexed_meta_equal(v1, v2)
                     and VariableEnv.variables_equal(v1.sym_cells, v2.sym_cells)
-                    and VariableEnv._opt_value_equal(v1.length, v2.length))
+                    and VariableEnv._opt_value_equal(v1.length, v2.length)
+                    and Removed.equal(v1, v2))
         if isinstance(v1, MappingVariable):
             return (VariableEnv.variables_equal(v1.mapping, v2.mapping)
                     and VariableEnv._indexed_meta_equal(v1, v2))
@@ -437,6 +443,8 @@ class VariableEnv:
             else:
                 from Domain.Variable import array_length
                 new_arr.length = VariableEnv._merge_values(array_length(v1), array_length(v2), mode)
+            from Interpreter.Semantics import Removed
+            Removed.merge(v1, v2, new_arr, mode)
             return new_arr
 
         # ⑤ Struct
