@@ -521,7 +521,7 @@ class Storage:
         own = not getattr(root, "_state_root", False) and getattr(root, "identifier", None) in self.open_params
         for c in list(Removed.arrays(v)):
             if c.shrunk and (own or any(_holds_type(c.typeInfo.arrayBaseType, t) for t in self.open_params.values())):
-                c.gone, c.loose = {}, True
+                c.gone, c.out, c.loose = {}, {}, True
 
     def ref_roots(self, expr, variables):
         """식이 가리키는 위치들의 뿌리 변수 이름(참조를 펼친 뒤). 위치 식(이름·멤버·index·후보)이 아니면 None."""
@@ -556,14 +556,20 @@ class Storage:
         received = {}                                   # 호출이 돌려준 참조의 숨은 index(이 환경의 변수가 아니다) → 선택자 | None
         site = f"{id(site_expr if site_expr is not None else init_expr):x}"
 
-        def hidden_key(container, value, index_expr=None):
-            if isinstance(container, ArrayVariable) and container.shrunk and isinstance(value, _INTERVALS) and not value.is_bottom() \
-                    and not _BOUND.search(getattr(index_expr, "identifier", None) or ""):
+        #   묶을 때는 길이를 검사한다. 다만 자리를 계산한 뒤에 같은 문장의 다른 호출이 배열을 줄였으면(`f(ls[i], popIt())`) 지금 길이로 말할 수 없다
+        late = self.ev.place_moved(init_expr)
+
+        def hidden_key(container, value, index_expr=None, base=None):
+            old = getattr(index_expr, "identifier", None) or ""
+            old = old if _BOUND.search(old) else "" if late else None       # None = 지금 길이를 검사했다
+            if isinstance(container, ArrayVariable) and container.shrunk and isinstance(value, _INTERVALS) and not value.is_bottom() and old is None:
                 top = Removed.bounds(container)[1] - 1          # 묶을 때는 길이를 검사한다 — 그 뒤로는 길이 안이던 index 다(I90)
-                if value.min_value <= top < value.max_value:
+                if value.min_value <= top < min(value.max_value, 2 ** 256 - 2):       # 길이를 모르면 자를 것이 없다(표시만 달라진다)
                     value = type(value)(value.min_value, top, value.type_length)
             hk = f"{name}{self.REF_SEP}{site}.k{counter[0]}"
             counter[0] += 1
+            if isinstance(container, ArrayVariable) and container.shrunk:
+                self._note_bound(variables, base, hk, old)
             kt = (container.typeInfo.mappingKeyType if isinstance(container, MappingVariable)
                   else _UINT256)
             hidden[hk] = Variables(identifier=hk, value=VariableEnv._copy_value(value), scope="local", typeInfo=kt)
@@ -624,7 +630,7 @@ class Storage:
                     key = self.ev.evaluate_expression(e.index, variables, None, None)
                     if isinstance(key, Variables) and not is_composite(key):
                         key = key.value
-                    out.append(Expression(base=base, index=hidden_key(container, self._coerce_key(container, key), e.index),
+                    out.append(Expression(base=base, index=hidden_key(container, self._coerce_key(container, key), e.index, base),
                                           context="IndexAccessContext"))
                 return out
             raise ValueError(f"storage 참조 '{name}' = `{e}`: 이 형태의 위치는 지원하지 않는다")
@@ -634,6 +640,25 @@ class Storage:
             raise ValueError(f"storage 참조 '{name}' = `{init_expr}`: 가능한 위치가 없다")
         self._frozen_aliases = aliases          # bind_ref 만 쓴다(callee 파라미터·반환은 프레임이 달라 대응을 두지 않는다)
         return StorageRef(identifier=name, typeInfo=type_info, targets=targets), hidden
+
+    @staticmethod
+    def _note_bound(variables, base, hk, old):
+        """참조의 index hk 를 묶었다 — 그 배열이 짧아진 적이 있으면 hk 가 길이 안임을 적는다(Removed.py 의 inside). old = 이미 묶인 다른 참조의 index
+        (그 참조가 안이면 이것도 안이다), None = 지금 길이를 검사했다, "" = 알 수 없다. 앞서 같은 이름으로 묶었던 것은 지운다."""
+        root = base
+        while getattr(root, "base", None) is not None:
+            root = root.base
+        key = state_root_key(root, variables)
+        if key not in variables:
+            return
+
+        def put(names):
+            return names | {hk} if old is None or old in names else names - {hk}
+        for c in _containers({key: variables[key]}):
+            if isinstance(c, ArrayVariable) and c.shrunk:
+                c.inside = put(c.inside)
+            if c.wild is not None:
+                c.wild = put(c.wild)
 
     def _index_alias(self, index_expr):
         """참조를 묶는 index 식 → (선택자 텍스트, 프레임, 의존 변수). 이미 다른 참조의 숨은 변수면 그 대응을 잇는다(`e = d`).
@@ -651,10 +676,10 @@ class Storage:
     # ───────────────────────────── 키 해석 ─────────────────────────────
     def resolve(self, c, index_expr: Expression, variables, *, debug=False) -> KeyRes:
         res = self._resolve(c, index_expr, variables, debug=debug)
-        if isinstance(c, ArrayVariable) and c.shrunk and res.kind != "bottom" and _BOUND.search(getattr(index_expr, "identifier", None) or ""):
-            if self._span(res)[1] >= Removed.bounds(c)[0]:      # 확실히 길이 안이면 보통의 접근이다
-                if res.kind == "symbolic":      # 선택자 칸은 길이 안일 때의 값이다
-                    res = KeyRes("range", vals=res.vals)
+        if isinstance(c, ArrayVariable) and c.shrunk and res.kind != "bottom":
+            hk = getattr(index_expr, "identifier", None) or ""
+            #   확실히 길이 안이면 보통의 접근이다 — 마지막으로 짧아진 뒤에 묶었거나, 길이로 알 수 있거나
+            if _BOUND.search(hk) and hk not in c.inside and self._span(res)[1] >= Removed.bounds(c)[0]:
                 res.bound = True
         return res
 
@@ -779,7 +804,7 @@ class Storage:
     def select(self, c, res: KeyRes, variables=None, *, create=True):
         """res 가 고르는 셀 객체. Range/Bottom 이면 저장하지 않는 가상 셀. variables 는 memory 배열의 원소 객체를 둘 환경."""
         if res.bound:
-            return self._slot(c, res, create)
+            return self._slot(c, res, variables, create)
         if isinstance(c, ArrayVariable) and c.summary is not None:
             if res.kind == "concrete" and int(res.key) >= 0 and int(res.key) not in c.elements and c.in_static_range(int(res.key)):
                 if not self._own_cell(c, int(res.key), variables):
@@ -828,18 +853,49 @@ class Storage:
         a, b = Removed.bounds(c)
         return res.kind != "concrete" or a <= int(res.key) < b
 
-    def _slot(self, c, res, create):
-        """묶인 참조가 고르는, 길이 밖일 수 있는 칸. 하나로 정해지면 그 칸, 아니면 있을 수 있는 칸의 합(저장하지 않는 사본 — 쓴 값은 propagate 가
-        나눠 준다). create=False 는 읽기 — 없는 칸을 만들어 두지 않는다."""
+    @staticmethod
+    def _plain(res):
+        """길이 안일 때의 같은 선택."""
+        return KeyRes(res.kind, key=res.key, vals=res.vals, deps=res.deps, scope=res.scope)
+
+    def _slot(self, c, res, variables, create):
+        """묶인 참조가 고르는, 길이 밖일 수 있는 칸. 길이 안일 때의 칸과 밖일 때의 칸 가운데 하나만 있을 수 있으면 그 칸, 둘 다면 둘의 합(저장하지 않는
+        사본 — 쓴 값은 _spread 가 나눠 준다). create=False 는 읽기 — 길이 밖의 칸을 만들어 두지 않는다."""
         a, b = Removed.bounds(c)
         lo, hi = self._span(res)
-        if not self.undecided(c, res):
-            if lo not in c.gone and create:
-                c.gone[lo] = Removed.outside(c, lo)
-            return Removed.outside(c, lo)
-        parts = [self._joined(c, KeyRes("range", vals=_interval(lo, hi)), "?")] if lo < b else []
+        inner = self.select(c, self._plain(res), variables) if lo < b else None
+        outer = self._outer(c, res, create) if hi >= a else None
+        if inner is None or outer is None:
+            return inner if outer is None else outer
+        return self._blend([inner, outer], c)
+
+    def _outer(self, c, res, create):
+        """묶인 참조가 고르는 칸이 길이 밖일 때의 그 칸. 칸이 하나로 정해졌거나 선택자 칸이면 저장된 것, 아니면 있을 수 있는 칸의 합(사본)."""
+        if res.kind == "concrete":
+            k = int(res.key)
+            v = Removed.outside(c, k)
+            if create:
+                c.gone[k] = v
+            return v
+        own = self._own_sym(c, res)
+        if own and res.key in c.out:
+            return c.out[res.key]
+        a, _b = Removed.bounds(c)
+        lo, hi = self._span(res)
         keys = [k for k in c.gone if max(lo, a) <= k <= hi]
-        parts += [c.gone[k] for k in keys] + ([Removed.outside(c, "*")] if hi - max(lo, a) + 1 > len(keys) else [])
+        v = self._blend([c.gone[k] for k in keys] + ([Removed.outside(c, "*")] if hi - max(lo, a) + 1 > len(keys) else []), c)
+        if create and own:
+            c.out[res.key] = v
+        return v
+
+    @staticmethod
+    def _own_sym(c, res) -> bool:
+        """res 의 선택자 칸이 c 에 있고 같은 바인딩인가."""
+        m = c.sym.get(res.key) if res.kind == "symbolic" else None
+        return m is not None and res.key in c.sym_cells and m["scope"] == res.scope and m["deps"] == res.deps
+
+    @staticmethod
+    def _blend(parts, c):
         out = VariableEnv.copy_single_variable(parts[0])
         for p in parts[1:]:
             out = VariableEnv.copy_single_variable(VariableEnv._merge_values(out, p, "join"))
@@ -883,29 +939,22 @@ class Storage:
         return self.select(c, res, variables, create=not res.bound)
 
     # ───────────────────────────── 쓰기 후 전파 ─────────────────────────────
-    def propagate(self, c, res: KeyRes, obj, path, variables, change=None):
+    def propagate(self, c, res: KeyRes, obj, path, variables, change=None, strong=False, written=None):
         """선택한 셀 obj 아래 `path` 위치에 쓰기가 끝난 뒤: 겹칠 수 있는 다른 셀의 **같은 path 위치** ⊔= 쓴 값,
         미확정 선택자면 summary 의 같은 위치에도. (다른 셀 C 와 같은 위치인 실행에선 C 의 그 위치 = 쓴 값, 아닌 실행에선 그대로
         → join 이 정확한 합집합이다. path 밖의 필드는 이 대입이 쓰지 않았으므로 건드리지 않는다.)
         change = 값이 아니라 그 자리를 바꾸는 동작(push·pop). 다른 셀에는 그 셀 자신의 값을 바꾼 것을 합친다 — 고른 셀의 값을 통째로 합치면 바뀌지 않은
-        원소까지 섞인다."""
+        원소까지 섞인다.
+        strong = 고른 칸에 틀림없이 쓴 것인가(대입한 자리 자신). 길이 밖일 수 있는 칸에만 쓰인다(_spread)."""
         if res.kind == "bottom":
             return
-        written = change or self._follow(obj, path, variables)
+        if written is None:
+            written = change or self._follow(obj, path, variables)
         if res.bound:
-            if not self.undecided(c, res):
-                return                                          # 길이 밖의 칸 하나 — 다른 칸과 겹치지 않는다
-            a, b = Removed.bounds(c)
-            lo, hi = self._span(res)
-            if lo == hi and lo not in c.gone:
-                c.gone[lo] = Removed.outside(c, lo)
-            keys = [k for k in c.gone if max(lo, a) <= k <= hi]
-            for k in keys:
-                self._weak_write(c.gone[k], path, written, variables)
-            c.loose = c.loose or hi - max(lo, a) + 1 > len(keys)
-            if lo >= b:
-                return
-            res = KeyRes("range", vals=_interval(lo, hi))
+            self._spread(c, res, obj, path, written, variables, strong)
+            return
+        if strong and isinstance(c, ArrayVariable) and self._own_sym(c, res):
+            c.sym[res.key]["in"] = True                     # 방금 썼으므로 index 가 길이 안이다(Removed.py)
         for kind, _key, cell, vals in self.cells(c):
             if cell is obj:
                 continue
@@ -920,6 +969,105 @@ class Storage:
             self._weak_write(c.summary, path, written, variables)
             if fresh and change and VariableEnv._single_equal(c.summary, c.fresh_default()):
                 c.summary = None                                # 모름에 무엇을 합쳐도 모름이다 — 선언 기본값으로 둔다
+
+    def _spread(self, c, res, obj, path, written, variables, strong) -> None:
+        """길이 밖일 수 있는 칸에 쓴 것을 나눠 준다. 안일 때의 칸과 밖일 때의 칸은 서로 다른 경우의 값이고 어느 쪽이든 그 칸에 쓴 것이므로, 칸이 하나로
+        정해지면(값 하나인 index, 선택자 칸) 둘 다 새 값으로 바꾼다. 그 밖의 겹칠 수 있는 칸에는 합친다. obj 가 그 칸 자신이면 이미 썼다."""
+        a, b = Removed.bounds(c)
+        lo, hi = self._span(res)
+        again = written if callable(written) else None
+
+        def store(cell, own):
+            if cell is not obj and own:
+                (self._put if strong else self._weak_write)(cell, path, written, variables)
+        if lo < b:
+            plain = self._plain(res)
+            inner = self.select(c, plain, variables)
+            store(inner, res.kind == "concrete" or self._own_sym(c, res))
+            self.propagate(c, plain, inner, path, variables, again, written=written)
+        if hi >= a:
+            outer = self._outer(c, res, True)
+            store(outer, res.kind == "concrete" or c.out.get(res.key) is outer)
+            if res.kind != "concrete":
+                if not c.loose and hi - max(lo, a) < 16:        # 몇 칸뿐이면 칸마다 — 길이 밖 전체를 모름으로 만들지 않는다
+                    for k in range(max(lo, a), hi + 1):
+                        c.gone.setdefault(k, Removed.outside(c, k))
+                keys = [k for k in c.gone if max(lo, a) <= k <= hi]
+                for k in keys:
+                    self._weak_write(c.gone[k], path, written, variables)
+                c.loose = c.loose or hi - max(lo, a) + 1 > len(keys)
+            for k, cell in c.out.items():
+                if cell is not outer and _may_equal(res.vals, c.sym[k]["vals"]):
+                    self._weak_write(cell, path, written, variables)
+
+    def _leaf(self, obj, path, variables):
+        """obj 아래 path 위치의 값 칸. 중간 index 가 정해지지 않았거나 그 자리가 없으면 None."""
+        for kind, x in path:
+            if kind == "member":
+                obj = obj.members.get(x) if isinstance(obj, StructVariable) else None
+            else:
+                res = self.resolve(obj, x, variables)
+                if res.bound or res.kind not in ("concrete", "symbolic") or self.out_of_bounds(obj, res):
+                    return None
+                obj = self.select(obj, res, variables)
+            if obj is None:
+                return None
+        return None if is_composite(obj) else obj
+
+    def narrow(self, c, res, obj, path, variables) -> None:
+        """조건이 길이 밖일 수 있는 참조의 값을 좁혔다(obj = 두 경우의 합을 좁힌 사본). 어느 경우든 그 칸의 값이 좁혀진 것이므로 두 칸을 각각 좁힌다.
+        한쪽에서만 있을 수 없는 값이 되면 그 경우가 아니라는 뜻이다 — 그 칸은 쓰이지 않으므로(어떤 값이어도 맞다) 좁힌 값을 둔다. 두 쪽 모두면 도달 불가다."""
+        want = self._leaf(obj, path, variables)
+        if want is None:
+            return
+        if _is_bottom(want.value):
+            self.an.engine._set_bottom_env(variables)
+            return
+        a, b = Removed.bounds(c)
+        lo, hi = self._span(res)
+        cells = []
+        if lo < b:
+            inner = self.select(c, self._plain(res), variables)
+            cells += [inner] if res.kind == "concrete" or self._own_sym(c, res) else []
+        if hi >= a:
+            outer = self._outer(c, res, True)
+            cells += [outer] if res.kind == "concrete" or c.out.get(res.key) is outer else []
+        leaves = [self._leaf(cell, path, variables) for cell in cells]
+        if any(v is None or type(v.value) is not type(want.value) or not hasattr(v.value, "meet") for v in leaves):
+            return
+        met = [v.value.meet(want.value) for v in leaves]
+        if len(cells) == (lo < b) + (hi >= a) and all(_is_bottom(m) for m in met):
+            self.an.engine._set_bottom_env(variables)       # 안이어도 밖이어도 있을 수 없다
+            return
+        for v, m in zip(leaves, met):
+            v.value = VariableEnv._copy_value(want.value) if _is_bottom(m) else m
+
+    def _put(self, cell, path, written, variables) -> None:
+        """cell 아래 path 위치 := written(또는 그 자리를 바꾸는 동작). 중간 index 가 정해지지 않으면 그 안에서는 합친다."""
+        if not path:
+            if callable(written):
+                written(cell)
+            elif is_composite(cell):
+                ident = cell.identifier
+                cell.__dict__.update(VariableEnv.copy_single_variable(written).__dict__)
+                rename_tree(cell, ident)
+            else:
+                cell.value = VariableEnv._copy_value(written.value)
+            return
+        kind, x = path[0]
+        if kind == "member":
+            self._put(cell.members[x], path[1:], written, variables)
+            return
+        res = self.resolve(cell, x, variables)
+        if res.kind == "bottom" or self.out_of_bounds(cell, res):
+            return                                              # 이 경우라면 되돌려졌다
+        again = written if callable(written) else None
+        if res.bound:
+            self.propagate(cell, res, None, path[1:], variables, again, True, written)
+            return
+        sub = self.select(cell, res, variables)
+        (self._weak_write if res.kind == "range" else self._put)(sub, path[1:], written, variables)
+        self.propagate(cell, res, sub, path[1:], variables, again, written=written)
 
     def _follow(self, obj, path, variables):
         for kind, x in path:
@@ -943,6 +1091,9 @@ class Storage:
             self._weak_write(cell.members[x], path[1:], written, variables)
             return
         res = self.resolve(cell, x, variables)
+        if res.bound:
+            self.propagate(cell, res, None, path[1:], variables, written if callable(written) else None, written=written)
+            return
         sub = self.select(cell, res, variables)
         self._weak_write(sub, path[1:], written, variables)
         self.propagate(cell, res, sub, path[1:], variables, written if callable(written) else None)
@@ -993,13 +1144,13 @@ class Storage:
         lo, hi, mx = n.min_value, n.max_value, 2 ** 256 - 1
         exact = lo == hi and not widening
 
-        def incoming(k):
+        def incoming(k, src=None):
             """길이 밖이던 칸 k 가 원소가 될 때의 값 — 남아 있던 값이거나(push()), 그 자리에 val 을 대입한 것."""
             if given and not is_composite(val):
                 cell = arr._create_new_array_element(k)
                 cell.value = VariableEnv._copy_value(val)
                 return cell
-            cell = VariableEnv.copy_single_variable(Removed.outside(arr, k))
+            cell = VariableEnv.copy_single_variable(Removed.outside(arr, k) if src is None else src)
             if given:
                 self.an.updater.assign_stored(cell, val)
             return cell
@@ -1021,6 +1172,12 @@ class Storage:
             arr.length = UnsignedIntegerInterval.top(256) if widening else UnsignedIntegerInterval(min(lo + 1, mx), min(hi + 1, mx), 256)
         at = UnsignedIntegerInterval(lo, hi, 256)
         for k, cell in arr.sym_cells.items():                   # 읽어 둔 `arr[i]` 가 새 원소일 수 있다
+            if arr.sym[k].get("in"):
+                continue                                        # 이미 길이 안이던 칸이다
+            if k in arr.out:                                    # 그 칸이 길이 밖이었을 때의 값을 안다
+                if _may_equal(at, arr.sym[k]["vals"]):
+                    _join_into(cell, incoming(k, arr.out[k]))
+                continue
             for i, new in news.items():
                 if _may_equal(at if i == "*" else i, arr.sym[k]["vals"]):
                     _join_into(cell, new)
@@ -1203,6 +1360,7 @@ def _drop_cell(c, k):
         c.mapping.pop(k, None)
     else:
         c.sym_cells.pop(k, None)
+        c.out.pop(k, None)
 
 
 def _containers(variables):
@@ -1224,7 +1382,7 @@ def _containers(variables):
                 walk(e)
             for e in list(v.sym_cells.values()):
                 walk(e)
-            for e in list(v.gone.values()):
+            for e in [*v.gone.values(), *v.out.values()]:
                 walk(e)
             if v.summary is not None:
                 walk(v.summary)

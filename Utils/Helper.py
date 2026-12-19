@@ -169,7 +169,8 @@ class VariableEnv:
             new_arr.sym_cells = VariableEnv.copy_variables(v.sym_cells)
             new_arr.length = v.length.copy() if v.length is not None else None
             new_arr.gone = {i: VariableEnv.copy_single_variable(e) for i, e in v.gone.items()}
-            new_arr.loose, new_arr.shrunk = v.loose, v.shrunk
+            new_arr.out = VariableEnv.copy_variables(v.out)
+            new_arr.loose, new_arr.shrunk, new_arr.inside = v.loose, v.shrunk, v.inside
             return new_arr
 
         if isinstance(v, StructVariable):
@@ -213,6 +214,7 @@ class VariableEnv:
         """(2026-10-23) 선택자 셀 메타·summary 복사 (Domain/Variable.py `_init_indexed_storage` 참고)."""
         dst.sym = {k: dict(m) for k, m in src.sym.items()}
         dst.summary = VariableEnv.copy_single_variable(src.summary) if src.summary is not None else None
+        dst.wild = src.wild
 
     @staticmethod
     def adopt_storage(dst, src):
@@ -225,7 +227,8 @@ class VariableEnv:
             dst.sym_cells = VariableEnv.copy_variables(src.sym_cells)
             dst.length = src.length.copy() if src.length is not None else None
             dst.gone = {i: VariableEnv.copy_single_variable(e) for i, e in src.gone.items()}
-            dst.loose, dst.shrunk = src.loose, src.shrunk
+            dst.out = VariableEnv.copy_variables(src.out)
+            dst.loose, dst.shrunk, dst.inside = src.loose, src.shrunk, src.inside
         VariableEnv._copy_indexed_state(dst, src)
 
     @staticmethod
@@ -338,11 +341,11 @@ class VariableEnv:
 
     @staticmethod
     def _indexed_meta_equal(c1, c2) -> bool:
-        if c1.sym.keys() != c2.sym.keys():
+        if c1.sym.keys() != c2.sym.keys() or any(m.get("in") != c2.sym[k].get("in") for k, m in c1.sym.items()):
             return False
         if (c1.summary is None) != (c2.summary is None):
             return False
-        return c1.summary is None or VariableEnv._single_equal(c1.summary, c2.summary)
+        return c1.wild == c2.wild if c1.summary is None else VariableEnv._single_equal(c1.summary, c2.summary)
 
     @staticmethod
     def _opt_value_equal(a, b) -> bool:
@@ -444,6 +447,7 @@ class VariableEnv:
                 from Domain.Variable import array_length
                 new_arr.length = VariableEnv._merge_values(array_length(v1), array_length(v2), mode)
             from Interpreter.Semantics import Removed
+            new_arr.wild = Removed.merged_wild(v1, v2, mode)
             Removed.merge(v1, v2, new_arr, mode)
             return new_arr
 
@@ -474,6 +478,9 @@ class VariableEnv:
                 v1, v2, {k: v1.mapping[k] for k in v1.sym}, {k: v2.mapping[k] for k in v2.sym}, mode)
             new_map.mapping.update(cells)
             new_map.summary = VariableEnv._merge_summary(v1, v2, mode)
+            if v1.wild is not None or v2.wild is not None:
+                from Interpreter.Semantics import Removed
+                new_map.wild = Removed.merged_wild(v1, v2, mode)
             return new_map
 
         raise ValueError(f"merge: 합칠 수 없는 값 — {type(v1).__name__} ({str(v1)[:60]})")
@@ -489,7 +496,7 @@ class VariableEnv:
                 continue
             cells[k] = VariableEnv._merge_values(cells1[k], cells2[k], mode)
             sym[k] = {"scope": m1["scope"], "deps": m1["deps"],
-                      "vals": VariableEnv._merge_values(m1["vals"], m2["vals"], "join")}
+                      "vals": VariableEnv._merge_values(m1["vals"], m2["vals"], "join"), **({"in": True} if m1.get("in") and m2.get("in") else {})}
         return cells, sym
 
     # (2026-12-17, KNOWN_ISSUES I59) memory 배열의 길이는 만들 때 정해진다 — 길이 밖의 원소는 없으므로 합류에서 아무것도 보태지 않는다.

@@ -169,10 +169,10 @@ def root_name(e):
 
 
 class Scope:
-    __slots__ = ("done", "held", "line")
+    __slots__ = ("done", "held", "placed", "line")
 
     def __init__(self, line=None):
-        self.done, self.held, self.line = {}, {}, line
+        self.done, self.held, self.placed, self.line = {}, {}, {}, line
 
 
 class Held:
@@ -240,6 +240,8 @@ class CallOnce:
             self._finish(e, env, lambda: self._run_effect(e, env))
         elif e.context in GUARDED:
             self._finish(e, env, lambda: self.evaluate_expression(e, env))
+            if later:
+                self._scope.placed[pid(e)] = Held(None, set(), True)
         elif later:
             self._hold(e, env, role)
 
@@ -271,10 +273,10 @@ class CallOnce:
 
     def wrote(self, names) -> None:
         """names 에 썼다 — 그것을 읽는 떠 둔 값은 이제 그때 값을 쓴다."""
-        if names and self._scope is not None and self._scope.held:
+        if names and self._scope is not None and (self._scope.held or self._scope.placed):
             heap = self.an.storage.HEAP + self.an.storage.REF_SEP
             wide = "*" in names or any(n.startswith(heap) for n in names)
-            for h in self._scope.held.values():
+            for h in [*self._scope.held.values(), *self._scope.placed.values()]:
                 h.moved = h.moved or wide or h.loose or bool(h.names & names)
 
     def _run_effect(self, e, env):
@@ -327,6 +329,8 @@ class CallOnce:
             if ctx == "IdentifierExpContext" and self.an.storage.is_memory_ref(env.get(e.identifier)):
                 return                              # memory 변수 — 같은 객체를 나중에 본다
             ptr = self.memory_pointer(e, env) if ctx in _PATH else None
+            if ptr is None:                         # 자리를 정할 때 길이를 검사했다 — 그 뒤에 배열이 짧아질 수 있다(Storage.freeze_ref)
+                self._scope.placed[pid(e)] = Held(None, names, loose or any(isinstance(x, StorageRef) for x in seen))
             if ptr is None and role != "copy":
                 return                              # storage 의 struct·배열 — 위치만 정해졌고 내용은 나중에 읽는다
             v = ptr if ptr is not None else v       # memory 안의 참조형 칸 = 지금 들어 있는 참조
@@ -354,6 +358,13 @@ class CallOnce:
             return None
         h = s.held.get(e.__dict__.get("_pid"))
         return h if h is not None and h.moved else None
+
+    def place_moved(self, e) -> bool:
+        """자리 식 e 를 계산한 뒤에 실행한 것이 그 자리의 배열을 줄였을 수 있는가."""
+        while getattr(e, "context", None) == "TupleExpressionContext" and len(e.elements or []) == 1:
+            e = e.elements[0]
+        h = self._scope.placed.get(e.__dict__.get("_pid")) if self._scope is not None and isinstance(e, Expression) else None
+        return h is not None and h.moved
 
     def live_place(self, e, env):
         """storage 참조로 넘기는 인자 — 복사한 값이 아니라 지금 환경의 칸(index 는 먼저 읽은 것)."""

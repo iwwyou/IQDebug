@@ -141,7 +141,9 @@ class ArrayVariable(Variables):
         self.length = None
         # (2026-12-19 사용자 승인, KNOWN_ISSUES I90) 길이 밖의 칸 — 뜻은 Interpreter/Semantics/Removed.py
         self.gone: dict[int, Variables] = {}
+        self.out: dict[str, Variables] = {}
         self.loose = self.shrunk = False
+        self.inside = frozenset()
 
     def __setstate__(self, state):
         self.__dict__.update(state)
@@ -149,6 +151,8 @@ class ArrayVariable(Variables):
         self.__dict__.setdefault("sym_cells", {})
         self.__dict__.setdefault("length", None)
         self.__dict__.setdefault("gone", {})
+        self.__dict__.setdefault("out", {})
+        self.__dict__.setdefault("inside", frozenset())
         self.__dict__.setdefault("loose", False)
         self.__dict__.setdefault("shrunk", False)
         if isinstance(self.__dict__.get("elements"), list):      # 예전 pkl (조밀한 list)
@@ -292,7 +296,7 @@ class ArrayVariable(Variables):
         """아직 구체화하지 않은 원소 하나. (2026-10-23) summary 가 있으면 그것에서 만든다 — 미확정 인덱스 쓰기가
         남긴 효과를 새 원소가 잃지 않게. summary 가 없으면 선언 기본값(⊤, D5)."""
         if self.summary is None:
-            return self._create_new_array_element(idx)
+            return _stained(self, self._create_new_array_element(idx))
         from Utils.Helper import VariableEnv
         v = VariableEnv.copy_single_variable(self.summary)
         rename_tree(v, f"{self.identifier}[{idx}]")
@@ -300,7 +304,7 @@ class ArrayVariable(Variables):
 
     def fresh_default(self):
         """summary 가 없을 때의 기본값(선언 기본값)."""
-        return self._create_new_array_element("*")
+        return _stained(self, self._create_new_array_element("*"))
 
     def fresh_default_of(self):
         """요약이 선언 기본값에서 바뀌었는지 견줄 때의 기본값 — 이름까지 `x[*]` 로 맞춘다."""
@@ -498,7 +502,7 @@ class MappingVariable(Variables):
         효과를 새 엔트리가 잃지 않게. summary 가 없으면 선언 기본값(⊤, D5)."""
         sub_id = f"{self.identifier}[{key_val}]"
         if self.summary is None:
-            return self._make_value(sub_id, self.typeInfo.mappingValueType)
+            return _stained(self, self._make_value(sub_id, self.typeInfo.mappingValueType))
         from Utils.Helper import VariableEnv
         v = VariableEnv.copy_single_variable(self.summary)
         rename_tree(v, sub_id)
@@ -506,7 +510,7 @@ class MappingVariable(Variables):
 
     def fresh_default(self):
         """summary 가 없을 때의 기본값(선언 기본값)."""
-        return self._make_value(f"{self.identifier}[*]", self.typeInfo.mappingValueType)
+        return _stained(self, self._make_value(f"{self.identifier}[*]", self.typeInfo.mappingValueType))
 
     def get_default_interval_for_type(self, sol_type):
         # 예시 구현: elementary int/uint/bool만 처리
@@ -646,11 +650,21 @@ class EnumVariable(Variables):
 #                 mapping 은 셀을 self.mapping 에, array 는 self.sym_cells 에 둔다.
 #   · summary   : 아직 구체화하지 않은 모든 위치의 값 요약. None = 선언 기본값(⊤, D5).
 #                 미확정 위치 쓰기는 summary 에도 weak update 되고, 새 셀은 summary 에서 만들어진다.
+#   · wild      : summary 가 없을 때의 기본값 안에 있는 동적 배열이 모르는 코드로 짧아졌을 수 있는가(None = 아니다, Interpreter/Semantics/Removed.py).
 #   의미론(읽기·쓰기·alias·무효화)은 Interpreter/Semantics/Storage.py.
 # ──────────────────────────────────────────────────────────────────────
 def _init_indexed_storage(c):
     c.__dict__.setdefault("sym", {})
     c.__dict__.setdefault("summary", None)
+    c.__dict__.setdefault("wild", None)
+
+
+def _stained(c, v):
+    """c 의 선언 기본값 v — 모르는 코드가 바꿨을 수 있는 자리면(wild) 그 안의 배열들에 표시한다."""
+    if c.wild is not None:
+        from Interpreter.Semantics import Removed
+        Removed.mark(v, True, c.wild)
+    return v
 
 
 def rename_tree(v, new_id):
@@ -664,7 +678,7 @@ def rename_tree(v, new_id):
             rename_tree(e, f"{new_id}[{i}]")
         for k, e in v.sym_cells.items():
             rename_tree(e, f"{new_id}[{k}]")
-        for k, e in v.gone.items():
+        for k, e in [*v.gone.items(), *v.out.items()]:
             rename_tree(e, f"{new_id}[{k}]")
         if v.summary is not None:
             rename_tree(v.summary, f"{new_id}[*]")

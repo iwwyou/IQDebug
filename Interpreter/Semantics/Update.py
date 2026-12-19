@@ -80,6 +80,7 @@ class Update :
         self._depth = 0
         self._pending: list = []
         self._assume = False
+        self._narrow: list = []                 # 길이 밖일 수 있는 칸을 좁힌 것(storage.narrow)
         self._resolved = ([], None, None)
 
     @property
@@ -229,8 +230,8 @@ class Update :
             variables.clear()
             variables.update(acc)
             return None
-        saved = (self._pending, self._assume)
-        self._pending, self._assume = [], assume
+        saved = (self._pending, self._assume, self._narrow)
+        self._pending, self._assume, self._narrow = [], assume, []
         self._depth += 1
         outer, Update._writes = Update._writes, 0
         self._stored = None if self._heap_rooted(expr) else expr
@@ -242,16 +243,19 @@ class Update :
             elif not assume:
                 self._expect_write(0, expr, rVal, variables)
                 self._finish_write(self._pending, variables, expr)
+            else:
+                for c, res, obj, node in self._narrow:
+                    self.an.storage.narrow(c, res, obj, _path_below(expr, node), variables)
             return out
         finally:
             self._depth -= 1
-            self._pending, self._assume = saved
+            self._pending, self._assume, self._narrow = saved
             Update._writes = outer
 
     def _finish_write(self, pending, variables, lhs, change=None):
         for c, res, obj, node in reversed(pending):
             # 이 인덱스 단계 아래로 LHS 가 실제로 쓴 경로(`s[a].v` 면 .v) — alias 셀에는 그 위치에만 weak update
-            self.an.storage.propagate(c, res, obj, _path_below(lhs, node), variables, change)
+            self.an.storage.propagate(c, res, obj, _path_below(lhs, node), variables, change, True)
         for root in _lhs_roots(lhs):
             self.an.storage.on_assign(variables, root)
         self._note_write(lhs, variables)
@@ -558,7 +562,7 @@ class Update :
         최상위 대입이 끝난 뒤 alias 전파를 받게 한다."""
         storage = self.an.storage
         res = storage.resolve(c, expr.index, variables)
-        if self._assume and (res.kind in ("range", "bottom") or storage.undecided(c, res)):
+        if self._assume and res.kind in ("range", "bottom"):
             return None                      # 미확정 위치는 좁힐 대상이 없다
         absent = storage.out_of_bounds(c, res)
         if not self._assume and (absent or res.kind == "bottom"):       # (2026-12-18, I84) ⊥ index — 계산하다 늘 되돌려진다
@@ -571,6 +575,8 @@ class Update :
         cell = storage.select(c, res, variables)
         if not self._assume:
             self._pending.append((c, res, cell, expr))
+        elif storage.undecided(c, res):
+            self._narrow.append((c, res, cell, expr))       # 길이 안일 때와 밖일 때의 합(사본)이다 — 좁힌 것은 storage.narrow 가 두 칸에 나눠 준다
         # 더 깊은 접근(m[i].x / a[i][j])의 중간 단계이거나 객체 찾기만 하는 호출 → 셀을 돌려준다
         if callerContext is not None or rVal is None:
             return cell
