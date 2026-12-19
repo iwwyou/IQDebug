@@ -215,6 +215,7 @@ class VariableEnv:
         dst.sym = {k: dict(m) for k, m in src.sym.items()}
         dst.summary = VariableEnv.copy_single_variable(src.summary) if src.summary is not None else None
         dst.wild = src.wild
+        dst.rest_hit, dst.rest_keys = src.rest_hit, src.rest_keys
 
     @staticmethod
     def adopt_storage(dst, src):
@@ -345,7 +346,19 @@ class VariableEnv:
             return False
         if (c1.summary is None) != (c2.summary is None):
             return False
-        return c1.wild == c2.wild if c1.summary is None else VariableEnv._single_equal(c1.summary, c2.summary)
+        if c1.summary is not None:
+            return VariableEnv._single_equal(c1.summary, c2.summary)
+        return (c1.wild == c2.wild and c1.rest_hit == c2.rest_hit and c1.rest_keys == c2.rest_keys
+                and all(m.get("w") == c2.sym[k].get("w") for k, m in c1.sym.items()))
+
+    @staticmethod
+    def _merge_hits(v1, v2, new, mode):
+        """rest_hit·rest_keys 의 합류 — 어느 한쪽이라도 건드렸으면 건드린 것이다. 쓴 자리를 든 선택자 칸이 합류 전에 사라졌으면 나머지를 건드린 것이다."""
+        if mode == "narrow":
+            new.rest_hit, new.rest_keys = v2.rest_hit, v2.rest_keys
+            return
+        lost = any(not c.sym.get(k, {}).get("w") for c in (v1, v2) for k in c.rest_keys)
+        new.rest_hit, new.rest_keys = v1.rest_hit or v2.rest_hit or lost, v1.rest_keys | v2.rest_keys
 
     @staticmethod
     def _opt_value_equal(a, b) -> bool:
@@ -448,6 +461,7 @@ class VariableEnv:
                 new_arr.length = VariableEnv._merge_values(array_length(v1), array_length(v2), mode)
             from Interpreter.Semantics import Removed
             new_arr.wild = Removed.merged_wild(v1, v2, mode)
+            VariableEnv._merge_hits(v1, v2, new_arr, mode)
             Removed.merge(v1, v2, new_arr, mode)
             return new_arr
 
@@ -481,6 +495,7 @@ class VariableEnv:
             if v1.wild is not None or v2.wild is not None:
                 from Interpreter.Semantics import Removed
                 new_map.wild = Removed.merged_wild(v1, v2, mode)
+            VariableEnv._merge_hits(v1, v2, new_map, mode)
             return new_map
 
         raise ValueError(f"merge: 합칠 수 없는 값 — {type(v1).__name__} ({str(v1)[:60]})")
@@ -496,7 +511,8 @@ class VariableEnv:
                 continue
             cells[k] = VariableEnv._merge_values(cells1[k], cells2[k], mode)
             sym[k] = {"scope": m1["scope"], "deps": m1["deps"],
-                      "vals": VariableEnv._merge_values(m1["vals"], m2["vals"], "join"), **({"in": True} if m1.get("in") and m2.get("in") else {})}
+                      "vals": VariableEnv._merge_values(m1["vals"], m2["vals"], "join"), **({"in": True} if m1.get("in") and m2.get("in") else {}),
+                      **({"w": True} if m1.get("w") or m2.get("w") else {})}
         return cells, sym
 
     # (2026-12-17, KNOWN_ISSUES I59) memory 배열의 길이는 만들 때 정해진다 — 길이 밖의 원소는 없으므로 합류에서 아무것도 보태지 않는다.

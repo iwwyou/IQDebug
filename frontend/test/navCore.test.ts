@@ -297,8 +297,9 @@ test('breakpoint 는 (파일, 줄) — 같은 줄 번호라도 파일이 다르�
   assert.ok(bpT.bps.has(':5'))
   assert.equal(cur(ctx, N.continueRun(ctx, bpT)), 'b5')
   // (2026-12-18 사용자 결정) 헤더 줄 breakpoint 는 그 줄의 modifier 호출 모두에서 멈춘다
-  const bpH = N.toggleBreakpoint(ctx, N.stepForward(ctx, start(ctx)), 22)      // 커서 g5(Guard) 에서 토글 → Guard 22행
-  assert.ok(bpH.bps.has('dep:Guard:22'))
+  const bpH = N.toggleBreakpoint(ctx, N.stepForward(ctx, start(ctx)), 22)      // 커서 g5(Guard) 에서 토글 → Guard 22행에는 설 수 있는 지점이 없다
+  assert.equal(bpH.bps.size, 0)
+  assert.match(bpH.msg, /L22 에는 설 수 있는 지점이 없어/)
   const bpH2 = N.toggleBreakpoint(ctx, start(ctx), 22)
   const r0 = N.restart(ctx, bpH2)
   assert.equal(cur(ctx, N.continueRun(ctx, N.stepForward(ctx, r0))), 'A1')
@@ -505,4 +506,59 @@ test('늘 되돌리는 지점에서 Step Forward 는 멈추고 되돌림의 자�
   assert.match(N.stepForward(ctx, atA).msg, /require·revert 때문은 아닙니다/)
   Object.assign(ctx.result!, { termination: null })
   assert.equal(cur(ctx, N.stepForward(ctx, atA)), 'a')
+})
+
+// (2026-12-19 사용자 결정) 불린 함수의 첫 지점에서 Step Backward — 부른 지점으로, 호출 번호는 하나 되돌아간다. Step Into 의 역이다.
+test('불린 함수의 첫 지점에서 Step Backward 는 Step Into 를 되돌린다', () => {
+  const r = (key: string) => ({ ...ref, key, label: `C.${key}`, contract: 'C', name: key })
+  const h = (id: string, line: number) => ({ entry: `${id}E`, exit: `${id}X`,
+    nodes: [node({ id: `${id}E`, line: -1 }), node({ id, line }), node({ id: `${id}X`, line: line + 1, flags: ['exit'] })],
+    edges: [edge(`${id}E`, id), edge(id, `${id}X`)] })
+  const f = { entry: 'E', exit: 'X', nodes: [node({ id: 'E', line: -1 }), node({ id: 'n', line: 2, callees: [r('g'), r('h')] }),
+    node({ id: 'X', line: 4, flags: ['exit'] })], edges: [edge('E', 'n'), edge('n', 'X')] }
+  const ctx = ctxOf(f)
+  Object.assign(ctx.result!, { callees: { g: h('g', 10), h: h('h', 20) } })
+  const s = start(ctx)
+  const inG = N.stepInto(ctx, s)
+  assert.deepEqual(N.stepBackward(ctx, inG), s)
+  const after = N.stepOut(ctx, inG)                                  // g 를 지났다(번호 1)
+  const inH = N.stepInto(ctx, after)
+  assert.equal(cur(ctx, inH), 'h')
+  assert.deepEqual(N.stepBackward(ctx, inH), after)
+  assert.deepEqual(N.stepInto(ctx, N.stepBackward(ctx, inH)), inH)    // 다시 들어가면 같은 함수다
+  // 첫 지점이 아니면 함수 안에서 뒤로 간다
+  assert.equal(cur(ctx, N.stepBackward(ctx, N.stepForward(ctx, inH))), 'h')
+  // 대상 함수의 첫 지점에서는 안내만
+  assert.equal(N.stepBackward(ctx, s).msg, '이전 지점이 없습니다.')
+  assert.deepEqual(N.stepBackward(ctx, s).stack, s.stack)
+  // breakpoint 로 들어갔어도 같다
+  const hit = N.continueRun(ctx, { ...s, bps: new Set([N.bpKey('', 20)]) })
+  assert.deepEqual(N.stepBackward(ctx, hit).stack, after.stack)
+})
+
+// (2026-12-19 사용자 결정, KNOWN_ISSUES I96) `unchecked {` 의 빈 자리에는 서지 않는다 — 앞에서도 뒤에서도 건너뛴다.
+test('줄이 없는 자리표에는 서지 않는다', () => {
+  const ctx = ctxOf({ entry: 'E', exit: 'X', nodes: [node({ id: 'E', line: -1 }), node({ id: 'u0', line: -1 }), node({ id: 'a', line: 3 }),
+    node({ id: 'u1', line: -1 }), node({ id: 'b', line: 6 }), node({ id: 'X', line: 8, flags: ['exit'] })],
+    edges: [edge('E', 'u0'), edge('u0', 'a'), edge('a', 'u1'), edge('u1', 'b'), edge('b', 'X')] })
+  const s = start(ctx)
+  assert.equal(cur(ctx, s), 'a')
+  const b = N.stepForward(ctx, s)
+  assert.equal(cur(ctx, b), 'b')
+  assert.equal(cur(ctx, N.stepBackward(ctx, b)), 'a')
+})
+
+test('구조 변경 — 설 수 없게 된 지점(반복문 안으로 들어간 문장)을 가리키면 첫 착지로', () => {
+  const ctx = ctxOf(loopCfg())
+  const inBody = { ...start(ctx), stack: [N.rootFrame(ctx, 'body')] }
+  assert.equal(cur(ctx, N.onStructureChange(ctx, inBody)), 's')
+})
+
+test('breakpoint — 설 수 있는 지점이 없는 줄에는 걸지 않고, 걸린 것은 언제나 푼다', () => {
+  const ctx = ctxOf(loopCfg())
+  const s = start(ctx)
+  const no = N.toggleBreakpoint(ctx, s, 4)                           // 반복문 본문
+  assert.deepEqual([no.bps.size, no.stack], [0, s.stack])
+  assert.match(no.msg, /걸지 않습니다/)
+  assert.equal(N.toggleBreakpoint(ctx, { ...s, bps: new Set([N.bpKey('', 4)]) }, 4).bps.size, 0)
 })

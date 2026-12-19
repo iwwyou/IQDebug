@@ -80,6 +80,7 @@ export function isLandable(cfg: CFG, n: CFGNode | undefined): boolean {
   if (!n) return false
   if (n.id === cfg.entry) return false
   if (has(n, 'exit')) return n.id === cfg.exit // RETURN/ERROR sink 는 착지 안 함, 함수 EXIT 는 "최종 상태"
+  if (n.display_line < 0) return false         // (2026-12-19 사용자 결정, KNOWN_ISSUES I96) 줄이 없는 자리표(`unchecked {` 의 빈 지점)에는 서지 않는다
   if (has(n, 'fixpoint_evaluation') || has(n, 'loop_body')) return false
   // (K1) for 헤더의 init/incr 는 착지하지 않는다 — `for (uint i=0; …)` 한 줄에 착지 노드가
   //   둘(init·cond) 생겨 `landingAtLine` 이 배열 순서로 하나를 집었다. init 의 효과는
@@ -230,6 +231,10 @@ export const isLineUnreachable = (cfg: CFG, frameFileKey: string, fileKey: strin
   const on = anchorsAt(cfg, frameFileKey, fileKey, line)
   return on.length > 0 && on.every((n) => isDead(cfg, n.id))
 }
+
+/** (2026-12-19 사용자 결정) do-while 본문의 첫 번째 실행인 지점인가 — `do B while (c);` = `B` 다음에 `while (c) B` 이고, 앞의 B 에만 선다.
+ *  엔진이 본문을 펼친 사본의 이름 끝에 `_peel` 을 붙인다(DynamicCFGBuilder.peel_do_while). 표시에만 쓴다. */
+export const isFirstRun = (n: CFGNode | undefined): boolean => !!n?.name?.endsWith('_peel')
 
 /** 왜 도달 불가인가 — 죽은 구간을 거슬러 올라가 처음 만나는 살아 있는 조건 노드(그 분기가 ⊥). */
 export function whyUnreachable(cfg: CFG, id: string): CFGNode | undefined {

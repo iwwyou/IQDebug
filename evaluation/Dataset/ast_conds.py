@@ -152,7 +152,7 @@ CALLDATA_READ = {"calldataload", "calldatasize"}
 MAX_DEPTH = 3
 # (2026-12-12, LOG_impl I-48) 외부 호출 기록(27-34·27-35)만 엔진 슬롯 도출과 같은 깊이까지 내려간다(engine_api: depth > 6 이면 멈춤).
 #   비교(C2)·읽기 뿌리 집계는 MAX_DEPTH 그대로 — 그 결과는 바뀌지 않는다.
-EXT_DEPTH = 6
+#   (2026-12-19, KNOWN_ISSUES I92) 엔진이 깊이 대신 경로로 멈추므로 여기도 같다 — 지금 경로에 있는 함수를 다시 부르면 들어가지 않는다(_descend).
 CMP = {"==", "!=", "<", "<=", ">", ">="}
 GLOBAL_ROOTS = {"msg", "block", "tx"}
 
@@ -282,6 +282,7 @@ class Walk:
         # (2026-12-14, LOG_impl I-115 (바)) `this.f()` 본문을 걷는 깊이 — 엔진은 this.f() 를 같은 컨트랙트 상태 위에서 실행한다(D2-37·test_this_context).
         #   빈칸 사유(미구현 호출·외부 호출·Yul 등)와 쓰기는 모으고, 검사·산술 자리는 모으지 않는다(안쪽 msg.sender 는 this 라 진입 이름으로 풀 수 없다)
         self._this_ctx = 0
+        self._on_path = set()                    # 지금 경로에 있는 함수(id) — 다시 부르면 들어가지 않는다(I92)
         self._rendering = set()               # (I-115 (나)) render 가 펼치는 중인 직선 callee 호출 노드 — 재귀 함수에서 끝없이 펼치지 않게
         # (2026-12-13 사용자 결정 "z3 단계 넣자 제안한 대로 진행해줘", LOG_impl I-106) z3 단계(z3_ast)의 재료:
         #   arith = checked 산술 자리(0.8 암묵 검사 — 뺄셈 ≥ 0·덧셈·곱셈 ≤ 타입 최대·나눗셈·나머지 분모 ≠ 0), unchecked 블록 밖만.
@@ -340,6 +341,7 @@ class Walk:
 
     # ── 순회 ──
     def _walk_function(self, fd, subst, depth, via):
+        self._on_path.add(fd.get("id"))
         for mi in fd.get("modifiers") or []:
             md = self.ast.nodes.get((mi.get("modifierName") or {}).get("referencedDeclaration"))
             if md is None or md.get("nodeType") != "ModifierDefinition":
@@ -351,6 +353,7 @@ class Walk:
                 self._walk(a, subst, depth, via, fd)
             self._walk(md.get("body"), ms, depth, via + [md.get("name")], md)
         self._walk(fd.get("body"), subst, depth, via, fd)
+        self._on_path.discard(fd.get("id"))
 
     def _walk(self, n, subst, depth, via, ctx_fn):
         if not isinstance(n, dict):
@@ -380,7 +383,7 @@ class Walk:
             if loop:
                 self._loops.pop()
                 self._loops_any.pop()
-            if t == "FunctionCall" and depth < EXT_DEPTH:
+            if t == "FunctionCall":
                 self._descend(n, subst, depth, via, ctx_fn)
             self._arith_off = True                          # (I-106) 비교·읽기를 모으지 않는 깊이 — 산술 자리도 모으지 않는다
             self._post(n, subst)
@@ -424,7 +427,7 @@ class Walk:
         if loop:
             self._loops.pop()
             self._loops_any.pop()
-        if t == "FunctionCall" and depth < EXT_DEPTH:
+        if t == "FunctionCall":
             self._descend(n, subst, depth, via, ctx_fn)
         self._post(n, subst)
 
@@ -1003,7 +1006,7 @@ class Walk:
         r = self._callee(n, ctx_fn)
         if r is None:
             tc = self._this_callee(n)
-            if tc is not None:
+            if tc is not None and tc.get("id") not in self._on_path:
                 # (2026-12-14, LOG_impl I-115 (바), VERIFY t1b Rewards.getTotalSupplyReward) `this.f()` — 예전엔 본문을 걷지 않아 그 안의 미구현 호출
                 #   (getNewSupplyIndex → getPoolInfo)이 빈칸(27-56)으로 잡히지 않고 full 로 판정됐다. 빈칸 사유·쓰기를 모으려고 걷되, 반환식·별칭 기록은
                 #   호출 전 상태로 되돌린다(외부 호출 결과는 지금처럼 다룬다)
@@ -1025,7 +1028,7 @@ class Walk:
             d = self.ast.nodes.get(e.get("referencedDeclaration")) or {}
             self.env_reads.append({"code": "unimplemented_call", "text": "%s()" % (d.get("name") or _raw(e)),
                                    "mutability": d.get("stateMutability"), "where": self.ast.where(n)})
-        if r is not None and r[0] is not None:
+        if r is not None and r[0] is not None and r[0].get("id") not in self._on_path:
             cd, recv = r
             ps = (cd.get("parameters") or {}).get("parameters", [])
             args = list(n.get("arguments") or [])

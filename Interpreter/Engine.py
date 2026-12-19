@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from Analyzer.ContractAnalyzer import ContractAnalyzer
 
 from Interpreter.Semantics import Removed
-from Domain.Variable import StorageRef, Variables, MappingVariable, ArrayVariable, StructVariable, EnumVariable
+from Domain.Variable import hit_rest, StorageRef, Variables, MappingVariable, ArrayVariable, StructVariable, EnumVariable
 from Domain.IR import Expression
 from Domain.Interval import UnsignedIntegerInterval, IntegerInterval, BoolInterval
 from Domain.AddressSet import THIS_ADDRESS, AddressSet
@@ -1252,7 +1252,10 @@ class Engine:
         if join_node_ref is not None:
             loop_nodes.add(join_node_ref)
             in_vars[join_node_ref] = VariableEnv.copy_variables(start_env or {})
-            out_vars[join_node_ref] = None
+            # (2026-12-19, KNOWN_ISSUES I97) 합류 노드는 문장이 없어 출력이 입력과 같다 — 처음부터 채운다. 이 노드는 본문에서 돌아온 값이 들어올 때와
+            #   달라야 계산되므로, 본문에 안 들어가거나 값이 그대로인 반복문에서는 출력이 빈 채로 남았다. 좁히기가 그 빈 출력으로 조건 노드의 입력을
+            #   비워, 조건에 든 호출과 그 안의 되돌린 자리가 기록되지 않았다(_record_loop 는 입력이 있는 노드만 돈다). 값은 달라지지 않는다.
+            out_vars[join_node_ref] = VariableEnv.copy_variables(start_env) if start_env else None
             join_node_ref.join_baseline_env = VariableEnv.copy_variables(start_env or {})
 
         # ── 루프 내부 문장 기록 억제 on
@@ -1385,7 +1388,8 @@ class Engine:
                     WL.append(succ)
 
         # narrowing — widening에서 도달한(reachable) node만 대상
-        reachable = [n for n in loop_nodes if out_vars.get(n) is not None]
+        #   계산된 적 있는 노드만 — 처음에 채워 두기만 한 합류 노드(I97)는 넣지 않는다(걸음 수와 그 노드의 상태가 예전과 같다)
+        reachable = [n for n in loop_nodes if n in last_mode and out_vars.get(n) is not None]
         WL = deque(reachable); N_MAX = 30
         while WL and N_MAX:
             N_MAX -= 1
@@ -1499,12 +1503,15 @@ class Engine:
                 "feasible": flow is not None,
                 "env": VariableEnv.copy_variables(flow) if flow is not None else None,
             })
-        # 본문에서 함수를 빠져나가는 경로 — RETURN/ERROR sink 로 가므로 loop exit 의 선행이 아니다.
+        # 본문에서 함수를 빠져나가는 경로 — loop exit 의 선행이 아니다. 되돌림은 ERROR 로 간다. return 은 RETURN 으로 가지만, modifier 를 펼치면
+        #   그 간선이 `_` 뒤의 지점이나 함수의 끝으로 바뀌므로(_inline_modifiers) 도착점이 아니라 **return 문에서 나와 이 루프 밖으로 가는가**로 본다.
+        #   `_` 가 modifier 의 반복문 안에 있으면 return 의 다음이 이 루프 안이다 — 끝나는 길이 아니다(traverse_loop_nodes 와 같은 기준).
         for p in loop_nodes:
             if p is exit_node:
                 continue
             for s in G.successors(p):
-                if not (getattr(s, "return_exit_node", False) or getattr(s, "error_exit_node", False)):
+                sink = any(getattr(s, f, False) for f in ("return_exit_node", "error_exit_node", "function_exit_node"))
+                if not sink and (s in loop_nodes or s is exit_node):
                     continue
                 src = _pred_src(p)
                 if src is None:
@@ -1745,6 +1752,7 @@ class Engine:
             v.mapping.clear()
             v.sym.clear()
             v.summary = None                      # None = 선언 기본값(⊤, D5)
+            hit_rest(v)
             Removed.unknown(v)
             return
         if isinstance(v, ArrayVariable):
@@ -1752,6 +1760,7 @@ class Engine:
             v.sym_cells.clear()
             v.sym.clear()
             v.summary = None
+            hit_rest(v)
             if v.typeInfo.isDynamicArray:
                 v.length = None                   # 미지 길이(⊤)
             if not self.an.storage.heap_object(v):
@@ -1965,6 +1974,18 @@ class Engine:
                 roots = storage.ref_roots(aexpr, caller_env) if aexpr is not None and caller_env is not None else None
                 in_state = bool(roots) and all(r in caller_env and self._is_shared_storage(r, caller_env[r]) for r in roots)
                 ploc = getattr(getattr(proto, "typeInfo", None), "dataLocation", None)
+                if ploc == "storage" and roots is None and kind != "this" and aexpr is not None and caller_env is not None:
+                    # (2026-12-19, KNOWN_ISSUES I101) 호출이 돌려준 참조(`f(pick(0), 5)`)나 삼항식(`f(c ? a : b, 5)`) — 글이 경로가 아닐 뿐 넘기는 것은
+                    #   위치다. 예전엔 값의 사본을 넘겨 부른 함수가 쓴 것이 조용히 사라졌다
+                    ref, hidden = storage.freeze_ref(pname, proto.typeInfo, aexpr, caller_env)
+                    if ref.is_bottom():
+                        bindings[pname] = ref
+                        continue
+                    roots = [r for x in ref.targets for r in storage.ref_roots(x, {**caller_env, **hidden}) or [None]]
+                    if roots and all(r in caller_env and self._is_shared_storage(r, caller_env[r]) for r in roots):
+                        bindings[pname] = ref
+                        bindings.update(hidden)
+                        continue
                 if ploc == "storage" and in_state and kind != "this":
                     # storage 파라미터 = 호출자 인자의 위치(index 는 호출 시점 값). callee 의 쓰기가 상태변수에 바로 간다 — 되쓰기 없음
                     ref, hidden = storage.freeze_ref(pname, proto.typeInfo, aexpr, caller_env)

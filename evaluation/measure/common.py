@@ -216,10 +216,10 @@ class _T(str):
 
 
 def env_tops(node, env):
-    """{경로: ⊤ 여부} — 경로 이름은 결과의 state·in_state 와 같다."""
+    """{경로: ⊤ 여부} — 경로 이름은 결과의 state·in_state 와 같다. 닿지 않는 지점의 ⊥ 칸은 적지 않는다."""
     import engine_api
     flat = engine_api._serialize_node_state(node, top_recorder(), env)
-    return {k: v.top for k, v in flat.items() if getattr(v, "top", None) is not None}
+    return {k: v.top for k, v in flat.items() if getattr(v, "top", None) is not None and v != "⊥"}
 
 
 def flat_return(sess, value, frozen):
@@ -266,7 +266,7 @@ def typed(v):
 def cells_of(v, out, path=()):
     """변수 하나 → [[경로, 값], …]. 경로 = {"m": struct 멤버} · {"k": 열쇠, "at": 열쇠의 값, "sym": 선택자 칸인가} · {"len": 1} · {"rest": 1}(그 밖의 모든 칸).
     rest 의 값이 {"unwritten": 1} 이면 이 함수가 건드리지 않은 칸이라 입력에서 모름인 그대로다."""
-    from Domain.Variable import ArrayVariable, MappingVariable, StructVariable, StorageRef, array_length
+    from Domain.Variable import ArrayVariable, MappingVariable, StructVariable, StorageRef, array_length, rest_untouched, rest_value
     from Interpreter.Semantics.Storage import Storage
     path = list(path)
     if isinstance(v, StorageRef):
@@ -279,10 +279,10 @@ def cells_of(v, out, path=()):
             out.append([path + [{"len": 1}], typed(array_length(v))])
         for kind, key, x, at in Storage.cells(v):
             cells_of(x, out, path + [{"k": str(key), "at": typed(at), "sym": kind == "sym"}])
-        if v.summary is None:
+        if rest_untouched(v):
             out.append([path + [{"rest": 1}], {"unwritten": 1}])
-        else:
-            cells_of(v.summary, out, path + [{"rest": 1}])
+        else:                                             # 요약이 비었어도 건드렸으면 모름이다(KNOWN_ISSUES I105)
+            cells_of(rest_value(v), out, path + [{"rest": 1}])
     else:
         out.append([path, typed(getattr(v, "value", v))])
     return out

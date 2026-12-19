@@ -8,7 +8,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import * as N from '../../frontend/src/debug/navCore.ts'
-import { backwardCands, firstLanding, forwardCands, isDead, isLandable, isLineAnchor, isLoopHead, navEdges } from '../../frontend/src/debug/navGraph.ts'
+import { backwardCands, firstLanding, forwardCands, isDead, isLandable, isLoopHead, navEdges } from '../../frontend/src/debug/navGraph.ts'
 
 const [dir, out, wArg = '0', repArg = '5'] = process.argv.slice(2)
 if (!dir || !out) throw new Error('usage: nav_measure.ts <record DIR> <out.json> [w] [reps]')
@@ -55,7 +55,7 @@ for (const name of readdirSync(join(dir, 'full')).filter((n) => n.endsWith(`_w${
           frontier[k] = (frontier[k] ?? 0) + 1
         }
       }
-      const lines = [...new Set(land.filter((n: any) => isLineAnchor(cfg, n) && !n.origin && n.display_line >= 0).map((n: any) => n.display_line))] as number[]
+      const lines = [...new Set(land.filter((n: any) => !n.origin && n.display_line >= 0).map((n: any) => n.display_line))] as number[]
       for (const ln of lines) timed('continue', () => N.continueRun(ctx, { ...c0, bps: new Set([N.bpKey('', ln)]) }))
       if (rep === 0) Object.assign(row, { landable_live: land.length, bp_lines: lines.length, frontier, into, nav_edges: navEdges(cfg).length,
         first: firstLanding(cfg) !== cfg.exit, back_multi: land.filter((n: any) => backwardCands(cfg, n.id).length > 1).length })

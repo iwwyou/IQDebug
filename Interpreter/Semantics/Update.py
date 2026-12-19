@@ -8,7 +8,7 @@ if TYPE_CHECKING:                                         # 타입 검사 전용
 
 from Domain.Interval import *
 from Domain.AddressSet import AddressSet, address_manager
-from Domain.Variable import StorageRef, Variables, ArrayVariable, MappingVariable, StructVariable, EnumVariable
+from Domain.Variable import hit_all, StorageRef, Variables, ArrayVariable, MappingVariable, StructVariable, EnumVariable
 from Domain.IR import Expression
 from Utils.Helper import VariableEnv
 from Interpreter.Semantics.Evaluation import coerce_to_declared
@@ -151,6 +151,8 @@ class Update :
         done = self._assign_whole_composite(dst, src)
         if done and old is not None:
             Removed.inherit(dst, old)
+        if done:
+            hit_all(dst)
         return done
 
     def _assign(self, dst, src) -> bool:

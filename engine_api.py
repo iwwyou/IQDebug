@@ -1025,7 +1025,7 @@ def _value_text(v: RangeValue) -> Optional[str]:
     if t == "interval":
         return f'[{v["lo"]},{v["hi"]}]'
     if t == "bool":
-        return v["v"]  # true | false | any
+        return v.get("v") or None  # true | false | any
     if t == "address":
         # (2026-12-15, I-147) 빈 글 = 미입력(None). 읽을 수 없는 값은 None 이 아니라 글을 돌려준다 — 빈칸으로 건너뛰지 않고
         #   `_debug_value_text` 가 오류로 알리게(evaluate 의 "빈 칸 = 입력 안 함" 분기가 이 함수의 None 을 본다).
@@ -1060,6 +1060,40 @@ def _bytes_value_text(v, slot):
     return f"[{n},{n}]", None
 
 
+_VALUE_KINDS = {"interval": "정수 범위", "bool": "참·거짓", "address": "주소", "enum": "enum 의 멤버", "bytes": "16진수", "location": "가리킬 곳"}
+
+
+def _value_kind_error(v: RangeValue, slot: Optional["DebugSlot"]) -> Optional[str]:
+    """(2026-12-19, KNOWN_ISSUES I75) 넣은 값의 종류가 칸과 맞는가. 맞지 않으면 까닭, 맞거나 비어 있으면 None.
+    예전엔 모르는 종류(`{"t": "addr"}`)를 "넣지 않음" 으로 보고, bool 칸의 아무 글이나 받았다 — 넣은 사람이 모르게 모름으로 돌았다."""
+    t = v.get("t")
+    if t == "none":
+        return None
+    if t not in _VALUE_KINDS:
+        return f"모르는 값의 종류 {t!r}"
+    want = getattr(slot, "valueKind", None)
+    if want in _VALUE_KINDS and t != want:
+        return f"이 칸은 {_VALUE_KINDS[want]}를 받는다({_VALUE_KINDS[t]}를 넣었다)"
+    if t == "bool" and v.get("v") not in ("true", "false", "any", "", None):
+        return f"true, false, any 가운데 하나여야 한다({v.get('v')!r})"
+    bits = getattr(slot, "bits", None)
+    if t == "interval" and want == "interval" and bits:
+        top = 1 << (bits - 1) if getattr(slot, "signed", False) else 1 << bits
+        low = -top if getattr(slot, "signed", False) else 0
+        for x in (v.get("lo"), v.get("hi")):
+            try:
+                n = int(str(x).strip(), 0)
+            except ValueError:
+                continue                        # 빈칸과 잘못된 글은 _debug_value_text 가 본다
+            if not low <= n < top:
+                return f"{n} 은 이 칸의 타입({'int' if low else 'uint'}{bits})의 범위 밖이다"
+    members = getattr(slot, "enumMembers", None)
+    m = str(v.get("v") or "").strip()
+    if t == "enum" and m and members and m.rsplit(".", 1)[-1] not in members:
+        return f"enum 의 멤버가 아니다({m!r}, 있는 것: {', '.join(members)})"
+    return None
+
+
 def _debug_value_text(v: RangeValue, slot: Optional["DebugSlot"]):
     """RangeValue → (캐논 텍스트|None, 에러|None). interval 빈 경계는 슬롯 타입 min/max 로 치환(Fix B).
       * 양쪽 빈칸 = 미입력 → (None, None) 스킵(무제약=⊤).
@@ -1084,7 +1118,12 @@ def _debug_value_text(v: RangeValue, slot: Optional["DebugSlot"]):
             return None, f"하한이 상한보다 큼 (lo={loi} > hi={hii})"
         return f"[{loi},{hii}]", None
     if t == "bool":
-        return v.get("v", "any"), None
+        x = v.get("v")
+        if x in (None, ""):
+            return None, None
+        if x not in ("true", "false", "any"):      # (2026-12-19, KNOWN_ISSUES I75) 예전엔 아무 글이나 enum 멤버 이름으로 읽혔다
+            return None, f"잘못된 bool 값 ({x!r}) — true, false, any 가운데 하나"
+        return x, None
     if t == "address":
         # (2026-12-15, I-147) 예전엔 id 를 검사 없이 이어 붙였고, id 가 없으면 0(address(0))이었다. 이제 없으면 미입력,
         #   읽을 수 없거나 160 비트를 넘으면 오류. 정수 id 의 글은 예전과 같다(십진).
@@ -1207,7 +1246,7 @@ def _rename_all(text: str, to: dict) -> str:
     if not to:
         return text
     rx = "|".join(_re.escape(n) for n in sorted(to, key=lambda n: (-len(n), n)))
-    return _re.sub(r"(?<![\w$.])(?:%s)(?![\w$])" % rx, lambda m: to[m[0]], text)
+    return _re.sub(r"(?<![\w$.])(?:%s)(?![\w$])" % rx, lambda m: IrWalk.put(text, m.start(), m.end(), to[m[0]]), text)   # 필요하면 괄호(I94)
 
 
 def _callee_view(cfg: CFG) -> dict:
@@ -1347,6 +1386,9 @@ def _referenced(name: str, text: str) -> bool:
     return _re.search(r"\b" + _re.escape(name) + r"\b", text) is not None
 
 
+from Analyzer import IrWalk                      # noqa: E402 — 식 훑기와 글의 괄호
+
+
 # ── 통합 접근-경로 스캐너 (decision #34): compound(mapping/struct/array) + @IReturn 슬롯 도출 ──
 #   슬롯 = ROOT + accessor* , key = _ap_label(maximal_expr). node.statements AST 를 정적 순회(재평가 X).
 #   evaluator 가 아닌 이유: 재귀 bottom-up 이라 maximal 경로 경계를 모름 + fixpoint 로 여러 번·값 있을 때만 실행.
@@ -1359,7 +1401,7 @@ def _reads_msg(f) -> bool:
                 return any(walk(x, depth + 1) for x in v)
             if isinstance(v, dict):
                 return any(walk(x, depth + 1) for x in v.values())
-            if type(v).__name__ != "Expression" or depth > 60:
+            if type(v).__name__ != "Expression":
                 return False
             if getattr(v, "member", None) is not None and getattr(getattr(v, "base", None), "identifier", None) == "msg":
                 return True
@@ -1382,7 +1424,7 @@ def _ap_unparen(e):
 
 def _ap_is_index(e):  return getattr(e, "base", None) is not None and getattr(e, "index", None) is not None
 def _ap_is_member(e): return getattr(e, "member", None) is not None and _ap_member_base(e) is not None
-def _ap_is_call(e):   return getattr(e, "function", None) is not None
+def _ap_is_call(e):   return IrWalk.is_call(e)        # 옵션만 붙은 식(`f{value: v}`)은 호출이 아니다
 def _ap_is_ident(e):  return getattr(e, "identifier", None) is not None
 def _ap_is_access(e): return _ap_is_index(e) or _ap_is_member(e) or _ap_is_call(e)
 
@@ -1397,7 +1439,7 @@ def _ap_label(e) -> str:
     if _ap_is_member(e):
         return f"{_ap_label(_ap_member_base(e))}.{e.member}"
     if _ap_is_call(e):
-        fn = e.function
+        fn = IrWalk.callee_expr(e)
         if _ap_is_member(fn):                       # 메서드 호출 → 인자 드롭 (token.balanceOf())
             return f"{_ap_label(fn)}()"
         args = ",".join(_ap_label(a) for a in (getattr(e, "arguments", None) or []))
@@ -1418,7 +1460,7 @@ def _ap_spine(e):
         cur = _ap_unparen(cur)
         if _ap_is_index(cur):    accs.append(("index", None)); cur = cur.base
         elif _ap_is_member(cur): accs.append(("member", cur.member)); cur = _ap_member_base(cur)
-        elif _ap_is_call(cur):   accs.append(("call", None)); cur = cur.function
+        elif _ap_is_call(cur):   accs.append(("call", None)); cur = IrWalk.callee_expr(cur)
         else: break
     accs.reverse()
     return cur, accs
@@ -1436,29 +1478,14 @@ def _ap_side_exprs(e):
         elif _ap_is_call(cur):
             for a in (getattr(cur, "arguments", None) or []):
                 if a is not None: out.append(a)
-            cur = cur.function
+            out += IrWalk.call_options(cur)
+            cur = IrWalk.callee_expr(cur)
         else: break
     return out
 
-def _ap_children(e):
-    from Domain.IR import Expression
-    for a in ("left", "right", "base", "index", "function", "expression",
-              "condition", "true_expr", "false_expr", "start_index", "end_index"):
-        v = getattr(e, a, None)
-        if isinstance(v, Expression): yield v
-    for a in ("arguments", "elements"):
-        for x in (getattr(e, a, None) or []):
-            if isinstance(x, Expression): yield x
-
-def _ap_node_exprs(n):
-    for stm in getattr(n, "statements", []) or []:
-        for a in ("init_expr", "left", "right", "operand", "function_expr", "return_expr"):
-            v = getattr(stm, a, None)
-            if v is not None: yield v
-        for a in (getattr(stm, "arguments", None) or []):
-            if a is not None: yield a
-    ce = getattr(n, "condition_expr", None)
-    if ce is not None: yield ce
+# (2026-12-19, KNOWN_ISSUES I93) 자식 식의 목록은 Analyzer/IrWalk.py 하나다 — 자리마다 적은 목록에서 호출 옵션과 식만 있는 문장이 빠져 있었다.
+_ap_children = IrWalk.children
+_ap_node_exprs = IrWalk.node_exprs
 
 
 class _Untranslatable(Exception):
@@ -1963,9 +1990,9 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                 rhs = member_def(at[0], pt, at[1], frame.get("_at_idx"))
                 if rhs is not None:
                     seen = frame.get("eqloc", ())
-                    if pt in seen or frame.get("eqd", 0) > 4:
+                    if pt in seen:
                         raise _Untranslatable(pt)
-                    return lab(rhs, {**frame, "eqloc": seen + (pt,), "eqd": frame.get("eqd", 0) + 1}, True)
+                    return lab(rhs, {**frame, "eqloc": seen + (pt,)}, True)
         if eq and (_ap_is_index(e) or _ap_is_member(e)):
             # (2026-12-10, 일반 규칙 (나)) 구성 식 투영 — `params.f`(params = S(…, x, …)) → x, `[a, b][1]` → b
             co = construction_of(e.base if _ap_is_index(e) else _ap_member_base(e), frame)
@@ -1982,7 +2009,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                         return lab(els[k], cfr, True)
                 raise _Untranslatable("construction")   # 구성 식인데 투영할 수 없다(동적 index·없는 필드)
         if _ap_is_index(e):
-            return f"{lab(e.base, frame, eq)}[{lab(e.index, frame, eq)}]"
+            return f"{IrWalk.atom(lab(e.base, frame, eq))}[{lab(e.index, frame, eq)}]"
         if _ap_is_member(e):
             mb = _ap_member_base(e)
             if frame.get("ext") and _ap_is_ident(mb) and str(mb.identifier) == "msg" and "msg" not in frame["sub"] and "msg" not in frame["locs"]:
@@ -1991,7 +2018,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                 if e.member not in ("sender", "value"):
                     raise _Untranslatable(f"msg.{e.member}")
                 return "address(this)" if e.member == "sender" else "0"
-            return f"{lab(mb, frame, eq)}.{e.member}"
+            return f"{IrWalk.atom(lab(mb, frame, eq))}.{e.member}"
         if _ap_is_call(e) and eq:
             return eq_call(e, frame)
         if _ap_is_call(e) and frame.get("ext") and _ap_is_ident(e.function) and str(e.function.identifier) not in type_names \
@@ -2002,7 +2029,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         if _ap_is_call(e):
             # (2026-11-27) 메서드 호출도 인자를 남긴다 — 예전엔 `holders.at(i)` 를 `holders.at()` 로 적어 인자의 지역변수(`i`)가
             #   사라졌고, 옮길 수 없는 경로가 `depositedTokens[holders.at()]` 슬롯이 됐다(BSB getRewardsLeft).
-            fn = e.function
+            fn = IrWalk.callee_expr(e)
             args = ",".join(lab(a, frame) for a in (getattr(e, "arguments", None) or []))
             return f"{lab(fn, frame)}({args})"
         if _ap_is_ident(e):
@@ -2028,15 +2055,26 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         if getattr(e, "typeName", None) is not None and getattr(e, "expression", None) is not None:
             return f"{e.typeName}({lab(e.expression, frame, eq)})"
         if getattr(e, "left", None) is not None and getattr(e, "right", None) is not None:
-            return f"{lab(e.left, frame, eq)} {e.operator} {lab(e.right, frame, eq)}"
+            # (2026-12-19, KNOWN_ISSUES I94) 괄호를 벗겼고(_ap_unparen) 파라미터가 식으로 바뀌므로, 우선순위가 필요로 하는 곳에 괄호를 넣는다
+            return f"{IrWalk.operand(lab(e.left, frame, eq), e.operator, False)} {e.operator} {IrWalk.operand(lab(e.right, frame, eq), e.operator, True)}"
         if eq:
             raise _Untranslatable("expr")          # 동등 라벨은 아는 모양만
+        # 단항과 삼항도 안의 이름을 옮긴다 — 예전엔 `str(e)` 라 불린 함수의 이름이 그대로 나가거나 괄호 안이 사라졌다(`~(a + b)` → `~`)
+        if getattr(e, "condition", None) is not None:
+            c_, t_, f_ = (lab(x, frame) for x in (e.condition, e.true_expr, e.false_expr))
+            return f"{IrWalk.operand(c_, '?', False)} ? {IrWalk.operand(t_, '?', True)} : {IrWalk.operand(f_, ':', True)}"
+        if getattr(e, "operator", None) in ("-", "!", "~") and getattr(e, "left", None) is None:
+            x_ = e.expression if getattr(e, "expression", None) is not None else e.right
+            if isinstance(x_, Expression):
+                return f"{e.operator}{IrWalk.atom(lab(x_, frame), IrWalk.UNARY + 1 if lab(x_, frame)[:1] == e.operator else IrWalk.UNARY)}"
+        if frame["strict"] and any(_ap_is_ident(x) and (str(x.identifier) in frame["sub"] or str(x.identifier) in frame["locs"]) for x in sub_exprs(e)):
+            raise _Untranslatable("expr")          # 값을 바꾸는 식·조각 따위 — 안의 이름을 옮길 수 없으면 칸의 이름이 아니다
         return str(e)
 
     def eq_call(e, frame):
         """(2026-12-02) 내부 호출 → 진입 시점 동등 라벨. 규칙은 Analyzer/EntryEquiv 머리말."""
         from Analyzer.EntryEquiv import guarded_return_expr
-        fn = e.function
+        fn = IrWalk.callee_expr(e)
         args = list(getattr(e, "arguments", None) or [])
         # (2026-12-10) 기반 이름 호출 `Base.f(x)`(D2-43) 는 내부 호출이다 — 호출 대상은 candidates 가 같은 규칙으로 정한다
         q = _qual_name(fn)
@@ -2052,20 +2090,19 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         nm = str(fn.member) if based else str(fn.identifier)
         if not based and (_TYPE_WORD.fullmatch(nm) or nm in type_names):
             return f"{nm}({','.join(lab(a, frame, True) for a in args)})"   # 형변환
-        if frame.get("eqd", 0) > 4:
-            raise _Untranslatable(nm)
         cands = [g for g, _r in candidates(e, frame)
                  if getattr(g, "graph", None) is not None and len(getattr(g, "parameters", []) or []) == len(args)]
         if len(cands) != 1:
             raise _Untranslatable(nm)
         g = cands[0]
         body = guarded_return_expr(g)
-        if body is None:
+        if body is None or id(g) in frame.get("eqfn", ()):       # 재귀는 따라가지 않는다
             raise _Untranslatable(nm)
         ps = list(getattr(g, "parameters", []) or [])
         subeq = {pn: lab(a, frame, True) for pn, a in zip(ps, args)}
         fr = {"sub": {pn: (v, None) for pn, v in subeq.items()}, "subeq": subeq, "locs": declared_locals(g) - set(ps),
-              "lib": lib_of(g), "strict": True, "ifc": {}, "fn": g, "ext": bool(frame.get("ext")), "eqd": frame.get("eqd", 0) + 1}
+              "lib": lib_of(g), "strict": True, "ifc": {}, "fn": g, "ext": bool(frame.get("ext")),
+              "eqfn": (*frame.get("eqfn", ()), id(g))}
         return lab(body, fr, True)      # 자기 호출을 거친 문맥은 이어진다 — 그 안의 msg 는 위의 규칙으로 옮긴다
 
     _local_def_memo: dict = {}
@@ -2253,7 +2290,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         접근 전에 쓰였을 수 있는지는 note_entry_eq 가 접근 지점에서 따로 본다(eq_stale). 못 바꾸면 _Untranslatable.
         (§2) 접근 지점을 본문에 둔 for 의 반복 변수면 이름을 그대로 둔다(자리표시자) — 머리 정보는 frame["_loops"] 에 모은다."""
         seen = frame.get("eqloc", ())
-        if nm in seen or frame.get("eqd", 0) > 4:
+        if nm in seen:
             raise _Untranslatable(nm)
         loops = frame.get("_loops")
         at = frame.get("_at")
@@ -2266,7 +2303,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         init = local_value_def(frame.get("fn"), nm)
         if init is None:
             raise _Untranslatable(nm)
-        return lab(init, {**frame, "eqloc": seen + (nm,), "eqd": frame.get("eqd", 0) + 1}, True)
+        return lab(init, {**frame, "eqloc": seen + (nm,)}, True)
 
     def classify(root, frame):
         if _ap_is_ident(root):
@@ -2323,24 +2360,25 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             return None
         return sd, dict(zip(fields, args))
 
-    def construction_of(x, frame, depth=0):
+    def construction_of(x, frame, seen=()):
         """(나) x 가 가리키는 구성 식 — 구조체 생성·배열 리터럴 — 과 그 식을 읽을 프레임. 이름이면 따라간다: callee 파라미터 →
         호출 쪽 인자(bind_eq 가 기억), 한 번만 정의된 지역 → 초기화식. 아니면 None. 구문만 본다."""
         x = _ap_unparen(x)
-        if depth > 6:
-            return None
         if struct_ctor(x) is not None or getattr(x, "context", None) == "InlineArrayExpressionContext":
             return x, frame
         if _ap_is_ident(x):
             nm = str(x.identifier)
             sq = frame.get("subeq")
+            if (id(sq), nm) in seen:            # 이름이 제자리로 돌아온다 — 끝이 없다(예전엔 걸음 수 6 으로 막았다)
+                return None
+            seen += ((id(sq), nm),)
             ex = getattr(sq, "exprs", {}).get(nm) if nm in frame["sub"] else None
             if ex is not None:
-                return construction_of(ex[0], {**ex[1], "_loops": frame.get("_loops")}, depth + 1)
+                return construction_of(ex[0], {**ex[1], "_loops": frame.get("_loops")}, seen)
             if nm in frame["locs"] and nm not in frame["sub"]:
                 init = local_value_def(frame.get("fn"), nm)
                 if init is not None:
-                    return construction_of(init, frame, depth + 1)
+                    return construction_of(init, frame, seen)
         return None
 
     def iface_of(recv, frame):
@@ -3005,17 +3043,18 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                 cur = cur.base
             elif _ap_is_member(cur):
                 cur = _ap_member_base(cur)
-            elif _ap_is_call(cur) and _ap_is_member(cur.function):
-                recv = _ap_member_base(cur.function)
-                fname = cur.function.member
+            elif _ap_is_call(cur) and _ap_is_member(IrWalk.callee_expr(cur)):
+                recv = _ap_member_base(IrWalk.callee_expr(cur))
+                fname = IrWalk.callee_expr(cur).member
                 # (2026-12-16, LOG_impl I-157) 자기 캐스트 수신자 `I(address(this)).f()` 는 외부 반환값이 아니다(this.f() 와 같이 본문을 따라간다 — follow_call)
                 iface = None if IReturnKey.self_cast_receiver(recv, type_names) else iface_of(recv, frame)
                 if iface is not None and evaluator is not None and \
                         evaluator._type_declares_member(iface, fname) is True:
-                    key = IReturnKey.call_key(cur, iface, type_names) + \
-                        IReturnKey.label(top)[len(IReturnKey.label(cur)):]
+                    pc = IrWalk.plain(cur)              # 키에는 옵션을 적지 않는다 — 해석도 옵션을 벗긴 호출로 찾는다
+                    key = IReturnKey.call_key(pc, iface, type_names) + \
+                        IReturnKey.label(IrWalk.plain(top))[len(IReturnKey.label(pc)):]
                     out.append((key, iface, fname))
-                    site_ids.setdefault(IReturnKey.call_key(cur, iface, type_names), set()).add(id(cur))
+                    site_ids.setdefault(IReturnKey.call_key(pc, iface, type_names), set()).add(id(cur))
                 # (2026-12-13 사용자 승인, LOG_impl I-102) 수신자가 괄호 하나로 싼 식이면 풀고 내려간다 — `(x.f(a)).mul(b)` 의 안쪽 호출 지점
                 #   `x.f()` 를 찾지 못해 아래 대체 갈래가 사슬 전체(`x.f().mul()`)를 IReturn 칸으로 등록하던 결함(sweep_v1 showAllocations).
                 #   다른 접근 사슬과 같은 규칙(_ap_unparen, KNOWN_ISSUES I35).
@@ -3199,7 +3238,9 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         if _ap_is_call(e):
             # 호출: 수신자·인자만 따로 본다 — 함수 부분(`x.add`)은 값 접근이 아니다
             follow_call(e, frame)
-            fn = e.function
+            fn = IrWalk.callee_expr(e)
+            for o in IrWalk.call_options(e):
+                scan(o, frame)
             locs_ = location_args(e, frame)
             if _ap_is_member(fn):
                 b_ = _ap_member_base(fn)
@@ -3240,7 +3281,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         args = list(getattr(e, "arguments", None) or [])
         named = dict(getattr(e, "named_arguments", None) or {})
         try:
-            cands = [(c, r) for c, r in (type_fit(candidates(e, frame), args, frame) if not named else candidates(e, frame))
+            cands = [(c, r) for c, r in type_fit(candidates(e, frame), args, frame, named)
                      if getattr(c, "graph", None) is not None]
         except Exception:                       # noqa: BLE001 — 후보를 못 정하면 위치로 보지 않는다(값으로 스캔 = 예전 동작)
             return set()
@@ -3411,7 +3452,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
 
     def candidates(e, frame):
         """(callee FunctionCFG, 수신자 식 | None) 후보 — 엔진(evaluate_function_call_context)이 고를 수 있는 것 전부."""
-        fn = e.function
+        fn = IrWalk.callee_expr(e)
         out = []
         if _ap_is_ident(fn):
             name = fn.identifier
@@ -3554,16 +3595,50 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
 
     frames_by_key: dict = {}
 
-    def enqueue(f, sub, lib, depth, subeq=None, ext=False, argt=None, pre=None, uroot=None):
+    _callees_memo: dict = {}
+    _reach_memo: dict = {}
+
+    def fn_id(g):
+        return id(getattr(g, "_live_origin", g))
+
+    def callees_of(g):
+        """g 의 본문과 modifier 가 부를 수 있는 함수들(넓게 잡는다)."""
+        if id(g) not in _callees_memo:
+            out = list(mods_of(g))
+            for n in g.graph.nodes():
+                for e in _ap_node_exprs(n):
+                    for c in sub_exprs(e):
+                        if _ap_is_call(c):
+                            out += [h for h, _r in candidates(c, mini_frame(g)) if getattr(h, "graph", None) is not None]
+            _callees_memo[id(g)] = out
+        return _callees_memo[id(g)]
+
+    def reach(g):
+        """g 에서 닿는 함수들의 이름표."""
+        if id(g) not in _reach_memo:
+            seen, todo = {}, [g]
+            while todo:
+                for h in callees_of(todo.pop()):
+                    if id(h) not in seen:
+                        seen[id(h)] = h
+                        todo.append(h)
+            _reach_memo[id(g)] = {fn_id(h) for h in seen.values()}
+        return _reach_memo[id(g)]
+
+    # (2026-12-19, KNOWN_ISSUES I92) 부른 함수로 들어가는 깊이에 상한이 없다 — 해석과 같이(D-18) 지금 경로에 있는 함수를 다시 부르면 들어가지 않는다
+    #   (해석은 그 호출을 요약하므로 본문을 읽지 않는다). 예전의 `depth > 6` 은 일곱째 단계부터 읽는 것을 표시 없이 버렸다.
+    #   같은 문맥이라도 지나온 경로가 다르면 멈추는 곳이 다르다 — 지나온 함수 가운데 여기서 다시 닿을 수 있는 것을 열쇠에 더한다(재귀가 없으면 비어 있다).
+    def enqueue(f, sub, lib, depth, subeq=None, ext=False, argt=None, pre=None, uroot=None, path=frozenset()):
         argt = {p: t for p, t in (argt or {}).items() if p not in written_names(f)}
         key = (id(f), tuple(sorted((k, v) for k, v in sub.items())), bool(ext),
                _json.dumps(argt, sort_keys=True) if argt else "", tuple(sorted((uroot or {}).items())))
+        again = path & reach(f) if path else path
+        if again:
+            key += (again,)
         if key in visited:
             # 같은 문맥으로 이미 따라간 callee — 이 호출 지점의 "먼저 쓰인" 집합을 합친다(조건 기록은 끝에서 펼친다)
             if pre is not None and key in frames_by_key:
                 frames_by_key[key]["pre"]["parents"].append(pre)
-            return
-        if depth > 6:
             return
         visited.add(key)
         locs = declared_locals(f) | {p for p, (lb, _c) in sub.items() if lb is None}
@@ -3571,6 +3646,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         fr = {"sub": sub, "locs": locs, "lib": lib, "strict": depth > 0, "ifc": ifc, "fn": f,
               "subeq": subeq if subeq is not None else {k: v[0] for k, v in sub.items()}, "ext": ext,
               "argt": argt, "pre": {"own": set(), "parents": [pre] if pre is not None else []},
+              "path": path if getattr(f, "function_type", None) == "modifier" else path | {fn_id(f)},
               "uroot": dict(uroot or {})}         # (I-29) 옮길 수 없는 위치에 묶인 storage 파라미터 → (뿌리 상태변수, 앞부분이 동적 배열을 지남, 그 뒤 mapping)
         frames_by_key[key] = fr
         queue.append((f, fr, depth))
@@ -3595,17 +3671,8 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         yield e
         for c in _ap_children(e):
             yield from sub_exprs(c)
-        for v in (getattr(e, "named_arguments", None) or {}).values():
-            yield from sub_exprs(v)
 
-    def stmt_exprs(st):
-        for a in ("init_expr", "left", "right", "operand", "function_expr", "return_expr"):
-            v = getattr(st, a, None)
-            if v is not None:
-                yield v
-        for a in (getattr(st, "arguments", None) or []):
-            if a is not None:
-                yield a
+    stmt_exprs = IrWalk.statement_exprs
 
     def mods_of(f):
         out = []
@@ -3670,7 +3737,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         named = dict(getattr(c, "named_arguments", None) or {})
         fr = mini_frame(g)
         try:
-            cands = type_fit(candidates(c, fr), args, fr) if not named else candidates(c, fr)
+            cands = type_fit(candidates(c, fr), args, fr, named)
         except Exception:                       # noqa: BLE001 — callee 를 못 정하면 쓰기 없음(외부 호출과 같게)
             return set()
         out = set()
@@ -3713,7 +3780,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             for c in sub_exprs(e):
                 if _ap_is_call(c):
                     out |= call_eff(g, c)
-                    fn = getattr(c, "function", None)
+                    fn = IrWalk.callee_expr(c)
                     if _ap_is_member(fn) and fn.member in ("push", "pop"):
                         # (2026-12-10) storage 배열의 push·pop 도 그 배열(길이·원소) 쓰기다 — 예전엔 호출로만 봐 빠졌다
                         for r in _lhs_roots(_ap_member_base(fn)):
@@ -3836,7 +3903,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             out.append((st.operand, st.operator != "delete"))
         for e in stmt_exprs(st):
             for c in sub_exprs(e):
-                fn = getattr(c, "function", None) if _ap_is_call(c) else None
+                fn = IrWalk.callee_expr(c) if _ap_is_call(c) else None
                 if _ap_is_member(fn) and fn.member in ("push", "pop"):
                     out.append((_ap_member_base(fn), False))
         return out
@@ -3867,7 +3934,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         named = dict(getattr(c, "named_arguments", None) or {})
         fr = mini_frame(g)
         try:
-            cands = type_fit(candidates(c, fr), args, fr) if not named else candidates(c, fr)
+            cands = type_fit(candidates(c, fr), args, fr, named)
         except Exception:                       # noqa: BLE001 — call_eff 와 같게
             return set()
         out = set()
@@ -4058,7 +4125,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                 out.exprs[pn] = (a, {**frame})   # (2026-12-10, (나)) 구성 식 인자 투영용 — 인자 식과 호출 쪽 프레임
         return out
 
-    def type_fit(cands, args, frame):
+    def type_fit(cands, args, frame, named=None):
         """(2026-11-27) 오버로드 후보를 인자 정적 타입으로 거른다 — 인자 개수만 보면 `div_(uint, Exp)` 호출에
         `div_(Exp a, ..)` 까지 따라가 `compAccrued[x].mantissa` 같은 없는 경로 슬롯이 생겼다(Compound). 인자 타입을 모르면 그 자리는
         아무 타입이나 받는다. (2026-12-03 사용자 승인) 타입 이름은 표준 형태로 비교하고(Utils/TypeKey — 예전 문자열 비교는 `uint`/`uint256`·
@@ -4078,10 +4145,20 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                 at.append(tn(evaluator._static_type_of(a, env)))
             except Exception:                   # noqa: BLE001
                 at.append(None)
+        nt = {}
+        for k, a in (named or {}).items():          # (2026-12-19) 이름 붙인 인자도 타입으로 거른다 — 예전엔 같은 이름의 함수 모두에 들어갔다
+            try:
+                nt[k] = tn(evaluator._static_type_of(a, env))
+            except Exception:                   # noqa: BLE001
+                nt[k] = None
+
         def fits(g, recv):
             ps = list(getattr(g, "parameters", []) or [])
-            if recv is not None and len(ps) == len(args) + 1:
+            if recv is not None and len(ps) == len(args) + len(nt) + 1:
                 ps = ps[1:]
+            if nt:
+                rvn = getattr(g, "related_variables", {}) or {}
+                return set(nt) == set(ps) and all(evaluator._implicitly_convertible(nt[p], tn(getattr(rvn.get(p), "typeInfo", None))) for p in ps)
             rv = getattr(g, "related_variables", {}) or {}
             pt = [tn(getattr(rv.get(p), "typeInfo", None)) for p in ps]
             # 엔진의 overload 선택과 같은 규칙(같은 계열의 확장·표준 형태 — Evaluation._implicitly_convertible)
@@ -4109,20 +4186,20 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
     def follow_call(e, frame):
         args = list(getattr(e, "arguments", None) or [])
         named = dict(getattr(e, "named_arguments", None) or {})
-        fnx = e.function
+        fnx = IrWalk.callee_expr(e)
         is_this = _ap_is_member(fnx) and (getattr(_ap_member_base(fnx), "identifier", None) == "this"
                                           or IReturnKey.self_cast_receiver(_ap_member_base(fnx), type_names))   # (I-157) 자기 캐스트도 this 프레임
         recv_e = _ap_member_base(fnx) if _ap_is_member(fnx) else None
         pre = call_site_pre(e, frame)
-        for callee, recv in (type_fit(candidates(e, frame), args, frame) if not named else candidates(e, frame)):
-            if getattr(callee, "graph", None) is None:
+        for callee, recv in type_fit(candidates(e, frame), args, frame, named):
+            if getattr(callee, "graph", None) is None or fn_id(callee) in frame["path"]:     # 재귀 — 해석이 본문에 들어가지 않는다
                 continue
             for fr in pointer_variants(frame, args + list(named.values()) + [recv_e]):
                 ur = {}
                 sub = bind(callee, recv, args, named, fr, ur)
                 enqueue(callee, sub, lib_of(callee), frame_depth[0] + 1,
                         subeq=bind_eq(callee, recv, args, named, fr), ext=bool(frame.get("ext")) or is_this,
-                        argt=arg_trees(callee, recv, args, named, sub, fr), pre=pre, uroot=ur)
+                        argt=arg_trees(callee, recv, args, named, sub, fr), pre=pre, uroot=ur, path=frame["path"])
 
     def modifiers_of(f, frame, depth):
         for name, margs in (getattr(f, "modifier_invocations", None) or []):
@@ -4131,12 +4208,15 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                 mod = an._find_in_ancestors(ccf, name)
             if mod is None or getattr(mod, "function_type", None) != "modifier":
                 continue
+            frame["_at"] = (f, f.get_entry_node())      # 인자는 함수에 들어올 때 계산된다 — 그 전에 쓴 것은 없다
+            for a in margs or []:
+                scan(a, frame)
             ur = {}
             sub = bind(mod, None, list(margs or []), {}, frame, ur)
             enqueue(mod, sub, None, depth + 1, uroot=ur,
                     subeq=bind_eq(mod, None, list(margs or []), {}, frame), ext=bool(frame.get("ext")),
                     argt=arg_trees(mod, None, list(margs or []), {}, sub, frame),
-                    pre={"own": set(), "parents": [frame["pre"]]})   # modifier = 함수 진입 시점(호출 쪽 것만)
+                    path=frame["path"], pre={"own": set(), "parents": [frame["pre"]]})   # modifier = 함수 진입 시점(호출 쪽 것만)
 
     # (2026-11-27) 함수 실행 중 값이 바뀌는 진입 이름 — 그 이름을 index 로 쓰는 변수 방식 슬롯은 진입 값과 접근 시점 값이 다를 수 있다
     from Interpreter.Semantics.Update import _lhs_roots
@@ -4278,7 +4358,7 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         if _ap_is_call(e):
             # (2026-12-06) 호출식은 operator 가 '()' 라 연산자 판정보다 먼저 — 예전엔 부수효과 갈래로 빠져 형변환 호출(`uint256(x)`)도
             #   번역되지 않았다
-            fn, args = e.function, list(getattr(e, "arguments", None) or [])
+            fn, args = IrWalk.callee_expr(e), list(getattr(e, "arguments", None) or [])
             nm = str(fn.identifier) if _ap_is_ident(fn) else None
             if nm is not None and len(args) == 1 and not getattr(e, "named_arguments", None) and \
                     (_TYPE_WORD.fullmatch(nm) or nm in type_names):
@@ -4528,6 +4608,8 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                 info.update(varMode=False, varModeReason="index 가 함수 지역변수라 진입 시점 값이 없다")
                 if entry_eq.get(key) and entry_eq[key] != key:
                     info["entryKey"] = entry_eq[key]    # (2026-12-10) 지역변수 정의를 따라간 진입 시점 동등 키
+            elif any(_re.search(r"\+\+|--|(?<![=!<>])=(?!=)", t) for t in idx):
+                info.update(varMode=False, varModeReason="index 가 값을 바꾸는 식이라 이름으로 쓸 수 없다")
             elif any(_index_has_call(t, type_names) for t in idx):
                 # (2026-11-27 사용자 결정 (가)) index 에 함수 호출 — 진입 시점에 칸을 정하지 않는다(값 방식으로만)
                 info.update(varMode=False, varModeReason="index 에 함수 호출이 있어 진입 시점에 칸을 정할 수 없다")
@@ -5069,6 +5151,9 @@ class EngineSession:
                 elif path:
                     self._ca._pending_ref_bindings[key] = path
                     applied += 1
+                continue
+            if slot is not None and (err := _value_kind_error(val, slot)) is not None:
+                errors.append(Diagnostic(line=0, message=f"{key}: {err}", severity="error"))
                 continue
             if _value_text(val) is None or (val.get("t") == "interval" and not str(val.get("lo", "")).strip()
                                             and not str(val.get("hi", "")).strip()):

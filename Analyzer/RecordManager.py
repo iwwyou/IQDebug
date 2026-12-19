@@ -321,6 +321,8 @@ class RecordManager:
 
         # Interval / BoolInterval  ---------------------------------------
         if hasattr(v, "min_value"):
+            if v.min_value is None or v.max_value is None:      # ⊥ — 길이나 원소 안에서도 None 이 보이지 않게 여기서 적는다(2026-12-19, I107)
+                return "⊥"
             return f"[{v.min_value},{v.max_value}]"
 
         # ArrayVariable – return에서는 실제 원소 값을 리스트로 표시

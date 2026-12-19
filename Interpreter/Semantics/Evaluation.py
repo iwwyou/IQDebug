@@ -1736,6 +1736,8 @@ class Evaluation (CallOnce):
             res = self.evaluate_function_call_context(expr, variables, callerObject, callerContext)
             if isinstance(res, StorageRef) and not getattr(self, "_keep_ref", False):
                 # (2026-11-26) storage 를 반환한 호출을 값으로 쓴다 — 그 위치의 칸 (`getPool(id).acc`)
+                if res.is_bottom():                             # 길이 밖의 참조를 돌려준 호출(I107) — 그 타입의 ⊥ 값
+                    return self.an.storage.value_at(res, variables)
                 self.an.storage.receive(res, variables)
                 return self.evaluate_expression(res.target, {**variables, **res.hidden}, callerObject, callerContext)
             return res

@@ -1672,9 +1672,9 @@ class ContractAnalyzer:
         ccf.update_function_cfg(self.current_target_function, fcfg)
 
     def process_payable_function_call(self, expr):
-        # `payable(x);` 단독 문장 — 효과 없는 변환식(solc: "statement has no effect" 경고). 노드를 만들지 않는다.
+        # `payable(x);` 단독 문장 — 값만 있는 문장이다. (2026-12-19, I99) 예전엔 노드를 만들지 않아 `payable(f());` 의 f 가 바꾸는 상태가 사라졌다.
         # (`to.call{value: v}("")` 같은 옵션 호출 문장은 FunctionCallContext 로 와서 process_function_call 이 처리한다.)
-        pass
+        self.process_expression_statement(expr)
 
     def process_function_call_options(self, expr):
         # `x.f{value: v};` — 호출 괄호 없는 옵션식은 컴파일 오류다 (Phase 4b, D4(a)). 예전엔 조용히 무시했다.

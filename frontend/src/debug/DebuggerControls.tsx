@@ -1,4 +1,5 @@
 import type { NavState } from './useNavigation'
+import { isFirstRun } from './navGraph.ts'
 
 // 전부 로컬 navigation — 엔진 호출 0.
 export default function DebuggerControls({ nav }: { nav: NavState }) {
@@ -8,14 +9,14 @@ export default function DebuggerControls({ nav }: { nav: NavState }) {
     if (!n) return id
     const where = n.display_line >= 0 ? `L${n.display_line}` : '함수 끝'
     const kind = n.flags.includes('merge') ? ' (합류)' : n.flags.includes('loop_exit') ? ' (루프 후)' : ''
-    return `${where}${kind}`
+    return `${where}${kind}${isFirstRun(n) ? ' (첫 번째 실행)' : ''}`
   }
   return (
     <div>
       <div className="panel-title">Debugger</div>
       <div className="ctrl-row">
         <button onClick={nav.restart} title="restart — 함수 첫 줄로">⏮ restart</button>
-        <button onClick={nav.stepBackward} title="step backward (provenance)">⟲ back</button>
+        <button onClick={nav.stepBackward} title="step backward — 불린 함수의 첫 지점에서는 부른 지점으로">⟲ back</button>
         <button onClick={nav.stepForward} title="step forward">⟳ fwd</button>
         <button onClick={nav.stepInto} title="step into — 같은 줄에서 반복하면 평가 순서대로 다음 호출">↘ into</button>
         <button onClick={nav.stepOut} title="step out — 호출 지점으로">↗ out</button>

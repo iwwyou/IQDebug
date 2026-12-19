@@ -1,5 +1,6 @@
 import type { NavState } from './useNavigation'
 import { whyNotEnter } from './navCore.ts'
+import { isFirstRun } from './navGraph.ts'
 
 // ★ N4. 호출 스택 = `nav.stack` 그대로다. 별도 자료구조가 아니라 **navigation 의 상태 자체**라
 //   Step Into/Out 과 항상 일관된다. 아래로 갈수록 깊고, 눌러서 그 깊이로 되돌아간다.
@@ -28,7 +29,7 @@ export default function CallStack({ nav }: { nav: NavState }) {
           >
             <span className="cs-depth">{i === 0 ? '▣' : '↳'}</span>
             <span className="cs-label">{f.label}</span>
-            {isTop && n && <span className="cs-at">{n.display_line >= 0 ? `@ L${n.display_line}` : "@ 함수 경계"}{n.modifier_site ? ` · modifier ${n.modifier_site.name}` : ''}</span>}
+            {isTop && n && <span className="cs-at">{n.display_line >= 0 ? `@ L${n.display_line}` : "@ 함수 경계"}{n.modifier_site ? ` · modifier ${n.modifier_site.name}` : ''}{isFirstRun(n) ? ' · do-while 첫 번째 실행' : ''}</span>}
           </div>
         )
       })}

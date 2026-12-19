@@ -150,7 +150,7 @@ export default function CodePane({ source, nav, result, startLine }: Props) {
             const ln = e.target.position?.lineNumber
             if (!ln) return
             const abs = ln + offsetRef.current
-            if (navRef.current.canBreakpointOnLine(abs)) navRef.current.toggleBreakpoint(abs)
+            navRef.current.toggleBreakpoint(abs)      // 걸 수 없는 줄이면 navCore 가 까닭을 말한다
           }
         })
       }}

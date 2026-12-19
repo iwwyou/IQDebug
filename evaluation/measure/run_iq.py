@@ -101,7 +101,13 @@ def _worker(mode, path, w, out):
         if guard is not None:
             guard.cancel()
         row.update(status="error", error_type=type(e).__name__, error=str(e)[:400], laps=laps)
+    row["engine_fingerprint"] = _fingerprint()        # 행마다 어느 판의 것인지 남긴다 — 기록을 옮기거나 여러 폴더를 합쳐도 알 수 있게(2026-12-19, baseline 요청)
     print("ROW " + json.dumps(row, ensure_ascii=False), flush=True)
+
+
+def _fingerprint():
+    from Dependencies import registry
+    return registry.engine_fingerprint()
 
 
 def _spawn(mode, path, w, out, timeout, extra=None):
@@ -111,13 +117,13 @@ def _spawn(mode, path, w, out, timeout, extra=None):
         p = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, timeout=timeout,
                            env={**os.environ, "PYTHONIOENCODING": "utf-8", "IQ_SPAWNED": repr(time.time()), **(extra or {})})
     except subprocess.TimeoutExpired:
-        return {"file": str(path), "w": w, "mode": mode, "status": "timeout", "limit_s": timeout}
+        return {"file": str(path), "w": w, "mode": mode, "status": "timeout", "limit_s": timeout, "engine_fingerprint": _fingerprint()}
     wall = time.perf_counter() - t0
     line = next((x[4:] for x in p.stdout.decode("utf-8", "replace").splitlines() if x.startswith("ROW ")), None)
     if line is None:
         return {"file": str(path), "w": w, "mode": mode, "status": "worker_fail", "rc": p.returncode,
-                "stderr": p.stderr.decode("utf-8", "replace")[-400:]}
-    return {**json.loads(line), "process_s": round(wall, 6)}
+                "stderr": p.stderr.decode("utf-8", "replace")[-400:], "engine_fingerprint": _fingerprint()}
+    return {"engine_fingerprint": _fingerprint(), **json.loads(line), "process_s": round(wall, 6)}
 
 
 def main():

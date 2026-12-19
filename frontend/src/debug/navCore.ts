@@ -12,7 +12,7 @@
 // 이 파일은 Node 의 type stripping 으로 바로 실행되므로 지울 수 있는 TS 문법만 쓰고, 값 import 는 `.ts` 확장자를 붙인다.
 
 import type { AnalysisResult, CalleeRef, CFG, CFGNode } from '../types/result'
-import { anchorsAt, backwardCands, endsHere, firstLanding, forwardCands, has, headerParts, isDead, isLandable, isLoopHead, navIndex, nodeFileKey } from './navGraph.ts'
+import { anchorsAt, backwardCands, canBreakpointOnLine, endsHere, firstLanding, forwardCands, has, headerParts, isDead, isLandable, isLoopHead, navIndex, nodeFileKey } from './navGraph.ts'
 
 // ★ N4. 호출 스택 한 칸. `cfgKey === null` 이 타겟 함수 프레임이다.
 //   callee 프레임은 `result.callees[cfgKey]` 의 CFG 위에서 움직인다.
@@ -254,13 +254,13 @@ export function goToRevert(ctx: NavCtx, c: Config, i: number): Config {
 export const onApply = (ctx: NavCtx, c: Config): Config =>
   ctx.result ? resetTo(ctx, c, firstLanding(ctx.result.cfg)) : c
 
-/** 코드 편집으로 구조만 바뀜 — uid 라 남은 노드는 그대로. 사라진 노드/callee 를 가리키는 프레임이 있으면 타겟 첫 착지로. */
+/** 코드 편집으로 구조만 바뀜 — uid 라 남은 노드는 그대로. 사라졌거나 설 수 없게 된 지점, 사라진 callee 를 가리키는 프레임이 있으면 타겟 첫 착지로. */
 export function onStructureChange(ctx: NavCtx, c: Config): Config {
   const result = ctx.result
   if (!result) return c
   const valid = c.stack.every((f) => {
     const cfg = f.cfgKey ? result.callees?.[f.cfgKey] : result.cfg
-    return !!cfg && navIndex(cfg).byId.has(f.node)
+    return !!cfg && isLandable(cfg, navIndex(cfg).byId.get(f.node))
   })
   return valid ? c : resetTo(ctx, c, firstLanding(result.cfg))
 }
@@ -294,7 +294,14 @@ export function stepForward(ctx: NavCtx, c: Config): Config {
 export function stepBackward(ctx: NavCtx, c: Config): Config {
   const { activeCfg, cursor } = view(ctx, c)
   const cands = backwardCands(activeCfg, cursor)
-  if (cands.length === 0) return withMsg(c, '이전 지점이 없습니다.')
+  if (cands.length === 0) {
+    // (2026-12-19 사용자 결정) 불린 함수의 첫 지점에서는 부른 지점으로 돌아가고 호출 번호를 하나 되돌린다 — 다시 Step Into 하면 같은 함수다(Into 의 역).
+    if (c.stack.length <= 1 || cursor !== firstLanding(activeCfg)) return withMsg(c, '이전 지점이 없습니다.')
+    const stack = c.stack.slice(0, -1)
+    const caller = stack[stack.length - 1]
+    stack[stack.length - 1] = { ...caller, calleeIdx: caller.calleeIdx - 1 }
+    return cleared({ ...c, stack })
+  }
   if (cands.length > 1)
     return { ...c, hiPreds: cands, hiSuccs: [], folded: undefined,
       msg: `합류점입니다 — 들어온 경로 ${cands.length}개 중 하나를 고르세요.` }
@@ -343,94 +350,142 @@ export const stepOut = (_ctx: NavCtx, c: Config): Config =>
   c.stack.length <= 1 ? c : cleared({ ...c, stack: c.stack.slice(0, -1) })
 
 // ───────────────────── Continue 탐색 (U2·U6) ─────────────────────
-// Continue 탐색 결과의 "멈출 곳": 이 프레임의 노드, 또는 이 노드의 i 번째 callee 안.
-type Stop = { node: string; enter?: { idx: number; inner: Stop[] } }
-/** 찾은 자리. branch = 갈 곳이 갈라져 고르게 하는 분기점(불린 함수 안의 분기점도). */
+// (2026-12-19 사용자 결정) 갈 수 있는 breakpoint 가운데 **다른 것을 지나서 갈 수 있는 것을 뺀 나머지**가 멈출 곳(Nearest)이다. 하나면 묻지 않고 그곳으로 간다 —
+//   값은 지점마다 합친 것이라 차례로 갈 수 있는 것을 앞의 것부터 가도 잃는 것이 없다. 여럿이면(하나로 가면 다른 것에 갈 수 없다) 그곳들로 가는 모든 길이
+//   함께 지나는 마지막 지점에서 멈추고 고르게 한다. 길은 실행의 순서대로 한 지점의 호출들 안을 지나 다음 지점으로 가고, 불린 함수의 끝에 닿으면 부른
+//   지점으로 돌아와 이어진다 — 불린 함수의 안과 밖을 가리지 않는다. 정의는 `evaluation/OPERATION_RULES.md` 5.2.
+/** 길 위의 자리 — (어느 CFG, 지점, 그 지점에서 이미 지난 호출의 수). 호출 경로마다 CFG 의 키가 다르므로 이 셋이 스택 전체를 정한다. */
+type Pos = { key: string | null; node: string; i: number }
+/** 찾은 자리. branch = 갈 곳이 갈라져 고르게 하는 지점. */
 type Found = { frames: Frame[]; branch: boolean }
 
-/** 현재 위치(스택) 다음의 멈출 곳으로. 없으면 null. callee 를 다 지나면 부모로 돌아가 이어서 찾는다. */
+/** try 로 부른 호출인가 — try 지점의 마지막 호출(인자의 호출은 그 앞에 끝난다). 그 안의 어느 지점에서나 실패하면 호출을 지난 try 지점으로 간다. */
+const isTried = (n: CFGNode | undefined, r: CalleeRef): boolean => n?.cond_type === 'try' && n.callees?.[n.callees.length - 1]?.key === r.key
+
 function findNext(ctx: NavCtx, bps: ReadonlySet<string>, frames: Frame[]): Found | null {
-  // stops(cfg, id) = id 부터(자기 포함) 각 feasible 경로에서 **처음** 만나는 멈출 곳들.
-  //   자기 자신이 breakpoint 면 그곳, 아니면 이 노드의 callee 들(평가 순서) 안의 breakpoint,
-  //   아니면 후속들의 합집합. 루프에는 들어가지 않으므로(헤더 forward = exit) 그래프는 DAG 다.
-  const memo = new Map<string, Stop[]>()
-  const calleeStops = (r: CalleeRef): Stop[] => {
-    const cfg = cfgOf(ctx, r.key)
-    return stopsFrom(r.key, cfg, fileKeyOf(ctx, r.contract, r.name), cfg.entry, false)
+  /** 불린 CFG 의 키 → 부른 자리와 그 호출. 지금 스택의 것을 먼저 넣고, 찾으면서 들어간 것을 더한다. */
+  const from = new Map<string, { at: Pos; ref: CalleeRef }>()
+  const node = (p: Pos) => navIndex(cfgOf(ctx, p.key)).byId.get(p.node)
+  const refsAt = (p: Pos) => enterableRefs(ctx, cfgOf(ctx, p.key), node(p))
+  frames.forEach((f, d) => {
+    if (d === 0 || f.cfgKey === null) return
+    const at: Pos = { key: frames[d - 1].cfgKey, node: frames[d - 1].node, i: frames[d - 1].calleeIdx - 1 }
+    const ref = refsAt(at)[at.i]
+    if (ref) from.set(f.cfgKey, { at, ref })
+  })
+  const fileKey = (key: string | null) => { const r = key === null ? undefined : from.get(key)?.ref; return r ? fileKeyOf(ctx, r.contract, r.name) : '' }
+  const isStop = (p: Pos) => p.i === 0 && isBp(bps, cfgOf(ctx, p.key), fileKey(p.key), p.node)
+  const succ = (p: Pos): Pos[] => forwardCands(cfgOf(ctx, p.key), p.node).map((m) => ({ key: p.key, node: m, i: 0 }))
+  /** try 로 부른 함수 안의 자리면(그 안에서 부른 함수도) 실패한 길이 닿는 곳 = 호출을 지난 try 지점, 가장 안쪽 것. */
+  const failed = (p: Pos): Pos[] => {
+    for (let c = p.key === null ? undefined : from.get(p.key); c; c = c.at.key === null ? undefined : from.get(c.at.key))
+      if (isTried(node(c.at), c.ref)) return [{ ...c.at, i: c.at.i + 1 }]
+    return []
   }
-  function stopsFrom(cfgKey: string | null, cfg: CFG, fileKey: string, id: string, includeSelf: boolean, fromCallee = 0): Stop[] {
-    // (2026-12-17, KNOWN_ISSUES I50) 같은 함수를 두 번 부르면 CFG 의 노드 id 가 같다 — 어느 호출의 CFG 인지(cfgKey)로 구별한다.
-    const memoKey = `${cfgKey ?? ''}|${fileKey}|${id}|${includeSelf}|${fromCallee}`
-    const hit = memo.get(memoKey)
-    if (hit) return hit
-    memo.set(memoKey, []) // 순환 방지(구조상 DAG 이지만 방어)
-    let res: Stop[] = []
-    if (includeSelf && isBp(bps, cfg, fileKey, id)) {
-      res = [{ node: id }]
-    } else {
-      const refs = enterableRefs(ctx, cfg, navIndex(cfg).byId.get(id))
-      for (let i = fromCallee; i < refs.length && res.length === 0; i++) {
-        const inner = calleeStops(refs[i])
-        if (inner.length > 0) res = [{ node: id, enter: { idx: i, inner } }]
+  // 안에 breakpoint 가 하나도 없는 불린 함수는 펼치지 않고 지나친다 — 멈출 곳도 고르게 할 지점도 그 안에 없으므로 답이 같다. 알 것은 정상으로 끝나는가뿐이다.
+  const bpIn = new Map<string, boolean>()
+  const hasBp = (r: CalleeRef): boolean => {
+    let v = bpIn.get(r.key)
+    if (v === undefined) {
+      const cfg = cfgOf(ctx, r.key), fk = fileKeyOf(ctx, r.contract, r.name)
+      v = cfg.nodes.some((n) => isBp(bps, cfg, fk, n.id)) || cfg.nodes.some((n) => enterableRefs(ctx, cfg, n).some(hasBp))
+      bpIn.set(r.key, v)
+    }
+    return v
+  }
+  const endsIn = new Map<string, boolean>()
+  const ends = (key: string): boolean => {                      // 첫 지점에서 끝까지 가는 길이 있는가. 지나는 호출도 모두 끝나야 한다
+    let v = endsIn.get(key)
+    if (v === undefined) {
+      const cfg = cfgOf(ctx, key), seen = new Set<string>(), todo = forwardCands(cfg, cfg.entry)
+      while (todo.length) {
+        const id = todo.pop()!
+        if (seen.has(id)) continue
+        seen.add(id)
+        const n = navIndex(cfg).byId.get(id)
+        if (enterableRefs(ctx, cfg, n).every((r) => isTried(n, r) || ends(r.key))) todo.push(...forwardCands(cfg, id))
       }
-      if (res.length === 0) {
-        const seen = new Set<string>()
-        for (const nx of forwardCands(cfg, id)) {
-          for (const s of stopsFrom(cfgKey, cfg, fileKey, nx, true)) {
-            const k = s.enter ? `${s.node}#${s.enter.idx}` : s.node
-            if (!seen.has(k)) { seen.add(k); res.push(s) }
-          }
-        }
+      v = seen.has(cfg.exit) && !isDead(cfg, cfg.exit)
+      endsIn.set(key, v)
+    }
+    return v
+  }
+  /** 한 걸음 앞의 자리들 */
+  const next = (p: Pos): Pos[] => {
+    const r = refsAt(p)[p.i]
+    if (r && !hasBp(r)) return [...(isTried(node(p), r) || ends(r.key) ? [{ ...p, i: p.i + 1 }] : []), ...failed(p)]
+    if (r) {
+      from.set(r.key, { at: p, ref: r })
+      const cfg = cfgOf(ctx, r.key)
+      return [...forwardCands(cfg, cfg.entry).map((m) => ({ key: r.key, node: m, i: 0 })), ...(isTried(node(p), r) ? [{ ...p, i: p.i + 1 }] : failed(p))]
+    }
+    const back = p.key === null ? undefined : from.get(p.key)
+    const ended = back && p.node === cfgOf(ctx, p.key).exit && !isDead(cfgOf(ctx, p.key), p.node)
+    return [...(ended ? [{ ...back.at, i: back.at.i + 1 }] : succ(p)), ...failed(p)]
+  }
+  const id = (p: Pos) => JSON.stringify([p.key, p.node, p.i])
+
+  /** start 에서(그 자리 자신은 빼고) 앞으로 — 멈출 곳들로 가는 모든 길의 마지막 공통 자리. 멈출 곳이 없으면 undefined. */
+  const search = (start: Pos, whole: boolean): { pos: Pos; stop: boolean } | undefined => {
+    const pos = new Map<string, Pos>([[id(start), start]])
+    const out = new Map<string, string[]>()
+    const order: string[] = []                                  // 나중에 끝난 것이 뒤 — 뒤집으면 앞에서 뒤로의 순서다(순환이 없다)
+    const todo: { k: string; n: number }[] = [{ k: id(start), n: 0 }]
+    while (todo.length) {
+      const t = todo[todo.length - 1]
+      if (!out.has(t.k)) {
+        // whole 이 아니면 처음 만나는 breakpoint 에서 그친다 — 그런 것이 하나면 나머지는 모두 그것을 지나야 하므로 답이다
+        const ns = !whole && t.k !== id(start) && isStop(pos.get(t.k)!) ? [] : next(pos.get(t.k)!)
+        ns.forEach((q) => { if (!pos.has(id(q))) pos.set(id(q), q) })
+        out.set(t.k, ns.map(id))
       }
+      const ks = out.get(t.k)!
+      if (t.n < ks.length) { const k = ks[t.n++]; if (!out.has(k)) todo.push({ k, n: 0 }) }
+      else { order.push(t.k); todo.pop() }
     }
-    memo.set(memoKey, res)
-    return res
+    order.reverse()
+    // 앞에서부터 — 다른 breakpoint 를 지나서 올 수 있는 자리(past)를 표시하고, 그렇지 않은 breakpoint 만 멈출 곳이다
+    const past = new Set<string>()
+    const stops: string[] = []
+    for (const k of order) {
+      const bp = k !== id(start) && isStop(pos.get(k)!)
+      if (bp && !past.has(k)) stops.push(k)
+      if (bp || past.has(k)) out.get(k)!.forEach((x) => past.add(x))
+    }
+    if (stops.length === 0) return undefined
+    if (stops.length > 1 && !whole) return search(start, true)
+    // 멈출 곳으로 이어지는 자리만 남기고, 자리마다 "그곳으로 가는 모든 길이 지나는, 바로 앞의 자리"(dom)를 앞에서부터 구한다
+    const good = new Set<string>(stops)
+    for (const k of [...order].reverse()) if (out.get(k)!.some((x) => good.has(x))) good.add(k)
+    const dom = new Map<string, string>()
+    const depth = new Map<string, number>([[id(start), 0]])
+    const meet = (x: string, y: string): string => {
+      while (x !== y) { if (depth.get(x)! >= depth.get(y)!) x = dom.get(x)!; else y = dom.get(y)! }
+      return x
+    }
+    for (const k of order) {
+      if (!good.has(k)) continue
+      if (dom.has(k)) depth.set(k, depth.get(dom.get(k)!)! + 1)
+      for (const x of out.get(k)!) if (good.has(x)) dom.set(x, dom.has(x) ? meet(dom.get(x)!, k) : k)
+    }
+    const last = stops.reduce(meet)
+    return { pos: pos.get(last)!, stop: stops.length === 1 }
   }
 
-  /** Stop 하나를 실제 프레임 스택으로 펼친다(callee 안이면 프레임을 쌓는다). */
-  const applyStop = (base: Frame[], s: Stop): Found => {
-    const fs = base.slice()
-    const cur = fs[fs.length - 1]
-    if (!s.enter) {
-      fs[fs.length - 1] = { ...cur, node: s.node, calleeIdx: 0 }
-      return { frames: fs, branch: false }
+  /** 자리 → 프레임 스택. 들어간 호출의 번호는 그다음이고, 서는 지점의 호출 번호는 0 이다. 다만 지금 스택에 있던 프레임의 같은 지점이면 그 번호 그대로다. */
+  const toFrames = (p: Pos): Frame[] => {
+    const out: Frame[] = []
+    for (let key = p.key, n = p.node, idx = frames.find((f) => f.cfgKey === key && f.node === n)?.calleeIdx ?? 0; ;) {
+      const c = key === null ? undefined : from.get(key)
+      out.unshift({ ...(c ? calleeFrame(ctx, c.ref, n) : rootFrame(ctx, n)), calleeIdx: idx })
+      if (!c) return out
+      key = c.at.key; n = c.at.node; idx = c.at.i + 1
     }
-    const curCfg = cfgOf(ctx, cur.cfgKey)
-    const r = enterableRefs(ctx, curCfg, navIndex(curCfg).byId.get(s.node))[s.enter.idx]
-    fs[fs.length - 1] = { ...cur, node: s.node, calleeIdx: s.enter.idx + 1 }
-    fs.push(calleeFrame(ctx, r, cfgOf(ctx, r.key).entry))
-    // callee 안의 첫 멈출 곳 — 하나면 그곳, 여럿이면 callee 의 분기점까지
-    return resolveStops(fs, s.enter.inner)
   }
 
-  /** 후보 stop 들 → 프레임 스택. 하나면 그곳. 여럿이면 **갈라지는 분기점**에서 멈춘다(U2, branch = true).
-   *  (2026-12-19) 분기점이 지금 자리면 움직인 것이 아니다 — 지나온 호출의 번호를 지킨다. 예전엔 0 으로 되돌려, `if (g(x))` 에서 Continue 를
-   *  거듭하면 이미 지나온 g 안으로 다시 들어갔다. */
-  const resolveStops = (fs: Frame[], ss: Stop[]): Found => {
-    if (ss.length === 1) return applyStop(fs, ss[0])
-    // 여럿: 현재 프레임에서 공통 경로를 따라가 후보가 갈라지는 첫 노드를 찾는다
-    const f = fs[fs.length - 1]
-    const cfg = cfgOf(ctx, f.cfgKey)
-    let cur = f.node
-    for (let i = 0; i < 10000; i++) {
-      const cands = forwardCands(cfg, cur).filter((nx) => stopsFrom(f.cfgKey, cfg, f.fileKey, nx, true).length > 0)
-      if (cands.length !== 1) break
-      cur = cands[0]
-    }
-    const out = fs.slice()
-    out[out.length - 1] = { ...f, node: cur, calleeIdx: cur === f.node ? f.calleeIdx : 0 }
-    return { frames: out, branch: true }
-  }
-
-  let fs = frames.slice()
-  while (fs.length > 0) {
-    const f = fs[fs.length - 1]
-    const ss = stopsFrom(f.cfgKey, cfgOf(ctx, f.cfgKey), f.fileKey, f.node, false, f.calleeIdx)
-    if (ss.length > 0) return resolveStops(fs, ss)
-    if (fs.length === 1) return null
-    fs = fs.slice(0, -1) // callee 끝 — 부모의 호출 지점(calleeIdx 는 이미 다음 callee)에서 이어서
-  }
-  return null
+  const top = frames[frames.length - 1]
+  const hit = search({ key: top.cfgKey, node: top.node, i: top.calleeIdx }, false)
+  return hit ? { frames: toFrames(hit.pos), branch: !hit.stop } : null
 }
 
 function landOn(ctx: NavCtx, c: Config, frames: Frame[], branch: boolean): Config {
@@ -439,7 +494,7 @@ function landOn(ctx: NavCtx, c: Config, frames: Frame[], branch: boolean): Confi
   return {
     ...c, stack: frames, hiPreds: [], hiSuccs: succs.length > 1 ? succs : [], folded: undefined,
     msg: branch && succs.length > 1
-      ? '여러 feasible 분기에 서로 다른 breakpoint 가 있습니다 — Select Successor 로 갈 분기를 고르세요.'
+      ? '여기서 갈라져, 한쪽 breakpoint 로 가면 다른 쪽에는 갈 수 없습니다 — Select Successor 로 고르세요.'
       : '',
   }
 }
@@ -502,11 +557,13 @@ export function jumpToLine(ctx: NavCtx, c: Config, line: number, fileKey = ''): 
   return id ? resetTo(ctx, c, id) : withMsg(c, `L${line} 에 착지할 노드가 없습니다.`)
 }
 
-/** 지금 보이는 파일(커서 노드의 파일)의 줄에 breakpoint 토글. */
+/** 지금 보이는 파일(커서 노드의 파일)의 줄에 breakpoint 토글. 지금 프레임의 설 수 있는 지점이 없는 줄에는 걸지 않는다. 걸린 것은 언제나 푼다. */
 export function toggleBreakpoint(ctx: NavCtx, c: Config, line: number): Config {
-  const k = bpKey(view(ctx, c).fileKey, line)
+  const { fileKey, activeCfg } = view(ctx, c)
+  const k = bpKey(fileKey, line)
   const bps = new Set(c.bps)
   if (bps.has(k)) bps.delete(k)
+  else if (!canBreakpointOnLine(activeCfg, topOf(c)?.fileKey ?? '', fileKey, line)) return withMsg(c, `L${line} 에는 설 수 있는 지점이 없어 breakpoint 를 걸지 않습니다.`)
   else bps.add(k)
   return { ...c, bps }
 }

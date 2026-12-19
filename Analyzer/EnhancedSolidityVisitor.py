@@ -1741,7 +1741,8 @@ class EnhancedSolidityVisitor(SolidityVisitor):
         # Handle assignment expressions
         if isinstance(expr_ctx, SolidityParser.AssignmentContext):
             self.contract_analyzer.process_assignment_expression(expr)
-        elif isinstance(expr_ctx, SolidityParser.UnaryPrefixOpContext):
+        elif isinstance(expr_ctx, SolidityParser.UnaryPrefixOpContext) and expr.operator in ("++", "--", "delete"):
+            # (2026-12-19, KNOWN_ISSUES I99) `~x;` `-y;` `!b;` 는 쓰지 않는 식이라 아래의 "값만 있는 문장" 이다 — 예전엔 여기서 오류였다
             self.contract_analyzer.process_unary_prefix_operation(expr)
         elif isinstance(expr_ctx, SolidityParser.UnarySuffixOpContext):
             self.contract_analyzer.process_unary_suffix_operation(expr)

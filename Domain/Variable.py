@@ -651,12 +651,58 @@ class EnumVariable(Variables):
 #   · summary   : 아직 구체화하지 않은 모든 위치의 값 요약. None = 선언 기본값(⊤, D5).
 #                 미확정 위치 쓰기는 summary 에도 weak update 되고, 새 셀은 summary 에서 만들어진다.
 #   · wild      : summary 가 없을 때의 기본값 안에 있는 동적 배열이 모르는 코드로 짧아졌을 수 있는가(None = 아니다, Interpreter/Semantics/Removed.py).
+#   · rest_hit  : 구체화하지 않은 칸에 썼을 수 있는가. 값과 따로 든다 — 모름인 칸을 지우거나 모름으로 만들면 summary 는 그대로 None(모름)이지만
+#                 건드리지 않은 것이 아니다(2026-12-19, KNOWN_ISSUES I105). 기록이 "이 함수가 건드리지 않음" 이라고 적는 근거다(rest_untouched).
+#   · rest_keys : 그렇게 쓴 자리가 선택자 칸 하나에 남아 있는 것들 — 그 칸(sym[key]["w"])이 있는 동안은 나머지를 건드린 것이 아니다.
 #   의미론(읽기·쓰기·alias·무효화)은 Interpreter/Semantics/Storage.py.
 # ──────────────────────────────────────────────────────────────────────
 def _init_indexed_storage(c):
     c.__dict__.setdefault("sym", {})
     c.__dict__.setdefault("summary", None)
     c.__dict__.setdefault("wild", None)
+    c.__dict__.setdefault("rest_hit", False)
+    c.__dict__.setdefault("rest_keys", frozenset())
+
+
+def rest_untouched(c) -> bool:
+    """구체화하지 않은 칸(요약이 나타내는 칸)을 이 함수가 건드리지 않았는가 — 처음의 값 그대로다."""
+    return c.summary is None and not c.rest_hit and all(c.sym.get(k, {}).get("w") for k in c.rest_keys)
+
+
+def rest_value(c):
+    """건드린 나머지 칸의 값(기록에 적을 사본) — 요약이 비었으면 선언 기본값(모름)이고, 그 안의 배열·mapping 도 어디를 건드렸는지 모른다."""
+    if c.summary is not None:
+        return c.summary
+    v = c.fresh_default()
+    todo = [v]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, StructVariable):
+            todo += x.members.values()
+        elif isinstance(x, (ArrayVariable, MappingVariable)):
+            x.rest_hit = True
+            todo += [] if x.summary is None else [x.summary]
+    return v
+
+
+def hit_rest(c, key=None) -> None:
+    """요약이 모름 그대로인 채로 구체화하지 않은 칸에 썼다. key = 쓴 자리를 든 선택자 칸(없으면 어느 칸인지 남지 않는다)."""
+    if key is None or (key in c.rest_keys and not c.sym[key].get("w")):      # 같은 글의 앞 칸이 이미 사라졌다
+        c.rest_hit = True
+    if key is not None:
+        c.sym[key]["w"] = True
+        c.rest_keys = c.rest_keys | {key}
+
+
+def hit_all(v) -> None:
+    """v 를 통째로 대입했다 — 안의 배열마다 요약이 비었어도 처음의 값이 아니라 넣은 값이다."""
+    if isinstance(v, StructVariable):
+        for m in v.members.values():
+            hit_all(m)
+    elif isinstance(v, ArrayVariable):
+        v.rest_hit = True
+        for e in [*v.elements.values(), *v.sym_cells.values(), *([v.summary] if v.summary is not None else [])]:      # 선택자 칸도 함께 옮겨 온다
+            hit_all(e)
 
 
 def _stained(c, v):

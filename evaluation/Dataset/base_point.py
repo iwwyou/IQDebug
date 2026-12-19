@@ -30,7 +30,10 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.20"  # d2-b.20 (2026-12-16, 검증 세션 제안, LOG_impl I-164): 진단 slot_check(gen_cases)의 AST 읽기 뿌리에서 constant·상수식 immutable 을
+VERSION = "d2-b.21"  # d2-b.21 (2026-12-19, 검증 세션 요청, LOG_impl I-2026-12-19-204): 엔진 v20 의 칸과 조건식 글로 만든다 — 생성기 걸음(ast_conds)이 호출을
+#   깊이 6 에서 멈추지 않고 지금 경로에 있는 함수를 다시 부를 때만 멈춘다(엔진 칸 도출과 같은 규칙, KNOWN_ISSUES I92). 엔진 쪽에서 조건식 글의 괄호가 지켜지고(I94)
+#   modifier 인자가 읽는 칸이 나온다(I98). 같은 소스에서 d2-b.20 과 다른 케이스가 나올 수 있다.
+# d2-b.20 (2026-12-16, 검증 세션 제안, LOG_impl I-164): 진단 slot_check(gen_cases)의 AST 읽기 뿌리에서 constant·상수식 immutable 을
 #   뺀다 — 케이스 내용은 바뀌지 않는다(_validate rows 의 slot_check·manifest summary slot_check_ast_only 만). 같은 날 엔진 칸 도출 고침(callee 후보 =
 #   해석기 디스패치, 문자열 리터럴 글자 참조 제거 — engine_api·Analyzer/IndexDeps)은 엔진 쪽이라 생성기 판과 무관하지만 케이스 칸이 바뀔 수 있다.
 # d2-b.19 (2026-12-16, tv8 회귀 수정 — 사용자 결정 "엔진 고침 (추천)", 검증 세션 전달, LOG_impl I-161):

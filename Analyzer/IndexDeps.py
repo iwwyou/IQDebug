@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 
 import networkx as nx
 
+from Analyzer import IrWalk
 from Domain.IR import Expression
 
 
@@ -115,23 +116,8 @@ def _is_member(e):
     return getattr(e, "member", None) is not None and _member_base(e) is not None
 
 
-def _is_call(e):
-    return getattr(e, "function", None) is not None
-
-
-def _children(e):
-    for a in ("left", "right", "base", "index", "function", "expression",
-              "condition", "true_expr", "false_expr", "start_index", "end_index"):
-        v = getattr(e, a, None)
-        if isinstance(v, Expression):
-            yield v
-    for a in ("arguments", "elements"):
-        for x in (getattr(e, a, None) or []):
-            if isinstance(x, Expression):
-                yield x
-    for x in (getattr(e, "named_arguments", None) or {}).values():
-        if isinstance(x, Expression):
-            yield x
+_is_call = IrWalk.is_call                       # (2026-12-19, KNOWN_ISSUES I93) 훑는 목록은 IrWalk 하나 — 호출 옵션이 빠져 있었다
+_children = IrWalk.children
 
 
 def _root_ident(e):
@@ -608,13 +594,15 @@ class IndexDepAnalyzer:
         def call(e):
             args = [a for a in (getattr(e, "arguments", None) or [])]
             named = dict(getattr(e, "named_arguments", None) or {})
+            for o in IrWalk.call_options(e):
+                E(o)                           # `{value: m[k]}` 안의 키 기록 — 보내는 값은 반환값의 출처가 아니다
             arg_deps = [E(a) for a in args]
             named_deps = {k: E(v) for k, v in named.items()}
             arg_locs = [loc_of(a) for a in args]
             named_locs = {k: loc_of(v) for k, v in named.items()}
             cands = self._callees(e, lib, env_objs, ltypes, cur=f)
             if not cands:
-                fn = e.function
+                fn = IrWalk.callee_expr(e)
                 name = getattr(fn, "identifier", None) if getattr(fn, "base", None) is None else None
                 if name is None and _is_member(fn):
                     b = _member_base(fn)
@@ -883,7 +871,7 @@ class IndexDepAnalyzer:
     def _callees(self, e, lib, env=None, ltypes=None, cur=None):
         """(callee FunctionCFG, 수신자 식 | None) — 내부 호출 후보 전부(오버로드 합집합, 과대 근사). cur = 호출이 든 함수(super 의 기준).
         (2026-12-16, LOG_impl I-164) 이름·this·super 호출은 해석기 디스패치와 같은 후보(dispatch_overloads) — 칸 도출(engine_api.candidates)과 같다."""
-        fn = e.function
+        fn = IrWalk.callee_expr(e)
         out = []
         if getattr(fn, "identifier", None) is not None and getattr(fn, "base", None) is None and not _is_member(fn):
             name = fn.identifier

@@ -94,6 +94,8 @@ class NG:
             return False
         if has(n, "exit"):
             return n.id == self.cfg.exit
+        if n.display_line < 0:                      # I96 — 줄 없는 자리표(`unchecked {`)
+            return False
         if has(n, "fixpoint_evaluation") or has(n, "loop_body"):
             return False
         if has(n, "loop_init") or has(n, "loop_incr"):      # K1
@@ -472,7 +474,9 @@ def analyze(src, scoped=False):
 def check(label, cfg):
     """한 CFG 에 대해 S1~S4 를 검사하고 실패 메시지 목록을 돌려준다."""
     ng = NG(cfg)
-    bad = []
+    # S5 (2026-12-19, I96) 줄이 없는 노드는 커서가 지나치므로, 문장·조건·호출이 있는 노드는 반드시 줄이 있어야 한다
+    bad = ["S5: %s 에 줄이 없다" % n.name for n in cfg.nodes if n.display_line < 0 and not has(n, "exit") and not has(n, "fixpoint_evaluation")
+           and (n.cond_type or n.callees or (n.in_state and n.state != n.in_state))]
 
     try:
         land = ng.landables()

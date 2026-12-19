@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 from Domain.Interval import IntegerInterval, UnsignedIntegerInterval, BoolInterval
 from Domain.AddressSet import AddressSet
 from Domain.BytesSet import BytesSet
-from Domain.Variable import Variables, ArrayVariable, MappingVariable, StructVariable, StorageRef, rename_tree
+from Domain.Variable import hit_rest, Variables, ArrayVariable, MappingVariable, StructVariable, StorageRef, rename_tree
 from Domain.IR import Expression
 from Utils.Helper import VariableEnv
 from Interpreter.Semantics import Removed
@@ -183,6 +183,8 @@ class Storage:
                 variables[hk] = hv
                 self.on_assign(variables, hk)
             self.ref_alias.update(aliases)
+            if ref.is_bottom():
+                self.an.engine._set_bottom_env(variables)
         elif getattr(ref, "hidden", None):
             variables.update(ref.hidden)
         if self.ev.engine._is_bottom_env(variables) or ref.target is None:
@@ -559,6 +561,15 @@ class Storage:
         #   묶을 때는 길이를 검사한다. 다만 자리를 계산한 뒤에 같은 문장의 다른 호출이 배열을 줄였으면(`f(ls[i], popIt())`) 지금 길이로 말할 수 없다
         late = self.ev.place_moved(init_expr)
 
+        gone = []                                       # 길이 밖이라 빠진 후보가 있는가
+
+        def outside(container, value, index_expr) -> bool:
+            """(2026-12-19, KNOWN_ISSUES I107) 이 자리는 어느 값이어도 길이 밖인가 — 묶는 순간 되돌린다. 이미 묶인 참조의 index 이거나(길이를 다시 검사하지
+            않는다) 자리를 계산한 뒤에 배열이 바뀌었으면 말할 수 없다."""
+            if late or _BOUND.search(getattr(index_expr, "identifier", None) or "") or not isinstance(container, ArrayVariable):
+                return False
+            return isinstance(value, _INTERVALS) and not value.is_bottom() and value.min_value >= Removed.bounds(container)[1]
+
         def hidden_key(container, value, index_expr=None, base=None):
             old = getattr(index_expr, "identifier", None) or ""
             old = old if _BOUND.search(old) else "" if late else None       # None = 지금 길이를 검사했다
@@ -596,7 +607,13 @@ class Storage:
                        freeze(e.true_expr, variables) + freeze(e.false_expr, variables)
             if ctx == "FunctionCallContext":
                 # storage 를 반환하는 호출 — callee 가 반환한 경로를 이 이름의 숨은 변수로 다시 고정한다
-                v = self.ev.evaluate_ref_call(e, variables)
+                #   이미 실행했고 늘 되돌려진 호출이면 이 후보만 빠진다(`c ? at(5) : at(0)`) — 결과를 다시 읽으면 환경 전체가 ⊥ 이 된다(Evaluation._again)
+                s = self.ev._scope
+                hit = s.done.get(e.__dict__.get("_pid")) if s is not None else None
+                v = None if hit is not None and hit[1] else self.ev.evaluate_ref_call(e, variables)
+                if (hit is not None and hit[1]) or (isinstance(v, StorageRef) and v.is_bottom()):
+                    gone.append(e)
+                    return []
                 if not isinstance(v, StorageRef) or not v.targets:
                     raise ValueError(f"storage 참조 '{name}' = `{e}`: 호출이 storage 위치를 반환하지 않았다")
                 env = {**variables, **v.hidden}
@@ -630,12 +647,20 @@ class Storage:
                     key = self.ev.evaluate_expression(e.index, variables, None, None)
                     if isinstance(key, Variables) and not is_composite(key):
                         key = key.value
-                    out.append(Expression(base=base, index=hidden_key(container, self._coerce_key(container, key), e.index, base),
-                                          context="IndexAccessContext"))
+                    key = self._coerce_key(container, key)
+                    if outside(container, key, e.index):
+                        gone.append(e)                          # 이 후보만 빠진다 — 다른 후보를 고른 실행은 이어진다(`c ? ps[5] : ps[0]`)
+                        continue
+                    out.append(Expression(base=base, index=hidden_key(container, key, e.index, base), context="IndexAccessContext"))
                 return out
             raise ValueError(f"storage 참조 '{name}' = `{e}`: 이 형태의 위치는 지원하지 않는다")
 
         targets = freeze(expand_refs(init_expr, variables))
+        if not targets and gone:                        # 갈 수 있는 후보가 하나도 없다 — 도달하지 않는 참조
+            ref = StorageRef(identifier=name, typeInfo=type_info)
+            self.an.engine._make_bottom(ref)
+            self._frozen_aliases = {}
+            return ref, {}
         if not targets:
             raise ValueError(f"storage 참조 '{name}' = `{init_expr}`: 가능한 위치가 없다")
         self._frozen_aliases = aliases          # bind_ref 만 쓴다(callee 파라미터·반환은 프레임이 달라 대응을 두지 않는다)
@@ -768,8 +793,7 @@ class Storage:
             hi = _hi(res.vals)
             n = c.static_length()
             if n is None and c.length is not None:        # (2026-11-26) 길이를 아는 동적 배열 — 길이 밖 위치는 revert 라 고를 수 없다
-                from Domain.Variable import array_length
-                n = array_length(c).max_value
+                n = Storage._max_length(c)
             if n is not None:
                 hi = n - 1 if hi is None else min(hi, n - 1)
             if hi is None:
@@ -908,12 +932,11 @@ class Storage:
         """배열 c 에서 res 가 고르는 위치가 **모두** 길이 밖인가(그 실행은 revert, Panic 0x32). 길이를 모르면 False."""
         if not isinstance(c, ArrayVariable) or res.kind == "bottom" or res.bound:
             return False
-        from Domain.Variable import array_length
         n = c.static_length()
         if n is None:
             if c.length is None:
                 return False
-            n = array_length(c).max_value
+            n = Storage._max_length(c)
         if res.kind == "concrete":
             return int(res.key) >= n
         lo = getattr(res.vals, "min_value", None) if isinstance(res.vals, _INTERVALS) else None
@@ -929,6 +952,8 @@ class Storage:
         if ref is not None:
             rename_tree(cell, "⊥")                      # memory 객체가 아니다 — 안쪽의 복합 칸도 모두 본체
         self.an.engine._make_bottom(cell)
+        for a in Removed.arrays(cell):
+            a.length = UnsignedIntegerInterval.bottom()         # `nest[5].length` 도 되돌린다(2026-12-19, I107)
         return cell
 
     # ───────────────────────────── 읽기 ─────────────────────────────
@@ -968,7 +993,9 @@ class Storage:
                 c.summary = c.fresh_default()
             self._weak_write(c.summary, path, written, variables)
             if fresh and change and VariableEnv._single_equal(c.summary, c.fresh_default()):
-                c.summary = None                                # 모름에 무엇을 합쳐도 모름이다 — 선언 기본값으로 둔다
+                c.summary = None                                # 모름에 무엇을 합쳐도 모름이다 — 선언 기본값으로 두고, 건드린 것은 따로 적는다
+                hit_rest(c, res.key if res.kind == "symbolic" and res.key in c.sym and c.sym[res.key]["scope"] == res.scope
+                         and c.sym[res.key]["deps"] == res.deps else None)
 
     def _spread(self, c, res, obj, path, written, variables, strong) -> None:
         """길이 밖일 수 있는 칸에 쓴 것을 나눠 준다. 안일 때의 칸과 밖일 때의 칸은 서로 다른 경우의 값이고 어느 쪽이든 그 칸에 쓴 것이므로, 칸이 하나로
@@ -1124,11 +1151,13 @@ class Storage:
             return
         if not isinstance(arr, ArrayVariable):
             raise ValueError(f"`{base}.{op}`: 배열이 아니다")
-        if op == "pop" and _length(arr).max_value == 0:         # 빈 배열 pop → revert — 이 경로는 도달하지 않는다
+        if _length(arr).is_bottom() or (op == "pop" and _length(arr).max_value == 0):   # 닿지 않는 배열 · 빈 배열 pop → revert
             engine._set_bottom_env(variables)
             return
 
         def change(a):
+            if _length(a).is_bottom():
+                return
             if op == "push":
                 self._push(a, val, given, variables)
             elif _length(a).max_value > 0:                      # 빈 배열이면 pop 한 배열이 아니다

@@ -1,3 +1,4 @@
+// ★ 규칙의 정본은 `evaluation/OPERATION_RULES.md` 다 — 규칙을 바꾸면 그 글과 navCore·navGraph 를 함께 고친다.
 // ★ navigation은 전적으로 로컬 — 이미 받은 Result(cfg) 위 커서 이동.
 //   step/back/into/out/continue 어느 것도 엔진을 호출하지 않음.
 //   (이게 "quick" 정체성의 구조적 근거.)
@@ -5,14 +6,16 @@
 // (2026-10-22 재구성) 합의된 탐색 규칙
 //   · 커서 = "이 노드 실행 직전". 표시 상태는 엔진이 내려준 in_state(IN). 노드 식별은 uid(`id`).
 //   · 착지 노드(landable): 문장·조건·join(merge)·loop exit·함수 EXIT.
-//     착지하지 않는 노드: ENTRY, 분기 더미(then/else 블록 시작), 루프 φ, 루프 본문 전체, RETURN/ERROR sink,
+//     착지하지 않는 노드: ENTRY, 줄이 없는 자리표(`unchecked {`), 분기 더미(then/else 블록 시작), 루프 φ, 루프 본문 전체, RETURN/ERROR sink,
 //     그리고 **바로 다음이 또 join 인 join**(else-if 체인의 안쪽 join — 연속 join 은 한 step 으로 접는다, U3).
 //   · 루프에는 들어가지 않는다: 루프 헤더(Before = 루프 밖에서 들어오는 상태) → loop exit(루프 후 상태).
 //   · 분기: Step Forward 는 분기에서 멈추고 후보를 하이라이트, Select Successor/Predecessor 로 고른다.
 //     Select 는 분기의 첫 문장에 착지한다(더미를 건너뜀).
 //   · Step Into: 엔진 평가 순서대로 — 같은 노드에서 Into 를 반복하면 다음 callee 로 들어간다. 외부 호출과 반복문(본문·헤더)의 호출에는 들어가지 않는다.
 //   · Continue: callee 안의 breakpoint 까지 내려간다. breakpoint 키 = (소스 파일, 줄) (U6) — 그 줄의 착지 노드 모두에서 멈춘다.
-//     feasible 분기 여러 개에 서로 다른 breakpoint 가 있으면 분기점에서 멈추고 고르게 한다(U2).
+//     다른 breakpoint 를 지나야 갈 수 있는 것은 나중이다. 하나로 가면 다른 것에 갈 수 없을 때만, 그곳들로 가는 모든 길이 함께 지나는 마지막 지점에서 고르게 한다(2026-12-19).
+//   · 불린 함수의 첫 지점에서 Step Backward 는 부른 지점으로 돌아가고 호출 번호를 하나 되돌린다(Step Into 의 역).
+//   · do-while 은 본문의 첫 번째 실행에 선다 — `do B while (c);` = `B` 다음에 `while (c) B`.
 //   · 늘 되돌리는 지점에서는 Step Forward 가 움직이지 않고 되돌림의 자리를 보인다. 누르면 그 자리로 간다.
 //   · 루프 본문 줄에는 breakpoint 를 걸 수 없다(U5). Step Over Branch 는 이번 범위에서 제외(F3).
 //
