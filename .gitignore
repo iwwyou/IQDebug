@@ -108,3 +108,12 @@ evaluation/baselines/full_v18_one/
 evaluation/baselines/first_experiment/
 evaluation/baselines/FIRST_EXPERIMENT_RESULTS.md
 evaluation/baselines/HARNESS_STEPS_AND_STOP_CAUSES.md
+
+# v20 로 다시 만들어 본 입력 — full_v18/ 과 같은 까닭으로 추적하지 않는다 (2026-12-20, 검증 세션)
+evaluation/baselines/full_v20/
+evaluation/baselines/full_v20_near/
+evaluation/baselines/full_v20_near2/
+evaluation/baselines/full_v20_new/
+evaluation/baselines/full_v20_one/
+evaluation/baselines/harness/results/exec/full_v20_new_*
+evaluation/baselines/harness/results/exec/full_v18_release.meta.json

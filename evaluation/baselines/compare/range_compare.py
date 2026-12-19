@@ -209,11 +209,11 @@ def width(a):
 
 
 def first(a):
-    """첫 실험의 기준 실행(full_v1 의 행과 그 prestate)을 같은 길로 견준다 — 849 함수 모두 첫 실험의 저장된 결과와 같아야 한다."""
+    """첫 실험의 기준 실행(full_v1 의 행과 그 prestate)을 같은 길로 견준다 — 대상 850 함수 모두 첫 실험의 저장된 결과(v20, 2,653 을 모두 견준 것)와 같아야 한다. 기록도 v20 의 것(post20)을 준다."""
     rows, fulls = engine_records(a.records, 0)
     ts = part(json.loads(TARGETS.read_text(encoding="utf-8")), a)
     want = {t["case_id"] for t in ts}
-    old = {r["case_id"]: r for r in map(json.loads, open(SEALED / "post_full" / "values_copy" / "rows.jsonl", encoding="utf-8")) if r["case_id"] in want}
+    old = {r["case_id"]: r for r in map(json.loads, open(SEALED / "first_experiment20" / "values.jsonl", encoding="utf-8")) if r["case_id"] in want}
     ex = {}
     for ch in sorted({t["chunk"] for t in ts}):
         for l in open(B / "harness" / "results" / "exec" / f"full_v1_{ch}.jsonl", encoding="utf-8"):
