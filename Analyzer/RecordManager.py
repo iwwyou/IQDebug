@@ -128,7 +128,9 @@ class RecordManager:
             return_expr: Expression | None,
             return_val,
             fn_cfg: FunctionCFG,
+            named: Dict[str, Variables] | None = None,
     ) -> None:
+        # named = 본문 끝 도달의 기록에 쓸 이번 해석의 이름 있는 반환 {이름: 변수}. fn_cfg.return_vars 는 선언이라 값을 읽지 않는다(I120)
 
         if return_expr and return_expr.context == "TupleExpressionContext":
             # 단일 값이 괄호로 감싸진 경우 (return (expr)) → return_val이 iterable이 아닐 수 있음
@@ -141,11 +143,8 @@ class RecordManager:
                 flat = {self._expr_to_str(return_expr): self._serialize_val(return_val)}
             payload = {"kind": "return", "vars": flat}
 
-        elif return_expr is None and fn_cfg.return_vars:
-            flat = {
-                rv.identifier: self._serialize_val(rv.value)
-                for rv in fn_cfg.return_vars
-            }
+        elif return_expr is None and named:
+            flat = {name: self._serialize_val(rv.value) for name, rv in named.items()}
             payload = {"kind": "return", "vars": flat}
 
         else:

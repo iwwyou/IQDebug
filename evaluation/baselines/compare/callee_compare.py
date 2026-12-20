@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """부른 함수의 안을 문장마다 견준다(정의 baselines/CALLEE_VALUES_DESIGN.md). 판정은 stmt_compare.one 을 그대로 부르고, 짝은 callee_pair.pairs 가 정한다. 엔진·anvil 없음.
-usage(저장소 뿌리): callee_compare.py run <낼 폴더> <i> <n> [--shift var|node|width|path] [--post post20 --range range_iq]   (path = 차례로 맞춘 짝을 일부러 바꿔 맞추기)
+usage(저장소 뿌리): callee_compare.py run <낼 폴더> <i> <n> [--shift var|node|width|path] [--post post20 --range range_iq --cells range_cmp]   (path = 차례로 맞춘 짝을 일부러 바꿔 맞추기)
 줄 = {case_id: "함수 >> 부른 길", fn, depth, how(짝지은 까닭), points …}. 표는 stmt_metrics.py 가 그대로 읽는다"""
 import argparse, collections, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import stmt_compare as M, callee_pair as P      # noqa: E402
@@ -48,8 +48,8 @@ def function(t, case, head, rows, recs, E, read, a):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=("run",)); ap.add_argument("out"); ap.add_argument("i", type=int); ap.add_argument("n", type=int); ap.add_argument("--shift", choices=("var", "node", "width", "path")); ap.add_argument("--post", default="post20"); ap.add_argument("--range", default="range_iq"); a = ap.parse_args(); a.exec = ""; o = pathlib.Path(a.out).resolve(); assert M.B / "sealed" in o.parents; o.mkdir(parents=True, exist_ok=True)
-    E = R.extract(); D = {0: sorted((S / a.post).glob("c[0-9][0-9]")), 1: sorted((S / a.range).glob("c[0-9][0-9]"))}; D[2] = D[1]; F = {w: R.engine_records(D[w], w)[1] for w in D}; K = M.read_cells("range_cmp"); n = C(); lost = C()
+    ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=("run",)); ap.add_argument("out"); ap.add_argument("i", type=int); ap.add_argument("n", type=int); ap.add_argument("--shift", choices=("var", "node", "width", "path")); ap.add_argument("--post", default="post20"); ap.add_argument("--range", default="range_iq"); ap.add_argument("--cells", default="range_cmp"); a = ap.parse_args(); a.exec = ""; o = pathlib.Path(a.out).resolve(); assert M.B / "sealed" in o.parents; o.mkdir(parents=True, exist_ok=True)
+    E = R.extract(); D = {0: sorted((S / a.post).glob("c[0-9][0-9]")), 1: sorted((S / a.range).glob("c[0-9][0-9]"))}; D[2] = D[1]; F = {w: R.engine_records(D[w], w)[1] for w in D}; K = M.read_cells(a.cells); n = C(); lost = C()
     with open(o / f"rows_{a.i}_{a.n}.jsonl", "w", encoding="utf-8", newline="\n") as z, open(o / f"lost_{a.i}_{a.n}.json", "w", encoding="utf-8") as y:
         for m, (t, case, head, rows) in enumerate(P.each()):
             if m % a.n != a.i: continue

@@ -2203,7 +2203,7 @@ class Engine:
             self._call_value = _value
 
         self._force_join_before_exit(fcfg)
-        self._sync_named_return_vars(fcfg)
+        _named = self._named_return_values(fcfg)
 
         # exit env를 node 복원 전에 캡처
         _exit_env = VariableEnv.copy_variables(fcfg.get_exit_node().variables) if caller_env is not None else None
@@ -2240,7 +2240,7 @@ class Engine:
         #   되쓰기의 목적은 "callee 가 바꾼 storage 를 caller 에 반영" 이므로 지역변수는
         #   애초에 대상이 아니다. 필터가 없으면 callee 안에서 ⊥ 이 된 동명 지역변수가
         #   caller 를 오염시킨다(위 진입 쪽 주석의 `powu`/`abs` 사례).
-        _ret = self._extract_return_value(fcfg, return_values)
+        _ret = self._extract_return_value(fcfg, return_values, _named)
         if caller_env is not None and _exit_env is not None:
             # (2026-11-27, 4단계) memory heap 객체 — callee 가 바꾸거나 새로 만든 객체를 호출자도 본다(같은 memory)
             # (2026-12-12 사용자 승인, DECISIONS D2-44) 단, callee 가 새로 만든 객체는 복귀 뒤 호출자가 닿을 수 있는 것만 넘긴다 —
@@ -2295,7 +2295,7 @@ class Engine:
                                        or (not _exit_vars and not return_values)):
             self._set_bottom_env(caller_env)
 
-        # log_implicit=False → 기록 플래그·컨텍스트와 무관(return_vars / RETURN.return_vals 만 읽음). (D2-44) 되쓰기 전에 구해 둔 값.
+        # (D2-44) 되쓰기 전에 구해 둔 값.
         return _ret
 
     def _heap_live_keys(self, roots, env) -> set:
@@ -2419,7 +2419,7 @@ class Engine:
 
             self._force_join_before_exit(run)
             self._restore_all_shadows(run.get_exit_node().variables)   # (Phase 3b, D8)
-            self._sync_named_return_vars(run)
+            _named = self._named_return_values(run)
             self._classify_unvisited(run)                               # (Phase 3c, D2)
 
             # ═══ Post Annotation 처리 ═══
@@ -2438,7 +2438,7 @@ class Engine:
         # 반환값 (기록 포함)
         self._record_enabled = True
         try:
-            return self._extract_return_value(run, return_values, log_implicit=True)
+            return self._extract_return_value(run, return_values, _named, log_implicit=True)
         finally:
             self._record_enabled = _old_record_enabled
 
@@ -3198,33 +3198,32 @@ class Engine:
             return obj
         return self._zero_of(obj)
 
-    def _extract_return_value(self, fcfg: FunctionCFG, return_values: list, log_implicit: bool = False):
-        """return_values 리스트에서 최종 반환값을 추출."""
+    def _extract_return_value(self, fcfg: FunctionCFG, return_values: list, named: dict[str, Variables], log_implicit: bool = False):
+        """return_values 리스트에서 최종 반환값을 추출. named = 이번 호출의 이름 있는 반환(`_named_return_values`)."""
         rec = self.rec
 
-        def _log_implicit_return(var_objs: list[Variables]):
+        def _log_implicit_return():
             if not log_implicit or not self._record_enabled:
                 return
             ln = self._last_executable_line(fcfg)
             if ln is None: return
-            if len(var_objs) == 1:
-                rec.record_return(line_no=ln, return_expr=None, return_val=var_objs[0].value, fn_cfg=fcfg)
+            if len(named) == 1:
+                rec.record_return(line_no=ln, return_expr=None, return_val=None, fn_cfg=fcfg, named=named)
             else:
-                env_dict = {v.identifier: v for v in var_objs}
-                self.rec.add_env_record(ln, "implicitReturn", env_dict)
+                self.rec.add_env_record(ln, "implicitReturn", named)
 
         # (2026-12-14 사용자 승인, D2-46) 반환값 = 실행된 모든 return 의 join — worklist 의 return(루프 밖) ∪ 루프 fixpoint 의
         #   return ∪ 본문 끝 도달(암묵 반환: 이름 있는 반환 변수 또는 0 값). 예전엔 (1) 루프 안 return 이 빠졌고 (2) 명시 return 이
         #   하나라도 있으면 본문 끝 도달 경로를 보지 않았다(`if (k > 5) return 7; r = rT;` 가 7 만 반환).
         explicit = [rv for rv in return_values if not (isinstance(rv, str) and rv == "__STOP__")]
         if not explicit and fcfg.return_vars and getattr(return_values, "loop_vals", None):
-            _log_implicit_return(fcfg.return_vars)      # 기록은 예전과 같게(루프 밖 return 이 없으면 암묵 반환 기록)
+            _log_implicit_return()                      # 기록은 예전과 같게(루프 밖 return 이 없으면 암묵 반환 기록)
         explicit += list(getattr(return_values, "loop_vals", None) or [])
         if explicit:
             if getattr(fcfg, "return_types", None) or fcfg.return_vars:
                 fall_env = self._fall_through_env(fcfg)
                 if fall_env is not None:
-                    implicit = self._implicit_return_value(fcfg, fall_env)
+                    implicit = self._implicit_return_value(fcfg, fall_env, named)
                     if implicit is not None:
                         explicit.append(implicit)
             joined_ret = explicit[0]
@@ -3233,7 +3232,7 @@ class Engine:
             return joined_ret
         if len(return_values) == 0:
             if fcfg.return_vars:
-                _log_implicit_return(fcfg.return_vars)
+                _log_implicit_return()
                 # ★ composite(Array/Struct/Mapping) named return 은 `.value` 가 아니라
                 # 객체 자체를 리턴해야 함 — 실제 데이터는 `.elements`/`.members`/`.mapping`
                 # 에 있고 `.value` 는 기본값 None 그대로다. 예전엔 무조건 `.value` 라서
@@ -3243,9 +3242,8 @@ class Engine:
                     if isinstance(rv, (StructVariable, ArrayVariable, MappingVariable, StorageRef)):
                         return rv
                     return rv.value
-                if len(fcfg.return_vars) == 1:
-                    return _rv_value(fcfg.return_vars[0])
-                return [_rv_value(rv) for rv in fcfg.return_vars]
+                vals = [_rv_value(rv) for rv in named.values()]
+                return vals[0] if len(vals) == 1 else vals
             else:
                 # (2026-12-14, D2-46) 예전엔 여기서 RETURN 노드의 return_vals 를 읽었다 — 그 칸은 아무도 쓰지 않아(쓰기는
                 #   _interpret_return 의 EXIT.return_vals 뿐) 늘 비었고, 루프 안 return 만 있는 callee 가 아래 0 값으로 떨어졌다.
@@ -3260,21 +3258,19 @@ class Engine:
                 return None
         return None
 
-    def _implicit_return_value(self, fcfg: FunctionCFG, fall_env: dict):
+    def _implicit_return_value(self, fcfg: FunctionCFG, fall_env: dict, named: dict[str, Variables]):
         """(2026-12-14, D2-46) 본문 끝 도달(암묵 반환)의 값 — 이름 있는 반환 변수 또는 선언 타입의 0 값.
         값 타입 반환 변수는 본문 끝 경로의 환경(fall_env)에서 읽는다 — EXIT 환경은 return 경로까지 합쳐 그때의 반환 변수 값
-        (대개 0)이 섞인다. 복합·storage 반환 변수는 EXIT 동기화 값 그대로(_sync_named_return_vars, 넓을 뿐 빠지지 않는다)."""
+        (대개 0)이 섞인다. 복합·storage 반환 변수는 EXIT 의 것 그대로(named, 넓을 뿐 빠지지 않는다)."""
         if fcfg.return_vars:
-            def _rv_value(rv):
+            def _rv_value(name, rv):
                 if isinstance(rv, (StructVariable, ArrayVariable, MappingVariable, StorageRef)):
                     return rv
-                src = fall_env.get(getattr(rv, "identifier", None))
-                if src is not None and not isinstance(src, (StructVariable, ArrayVariable, MappingVariable, StorageRef)):
-                    return getattr(src, "value", src)
-                return rv.value
-            if len(fcfg.return_vars) == 1:
-                return _rv_value(fcfg.return_vars[0])
-            return [_rv_value(rv) for rv in fcfg.return_vars]
+                if name not in fall_env:
+                    raise ValueError(f"interpreter invariant: named return '{name}' is missing at the end of '{fcfg.function_name}'")
+                return fall_env[name].value
+            vals = [_rv_value(n, rv) for n, rv in named.items()]
+            return vals[0] if len(vals) == 1 else vals
         rts = list(getattr(fcfg, "return_types", None) or [])
         if rts:
             zs = [self._zero_value_of_type(t) for t in rts]
@@ -3449,15 +3445,26 @@ class Engine:
         self._set_bottom_env(bottom)
         exit_node.variables = bottom
 
-    def _sync_named_return_vars(self, fcfg: FunctionCFG) -> None:
+    def _named_return_values(self, fcfg: FunctionCFG) -> dict[str, Variables]:
+        """(2026-12-20 사용자 승인, KNOWN_ISSUES I120) 이번 호출의 이름 있는 반환 변수(숨은 이름 포함) — 선언 차례대로 {이름: EXIT 의 변수}.
+        `fcfg.return_vars` 는 이름과 타입의 **선언**이고 모든 호출이 같이 쓰므로, 호출의 결과를 거기에 적지 않는다. 예전엔 결과를 적었고
+        그 객체가 다음 호출의 시작 값(related_variables)이기도 해서, 반환 변수가 0 이 아니라 앞 호출의 값(앞 호출이 늘 되돌렸으면 ⊥)에서
+        시작했다."""
         exit_env = fcfg.get_exit_node().variables
-        for i, rv in enumerate(fcfg.return_vars or []):
-            if rv.identifier in exit_env:
-                src = exit_env[rv.identifier]
-                if isinstance(src, StorageRef):                 # named storage 반환 = 위치
-                    fcfg.return_vars[i] = self.an.storage.export_ref(src, exit_env) if src.targets else src
-                elif hasattr(rv, "value"): rv.value = getattr(src, "value", src)
-                else: fcfg.return_vars[i] = src
+        out = {}
+        for rv in fcfg.return_vars or []:
+            src = exit_env.get(rv.identifier)
+            if src is None:
+                if not self._is_bottom_env(exit_env):
+                    raise ValueError(f"interpreter invariant: named return '{rv.identifier}' is missing at the exit of '{fcfg.function_name}'")
+                src = VariableEnv.copy_single_variable(rv)      # 정상으로 끝나지 않는 호출 — 그 타입의 ⊥
+                self._make_bottom(src)
+            elif isinstance(src, StorageRef):                   # storage·memory 참조 = 위치
+                src = self.an.storage.export_ref(src, exit_env) if src.targets else src
+            else:
+                src = VariableEnv.copy_single_variable(src)
+            out[rv.identifier] = src
+        return out
 
     def _last_executable_line(self, fcfg: FunctionCFG) -> int | None:
         rng = self._function_body_range(fcfg)
