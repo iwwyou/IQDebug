@@ -3277,74 +3277,60 @@ class Evaluation (CallOnce):
         return result
 
     def _short_circuit(self, expr, variables):
-        """(2026-11-30) `A && B` / `A || B` 의 단락 평가 — B 는 A 가 참(||: 거짓)인 상태에서만 평가된다.
-        예전엔 B 를 전체 상태에서 평가해 `i < len && arr[i] < v` 의 `arr[i]` 범위 밖 접근(⊥)이 식 전체를 ⊥ 로 만들었다(MinHeap).
-        A 에 함수 호출이 있으면(정제가 호출을 다시 해석한다) None — 예전 방식으로(`_guarded_right`).
-        (2026-12-17 사용자 승인, DECISIONS C-42, KNOWN_ISSUES I51) B 안의 호출이 상태를 바꾸면 그 쓰기를 variables 에 남긴다 — 예전엔
-        사본에서 평가하고 버렸다. B 가 실행되면 늘 revert 하면 A 가 단락시키는 경로만 남는다(예전엔 전체가 ⊥)."""
-        op = expr.operator
-        if _expr_has_call(expr.left):
-            return None
-        a = self.evaluate_expression(expr.left, variables, None, "Binary")
-        if not isinstance(a, BoolInterval) or a.is_bottom():
-            return None
-        if op == "&&" and a.max_value == 0:
-            return BoolInterval(0, 0)
-        if op == "||" and a.min_value == 1:
-            return BoolInterval(1, 1)
-        env = VariableEnv.copy_variables(variables)
-        self.an.refiner.update_variables_with_condition(env, expr.left, op == "&&")
-        may_short = a.min_value == 0 if op == "&&" else a.max_value == 1
-        if active(expr.right):
-            b, bottom, wrote = run_tracked(self.engine, expr.right, env, "Binary")
-            if bottom and may_short:
-                self.an.refiner.update_variables_with_condition(variables, expr.left, op != "&&")
-                return BoolInterval(0, 0) if op == "&&" else BoolInterval(1, 1)
-            if wrote:
-                replace_env(variables, VariableEnv.join_variables_simple(variables, env) if may_short else env)
+        """`A && B`·`A || B` — B 는 A 가 참(||: 거짓)일 때만 계산한다. 두 연산자를 계산하는 길은 이것 하나다.
+        (2026-12-20 사용자 승인, DECISIONS D2-53, KNOWN_ISSUES I114) 예전엔 A 에 호출이 있으면 여기서 포기하고 옛 길로 갔고, 그 길은 B 에 호출이 있을
+        때만 단락을 지켰다. 그래서 `id(a) < b && b - a > 0` 처럼 A 가 막아 주는 B 가 늘 되돌리면 식 전체를 되돌림으로 봤다(unsound).
+          · A 안에 실행할 것(호출·대입)이 없으면 B 의 환경을 A 로 좁힌다(2026-11-30). 있으면 좁히지 않는다 — 좁히는 계산이 A 를 다시 평가한다.
+          · B 안의 호출이 쓴 것은 남긴다. B 를 계산하지 않은 실행이 있을 수 있으면 합친다(2026-12-17, C-42).
+          · B 가 늘 되돌리면 A 가 막은 실행만 남는다. 환경도 그렇게 되돌린다."""
+        run = expr.operator == "&&"                     # B 를 계산하게 하는 A 의 값
+        stop = BoolInterval(0, 0) if run else BoolInterval(1, 1)
+        a = self._as_bool(self.evaluate_expression(expr.left, variables, None, "Binary"))
+        if a.is_bottom() or self.engine._is_bottom_env(variables):
+            return BoolInterval.bottom()                # A 를 계산하다 늘 되돌렸다
+        if a.min_value == a.max_value == stop.min_value:
+            return stop
+        may_stop, narrow, live = a.min_value <= stop.min_value <= a.max_value, not active(expr.left), active(expr.right)
+        env = VariableEnv.copy_variables(variables) if narrow or may_stop else variables
+        if narrow:
+            self.an.refiner.update_variables_with_condition(env, expr.left, run)
+            if self.engine._is_bottom_env(env):
+                if may_stop:                            # 좁혀 보니 A 는 B 를 계산하게 하는 값이 될 수 없다
+                    return stop
+                env = VariableEnv.copy_variables(variables)     # A 는 늘 B 로 간다 — 좁히기와 어긋나면 좁히지 않고 계산한다(놓치지 않게)
+        if live:
+            b, dead, wrote = run_tracked(self.engine, expr.right, env, "Binary")
         else:
-            b = self.evaluate_expression(expr.right, env, None, "Binary")
-        if VariableEnv.is_interval(b) and not isinstance(b, BoolInterval):
-            b = VariableEnv.convert_int_to_bool_interval(b)
-        if not isinstance(b, BoolInterval):
-            return None
-        vals = set()
-        if op == "&&" and a.min_value == 0:
-            vals.add(0)                         # A 가 거짓인 경로
-        if op == "||" and a.max_value == 1:
-            vals.add(1)                         # A 가 참인 경로
-        if not b.is_bottom():                   # B 가 ⊥ = A 가 참(||: 거짓)인 경로는 revert
-            vals.update(range(b.min_value, b.max_value + 1))
-        return BoolInterval(min(vals), max(vals)) if vals else BoolInterval.bottom()
+            b, wrote = self.evaluate_expression(expr.right, env, None, "Binary"), False
+            dead = self.engine._is_bottom_env(env)
+        if dead or self.is_dead_value(b):               # 계산하면 늘 되돌린다 — A 가 막은 실행만 남는다
+            if not may_stop:
+                if dead and env is not variables:
+                    replace_env(variables, env)
+                return BoolInterval.bottom()
+            if live and narrow:
+                self.an.refiner.update_variables_with_condition(variables, expr.left, not run)
+            return stop
+        if wrote and env is not variables:
+            replace_env(variables, VariableEnv.join_variables_simple(variables, env) if may_stop else env)
+        b = self._as_bool(b)
+        return b.join(stop) if may_stop else b
 
-    def _guarded_right(self, op, a, right, variables):
-        """(2026-12-17, C-42) 왼쪽(값 a)을 이미 실행한 `A && B`·`A || B` 의 B — 단락이면 실행하지 않고, 실행됐을 수도 아닐 수도 있으면
-        쓰기를 합친다. 쓰기도 ⊥ 도 없으면 예전과 같다."""
-        if not isinstance(a, BoolInterval) or a.is_bottom() or self.engine._is_bottom_env(variables):
-            return self.evaluate_expression(right, variables, None, "Binary")
-        s = 0 if op == "&&" else 1
-        if a.min_value == a.max_value == s:
-            return BoolInterval(s, s)
-        may_short = a.min_value <= s <= a.max_value
-        pre = VariableEnv.copy_variables(variables)
-        b, bottom, wrote = run_tracked(self.engine, right, variables, "Binary")
-        if bottom and may_short:
-            replace_env(variables, pre)
-            return BoolInterval(s, s)
-        if wrote and may_short:
-            replace_env(variables, VariableEnv.join_variables_simple(pre, variables))
-        return b
+    @staticmethod
+    def _as_bool(v):
+        """bool 식의 값. 0·1 로 든 정수 구간은 바꾸고, 값을 모르는 것(글 등)은 [0,1]."""
+        if isinstance(v, BoolInterval):
+            return v
+        return VariableEnv.convert_int_to_bool_interval(v) if VariableEnv.is_interval(v) else BoolInterval.top()
 
     def evaluate_binary_operator(self, expr, variables, callerObject=None, callerContext=None):
         if expr.operator in ("&&", "||"):
-            sc = self._short_circuit(expr, variables)
-            if sc is not None:
-                return sc
+            result = self._short_circuit(expr, variables)
+            if isinstance(callerObject, (ArrayVariable, MappingVariable)):
+                return self.evaluate_binary_operator_of_index(result, callerObject)
+            return result
         leftInterval = self.evaluate_expression(expr.left, variables, None, "Binary")
-        if expr.operator in ("&&", "||") and active(expr.right):
-            rightInterval = self._guarded_right(expr.operator, leftInterval, expr.right, variables)
-        else:
-            rightInterval = self.evaluate_expression(expr.right, variables, None, "Binary")
+        rightInterval = self.evaluate_expression(expr.right, variables, None, "Binary")
         operator = expr.operator
 
         result = None
@@ -3365,15 +3351,7 @@ class Evaluation (CallOnce):
         left_bottom = isinstance(leftInterval, Interval) and leftInterval.is_bottom()
         right_bottom = isinstance(rightInterval, Interval) and rightInterval.is_bottom()
         if left_bottom or right_bottom:
-            # || : short-circuit — 한쪽이 true 가능하면 결과도 true 가능
-            if operator == '||':
-                if not left_bottom and isinstance(leftInterval, BoolInterval) and leftInterval.max_value == 1:
-                    return BoolInterval(0, 1)
-                if not right_bottom and isinstance(rightInterval, BoolInterval) and rightInterval.max_value == 1:
-                    return BoolInterval(0, 1)
-                return BoolInterval.bottom()
-            # && : 한쪽이 BOTTOM이면 BOTTOM
-            if operator in ['==', '!=', '<', '>', '<=', '>=', '&&']:
+            if operator in ['==', '!=', '<', '>', '<=', '>=']:
                 return BoolInterval.bottom()
             return _bottom(leftInterval if not left_bottom else rightInterval)
 
@@ -3499,14 +3477,6 @@ class Evaluation (CallOnce):
             else:
                 result = Evaluation.compare_intervals(
                     leftInterval, rightInterval, operator)
-        # 논리 연산자 처리
-        elif operator in ['&&', '||']:
-            # 피연산자가 BoolInterval이 아닌 경우 변환
-            if not isinstance(leftInterval, BoolInterval):
-                leftInterval = BoolInterval.top()
-            if not isinstance(rightInterval, BoolInterval):
-                rightInterval = BoolInterval.top()
-            result = leftInterval.logical_op(rightInterval, operator)
         else:
             raise ValueError(f"Unsupported operator '{operator}' in expression: {expr}")
 

@@ -162,6 +162,8 @@ def _one_statement_violation(txt: str, close_before: bool) -> str | None:
             if j < len(txt) and txt[j + 1:].lstrip().startswith("("):
                 i = j + 1
                 continue
+            if j < len(txt) and re.search(r"[\w$)\]]$", txt[:i]) and re.match(r"\s*(?:value|gas|salt)\s*:", txt[i + 1:j]):
+                return "호출 옵션(`{value: …}`)만 있고 부르지 않는 식"
             rest = txt[i + 1:].split("//", 1)[0].strip()
             if rest and rest != "}":
                 return "블록 헤더와 본문이 한 줄(한 줄 블록)"
@@ -203,9 +205,43 @@ def _merged_violation(merged: str, close_before: bool, line: int) -> None:
                           f"(블록 헤더와 각 문장을 별도 줄로)", line=line)
 
 
+_OLD_NOTE = re.compile(r"//\s*@(?:Debugging|StateVar|Param|GlobalVar|LocalVar|IReturn|During|Post)\b")
+
+
+def blank_comments(src: str) -> str:
+    """주석을 같은 길이의 빈칸으로 바꾼다 — 줄과 칸이 그대로라 화면의 줄 번호가 지켜진다. 글(문자열) 안의 `//` 는 주석이 아니다.
+    (2026-12-20 사용자 승인, DECISIONS D2-53, KNOWN_ISSUES I6) 예전엔 줄을 자르는 쪽이 주석을 코드로 봐서, `out = 2; // c` 가 다음 문장과 합쳐져 그 문장이
+    조용히 사라졌고 `if (c) { // c`·`} // c`·여러 줄 `/* */` 는 문법 오류로 멈췄다. 줄 전체가 옛 어노테이션(`// @StateVar …`, 레거시 CLI)이면 남긴다 —
+    이름으로 가린다. `// @dev …` 같은 NatSpec 은 보통의 주석이다."""
+    out, i, n = list(src), 0, len(src)
+    while i < n:
+        c = src[i]
+        if src.startswith("//", i):
+            j = i
+            while j < n and src[j] not in "\r\n":
+                j += 1
+            old = _OLD_NOTE.match(src, i) and not src[src.rfind("\n", 0, i) + 1:i].strip()
+            if not old:
+                out[i:j] = " " * (j - i)
+            i = j
+        elif src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out[i:j] = [x if x in "\r\n" else " " for x in src[i:j]]
+            i = j
+        elif c in "\"'":
+            i += 1
+            while i < n and src[i] != c and src[i] not in "\r\n":
+                i += 2 if src[i] == "\\" else 1
+            i += 1
+        else:
+            i += 1
+    return "".join(out)
+
+
 def slice_solidity(source: str) -> List[Dict]:
     """Solidity 소스를 라인 단위 JSON records로 변환 (soltotestjson.py와 동일)"""
-    lines = source.splitlines()
+    lines = blank_comments(source).splitlines()
     inputs = []
     cur_line = 1
     i = 0

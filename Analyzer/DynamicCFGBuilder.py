@@ -921,7 +921,9 @@ class DynamicCFGBuilder:
         """
         # ① 새 노드 (이전 block의 variables 상속)
         idx = len(getattr(fcfg, "placeholders", []))
-        ph = CFGNode(f"MOD_PLACEHOLDER_{idx}")
+        #   (2026-12-20 사용자 승인, KNOWN_ISSUES I108) 다른 문장처럼 반복문 본문 표시를 물려받는다 — 뒤에 붙는 문장도 이것을 물려받으므로,
+        #   예전엔 `for (…) { _; x = 1; }` 의 x = 1 까지 반복문 밖으로 보여 breakpoint 가 걸렸다
+        ph = CFGNode(f"MOD_PLACEHOLDER_{idx}", is_loop_body=cur_block.is_loop_body)
 
         # ② 그래프 재배선
         G = fcfg.graph

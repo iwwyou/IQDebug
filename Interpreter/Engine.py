@@ -2670,6 +2670,13 @@ class Engine:
             if ph_succ is None:
                 raise ValueError(f"modifier '{name}': placeholder must have exactly one successor")
 
+            # (2026-12-20 사용자 승인, KNOWN_ISSUES I108) `_` 가 modifier 의 반복문 안이면 지금까지 펼친 것(본문과 안쪽 modifier)은 모두 그 반복문의
+            #   본문이다 — 반복문 본문에는 서지 않는다(OPERATION_RULES 2.1). 예전엔 표시가 없어 걸어서는 갈 수 없는 줄에 breakpoint 가 걸렸다
+            if ph.is_loop_body:
+                for n in G.nodes:
+                    if n not in (fn_entry, fn_exit, fn_ret, fn_err):
+                        n.is_loop_body = True
+
             # modifier 노드 편입
             for n in CG.nodes:
                 if n in (m_entry, m_exit, m_ret, m_err, ph):

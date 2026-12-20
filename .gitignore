@@ -117,3 +117,6 @@ evaluation/baselines/full_v20_new/
 evaluation/baselines/full_v20_one/
 evaluation/baselines/harness/results/exec/full_v20_new_*
 evaluation/baselines/harness/results/exec/full_v18_release.meta.json
+
+# 기존 도구의 시험에 쓰는 forge-std v1.13.0(공식 배포를 내려받은 것, solc 0.8.13 미만의 타깃용) — 내려받으면 되므로 추적하지 않는다 (2026-12-20, 검증 세션, B-2026-12-15-242)
+evaluation/baselines/forge/forge-std-1.13.0/

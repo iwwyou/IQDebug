@@ -10,7 +10,7 @@
   cells     칸마다 견준 조합 수, 판정의 수, 실제 값의 수·가장 작은 값·가장 큰 값, 엔진 구간
   lines/br  서로 다른 길마다 first_experiment/extract.actual 로 본 문장과 분기. br = 자리마다 실제로 나온 결과와 엔진이 가능하다고 한 결과
 결과에는 성공한 함수가 드러난다 — sealed/ 아래에만 쓴다."""
-import argparse, collections, gzip, hashlib, json, pathlib, sys
+import argparse, collections, gzip, hashlib, json, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -20,14 +20,14 @@ import selfid                       # noqa: E402
 B = HERE.parent
 SEALED = B / "sealed" / "records"
 TARGETS = SEALED / "range_exec" / "targets.json"
-TRACK = {}                          # put 이 판정한 칸 "자리 경로" → (엔진 값, 실제 값). 견줄 수 없는 값은 na 로만 센다
+TRACK = {}                          # put 이 판정한 칸 "자리 경로" → (엔진 값, 실제 값, 실제 값이 시작 값과 다른가, 시작 값). 견줄 수 없는 값은 na 로만 센다
 _put = V.put
 
 
 def put(out, where, path, v, act, old, self_addr):
     _put(out, where, path, v, act, old, self_addr)
     if where + " " + path in out["v"]:
-        TRACK[where + " " + path] = v, act
+        TRACK[where + " " + path] = v, act, old is not None and act != old, old
 
 
 V.put = put
@@ -129,6 +129,64 @@ def code_side(E, case, rec, paths, exits):
     return dict(ran), sorted(dead), {k: [sorted(x) for x in v] for k, v in br.items()}, dict(skip)
 
 
+def reach(E, case, rec, paths, exits):
+    """대상 본문의 문장 가운데 [엔진이 갈 수 있다고 한 것, 그 가운데 어느 조합도 지나지 않은 것, 반복문이라 뺀 것]. 값 없는 return·continue·break 는 뺀다(RANGE_METRICS.md 3 (다) 2)."""
+    g = E.S.ns(rec["result"]).cfg
+    ng = E.S.NG(g)
+    ast, rel_of = E.S.ast_of(case["target"])
+    p = case["definition_id"].split("|")
+    st, ln, _ = (int(x) for x in p[-1].split(":"))
+    fd, rel = ast.find_function(rel_of[p[-3]], st, ln), case["file"].split("/", 2)[2]
+    key = lambda n: (ast.where(n)["line"], n["nodeType"], int(n["src"].split(":")[1]))
+    seen = {(s["line"], s["kind"], int(s["id"].rsplit(":", 1)[1])) for k, q in enumerate(paths) if k in exits for s in q["statements"] or [] if s["file"] == rel}
+    at = collections.defaultdict(list)
+    for n in g.nodes:
+        if n.origin is None and n.id != g.entry:
+            at[n.display_line].append(n)
+    live = idle = loop = 0
+    for n, lp in E.stmts((fd.get("body") or {}).get("statements") or []):
+        if n["nodeType"] in ("Continue", "Break") or n["nodeType"] == "Return" and not n.get("expression"):
+            continue
+        ns = at[key(n)[0]]
+        if lp:
+            loop += 1
+        elif any(not ng.is_dead(x.id) for x in ns):
+            live += 1
+            idle += key(n) not in seen
+    return [live, idle, loop]
+
+
+def grew(x, y):
+    """값의 글 x(들어올 때) → y(나갈 때)에서 x 밖의 것이 생겼는가."""
+    if x == y or "⊤" in x or x.startswith("symbol_"):
+        return False
+    iv = lambda s: re.fullmatch(r"(?:array\(len=)?\[(-?\d+),(-?\d+)\]\)?", s)
+    st = lambda s: re.fullmatch(r"(\w+)\(\{(.*?)\}(.*)\)", s)
+    if iv(x) and iv(y):
+        return int(iv(y)[1]) < int(iv(x)[1]) or int(iv(y)[2]) > int(iv(x)[2])
+    if st(x) and st(y) and st(x)[1] == st(y)[1]:
+        return not set(st(y)[2].split(", ")) <= set(st(x)[2].split(", "))
+    return True
+
+
+def cell_side(E, case, rec, keys):
+    """칸마다 [함수가 읽는 칸인가, 엔진의 나갈 때 값에 들어올 때 값 밖의 것이 생겼는가(좁아지기만 했으면 아님. 들어올 때의 이름이 없으면 None)]. RANGE_METRICS.md 3 (가) 5."""
+    cfg = rec["result"]["cfg"]
+    s0, s1 = (next(n for n in cfg["nodes"] if n["id"] == cfg[k])["state"] or {} for k in ("entry", "exit"))
+    read = {wh + " " + p: rd == "read" for wh, p, _, rd in E.UC.classify(case, rec, {"v": {k: "x" for k in keys if not k.startswith("rest ")}}, ("x",)) if wh in ("cell", "len")}
+    out = {}
+    for k in keys:
+        wh, p = k.split(" ", 1)
+        if wh == "len":
+            q = p[:-7] if p.endswith(".length") else p
+            f = lambda s: str(s[q]) if str(s.get(q, "")).startswith("array(len") else (lambda m: "[%d,%d]" % (m, m) if m else None)(sum(1 for x in s if x.startswith(q + "[") and x[len(q):].split("]")[0][1:].isdigit() and "]" not in x[len(q):].split("]", 1)[1].replace("[", "")))
+            ch = None if f(s0) is None or f(s1) is None else grew(f(s0), f(s1))
+        else:
+            ch = grew(str(s0[p]), str(s1[p])) if p in s0 and p in s1 else None
+        out[k] = [read.get(k, False), ch]
+    return out
+
+
 def width(a):
     out = pathlib.Path(a.out).resolve()
     if B / "sealed" not in out.parents:
@@ -188,8 +246,10 @@ def width(a):
                 wrong.append({"i": x["i"], **q})
             if c["term"] in ("unreachable", "never_reverts") and len(wrong) < 20:
                 wrong.append({"i": x["i"], "term": c["term"], "why": c["term_why"]})
-            for key, (v, act) in track.items():
-                s = seen.setdefault(key, {"n": C(), "act": set(), "engine": v})
+            for key, (v, act, moved, old) in track.items():
+                s = seen.setdefault(key, {"n": C(), "act": set(), "engine": v, "moved": False, "start": set()})
+                s["moved"] |= moved
+                s["start"].add(None if old is None else number(old))
                 s["n"][c["v"].get(key)] += 1
                 s["act"].add(number(act) if number(act) is not None else repr(act))
         if a.width == 0 and len(combos) == 1 and "na" not in combos[0]:
@@ -198,7 +258,10 @@ def width(a):
         bad = n["exit"]["revert"] + n["exit"]["panic"]
         r["reverts"] = None if not sum(n["exit"].values()) else "all" if not n["exit"]["normal"] else "some" if bad else "none"
         r["wrong"] = wrong
-        r["cells"] = {k: {"n": {str(x): y for x, y in s["n"].items()}, "distinct": len(s["act"]),
+        case0 = json.loads(body)
+        side = cell_side(E, case0, rec, list(seen))
+        r["reach"] = reach(E, case0, rec, paths, exits)
+        r["cells"] = {k: {"moved": s["moved"], "read": side[k][0], "engine_grew": side[k][1], "start": [str(min(s["start"])), str(max(s["start"]))] if all(isinstance(x, int) for x in s["start"]) else None, "n": {str(x): y for x, y in s["n"].items()}, "distinct": len(s["act"]),
                           **({"min": str(min(s["act"])), "max": str(max(s["act"]))} if all(isinstance(x, int) for x in s["act"]) else {}),
                           "engine": {q: s["engine"].get(q) for q in ("iv", "bits", "kind", "top", "unwritten") if q in (s["engine"] or {})}} for k, s in seen.items()}
         r["ran"], r["dead"], r["br"], r["br_skip"] = code_side(E, json.loads(body), rec, paths, exits)
