@@ -3,7 +3,10 @@
 대상 본문의 문장 앞에 __Obs.u(번호, 값) 을 넣는다. 그 호출은 되돌려 주기만 하는 프리컴파일(0x04)을 불러 추적에 값만 남기고, 잡아 둔 memory 를 쓰지 않는다.
 usage(저장소 뿌리): stmt_src.py run --out <폴더> --only 파일 [--base]      (--base 는 범위 칸마다 가운데 값과 그 이웃 하나, 곧 2^k 조합만)
                     stmt_src.py compile <i> <n>                              850 의 고친 소스를 컴파일만 한다(anvil 없음) → sealed/records/stmt_src/compile_i.jsonl
-                    stmt_src.py check <stmt_exec 의 폴더> <이 길의 폴더>      두 길의 값이 지점·변수·조합마다 같은가(수만)"""
+                    stmt_src.py check <stmt_exec 의 폴더> <이 길의 폴더> [<둘째 짝> …]   두 길의 값이 지점·변수·조합마다 같은가(수만). 짝을 여럿 주면 짝마다와 합을 낸다. 다르면 종료 코드 1
+850 의 대조(실행 없음, IQDEBUG_SOLC_DIR=evaluation/solc, R = evaluation/baselines/sealed/records/range_exec):
+  .venv/Scripts/python.exe evaluation/baselines/harness/stmt_src.py check R/stmt_main R/src_main R/stmt_fix R/src_fix
+한 조합이 같은 문장을 두 번 지나면(if 의 본문을 마치고 되돌아옴 등) 두 길 모두 첫 기록을 쓴다. 이름 없는 변수는 소스에서 부를 수 없어 뺀다(B-2026-12-15-268)."""
 import collections, glob, gzip, json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import stmt_exec as SE      # noqa: E402
 RE, X, C, V = SE.RE, SE.X, SE.C, SE.V; TAG = 0x5354D7 << 64; NOWF = {}
@@ -123,10 +126,22 @@ def compile_all(i, n, only=None):
     print(i, dict(k), flush=True)
 
 
-def check(d1, d2):
+def check(pairs):
+    """짝마다의 수와 합 → 다른 것이 없는가. 읽기만 하므로 세 프로세스로 나눈다."""
+    from multiprocessing import Pool
+    tot = collections.Counter()
+    with Pool(3) as pool:
+        for d1, d2 in pairs:
+            fs = sorted(glob.glob(os.path.join(d2, "*.jsonl.gz"))); n = collections.Counter()
+            for c in pool.imap_unordered(check_one, [(d1, fs[i::12]) for i in range(12)]): n.update(c)
+            tot.update(n); print(os.path.basename(d1), "|", os.path.basename(d2), dict(sorted(n.items())), flush=True)
+    print("합", dict(sorted(tot.items()))); return not (tot["다름"] or tot["종료·쓰기·반환이 다름"] or tot["스택 쪽 결과가 없는 함수"]) and tot["같음"] > 0
+
+
+def check_one(job):
     """두 길 — 지점·변수·조합마다 word 가 같은가."""
-    n = collections.Counter()
-    for f in glob.glob(os.path.join(d2, "*.jsonl.gz")):
+    d1, files = job; n = collections.Counter()
+    for f in files:
         g = os.path.join(d1, os.path.basename(f))
         if not os.path.exists(g): n["스택 쪽 결과가 없는 함수"] += 1; continue
         (h1, _, *r1), (h2, _, *r2) = ([json.loads(l) for l in gzip.open(p, "rt", encoding="utf-8")] for p in (g, f)); n["함수"] += 1; tab = h1["tab"]; by = {}
@@ -140,9 +155,9 @@ def check(d1, d2):
                     q = tab[str(e[1])]
                     for (_, nm, t, pl), w in zip(q["vars"], e[4]):
                         if pl == "value" and nm: ky = q["at"].split(":", 1)[1], nm; a.setdefault(ky, w); ty[ky] = t
-                        elif pl == "memory" and isinstance((w or {}).get("mem"), dict) and not {"el", "hex"} & set(w["mem"]):
+                        elif pl == "memory" and nm and isinstance((w or {}).get("mem"), dict) and not {"el", "hex"} & set(w["mem"]):
                             for m, v in w["mem"].items():
-                                if isinstance(v, int): a[q["at"].split(":", 1)[1], f"{nm}.{m}"] = hex(v)[2:]
+                                if isinstance(v, int): a.setdefault((q["at"].split(":", 1)[1], f"{nm}.{m}"), hex(v)[2:])
             for s, nm, w in y["log"]: b.setdefault((s, nm), w)
             for k in b.keys() | a.keys():
                 if k not in a: n["소스 쪽에만"] += 1
@@ -150,12 +165,12 @@ def check(d1, d2):
                 else:
                     same = SE.cut(a[k], ty[k]) == SE.cut(b[k], ty[k]) if k in ty else int(a[k], 16) == int(b[k], 16); n["같음" if same else "다름"] += 1; n["그 가운데 자르기 전에는 다름"] += same and int(a[k], 16) != int(b[k], 16)
             vals = collections.Counter((s, w) for (s, _), w in b.items()); n["한 지점에서 값이 같은 변수의 짝"] += sum(v * (v - 1) // 2 for v in vals.values())
-    print(dict(n))
+    return n
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1] == "compile": compile_all(int(sys.argv[2]), int(sys.argv[3]), {l.strip() for l in open(sys.argv[4], encoding="utf-8")} if len(sys.argv) > 4 else None)
-    elif sys.argv[1] == "check": check(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "check": sys.exit(0 if check(list(zip(sys.argv[2::2], sys.argv[3::2]))) else 1)
     else:
         import argparse; ap = argparse.ArgumentParser(); ap.add_argument("mode"); ap.add_argument("--out", required=True); ap.add_argument("--only"); ap.add_argument("--base", action="store_true"); ap.add_argument("--state", default="override"); run(ap.parse_args())
