@@ -1,6 +1,6 @@
 # "모름" 칸의 통계: 무엇을 세었고 어디서 생겼나
 
-첫 실험(폭 0, 엔진 v20)의 출구 값 25,638 개 가운데 16,595 개(64.7 %)가 "모름"이다. 이 글은 그 수를 어떻게 세었는지, 모름이 어디서 생겼는지, 무엇을 한계로 두는지를 적는다. 수는 모두 **엔진 v20 으로 뜬 기록**(2026-12-20)의 것이고, `first_experiment/unknown_cells.py` 가 그 기록에서 다시 낸다(8 절). v18 의 수로 쓴 앞 판은 `runlogs/B-2026-12-15-224/before/` 에 있다.
+첫 실험(폭 0, 엔진 v22)의 출구 값 25,638 개 가운데 16,595 개(64.7 %)가 "모름"이다. 이 글은 그 수를 어떻게 세었는지, 모름이 어디서 생겼는지, 무엇을 한계로 두는지를 적는다. 수는 모두 **엔진 v22 로 뜬 기록**(2026-12-21)의 것이고(v20 의 수와 138 칸이 모두 같다), `first_experiment/unknown_cells.py` 가 그 기록에서 다시 낸다(8 절). v18 의 수로 쓴 판은 `runlogs/B-2026-12-15-224/before/`, v20 의 판은 `runlogs/B-2026-12-15-271/before/` 에 있다.
 
 먼저 결론만 적으면 이렇다.
 
@@ -113,6 +113,6 @@ for (uint i = 0; i < 255; ++i) {
 .venv/Scripts/python.exe evaluation/baselines/first_experiment/unknown_cells.py count <끝>         # 몇 초
 ```
 
-`<끝>` 은 `--rec post20 --values first_experiment20/values.jsonl --tag 20` 이다. 빼면 v18 의 기록으로 낸다.
+`<끝>` 은 `--rec post22 --values first_experiment22/values.jsonl --tag 22` 이다. 셋을 차례로 하고 첫 실험의 다른 수까지 한 번에 내는 명령은 `.venv/Scripts/python.exe evaluation/reviews/runlogs/B-2026-12-15-271/first22.py run` 이다. 빼면 v18 의 기록으로 낸다.
 
-읽는 것은 엔진의 기록(`sealed/records/post20`), 실제 실행의 기록(`harness/results/exec/full_v1_c*.jsonl`), 둘을 견준 결과(`sealed/records/first_experiment20/values.jsonl`)이다. 나오는 것은 `first_experiment/unknown_cells20.json`(통계)과 `sealed/records/unknown_cells20/cells.jsonl`(칸마다의 표, 커밋하지 않는다)이다.
+읽는 것은 엔진의 기록(`sealed/records/post22`), 실제 실행의 기록(`harness/results/exec/full_v1_c*.jsonl`), 둘을 견준 결과(`sealed/records/first_experiment22/values.jsonl`)이다. 나오는 것은 `first_experiment/unknown_cells22.json`(통계)과 `sealed/records/unknown_cells22/cells.jsonl`(칸마다의 표, 커밋하지 않는다)이다.

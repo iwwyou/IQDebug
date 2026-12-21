@@ -35,9 +35,10 @@ def run(i, n):
 
 
 def picks(r):
-    """고르는 법 1–4 → 조합의 번호들."""
+    """고르는 법 1–4 → 조합의 번호들. "가운데" = 기준 값(head 의 base): 생성기가 검사를 통과하도록 고른 값이고 범위의 한가운데가 아닐 수 있다."""
     at = {tuple(x): j for j, x in enumerate(r["i"])}; b = tuple(r["base"]); ends = [(0, s - 1) for s in r["size"]]; put = lambda j, v: b[:j] + (v,) + b[j + 1:]
-    return {"하나": {at[b]}, "셋": {at[b], at[tuple(e[0] for e in ends)], at[tuple(e[1] for e in ends)]}, "한 칸씩": {at[b]} | {at[put(j, v)] for j, e in enumerate(ends) for v in e}, "모든 구석": {at[b]} | {at[q] for q in itertools.product(*ends)}}
+    return {"하나": {at[b]}, "셋": {at[b], at[tuple(e[0] for e in ends)], at[tuple(e[1] for e in ends)]}, "한 칸씩": {at[b]} | {at[put(j, v)] for j, e in enumerate(ends) for v in e}, "모든 구석": {at[b]} | {at[q] for q in itertools.product(*ends)},
+            "구석만(기준 값 없이)": {at[q] for q in itertools.product(*ends)}, "모두 최소와 모두 최대만(기준 값 없이)": {at[tuple(e[0] for e in ends)], at[tuple(e[1] for e in ends)]}}      # 뒤의 둘은 결과를 본 뒤 더함(FEW_INPUTS.md 7 절)
 
 
 def one(r):
