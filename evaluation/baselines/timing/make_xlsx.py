@@ -6,7 +6,7 @@ usage(저장소 뿌리): .venv/Scripts/python.exe evaluation/baselines/timing/ma
 """
 import collections, json, pathlib, re, statistics, sys, zipfile
 from xml.sax.saxutils import escape
-TOOLS = [("W1", "W1 Foundry 테스트 디버거"), ("W2", "W2 anvil + cast 디버거"), ("W3b", "W3 Hardhat console.log"), ("IQ", "제안 디버거")]
+TOOLS = [("W1", "W1 Foundry 테스트 디버거"), ("W2", "W2 anvil + cast 디버거"), ("W3b", "W3 Hardhat console.log"), ("IQ", "제안 디버거"), ("IQ2", "제안 디버거(값 5 개짜리 범위, 비교에 쓰지 않음)")]
 STATUS = {"ok": "성공", "partial": "일부 변수만 읽음", "unread": "멈췄으나 값을 못 읽음", "not_hit": "그 줄에서 멈추지 못함", "censored": "60초 넘음", "F_COMPILE": "컴파일 실패", "F_TOOL": "도구 오류",
           "F_PREPARE": "준비 실패", "no_point": "볼 지점이 없음", "case_unsupported": "대상이 아님(미지원 케이스)", "timeout": "60초 넘음", "error": "도구 오류"}
 LAPS = (1, 2, 3)
@@ -48,6 +48,11 @@ def sheet(rows, widths, freeze=None, flt=None, merges=()):
     return "".join(x)
 
 
+def put(z, name, text):
+    """압축 파일 안의 시각을 고정한다: 같은 자료로 다시 만들면 바이트까지 같게."""
+    i = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, text)
+
+
 STYLES = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts>
 <fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font></fonts>
 <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE7ECF3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD3DCE8"/></patternFill></fill></fills>
@@ -60,12 +65,12 @@ def write(path, sheets):
     n = range(1, len(sheets) + 1); rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"; pk = "http://schemas.openxmlformats.org/package/2006"
     head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'; ct = "application/vnd.openxmlformats-officedocument.spreadsheetml."
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("[Content_Types].xml", head + f'<Types xmlns="{pk}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="{ct}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="{ct}styles+xml"/>' + "".join(f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="{ct}worksheet+xml"/>' for i in n) + "</Types>")
-        z.writestr("_rels/.rels", head + f'<Relationships xmlns="{pk}/relationships"><Relationship Id="rId1" Type="{rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>')
-        z.writestr("xl/workbook.xml", head + f'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="{rel}"><sheets>' + "".join(f'<sheet name="{escape(s[0])}" sheetId="{i}" r:id="rId{i}"/>' for i, s in zip(n, sheets)) + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>')
-        z.writestr("xl/_rels/workbook.xml.rels", head + f'<Relationships xmlns="{pk}/relationships">' + "".join(f'<Relationship Id="rId{i}" Type="{rel}/worksheet" Target="worksheets/sheet{i}.xml"/>' for i in n) + f'<Relationship Id="rId{len(sheets) + 1}" Type="{rel}/styles" Target="styles.xml"/></Relationships>')
-        z.writestr("xl/styles.xml", STYLES)
-        for i, (_, x) in zip(n, sheets): z.writestr(f"xl/worksheets/sheet{i}.xml", x)
+        put(z, "[Content_Types].xml", head + f'<Types xmlns="{pk}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="{ct}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="{ct}styles+xml"/>' + "".join(f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="{ct}worksheet+xml"/>' for i in n) + "</Types>")
+        put(z, "_rels/.rels", head + f'<Relationships xmlns="{pk}/relationships"><Relationship Id="rId1" Type="{rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>')
+        put(z, "xl/workbook.xml", head + f'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="{rel}"><sheets>' + "".join(f'<sheet name="{escape(s[0])}" sheetId="{i}" r:id="rId{i}"/>' for i, s in zip(n, sheets)) + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>')
+        put(z, "xl/_rels/workbook.xml.rels", head + f'<Relationships xmlns="{pk}/relationships">' + "".join(f'<Relationship Id="rId{i}" Type="{rel}/worksheet" Target="worksheets/sheet{i}.xml"/>' for i in n) + f'<Relationship Id="rId{len(sheets) + 1}" Type="{rel}/styles" Target="styles.xml"/></Relationships>')
+        put(z, "xl/styles.xml", STYLES)
+        for i, (_, x) in zip(n, sheets): put(z, f"xl/worksheets/sheet{i}.xml", x)
 
 
 def clean(e):
@@ -74,8 +79,8 @@ def clean(e):
 
 def values(r):
     """읽은 값 — baseline 은 reads, 제안 디버거는 observation.values."""
-    if r.get("reads"): return "; ".join(f"{k} = {v['value']}" + (" (한 줄 뒤)" if v.get("at") == "after_next" else "") for k, v in r["reads"].items())
-    v = (r.get("observation") or {}).get("values") or {}
+    if r.get("reads"): return "; ".join(f"{k} = {v['value']}" for k, v in r["reads"].items())
+    v = (r.get("observation") or {}); v = (v if r.get("at") == "before" else v.get("after") or {}).get("values") or {}      # 정본의 끝점에서 읽은 값
     return "; ".join(f"{k} = {x}" for k, x in v.items())
 
 

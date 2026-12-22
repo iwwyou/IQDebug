@@ -64,8 +64,9 @@ def open_session(case, lap=lambda name: None):
     f = next(x for x in rec["functions"] if x["definition_id"] == case["definition_id"])
     info = json.loads((F.DEPS / "targets.json").read_text(encoding="utf-8"))["targets"][case["target"]]
     root = F.DEPS / info["deps"]
+    lap("inputs")                                     # 여기까지는 하네스가 케이스를 찾는 일
     source = (root / "sources" / (info["unit"] + ".sol")).read_text(encoding="utf-8")
-    lap("inputs")
+    lap("source_read")                                # 여기부터 도구의 일
     s = engine_api.EngineSession(str(root), tuple(info["exclude"]))
     lap("deps_read")
     s.analyze_source(source)
@@ -78,11 +79,12 @@ def open_session(case, lap=lambda name: None):
 
 # ── 첫 관찰(DECISIONS C-41) ─────────────────────────────────────────
 # T_tgt 에 드는 단계. 파이썬 시작·엔진 import·케이스 읽기는 따로 남기고 여기 넣지 않는다.
-TGT_LAPS = ("deps_read", "analyze", "slots", "evaluate", "observe")
+TGT_LAPS = ("source_read", "deps_read", "analyze", "slots", "evaluate", "observe")
+AFTER_LAPS = TGT_LAPS + ("observe_after",)            # 문장을 실행한 직후의 값까지(직전 값을 읽는 시간도 든다)
 
 
 def load_points(path):
-    """관찰 지점 파일(jsonl): {"case_id", "point": {"file", "line", "vars": [이름…]} | null, "reason"}. case_id → point."""
+    """관찰 지점 파일(jsonl): {"case_id", "point": {"file", "line", "vars": [이름…], "after_vars": [이름…](선택)} | null, "reason"}. case_id → point."""
     out = {}
     for r in map(json.loads, open(path, encoding="utf-8")):
         if r["case_id"] in out:
@@ -109,10 +111,33 @@ def observe(cfg, point):
     n = ns[0]
     if g.is_dead(n.id):
         return {"status": "unreachable", "node": n.id}
-    env = n.in_state or n.state
-    vals = {v: {k: x for k, x in env.items() if k == v or k.startswith((v + ".", v + "["))} for v in point["vars"]}
+    r = _read_vars(n.in_state or n.state, point["vars"])
+    return {"status": r["status"], "node": n.id, "values": r["values"], "missing": r["missing"]}
+
+
+def _read_vars(env, names):
+    vals = {v: {k: x for k, x in env.items() if k == v or k.startswith((v + ".", v + "["))} for v in names}
     miss = sorted(v for v, x in vals.items() if not x)
-    return {"status": "var_missing" if miss else "ok", "node": n.id, "values": vals, "missing": miss}
+    return {"status": "var_missing" if miss else "ok", "values": vals, "missing": miss}
+
+
+def observe_after(cfg, point, before):
+    """observe 가 멈춘 지점(before["node"])의 문장을 실행한 **직후**(OUT) 값. 읽을 이름은 after_vars(그 문장이 선언한 변수까지), 없으면 vars.
+    한 문장 = 지점 하나이고 문장 안의 호출·삼항은 그 지점 안에서 끝난다. require·assert 만 통과한 쪽이 다른 지점이라 그 지점의 값을 읽는다
+    (조건으로 좁혀진 값). if 는 조건을 계산한 뒤 갈라지기 전, try 는 두 길을 합친 것, 반복문 머리는 모든 도착을 합친 것이다 — cond_type 으로 가른다.
+    status: ok | var_missing | ends_here(그 문장을 지난 실행이 없음 — 늘 되돌린다) | 직전이 no_point·not_landable·unreachable 이면 그대로"""
+    if "node" not in before or before["status"] == "unreachable":
+        return {"status": before["status"]}
+    n = next(x for x in cfg.nodes if x.id == before["node"])
+    at = n
+    if n.cond_type in ("require", "assert"):
+        (to,) = [e.to for e in cfg.edges if e.from_ == n.id and e.kind == "true"]
+        at = next(x for x in cfg.nodes if x.id == to)
+    out = {"node": at.id, "cond_type": n.cond_type}
+    outs = [e.to for e in cfg.edges if e.from_ == at.id]
+    if any("⊥" in x for x in at.state.values()) or (outs and all(t == cfg.error_exit for t in outs)):   # 뒤는 revert 문(OUT 이 IN 과 같다)
+        return {"status": "ends_here", **out}
+    return {**out, **_read_vars(at.state, point["after_vars"] if point.get("after_vars") is not None else point["vars"])}
 
 
 _CANON = None

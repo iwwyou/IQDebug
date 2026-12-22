@@ -72,6 +72,16 @@ def _worker(mode, path, w, out):
                     row["observation"] = obs
                     row["t_tgt_s"] = round(sum(laps[k] for k in M.TGT_LAPS), 6)
                     row["t_total_s"] = round(row["start_s"] + row["t_tgt_s"], 6)
+                    last[0] = time.perf_counter()     # 위의 기록하는 시간은 하네스의 것이라 뺀다
+                    try:                              # 직후를 못 읽어도 직전의 결과는 남는다
+                        after = M.observe_after(ev.cfg, point, obs)
+                        lap("observe_after")
+                        row["t_after_s"] = round(sum(laps[k] for k in M.AFTER_LAPS), 6)
+                        row["t_after_total_s"] = round(row["start_s"] + row["t_after_s"], 6)
+                    except Exception as e:            # noqa: BLE001
+                        after = {"status": "error", "error_type": type(e).__name__, "error": str(e)[:400]}
+                    obs["after"] = after
+                    last[0] = time.perf_counter()
                     engine_api.to_analysis_result(st, ev, [], [])   # 화면으로 보낼 모양 — T_tgt 밖, 따로 남긴다
                     lap("to_view")
         row["diagnostics"] = [d.message for d in ev.diagnostics if d.severity == "error"][:5]
@@ -148,8 +158,11 @@ def main():
             sys.exit("관찰 지점 파일에 없는 케이스: %s" % case["case_id"])
         return {"IQ_POINT": json.dumps(points[case["case_id"]], ensure_ascii=False), "IQ_REP": str(rep)}
     if a.mode == "time-one":
-        p = pathlib.Path(a.cases[0])
-        r = _spawn("time", p, int(a.widths or 0), "-", a.timeout or HARD_LIMIT["time"], env_of(M.load_case(p), a.rep))
+        p, w = pathlib.Path(a.cases[0]), int(a.widths or 0)
+        case = M.load_case(p)
+        if w not in M.widths_of(case):                # 범위 변수가 없는 케이스를 값 하나로 재고 폭만 다르게 적지 않는다
+            sys.exit("이 케이스에 없는 폭 %d: %s" % (w, case["case_id"]))
+        r = _spawn("time", p, w, "-", a.timeout or HARD_LIMIT["time"], env_of(case, a.rep))
         print(json.dumps({**r, "rep": a.rep}, ensure_ascii=False))
         return
     if not a.out:

@@ -1,45 +1,20 @@
 # -*- coding: utf-8 -*-
-"""준비 파일을 길마다 만들고(gen.py) 컴파일하고 실행해서, 기준 실행과 같은 것만 "되는 길"로 남기고 가장 짧은 것을 고른다(정의 baselines/PREPARATION_DEFINITION.md 1 절).
-usage(저장소 뿌리): run.py <타깃 id> …  |  run.py --list 파일
-  작업 폴더 harness/work/_prep/<타깃>/ (프로젝트 하나에 그 타깃의 모든 함수). 결과 prep/out/<타깃>.jsonl: 함수마다 {길: 된다/까닭, 셈}, 고른 길, 파일의 해시. 고른 파일은 prep/files/<타깃>/ 에 남긴다.
-같은지 보는 법: 센 파일을 고치지 않고 상속한 계약(Check)이 test_debug() 를 부르고, 종료·되돌림 데이터·저장 쓰기(값의 차례)를 낸다. 바깥에서 부른 함수는 추적에서 반환 데이터도 견준다.
-고르는 차례: 손으로 자리를 계산한 값이 적은 것 → 문장이 적은 것 → 길의 차례(gen.WAYS)."""
-import collections, ctypes, glob, gzip, hashlib, json, os, pathlib, re, shutil, subprocess, sys, time      # noqa: F401
+"""준비 파일을 만들고(gen.py, castgen.py) 컴파일하고 실행해서(project.py), 기준 실행과 같은 것만 "되는 길"로 남기고 가장 짧은 것을 고른다(정의 baselines/PREPARATION_DEFINITION.md 1 절).
+usage(저장소 뿌리, IQDEBUG_SOLC_DIR=evaluation/solc): run.py [--w2 [--w2cmd]] [--w3b] [--all] [--again] [--keep] [--work DIR] [--out DIR] <타깃 id> …  |  … --list 파일
+  --w2 / --w3b  cast call 디버거와 Hardhat 의 준비도 만들고 실행한다.   --w2cmd  고른 명령 목록을 명령 그대로도 돌려 본다.   --all  짧은 길에서 멈추지 않고 모든 길을 해 보고, 멈춘 결과와 같은지 본다(점검용)   --keep  작업 폴더를 지우지 않는다
+  작업 폴더 DIR/<타깃>/ (기본 harness/work/_prep). 결과 DIR/<타깃>.jsonl(기본 prep/out, 첫 줄은 머리, 함수마다 한 줄, 시간은 적지 않음), 시간 DIR/<타깃>.time.json, 고른 파일 DIR/files/<타깃>/
+  이미 끝난 타깃은 결과에 적힌 코드의 해시와 고른 도구가 지금과 같으면 건너뛴다(--again 이면 다시). 물리나 커밋 여유가 2 GB 밑이거나 DIR/STOP 이 있으면 타깃 사이에서 멈춘다(종료 코드 2).
+두 판: "읽음" = 기준 실행이 읽은 slot 의 값을 모두 넣은 것, "뺌" = 거기서 정한 차례(손으로 계산하는 값 먼저, 그 안에서는 케이스의 차례, 그다음 환경·외부 응답·보낸 사람)로 하나씩 빼 보아 끝의 결과가 같으면 뺀 것.
+고르는 차례: 손으로 자리를 계산한 값이 적은 것 → 문장(W2 는 문장 + 명령)이 적은 것 → 길의 차례. 모두 실행하기 전에 글에서 정해지므로 짧은 것부터 해 보고 처음 되는 것에서 멈춘다."""
+import collections, copy, ctypes, glob, json, pathlib, shutil, sys, threading, time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import gen as G      # noqa: E402
-B, E, V = G.B, G.E, G.V
-WORK, FORGE = B / "harness" / "work" / "_prep", B / "forge" / "bin" / "forge.exe"
-STD = {True: B / "playground/forge/lib/forge-std", False: B / "forge/forge-std-1.13.0/forge-std-1.13.0"}      # solc 0.8.13 이상인가
-STMT = {"ExpressionStatement", "VariableDeclarationStatement", "Return", "EmitStatement", "RevertStatement", "IfStatement", "ForStatement", "WhileStatement", "DoWhileStatement", "TryStatement", "InlineAssembly"}
-CHECK = '''pragma solidity {solc};
-
-import {{PrepTest}} from "./{f}";
-import {{Vm}} from "forge-std/Vm.sol";
-
-contract Check is PrepTest {{
-    event PrepWrite(address a, bytes32 s, bytes32 v);
-    event PrepEnd(bool ok, bytes r);
-
-    function test_check() public {{
-        vm.startStateDiffRecording();
-        (bool prepOk, bytes memory prepRet) = address(this).call(abi.encodeWithSignature("test_debug()"));
-        Vm.AccountAccess[] memory prepAcc = vm.stopAndReturnStateDiff();
-        emit PrepEnd(prepOk, prepRet);
-        for (uint256 i = 0; i < prepAcc.length; i++) {{
-            for (uint256 j = 0; j < prepAcc[i].storageAccesses.length; j++) {{
-                Vm.StorageAccess memory q = prepAcc[i].storageAccesses[j];
-                if (q.isWrite && !q.reverted) emit PrepWrite(q.account, q.slot, q.newValue);
-            }}
-        }}
-    }}
-}}
-'''
-topic = lambda s: "0x" + G.SP.keccak256(s.encode()).hex()
-T_W, T_E = topic("PrepWrite(address,bytes32,bytes32)"), topic("PrepEnd(bool,bytes)")
-sha = lambda b: hashlib.sha256(b).hexdigest()[:16]
+import gen as G, shape as SH, vary as VV      # noqa: E402
+from project import B, V, Proj, count, make, masks, quick, sha      # noqa: E402
+CODE = ("values.py", "gen.py", "castgen.py", "vary.py", "shape.py", "project.py", "run.py", "cast_run.py", "log_run.py")
 
 
+# ── 자료 ──
 def load(tids):
     """타깃마다 [(케이스, 기준 실행의 행)]."""
     out, by = collections.defaultdict(list), {}
@@ -70,200 +45,123 @@ def reference(T, r):
     if not hasattr(T, "kec"):
         T.kec = {sel: int.from_bytes(G.SP.keccak256(bytes.fromhex(sel[2:]).ljust(32, b"\0")), "big") for sel in [*T.sel, *T.low]}
     mocks = {a.lower(): {sel: [read[a.lower()].get(k + 1 + i, 1) for i in range(read[a.lower()][k])] for sel, k in T.kec.items() if k in read[a.lower()]} for a in list(m.get("cg2_mocks") or {}) + (m.get("env_mocks_default") or [])}
-    return {"opcodes": r["opcodes"], "exec_env": plan["exec_env"], "mocks": mocks, "sized": set(mocks), "target": plan["target"].lower()}
+    t = plan["target"].lower()
+    pre = next((v for k, v in plan["prestate"].items() if k.lower() == t), {})
+    writes = [(int(s, 16), int(v, 16)) for a, s, v in r["sstore_seq"] if v is not None and a not in mocks]
+    return {"writes": writes, "opcodes": r["opcodes"], "exec_env": plan["exec_env"], "mocks": mocks, "sized": set(mocks), "target": t, "read": set(read[t]), "pre": {int(k, 16): int(v, 16) for k, v in (pre.get("storage") or {}).items()}}
 
 
-def count(asts):
-    """새로 쓴 파일들의 AST → 셈."""
-    n = collections.Counter()
-    for a in asts:
-        for x in G.walk(a):
-            t = x["nodeType"]
-            n["계약"] += t == "ContractDefinition"
-            n["문장"] += t in STMT
-            n["import·using"] += t in ("ImportDirective", "UsingForDirective")
-            if t == "FunctionDefinition":
-                n["함수" if x["kind"] == "function" else "생성자"] += 1
-    return dict(n)
+def unread(fn):
+    """기준 실행이 읽지 않은 slot 의 값(넣지 않는다). 자리를 모르는 값은 남긴다."""
+    return set() if fn.lib else {("v", r["path"]) for r in fn.rows() if r["st"] and int(r["st"]["slot"], 16) not in fn.ref["read"]}
 
 
-def parse(solc, files):
-    """쓴 파일 그대로의 AST(컴파일러의 글 읽기만). forge 의 결과에 든 AST 는 forge 가 시험 파일을 고쳐 쓴 뒤의 것이라 쓰지 않은 계약과 함수가 더 있다. import 하는 파일은 빈 글로 둔다."""
-    src = dict(files)
-    for p, t in files.items():
-        for q in re.findall(r'import [^;]*?"([^"]+)";', t):
-            src.setdefault(os.path.normpath(os.path.join(os.path.dirname(p), q)).replace(os.sep, "/") if q.startswith(".") else q, "")
-    q = subprocess.run([str(V.C.solc_path(solc)), "--standard-json"], input=json.dumps({"language": "Solidity", "sources": {k: {"content": v} for k, v in src.items()}, "settings": {"stopAfter": "parsing", "outputSelection": {"*": {"": ["ast"]}}}}).encode(), capture_output=True)
-    out = json.loads(q.stdout)
-    bad = [e["formattedMessage"][:200] for e in out.get("errors", []) if e["severity"] == "error"]
-    if bad:
-        raise SystemExit("쓴 파일을 읽지 못함: " + bad[0])
-    return [out["sources"][p]["ast"] for p in files]
+# ── 고르기 ──
+STEP = (1, 4)
 
 
-def judge(res, ref, r, fn, way, created):
-    """실행 결과 하나 → None(같음) 또는 다른 까닭."""
-    if res is None:
-        return "실행 결과가 없음", {}
-    ev = [x for x in res["logs"] if x["topics"] and x["topics"][0] in (T_W, T_E)]
-    end = next((x["data"][2:] for x in ev if x["topics"][0] == T_E), None)
-    if end is None:
-        return "확인하는 함수가 끝나지 않음: " + str(res.get("reason"))[:120], {}
-    ok, n = int(end[:64], 16) == 1, int(end[128:192], 16)
-    ret, want = "0x" + end[192:192 + 2 * n], r["exit"]
-    if ok != (want["kind"] == "normal"):
-        return f"종료가 다름: 여기 {'정상' if ok else '되돌림'}, 기준 {want['kind']} ({res_text(ret)})", {}
-    arena = next(a["arena"] for k, a in res["traces"] if k == "Execution")
-    sel = "0x" + (fn.fd.get("functionSelector") or "-")
-    hit = [x["trace"] for x in arena if x["trace"]["data"].startswith(sel) and x["trace"]["kind"] in ("CALL", "STATICCALL")]
-    me = int(hit[-1]["address"], 16) if hit and way[:2] != "D1" else None
-    old = ref["target"][2:]
-    same = lambda a, b: a == b or me is not None and a.replace(format(me, "040x"), old) == b or a.replace("7fa9385be102ac3eac297483dd6233d62b3e1496", old) == b
-    info = {}
-    if not ok:
-        return (None if same(ret[2:].lower(), want["return_data"][2:].lower()) else "되돌림 데이터가 다름: " + res_text(ret)), {}
-    if hit:
-        if not same((hit[-1]["output"] or "0x")[2:].lower(), want["return_data"][2:].lower()):
-            return "반환 데이터가 다름", {}
-        info["반환을 봄"] = 1
-    w = [x["data"][2:] for x in ev if x["topics"][0] == T_W]
-    got, exp = [x[128:192] for x in w], ["%064x" % int(v, 16) for a, s, v in r["sstore_seq"] if v is not None and a not in ref["mocks"]]
-    if exp and (len(got) < len(exp) or not all(same(a, b) for a, b in zip(got[-len(exp):], exp))):
-        return "저장 쓰기의 값이 다름", {}
-    if exp and way[:2] != "D1":
-        info["쓰기의 자리까지 같음"] = int([x[64:128] for x in w][-len(exp):] == ["%064x" % int(s, 16) for a, s, v in r["sstore_seq"] if v is not None and a not in ref["mocks"]])
-    return None, info
+def score(x, order):
+    return (x["info"].get("자리를 계산한 값", 0), quick(x["test"], x["host"]), order)
 
 
-def res_text(h):
-    b = bytes.fromhex(h[2:])
-    return b[68:68 + int.from_bytes(b[36:68], "big")].decode("utf-8", "replace")[:80] if b[:4].hex() == "08c379a0" else h[:74]
-
-
-def one(tid, items):
-    T = G.Target(items[0][0]["target"])
-    solc = V.manifest()[tid]["solc"]
-    new = tuple(map(int, re.findall(r"\d+", solc)[:3])) >= (0, 8, 13)
-    d = WORK / tid
-    shutil.rmtree(d, ignore_errors=True)
-    shutil.copytree(E / "Dataset/norm_sources" / tid, d / "src")
-    shutil.copytree(STD[new] / "src", d / "lib/forge-std/src")
-    (d / "test").mkdir()
-    (d / "src/prep").mkdir()
-    rp = d / "src/remappings.txt"
-    rm = [l.strip() for l in rp.read_text(encoding="utf-8").splitlines() if l.strip()] if rp.exists() else []
-    maps = ["forge-std/=lib/forge-std/src/"] + [x.split("=", 1)[0] + "=src/" + x.split("=", 1)[1] for x in rm]
-    (d / "foundry.toml").write_text(f'[profile.default]\nsrc = "src"\ntest = "test"\nlibs = ["lib"]\nsolc = "{V.C.solc_path(solc)}"\noptimizer = false\nbytecode_hash = "none"\nauto_detect_remappings = false\nremappings = {json.dumps(maps)}\n'
-                                    'gas_limit = 9223372036854775807\ncode_size_limit = 1000000\n\n[lint]\nlint_on_build = false\n', encoding="utf-8")
-    fns, files, rows = [], {}, []
-    for i, (c, r) in enumerate(items):
-        row = {"case_id": c["case_id"], "ways": {}}
-        rows.append(row)
-        if not r.get("inject_plan") or not all(x["ok"] for k, x in r["H"].items() if k in ("H1_build", "H2_materialize", "H3_execute")):
-            row["none"] = "기준 실행이 없음: " + ", ".join(f"{k}:{x['reason']}" for k, x in r["H"].items() if not x["ok"])
-            fns.append(None)
-            continue
+def candidates(fn, solc, tried, ways=(*G.WAYS, *G.LATE)):
+    """만들 수 있는 길을 짧은 것부터 → [(차례를 정하는 값, 길)]. 만들 수 없는 까닭은 tried 에."""
+    out = []
+    for i, w in enumerate(ways):
         try:
-            ref = reference(T, r)
-            fn = G.Fn(T, c, ref)
-        except G.Cannot as e:
-            row["none"] = str(e)
-            fns.append(None)
-            continue
-        fns.append((fn, ref, r))
-        for way in G.WAYS:
-            f = f"F{i}_{way}"
-            try:
-                x = fn.build(way, solc, f'import "../src/{fn.rel}";\n', f"../src/prep/{f}.sol")
-            except (G.Cannot, V.Stage) as e:
-                row["ways"][way] = {"안 됨": str(e)}
-                continue
-            x["files"] = {f"test/{f}.t.sol": x["test"]}
-            if x["host"]:
-                x["files"][f"src/prep/{f}.sol"] = x["host"].replace("@SRC@", f'import "../{fn.rel}";\n')
-            files[f] = x
-            row["ways"][way] = {"info": x["info"]}
-            if x["patch"]:
-                row["private 을 엶"] = 1
-    # private 함수 열기: 같은 길이의 치환이라 위치가 바뀌지 않는다
-    opened = set()
-    for q in fns:
-        if q and q[0].fd["visibility"] == "private" and q[0].fd["id"] not in opened:
-            fd = q[0].fd
-            opened.add(fd["id"])
-            s, l, fi = map(int, fd["src"].split(":"))
-            p = d / "src" / next(k for k, v in T.u.out["sources"].items() if v["id"] == fi)
-            b = p.read_bytes()
-            m = re.search(rb"\sprivate\b", b[s:s + l])
-            p.write_bytes(b[:s + m.start()] + b" internal"[:1] + b"internal" + b[s + m.end():])
-    for f, x in files.items():
-        for p, t in x["files"].items():
-            (d / p).write_text(t, encoding="utf-8", newline="\n")
-        (d / f"test/{f}.check.t.sol").write_text(CHECK.format(solc=solc, f=f"{f}.t.sol"), encoding="utf-8", newline="\n")
-    run = lambda *a: subprocess.run([str(FORGE), *a], cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
-    way_of = lambda f: rows[int(f.split("_")[0][1:])]["ways"], lambda f: f.split("_")[1]
-    t0, rounds = time.perf_counter(), 0
-    while files:
-        rounds += 1
-        q = run("build", "--offline")
-        if q.returncode == 0:
-            break
-        log = q.stdout + q.stderr
-        bad = {}
-        for blk in re.split(r"\n(?=Error)", log):
-            m = re.search(r"(?:test|src/prep)/(F\d+_\w+?)\.", blk)
-            if blk.startswith("Error") and m and m[1] in files:
-                bad.setdefault(m[1], " ".join(blk.split("\n")[0].split())[:160] + " | " + " ".join((re.search(r"\n *\d+ *\|(.*)", blk) or ["", ""])[1].split())[:160])
-        if not bad:
-            for row in rows:
-                for w, x in row["ways"].items():
-                    if "info" in x:
-                        row["ways"][w] = {"안 됨": "프로젝트가 컴파일되지 않음: " + " ".join(log[-300:].split())}
-            files = {}
-            break
-        for f, why in bad.items():
-            way_of[0](f)[way_of[1](f)] = {"안 됨": "컴파일: " + why}
-            for p in [*files[f]["files"], f"test/{f}.check.t.sol"]:
-                (d / p).unlink()
-            del files[f]
-    tb = time.perf_counter() - t0
-    if files:
-        run("fmt")
-        q = run("test", "--offline", "--match-test", "test_check", "-vvvv", "--json")
-        try:
-            res = {re.match(r"test/(F\d+_\w+)\.check", k)[1]: next(iter(v["test_results"].values()), None) for k, v in json.loads(q.stdout[q.stdout.index("{"):]).items()}
-        except ValueError:
-            res = {}
-        for f, x in files.items():
-            i, way = int(f.split("_")[0][1:]), f.split("_")[1]
-            fn, ref, r = fns[i]
-            why, info = judge(res.get(f), ref, r, fn, way, None)
-            e = rows[i]["ways"][way]
+            out.append((score(make(fn, w, solc, "x"), i), w))
+        except (G.Cannot, V.Stage) as e:
+            tried[w] = str(e)
+    return sorted(out)
+
+
+def best(P, fns, drops, every=False):
+    """함수마다 짧은 길부터 해 보고 처음 되는 것 → {열쇠: {way, x, seen, tried, ok}}. fns = {열쇠: (fn, ref, r)}, drops = {열쇠: 뺀 것}."""
+    st = {}
+    for k in drops:
+        fn = fns[k][0]
+        fn.drop = set(drops[k])
+        st[k] = {"tried": {}, "ok": []}
+        st[k]["left"] = candidates(fn, P.solc, st[k]["tried"])
+    n = 0
+    while todo := {(k, j): (*fns[k], w, masks(fns[k][0], drops[k])) for k, s in st.items() if every or not s["ok"] for j, (_, w) in enumerate(s["left"][:STEP[min(n, 1)]])}:      # 첫 판에서 안 되면 다음부터는 넷씩 한꺼번에(짧은 것이 이긴다)
+        n += 1
+        got = P.try_many(todo)
+        for k, j in todo:
+            why, seen, x = got[k, j]
+            sc, w = st[k]["left"][0]
+            st[k]["left"] = st[k]["left"][1:]
             if why:
-                rows[i]["ways"][way] = {"안 됨": "실행: " + why}
-                continue
-            asts = parse(solc, {p: (d / p).read_text(encoding="utf-8") for p in x["files"]})
-            lines = sum(sum(bool(l.strip()) for l in (d / p).read_text(encoding="utf-8").splitlines()) for p in x["files"])
-            e.update(센것=count(asts), 줄=lines, 확인=info)
-    keep = HERE / "files" / tid
-    shutil.rmtree(keep, ignore_errors=True)
-    for i, row in enumerate(rows):
-        ok = {w: x for w, x in row["ways"].items() if "센것" in x}
-        if not ok:
-            continue
-        w = min(ok, key=lambda w: (ok[w]["info"].get("자리를 계산한 값", 0), ok[w]["센것"]["문장"], G.WAYS.index(w)))
-        row["고른 길"], row["파일"] = w, {}
-        row["문장이 가장 적은 길"] = min(ok, key=lambda w: (ok[w]["센것"]["문장"], ok[w]["info"].get("자리를 계산한 값", 0), G.WAYS.index(w)))      # 다른 차례로 골랐을 때(함께 낸다)
-        for p in files[f"F{i}_{w}"]["files"]:
-            keep.mkdir(parents=True, exist_ok=True)
-            b = (d / p).read_bytes()
-            (keep / p.rsplit("/", 1)[-1]).write_bytes(b)
-            row["파일"][p] = sha(b)
-    (HERE / "out").mkdir(exist_ok=True)
-    (HERE / "out" / f"{tid}.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8", newline="\n")
-    print(tid, solc, "함수", len(rows), "된 함수", sum("고른 길" in x for x in rows), "| 길", dict(collections.Counter(x.get("고른 길") for x in rows)), "| 빌드", rounds, "번", round(tb, 1), "초, 모두", round(time.perf_counter() - t0, 1), flush=True)
+                st[k]["tried"][w] = why
+            else:
+                st[k]["ok"].append((sc, w, x, seen))
+    for s in st.values():
+        s.update(zip(("score", "way", "x", "seen"), min(s["ok"], key=lambda y: y[0]) if s["ok"] else (None,) * 4))
+        s["tried"].update({w: "더 길어서 해 보지 않음" for _, w in s["left"]})
+    return st
 
 
+def w1(P, fns, every=False):
+    """두 판 → ({열쇠: 읽음}, {열쇠: 뺌}, {열쇠: 읽지 않은 값}). 빼면 더 짧은 길이 열릴 수 있으므로 고른 길이 바뀌지 않을 때까지 되풀이한다(많아야 네 번)."""
+    base = {k: unread(f[0]) for k, f in fns.items()}
+    read = best(P, fns, base, every)
+    cur, low, note = {k: s["way"] for k, s in read.items() if s["way"]}, {k: dict(s, drop=base[k]) for k, s in read.items()}, {}
+    for _ in range(4):
+        if not cur:
+            break
+        for k in cur:
+            fns[k][0].drop = set(low[k]["drop"])
+        got = P.drop_many({k: (*fns[k], w) for k, w in cur.items()})
+        note.update({k: v for k, v in got.items() if isinstance(v, str)})
+        more = {k: low[k]["drop"] | v for k, v in got.items() if not isinstance(v, str) and v}
+        if not more:
+            break
+        cur = {}
+        for k, s in best(P, fns, more, every).items():
+            if s["way"] and s["score"] <= low[k]["score"]:
+                if s["way"] != low[k]["way"]:
+                    cur[k] = s["way"]
+                low[k] = dict(s, drop=more[k])
+            else:
+                note[k] = "뺀 판의 파일이 확인을 통과하지 못해 앞의 판을 그대로 씀"
+    for k, v in note.items():
+        low[k]["note"] = v
+    return read, low, base
+
+
+def all_ways(P, fns, base):
+    """점검: 읽음 판으로 모든 길을 해 보고, 되는 길마다 따로 빼 본 다음, 그 뺀 것마다 다시 모든 길을 해 본다 → {열쇠: (읽음의 값, 뺌의 값, 뺌의 길, 된 길의 수)}."""
+    def every(drops):                                   # {(k, 판): 뺀 것} → {(k, 판): [(값, 길)] 된 것만}
+        todo, sc = {}, {}
+        for (k, m), d in drops.items():
+            f = copy.copy(fns[k][0])                    # 한 번에 여러 판을 놓으므로 뺀 것을 따로 지닌다
+            f.drop = set(d)
+            for j, (s, w) in enumerate(candidates(f, P.solc, {})):
+                todo[k, j, m], sc[k, j, m] = (f, *fns[k][1:], w, masks(f, d)), (s, w)
+        out = {q: [] for q in drops}
+        for q, (why, _, _) in P.try_many(todo).items():
+            if not why:
+                out[q[0], q[2]].append(sc[q])
+        return out
+    r = {k: sorted(v) for (k, _), v in every({(k, 0): base[k] for k in fns}).items()}
+    out = {k: [v[0][0] if v else None, v[0][0] if v else None, v[0][1] if v else None, len(v)] for k, v in r.items()}
+    todo = {}
+    for k, v in r.items():
+        for j, (_, w) in enumerate(v):
+            f = copy.copy(fns[k][0])
+            f.drop = set(base[k])
+            todo[k, j, j] = (f, *fns[k][1:], w)
+    sets = {}
+    for (k, j, _), d in P.drop_many(todo).items():
+        if not isinstance(d, str) and frozenset(d) not in sets.setdefault(k, []):
+            sets[k].append(frozenset(d))
+    for (k, _), v in every({(k, m): base[k] | d for k, ds in sets.items() for m, d in enumerate(ds) if d}).items():
+        if v and min(v)[0] < out[k][1]:
+            out[k][1:3] = min(v)
+    return out
+
+
+# ── 지켜보기 ──
 def free():
     """(물리 여유, 커밋 여유) GB."""
     class S(ctypes.Structure):
@@ -273,15 +171,151 @@ def free():
     return s.b / 2 ** 30, s.d / 2 ** 30
 
 
+class Watch(threading.Thread):
+    """돌아가는 동안 가장 적었던 여유(0.5 초마다)."""
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.first = free()
+        self.low, self.go = list(self.first), True
+        self.start()
+
+    def run(self):
+        while self.go:
+            self.low = [min(a, b) for a, b in zip(self.low, free())]
+            time.sleep(0.5)
+
+
+def code_hash():
+    return sha(b"".join((HERE / f).read_bytes() for f in CODE if (HERE / f).exists()))
+
+
+# ── 타깃 하나 ──
+def show(s, solc, base):
+    """고른 것 하나 → 행에 적을 것."""
+    if not s["way"]:
+        return {"길": None, "해 본 길": s["tried"]}
+    n, st = count(solc, {"test/P.t.sol": s["x"]["test"], **({"src/prep/H.sol": s["x"]["host"]} if s["x"]["host"] else {})})
+    if n["문장"] != s["score"][1]:
+        raise SystemExit(f"문장의 수가 어긋남: 글에서 {s['score'][1]}, AST 에서 {n['문장']}")
+    out = {"길": s["way"], "셈": {**n, **s["x"]["info"]}, "문장의 글": st, "넣은 법": s["x"]["how"], "확인": s["seen"], "해 본 길": s["tried"]}
+    if "drop" in s:
+        out["뺀 것"] = sorted("·".join(map(str, i)) for i in s["drop"] - base)
+    if s.get("note"):
+        out["적어 둠"] = s["note"]
+    return out
+
+
+def one(tid, items, opt):
+    t0, watch = time.perf_counter(), Watch()
+    T = G.Target(items[0][0]["target"])
+    P = Proj(tid, T, opt["work"])
+    rows, fns, sec = [], {}, {}
+    for i, (c, r) in enumerate(items):
+        rows.append({"case_id": c["case_id"]})
+        if not r.get("inject_plan") or not all(x["ok"] for k, x in r["H"].items() if k in ("H1_build", "H2_materialize", "H3_execute")):
+            rows[i]["세지 못함"] = "기준 실행이 없음: " + ", ".join(f"{k}:{x['reason']}" for k, x in r["H"].items() if not x["ok"])
+            continue
+        try:
+            ref = reference(T, r)
+            fn = G.Fn(T, c, ref)
+            fn.rows() if not fn.lib else None
+            fns[i] = (fn, ref, r)
+            w = SH.writers(fn)
+            rows[i].update({"갈래": "라이브러리" if fn.lib else "public·external" if fn.pub else "internal·private", "값": SH.values(fn), "묶음 인자": SH.args(fn), "우리": SH.ours(fn), "private 변수에 쓰는 것": {n: w.get(n, "아무도") for n, v in sorted(fn.vars.items()) if v["visibility"] == "private"},
+                            "private 함수를 엶": int(fn.fd["visibility"] == "private")})
+        except G.Cannot as e:
+            rows[i]["세지 못함"] = str(e)
+    P.open_private([f[0].fd for f in fns.values() if f[0].fd["visibility"] == "private"])
+    read, low, base = w1(P, fns)
+    sec["W1"] = time.perf_counter() - t0
+    if opt["all"]:
+        t1 = time.perf_counter()
+        for i, (a, b, w, n) in all_ways(P, fns, base).items():
+            mine = (read[i]["score"], low[i]["score"])
+            rows[i]["모든 길"] = {"멈춘 결과": mine, "모두 해 본 결과": (a, b), "길": w, "된 길의 수": n, "같음": mine == (a, b)}
+        sec["모든 길"] = time.perf_counter() - t1
+    keep = opt["out"] / "files" / tid
+    shutil.rmtree(keep, ignore_errors=True)
+    keep.mkdir(parents=True)
+
+    def save(row, tag, files):
+        for n, t in files.items():
+            if t:
+                (keep / f"{tag}{n}").write_bytes(t.encode())
+                row.setdefault("파일", {})[f"{tag}{n}"] = sha(t.encode())
+    todo = {}
+    for i, (fn, ref, r) in fns.items():
+        row = rows[i]
+        row["W1"] = {"읽음": show(read[i], P.solc, base[i]), "뺌": show(low[i], P.solc, base[i])}
+        if not read[i]["way"]:
+            row["세지 못함"] = "되는 길을 찾지 못함"
+            continue
+        for lv, s in (("읽음", read[i]), ("뺌", low[i])):
+            save(row, f"F{i}_{lv}", {".t.sol": s["x"]["test"], ".H.sol": s["x"]["host"]})
+        fn.drop = set(base[i])
+        vr, xv = VV.study(fn, lambda g, w=read[i]["way"], i=i: make(g, w, P.solc, f"F{i}"))
+        row["W1"]["입력 바꾸기"] = {"행": vr, "늘어난 선언": (xv or {"info": {}})["info"].get("변수로 뺀 선언", 0)}
+        if xv:
+            fn.mark = VV.marks(fn, [c for (c, _), q in zip(fn.inputs(), vr) if q.get("리터럴", 0) >= 2])
+            todo[i] = (fn, ref, r, read[i]["way"], {})
+    t1 = time.perf_counter()
+    if todo:                                            # 변수로 뺀 꼴도 같은 결과인가
+        for i, (why, seen, x) in P.try_many(todo).items():
+            rows[i]["W1"]["입력 바꾸기"]["변수로 뺀 꼴"] = why or "같음"
+            save(rows[i], f"F{i}_변수", {".t.sol": x["test"], ".H.sol": x["host"]})
+            fns[i][0].mark = {}
+    P.clear()
+    sec["변수로 뺀 꼴"] = time.perf_counter() - t1
+    for name, mod in (("W2", "cast_run"), ("W3b", "log_run")):
+        if opt[name]:
+            t1 = time.perf_counter()
+            __import__(mod).target(P, fns, rows, read, low, base, save, *([opt["w2cmd"]] if name == "W2" else []))
+            sec[name] = time.perf_counter() - t1
+    head = {"타깃": tid, "solc": P.solc, "코드": code_hash(), "도구": [n for n in ("W2", "w2cmd", "W3b", "all") if opt[n]], "forge-std": "1.16.2" if P.new else "1.13.0", "함수": len(rows)}
+    tmp = opt["out"] / f"{tid}.jsonl.tmp"
+    tmp.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in [head, *rows]), encoding="utf-8", newline="\n")
+    tmp.replace(opt["out"] / f"{tid}.jsonl")
+    watch.go = False
+    sec["모두"] = time.perf_counter() - t0
+    used = [round(a - b, 1) for a, b in zip(watch.first, watch.low)]
+    (opt["out"] / f"{tid}.time.json").write_text(json.dumps({"타깃": tid, "함수": len(rows), "초": {k: round(v, 1) for k, v in sec.items()}, "도구의 초": {k: round(v, 1) for k, v in P.sec.items()}, "컴파일하고 실행한 판": P.n, "가장 적었던 여유(물리, 커밋) GB": [round(x, 1) for x in watch.low], "가장 많이 줄어든 여유(물리, 커밋) GB": used}, ensure_ascii=False), encoding="utf-8")
+    tally = lambda st: dict(collections.Counter(str(s["way"]) for s in st.values()))
+    print(tid, P.solc, "함수", len(rows), "된 함수", sum("세지 못함" not in x for x in rows), "| 읽음", tally(read), "| 뺌", tally(low), "| 판", P.n, {k: round(v, 1) for k, v in sec.items()}, "| 여유 %.1f %.1f" % tuple(watch.low), flush=True)
+    if not opt["keep"]:
+        shutil.rmtree(P.d, ignore_errors=True)
+
+
 def main():
-    a = sys.argv[1:]
-    tids = [l.strip() for l in open(a[1], encoding="utf-8") if l.strip()] if a[0] == "--list" else a
+    a, opt = sys.argv[1:], {"w2cmd": False, "W2": False, "W3b": False, "all": False, "again": False, "keep": False, "work": B / "harness" / "work" / "_prep", "out": HERE / "out"}
+    tids = []
+    while a:
+        x = a.pop(0)
+        if x in ("--work", "--out"):
+            opt[x[2:]] = pathlib.Path(a.pop(0)).absolute()
+        elif x == "--list":
+            tids += [l.strip() for l in open(a.pop(0), encoding="utf-8") if l.strip()]
+        elif x.startswith("--"):
+            x = {"--w2": "W2", "--w3b": "W3b"}.get(x, x[2:])
+            assert x in opt, x
+            opt[x] = True
+        else:
+            tids.append(x)
+    mine, done = code_hash(), []
+    for t in tids:
+        f = opt["out"] / f"{t}.jsonl"
+        if f.exists() and not opt["again"]:
+            h = json.loads(open(f, encoding="utf-8").readline())
+            if h.get("코드") == mine and h["도구"] == [n for n in ("W2", "w2cmd", "W3b", "all") if opt[n]]:
+                done.append(t)
+    tids = [t for t in tids if t not in done]
+    print(f"코드 {mine}, 할 것 {len(tids)}, 이미 끝난 것 {len(done)}", flush=True)
     L = load(set(tids))
     for t in tids:
         f = free()
-        if min(f) < 2:
-            sys.exit("메모리 여유가 2 GB 밑이라 멈춤: 물리 %.1f, 커밋 %.1f" % f)
-        one(t, L[t])
+        if min(f) < 2 or (opt["out"] / "STOP").exists():
+            print("멈춤: 물리 %.1f, 커밋 %.1f GB%s" % (*f, ", STOP 이 있음" if (opt["out"] / "STOP").exists() else ""), flush=True)
+            sys.exit(2)
+        one(t, L[t], opt)
 
 
 if __name__ == "__main__":
