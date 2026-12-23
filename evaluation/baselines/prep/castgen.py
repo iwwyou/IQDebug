@@ -199,30 +199,48 @@ class Cast:
 
     # ── 가짜 계약 ──
     def fake(self, items, extra=""):
-        """[{sel, words 의 식, 형식}] → 계약의 본문. 선언을 쓸 수 있으면 함수마다 하나, 아니면 fallback 하나."""
+        """[{sel, words 의 식, 형식, cd·argv(인자까지 정한 응답)}] → 계약의 본문. 선언을 쓸 수 있으면 selector 마다 함수 하나, 아니면 fallback 하나.
+        (B-2026-12-15-302) 같은 selector 에 인자까지 정한 응답이 있으면 그 함수 안에서 인자로 가른다(`if (p0 == 값) return …;`), 맞는 것이 없으면
+        selector 만인 응답, 그것도 없으면 되돌린다(기준 실행에서 그 밖의 인자로 불리지 않았다). 인자가 동적 형식이면 fallback 에서 calldata 의 해시로 가른다."""
         sig = {}
         for cs in self.T.u.out["contracts"].values():
             for c in cs.values():
                 for s, h in ((c.get("evm") or {}).get("methodIdentifiers") or {}).items():
                     sig.setdefault("0x" + h, s)
-        fs, ok = "", True
+        me = f"address(uint160({self.me}))" if self.me is not None else "this"      # 가짜 계약 안에서 대상의 주소
+        group = collections.OrderedDict()
         for x in items:
-            s = sig.get(x["sel"]) or next((m[1] for m in [re.search(r'"(\w+\(.*\))"', self.T.low.get(x["sel"], ""))] if m), None)
-            if x["dyn"] or not s or "(" in s[s.index("(") + 1:] or len(x["words"]) > 8 or None in x["types"]:
+            group.setdefault(x["sel"], []).append(x)
+        fs, ok = "", True
+        for sel, xs in group.items():
+            s = sig.get(sel) or next((m[1] for m in [re.search(r'"(\w+\(.*\))"', self.T.low.get(sel, ""))] if m), None)
+            if any(x["dyn"] or len(x["words"]) > 8 or None in x["types"] for x in xs) or not s or "(" in s[s.index("(") + 1:] or len({tuple(x["types"]) for x in xs}) > 1:
                 ok = False
                 break
             nm, ps = s[:-1].split("(", 1)
-            ps = ", ".join(p + (" calldata" if p in ("string", "bytes") or p.endswith("]") else "") for p in ps.split(",") if p)
-            ret = f" returns ({', '.join(t + (' memory' if t in ('string', 'bytes') else '') for t in x['types'])})" if x["words"] else ""
-            body = f"return ({', '.join(x['words'])});" if len(x["words"]) > 1 else f"return {x['words'][0]};" if x["words"] else ""
-            fs += f"    function {nm}({ps}) external payable{ret} {{" + (f"\n        {body}\n    }}\n" if body else "}\n")
+            pt = [p for p in ps.split(",") if p]
+            cds = [x for x in xs if x.get("cd")]
+            if cds and any(t in ("string", "bytes") or t.endswith("]") for t in pt):
+                ok = False
+                break
+            ps = ", ".join(p + (" calldata" if p in ("string", "bytes") or p.endswith("]") else "") + (f" p{i}" if cds else "") for i, p in enumerate(pt))
+            x0 = next((x for x in xs if not x.get("cd")), None)
+            t0 = xs[0]
+            ret = f" returns ({', '.join(t + (' memory' if t in ('string', 'bytes') else '') for t in t0['types'])})" if any(x["words"] for x in xs) else ""
+            rv = lambda x: f"return ({', '.join(x['words'])});" if len(x["words"]) > 1 else f"return {x['words'][0]};" if x["words"] else "return;"
+            body = [f"if ({' && '.join(f'p{i} == ' + (self.f.lit(v, t, me) or zero(t)) for i, (v, t) in enumerate(x['argv'])) or 'true'}) {rv(x)}" for x in cds]
+            body += [rv(x0)] if x0 else ["revert();"] if cds else []
+            body = [b for b in body if b != "return;"] if not cds else body
+            fs += f"    function {nm}({ps}) external payable{ret} {{" + ("".join(f"\n        {b}" for b in body) + "\n    }\n" if body else "}\n")
         if ok:
             return fs + extra
         if any(None in x["types"] for x in items):
             raise Cannot("생성자를 위한 응답의 형식을 적을 수 없음")
         enc = lambda x: f"abi.encode({', '.join(x['words'])})" if x["words"] else '""'
-        last = max(items, key=lambda x: len(x["words"]))
-        body = [f"if (msg.sig == {x['sel']}) return {enc(x)};" for x in items if x is not last] + [f"return {enc(last)};"]
+        plain_items = [x for x in items if not x.get("cd")]
+        last = max(plain_items or items, key=lambda x: len(x["words"]))
+        body = [f'if (keccak256(msg.data) == keccak256(hex"{x["cd"][2:]}")) return {enc(x)};' for x in items if x.get("cd") and x is not last]
+        body += [f"if (msg.sig == {x['sel']}) return {enc(x)};" for x in plain_items if x is not last] + [f"return {enc(last)};"]
         return "    fallback(bytes calldata) external payable returns (bytes memory) {\n" + "".join(f"        {s}\n" for s in body) + "    }\n" + extra
 
     # ── 한 벌 ──
@@ -265,7 +283,7 @@ class Cast:
         ans, bare = f.answers(info)
         by = collections.OrderedDict()
         for a in ans:
-            by.setdefault(a["to"], []).append({"sel": a["sel"], "words": [f.word(w)[8:-1] if f.word(w).startswith("uint256(") and f.word(w)[8:-1].isdigit() else f.word(w) for w in a["words"]], "types": ["uint256"] * len(a["words"]), "dyn": a["dyn"]})
+            by.setdefault(a["to"], []).append({"sel": a["sel"], "cd": a.get("cd"), "argv": a.get("argv"), "words": [f.word(w)[8:-1] if f.word(w).startswith("uint256(") and f.word(w)[8:-1].isdigit() else f.word(w) for w in a["words"]], "types": ["uint256"] * len(a["words"]), "dyn": a["dyn"]})
         nonce, pre_nodes = 0, collections.OrderedDict()
         if end == "c":
             for a in f.ctor_answers(info):

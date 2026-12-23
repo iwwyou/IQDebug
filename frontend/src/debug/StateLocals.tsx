@@ -2,6 +2,7 @@ import type { AnalysisResult } from '../types/result'
 import type { NavState } from './useNavigation'
 import { isDead, isLoopHead, whyUnreachable } from './useNavigation'
 import { addrText } from './address'
+import { entryNote, frameFnName } from './entryMark'
 
 // 커서 노드의 추상상태 + 도달 경로. 커서 이동 시 갱신(엔진 호출 없음).
 // ★ (2026-10-22) 표시 상태 = "이 노드 실행 직전" = 엔진이 계산한 in_state(IN).
@@ -107,6 +108,11 @@ export default function StateLocals({ nav, result }: { nav: NavState; result: An
           </span>
         )}
       </div>
+      {/* (2026-12-22) 첫 위치: 보이는 IN 이 곧 함수가 시작할 때의 상태다 — 화면 표시만 */}
+      {/*    첫 위치가 modifier 안이면 함수와 modifier 를 함께 붙인다(2026-12-22 검증 보완) */}
+      {entryNote(nav.atEntry, node, frameFnName(nav.stack[nav.stack.length - 1], result.scope.function)) && (
+        <div className="state-note entry-state-note">{entryNote(nav.atEntry, node, frameFnName(nav.stack[nav.stack.length - 1], result.scope.function))}</div>
+      )}
       {stateNote && <div className="state-note">{stateNote}</div>}
       {unreachableNote && <div className="state-note" style={{ color: '#d16969' }}>{unreachableNote}</div>}
       {nav.message && <div className="state-note" style={{ color: '#c98a3a' }}>{nav.message}</div>}

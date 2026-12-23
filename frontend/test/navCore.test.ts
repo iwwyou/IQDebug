@@ -562,3 +562,96 @@ test('breakpoint — 설 수 있는 지점이 없는 줄에는 걸지 않고, �
   assert.match(no.msg, /걸지 않습니다/)
   assert.equal(N.toggleBreakpoint(ctx, { ...s, bps: new Set([N.bpKey('', 4)]) }, 4).bps.size, 0)
 })
+
+// ───────────── 첫 위치의 화면 표시 (2026-12-22 사용자 결정, DECISIONS 탐색 절) ─────────────
+//   첫 위치에서만 선언 줄을 강조하고 "함수 시작 상태" 를 붙인다. 화면 출력일 뿐 설정·착지 규칙은 그대로다.
+test('첫 위치에서만 선언 줄 강조 — 대상과 Step Into 한 callee 모두', async () => {
+  const { entryDecl, ENTRY_LABEL } = await import('../src/debug/entryMark.ts')
+  const ctx = ctxOf(target())
+  const src = 'function f(uint a)\n    external\n{\n  x = k(a);\n}'
+  const pane = { source: src, startLine: 1, isFunction: true }
+  const at = (c: N.Config) => entryDecl(N.view(ctx, c).atEntry, pane)
+  const c0 = start(ctx)
+  assert.equal(ENTRY_LABEL, '함수 시작 상태')
+  assert.equal(N.view(ctx, c0).atEntry, true)
+  assert.deepEqual(at(c0), [1, 3])                              // 여러 줄 머리는 여는 { 까지
+  // 다른 위치에서는 없다
+  const c1 = N.stepForward(ctx, c0)
+  assert.equal(cur(ctx, c1), 'c')
+  assert.equal(N.view(ctx, c1).atEntry, false)
+  assert.equal(at(c1), undefined)
+  for (const id of ['a', 'b']) {
+    const c2 = N.selectSuccessor(ctx, c1, id)
+    assert.equal(N.view(ctx, c2).atEntry, false)
+    assert.equal(N.view(ctx, N.stepForward(ctx, c2)).atEntry, false)   // 합류점
+  }
+  // callee 의 첫 위치도 같고, callee 안의 다른 위치에서는 없다
+  const k = N.stepInto(ctx, c0)
+  assert.equal(cur(ctx, k), 'k1')
+  assert.equal(N.view(ctx, k).atEntry, true)
+  assert.equal(N.view(ctx, N.stepForward(ctx, k)).atEntry, false)
+  // 표시는 커서에서 계산한다 — 첫 위치로 돌아오면 다시 보인다(그 IN 이 함수 시작 상태다)
+  assert.equal(N.view(ctx, N.stepBackward(ctx, c1)).atEntry, true)
+  assert.equal(N.view(ctx, N.stepOut(ctx, k)).atEntry, true)
+  // 설정은 바뀌지 않는다 — 표시를 계산해도 같은 설정에서 같은 연산 결과
+  assert.deepEqual(Object.keys(c0).sort(), ['bps', 'folded', 'hiPreds', 'hiSuccs', 'msg', 'stack'])
+})
+
+test('선언 줄 범위 — 머리가 아닌 창은 칠하지 않고, 의존성 파일은 위로 머리를 찾는다', async () => {
+  const { declRange, entryDecl, headerStartAbove } = await import('../src/debug/entryMark.ts')
+  assert.deepEqual(declRange('function g() public { y = 1; }', 40), [40, 40])
+  assert.deepEqual(declRange('    constructor(uint a) {\n  s = a;\n}', 7), [7, 7])
+  assert.equal(declRange('modifier only() {\n  _;\n}', 3), undefined)        // modifier 본문 창
+  assert.equal(declRange('  x = 1;\n}', 3), undefined)                       // 머리를 찾지 못한 창
+  assert.equal(entryDecl(true, { source: 'function g() {', startLine: 5, isFunction: false }), undefined)
+  assert.equal(entryDecl(false, { source: 'function g() {', startLine: 5, isFunction: true }), undefined)
+  const dep = ['contract L {', '  function a() internal { }', '  function k(', '    uint v // a; b }', '  ) internal returns (uint) {', '', '    return v;', '  }', '}']
+  assert.equal(headerStartAbove(dep, 7), 3)           // 첫 노드 줄(7) 위의 여러 줄 머리
+  assert.equal(headerStartAbove(dep, 3), 3)           // 머리 줄에 노드가 있으면 그 줄
+  assert.equal(headerStartAbove(['  function a() internal { }', '  uint x;', '  y = 1;'], 3), undefined)   // 앞 함수까지 넘어가지 않는다
+})
+
+// 사용자가 이 화면을 정한 까닭: "modifier가 있으면 modifier가 첫 지점이 된다는게 좀 그래서" (검증 보완 2026-12-22).
+//   예: configureGrant(…) onlyGovernance — 첫 위치가 펼쳐 넣은 modifier 본문의 require 다. 코드 창은 modifier 정의를 보이므로
+//   그 위의 띠에 대상 함수의 선언 줄을 보이고, 상태 칸 글에 함수와 modifier 를 붙인다.
+test('첫 위치가 modifier 안이면 대상 함수의 선언 줄 띠와 "함수 시작, modifier 를 먼저 실행"', async () => {
+  const { entryBanner, entryDecl, entryNote, frameFnName, ENTRY_LABEL } = await import('../src/debug/entryMark.ts')
+  const og = { contract: 'C', name: 'onlyGovernance', dependency: false, start_line: 21, end_line: 24 }
+  const cfg = {
+    entry: 'E', exit: 'X',
+    nodes: [node({ id: 'E', line: -1 }),
+      node({ id: 'm1', line: 22, flags: ['condition'], cond: 'require', origin: og }),
+      node({ id: 's1', line: 7 }), node({ id: 'X', line: 9, flags: ['exit'] })],
+    edges: [edge('E', 'm1'), edge('m1', 's1', 'true'), edge('s1', 'X')],
+  }
+  const ctx = ctxOf(cfg, { callees: false })
+  const c0 = start(ctx)
+  const v0 = N.view(ctx, c0)
+  assert.equal(v0.cursor, 'm1')
+  assert.equal(v0.atEntry, true)
+  const fn = frameFnName(c0.stack[0], 'configureGrant')
+  assert.equal(fn, 'configureGrant')
+  const fnPane = { source: 'function configureGrant(address to, uint amt)\n    external\n    onlyGovernance\n{\n  grant[to] = amt;\n}', startLine: 4, isFunction: true }
+  const modPane = { source: 'modifier onlyGovernance() {\n  require(msg.sender == gov);\n  _;\n}', startLine: 21, isFunction: false }
+  // 코드 창(modifier 정의)에는 칠하지 않고, 띠가 대상 함수의 선언 줄(여는 { 까지)과 글을 보인다
+  assert.equal(entryDecl(v0.atEntry, modPane), undefined)
+  const b = entryBanner(v0.atEntry, v0.node, fn, fnPane)!
+  assert.deepEqual(b.lines.map((l) => l.line), [4, 5, 6, 7])
+  assert.equal(b.lines[0].text, 'function configureGrant(address to, uint amt)')
+  assert.equal(b.note, `← ${ENTRY_LABEL} — configureGrant 시작, modifier onlyGovernance 를 먼저 실행`)
+  assert.equal(entryNote(v0.atEntry, v0.node, fn), `${ENTRY_LABEL} — configureGrant 시작, modifier onlyGovernance 를 먼저 실행`)
+  // 함수 소스가 없으면(다른 파일, 올리지 않음) 글만
+  assert.deepEqual(entryBanner(v0.atEntry, v0.node, fn, { source: '', isFunction: false }), { lines: [], note: b.note })
+  // 다음 위치(함수 본문)에서는 띠도 글도 없다
+  const v1 = N.view(ctx, N.stepForward(ctx, c0))
+  assert.equal(v1.cursor, 's1')
+  assert.equal(v1.atEntry, false)
+  assert.equal(entryBanner(v1.atEntry, v1.node, fn, fnPane), undefined)
+  assert.equal(entryNote(v1.atEntry, v1.node, fn), undefined)
+  // modifier 가 없는 첫 위치는 띠 없이 창 안에서 칠하고 글은 "함수 시작 상태" 만
+  const t = ctxOf(target()); const vt = N.view(t, start(t))
+  assert.equal(entryBanner(vt.atEntry, vt.node, 'f', fnPane), undefined)
+  assert.equal(entryNote(vt.atEntry, vt.node, 'f'), ENTRY_LABEL)
+  // callee 프레임의 이름
+  assert.equal(frameFnName(N.stepInto(t, start(t)).stack[1], 'f'), 'k')
+})

@@ -11,7 +11,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gen as G, shape as SH, vary as VV      # noqa: E402
 from project import B, V, Proj, count, make, masks, quick, sha      # noqa: E402
-CODE = ("values.py", "gen.py", "castgen.py", "vary.py", "shape.py", "project.py", "run.py", "cast_run.py", "log_run.py")
+CODE = ("values.py", "gen.py", "castgen.py", "vary.py", "shape.py", "project.py", "run.py", "cast_run.py", "log_run.py",
+        "../timing/time_points.py", "../harness/case_v2.py", "../harness/exec_record.py", "../../Dataset/storage_paths.py")      # 결과에 닿는 코드 모두(B-2026-12-15-292: W3b 의 지점은 time_points 가 정한다)
 
 
 # ── 자료 ──
@@ -45,6 +46,12 @@ def reference(T, r):
     if not hasattr(T, "kec"):
         T.kec = {sel: int.from_bytes(G.SP.keccak256(bytes.fromhex(sel[2:]).ljust(32, b"\0")), "big") for sel in [*T.sel, *T.low]}
     mocks = {a.lower(): {sel: [read[a.lower()].get(k + 1 + i, 1) for i in range(read[a.lower()][k])] for sel, k in T.kec.items() if k in read[a.lower()]} for a in list(m.get("cg2_mocks") or {}) + (m.get("env_mocks_default") or [])}
+    for a, keys in (m.get("cg2_mocks") or {}).items():          # (B-2026-12-15-302) 인자까지 정한 행: 열쇠 = keccak(calldata), 기록의 글 "cd:0x…"
+        rd = read[a.lower()]
+        for kt in keys:
+            k = int.from_bytes(G.SP.keccak256(bytes.fromhex(kt[5:])), "big") if kt.startswith("cd:") else None
+            if k is not None and rd.get(k):                     # 읽혔으면 그 calldata 로 불린 것이다
+                mocks[a.lower()][kt] = [rd.get(k + 1 + i, 1) for i in range(rd[k])]
     t = plan["target"].lower()
     pre = next((v for k, v in plan["prestate"].items() if k.lower() == t), {})
     writes = [(int(s, 16), int(v, 16)) for a, s, v in r["sstore_seq"] if v is not None and a not in mocks]
@@ -186,7 +193,7 @@ class Watch(threading.Thread):
 
 
 def code_hash():
-    return sha(b"".join((HERE / f).read_bytes() for f in CODE if (HERE / f).exists()))
+    return sha(b"".join((HERE / f).read_bytes() for f in CODE))      # 없는 파일은 건너뛰지 않고 멈춘다
 
 
 # ── 타깃 하나 ──

@@ -7,6 +7,7 @@ import CallStack from './CallStack'
 import VerdictPanel from './VerdictPanel'
 import DebugInputPanel from './DebugInputPanel'
 import IntentPanel from './IntentPanel'
+import { entryBanner, entryDecl, frameFnName, headerStartAbove } from './entryMark'
 
 /** (2026-11-27) 엔진 outline 의 source 는 들여쓰기를 뗀 줄이다(slice 저장소). 원본 파일의 같은 줄 범위가
  *  공백만 빼고 줄마다 같을 때만 원본(들여쓰기 보존)으로 바꾼다 — 편집 중이라 어긋나면 엔진 텍스트 그대로. */
@@ -43,6 +44,33 @@ export default function DebugView() {
   //      프레임은 그대로다 — modifier 는 함수 본문을 감싸므로(`_`) 호출 프레임이 아니라 같은 실행 안의 다른 파일 구간이다.
   const frame = nav.stack[nav.stack.length - 1]
   const origin = nav.node?.origin
+  // 이 프레임 함수의 소스 창(①–④). modifier 본문에 서 있어도 따로 구한다 — 첫 위치가 modifier 안일 때 선언 줄 띠가 쓴다.
+  const fnPane = (() => {
+    if (!frame || frame.cfgKey === null) {
+      return { source: withIndent(fnMeta?.source ?? '', fnMeta?.startLine, original), startLine: fnMeta?.startLine, isFunction: true, note: '' }
+    }
+    const fm = functions.find((f) => f.contract === frame.contract && f.name === frame.name)
+    if (fm) return { source: withIndent(fm.source, fm.startLine, original), startLine: fm.startLine, isFunction: true, note: '' }
+    const dep = frame.contract ? depContents[frame.contract] : undefined
+    if (dep && frame.startLine && frame.endLine) {
+      // CRLF 도 섞일 수 있어 정규식으로 자른다(업로드된 원문은 줄끝이 보존된다).
+      const lines = dep.split(/\r?\n/)
+      // (2026-12-22) 엔진이 준 줄 범위는 노드 줄이라 첫 문장부터일 수 있다 — 위로 함수 머리를 찾으면 거기서부터 보인다(선언 줄 강조).
+      const start = headerStartAbove(lines, frame.startLine) ?? frame.startLine
+      return {
+        source: lines.slice(start - 1, frame.endLine).join('\n'),
+        startLine: start,
+        isFunction: true,
+        note: '',
+      }
+    }
+    return {
+      source: '',
+      startLine: frame.startLine ?? 1,
+      isFunction: false,
+      note: `${frame.label} 의 소스가 없습니다 — 의존성 패널에 해당 .sol 을 올리면 표시됩니다. (상태는 아래 패널에서 볼 수 있습니다)`,
+    }
+  })()
   const pane = (() => {
     if (origin && origin.start_line && origin.end_line) {
       const text = origin.dependency ? (origin.contract ? depContents[origin.contract] : undefined) : original
@@ -50,6 +78,7 @@ export default function DebugView() {
         return {
           source: '',
           startLine: origin.start_line,
+          isFunction: false,
           note: `modifier ${origin.contract}.${origin.name} 의 소스가 없습니다 — 의존성 패널에 해당 .sol 을 올리면 표시됩니다. (상태는 아래 패널에서 볼 수 있습니다)`,
         }
       }
@@ -59,29 +88,14 @@ export default function DebugView() {
       for (let l = origin.start_line; l >= Math.max(1, origin.start_line - 8); l--) {
         if (/\bmodifier\b/.test(lines[l - 1] ?? '')) { start = l; break }
       }
-      return { source: lines.slice(start - 1, origin.end_line).join('\n'), startLine: start, note: '' }
+      return { source: lines.slice(start - 1, origin.end_line).join('\n'), startLine: start, isFunction: false, note: '' }
     }
-    if (!frame || frame.cfgKey === null) {
-      return { source: withIndent(fnMeta?.source ?? '', fnMeta?.startLine, original), startLine: fnMeta?.startLine, note: '' }
-    }
-    const fm = functions.find((f) => f.contract === frame.contract && f.name === frame.name)
-    if (fm) return { source: withIndent(fm.source, fm.startLine, original), startLine: fm.startLine, note: '' }
-    const dep = frame.contract ? depContents[frame.contract] : undefined
-    if (dep && frame.startLine && frame.endLine) {
-      // CRLF 도 섞일 수 있어 정규식으로 자른다(업로드된 원문은 줄끝이 보존된다).
-      const lines = dep.split(/\r?\n/)
-      return {
-        source: lines.slice(frame.startLine - 1, frame.endLine).join('\n'),
-        startLine: frame.startLine,
-        note: '',
-      }
-    }
-    return {
-      source: '',
-      startLine: frame.startLine ?? 1,
-      note: `${frame.label} 의 소스가 없습니다 — 의존성 패널에 해당 .sol 을 올리면 표시됩니다. (상태는 아래 패널에서 볼 수 있습니다)`,
-    }
+    return fnPane
   })()
+  // 첫 위치면 이 프레임 함수의 선언 줄 (화면 표시만). 창이 함수 소스면 그 안에서 칠하고,
+  //   첫 위치가 modifier 안이라 창이 modifier 정의면 코드 창 위의 띠로 함수의 선언 줄을 보인다(2026-12-22 검증 보완).
+  const decl = entryDecl(nav.atEntry, pane)
+  const banner = entryBanner(nav.atEntry, nav.node, frameFnName(frame, activeFunction), fnPane)
 
   if (!result) {
     return (
@@ -113,11 +127,21 @@ export default function DebugView() {
 
       {/* 좌측 = 코드 (현재 프레임의 함수만 표시 · 라인넘버는 파일-절대) */}
       <div className="dpanel code">
-        {pane.note ? (
-          <div className="pane-note">{pane.note}</div>
-        ) : (
-          <CodePane source={pane.source} startLine={pane.startLine} nav={nav} result={result} />
+        {banner && (
+          <div className="entry-banner">
+            {banner.lines.map((l) => (
+              <div key={l.line} className="entry-banner-line"><span className="entry-banner-ln">{l.line}</span>{l.text}</div>
+            ))}
+            <div className="entry-banner-note">{banner.note}</div>
+          </div>
         )}
+        <div className="code-body">
+          {pane.note ? (
+            <div className="pane-note">{pane.note}</div>
+          ) : (
+            <CodePane source={pane.source} startLine={pane.startLine} nav={nav} result={result} entryDecl={decl} />
+          )}
+        </div>
       </div>
 
       {/* 우측 사이드바 = 세로 3분할 */}

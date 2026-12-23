@@ -5,18 +5,21 @@ import { registerSolidity } from '../editor/solidity'
 import { useStore, keyOf } from '../state/store'
 import type { AnalysisResult } from '../types/result'
 import type { NavState } from './useNavigation'
+import { ENTRY_LABEL } from './entryMark'
 
 interface Props {
   source: string // 함수-로컬 소스 (에디터 내부 라인 1 = 함수 첫 줄)
   nav: NavState
   result: AnalysisResult
   startLine?: number // 함수의 컨트랙트-절대 시작 라인 → gutter/좌표 오프셋
+  /** 첫 위치에서 함께 강조할 선언 줄 [첫 줄, 끝 줄] (절대 줄, `entryMark.ts`) */
+  entryDecl?: [number, number]
 }
 
 // 함수만 표시하되 라인넘버는 컨트랙트-절대(#2). 엔진 src_line/verdict/intent 는 모두 절대라서
 // 에디터 내부 로컬라인(1..N)과 offset=(startLine-1) 로 변환한다:
 //   내부 = 절대 - offset,  gutter 표시 = 내부 + offset = 절대.
-export default function CodePane({ source, nav, result, startLine }: Props) {
+export default function CodePane({ source, nav, result, startLine, entryDecl }: Props) {
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null)
   const monacoRef = useRef<any>(null)
   const decoRef = useRef<string[]>([])
@@ -99,6 +102,17 @@ export default function CodePane({ source, nav, result, startLine }: Props) {
         }
       }
     }
+    // (2026-12-22) 첫 위치: 선언 줄을 함께 강조하고 끝 줄 뒤에 "함수 시작 상태" — 화면 표시만, 커서는 그대로 첫 위치다.
+    if (entryDecl) {
+      for (let l = entryDecl[0]; l <= entryDecl[1]; l++) {
+        push(l, {
+          isWholeLine: true,
+          className: 'entry-decl-line',
+          hoverMessage: { value: `**${ENTRY_LABEL}** — 커서의 상태가 이 함수가 시작할 때의 상태입니다.` },
+          after: l === entryDecl[1] ? { content: `  ← ${ENTRY_LABEL}`, inlineClassName: 'entry-decl-label' } : undefined,
+        })
+      }
+    }
     predLines.forEach((l) => push(l, { isWholeLine: true, className: 'pred-line' }))
     succLines.forEach((l) => push(l, { isWholeLine: true, className: 'succ-line' }))
     if (foldedLine !== undefined) {
@@ -131,7 +145,7 @@ export default function CodePane({ source, nav, result, startLine }: Props) {
       push(l, { glyphMarginClassName: 'intent-glyph', glyphMarginHoverMessage: { value: '@During' } })
     )
     decoRef.current = ed.deltaDecorations(decoRef.current, decos)
-  }, [cursorLine, site?.name, site?.index, predLines.join(','), succLines.join(','), foldedLine, violatedLines.join(','), nav.breakpoints, intentLines.join(','), cfg, offset, onTargetFile])
+  }, [entryDecl?.[0], entryDecl?.[1], cursorLine, site?.name, site?.index, predLines.join(','), succLines.join(','), foldedLine, violatedLines.join(','), nav.breakpoints, intentLines.join(','), cfg, offset, onTargetFile])
 
   return (
     <Editor

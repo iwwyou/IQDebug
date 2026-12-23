@@ -159,8 +159,9 @@ def count(solc, files):
 
 
 def quick(*texts):
-    """실행하기 전에 글에서 센 문장의 수(생성기는 문장마다 한 줄, 여덟 칸 들여쓰기로 쓴다)."""
-    return sum(len(re.findall(r"^        \S", t or "", re.M)) for t in texts)
+    """실행하기 전에 글에서 센 문장의 수(생성기는 문장마다 한 줄, 여덟 칸 들여쓰기로 쓴다). 한 줄짜리 `if (…) 문장;` 은 AST 에서 if 와 안의 문장 둘이라
+    둘로 센다(가짜 계약의 인자 갈래·fallback 의 갈래, B-2026-12-15-307)."""
+    return sum(len(re.findall(r"^        \S", t or "", re.M)) + len(re.findall(r"^        if \(.*;[ \t]*$", t or "", re.M)) for t in texts)
 
 
 # ── 견주기 ──

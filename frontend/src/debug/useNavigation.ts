@@ -16,6 +16,7 @@
 //     다른 breakpoint 를 지나야 갈 수 있는 것은 나중이다. 하나로 가면 다른 것에 갈 수 없을 때만, 그곳들로 가는 모든 길이 함께 지나는 마지막 지점에서 고르게 한다(2026-12-19).
 //   · 불린 함수의 첫 지점에서 Step Backward 는 부른 지점으로 돌아가고 호출 번호를 하나 되돌린다(Step Into 의 역).
 //   · do-while 은 본문의 첫 번째 실행에 선다 — `do B while (c);` = `B` 다음에 `while (c) B`.
+//   · 첫 위치(대상·Step Into 한 callee 모두)에서는 선언 줄을 함께 강조하고 "함수 시작 상태" 를 붙인다 — 화면 표시만(2026-12-22).
 //   · 늘 되돌리는 지점에서는 Step Forward 가 움직이지 않고 되돌림의 자리를 보인다. 누르면 그 자리로 간다.
 //   · 루프 본문 줄에는 breakpoint 를 걸 수 없다(U5). Step Over Branch 는 이번 범위에서 제외(F3).
 //
@@ -54,6 +55,8 @@ export interface NavState {
   fileKey: string
   /** 지금 보이는 파일의 breakpoint 줄. */
   breakpoints: Set<number>
+  /** 커서가 이 프레임 함수의 첫 위치인가 — 선언 줄 강조와 "함수 시작 상태" (화면 표시만, `entryMark.ts`). */
+  atEntry: boolean
   /** 노드의 표시 줄 — 지금 보이는 파일의 노드일 때만 (다른 파일 노드의 줄을 이 파일에 칠하지 않는다). */
   lineOf: (id: string | undefined) => number | undefined
   /** 지금 보이는 파일의 줄 기준 판정. */
@@ -116,6 +119,7 @@ export function useNavigation(result: AnalysisResult | undefined): NavState {
     reverts: v.reverts,
     fileKey: v.fileKey,
     breakpoints: v.breakpoints,
+    atEntry: v.atEntry,
     lineOf: (id) => {
       const n = id ? navIndex(v.activeCfg).byId.get(id) : undefined
       return n && n.display_line >= 0 && nodeFileKey(frameFileKey, n) === v.fileKey ? n.display_line : undefined

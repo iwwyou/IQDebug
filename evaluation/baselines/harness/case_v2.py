@@ -89,16 +89,23 @@ OV_PROBE_FIELD = {"time": "block.timestamp", "number": "block.number", "coinbase
 
 ENV_MOCK_SRC = """// SPDX-License-Identifier: MIT
 pragma solidity 0.8.38;
-/// 환경 mock (harness/case_v2.py). selector 별로 k = keccak(abi.encode(sel)) 라 하면 storage[k] = 놓은 word 수 n(0 = 없음),
+/// 환경 mock (harness/case_v2.py). 열쇠 k 는 먼저 keccak(msg.data)(인자까지 정한 행, B-2026-12-15-302), 거기 놓은 것이 없으면
+/// keccak(abi.encode(sel))(selector 로 고르는 옛 꼴의 행·선언 반환형의 기본 응답). storage[k] = 놓은 word 수 n(0 = 없음),
 /// storage[k + 1 + i] = 반환 word i (i < n). 반환은 word max(n, 8) 개이고 놓지 않은 word 는 1 이다
 /// (튜플 앞부분도 디코딩되게). n = 1 이면 예전 판(word 하나 + 1 일곱 개)과 같은 바이트다.
 /// (2026-12-12 B-2026-12-12-34: 튜플·struct 반환의 i 번째 word 에 값을 둔다 — DECISIONS 27-37 (4))
 contract EnvMock {
     fallback(bytes calldata) external payable returns (bytes memory) {
-        bytes32 k = keccak256(abi.encode(msg.sig));
+        bytes32 k = keccak256(msg.data);
         uint256 n;
         assembly {
             n := sload(k)
+        }
+        if (n == 0) {
+            k = keccak256(abi.encode(msg.sig));
+            assembly {
+                n := sload(k)
+            }
         }
         uint256 len = n > 8 ? n : 8;
         bytes memory out = new bytes(len * 32);
@@ -833,30 +840,87 @@ def storage_words(case, addr, idx, extra_rows=()):
     return [(s, w, n) for s, (w, n) in words.items()], unresolved, merged
 
 
+def mock_key(k):
+    """mock 의 열쇠 → ("sel", selector) | ("cd", calldata). 글 하나면 selector(옛 꼴과 선언 반환형의 기본 응답)."""
+    return ("sel", k) if isinstance(k, str) else k
+
+
+def key_text(k):
+    """기록에 적는 열쇠의 글: selector 는 예전처럼 "0x…", calldata 는 "cd:0x…"(B-2026-12-15-302)."""
+    kind, v = mock_key(k)
+    return v if kind == "sel" else "cd:" + v
+
+
 def merge_mock_words(dyn, sv):
     """(B-2026-12-14-39) 같은 selector 에 CG2 값(sv)과 기본 응답(dyn)이 둘 다 있으면 word 마다 CG2 값을 앞세우고 나머지 자리는
-    기본 응답(주소 자리 MOCK_DEFAULT_ADDRESS·동적 offset)을 둔다. 예전엔 selector 단위로 sv 가 dyn 을 통째로 덮어 나머지 자리가 1 이었다."""
-    out = dict(dyn)
-    for sel, val in sv.items():
+    기본 응답(주소 자리 MOCK_DEFAULT_ADDRESS·동적 offset)을 둔다. 예전엔 selector 단위로 sv 가 dyn 을 통째로 덮어 나머지 자리가 1 이었다.
+    (B-2026-12-15-302) sv 의 열쇠가 calldata 면 그 앞 4 바이트의 selector 의 기본 응답을 바탕으로 한다."""
+    out = {mock_key(k): v for k, v in dyn.items()}
+    for key, val in sv.items():
+        key = mock_key(key)
         words = list(val) if isinstance(val, list) else [val]
-        base = list(dyn.get(sel) or [])
+        base = list(dyn.get(key[1][:10]) or [])
         n = max(len(base), len(words))
         base += [None] * (n - len(base))
         words += [None] * (n - len(words))
-        out[sel] = [w if w is not None else b for w, b in zip(words, base)]
+        out[key] = [w if w is not None else b for w, b in zip(words, base)]
     return out
 
 
 def install_mock(anvil, addr, sel_values=None):
-    """sel_values = {selector: 반환 word 목록 또는 word 하나}. 목록의 None 자리는 기본 word 1."""
+    """sel_values = {열쇠: 반환 word 목록 또는 word 하나}. 열쇠는 selector 글(옛 꼴) 또는 ("sel"|"cd", 글). 목록의 None 자리는 기본 word 1.
+    storage 자리: selector → keccak(abi.encode(bytes4)), calldata → keccak(calldata)(EnvMock 과 같음)."""
     C.rpc(anvil.url, "anvil_setCode", [addr, env_mock_code()])
-    for sel, val in (sel_values or {}).items():
+    for key, val in (sel_values or {}).items():
+        kind, v = mock_key(key)
         words = val if isinstance(val, list) else [val]
-        k = int(X_keccak(bytes.fromhex(sel[2:]).ljust(32, b"\0")), 16)
+        k = int(X_keccak(bytes.fromhex(v[2:]).ljust(32, b"\0") if kind == "sel" else bytes.fromhex(v[2:])), 16)
         C.rpc(anvil.url, "anvil_setStorageAt", [addr, C.u256_hex(k), C.u256_hex(len(words))])
         for i, w in enumerate(words):
             C.rpc(anvil.url, "anvil_setStorageAt",
                   [addr, C.u256_hex(k + 1 + i), C.u256_hex(MOCK_DEFAULT_WORD if w is None else w)])
+
+
+# ------------------------------------------------------------------ 외부 반환 행(externals) 읽기 — 한 곳(B-2026-12-15-302)
+
+def ext_rows(case):
+    """케이스의 externals → 고른 꼴의 행 목록. 행의 형식이 바뀌면 여기만 고친다(초안: evaluation/SLOT_START_NAME_DESIGN.md 3-6, 검증 세션 2026-12-22).
+    한 행: {slot, call, receiver, receiver_address, function, selectors[(이름, selector 소문자)], returns, value, has_value, args, form}.
+      form = "selector": 옛 꼴(call.args 가 글 — 인자의 원문 — 이거나 없음). selector 로 고른다(DECISIONS 27-1 옛 판) — 이 꼴의 케이스는 예전과 같은 바이트로 돈다.
+           | "calldata": args 가 목록(빈 목록 포함). (주소, calldata) 로 고른다(27-1 새 판, 사용자 결정 2026-12-22 "그렇게하자").
+           | "unnamed":  args = null(이름 없는 지점, 사유 ireturn_unnamed). IQDebug 는 ⊤ 이고 baseline 은 기본 응답을 준다(검증 세션 B-301 회신, 27-35 의 뜻). 놓지 않고 셈만 한다.
+      값이 없는 행(has_value 거짓 — 생성기가 인자 값을 계산하지 못해 비운 행)도 놓지 않고 센다."""
+    out = []
+    for e in case.get("externals") or []:
+        call = e.get("call") or {}
+        sels = call.get("selectors") or ([(call.get("function"), call["selector"])] if call.get("selector") else [])
+        a = call.get("args", "")
+        form = "calldata" if isinstance(a, list) else "unnamed" if a is None else "selector"      # 옛 꼴의 args 는 인자의 글(str)이다
+        out.append({"slot": e.get("slot", e.get("key")), "call": call, "receiver": call.get("receiver"), "receiver_address": call.get("receiver_address"),
+                    "function": call.get("function"), "selectors": [(n, s.lower()) for n, s in sels], "returns": call.get("returns"),
+                    "value": e.get("value"), "has_value": e.get("value") is not None, "args": call.get("args"), "form": form})
+    return out
+
+
+ARG_LEAF = re.compile(r"(u?int\d*|address|bool|bytes\d*|string)")
+
+
+def ext_calldata(row, case, addr, idx):
+    """calldata 꼴 행 → 그 호출의 calldata(소문자 "0x…"). 인자가 없으면 selector 4 바이트. 인자 값이 비었거나 잎 타입이 아니면 명시 실패."""
+    if len(row["selectors"]) != 1:
+        raise Stage("H2_materialize", "cg2_args_selector", {"slot": row["slot"], "selectors": len(row["selectors"])})
+    sel, args = row["selectors"][0][1], row["args"]
+    if not args:
+        return sel
+    if any(a.get("value") is None for a in args):
+        raise Stage("H2_materialize", "cg2_arg_value_missing", {"slot": row["slot"]})
+    if any(not ARG_LEAF.fullmatch(a["type"]) for a in args):
+        raise Stage("H2_materialize", "cg2_arg_type", {"slot": row["slot"], "types": [a["type"] for a in args]})
+    vals = [_leaf_arg(a["value"], {"type": a["type"]}, case, addr, idx) for a in args]
+    rc, out, _ = C.run([C.CAST, "abi-encode", f"f({','.join(a['type'] for a in args)})", *vals])
+    if rc != 0:
+        raise Stage("H2_materialize", "cg2_args_encode", {"slot": row["slot"], "out": out[-300:]})
+    return (sel + out.strip().splitlines()[-1].strip()[2:]).lower()
 
 
 # ------------------------------------------------------------------ CG2 반환 자리·실행 중 수신자 (DECISIONS 27-37 (3)(4))
@@ -1091,16 +1155,18 @@ def call_frames(anvil, tx, overrides=None):
             inp = (fr.get("input") or "").lower()
             out.append({"type": t, "to": (fr.get("to") or "").lower() or None,
                         "sel": inp[:10] if len(inp) >= 10 and t not in ("CREATE", "CREATE2") else None,
-                        "input": inp if t in ("CREATE", "CREATE2") else None})
+                        "input": inp if t in ("CREATE", "CREATE2") else None,
+                        "data": inp if t not in ("CREATE", "CREATE2") else None})
         for c in fr.get("calls") or []:
             walk(c, False)
     walk(root, True)
     return out
 
 
-def cg2_execs(r_calls, frames, idx):
+def cg2_execs(r_calls, frames, idx, data=False):
     """(B-2026-12-14-42) structLog 의 CALL·CREATE 명령(analyze_trace `_calls`)과 callTracer 프레임을 순서로 짝지어
-    [(step, 호출 자리 FunctionCall id 또는 None, to, selector)] 를 낸다(CALL 류만). 짝이 맞지 않으면(개수·종류·주소) H3 명시 실패."""
+    [(step, 호출 자리 FunctionCall id 또는 None, to, selector)] 를 낸다(CALL 류만). 짝이 맞지 않으면(개수·종류·주소) H3 명시 실패.
+    data=True 면 다섯째 칸에 calldata(소문자)를 더한다(B-2026-12-15-302). range_exec 는 넷 칸을 그대로 쓴다."""
     if len(r_calls) != len(frames):
         raise Stage("H3_execute", "call_trace_mismatch", {"structlog": len(r_calls), "calltracer": len(frames)})
     out = []
@@ -1111,7 +1177,7 @@ def cg2_execs(r_calls, frames, idx):
         if c["op"] in ("CREATE", "CREATE2"):
             continue
         node = idx.call_at(*c["src"]) if c["src"] else None
-        out.append((c["step"], node["id"] if node else None, c["to"], f["sel"]))
+        out.append((c["step"], node["id"] if node else None, c["to"], f["sel"]) + ((f.get("data"),) if data else ()))
     return out
 
 
@@ -1615,23 +1681,29 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
     pending = []                                 # 수신자를 실행 중에 찾을 행(아래 rows 의 원소)
     rows = []                                    # (B-2026-12-14-42) CG2 행: slot·sels·pos·v·source(case|runtime)·bound·sites·site_kind
 
-    def _put(maddr, sel, pos, v, slot):
-        ws = mocks.setdefault(maddr, {}).setdefault(sel, [])
+    def _put(maddr, key, pos, v, slot):
+        ws = mocks.setdefault(maddr, {}).setdefault(key, [])
         ws.extend([None] * (pos + 1 - len(ws)))
-        if ws[pos] is not None and ws[pos] != v:
-            raise Stage("H2_materialize", "cg2_value_conflict", {"slot": slot, "receiver": maddr, "selector": sel, "word": pos})
+        if ws[pos] is not None and ws[pos] != v:      # (B-2026-12-15-302) 열쇠가 calldata 면 인자가 다른 두 행은 충돌이 아니다
+            raise Stage("H2_materialize", "cg2_value_conflict", {"slot": slot, "receiver": maddr, "selector": key[1][:10], "key": key_text(key), "word": pos})
         ws[pos] = v
+    blank = []                                   # (B-2026-12-15-302) 놓지 않는 행: 이름 없는 지점·값이 빈 행 → 호출 자리만 들고 셈
 
     given_slots = {}                             # 케이스가 준 수신자 주소 → 그 행의 slot(cg2_receiver_has_code 기록용)
-    for e in case.get("externals", []):
-        call = e.get("call") or {}
-        ra = call.get("receiver_address")
-        pos = return_word_index(idx, call.get("selectors", []), call.get("returns")) if call.get("returns") else 0
-        v = encode_value(e["value"], "", 32, case, addr, idx)
-        sels = [sel.lower() for _, sel in call.get("selectors", [])]
+    for x in ext_rows(case):
+        call, ra = x["call"], x["receiver_address"]
+        if x["form"] == "unnamed" or not x["has_value"]:
+            t_s, m_s = cg2_sites(b, idx, call) if x["function"] else (set(), set())
+            blank.append({"slot": x["slot"], "form": x["form"], "sites": t_s or m_s})
+            continue
+        pos = return_word_index(idx, x["selectors"], x["returns"]) if x["returns"] else 0
+        v = encode_value(x["value"], "", 32, case, addr, idx)
+        sels = [sel for _, sel in x["selectors"]]
+        data = ext_calldata(x, case, addr, idx) if x["form"] == "calldata" else None
+        keys = [("cd", data)] if data else [("sel", s) for s in sels]
         text_sites, member_sites = cg2_sites(b, idx, call)
-        row = {"slot": e.get("slot"), "sels": set(sels), "pos": pos, "v": v, "source": "runtime" if not ra else "case",
-               "bound": None, "sites": text_sites or member_sites, "site_kind": "text" if text_sites else "member"}
+        row = {"slot": x["slot"], "sels": set(sels), "pos": pos, "v": v, "source": "runtime" if not ra else "case",
+               "bound": None, "sites": text_sites or member_sites, "site_kind": "text" if text_sites else "member", "keys": keys, "data": data}
         rows.append(row)
         if not ra:
             if not text_sites:                   # 호출 자리를 원문으로 못 정하면 selector 로 짐작하지 않는다
@@ -1642,9 +1714,9 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
             continue
         maddr = "0x" + format(_addr_int(ra, case, addr), "040x")
         row["bound"] = maddr
-        given_slots.setdefault(maddr, []).append(e.get("slot"))
-        for sel in sels:
-            _put(maddr, sel, pos, v, e.get("slot"))
+        given_slots.setdefault(maddr, []).append(x["slot"])
+        for key in keys:
+            _put(maddr, key, pos, v, x["slot"])
     mock_code = env_mock_code().lower()
     for maddr in sorted(mocks):                  # 케이스가 준 수신자: 실행 중 찾는 쪽(아래 루프)과 같은 규칙
         if is_precompile(maddr):
@@ -1707,7 +1779,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
         # (B-0, B-2026-12-13-88) trace 는 analyze_trace 와 가스 읽기에만 쓴다 — 그 뒤 바로 놓아 다음 라운드·섭동 중에
         #   기준 trace 를 들고 있지 않는다(ve.merge 기준 trace 하나 ≈ 1.5 GiB 를 섭동 내내 들던 것, B-83)
         try:
-            frames_ct = call_frames(anvil, tx, ov) if rows else None
+            frames_ct = call_frames(anvil, tx, ov) if rows or blank else None
             tr = X.trace_call(anvil, tx, ov)
         except RuntimeError as e:
             raise Stage("H3_execute", "rpc_error", str(e)[:300])
@@ -1717,13 +1789,14 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
         base_gas = tr.get("gas")
         tr = None
         r_calls = r.pop("_calls", None)
-        execs = cg2_execs(r_calls, frames_ct, idx) if frames_ct is not None else []
+        execs = cg2_execs(r_calls, frames_ct, idx, data=True) if frames_ct is not None else []
         new = sorted({c["to"] for c in r["codeless_calls"]} - set(env_mocks))
         placed = []
         if pending:
             first = None
             for row in pending:
                 ex = [x for x in execs if x[1] in row["sites"] and x[3] in row["sels"]]
+                ex = [x for x in ex if x[4] == row["data"]] or ex if row["data"] else ex     # 인자까지 맞는 호출을 앞세움(앞 라운드의 기본 응답으로 인자가 아직 다를 수 있다)
                 if ex and (first is None or ex[0][0] < first[1][0][0]):
                     first = (row, ex)
             if first is not None:
@@ -1739,12 +1812,12 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
                 if not cg2_receiver_code_ok(anvil, to, mock_code):
                     raise Stage("H2_materialize", "cg2_receiver_has_code",
                                 {"slot": slot, "receiver": to, "receiver_source": "runtime", "is_target": to == addr.lower()})
-                placed.append((slot, sels, pos, v, to))
+                placed.append((slot, row["keys"], pos, v, to))
                 row["bound"] = to
                 pending = [p for p in pending if p is not row]
-            for slot, sels, pos, v, to in placed:
-                for sel in sorted(sels):
-                    _put(to, sel, pos, v, slot)
+            for slot, keys, pos, v, to in placed:
+                for key in sorted(keys):
+                    _put(to, key, pos, v, slot)
                 runtime_resolved.append({"slot": slot, "receiver": to, "round": rounds})
             for to in sorted({p[4] for p in placed}):
                 install_mock(anvil, to, merge_mock_words(dyn, mocks[to]))
@@ -1771,6 +1844,26 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
                 raise Stage("H2_materialize", "cg2_receiver_mismatch",
                             {"slot": row["slot"], "receiver": row["bound"], "receiver_source": row["source"],
                              "called": called, "site_kind": row["site_kind"]})
+        # (B-2026-12-15-302, 검증 세션 회신 B-301) 인자까지 정한 행이 있는 호출 자리에서 그 selector 로 나간 호출의 calldata 가
+        # 그 자리의 어느 행과도 다르면 명시 실패 — 생성기의 인자 계산과 실제 실행이 어긋났다. 기본 응답으로 조용히 넘기지 않는다.
+        keyed = collections.defaultdict(set)
+        for row in rows:
+            if row["data"]:
+                for site in row["sites"]:
+                    keyed[site].add(row["data"])
+        bad = [x for x in execs if x[1] in keyed and x[3] in {d[:10] for d in keyed[x[1]]} and x[4] not in keyed[x[1]]]
+        if bad:
+            raise Stage("H2_materialize", "cg2_args_mismatch",
+                        {"slots": sorted({str(r["slot"]) for r in rows if r["data"] and bad[0][1] in r["sites"]}), "selector": bad[0][3],
+                         "calls": len(bad), "want": sorted(keyed[bad[0][1]])[:3], "got": bad[0][4][:202]})
+    # (B-2026-12-15-302) 대역이 무엇으로 답했는가(마지막 실행): calldata 열쇠·selector 열쇠·이름 없는 지점의 기본 응답·그 밖의 기본 응답
+    answers = collections.Counter()
+    blank_sites = {s for q in blank for s in q["sites"]}
+    for x in execs if exceeded is None else []:
+        if x[2] not in env_mocks:
+            continue
+        ks = mocks.get(x[2]) or {}
+        answers["calldata" if ("cd", x[4]) in ks else "selector" if ("sel", x[3]) in ks else "unnamed_default" if x[1] in blank_sites else "default"] += 1
     push32 = r.pop("_target_push32_pcs", [])
     out.update(r)
     if exceeded is not None:
@@ -1812,7 +1905,8 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
                           "storage_ref_rows": len(srows),
                           "param_defaulted": pinfo["defaulted"], "param_unused": pinfo["unused"],
                           "immutables": imm_done, "immutable_missing": imm_missing,
-                          "cg2_mocks": {k: list(v) for k, v in mocks.items()}, "cg2_unresolved": ext_unresolved,
+                          "cg2_mocks": {k: [key_text(y) for y in v] for k, v in mocks.items()}, "cg2_unresolved": ext_unresolved,
+                          **({"cg2_blank_rows": [{"slot": q["slot"], "form": q["form"]} for q in blank], "cg2_answers": dict(answers)} if blank or any(r["data"] for r in rows) else {}),
                           "cg2_runtime_resolved": runtime_resolved,
                           "cg2_not_called": [p["slot"] for p in pending],
                           "env_mocks_default": [a for a in env_mocks if a not in mocks],

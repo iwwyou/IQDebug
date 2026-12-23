@@ -97,7 +97,8 @@ body {
 }
 .dtoolbar .ctrl-row { margin-bottom: 0; }
 /* 코드 = 좌측, 본문 행 */
-.dpanel.code { grid-column: 1; grid-row: 3; padding: 0; }
+.dpanel.code { grid-column: 1; grid-row: 3; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.code-body { flex: 1; min-height: 0; }
 /* 우측 사이드바 = 세로 3분할: Intent+Verdict(위) / Debug Input(중) / State/Locals(아래) */
 .dright {
   grid-column: 2; grid-row: 3;
@@ -236,6 +237,14 @@ body {
 .pred-line { background: rgba(240, 192, 64, 0.18); }
 /* N1: forward 분기의 다른 feasible successor — pred(노랑)와 구분되는 청록 */
 .succ-line { background: rgba(78, 201, 176, 0.16); }
+/* (2026-12-22) 첫 위치에서 함께 강조하는 선언 줄 + "함수 시작 상태" */
+.entry-decl-line { background: rgba(220, 220, 170, 0.12); border-left: 2px solid #dcdcaa; }
+.entry-decl-label { color: #dcdcaa; font-style: italic; opacity: 0.85; }
+.entry-state-note { color: #dcdcaa; font-weight: 600; }
+/* 첫 위치가 modifier 안일 때 코드 창 위에 보이는 대상 함수의 선언 줄 */
+.entry-banner { background: rgba(220, 220, 170, 0.12); border-left: 2px solid #dcdcaa; padding: 4px 8px; font-family: Consolas, 'Courier New', monospace; font-size: 13px; white-space: pre; overflow-x: auto; flex: none; }
+.entry-banner-ln { color: #858585; display: inline-block; min-width: 3.5em; }
+.entry-banner-note { color: #dcdcaa; font-style: italic; font-family: inherit; margin-top: 2px; }
 /* N2: 접어서 지나온 루프 헤더 — 점선 테두리로 "여긴 통째로 지나갔다" 표시 */
 .loop-fold-line { background: rgba(78, 201, 176, 0.08); border-left: 2px dashed #4ec9b0; }
 .violated-line { background: rgba(240, 96, 96, 0.18); }

@@ -140,6 +140,12 @@ export interface NavView {
   succCandidates: string[]
   /** Select Predecessor 후보 (같은 규칙, backward). */
   predCandidates: string[]
+  /**
+   * 커서가 이 프레임 함수의 첫 위치(firstLanding)인가 — 화면은 선언 줄을 함께 강조하고 "함수 시작 상태" 를 붙인다
+   * (2026-12-22 사용자 결정, DECISIONS 탐색 절). 설정 C 에서 계산하는 화면 출력일 뿐 설정에 칸을 더하지 않는다 —
+   * 첫 위치의 IN 이 곧 함수가 시작할 때의 상태이므로 어떤 연산으로 왔든 같다.
+   */
+  atEntry: boolean
 }
 
 export function view(ctx: NavCtx, c: Config): NavView {
@@ -167,6 +173,7 @@ export function view(ctx: NavCtx, c: Config): NavView {
     breakpoints,
     succCandidates: fc.length > 1 ? fc : [],
     predCandidates: bc.length > 1 ? bc : [],
+    atEntry: !!node && cursor === firstLanding(activeCfg),
   }
 }
 

@@ -136,10 +136,11 @@ class Fn(Cells):
                 if x["hex"] != "deployed" and int(x["hex"], 16) == old:
                     x["hex"] = f"0x{new:040x}"
             go = lambda a: f"0x{new:040x}" if int(a, 16) == old else a
-            ref["mocks"] = {go(a): {k: [new if w == old and w > 0xffff else w for w in ws] for k, ws in st.items()} for a, st in ref["mocks"].items()}
+            cdk = lambda k: k.replace(f"{old:064x}", f"{new:064x}") if k.startswith("cd:") else k      # (B-2026-12-15-302) 인자에 든 주소도 따라 바꿈
+            ref["mocks"] = {go(a): {cdk(k): [new if w == old and w > 0xffff else w for w in ws] for k, ws in st.items()} for a, st in ref["mocks"].items()}
             ref["sized"] = {go(a) for a in ref["sized"]}
             g = Fn(self.T, c, ref)
-            g.drop = {(x[0], new, x[2]) if x[0] == "mock" and x[1] == old else x for x in self.drop}
+            g.drop = {(x[0], new, x[2].replace(f"{old:064x}", f"{new:064x}")) if x[0] == "mock" and x[1] == old else x for x in self.drop}
             return g
         t = self.ints[cell]
         top = (1 << (int(re.sub(r"\D", "", t) or 256) - t.startswith("int"))) - 1
@@ -336,13 +337,19 @@ class Fn(Cells):
                 info["코드만 놓는 주소"] += 1
                 self.items.append(("mock", h, ""))
             for sel, words in sorted(st.items()):
-                if ("mock", h, sel) in self.drop:
+                key, cd = sel, None
+                if sel.startswith("cd:"):                       # (B-2026-12-15-302) 인자까지 정한 응답
+                    cd = sel[3:]
+                    sel = cd[:10]
+                if ("mock", h, key) in self.drop:
                     continue
-                self.items.append(("mock", h, sel))
+                self.items.append(("mock", h, key))
+                argv = self.cd_args(cd) if cd else None
+                info["인자로 가른 응답"] += bool(cd)
                 fs = self.T.sel.get(sel)
                 if not fs and sel in self.T.low:
                     w = list(words) or [1]
-                    out.append({"to": h, "sel": sel, "sol": self.T.low[sel], "words": w, "dyn": False})
+                    out.append({"to": h, "sel": sel, "sol": self.T.low[sel], "words": w, "dyn": False, "key": key, "cd": cd, "argv": argv})
                     info.update({"외부 함수": 1, "정한 반환값": len(w)})
                     continue
                 if not fs:
@@ -365,18 +372,35 @@ class Fn(Cells):
                     n = sum(k[1] for k in kinds)
                     w = (list(words) + [1] * n)[:n]
                 uniq = own["name"] in seen and own["contractKind"] != "library" and f["nodeType"] == "FunctionDefinition" and sum(n.get("name") == f["name"] for n in own["nodes"]) == 1
-                out.append({"to": h, "sel": sel, "sol": f"{own['name']}.{f['name']}.selector" if uniq else f"bytes4(0x{f['functionSelector']})", "words": w, "dyn": dyn})
+                out.append({"to": h, "sel": sel, "sol": f"{own['name']}.{f['name']}.selector" if uniq else f"bytes4(0x{f['functionSelector']})", "words": w, "dyn": dyn,
+                            "key": key, "cd": cd, "argv": argv})
                 info.update({"외부 함수": 1, "정한 반환값": sum(k[1] if k[0] == "static" else 1 for k in kinds)})
         info["외부 계약"] = len({x["to"] for x in out})
         return out, bare
 
-    def mocks(self, info):
-        """응답마다 vm.mockCall 한 문장."""
+    def cd_args(self, cd):
+        """(B-2026-12-15-302) calldata 열쇠 → 그 행의 인자 [(값, abi 형식)]. 행은 case_v2.ext_rows 로 읽고 calldata 는 ext_calldata 로 같은 규칙으로 만든다(읽는 곳 하나)."""
+        if not hasattr(self, "_cd"):
+            self._cd = {}
+            for r in V.ext_rows(self.c):
+                if r["form"] == "calldata" and r["has_value"]:
+                    try:
+                        self._cd.setdefault(V.ext_calldata(r, self.c, self.ref["target"], None), r)
+                    except V.Stage as e:
+                        raise Cannot("외부 반환 행의 calldata 를 만들 수 없음: " + str(e.args[:2]))
+        r = self._cd.get(cd)
+        if r is None:
+            raise Cannot("인자까지 정한 응답의 행이 케이스에 없음")
+        return [(a["value"], a["type"]) for a in r["args"]]
+
+    def mocks(self, info, me="c"):
+        """응답마다 vm.mockCall 한 문장. 인자까지 정한 응답은 abi.encodeWithSelector 에 인자를 넣는다(forge 는 더 구체적인 calldata 를 먼저 고른다, B-2026-12-15-302 1)."""
         ans, bare = self.answers(info)
         out = [y for h in bare for y in self.when([("mock", h, "")], [f'vm.etch({self.at(h)}, hex"00");'])]
         for x in ans:
             data = f"abi.encode({', '.join(self.word(w) for w in x['words'])})" if x["words"] else '""'
-            out += self.when([("mock", x["to"], x["sel"])], [f"vm.mockCall({self.at(x['to'])}, abi.encodeWithSelector({x['sol']}), {data});"])
+            args = "".join(", " + (self.lit(v, t, me) or zero(t)) for v, t in x["argv"] or [])
+            out += self.when([("mock", x["to"], x["key"])], [f"vm.mockCall({self.at(x['to'])}, abi.encodeWithSelector({x['sol']}{args}), {data});"])
         return out
 
     def arg(self, tn, path, vals, lens, me, pre, nm):
@@ -665,7 +689,7 @@ class Fn(Cells):
             body, inv = cm + first + out + ([] if self_go and not cd else pre), f"c.go{opt}({ga});" if self_go else self.noted(f"c.{fd['name']}{opt}{q['call']}")
         if q["who"]:
             self.items.append(("who",))
-        envs, mk = self.env(me), self.mocks(info)
+        envs, mk = self.env(me), self.mocks(info, me)
         s0 = self.at(self.snd)
         who = self.when([("who",)], [f"{'hoax' if val else 'vm.prank'}({s0}{', ' + s0 if 'ORIGIN' in self.ops else ''});"]) if q["who"] else []
         std = hand["도구가 찾은 값"] > 0
