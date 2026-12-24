@@ -654,6 +654,72 @@ F0 d1-c.6 재측정의 evaluate 실패 296 중 Yul 288 을 뺀 8 과 가려진 1
 케이스 판정: 생성기(`evaluation/Dataset/gen_cases.py` 436–441)는 이 ValueError 를 `engine_check.status = engine_error` 로 잡아 completeness unsupported, 까닭 `engine_error`(DECISIONS 27-17)로 둔다 — Yul(`YulUnsupported`)처럼 전용 예외로 가른 까닭 있는 미지원이 아니다.
 칸 덮기 감사(SLOT_COVERAGE_DEFINITION 8-6 의 7): 버려짐이 아니라 해석이 멈추는 자리 — `covered_by_runtime_unsupported`, 까닭 `skipped_call_storage_ref`(검증 세션 2026-12-23).
 고치는 길(코어, 사용자 결정 전에는 고치지 않음): 해석기에 "위치를 모르는 참조" 를 두어 읽기는 ⊤, 쓰기는 같은 타입 경로에 ★ 를 약하게 더한다(5층 "들어가지 않는 호출은 쓸 수 있는 이름에 ★" 과 같은 꼴). 또는 이 멈춤을 전용 예외로 바꿔 까닭 있는 미지원으로 둔다. 규모(2,653 AST 정적)는 baseline 세션이 센다 — 수가 나오면 검증 세션이 규모·대안을 붙여 사용자에게 묻는다.
+- (2026-12-24) 사용자 결정 DECISIONS 58(검증 세션 전달, "…전용 예외로 해야 하지 않을까 싶긴 한데 2번"): 뒤의 길(전용 예외)을 골랐다. 사본 IQDebug_w23 에 적용 — 세 꼴은 `Utils/Errors.SkippedCallStorageRef(why = recursion · no_body · variable)` 로 멈추고(그 밖의 같은 자리 ValueError 는 그대로), 생성기는 그 예외 타입으로 까닭 `skipped_call_storage_ref` 의 unsupported 로 가른다(engine_error 가 아님). 시험 `temp/test_literal_keys.py` [58]·`temp/test_slot_audit.py` skr·fvr. 본 저장소에는 ⑥ 병합 때 들어간다(LOG_impl I-218 이어서 96·97). 위치를 모르는 참조를 두는 앞의 길은 하지 않는다.
+
+## I124. intent 문장 식 안의 intent 전용 단어 이름을 읽지 못한다 (2026-12-24, 칸 도출 훑기 ③ 이 디버그 값 줄에서 찾음) — 알려진 문제로만 기록
+
+intent·디버그 값 줄은 렉서를 intent 모드로 만들어(`ParserHelpers.new_lexer(src, intent=True)`) `array`·`any`·`not`·`Entry` 등 intent 전용 단어 18 개를 키워드 토큰으로 읽는다. 이름 자리(`intentIdentifier`·`intentMemberName`)는 그 키워드를 이름으로도 받지만, 그 안의 코드 식 규칙(`expression` — 예: `[ … ]` 의 index 식)은 받지 않는다. 그래서 Solidity 이름이 intent 단어와 같으면 식 안에서 쓸 때 문법 오류가 난다(보기: `x[array.length - 1]`).
+
+- 디버그 값 줄(@StateVar·@Param·@GlobalVar·@IReturn 의 칸 이름 구간)은 고쳤다: 렉서가 그 머리 토큰부터 `=` 앞까지를 칸 이름 구간으로 보고 그 안의 intent 단어를 이름(Identifier)으로 읽는다(사용자 결정 2026-12-23 "응 그렇게 하고 intent 쪽은 학위논문 때 고치자", 3 차 묶음 — LOG_impl 이어서 87). 2,653 함수에서 이 꼴의 칸은 Array.remove 의 `array[array.length - 1]` 하나였다(이어서 75·76).
+- intent 문장(@During·@Post)의 같은 구멍은 고치지 않는다. 사용자 결정(2026-12-23, 검증 세션 전달): "intent 쪽도 뭐 굳이 싶긴 해 array.length 이런걸로 intent를 달진 않을 것 같긴 해서. 상용화 할 것도 아니고", "응 그렇게 바꿔서 적어줘" — 알려진 문제로만 기록하고, 학위논문 실험에서 실제로 걸리면 그때 고칠지 정한다(고칠 약속 없음).
+
+## I125. v23 칸 도출이 깊은 호출 나무에서 수십 초 걸린다 (2026-12-24, 결함 P 를 닫으며 남은 것) — 설계 변경 없이 둠(사용자 결정)
+
+결함 P(v23 칸 도출의 memo 가 거의 맞지 않아 시간·메모리가 곱으로 커짐, LOG_impl 이어서 76)를 결과를 바꾸지 않는 네 단계(P1–P4, 설계 문서 SLOT_START_NAME_DESIGN 10 절 1-1·1-2·1-3)로 줄이고 닫았다. 사용자 결정(2026-12-24 04:02 이전, 검증 세션 전달): "응 설계 변경 없이 4단계 끝나면 닫자" — 부른 곳마다 따로 걷는 설계를 바꾸는 일(파라미터 자리 요약·깊이 상한 등)은 하지 않는다.
+
+남은 시간(선정 2,653 함수, 사본 v23 P4 판, sweep 시드 0, structure() 의 칸 도출 시간 — LOG_impl 이어서 86): 중앙 0.017 초, 90% 0.189 초, 99% 1.562 초, 최대 28.1 초, 합 362.5 초. 멈춤 0(첫 판에서 메모리 부족으로 멈추던 두 함수가 끝남).
+
+큰 일곱(v23 첫 판 → P4 판, v22 — 함수마다 새 프로세스로 잰 v22 값, 이어서 76):
+- Consideration.matchAdvancedOrders: 메모리 부족으로 멈춤 → 28.1 초 (v22 0.47 초)
+- Consideration.matchOrders: 135.7 → 24.4 초 (v22 0.54)
+- Consideration.fulfillAvailableAdvancedOrders: 146.5 → 21.3 초 (v22 0.63)
+- ConsiderationInternal._fulfillAdvancedOrders: 메모리 부족으로 멈춤 → 19.4 초 (v22 0.30)
+- ConsiderationInternal._fulfillAvailableOrders: 116.3 → 13.9 초 (v22 재지 않음)
+- FlashLoanLogic.executeFlashLoan: 19.5 → 7.8 초 (v22 0.64)
+- Pool.flashLoan: 10.9 → 4.6 초 (v22 재지 않음)
+
+까닭: 맥락(callee 가 읽을 수 있는 Γ)이 실제로 다르면 다시 걷는다. memory 구조체를 많이 넘기는 코드(Seaport)는 별칭을 모르는 쓰기가 다른 memory 를 모두 바꿔(설계된 꼴 mem_top) 다시 걷는 맥락이 많다. v22 는 문맥을 가리지 않고 함수마다 몇 번씩만 훑었다.
+
+## I126. 같은 칸을 가리키는 열쇠의 글이 아직 둘로 갈릴 수 있는 꼴 — 16진 숫자 대 문자열·끝 0 바이트·한정 상수 이름 (2026-12-24, DECISIONS 57 뒤 남은 것) — 기록만
+
+DECISIONS 57(사용자 "문자열은 고치자")은 문자열 리터럴 열쇠를 풀어낸 바이트 값의 정규 글(`Utils/StringLit`: 큰따옴표, 0x20–0x7E 는 그대로, `"`·`\` 는 앞에 `\`, 나머지 바이트는 `\xNN`)로 맞췄다. 따옴표 종류·escape·이어 붙인 조각·`unicode`/`hex` 접두가 달라도 칸 이름과 해석기의 칸 찾기가 같다. 초기식이 문자열 리터럴인 상수 이름(상속 줄의 상태 상수와 파일 수준 상수, 맨 이름 `P` 만)도 그 정규 글로 바꾼다 — `a[P]`(P = 'P')와 `a["P"]` 가 칸 하나다. 시험 `temp/test_literal_keys.py` [57 A–D](A 는 forge 실측, D 는 칸 이름을 그대로 입력 줄로 다시 넣는 되읽기).
+
+남은 꼴(정규 글로 맞추지 않는다 — 같은 칸인데 칸 이름이 다를 수 있다):
+- 16진 숫자 대 문자열: bytesN 열쇠 mapping 에서 `m[0x6100…00]`(숫자)과 `m["a"]`(문자열)은 같은 bytes32 값이지만 글이 다르다.
+- 끝 0 바이트: bytesN 열쇠에서 `"a"` 와 `"a\x00"` 은 같은 bytes32 값이지만 정규 글은 적힌 바이트를 그대로 두어 다르다.
+- 한정 상수 이름: `Lib.POOL`·`C.POOL` 처럼 이름 앞에 라이브러리·컨트랙트가 붙은 상수는 리터럴로 바꾸지 않는다(StartFlow 는 맨 이름 식별자만 상수 표 `const_literal` 에서 찾는다, 사본 `Analyzer/StartFlow.py` 401–404·`engine_api.py` 5034–5047). 초기식이 리터럴이 아닌 상수(`bytes32("P")` 등)도 그대로 이름이다.
+
+규모(선정 2,653 함수, 사본 v23 의 57·58 적용 판 sweep `IQDebug_w23_aux/sweep3/out_f57`, 셈 `IQDebug_w23_aux/sweep3/count_samecell.py`, 출력 `samecell_f57.txt`): 같은 함수에서 열쇠 하나만 다르고 나머지 경로가 같은 칸 짝 가운데 값이 같다고 확정되는 짝(둘 다 리터럴이고 bytes32 값이 같음) 0, 한쪽이 리터럴이고 다른 쪽이 상수 이름(대문자 이름·`Lib.NAME`)인 후보 짝 0. 셈 스크립트는 가짜 행으로 확정 2·후보 1 을 잡는 것을 확인했다(이어서 97).
+셈의 한계: sweep 행에는 읽는 칸만 있다. 한 함수 안에서 한쪽 글로 쓰고 다른 글로 읽는 꼴은 칸이 하나만 생겨 이 셈에 잡히지 않는다.
+처리: 검증 세션 67 절("0 이면 KNOWN_ISSUES 에 적고 둡니다")에 따라 기록만 한다. 실험 데이터에서 이 꼴이 나오면 그때 다시 본다.
+
+## I127. 이름 없는 외부 반환값 지점에는 입력 칸이 없다 — 설계 3 절 3 의 (+) 상수 항목을 만들지 않음 (2026-12-24) — 한계(사용자 결정)
+
+설계(SLOT_START_NAME_DESIGN 3 절 3)는 이름 없는 외부 반환값 지점(받는 쪽·인자 가운데 시작 식 하나로 적을 수 없는 자리가 있는 호출, 틀 `oracle.getPrice(<?>)`)에도 사용자가 상수만 넣은 항목(`oracle.getPrice(0xA1)`)을 더해, 실행 때 그 자리의 값이 항목의 상수와 같으면 그 값을 쓰게 했다(구체 키 칸 I33 과 같은 규칙). v23 구현은 그 항목을 만들지 않는다. 이름 없는 지점은 화면에 `DebugSlot(kind="IReturn", unnamed=True, key=틀)` 로만 보이고 입력 칸이 없다. 실행은 그 지점의 반환값을 모름(⊤)으로 둔다. 이름 없는 칸에 값을 넣으면 오류(Diagnostic)로 거부한다(LOG_impl I-218 이어서 101).
+
+사용자 결정(2026-12-24, 검증 세션 전달 — VERIFY_I 74·75 절): "응 그렇게 숫자랑 까닭 적고 한계로 하자". 처리: 한계. 설계 메모는 `IQDebug_w23_aux/PLUS_ITEM_DESIGN.md` 에 남긴다(구현하지 않음 — 7 절에 검증 조건 셋).
+
+규모(선정 2,653 함수, 사본 v23 의 A 묶음 판 sweep `IQDebug_w23_aux/sweep3/out_A`, 셈 `IQDebug_w23_aux/sweep3/count_unnamed.py`, 출력 `sweep3/unnamed_A.txt` — 엔진 없이 sweep 행만 읽음):
+- 이름 없는 IReturn 칸이 있는 함수 139 / 2,653.
+- 이름 없는 IReturn 칸 391 / 모든 IReturn 칸 1,528.
+- 호출 자리로 세면(함수마다 호출 글로 묶고 그 글의 자리 수 ireturnSites 를 더함 — 칸이 글로 묶이는 방식에 덜 기댐): 이름 없는 자리 322 / 모든 IReturn 자리 1,167(호출 글로는 280 / 1,106).
+- 까닭(이름 없는 자리/꼴, 칸 수 — 칸 하나에 까닭이 여럿이면 각각 셈, 합 445): 받는 쪽이 ★(시작 식으로 적을 수 없는 값) 180, 첫 인자가 ★ 126, 반복마다 바뀜(받는 쪽 43·인자 46) 89, 시작 식이 둘 이상(받는 쪽 41·인자 9) 50. 까닭별 함수 수는 받는 쪽 ★ 90, 첫 인자 ★ 46, 반복(받는 쪽 25·첫 인자 25 등), 둘 이상(받는 쪽 23 등).
+- 섞인 호출 글(같은 칸에 다른 틀) 0.
+
+이 수는 ⑥ 의 마지막 엔진으로 다시 센다(DECISIONS 65 와 같은 뜻). (라) 넓힘(내부 함수가 돌려준 memory 를 따라감)과 파일 수준 struct·enum 고침(LOG_impl I-218 이어서 114)은 ★ 를 이름으로 바꾸기만 하므로 이름 없는 호출 자리 수는 늘지 않는 쪽이다. 그러나 이름 없는 칸 수는 늘 수도 있다 — 칸은 호출 글로 묶이므로, 한 틀의 자리 가운데 일부가 이름(인자 등)을 더 얻으면 이름 없는 칸 하나가 둘로 갈린다(FlashLoanLogic.executeFlashLoan 의 balanceOf 꼴, 이어서 113). 그래서 칸 수와 호출 자리 수를 함께 낸다.
+
+## I128. 자유 함수(파일 수준 function)와 파일 수준 `using … for … global` 은 분석이 명시적으로 멈춘다 (2026-12-24, 검증 77 절 같은 뿌리 물음에서 확인) — 명시적 미지원, 실험 뒤 고침(사용자 결정)
+
+지금 동작: 소스에 자유 함수(`function addOne(uint256 v) pure returns (uint256) { … }` 처럼 컨트랙트 밖의 함수)나 파일 수준 `using L for T global;` 이 있으면 줄 문맥 판정(`Analyzer/ContractAnalyzer.py` — 감싸는 컨트랙트를 찾지 못함)에서 `ValueError: Contract context not found` 로 멈추고, 파일 전체의 분석이 `IncrementalSurgeryError` 로 반영되지 않는다. 조용히 넘어가거나 틀린 칸을 내지 않는다. 시험 `temp/test_file_level.py` [멈춤] 두 줄(사본 v23, LOG_impl I-218 이어서 116)이 이 동작을 고정한다.
+
+데이터셋: 선정 415 파일 폐포의 정규화 소스(norm_sources 2,387 파일)에 자유 함수 0, 파일 수준 using global 0 — 구현 세션 셈(이어서 116)과 검증 세션의 따로 센 수(VERIFY_I 78 절)가 같다. 실험 결과에는 영향이 없다.
+
+고칠 자리와 규모(이어서 116 의 2 (나)(다), 코드 읽기):
+- 자유 함수: 줄 문맥(컨트랙트 문맥을 요구하는 자리 17 곳), 자유 함수를 담을 자리(합성 컨테이너)와 CFG, 맨 이름 호출의 대상 풀기(engine_api `candidates`·`Analyzer/IndexDeps.dispatch_overloads`·해석기 쪽 호출 풀기), 의존 단위(`Dependencies/registry.py` 가 파일 수준 struct 를 싣는 꼴로 자유 함수도). 어림 반나절–1 일 + 시험. 코어(visitor·Interpreter)를 건드린다.
+- 파일 수준 using global: 줄 문맥 풀기, 전역 using 표에 싣고 그 타입을 쓰는 모든 컨트랙트의 using 찾기에 더함(using 표를 읽는 곳: `Utils/CFG.py` 37·`ContractAnalyzer` 13·`engine_api` 4·`Evaluation` 3·`Engine` 2·`IndexDeps` 2·`registry` 2). `using {f} for T` 꼴은 자유 함수 지원에 기댄다. 어림 2–3 시간 + 시험. 코어 포함.
+- 주의: 파일 수준 using 을 고칠 때 `ContractAnalyzer.process_using_directive` 의 "컨트랙트 밖 using 은 무시" 갈래(`if not contract_cfg: return`)를 함께 고친다. 줄 문맥만 풀면 그 갈래에 닿아 using 이 조용히 버려진다.
+
+처리: 사용자 결정(2026-12-24 15:13 뒤, 검증 세션 전달 — VERIFY_I 79 절) "1. 실험 뒤에 고치는 걸로 하자" — 물음 "이 두 가지를 실험 뒤에 고치는 것으로 정해도 될까요?"(지금 고치기 = 코어 승인·반나절–1 일 + 2–3 시간, 실험 뒤 고치기 = 지금은 명시적 미지원으로 적고 실험 뒤 화면 작업과 함께). 지금은 명시적 미지원으로 두고 실험 뒤 고친다.
 
 ## 해결됨
 

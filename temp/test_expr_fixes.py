@@ -33,13 +33,19 @@ def I(v):
     return {"t": "interval", "lo": str(v), "hi": str(v)}
 
 
-def exit_state(src, inp, contract="C", func="f"):
+def exit_state(src, inp, contract="C", func="f", with_diag=False):
     with contextlib.redirect_stdout(io.StringIO()):
         s = engine_api.EngineSession()
         s.analyze(slice_solidity(src), contract=contract, func=func)
-        ev = s.evaluate(inp, contract=contract, func=func)
+        # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가·다 28) 칸이 아니게 된 입력만 뺀다 — 읽지 않는 파라미터 a·b(DECISIONS 55),
+        #   쓰기만 하는 total·done·r(56). 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다.
+        ev = s.evaluate({k: v for k, v in inp.items() if not (k in {"a", "b", "total", "done", "r"} and s.match_slot(k) is None)},
+                        contract=contract, func=func)
     ex = next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit)
-    return {k: str(v) for k, v in ex.state.items()}
+    out = {k: str(v) for k, v in ex.state.items()}
+    if with_diag:                               # (2026-12-23) 오류 진단(입력 거부 등)도 함께
+        return out, [str(d.message)[:160] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
+    return out
 
 
 def W(body):
@@ -105,9 +111,10 @@ def test_address_literal():
     except Exception as e:                                       # noqa: BLE001
         check("분기 합류(주소 ⊔ 주소) — 예외 없음", False, e)
     # (2026-12-16, LOG_impl I-155 안 B) 빈 msg.sender = ⊤ → 두 갈래. 화면이 미리 채우는 101(예전 빈칸 기본값)을 주면 리터럴과 다른 주소라 거짓.
-    st = exit_state(W("if (msg.sender == %s) {\n    total = 1;\n}" % LIT), {**U, "msg.sender": {"t": "address", "id": 101}})
+    # (v23 사본, 검증 승인 2026-12-23) total 을 한 갈래에서만 쓰면 다른 갈래는 진입 값 = ⊤(56) — 지역 y(0 시작)를 거쳐 같은 비교 판정을 본다
+    st = exit_state(W("uint256 y = 0;\nif (msg.sender == %s) {\n    y = 1;\n}\ntotal = y;" % LIT), {**U, "msg.sender": {"t": "address", "id": 101}})
     check("msg.sender(기호 주소 101) == 리터럴 → 거짓", st["total"] == "[0,0]", st["total"])
-    st = exit_state(W("if (msg.sender == %s) {\n    total = 1;\n}" % LIT), U)
+    st = exit_state(W("uint256 y = 0;\nif (msg.sender == %s) {\n    y = 1;\n}\ntotal = y;" % LIT), U)
     check("빈 msg.sender(⊤) == 리터럴 → 두 갈래", st["total"] == "[0,1]", st["total"])
     st = exit_state(W("bal[%s] = 5;\ntotal = bal[%s];" % (LIT, LIT)), U)
     check("mapping 키 쓰기 → 같은 리터럴로 읽기", st["total"] == "[5,5]", st["total"])
@@ -184,12 +191,15 @@ def test_paren_ireturn():
         s = engine_api.EngineSession()
         st = s.analyze(slice_solidity(PAREN_SRC), contract="C", func="f")
     keys = sorted(d.key for d in st.debug_slots if d.kind == "IReturn")
-    check("IReturn 칸 = ['x.f()', 'y.g()']", keys == ["x.f()", "y.g()"], keys)
+    # (2026-12-23, v23 설계 3 절 1 — 검증 13 절 6) 칸 이름에 인자가 든다: 소스의 x.f(address(this)) 그대로. 옛 기대 ['x.f()', 'y.g()']
+    check("IReturn 칸 = ['x.f(address(this))', 'y.g()']", keys == ["x.f(address(this))", "y.g()"], keys)
     inp = {d.key: ({"t": "address", "id": 65537 + i} if d.valueKind == "address" else I(0)) for i, d in enumerate(st.debug_slots)}
-    inp.update({"x.f()": I(10), "y.g()": I(5), "r": I(0)})
+    inp.update({"x.f(address(this))": I(10), "y.g()": I(5), "r": I(0)})
     try:
-        st2 = exit_state(PAREN_SRC, inp)
+        st2, diag2 = exit_state(PAREN_SRC, inp, with_diag=True)
         check("(10 * 3) / 5 = 6", st2.get("r") == "[6,6]", st2.get("r"))
+        # (2026-12-23 검증 13 절 6) 옛 키를 넣으면 엔진이 "이 함수의 디버그 슬롯이 아니다" 로 거부하고 r = 0 이 됐다 — 진단을 보지 않았다
+        check("입력 오류 진단 0", not diag2, diag2)
     except Exception as e:                      # noqa: BLE001
         check("(10 * 3) / 5 = 6", False, "%s: %s" % (type(e).__name__, e))
 

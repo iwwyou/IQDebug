@@ -83,6 +83,7 @@ if __name__ == "__main__":
     src2 = """// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.21;
 contract D {
+    uint256 constant Y = 7;
     uint256 immutable X = 5;
     constructor() {
         X = 6;
@@ -92,7 +93,8 @@ contract D {
     u2 = SP.compile_unit({"D.sol": src2}, SP.SOLC_DIR / "solc-0.8.38.exe")
     assert u2.out is not None and u2.err is None, u2.err
     a2 = AC.Ast(u2.out, {"D.sol": src2.encode()})
-    check("생성자에서 다시 대입하는 immutable 은 값이 없다(0.8.21+)", "X" not in AC.contract_constants(a2, a2.contracts["D"][0]))
+    cs2 = AC.contract_constants(a2, a2.contracts["D"][0])   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다(상수 Y 로 모음이 채워졌음을 본다)
+    check("생성자에서 다시 대입하는 immutable 은 값이 없다(0.8.21+)", "X" not in cs2 and cs2.get("Y") == 7, cs2)
     check("선언 값 없는 immutable 은 값이 없다", "NO_INIT" not in c, c.get("NO_INIT"))
 
     print("[mapping(string ⇒ …) 키 slot]")

@@ -16,6 +16,12 @@ V = {"a": 7, "b": 2, "c": 5}
 OPS = [("+", 11), ("-", 11), ("*", 12), ("/", 12), ("&", 9), ("|", 7), ("^", 8), ("<<", 10), ("**", 13)]
 
 
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 15) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(읽지 않는 파라미터 DECISIONS 55)이고
+    엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다. (값 종류 검사의 함수는 a·h·i 를 읽게 했다 —
+    읽지 않으면 칸이 아니라서 종류가 아니라 "칸 아님" 으로 거부된다.)"""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
 def value(t):
     """식 나무의 값(uint256) — 되돌림이면 None."""
     if isinstance(t, str):
@@ -52,6 +58,20 @@ def tree(rnd, d):
     return (rnd.choice(OPS)[0], tree(rnd, d - 1), tree(rnd, d - 1))
 
 
+def _const_tilde(t):
+    """(2026-12-24, 상수식 접기 VERIFY_I §81) 변수가 없는 식에 붙은 `~`(`~3`) — Solidity 에서 int_const -4 라 uint256 자리에 쓸 수 없다(컴파일 오류).
+    엔진은 이제 리터럴끼리를 solc 처럼 접어 -4 로 적으므로, 컴파일되지 않는 이 꼴은 만들지 않는다(예전 판은 uint256 의 ~3 으로 계산해 통과했다)."""
+    if isinstance(t, str):
+        return False
+    if len(t) == 2:
+        return not _has_var(t[1]) or _const_tilde(t[1])
+    return any(_const_tilde(x) for x in t[1:])
+
+
+def _has_var(t):
+    return t in V if isinstance(t, str) else any(_has_var(x) for x in t[1:])
+
+
 def session(src):
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         s = engine_api.EngineSession()
@@ -65,7 +85,7 @@ def main():
     done = 0
     while done < 160:
         t = tree(rnd, 3)
-        if isinstance(t, str) or value(t) is None:
+        if isinstance(t, str) or value(t) is None or _const_tilde(t):
             continue
         shape = list(SHAPE)[done % 4]
         if shape == "지역" and any(ch in text(t) for ch in "?~"):      # 지역변수의 초기화식이 삼항·단항이면 바꿔 쓸 이름을 주지 않는다(SLOT_RULES 2.3)
@@ -82,13 +102,13 @@ def main():
             s, st = session(src)
             ks = [d.entryKey or d.key for d in st.debug_slots if d.key.startswith("m[")]
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                ev = s.evaluate({**{k: iv(v) for k, v in V.items()}, **{k: iv(7777) for k in ks}}, contract="C", func="f")
+                ev = s.evaluate(_v23_drop(s, {**{k: iv(v) for k, v in V.items()}, **{k: iv(7777) for k in ks}}, {"a", "b", "c"}), contract="C", func="f")
             x = next(q for q in ev.cfg.nodes if q.id == ev.cfg.exit).state or {}
             if len(ks) != 1 or x.get("out") != "[7777,7777]" or ev.diagnostics:
                 bad.append((shape, text(t), "칸", ks, "out", x.get("out"), [d.message[:120] for d in ev.diagnostics]))
         except Exception as e:                           # noqa: BLE001
             bad.append((shape, text(t), type(e).__name__, str(e)[:160]))
-    src = ("contract C {\n    enum M {\n        Off,\n        On\n    }\n    uint256 out;\n    M mode;\n    function f(uint256 u, int8 i, bool b, address a, bytes4 h, string memory s) public {\n        if (b && mode == M.On) {\n            out = u;\n        }\n    }\n}\n")
+    src = ("contract C {\n    enum M {\n        Off,\n        On\n    }\n    uint256 out;\n    M mode;\n    function f(uint256 u, int8 i, bool b, address a, bytes4 h, string memory s) public {\n        if (b && mode == M.On && a != address(0) && h != bytes4(0) && i != 0) {\n            out = u;\n        }\n    }\n}\n")
     OK = {"u": [iv(3), {"t": "interval", "lo": "", "hi": ""}, {"t": "none"}], "b": [{"t": "bool", "v": x} for x in ("true", "false", "any", "")], "a": [{"t": "address", "id": 5}, {"t": "address", "id": "0xA1"}, {"t": "address", "id": ""}],
           "h": [{"t": "bytes", "hex": "0x01020304"}, {"t": "bytes", "hex": ""}], "mode": [{"t": "enum", "v": "On"}, {"t": "enum", "v": "M.Off"}, {"t": "enum", "v": ""}]}
     NO = {"u": [{"t": "bool", "v": "true"}, {"t": "addr", "id": 5}, {"t": "address", "id": 5}, {}], "b": [{"t": "bool", "v": "True"}, {"t": "bool", "v": "1"}, iv(1)], "a": [iv(5), {"t": "enum", "v": "On"}],

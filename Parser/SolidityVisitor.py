@@ -309,6 +309,11 @@ class SolidityVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by SolidityParser#IReturnPatternKey.
+    def visitIReturnPatternKey(self, ctx:SolidityParser.IReturnPatternKeyContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by SolidityParser#IReturnPatternA.
     def visitIReturnPatternA(self, ctx:SolidityParser.IReturnPatternAContext):
         return self.visitChildren(ctx)
@@ -316,6 +321,11 @@ class SolidityVisitor(ParseTreeVisitor):
 
     # Visit a parse tree produced by SolidityParser#IReturnPatternB.
     def visitIReturnPatternB(self, ctx:SolidityParser.IReturnPatternBContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by SolidityParser#ireturnArgs.
+    def visitIreturnArgs(self, ctx:SolidityParser.IreturnArgsContext):
         return self.visitChildren(ctx)
 
 

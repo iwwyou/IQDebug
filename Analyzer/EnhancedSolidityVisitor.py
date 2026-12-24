@@ -1070,14 +1070,33 @@ class EnhancedSolidityVisitor(SolidityVisitor):
                 result.append(("index", int(acc.numberLiteral().getText())))
         return tuple(result)
 
+    def visitIReturnPatternKey(self, ctx):
+        # (v23, 2026-12-23 검증 — 결함 B (나)) hex"…" = 엔진이 지은 호출 부분 키의 UTF-8 바이트. 그대로 registry 에 넣는다(쪼개지 않는다)
+        txt = ctx.HexString().getText()
+        body = txt[4:-1].replace("_", "")
+        call_key = bytes.fromhex(body).decode("utf-8")
+        access_chain = self._parse_ireturn_access_chain(ctx.ireturnAccessChain())
+        value = self._parse_debug_value(ctx.debugValue())
+        self.contract_analyzer.process_ireturn_v23(call_key, access_chain, value)
+        return None
+
     def visitIReturnPatternA(self, ctx):
         # (2026-11-27) 수신자 = 경로 원문(`token`, `s.token`, `pools[pid]`) — 키 규칙은 Interpreter/Semantics/IReturnKey.py
         receiver = ctx.varRef().getText()
         func_name = ctx.intentMemberName().getText()
         access_chain = self._parse_ireturn_access_chain(ctx.ireturnAccessChain())
         value = self._parse_debug_value(ctx.debugValue())
-        self.contract_analyzer.process_ireturn_key(receiver, None, func_name, access_chain, value)
+        self.contract_analyzer.process_ireturn_key(receiver, None, func_name, access_chain, value,
+                                                   args=self._ireturn_args(ctx))
         return None
+
+    @staticmethod
+    def _ireturn_args(ctx):
+        """(v23, 설계 3 절 5) 인자 목록 글(공백 없음, 쉼표로 이음) | None(인자 목록 없음 — 옛 키 `f()`)."""
+        a = ctx.ireturnArgs()
+        if a is None:
+            return None
+        return ",".join(x.getText() for x in a.expression())
 
     def visitIReturnPatternB(self, ctx):
         # (2026-11-27) 수신자 = 캐스트 `IFace(경로)` 또는 `IFace()`(이름 붙지 않는 그 인터페이스 호출 전부)
@@ -1087,7 +1106,7 @@ class EnhancedSolidityVisitor(SolidityVisitor):
         access_chain = self._parse_ireturn_access_chain(ctx.ireturnAccessChain())
         value = self._parse_debug_value(ctx.debugValue())
         self.contract_analyzer.process_ireturn_key(f"{interface_name}({inner})", interface_name,
-                                                   func_name, access_chain, value)
+                                                   func_name, access_chain, value, args=self._ireturn_args(ctx))
         return None
 
     # Visit a parse tree produced by SolidityParser#duringIntent.
@@ -2659,6 +2678,10 @@ class EnhancedSolidityVisitor(SolidityVisitor):
         # 그 외 문자열 리터럴 등
         else:
             result_expr.expr_type = 'string'  # 문자열 또는 기타 리터럴 값
+            # (DECISIONS 57, LOG_impl I-218 이어서 96) 문자열·hex·unicode 리터럴의 글 = 풀어낸 바이트의 정규 글 — 같은 값의 리터럴은 같은 열쇠·같은 이름
+            #   (`'a'`·`"\x61"`·`"a" "b"`·`unicode"a"`·`hex"61"`). 예전엔 소스 글 그대로라 글자마다 다른 칸이었다
+            from Utils.StringLit import normalize as _lit_norm
+            result_expr.literal = _lit_norm(literal_value)
 
         return result_expr
 

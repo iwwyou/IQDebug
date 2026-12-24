@@ -20,7 +20,7 @@ contract Ov {
     }
 
     function put(address who, uint256 a) public {
-        total = total + a + 1;
+        total = total + a + (who == address(0) ? 0 : 1);   // (v23 사본, 검증 승인 2026-12-23) who 를 읽게 — 읽지 않으면 칸이 아니라(DECISIONS 55) 두 overload 의 Param 칸이 같아져 잘못 고른 것을 못 잡는다
     }
 
     function plain(uint256 x) public {

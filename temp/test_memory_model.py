@@ -12,6 +12,12 @@ import engine_api
 SRC = (pathlib.Path(__file__).parent / "memory_model" / "MemCases.sol").read_text(encoding="utf-8")
 
 
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(쓰기만 하는 자리 DECISIONS 56·
+    읽지 않는 파라미터 55)이고 엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다."""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
+
 def iv(lo, hi=None):
     return {"t": "interval", "lo": str(lo), "hi": str(lo if hi is None else hi)}
 
@@ -43,7 +49,7 @@ def run(func, vals):
         s = engine_api.EngineSession()
         s.analyze_source(SRC)
         s.structure(contract="MemCases", func=func)
-        ev = s.evaluate(vals, contract="MemCases", func=func)
+        ev = s.evaluate(_v23_drop(s, vals, {"i"}), contract="MemCases", func=func)
     errs = [d.message for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
     ex = next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit)
     return ex.state, errs

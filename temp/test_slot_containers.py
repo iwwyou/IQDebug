@@ -9,12 +9,14 @@ import engine_api
 
 SRC = (pathlib.Path(__file__).parent / "slot_containers" / "Slots.sol").read_text(encoding="utf-8")
 # 함수 → (상태변수 칸 집합(정확히), arrayElements 가 있어야 하는 칸)
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 17) r·ok 는 쓰기만 해 칸이 아니다(DECISIONS 56). ptr2 는 c 를 cfgs[id + 1] 로 다시 묶은 뒤
+#   읽으므로 실제로 읽는 칸은 cfgs[id + 1].amount 하나다(55 1층 — 옛 판은 두 후보를 모두 넣었다).
 CASES = {
-    "hasRole": ({"roles[role].bearer[op]", "ok"}, set()),
-    "ptr": ({"r", "cfgs[id].key", "cfgs[id].amount", "m[cfgs[id].key]"}, set()),
-    "ptr2": ({"r", "cfgs[id].amount", "cfgs[id + 1].amount"}, set()),
-    "ptrArg": ({"r", "cfgs[id].amount"}, set()),
-    "listLen": ({"r", "lists[a]", "accts[a].assets"}, {"lists[a]", "accts[a].assets"}),
+    "hasRole": ({"roles[role].bearer[op]"}, set()),
+    "ptr": ({"cfgs[id].key", "cfgs[id].amount", "m[cfgs[id].key]"}, set()),
+    "ptr2": ({"cfgs[id + 1].amount"}, set()),
+    "ptrArg": ({"cfgs[id].amount"}, set()),
+    "listLen": ({"lists[a]", "accts[a].assets"}, {"lists[a]", "accts[a].assets"}),
 }
 bad = 0
 for fn, (want, with_elems) in CASES.items():

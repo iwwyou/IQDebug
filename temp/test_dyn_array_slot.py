@@ -159,6 +159,12 @@ contract X {
         c += 1;
         mv[c] = v;
     }
+    function qD(uint256 j, uint256 k, uint256 v) external {
+        qs[j + 1].m[k] = v;
+    }
+    function qDm(uint256 j, uint256 v) external {
+        values[j - 1] = v;
+    }
 }
 """
 iv = lambda x: {"t": "interval", "lo": str(x), "hi": str(x)}
@@ -166,7 +172,8 @@ PARAMS = {"a4": ["uint256", "uint256"], "two": ["uint256"], "st": ["uint256"], "
           "ml": ["uint256"], "fx": ["uint256"], "ne": ["uint256", "uint256"], "neLit": ["uint256"], "neW": ["uint256", "uint256"],
           "pl": ["uint256[]"], "qR": ["uint256", "uint256"], "qW": ["uint256", "uint256", "uint256"],
           "luW": ["uint256", "uint256"], "mvW": ["uint256", "uint256"], "sR": ["uint256"], "sW": ["uint256", "uint256"],
-          "sM": ["uint256", "uint256"], "rw": ["uint256", "uint256"], "stIdx": []}
+          "sM": ["uint256", "uint256"], "rw": ["uint256", "uint256"], "stIdx": [],
+          "qD": ["uint256", "uint256", "uint256"], "qDm": ["uint256", "uint256"]}
 
 
 def session(func):
@@ -192,6 +199,25 @@ def run(func, iq):
 
 
 _AST = None
+
+
+def gen_b0(func):
+    """(④, LOG_impl I-218 이어서 95) 생성기 기준점 B0 케이스(base_point.build_case) — 엔진 슬롯·AST 걸음 위에서. 반환 (몸통, invalid)."""
+    import base_point as BPm
+    gen_c0(func)
+    fd = next(n for n in _AST.nodes.values() if n.get("nodeType") == "FunctionDefinition" and n.get("name") == func)
+    w = AC.Walk(_AST, fd, _AST.contracts["X"][0])
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        s = session(func)
+        st = s.structure(contract="X", func=func)
+    names = [p.get("name") for p in fd.get("parameters", {}).get("parameters", [])]
+    finfo = {"params": [{"name": n, "type": t} for n, t in zip(names, PARAMS.get(func, []))],
+             "contract": "X", "name": func, "sig": "%s(%s)" % (func, ",".join(PARAMS.get(func, [])))}
+    kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, "X"), "index_kind": s._index_kind_of,
+          "env_reads": w.env_reads, "value_transfers": w.value_transfers,
+          "write_paths": (w.pure_write_paths, w.read_paths), "key_resolved": w.key_resolved}
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return BPm.build_case(finfo, st.debug_slots, kw, w)
 
 
 def gen_c0(func):
@@ -271,23 +297,29 @@ if __name__ == "__main__":
     sl = slots("qR")
     check("qR (qs[i].m[k] — 원소 안 mapping, 옮길 수 있음): 예전 원소 칸", "qs[i].m[k]" in sl and sl["qs[i].m[k]"].containerKind == "array", sorted(sl))
     sl = slots("qW")
-    q = sl.get("qs")
-    check("qW (callee 지역 qs[jj].m[k] = v): 전체 칸 qs, 원소 형식 없음", q is not None and getattr(q, "arrayElements", None) is None
-          and "배열 원소 안에 mapping" in (q.varModeReason or ""), (sorted(sl), getattr(q, "varModeReason", None)))
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 18) 바뀐 이름을 따라 적는다(DECISIONS 55 1층) — 옛 판은 jj 를 옮기지 못해 전체 칸 qs 였다
+    check("qW (callee 지역 jj = j + 1 로 qs[jj].m[k] = v): 원소 칸 qs[j + 1].m[k], 전체 칸 qs 없음",
+          "qs[j + 1].m[k]" in sl and sl["qs[j + 1].m[k]"].containerKind == "array" and "qs" not in sl, sorted(sl))
     sl = slots("luW")
-    check("luW (lu[c][0] = v, c = callee 지역 — 앞부분 못 옮김): 전체 칸 lu", "lu" in sl and sl["lu"].valueKind == "array", sorted(sl))
+    # (v23 사본, 검증 승인 2026-12-23) c = c0 + 1 을 따라 배열 칸 lu[c0 + 1](DECISIONS 55 1층) — 옛 판은 전체 칸 lu
+    check("luW (lu[c][0] = v, c = callee 지역 c0 + 1): 배열 칸 lu[c0 + 1], 전체 칸 lu 없음",
+          "lu[c0 + 1]" in sl and sl["lu[c0 + 1]"].valueKind == "array" and "lu" not in sl, sorted(sl))
     sl = slots("mvW")
-    check("mvW (mv[c] = v — mapping 만): 칸 없음(기존 값을 읽지 않는다)", not any(k.startswith("mv") for k in sl), sorted(sl))
+    check("mvW (mv[c] = v — mapping 만): 칸 없음(기존 값을 읽지 않는다)", not any(k.startswith("mv") for k in sl) and "c0" in sl and "v" in sl, sorted(sl))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
     sl = slots("rw")
     check("rw (lu[c][0] = v, c = k + 1 — 앞부분을 진입 시점 식으로 바꿔 적을 수 있음): 동등 라벨의 배열 칸 lu[k + 1], 전체 칸 lu 없음",
           any(k.replace(" ", "") == "lu[k+1]" and v.valueKind == "array" for k, v in sl.items()) and "lu" not in sl, sorted(sl))
     print("[옮길 수 없는 위치에 묶인 storage 파라미터(I-29)]")
     sl = slots("sR")
-    check("sR (_sh(lu[c]) 가 arr[0] 을 읽음, c = callee 지역): 전체 칸 lu", "lu" in sl and sl["lu"].valueKind == "array", sorted(sl))
+    # (v23 사본, 검증 승인 2026-12-23) c = k + 1 을 따라 배열 칸 lu[k + 1](DECISIONS 55 1층) — 옛 판은 전체 칸 lu
+    check("sR (_sh(lu[c]) 가 arr[0] 을 읽음, c = callee 지역 k + 1): 배열 칸 lu[k + 1], 전체 칸 lu 없음",
+          "lu[k + 1]" in sl and sl["lu[k + 1]"].valueKind == "array" and "lu" not in sl, sorted(sl))
     sl = slots("sW")
-    check("sW (_shw(lu[c], v) 가 arr[0] = v — 동적 배열을 지나는 순수 대입): 전체 칸 lu", "lu" in sl, sorted(sl))
+    # (v23 사본, 검증 승인 2026-12-23) 동적 배열을 지나는 순수 대입은 길이를 읽는다 — 그 배열 칸이 lu[k + 1](DECISIONS 55 1층)
+    check("sW (_shw(lu[c], v) 가 arr[0] = v — 동적 배열을 지나는 순수 대입, c = k + 1): 배열 칸 lu[k + 1], 전체 칸 lu 없음",
+          "lu[k + 1]" in sl and "lu" not in sl, sorted(sl))
     sl = slots("sM")
-    check("sM (_shm(mm[c], v) 가 m[5] = v — mapping 만 지나는 순수 대입): 칸 없음", not any(k.startswith("mm") for k in sl), sorted(sl))
+    check("sM (_shm(mm[c], v) 가 m[5] = v — mapping 만 지나는 순수 대입): 칸 없음", not any(k.startswith("mm") for k in sl) and "v" in sl, sorted(sl))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
     print("[그대로인 것]")
     sl = slots("fx")
     check("fx (정적 배열 fixedv[i]): 예전 원소 칸", "fixedv[i]" in sl and sl["fixedv[i]"].containerKind == "static-array", sorted(sl))
@@ -304,14 +336,40 @@ if __name__ == "__main__":
     c = gen_c0("pl")
     L = lengths(c)
     check("pl: 파라미터 p 길이 6", L.get("p:p") == 6, (L, c["params"]))
-    c = gen_c0("qW")
-    check("qW: 전체 칸 qs 는 unfilled(elem_inner_mapping, tool)", any(u["slot"] == "qs" and u.get("code") == "elem_inner_mapping"
-                                                                     and u.get("by") == "tool" for u in c["unfilled"]), c["unfilled"])
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층: 전체 칸 qs·lu·ids 가 없어지고 시작 식 칸(qs[j + 1].m[k]·lu[c0 + 1]·ids[count + 1])이 생긴다 — 전체 칸의 빈칸 행을 보던
+    #   옛 기대(elem_inner_mapping·whole_mapping·entry_index_written)는 사라진다. 새 기대: 생성기가 그 칸을 구체 경로로 채우고 실행이 길이 안의 원소를 읽는다.
+    #   (검증 63 절 3) qW 는 index 가 다시 쓰인 지역(`jj = j; jj += 1; qs[jj]`)이라 AST 가 따라가지 않는다(27-58·59 — 한계) — 생성기는 j 를 고르지 않고,
+    #   기준점 B0 가 엔진 칸 키 qs[j + 1] 의 index 로 길이 밖을 찾아 conflicts 에 까닭(array_index_out_of_range, source slot_key)을 남긴다(찾기만)
+    b0, _inv = gen_b0("qW")
+    cf = [x for x in b0["base_point"]["conflicts"] if x.get("why") == "array_index_out_of_range" and x.get("source") == "slot_key"]
+    check("qW(B0): 다시 쓰인 지역 index — 길이 밖을 까닭으로 남긴다(array_index_out_of_range, source slot_key, 칸 키 qs[j + 1].m[k])",
+          len(cf) == 1 and cf[0]["slot"] == "j" and cf[0]["key"] == "qs[j + 1].m[k]" and cf[0]["index"] == cf[0]["kept"] + 1
+          and not (0 <= cf[0]["index"] < cf[0]["length"]), b0["base_point"]["conflicts"])
+    # (④ D-3, 검증 61 절 2) AST 가 바로 쓴 꼴 `qs[j + 1]`·`values[j - 1]` 은 B0 의 index 고정을 받는다 — j = index 가 0 이상인 가장 작은 값(+1 → 0, −1 → 1),
+    #   길이 안, conflicts 없음, 실행 정상(옛 판: j = 10 으로 길이 밖 — 고치기 전 실패)
+    for fn_, want_j in (("qD", 0), ("qDm", 1)):
+        b0, _inv = gen_b0(fn_)
+        jv = int(b0["iqdebug"]["j"]["lo"])
+        check("%s(B0): index 식 j %s — j = %d, 길이 안, conflicts 없음, 실행 정상" % (fn_, "+ 1" if fn_ == "qD" else "- 1", want_j),
+              jv == want_j and not b0["base_point"]["conflicts"] and run(fn_, b0["iqdebug"]) == ("normal_exit_may_reach", []),
+              (jv, b0["base_point"]["conflicts"], b0["base_point"].get("array_index")))
     c = gen_c0("luW")
-    check("luW: 전체 칸 lu 는 unfilled(whole_mapping)", any(u["slot"] == "lu" and u.get("code") == "whole_mapping" for u in c["unfilled"]), c["unfilled"])
+    L = lengths(c)
+    cv = int(c["iqdebug"]["c0"]["lo"])
+    check("luW: 칸 lu[c0 + 1] 을 원소 목록으로 채운다 — 길이 행 lu[c0 + 1 의 값], 빈칸 없음, 실행 정상",
+          not c["unfilled"] and L.get("lu[%d]" % (cv + 1)) is not None and run("luW", c["iqdebug"]) == ("normal_exit_may_reach", []),
+          (c["unfilled"], L))
     c = gen_c0("stIdx")
-    check("stIdx (count++ 뒤 ids[count] 읽기 — 27-22): 전체 칸 ids 의 빈칸 사유 entry_index_written(whole_mapping 과 구별)",
-          any(u["slot"] == "ids" and u.get("code") == "entry_index_written" and u.get("by") == "generator" for u in c["unfilled"]), c["unfilled"])
+    cn = int(c["iqdebug"]["count"]["lo"])
+    check("stIdx (count++ 뒤 ids[count] 읽기): 칸 ids[count + 1] 을 구체 키 ids[count 값 + 1] 로 채운다(빈칸 없음)",
+          not c["unfilled"] and "ids[count + 1]" in c["iqdebug"]
+          and any(r.get("slot") == "ids[count + 1]" and r["path"] == "ids[%d]" % (cn + 1) for r in c["state"]), (c["unfilled"], c["state"]))
+    # (검증 63 절 2, DECISIONS 59) 검사 앞에서 쓴 count 가 든 require(ids[count] == 0)는 번역하지 않고 까닭 written_before 로 남긴다 — 열쇠 안 이름이 쓰인 꼴도
+    #   written_before(예전엔 뿌리만 보아 not_slot — 고치기 전 실패)
+    b0, _inv = gen_b0("stIdx")
+    ut = (b0["base_point"].get("z3") or {}).get("untranslated") or []
+    check("stIdx(B0): require(ids[count] == 0) 는 번역하지 않고 까닭 written_before(59)",
+          [x.get("why") for x in ut if x.get("kind") == "require"] == [["written_before"]], ut)
     print("[실행 — 원소 목록 입력]")
     el = {"values[0]": iv(1), "values[1]": iv(2), "values[2]": iv(3)}
     r = run("a4", {"k": iv(1), "v": iv(9), **el})

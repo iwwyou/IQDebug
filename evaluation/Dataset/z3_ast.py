@@ -78,13 +78,22 @@ class Tr:
     """식 → z3_plan 식 트리. is_var(key) = 변수(또는 묶인 칸)로 쓸 칸 키인가. fixed = 고정 라벨 집합(문맥 전역·msg.sender·this·배열 길이).
     concrete(key) = 칸이 아닌 키의 index 를 묶인 칸 값으로 바꾼 키(I-115 (마))."""
 
-    def __init__(self, walk, is_var, fixed, concrete=None, zero_roots=None):
+    def __init__(self, walk, is_var, fixed, concrete=None, zero_roots=None, typed=False):
         self.w, self.is_var, self.fixed = walk, is_var, fixed
+        self.typed = typed               # (v23 IReturn §3-6, 2026-12-23) 켜면 마디마다 AST 타입 ty·이항식 unchecked unc 를 단다(외부 반환 행의 expr) — z3 단계는 끔
         self.concrete = concrete or (lambda k: k)
         self.zero_roots = zero_roots or set()   # (I-116) 기본값 0 으로 볼 수 있는 상태 변수 이름(zero_roots(b))
         self.types = {}                  # 칸 키 → AST 타입 문자열(정적 집계가 칸 집합 없이 변수 종류를 정할 때 쓴다)
 
     def tree(self, n, sub, snap, written, whys, depth=0):
+        d = self._tree(n, sub, snap, written, whys, depth)
+        if self.typed and isinstance(d, dict) and isinstance(n, dict) and "ty" not in d:
+            d["ty"] = _type_string(n)
+            if n.get("nodeType") in ("BinaryOperation", "UnaryOperation"):    # (B-2026-12-15-361) 단항 - 도 unchecked 면 감긴다
+                d["unc"] = self.w.ast.in_unchecked(n)
+        return d
+
+    def _tree(self, n, sub, snap, written, whys, depth=0):
         w = self.w
 
         def op(why):
@@ -126,7 +135,7 @@ class Tr:
                     return op("branchy_call")
                 if d["id"] not in w._val_alias:
                     return op("local_no_init")
-                init, s2 = w._val_alias[d["id"]]
+                init, s2 = w.alias_of(d["id"], sub)                # (v23, 2026-12-23) 같은 callee 를 여러 번 걸은 지역은 이 자리의 치환으로
                 return self.tree(init, s2, snap, written, whys, depth + 1)
             k = w._local_value(n, sub, set(snap["loops"]), 0)     # 멤버·index 식 — 지역 별칭(struct 생성식·storage 포인터)·base/index 따로
             if k is not None:
@@ -143,6 +152,13 @@ class Tr:
                     return {"t": "cast", "type": ts, "a": a}
                 if ts.startswith("address") or ts.startswith("contract ") or ts.startswith("type(contract "):
                     return {"t": "cast", "type": "address", "a": a}
+                if self.typed and ts.startswith("enum "):
+                    # (B-2026-12-15-361, 설계 §3-6 "cast 의 타입 글", DESIGN_GAP A4) 정수 → enum: 범위 밖이면 되돌림(Panic 0x21) — 멤버 수를 단다.
+                    #   외부 반환 행(typed)에서만. z3 단계는 예전처럼 opaque(cast:enum).
+                    sz = _enum_size(w, n.get("expression") or {})
+                    if sz is None:
+                        return op("enum_size_unknown")
+                    return {"t": "cast", "type": ts, "a": a, "enum_size": sz}
                 return op("cast:%s" % ts.split(" ")[0])
             if kind not in (None, "functionCall"):
                 return op("call_kind:%s" % kind)
@@ -165,14 +181,23 @@ class Tr:
                 return {"t": "neg", "a": self.tree(n.get("subExpression"), sub, snap, written, whys, depth + 1)}
             if o == "!":
                 return {"t": "not", "a": self.tree(n.get("subExpression"), sub, snap, written, whys, depth + 1)}
+            if o == "~" and self.typed:                               # (B-2026-12-15-361) 외부 반환 행만 — z3 단계는 예전처럼 opaque
+                return {"t": "bnot", "a": self.tree(n.get("subExpression"), sub, snap, written, whys, depth + 1)}
             return op("side_effect:%s" % o)
         if t == "BinaryOperation":
             o = n.get("operator")
             if o in ("+", "-", "*", "/", "%", "**", "==", "!=", "<", "<=", ">", ">=", "&&", "||"):
                 return {"t": "bin", "op": o, "l": self.tree(n.get("leftExpression"), sub, snap, written, whys, depth + 1),
                         "r": self.tree(n.get("rightExpression"), sub, snap, written, whys, depth + 1)}
+            if self.typed and o in ("&", "|", "^", "<<", ">>"):       # (B-2026-12-15-361) 외부 반환 행만 — z3 단계는 예전처럼 opaque
+                return {"t": "bin", "op": o, "l": self.tree(n.get("leftExpression"), sub, snap, written, whys, depth + 1),
+                        "r": self.tree(n.get("rightExpression"), sub, snap, written, whys, depth + 1)}
             return op("bitop:%s" % o)
         if t == "Conditional":
+            if self.typed:                                            # (B-2026-12-15-361) 외부 반환 행만 — z3 단계는 예전처럼 opaque
+                return {"t": "cond", "c": self.tree(n.get("condition"), sub, snap, written, whys, depth + 1),
+                        "a": self.tree(n.get("trueExpression"), sub, snap, written, whys, depth + 1),
+                        "b": self.tree(n.get("falseExpression"), sub, snap, written, whys, depth + 1)}
             return op("ternary")
         if t == "Assignment":
             return op("assign_in_expr")
@@ -184,13 +209,19 @@ class Tr:
         if k in CTX or k in self.fixed:
             return {"t": "ref", "label": k}
         k = self.concrete(k)
+        r = _root(k)
+        # (④, 검증 63 절 — LOG_impl I-218 이어서 95) 열쇠 안 이름(`ids[count]` 의 count — 점 뒤 멤버 이름은 빼고)이 이 자리 전에 쓰였어도 진입 값의 열쇠가
+        #   아니다 — written_before(DECISIONS 59 의 셈). 예전엔 뿌리만 보아 not_slot 으로 떨어졌다
+        if r not in written and "[" in k and any(nm in written for nm in re.findall(r"(?<![\w$.])[A-Za-z_$][\w$]*", k[k.index("["):])):
+            r = next(nm for nm in re.findall(r"(?<![\w$.])[A-Za-z_$][\w$]*", k[k.index("["):]) if nm in written)
+        if r in written:
+            # 함수가 이 자리 전에 쓴 이름 — 진입 값이 아니다. (v23, 검증 2026-12-23) 칸 여부보다 먼저 본다: v23 은 앞에서 쓴 뒤 읽는 자리를
+            #   입력으로 보지 않아(3층) 칸이 없으므로, 칸 검사가 먼저면 사유가 not_slot 으로 바뀌어 27-57 (다)의 기록(written_before)과 끊긴다
+            whys.append("written_before")
+            return {"t": "opaque", "why": "written_before"}
         if not self.is_var(k):
             whys.append("not_slot")
             return {"t": "opaque", "why": "not_slot"}
-        r = _root(k)
-        if r in written:
-            whys.append("written_before")                          # 함수가 이 자리 전에 쓴 이름 — 진입 값이 아니다
-            return {"t": "opaque", "why": "written_before"}
         if r in snap["loops"]:
             whys.append("loop_varying")
             return {"t": "opaque", "why": "loop_varying"}
@@ -223,6 +254,14 @@ class Tr:
 
 
 _STATIC = re.compile(r"\[\d+\]( storage.*)?$")
+
+
+def _enum_size(walk, e):
+    """(B-2026-12-15-361) 형변환 식의 타입 이름 마디(Identifier·MemberAccess `C.E`·IdentifierPath) → 그 EnumDefinition 의 멤버 수 | None."""
+    d = walk.ast.nodes.get(e.get("referencedDeclaration")) if isinstance(e, dict) else None
+    if not isinstance(d, dict) or d.get("nodeType") != "EnumDefinition":
+        return None
+    return len(d.get("members") or []) or None
 
 
 def _state_root(walk, n):

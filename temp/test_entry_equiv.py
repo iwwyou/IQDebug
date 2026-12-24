@@ -41,7 +41,8 @@ SRC1 = CTX + """contract C is Context {
     }
 }"""
 ek, s = slots(SRC1)
-check("Context._msgSender -> msg.sender", ek.get("userInfo[_msgSender()]") == "userInfo[msg.sender]", ek)
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 20) entryKey 는 없어지고 칸 이름 자체가 시작 식이다(DECISIONS 55 1층·옛 판 결과 안 씀) — 칸 이름으로 본다
+check("Context._msgSender -> msg.sender", "userInfo[msg.sender]" in ek and ek["userInfo[msg.sender]"] is None and "userInfo" not in ek, ek)
 with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
     e = s.evaluate({"msg.sender": {"t": "address", "id": 0x10001}, "userInfo[msg.sender]": {"t": "interval", "lo": "7", "hi": "7"}},
                    contract="C", func="f")
@@ -60,8 +61,8 @@ ek, _ = slots(CTX + """contract C is Context {
         r = userInfo[_msgSender()];
     }
 }""")
-check("user override returning address(7) -> not msg.sender", ek.get("userInfo[_msgSender()]") not in ("userInfo[msg.sender]",)
-      and (ek.get("userInfo[_msgSender()]") in (None, "userInfo[address(7)]")), ek)
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 20) entryKey 는 없어지고 칸 이름 자체가 시작 식이다(DECISIONS 55 1층·옛 판 결과 안 씀) — 칸 이름으로 본다
+check("user override returning address(7) -> not msg.sender", "userInfo[address(7)]" in ek and "userInfo[msg.sender]" not in ek, ek)
 
 # 3. ERC-2771 꼴 override(분기·여러 문장) — 바꾸지 않는다
 ek, _ = slots(CTX + """contract C is Context {
@@ -79,7 +80,9 @@ ek, _ = slots(CTX + """contract C is Context {
         r = userInfo[_msgSender()];
     }
 }""")
-check("ERC-2771 style override -> no entryKey", not ek.get("userInfo[_msgSender()]"), ek)
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 20) entryKey 는 없어지고 칸 이름 자체가 시작 식이다(DECISIONS 55 1층·옛 판 결과 안 씀) — 칸 이름으로 본다
+#   msg.data 에서 꺼낸 주소는 시작 식이 아니다(★) → 전체 칸 userInfo, msg.sender 칸 아님
+check("ERC-2771 style override -> not msg.sender", "userInfo" in ek and "userInfo[msg.sender]" not in ek, ek)
 
 # 4. 중첩 키
 ek, _ = slots(CTX + """contract C is Context {
@@ -89,7 +92,9 @@ ek, _ = slots(CTX + """contract C is Context {
         r = stake[_msgSender()][pid];
     }
 }""")
-check("nested m[_msgSender()][pid]", ek.get("stake[_msgSender()][pid]") == "stake[msg.sender][pid]", ek)
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 20) entryKey 는 없어지고 칸 이름 자체가 시작 식이다(DECISIONS 55 1층·옛 판 결과 안 씀) — 칸 이름으로 본다
+#   앞부분 stake[msg.sender] 는 컨테이너라 칸이 아니다(D2-30 — 2026-12-23 StartFlow _ex_loc 로 고침)
+check("nested m[_msgSender()][pid]", "stake[msg.sender][pid]" in ek and "stake[msg.sender]" not in ek, ek)
 
 # 5. modifier 안
 ek, _ = slots(CTX + """contract C is Context {
@@ -103,7 +108,8 @@ ek, _ = slots(CTX + """contract C is Context {
         r = 1;
     }
 }""")
-check("inside modifier", ek.get("allowed[_msgSender()]") == "allowed[msg.sender]", ek)
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 20) entryKey 는 없어지고 칸 이름 자체가 시작 식이다(DECISIONS 55 1층·옛 판 결과 안 씀) — 칸 이름으로 본다
+check("inside modifier", "allowed[msg.sender]" in ek and "allowed" not in ek, ek)
 
 # 6. this.inner() 를 거친 문맥 — 바꾸지 않는다(msg.sender = address(this))
 ek, _ = slots(CTX + """contract C is Context {
@@ -116,7 +122,9 @@ ek, _ = slots(CTX + """contract C is Context {
         r = this.inner();
     }
 }""")
-check("through this.inner() -> no entryKey", not ek.get("m[_msgSender()]"), ek)
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 20) entryKey 는 없어지고 칸 이름 자체가 시작 식이다(DECISIONS 55 1층·옛 판 결과 안 씀) — 칸 이름으로 본다
+#   this 호출 안의 msg.sender 는 이 컨트랙트 주소다
+check("through this.inner() -> address(this)", "m[address(this)]" in ek and "m[msg.sender]" not in ek, ek)
 
 # 7. 구현을 모르는 호출(인터페이스 핸들 메서드) — 바꾸지 않는다
 ek, _ = slots("""interface IReg {
@@ -130,7 +138,8 @@ contract C {
         r = m[reg.who()];
     }
 }""")
-check("unknown implementation -> no entryKey", not any(ek.get(k) for k in ek), ek)
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 20) entryKey 는 없어지고 칸 이름 자체가 시작 식이다(DECISIONS 55 1층·옛 판 결과 안 씀) — 칸 이름으로 본다
+check("unknown implementation -> receiver call, not msg.sender", "m[reg.who()]" in ek and "m[msg.sender]" not in ek, ek)
 
 # 8. 인자 있는 래퍼·상태변수 getter
 ek, _ = slots("""contract C {
@@ -148,8 +157,9 @@ ek, _ = slots("""contract C {
         r = m[owner()] + n[slotOf(x, 3)];
     }
 }""")
-check("state getter owner() -> _owner", ek.get("m[owner()]") == "m[_owner]", ek)
-check("wrapper with args substituted", (ek.get("n[slotOf(x,3)]") or "").replace(" ", "") == "n[x*10+3]", ek)
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 20) entryKey 는 없어지고 칸 이름 자체가 시작 식이다(DECISIONS 55 1층·옛 판 결과 안 씀) — 칸 이름으로 본다
+check("state getter owner() -> _owner", "m[_owner]" in ek and "m" not in ek, ek)
+check("wrapper with args substituted", any(k.replace(" ", "") == "n[x*10+3]" for k in ek) and "n" not in ek, ek)
 
 # 9. 지역변수를 거치는 래퍼 — 이번 판에서는 바꾸지 않는다
 ek, _ = slots("""contract C {
@@ -163,7 +173,9 @@ ek, _ = slots("""contract C {
         r = m[who()];
     }
 }""")
-check("wrapper via local -> no entryKey (out of scope)", not ek.get("m[who()]"), ek)
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 20) entryKey 는 없어지고 칸 이름 자체가 시작 식이다(DECISIONS 55 1층·옛 판 결과 안 씀) — 칸 이름으로 본다
+#   v23 은 담아 둔 지역변수를 따라간다(55 1층 "담아 둔 지역변수(I37)") — 옛 판에서 범위 밖이던 꼴도 이름이 선다
+check("wrapper via local -> msg.sender", "m[msg.sender]" in ek and "m" not in ek, ek)
 
 print(f"\n{len(FAILS)} failed" + (": " + ", ".join(FAILS) if FAILS else ""))
 sys.exit(1 if FAILS else 0)

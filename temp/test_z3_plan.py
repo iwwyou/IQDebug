@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""입력 생성기 z3 계획기 회귀 (2026-12-05, DECISIONS B-27-10) — evaluation/Dataset/z3_plan.py + make_cases.Builder.
+"""입력 생성기 z3 계획기 회귀 (2026-12-05, DECISIONS B-27-10; v23 사본 2026-12-23 — 조건 입력을 AST 길로 옮김) — evaluation/Dataset/z3_plan.py + base_point·z3_ast.
 
 1 단계 경계 계획이 못 맞추던 조건 꼴(첫 실패 resolved_violated·or 에서 나온 것)을 작은 컨트랙트로:
 `||`, `== false`, 상수 비교, 상태변수끼리 `==`, `block.timestamp <= 파라미터`(문맥 전역 고정), 번역 못 하는 식은 untranslated 로 남는지,
@@ -256,28 +256,61 @@ def unit():
     check("40 자리 hex 가 아닌 16 진 = 정수 그대로", ZP.parse_literal("0xff") == ("int", 255))
 
 
+# ── (v23 사본, 검증 요청 2026-12-23) 조건 입력을 엔진 entry_conditions 에서 AST 경로(ast_conds.Walk → base_point.build_case → z3_ast)로 옮겼다.
+#   27-15·27-16: 생성기 조건은 solc AST 에서 뽑는다 — 엔진 조건 수집은 지울 대상(27-13). 이 시험은 정본 생성기(27-55)가 같이 쓰는
+#   z3_plan 번역기의 회귀다. 엔진 조건 트리에만 있던 단언(guard 트리 모양·written_before 집합)은 뺐고, 뺀 목록은 LOG_impl I-218 이어서 45.
+#   정상 출구 판정은 MC._diagnose(엔진 조건 필요) 대신 출구 도달(MC._exit_kind = normal_exit_may_reach).
+import storage_paths as SP  # noqa: E402
+import ast_conds as AC  # noqa: E402
+import base_point as BPm  # noqa: E402
+import z3_ast as ZA  # noqa: E402
+
+SOLC_AST = SP.SOLC_DIR / "solc-0.8.9.exe"
+
+
+def walk_of(src, contract, fn):
+    u = SP.compile_unit({"T.sol": src}, SOLC_AST)
+    assert u.out is not None, u.err
+    ast = AC.Ast(u.out, {"T.sol": src.encode()})
+    fd = next(n for n in ast.nodes.values() if n.get("nodeType") == "FunctionDefinition" and n.get("name") == fn
+              and ast.contract_of(n)["name"] == contract)
+    return AC.Walk(ast, fd, ast.contracts[contract][0])
+
+
+def build(src, contract, fn, params):
+    """정본 생성기 길(B0 + z3_ast) — (body, errs, 출구 종류, z3 기록)."""
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        s = engine_api.EngineSession()
+        s.analyze(slice_solidity(src), contract=contract, func=fn)
+        s.set_target_param_types([p["type"] for p in params])
+        st = s.structure(contract=contract, func=fn)
+    w = walk_of(src, contract, fn)
+    finfo = {"params": params, "contract": contract, "name": fn, "sig": "%s(%s)" % (fn, ",".join(p["type"] for p in params))}
+    kw = {"elem_slot": s.match_slot, "constants": MC._constants(s, contract), "index_kind": s._index_kind_of,
+          "ireturn_varying": w.varying_iface_keys(), "contract_calls": w.contract_calls, "iface_args": w.iface_args(),
+          "recv_resolved": w.recv_resolved(), "recv_written": w.recv_written(),
+          "env_reads": w.env_reads, "value_transfers": w.value_transfers,
+          "write_paths": (w.pure_write_paths, w.read_paths), "key_resolved": w.key_resolved}
+    body, _invalid = BPm.build_case(finfo, st.debug_slots, kw, w)
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        ev = s.evaluate(body["iqdebug"], contract=contract, func=fn)
+    errs = [d for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
+    return body, errs, MC._exit_kind(ev.cfg), (body.get("base_point") or {}).get("z3") or {}
+
+
+REACH = "normal_exit_may_reach"
+
+
+def whys(z):
+    return [w_ for u in z.get("untranslated") or [] for w_ in u.get("why") or []]
+
+
 def e2e():
-    print("[Builder 끝까지 — 엔진 검증]")
-    out = {}
-    for fn, params in (("f", [{"name": "amount", "type": "uint256"}, {"name": "expiry", "type": "uint256"}]),
-                       ("g", [{"name": "a", "type": "uint256"}, {"name": "b", "type": "uint256"}])):
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            s = engine_api.EngineSession()
-            s.analyze(slice_solidity(SRC), contract="C", func=fn)
-            s.set_target_param_types([p["type"] for p in params])
-            st = s.structure(contract="C", func=fn)
-            conds = s.entry_conditions()
-            finfo = {"params": params, "contract": "C", "name": fn, "sig": "%s(uint256,uint256)" % fn}
-            body = MC.Builder(finfo, st.debug_slots, elem_slot=s.match_slot, conditions=conds,
-                              constants=MC._constants(s, "C")).build()
-            ev = s.evaluate(body["iqdebug"], contract="C", func=fn)
-        errs = [d for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
-        out[fn] = (body, ev, errs, conds)
-    body, ev, errs, conds = out["f"]
-    z = body["boundary"]["z3"]
-    check("f: 조건 트리가 넘어온다", all(c.get("expr") for c in conds), [c.get("text") for c in conds if not c.get("expr")])
-    check("f: z3 가 값을 바꿨다", z["status"] == "changed", z)
+    print("[정본 생성기 끝까지 — 엔진 검증]")
+    body, errs, ex, z = build(SRC, "C", "f", [{"name": "amount", "type": "uint256"}, {"name": "expiry", "type": "uint256"}])
     iq = body["iqdebug"]
+    check("f: 부드러운 제약을 모두 맞춘다(B0 가 먼저 맞추면 z3 는 kept)", z.get("status") in ("kept", "changed") and z.get("soft_sat") == z.get("soft_total")
+          and not z.get("untranslated"), z)
     check("f: paused == false → false", iq.get("paused", {}).get("v") == "false", iq.get("paused"))
     check("f: done[msg.sender] == false → false", iq.get("done[msg.sender]", {}).get("v") == "false", iq.get("done[msg.sender]"))
     check("f: guard == NOT_ENTERED(상수) → 1", iq.get("guard", {}).get("lo") == "1", iq.get("guard"))
@@ -289,100 +322,61 @@ def e2e():
     check("f: modifier || — owner 나 timelock 이 sender", iq.get("owner", {}).get("id") == MC.SENDER_ID
           or iq.get("timelock", {}).get("id") == MC.SENDER_ID, (iq.get("owner"), iq.get("timelock")))
     check("f: 입력 오류 없음", not errs, [str(d.message) for d in errs])
-    row = {}
-    ff, _pth = MC._diagnose(ev, conds, set(iq), "f", False)
-    check("f: 정상 출구에 닿는다(first_failure 없음)", ff is None, ff)
-    body, ev, errs, conds = out["g"]
-    z = body["boundary"]["z3"]
-    check("g: a > 5 || b > 5 를 맞춘다", int(body["iqdebug"]["a"]["lo"]) > 5 or int(body["iqdebug"]["b"]["lo"]) > 5, body["iqdebug"])
-    check("g: 지역변수 조건은 untranslated", any("t" in u and "3" in u for u in z["untranslated"]), z)
-    ff, _pth = MC._diagnose(ev, conds, set(body["iqdebug"]), "g", False)
-    check("g: 정상 출구에 닿는다", ff is None and not errs, (ff, [str(d.message) for d in errs]))
-
-
-def build(src, contract, fn, params):
-    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        s = engine_api.EngineSession()
-        s.analyze(slice_solidity(src), contract=contract, func=fn)
-        s.set_target_param_types([p["type"] for p in params])
-        st = s.structure(contract=contract, func=fn)
-        conds = s.entry_conditions()
-        finfo = {"params": params, "contract": contract, "name": fn,
-                 "sig": "%s(%s)" % (fn, ",".join(p["type"] for p in params))}
-        body = MC.Builder(finfo, st.debug_slots, elem_slot=s.match_slot, conditions=conds,
-                          constants=MC._constants(s, contract)).build()
-        ev = s.evaluate(body["iqdebug"], contract=contract, func=fn)
-    errs = [d for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
-    ff, _p = MC._diagnose(ev, conds, set(body["iqdebug"]), fn, False)
-    return body, conds, errs, ff
+    check("f: 정상 출구에 닿는다", ex == REACH, ex)
+    body, errs, ex, z = build(SRC, "C", "g", [{"name": "a", "type": "uint256"}, {"name": "b", "type": "uint256"}])
+    a, b = int(body["iqdebug"]["a"]["lo"]), int(body["iqdebug"]["b"]["lo"])
+    check("g: a > 5 || b > 5 를 맞춘다", a > 5 or b > 5, body["iqdebug"])
+    #   옛 판(엔진 조건)은 지역변수 t 의 조건을 untranslated 로 두었다. AST 길은 지역 별칭(t = a + b)으로 a + b != 3 을 번역한다.
+    check("g: 지역변수 조건 t != 3 은 별칭 a + b 로 번역되어 맞춘다", not z.get("untranslated") and a + b != 3, (z, a, b))
+    check("g: 정상 출구에 닿는다", ex == REACH and not errs, (ex, [str(d.message) for d in errs]))
 
 
 def inline():
     print("[호출 펼치기 — callee 본문]")
-    body, conds, errs, ff = build(SRC2, "D", "claim", [])
-    c = next(c for c in conds if c.get("kind") == "require")
-    e = c["expr"]
-    check("claim: block.timestamp.sub(...) 가 guard 로 펼쳐진다(중첩 오버로드 sub → sub(.., msg))",
-          e.get("t") == "bin" and e["l"].get("t") == "guard" and e["l"]["v"].get("t") == "guard"
-          and len(e["l"]["v"]["conds"]) == 1, e)
-    iq = body["iqdebug"]
-    check("claim: z3 가 맞춘다", body["boundary"]["z3"]["status"] in ("kept", "changed") and not body["boundary"]["z3"]["untranslated"],
-          body["boundary"]["z3"])
-    check("claim: 정상 출구에 닿는다", ff is None and not errs, (ff, [str(d.message) for d in errs], iq))
-    body, conds, errs, ff = build(SRC2, "D", "weird", [{"name": "a", "type": "uint256"}])
+    body, errs, ex, z = build(SRC2, "D", "claim", [])
+    check("claim: z3 가 맞춘다", z.get("status") in ("kept", "changed") and not z.get("untranslated"), z)
+    check("claim: 정상 출구에 닿는다", ex == REACH and not errs, (ex, [str(d.message) for d in errs], body["iqdebug"]))
+    body, errs, ex, z = build(SRC2, "D", "weird", [{"name": "a", "type": "uint256"}])
     check("weird: 이름이 sub 여도 본문(a + b)대로 — a + 5 > 100 의 가장 가까운 해 96(빼기로 읽었으면 106)",
           int(body["iqdebug"]["a"]["lo"]) == 96, body["iqdebug"]["a"])
-    check("weird: 정상 출구", ff is None and not errs, (ff, [str(d.message) for d in errs]))
-    body, conds, errs, ff = build(SRC2, "D", "branch", [{"name": "a", "type": "uint256"}])
-    c = next(c for c in conds if c.get("kind") == "require")
-    check("branch: 갈래 있는 본문은 펼치지 않는다(opaque)", c["expr"]["l"].get("t") == "opaque", c["expr"])
+    check("weird: 정상 출구", ex == REACH and not errs, (ex, [str(d.message) for d in errs]))
+    body, errs, ex, z = build(SRC2, "D", "branch", [{"name": "a", "type": "uint256"}])
+    check("branch: 갈래 있는 본문은 펼치지 않는다 — 그 검사는 untranslated", bool(z.get("untranslated")), z)
 
 
 def args_and_paths():
-    print("[호출 쪽 인자 트리 · 본문 안 경로/전역]")
-    body, conds, errs, ff = build(SRC3, "E", "mint", [])
-    c = next(c for c in conds if c.get("kind") == "require" and c.get("fn") == "mint")
-    v = c["expr"].get("v") or {}
-    check("mint: hasRole 본문의 members[role][acc] → members[MINTER][msg.sender]",
-          c["expr"].get("t") == "guard" and v == {"t": "ref", "label": "members[MINTER][msg.sender]"}, c["expr"])
-    check("mint: z3 번역 불가 없음", not body["boundary"]["z3"]["untranslated"], body["boundary"]["z3"])
-    check("mint: 정상 출구", ff is None and not errs, (ff, [str(d.message) for d in errs], body["iqdebug"]))
-    body, conds, errs, ff = build(SRC3, "E", "viaThis", [])
-    c = next((c for c in conds if c.get("fn") == "mintExt"), None)
-    check("viaThis: this.mintExt() 안의 _msgSender{msg.sender} 는 옮기지 않는다(opaque)",
-          c is not None and (c["expr"].get("v") or {}).get("t") == "opaque", c and c["expr"])
-    body, conds, errs, ff = build(SRC3, "E", "deposit", [{"name": "x", "type": "uint256"}])
-    outer = [c for c in conds if c.get("fn") == "sub" and c.get("kind") == "require"
-             and (c["expr"].get("l") or {}).get("t") == "guard"]
-    check("deposit: total.sub(claimed.sub(x)) 의 callee require(b <= a) — b = 호출 쪽 claimed.sub(x) 트리",
-          len(outer) == 1 and outer[0]["expr"]["r"] == {"t": "ref", "label": "total"}, [c["expr"] for c in conds])
-    check("deposit: z3 번역 불가 없음", not body["boundary"]["z3"]["untranslated"], body["boundary"]["z3"])
-    check("deposit: 정상 출구", ff is None and not errs, (ff, [str(d.message) for d in errs], body["iqdebug"]))
+    print("[호출 쪽 인자 · 본문 안 경로/전역]")
+    body, errs, ex, z = build(SRC3, "E", "mint", [])
+    check("mint: hasRole 본문의 members[role][acc] → 칸 members[MINTER][msg.sender] = true",
+          (body["iqdebug"].get("members[MINTER][msg.sender]") or {}).get("v") == "true", body["iqdebug"])
+    check("mint: z3 번역 불가 없음", not z.get("untranslated"), z)
+    check("mint: 정상 출구", ex == REACH and not errs, (ex, [str(d.message) for d in errs], body["iqdebug"]))
+    body, errs, ex, z = build(SRC3, "E", "viaThis", [])
+    check("viaThis: this.mintExt() 안의 msg.sender 를 대상의 msg.sender 칸으로 옮기지 않는다", "members[MINTER][msg.sender]" not in body["iqdebug"],
+          body["iqdebug"])
+    body, errs, ex, z = build(SRC3, "E", "deposit", [{"name": "x", "type": "uint256"}])
+    check("deposit: z3 번역 불가 없음", not z.get("untranslated"), z)
+    iq = body["iqdebug"]
+    _v = lambda k: int((iq.get(k) or {}).get("lo", -1))
+    check("deposit: 같은 callee(sub)를 두 번 펼쳐도 지역 c 는 그 걸음의 인자로 — x <= claimed, claimed - x <= total",
+          0 <= _v("x") <= _v("claimed") and _v("claimed") - _v("x") <= _v("total"), iq)
+    check("deposit: 정상 출구", ex == REACH and not errs, (ex, [str(d.message) for d in errs], body["iqdebug"]))
 
 
 def written_before():
     print("[먼저 쓰인 상태변수 — 진입 값 조건에서 뺀다]")
-    wb = lambda conds, fn: [set(c.get("written_before") or ()) for c in conds if c.get("fn") == fn]
-    body, conds, errs, ff = build(SRC4, "F", "mint", [])
-    check("mint: mintFresh 의 조건은 accrue 가 쓴 acc 뒤", wb(conds, "mintFresh") and all("acc" in s for s in wb(conds, "mintFresh")),
-          [(c.get("fn"), c.get("written_before")) for c in conds])
-    check("mint: accrue 의 조건은 쓰기 앞(acc 없음)", wb(conds, "accrue") and not any("acc" in s for s in wb(conds, "accrue")),
-          [(c.get("fn"), c.get("written_before")) for c in conds])
-    z = body["boundary"]["z3"]
-    check("mint: acc 를 block.number 로 바꾸지 않는다 — 그 조건은 written-before 로 untranslated",
-          not any(ch["slot"] == "acc" for ch in z["changed"]) and any(u.startswith("written-before(acc)") for u in z["untranslated"]), z)
-    check("mint: 정상 출구", ff is None and not errs, (ff, [str(d.message) for d in errs], body["iqdebug"]))
-    body, conds, errs, ff = build(SRC4, "F", "init", [])
-    z = body["boundary"]["z3"]
-    check("init: unsat 아님(acc == 0 과 acc == block.number 가 부딪히지 않는다)", z["status"] != "unsat", z)
-    check("init: require(acc == 0) 은 진입 값 조건 그대로", any(c.get("fn") == "init" and c.get("kind") == "require"
-                                                   and "acc" not in (c.get("written_before") or []) for c in conds), conds)
-    check("init: 정상 출구", ff is None and not errs, (ff, [str(d.message) for d in errs], body["iqdebug"]))
-    body, conds, errs, ff = build(SRC4, "F", "withdraw", [{"name": "x", "type": "uint256"}])
-    check("withdraw: 같은 문장의 쓰기는 그 안 sub 의 require 보다 뒤 — balances 없음",
-          wb(conds, "sub") and not any("balances" in s for s in wb(conds, "sub")), [(c.get("fn"), c.get("written_before")) for c in conds])
-    check("withdraw: z3 번역 불가 없음", not body["boundary"]["z3"]["untranslated"], body["boundary"]["z3"])
-    check("withdraw: 정상 출구", ff is None and not errs, (ff, [str(d.message) for d in errs], body["iqdebug"]))
+    body, errs, ex, z = build(SRC4, "F", "mint", [])
+    check("mint: acc 를 block.number 로 바꾸지 않는다 — mintFresh 의 조건은 written_before 로 untranslated",
+          not any(ch["slot"] == "acc" for ch in z.get("changed") or []) and "written_before" in whys(z), z)
+    check("mint: 정상 출구", ex == REACH and not errs, (ex, [str(d.message) for d in errs], body["iqdebug"]))
+    body, errs, ex, z = build(SRC4, "F", "init", [])
+    check("init: unsat 아님(acc == 0 과 acc == block.number 가 부딪히지 않는다)", z.get("status") != "unsat" and not z.get("unsat"), z)
+    check("init: require(acc == 0) 은 진입 값 조건 그대로 — acc = 0", (body["iqdebug"].get("acc") or {}).get("lo") == "0", body["iqdebug"])
+    check("init: 정상 출구", ex == REACH and not errs, (ex, [str(d.message) for d in errs], body["iqdebug"]))
+    body, errs, ex, z = build(SRC4, "F", "withdraw", [{"name": "x", "type": "uint256"}])
+    check("withdraw: 같은 문장의 쓰기는 그 안 sub 의 require 보다 뒤 — written_before 없음", "written_before" not in whys(z), z)
+    check("withdraw: z3 번역 불가 없음", not z.get("untranslated"), z)
+    check("withdraw: 정상 출구", ex == REACH and not errs, (ex, [str(d.message) for d in errs], body["iqdebug"]))
 
 
 SRC_LIT = """// SPDX-License-Identifier: MIT
@@ -400,14 +394,137 @@ contract L {
 
 def address_literal():
     print("[주소 리터럴 — 40 자리 hex]")
-    body, conds, errs, ff = build(SRC_LIT, "L", "f", [{"name": "a", "type": "uint256"}])
+    body, errs, ex, z = build(SRC_LIT, "L", "f", [{"name": "a", "type": "uint256"}])
     lit = int("0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed", 16)
     al = [k for k, v in body["addresses"].items() if v.get("id") == lit]
     check("f: 리터럴 주소 별칭이 생긴다(hex = 그 주소, id = 정수값)", len(al) == 1 and body["addresses"][al[0]]["hex"] == "0x%040x" % lit,
           body["addresses"])
     check("f: owner = 그 주소", body["iqdebug"].get("owner", {}).get("id") == lit, body["iqdebug"].get("owner"))
-    check("f: z3 번역 불가 없음", not body["boundary"]["z3"]["untranslated"], body["boundary"]["z3"])
-    check("f: 정상 출구", ff is None and not errs, (ff, [str(d.message) for d in errs]))
+    check("f: z3 번역 불가 없음", not z.get("untranslated"), z)
+    check("f: 정상 출구", ex == REACH and not errs, (ex, [str(d.message) for d in errs]))
+
+
+
+SRC5 = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+interface IT {
+    function bal() external view returns (uint256);
+}
+contract G {
+    struct H {
+        IT t;
+    }
+    mapping(uint256 => H) hs;
+    uint256 z;
+    function tok(uint256 k) internal view returns (IT) {
+        H storage h = hs[k];
+        return h.t;
+    }
+    function twoRecv() public {
+        require(tok(1).bal() > 5 && tok(2).bal() == 0, "r");
+        z = 1;
+    }
+    function tokM(uint256 k) internal view returns (IT) {
+        H memory m;
+        m.t = hs[k].t;
+        return m.t;
+    }
+    function twoRecvM() public {
+        require(tokM(1).bal() > 5 && tokM(2).bal() == 0, "m");
+        z = 2;
+    }
+    struct Q {
+        uint256 a;
+    }
+    mapping(uint256 => uint256) vals;
+    function fq(uint256 k) internal view returns (uint256) {
+        Q memory q;
+        q.a = vals[k];
+        return q.a;
+    }
+    function twoField() public {
+        require(fq(1) > 5 && fq(2) == 0, "f");
+        z = 3;
+    }
+}
+"""
+
+
+SRC6 = """// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract K {
+    struct P {
+        uint256 v;
+    }
+    mapping(uint256 => P) ps;
+    mapping(uint256 => uint256[]) arrs;
+    uint256 z;
+    function g(uint256 k) internal view returns (uint256) {
+        P storage p = ps[k];
+        return p.v;
+    }
+    function twoPtr() public {
+        require(g(1) > 5 && g(2) == 0, "p");
+        z = 1;
+    }
+    function ga(uint256 k) internal view returns (uint256) {
+        uint256[] storage a = arrs[k];
+        return a[0];
+    }
+    function twoArr() public {
+        require(ga(1) > 5 && ga(2) == 0, "a");
+        z = 2;
+    }
+    function gw(uint256 k) internal {
+        P storage p = ps[k];
+        p.v = 7;
+    }
+    function twoWrite(uint256 x) public {
+        require(ps[1].v > 5, "w1");
+        gw(2);
+        require(ps[1].v + x > 9, "w2");
+        z = 3;
+    }
+}
+"""
+
+
+def refs_of(src, contract, fn):
+    """생성기 번역만(엔진 없음) — 조건 트리에 나온 칸 이름."""
+    w = walk_of(src, contract, fn)
+    seen = []
+
+    def go(x):
+        if isinstance(x, dict):
+            if x.get("t") == "ref":
+                seen.append(x["label"])
+            for v in x.values():
+                go(v)
+    tr = ZA.Tr(w, lambda k: True, set())
+    softs, _ = ZA.soft_list(w, tr)
+    for s in softs:
+        go(s[2])
+    return seen
+
+
+def alias_frame():
+    print("[같은 callee 를 두 번 펼친 지역 별칭 — 그 걸음의 치환으로]")
+    #   (v23, 2026-12-23, LOG_impl I-218 이어서 45) 지역 값 별칭 표(_val_alias)는 선언마다 하나라 예전엔 마지막 걸음의 치환으로 풀었다 —
+    #   g(1)·g(2) 가 모두 ps[2].v 가 되었다(본 폴더 생성기에도 있던 결함). 고치기 전 규칙으로 실패하는 것은 aux/alias_revert_check.py.
+    body, errs, ex, z = build(SRC6, "K", "twoPtr", [])
+    iq = body["iqdebug"]
+    check("twoPtr: 포인터 필드 읽기 두 번 — ps[1].v > 5, ps[2].v == 0 을 맞춘다",
+          not z.get("untranslated") and int((iq.get("ps[1].v") or {}).get("lo", 0)) > 5 and (iq.get("ps[2].v") or {}).get("lo") == "0", (z, iq))
+    check("twoPtr: 정상 출구", ex == REACH and not errs, (ex, [str(d.message) for d in errs], iq))
+    r = refs_of(SRC6, "K", "twoArr")
+    check("twoArr: 포인터 배열 원소 두 번 — 번역이 arrs[1][0]·arrs[2][0] 로 나뉜다", sorted(set(r)) == ["arrs[1][0]", "arrs[2][0]"], r)
+    body, errs, ex, z = build(SRC6, "K", "twoArr", [])
+    check("twoArr: 정상 출구", ex == REACH and not errs, (ex, [str(d.message) for d in errs], body["iqdebug"]))
+    #   twoRecv: 엔진의 IReturn 칸은 아직 수신자를 가르지 않아(`IT().bal()` 하나 — v23 남은 일 "IReturn 인자·수신자") 끝까지 시험은 그때 더한다.
+    #   여기서는 생성기 번역만 본다.
+    r = refs_of(SRC5, "G", "twoRecv")
+    check("twoRecv: 두 수신자가 다른 이름 hs[1].t.bal()·hs[2].t.bal() 로 번역된다(생성기 번역)",
+          sorted(set(r)) == ["hs[1].t.bal()", "hs[2].t.bal()"], r)
 
 
 if __name__ == "__main__":
@@ -417,6 +534,7 @@ if __name__ == "__main__":
     args_and_paths()
     written_before()
     address_literal()
+    alias_frame()
     print()
     if fails:
         print("FAILED - %d" % fails)

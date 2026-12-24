@@ -1,0 +1,34 @@
+{
+ "started": "2026-12-25T00:13:26",
+ "argv": [
+  "--sample",
+  "C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\IQDebug\\evaluation\\baselines\\full\\c10.sample.json",
+  "--cases",
+  "C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\IQDebug\\evaluation\\baselines\\full\\cases\\c10",
+  "--first",
+  "1000",
+  "--no-perturb",
+  "--only",
+  "C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\IQDebug\\evaluation\\reviews\\runlogs\\B-2026-12-15-335\\only.txt",
+  "--out",
+  "regress_b377_new"
+ ],
+ "harness_version": {
+  "case_v2.py": "c523c503736e",
+  "exec_record.py": "fd48c6a9be79",
+  "run_exec_v2.py": "551b76eb9e10",
+  "common.py": "141a284dc6ba"
+ },
+ "cases_dir": "../baselines/full/cases/c10",
+ "generator": "d2-b.20",
+ "manifest_sha256": "835c1c36b5ab6739df9cf6907356135e8aaa3bdc108ac8c093647111ed5ac14a",
+ "forge": "forge Version: 1.9.0",
+ "anvil": "anvil Version: 1.9.0",
+ "ctor_deps": null,
+ "perturb": false,
+ "sample": {
+  "file": "../baselines/full/c10.sample.json",
+  "sha256": "b962e4309eaec0058eac5fd07d1382351707125d8e8675032f7178639c929039",
+  "n": 150
+ }
+}

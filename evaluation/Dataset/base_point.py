@@ -30,7 +30,11 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.21"  # d2-b.21 (2026-12-19, 검증 세션 요청, LOG_impl I-2026-12-19-204): 엔진 v20 의 칸과 조건식 글로 만든다 — 생성기 걸음(ast_conds)이 호출을
+VERSION = "d2-b.22"  # d2-b.22 (2026-12-25, LOG_impl I-2026-12-24-218 이어서 138 — 검증 세션 요청, baseline B-379 출처 결함): v23 사본 판.
+#   index 식 `k ± c` 의 offset(④ D-3, 이어서 95): 미리 정한 값 = index 가 0 이상인 가장 작은 값, 길이 밖 판정과 arrays 행에 offset·index,
+#   엔진 칸 키의 index 식으로 길이 밖 찾기(conflicts 의 source slot_key — 값은 고르지 않음). Builder 에 walk 를 넘김(SLOT_START_NAME_DESIGN 3-6).
+#   같은 소스에서 d2-b.21 과 다른 케이스가 나올 수 있다.
+# d2-b.21 (2026-12-19, 검증 세션 요청, LOG_impl I-2026-12-19-204): 엔진 v20 의 칸과 조건식 글로 만든다 — 생성기 걸음(ast_conds)이 호출을
 #   깊이 6 에서 멈추지 않고 지금 경로에 있는 함수를 다시 부를 때만 멈춘다(엔진 칸 도출과 같은 규칙, KNOWN_ISSUES I92). 엔진 쪽에서 조건식 글의 괄호가 지켜지고(I94)
 #   modifier 인자가 읽는 칸이 나온다(I98). 같은 소스에서 d2-b.20 과 다른 케이스가 나올 수 있다.
 # d2-b.20 (2026-12-16, 검증 세션 제안, LOG_impl I-164): 진단 slot_check(gen_cases)의 AST 읽기 뿌리에서 constant·상수식 immutable 을
@@ -612,12 +616,39 @@ def _array_index_check(b, body, idx_direct, zeroed, from_check, moved, before_ru
                         if isinstance(ev, int) and not isinstance(ev, bool) and "[%s]" % ek.replace(" ", "") in bk:
                             bk = bk.replace("[%s]" % ek.replace(" ", ""), "[%d]" % ev)   # 중첩 배열 원소의 구체 키(`orders[0].items`)
                     n = lens.get(bk)
-            arrays.append({"base": u["base"], "length": n, "where": u["where"]})
-            if n is not None and not (0 <= v < n):
+            iv = v + (u.get("offset") or 0)             # (④ D-3) index = 칸 값 + offset(`qs[j + 1]`)
+            arrays.append({"base": u["base"], "length": n, "where": u["where"], **({"offset": u["offset"], "index": iv} if u.get("offset") else {})})
+            if n is not None and not (0 <= iv < n):
                 body["base_point"]["conflicts"].append({"slot": k, "why": "array_index_out_of_range", "kept": v, "array": u["base"],
-                                                        "length": n, "source": src, "where": u["where"]})
+                                                        "length": n, "source": src, "where": u["where"],
+                                                        **({"offset": u["offset"]} if u.get("offset") else {})})
         # before_rule = 이 규칙 전(d2-b.8) 생성기가 이 칸에 주던 값(기준점 넣기 전 Builder) — 규칙이 실제로 바꾼 칸을 세려고
         out.append({"slot": k, "value": v, "source": src, "before_rule": before_rule.get(k), "arrays": arrays})
+    # (④ D-3, 검증 63 절 3) 엔진 칸 키의 index 식으로 길이 밖을 찾기만 한다(값은 고르지 않음 — 27-15·59): 동적 배열 원소 칸(`qs[j + 1].m[k]`)의 첫 index 가
+    #   진입 칸 하나 또는 "진입 칸 ± 상수"이고 그 칸 값이 정해졌으면 index 를 계산해 이 케이스가 넣은 원소 수와 견준다. AST 가 따라가지 못한 index(다시 쓰인 지역
+    #   `jj = j; jj += 1; qs[jj]`)가 길이 밖이면 까닭 없이 되돌림으로 끝나던 것을 conflicts 에 드러낸다. 위 AST 행이 이미 본 칸은 다시 적지 않는다
+    seen_k = {r["slot"] for r in out}
+    for s in b.slots:
+        if getattr(s, "containerKind", None) != "array" or not getattr(s, "container", None):
+            continue
+        cont = str(s.container)
+        if not s.key.startswith(cont + "["):
+            continue
+        depth, j = 0, len(cont)
+        for j in range(len(cont), len(s.key)):
+            depth += {"[": 1, "]": -1}.get(s.key[j], 0)
+            if depth == 0:
+                break
+        itxt = s.key[len(cont) + 1:j].strip()
+        mo = re.fullmatch(r"(.+?)(?: ([+-]) (\d+))?", itxt)
+        x = mo.group(1).strip() if mo else None
+        if x is None or x in seen_k or x not in b.env or not isinstance(b.env[x], int) or isinstance(b.env[x], bool):
+            continue
+        iv = b.env[x] + ((int(mo.group(3)) if mo.group(2) == "+" else -int(mo.group(3))) if mo.group(2) else 0)
+        n = lens.get(cont.replace(" ", ""))
+        if n is not None and not (0 <= iv < n):
+            body["base_point"]["conflicts"].append({"slot": x, "why": "array_index_out_of_range", "kept": b.env[x], "array": cont,
+                                                    "length": n, "index": iv, "source": "slot_key", "key": s.key})
     body["base_point"]["array_index"] = out
 
 
@@ -646,7 +677,7 @@ def build_case(f, slots, kw, walk):
     (27-39) 기준점 값 때문에 사유 없는 같은 칸이 생기면 나중 칸을 옮겨 다시 만든다(최대 8 번)."""
     moved = {}
     body, invalid = None, None
-    b0 = MC.Builder(f, slots, conditions=None, **kw)
+    b0 = MC.Builder(f, slots, conditions=None, walk=walk, **kw)     # (v23 §3-6) walk = 외부 반환 행의 인자 식
     b0.assign()
     p0 = plan(b0, walk, concretize=False)
     # 주소는 별칭 번호가 Builder 마다 밀릴 수 있어 미리 넣지 않는다(assign 뒤 override) — 정수·bool 만 미리 정한다
@@ -667,7 +698,9 @@ def build_case(f, slots, kw, walk):
     zeroed = set()
     for k in sorted(set(idx_direct) | set(enum_casts)):
         if slot_kind.get(k) == "interval" and k not in presets:
-            presets[k] = (0, {"t": "interval", "lo": "0", "hi": "0"})
+            # (④ D-3) index 식 `k ± c` 의 offset — index 가 0 이상인 가장 작은 값(+c → 0, −c → c). offset 이 없으면 0(I-104 그대로)
+            z = max([0] + [-(u.get("offset") or 0) for u in idx_direct.get(k, [])])
+            presets[k] = (z, {"t": "interval", "lo": str(z), "hi": str(z)})
             zeroed.add(k)
     # (I-106, 27-55) z3 단계가 묶을 칸 — 지금 값에 키 펼치기·배열 길이·원소 index 가 기대는 칸
     # (I-110 (나)) 정수 mapping 키로만 쓰이는 칸(fixed_keys 사유가 mapping_key 뿐)은 묶지 않는다 — 그 값으로 만드는 구체 경로는 emit 이 다시
@@ -681,7 +714,7 @@ def build_case(f, slots, kw, walk):
         pre = dict(presets)
         for k, m in moved.items():
             pre[k] = (m["to"], {"t": "interval", "lo": str(m["to"]), "hi": str(m["to"])})
-        b = MC.Builder(f, slots, conditions=None, **{**kw, "presets": pre, "array_len": p0.get("array_len") or {}})
+        b = MC.Builder(f, slots, conditions=None, walk=walk, **{**kw, "presets": pre, "array_len": p0.get("array_len") or {}})
         b.assign()
         p = plan(b, walk)
         p["moved"] = moved

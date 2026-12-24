@@ -12,6 +12,12 @@ import engine_api
 from Dependencies.main import slice_solidity
 from test_nav_symmetry import NG, check as nav_check
 bad = 0
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(쓰기만 하는 자리 DECISIONS 56·
+    읽지 않는 파라미터 55)이고 엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다."""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
+
 def check(name, ok, extra=""):
     global bad
     bad += not ok
@@ -81,7 +87,7 @@ iv = lambda a, b: {"t": "interval", "lo": str(a), "hi": str(b)}
 def run(mod, code, inner):
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         e = engine_api.EngineSession(); e.analyze(slice_solidity(src(mod, code, inner)), contract="C", func="f")
-        ev = e.evaluate({"s": iv(0, 60), "t": iv(0, 60), "lock": iv(0, 0), "a": iv(1, 4)}, contract="C", func="f")
+        ev = e.evaluate(_v23_drop(e, {"s": iv(0, 60), "t": iv(0, 60), "lock": iv(0, 0), "a": iv(1, 4)}, {"s", "t", "lock", "a"}), contract="C", func="f")
     cfg = next(iter(ev.callees.values())) if inner else ev.cfg
     return cfg
 
@@ -106,6 +112,10 @@ for inner in (False, True):
             else:
                 check(tag + " return 의 길", [sorted({k for k, *_ in g}) for g in got] == [sorted({k for k, *_ in g}) for g in base], (got, base))
             check(tag + " other 없음", not any(k == "other" for g in got for k, *_ in g), got)
+            # (v23 사본, 검증 요청 2026-12-23) 경우마다 갈 수 있는 return 이 적어도 하나 — I104 는 갈 수 있는 return 이 사라지는 꼴이라, 머리마다의
+            #   조건부 검사(아래 "닿는 곳")와 got == base 만으로는 모든 판에서 똑같이 사라지면 잡지 못한다. 일곱 꼴 모두 설계상 갈 수 있는 return 이 있다
+            #   (a ∈ [1,4]·s ∈ [0,60] 입력, guard 의 lock = 0, before 의 t < 100, cond 의 a ≥ 1 — 모두 본문에 들어갈 길이 있다).
+            check(tag + " 갈 수 있는 return", any(k == "return" and feas for g in got for k, feas, *_ in g), got)
             # 머리에서 return 의 길로 실제로 갈 수 있다 — 닿는 곳은 `_` 뒤의 첫 지점, 없으면 함수의 끝
             ng = NG(cfg)
             for h in cfg.nodes:

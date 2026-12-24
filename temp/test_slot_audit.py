@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""(2026-12-11, LOG_impl I-31) 칸 덮기 감사(EngineSession.slot_audit, evaluation/SLOT_COVERAGE_DEFINITION.md §4) — 회귀.
+"""(2026-12-11, LOG_impl I-31; v23 사본 2026-12-23 — SLOT_COVERAGE_DEFINITION §8 로 다시 씀) 칸 덮기 감사(EngineSession.slot_audit, evaluation/SLOT_COVERAGE_DEFINITION.md §4) — 회귀.
 사용: PYTHONIOENCODING=utf-8 IQDEBUG_SOLC_DIR=evaluation/solc .venv/Scripts/python.exe temp/test_slot_audit.py
 - 덮이는 접근은 dropped_ 가 없다(상태변수·동적 배열·storage 파라미터 묶임 27-26·옮길 수 없는 전체 칸)
 - 아직 버려지는 자리를 감사가 잡는다: 옮길 수 없는 위치로 초기화한 callee 지역 storage 포인터(VERIFY_I-2026-12-11-29 §6)
@@ -28,7 +28,24 @@ library SS {
         }
     }
 }
+library SafeM {
+    function add(uint256 a, uint256 b) internal pure returns (uint256) {
+        return a + b;
+    }
+}
+library ESet {
+    struct UintSet {
+        mapping(uint256 => bool) m;
+    }
+    function add(UintSet storage s, uint256 v) internal returns (bool) {
+        s.m[v] = true;
+        return true;
+    }
+}
 contract X {
+    using SafeM for uint256;
+    using ESet for ESet.UintSet;
+    ESet.UintSet uset;
     bytes32 internal constant SLOT_I = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
     struct Q {
         uint256 a;
@@ -200,6 +217,38 @@ contract X {
         p = r;
         return r.b;
     }
+    function _recS(uint256 k, uint256 d) internal view returns (Q storage) {
+        if (d == 0) {
+            return qm[k];
+        }
+        return _recS(k, d - 1);
+    }
+    function skr(uint256 k) external view returns (uint256) {
+        Q storage p = _recS(k, 1);
+        return p.a;
+    }
+    function _getQ2(uint256 k) internal view returns (Q storage) {
+        return qm[k];
+    }
+    function fvr(uint256 k) external view returns (uint256) {
+        function(uint256) internal view returns (Q storage) fp = _getQ2;
+        Q storage p = fp(k);
+        return p.a;
+    }
+    function nk(uint256 i) external view returns (uint256) {
+        return mp[values[i]];
+    }
+    function su(uint256 i) external view returns (uint256) {
+        return i.add(1);
+    }
+    function dc(uint256 k) external view returns (uint256) {
+        if (k > 0) {
+            return 1;
+        }
+        return 2;
+        uint256 z = qm[k].a;
+        return z;
+    }
 }
 """
 
@@ -213,6 +262,20 @@ def audit(func, ptypes):
     return s.slot_audit(), sorted(x.key for x in st.debug_slots)
 
 
+def getter_stops(func, ptypes):
+    """(v23 사본) 자기 호출 getter 를 해석하면 "no function of that name" 으로 멈추는가(I95)."""
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(SRC), contract="X", func=func)
+            s.set_target_param_types(ptypes)
+            s.structure(contract="X", func=func)
+            ev = s.evaluate({}, contract="X", func=func)
+    except Exception as e:                      # noqa: BLE001
+        return "no function of that name" in str(e)
+    return any("no function of that name" in str(d.message) for d in (ev.diagnostics or []))
+
+
 fails = 0
 
 
@@ -223,95 +286,167 @@ def check(name, ok, extra=""):
 
 
 def dropped(a):
-    return [r for r in a if r["kind"] in ("dropped_storage_ref", "dropped_other")]   # dropped_but_covered 는 칸 단위로 덮임
+    """(v23 감사 §8) 불변식 위반 — 위치를 모르는 storage 참조를 거친 읽기(unknown_location)와 StartFlow 가 남기지 않은 접근(unrecorded)."""
+    return [r for r in a if r["kind"] in ("unknown_location", "unrecorded")]
+
+
+KINDS = {"slot", "whole", "global", "param_root", "not_input", "container", "write_no_read", "location_only", "spurious_binding",
+         "covered_by_runtime_unsupported", "unknown_location", "unrecorded", "dead_code", "ireturn"}
+
+
+def of(a, kind, detail=None, text=None):
+    return [r for r in a if r["kind"] == kind and (detail is None or r.get("detail") == detail) and (text is None or r["text"] == text)]
+
+
+def common(fn, a, sl):
+    """모든 함수: 버려짐 없음, kind 는 §8 의 것만, slot 기록이 가리키는 칸은 칸 목록에 있다(배열 원소는 배열 칸이 덮음)."""
+    check(fn + ": 버려짐(unknown_location·unrecorded) 없음", not dropped(a), dropped(a))
+    check(fn + ": kind 는 §8 의 것만", {r["kind"] for r in a} <= KINDS, sorted({r["kind"] for r in a} - KINDS))
+    miss = [r["detail"] for r in of(a, "slot") if r["detail"] not in sl and not any(str(r["detail"]).startswith(s + "[") for s in sl)]
+    check(fn + ": slot 기록의 칸은 칸 목록에 있다", not miss, (miss, sl))
+
+
+def engine_skipped(func, ptypes):
+    """(2026-12-24, DECISIONS 58) evaluate 가 전용 예외 SkippedCallStorageRef 로 멈추면 그 까닭(why), 아니면 None."""
+    from Utils.Errors import SkippedCallStorageRef
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(SRC), contract="X", func=func)
+            s.set_target_param_types(ptypes)
+            s.structure(contract="X", func=func)
+            s.evaluate({}, contract="X", func=func)
+    except Exception as e:                      # noqa: BLE001
+        c = e
+        while c is not None and not isinstance(c, SkippedCallStorageRef):
+            c = c.__cause__ or c.__context__
+        return c.why if c is not None else ("other: " + type(e).__name__)
+    return None
+
+
+def engine_stops(func, ptypes, words):
+    """(v23 사본) evaluate 가 그 문구로 멈추는가."""
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(SRC), contract="X", func=func)
+            s.set_target_param_types(ptypes)
+            s.structure(contract="X", func=func)
+            ev = s.evaluate({}, contract="X", func=func)
+    except Exception as e:                      # noqa: BLE001
+        return words in str(e)
+    return any(words in str(d.message) for d in (ev.diagnostics or []))
 
 
 if __name__ == "__main__":
-    print("[덮이는 접근 — dropped 없음]")
-    a, sl = audit("plain", ["uint256"])
-    kinds = {r["kind"] for r in a}
-    check("plain: dropped 없음, 칸·배열 칸 기록", not dropped(a) and {"slot", "container"} <= kinds, a)
-    a, sl = audit("sR", ["uint256"])
-    check("sR (27-26 storage 파라미터 묶임): dropped 없음, whole 기록", not dropped(a) and any(r["kind"] == "whole" for r in a), a)
-    a, sl = audit("ptrOk", ["uint256"])
-    check("ptrOk (옮길 수 있는 지역 포인터): dropped 없음", not dropped(a), a)
-    a, sl = audit("viaRet", ["uint256"])
-    check("viaRet (storage 참조를 돌려주는 호출 뒤 .a): dropped 아님(via_storage_call), qm[k] 칸 있음",
-          not dropped(a) and any(r["kind"] == "via_storage_call" for r in a) and any(k.startswith("qm[k]") for k in sl), (a, sl))
-    a, sl = audit("nr", ["uint256"])
-    check("nr (이름 있는 storage 반환 q = qm[k]; q.a += 1 — G1, I-35): q 를 거친 접근이 칸(slot qm[k].a)으로 옮겨진다, 버려짐 기록 없음",
-          not dropped(a) and not any(r["kind"] == "dropped_but_covered" for r in a)
-          and any(r["kind"] == "slot" and r["detail"] == "qm[k].a" for r in a) and "qm[k].a" in sl, (a, sl))
-    a, sl = audit("pc", ["uint256"])
-    check("pc (storage 반환 호출로 초기화한 대상 함수 지역 포인터를 _hq(p) 로 넘김 — VERIFY_I-31 §9): spurious 로 숨지 않는다",
-          not any(r["kind"] == "spurious_binding" for r in a) and any(r["kind"] in ("dropped_storage_ref", "dropped_but_covered") for r in a), a)
-    a, sl = audit("gt", [])
-    print("    gt (this.total() — public getter) 기록:", [(r["kind"], r["text"]) for r in a], "칸:", sl)
-    check("gt (this.total() public getter — VERIFY_I-31 §17): 감사 기록과 칸을 고정(아래 출력 — 칸 total 이 있어야 덮임)", "total" in sl, (a, sl))
-    a, sl = audit("gm", ["uint256"])
-    print("    gm (this.mp(k) — public mapping getter) 기록:", [(r["kind"], r["text"]) for r in a], "칸:", sl)
-    check("gm (this.mp(k)): 감사 기록 없음(사각) — 칸은 이름 참조로 생긴 전체 칸 mp 뿐(키 칸 mp[k] 없음)",
-          not a and "mp" in sl and "mp[k]" not in sl, (a, sl))
-    a, sl = audit("ptr", ["uint256"])
-    check("ptr (callee 지역 포인터 p = lu[c], c 옮길 수 없음 — G2, I-35): 버려짐 없음, 뿌리 전체 칸 lu(whole 기록)",
-          not dropped(a) and any(r["kind"] == "whole" for r in a) and "lu" in sl, (a, sl))
-    a, sl = audit("ys", ["uint256"])
-    check("ys (Yul q.slot := k 로 정한 storage 반환에 묶인 포인터 — G3, I-35): covered_by_runtime_unsupported, 버려짐 없음",
-          not dropped(a) and any(r["kind"] == "covered_by_runtime_unsupported" and (r["detail"] or {}).get("name") == "p" for r in a), a)
-    a, sl = audit("ys2", ["uint256"])
-    check("ys2 (Yul .slot 함수를 return 으로 한 번 감싼 _wrap — LockingVault _deposits 꼴, I-35): covered_by_runtime_unsupported",
-          not dropped(a) and any(r["kind"] == "covered_by_runtime_unsupported" and (r["detail"] or {}).get("name") == "p" for r in a), a)
-    a, sl = audit("ys3", ["uint256"])
-    check("ys3 (감싼 Yul 함수 호출 뒤 바로 접근 _wrap(k).b — VERIFY_I-36 (f) 반례 1, 감사 v4): covered_by_runtime_unsupported, via_storage_call 아님",
-          not dropped(a) and any(r["kind"] == "covered_by_runtime_unsupported" for r in a)
-          and not any(r["kind"] == "via_storage_call" for r in a), a)
-    a, sl = audit("ys4", ["uint256"])
-    check("ys4 (이름 있는 storage 반환 s = _slotOf(k) 로만 감싼 _wrapN — VERIFY_I-36 (f) 반례 2, 감사 v4): covered_by_runtime_unsupported, "
-          "dropped_but_covered 아님",
-          not dropped(a) and any(r["kind"] == "covered_by_runtime_unsupported" and (r["detail"] or {}).get("name") == "p" for r in a)
-          and not any(r["kind"] == "dropped_but_covered" for r in a), a)
-    a, sl = audit("ys5", [])
-    check("ys5 (이름 있는 storage 반환 + Yul r.slot — OZ StorageSlot.getAddressSlot(S).value, VERIFY_I-39 §6, 감사 v5): "
-          "기록이 생기고 covered_by_runtime_unsupported, via_storage_call 아님",
-          not dropped(a) and any(r["kind"] == "covered_by_runtime_unsupported" for r in a)
-          and not any(r["kind"] == "via_storage_call" for r in a), a)
-    a, sl = audit("nr2", ["uint256"])
-    check("nr2 (이름 있는 storage 반환 q = qm[k] 의 직접 꼴 _getN(k).a — VERIFY_I-39 §6, 감사 v5): via_storage_call 기록, 칸 qm[k] 계열 있음",
-          not dropped(a) and any(r["kind"] == "via_storage_call" for r in a) and any(k.startswith("qm[k]") for k in sl), (a, sl))
-    a, sl = audit("sp", ["uint256"])
-    check("sp (_hN(_getN(k)) — 이름 있는 storage 반환 호출을 storage 인자로 넘김, VERIFY_I-39 §6, 감사 v5·v6): spurious_binding 아님, "
-          "p.b 는 dropped_but_covered(파라미터를 묶은 호출 인자가 모두 Yul 아닌 storage 반환 호출 — 지역 포인터와 같은 via_call_ok 규칙, 감사 v6, I-45), 칸 qm[k].b 있음",
-          not any(r["kind"] == "spurious_binding" for r in a) and not dropped(a)
-          and any(r["kind"] == "dropped_but_covered" and r["text"] == "p.b" for r in a) and "qm[k].b" in sl, (a, sl))
-    a, sl = audit("cgt", [])
-    print("    cgt (callee 안 this.total()) 기록:", [(r["kind"], r["text"]) for r in a], "칸:", sl)
-    check("cgt (callee _cg 안의 this.total() — VERIFY_I-33 권고 1): 사각 고정 — 감사 기록도 칸 total 도 없다(말없이 full 가능, 미해결)",
-          not a and "total" not in sl, (a, sl))
-    print("[포인터를 포인터로 묶음 — I39 해결, LOG_impl I-144]")
-    # 2026-12-15 까지는 미해결 갈래로 dropped_storage_ref·칸 qm[k].b 없음을 기대했다. I-143 재현(Governor receipt) 뒤 묶음을 전이적으로 옮긴다.
-    a, sl = audit("alias", ["uint256"])
-    check("alias (callee 안 r = p, p = qm[k]): 버려짐 없음, 칸 qm[k].b",
-          not dropped(a) and "qm[k].b" in sl, (a, sl))
-    a, sl = audit("gv", ["uint256", "uint256"])
-    check("gv (깊이 0, p = pm[pid]; r = p.rs[u] — Governor receipt 꼴): 버려짐 없음, 칸 pm[pid].rs[u].v",
-          not dropped(a) and "pm[pid].rs[u].v" in sl, (a, sl))
-    a, sl = audit("gvc", ["uint256", "uint256"])
-    check("gvc (callee 깊이 1, 같은 꼴): 버려짐 없음, 칸 pm[pid].rs[u].v",
-          not dropped(a) and "pm[pid].rs[u].v" in sl, (a, sl))
-    a, sl = audit("gu", ["uint256"])
-    check("gu (callee 안 r = p.rs[c], c 옮길 수 없음): 버려짐 없음, 뿌리 전체 칸 pm(G2, whole 기록), 원소 칸 없음",
-          not dropped(a) and any(r["kind"] == "whole" for r in a) and "pm" in sl
-          and not any(k.startswith("pm[") for k in sl), (a, sl))
-    print("[아직 버려지는 자리 — 감사가 잡는다]")
-    a, sl = audit("cy", ["uint256"])
-    d = dropped(a)
-    check("cy (callee 안 r = p; p = r — 서로 닿는 순환): r 은 예전처럼 dropped_storage_ref 로 잡힌다",
-          any(r["kind"] == "dropped_storage_ref" and (r["detail"] or {}).get("name") == "r" for r in d), (a, sl))
-    print("[일부 묶음만 옮긴 포인터 — I-35]")
-    a, sl = audit("mix", ["uint256"])
-    check("mix (p = qm[k] 또는 p = _getq(c), c 옮길 수 없음): 옮긴 묶음은 칸 qm[k].a, 호출 묶음은 callee return 의 전체 칸 qm 이 덮어 "
-          "dropped_but_covered(직접 쓴 _getq(c).a 의 via_storage_call 과 같은 규칙)",
-          not dropped(a) and any(r["kind"] == "dropped_but_covered" and (r["detail"] or {}).get("name") == "p" for r in a)
-          and "qm[k].a" in sl and "qm" in sl, (a, sl))
+    # (v23 사본, 2026-12-23) 칸 덮기 감사를 SLOT_COVERAGE_DEFINITION §8(검증 조건부 통과 2026-12-23)로 다시 썼다 — 분류는 StartFlow 의 같은 판정 길,
+    #   세는 쪽은 옛 scan 의 접근 목록(독립)과 대조해 없으면 unrecorded. 없어진 kind: entry_eq·via_call·via_storage_call·dropped_but_covered.
+    #   옛 기대(전체 칸 lu·pm, 순환의 dropped_storage_ref, ys 의 covered_by_runtime_unsupported 표시)는 v23 이 바뀐 이름을 따라가고(DECISIONS 55 1층)
+    #   돌려준 위치를 경로로 전파해서(§8-1 의 2) 뜻이 바뀐다. 앞 판은 IQDebug_w23_aux/before_expect/test_slot_audit_before_v23audit.py.
+    print("[덮이는 접근 — 버려짐 없음, 이름 칸]")
+    for fn, pt, want in (("plain", ["uint256"], {"qm[k].a", "values[k]", "total"}),
+                         ("sR", ["uint256"], {"lu[k + 1][0]"}),
+                         ("ptrOk", ["uint256"], {"lu[k][0]"}),
+                         ("viaRet", ["uint256"], {"qm[k].a"}),
+                         ("nr", ["uint256"], {"qm[k].a"}),
+                         ("pc", ["uint256"], {"qm[k].a"}),
+                         ("ptr", ["uint256"], {"lu[k + 1][0]"}),
+                         ("nr2", ["uint256"], {"qm[k].a"}),
+                         ("sp", ["uint256"], {"qm[k].b"}),
+                         ("alias", ["uint256"], {"qm[k].b"}),
+                         ("gv", ["uint256", "uint256"], {"pm[pid].rs[u].v"}),
+                         ("gvc", ["uint256", "uint256"], {"pm[pid].rs[u].v"}),
+                         ("gu", ["uint256"], {"pm[pid].rs[pid + 1].v"}),
+                         ("cy", ["uint256"], {"qm[k].b"}),
+                         ("mix", ["uint256"], {"qm[k].a", "qm[k + 1].a"})):
+        a, sl = audit(fn, pt)
+        common(fn, a, sl)
+        got = {r["detail"] for r in of(a, "slot")}
+        check("%s: slot 기록이 %s 를 덮는다" % (fn, sorted(want)), want <= got, (sorted(got), sl))
+        check(fn + ": spurious_binding 없음(호출 자리마다 문맥이 따로 — §8-3)", not of(a, "spurious_binding"), of(a, "spurious_binding"))
+    #   옛 판과 달라진 것: sR·ptr(c = k + 1 을 따라 lu[k + 1], 옛 판 전체 칸 lu), gu(pm[pid].rs[pid + 1].v, 옛 판 전체 칸 pm),
+    #   cy(순환 r = p; p = r 를 고정점이 qm[k] 로 푼다, 옛 판 dropped_storage_ref), mix(p 의 두 후보 qm[k].a·qm[k + 1].a 가 다 칸)
+    print("[Yul .slot 으로 정한 참조 — 해석이 멈추는 자리(§8-2 의 3)]")
+    for fn, txt in (("ys", "p.a"), ("ys2", "p.b"), ("ys3", "_wrap(k).b"), ("ys4", "p.a"), ("ys5", "SS.getAddressSlot().value")):
+        a, sl = audit(fn, ["uint256"] if fn != "ys5" else [])
+        common(fn, a, sl)
+        check("%s: %s 는 covered_by_runtime_unsupported(까닭 yul_slot)" % (fn, txt),
+              bool(of(a, "covered_by_runtime_unsupported", "yul_slot", txt)), a)
+    print("[자기 호출 getter — 해석이 멈춘다(I95)]")
+    for fn, pt in (("gt", []), ("gm", ["uint256"]), ("cgt", [])):
+        a, sl = audit(fn, pt)
+        check("%s (this.x() — I95): evaluate 가 no function of that name 으로 멈춘다" % fn, getter_stops(fn, pt), (a, sl))
+    print("[들어가지 않는 호출이 돌려준 storage 참조 — 해석이 멈추는 자리(I123, §8-6 의 7)]")
+    for fn, why in (("skr", "recursion"), ("fvr", "variable")):
+        a, sl = audit(fn, ["uint256"])
+        common(fn, a, sl)
+        check(fn + ": p.a 는 covered_by_runtime_unsupported(까닭 skipped_call_storage_ref)",
+              bool(of(a, "covered_by_runtime_unsupported", "skipped_call_storage_ref", "p.a")), a)
+        # (2026-12-24) 멈춤 문구 대신 전용 예외와 까닭을 본다 — DECISIONS 58(사용자 "전용 예외로 해야 하지 않을까 싶긴 한데 2번")
+        got = engine_skipped(fn, ["uint256"])
+        check(fn + ": evaluate 가 SkippedCallStorageRef(why = %s) 로 멈춘다(I123, DECISIONS 58)" % why, got == why, (fn, got))
+    print("[닿지 않는 문장 — 감사 대상 아님(§8-1 의 4)]")
+    a, sl = audit("dc", ["uint256"])
+    common("dc", a, sl)
+    check("dc: return 뒤의 qm[k].a 는 dead_code(세지 않음), 칸 아님",
+          bool(of(a, "dead_code", text="qm[k].a")) and "qm[k].a" not in sl and "k" in sl, (a, sl))
+    print("[독립 대조 — StartFlow 가 남기지 않은 접근은 unrecorded 로 잡힌다(§8-3)]")
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        s = engine_api.EngineSession()
+        s.analyze(slice_solidity(SRC), contract="X", func="plain")
+        s.set_target_param_types(["uint256"])
+        s.structure(contract="X", func="plain")
+    (sflow, sroot), info = s._start_flow[0], s._start_flow[1]
+    from Analyzer import StartFlow as SFm
+    for c in SFm.contexts(sroot):           # 일부러 qm[k].a 의 읽기 기록을 지운다 — StartFlow 가 지나가지 못한 꼴을 흉내
+        for k_ in [k_ for k_, (e, _g) in c.reads.items() if engine_api._ap_label(e) == "qm[k].a"]:
+            del c.reads[k_]
+    a2 = engine_api._v23_audit(sflow, sroot, info["old_audit"])
+    check("지운 qm[k].a 는 unrecorded(옛 scan 목록이 센다)", any(r["kind"] == "unrecorded" and r["text"] == "qm[k].a" for r in a2),
+          [(r["kind"], r["text"]) for r in a2])
+    check("지우지 않은 것은 그대로(total 은 slot)", any(r["kind"] == "slot" and r["detail"] == "total" for r in a2),
+          [(r["kind"], r["text"]) for r in a2])
+    print("[안쪽 열쇠·디스패치]")
+    a, sl = audit("nk", ["uint256"])
+    common("nk", a, sl)
+    check("nk: 안쪽 열쇠 values[i] 와 바깥 mp[values[i]] 가 다 slot", {"values[i]", "mp[values[i]]"} <= {r["detail"] for r in of(a, "slot")}, a)
+    a, sl = audit("su", ["uint256"])
+    common("su", a, sl)
+    check("su: using SafeM·ESet 의 i.add(1) — 해석기 디스패치대로 SafeM.add 만 따라가 spurious_binding 0, ESet 쪽 기록 없음",
+          not of(a, "spurious_binding") and "i" in sl and not any("s.m" in str(r["text"]) or "uset" in str(r["text"]) for r in a), a)
+
+    def run_s(fn):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            s = engine_api.EngineSession()
+            s.analyze(slice_solidity(SRC), contract="X", func=fn)
+            s.set_target_param_types(["uint256"])
+            s.structure(contract="X", func=fn)
+        return s._start_flow[0], s._start_flow[1]
+    print("[독립 대조 (a) — 안쪽 열쇠 읽기 기록만 지우면 unrecorded(검증 회신 2026-12-23 의 2)]")
+    (sflow, sroot), info = run_s("nk")
+    for c in SFm.contexts(sroot):
+        for k_ in [k_ for k_, (e, _g) in c.reads.items() if engine_api._ap_label(e) == "values[i]"]:
+            del c.reads[k_]
+    a3 = engine_api._v23_audit(sflow, sroot, info["old_audit"])
+    check("(a) 지운 안쪽 열쇠 values[i] 는 unrecorded — 바깥 mp[values[i]] 의 기록이 안쪽을 덮지 않는다",
+          any(r["kind"] == "unrecorded" and r["text"] == "values[i]" for r in a3), [(r["kind"], r["text"]) for r in a3])
+    print("[독립 대조 (b) — 닿는 노드를 지나지 않은 것처럼 만들면 dead_code 가 아니라 unrecorded(검증 회신 2026-12-23 의 1)]")
+    (sflow, sroot), info = run_s("plain")
+    hit = None
+    for c in SFm.contexts(sroot):
+        for k_, (e, _g) in list(c.reads.items()):
+            if engine_api._ap_label(e) == "qm[k].a":
+                hit = (c, k_[0])
+    c, nid = hit
+    c.node_in.pop(nid, None)
+    for dct in (c.reads, c.writes, c.lens, c.locuse, c.callval, c.callwhy):
+        for k_ in [k_ for k_ in dct if k_[0] == nid]:
+            del dct[k_]
+    for k_ in [k_ for k_ in c.calls if k_[0] == nid]:
+        del c.calls[k_]
+    a4 = engine_api._v23_audit(sflow, sroot, info["old_audit"])
+    check("(b) 그 노드의 qm[k].a 는 unrecorded(CFG 로는 닿는 노드) — dead_code 가 아니다",
+          any(r["kind"] == "unrecorded" and r["text"] == "qm[k].a" for r in a4) and not any(r["kind"] == "dead_code" for r in a4),
+          [(r["kind"], r["text"]) for r in a4])
     print("FAILED %d" % fails if fails else "ALL PASSED")
     sys.exit(1 if fails else 0)

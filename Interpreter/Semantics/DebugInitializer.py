@@ -767,6 +767,17 @@ class DebugInitializer:
         address(this) → AddressSet({THIS_ADDRESS}), 숫자 → AddressSet({N}) or str(N), 등"""
         key_type = getattr(caller_object.typeInfo, 'mappingKeyType', None)
         key_type_name = getattr(key_type, 'elementaryTypeName', None) if key_type else None
+        # (DECISIONS 57) 문자열 리터럴 열쇠 — 해석기(Storage._coerce_key·visitor 정규 글)와 같은 꼴: bytesN 이면 BytesSet 값, 아니면 정규 글
+        from Utils.StringLit import is_literal_text as _is_lit, normalize as _lit_norm, to_bytes_n as _lit_bn
+        if isinstance(ident, str) and _is_lit(ident):
+            import re as _re
+            from Domain.BytesSet import BytesSet as _BS
+            _m = _re.fullmatch(r"bytes(\d+)", key_type_name or "")
+            if _m:
+                _iv = _lit_bn(ident, int(_m.group(1)))
+                if _iv is not None:
+                    return str(_BS(values={_iv}, byte_size=int(_m.group(1))))
+            return _lit_norm(ident)
 
         if key_type_name == "address":
             # address(this) → THIS_ADDRESS

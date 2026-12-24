@@ -18,14 +18,22 @@
 세 범위(누적)
   self   대상 함수 본문
   mod    + 대상 함수의 modifier 본문(modifier 가 부르는 함수는 넣지 않는다)
-  reach  + 거기서 닿는 정의 전부(전이적). 두 가지로 낸다.
+  reach  + 거기서 닿는 정의 전부(전이적, 정적 호출 그래프 — 어떤 입력에서 그 호출이 실제로 실행되는지는 보지 않는다). 세 가지로 낸다.
          static   = select_functions(compile_survey.survey_function)의 폐포 그대로: CG1 호출의 referencedDeclaration 이 가리키는 본문 있는 정의,
                     거쳐 간 모든 함수의 modifier. free function(CG4)은 따라가지 않는다. 크기가 json reached_defs 와 같아야 한다.
          dispatch = 실행 디스패치: 대상 함수가 속한 컨트랙트 M 의 선형화로 virtual 을 푼다(내부·this 호출·modifier 는 M 의 선형화에서
                     본문 있는 첫 재정의, super 는 부른 쪽 컨트랙트 다음부터, B.f·library 는 정적). free function 도 따라간다.
                     library·free 대상은 M 이 없어 정적과 같다.
+         engine   = dispatch + 오류 문구 규칙(DECISIONS C-45 의 예외, Engine._message_only, B-325): 문구 자리(msg_nodes — require 의 둘째 인자부터,
+                    내장 revert(...) 의 인자, revert E(...) 의 인자) 안의 호출 가운데 message_only 인 것(view·pure 이고 memory·string·bytes
+                    파라미터에 부른 쪽의 memory·string·bytes(상태변수 아님) 변수가 닿지 않음)은 본문을 따라가지 않는다. 문구 식 자체와 그 호출의
+                    인자 안 산술은 엔진이 계산하므로 센다(B-329). 대조 행 reach_engine_nomsg_all 은 문구 자리의 산술도 뺀 B-325 판이다.
+주 수치  table.selected.<묶음>.ops.reach_engine — 산술이 하나라도 있는 함수의 몫, 도구가 해석하는 코드에 맞춘 것. reach_static·reach_dispatch·
+      self·self+modifier 는 대조 행. structural 묶음이 선정 규칙(operation 갈래)의 영향을 뺀 행이다.
 못 본 코드(까닭별 함수 수): 닿는 코드 안의 외부 호출(CG2·CG3 — 다른 컨트랙트 코드), 함수 포인터·풀리지 않은 호출(OTHER), new,
-      본문 없는 CG1 대상, inline assembly. 이들은 산술이 있어도 세지 못한다.
+      본문 없는 CG1 대상, inline assembly. 이들은 산술이 있어도 세지 못한다 — 그래서 reach_engine 은 아래 한계이고, 못 본 코드가 있는 함수를
+      모두 "있음" 으로 친 것이 위 한계다(unseen.selected.engine).
+방법론 전체(정의·폐포·멈춤 검사·한계·다시 만들기·손 대조): evaluation/Dataset/ARITH_SHARE_METHOD.md.
 
 사용: .venv/Scripts/python.exe evaluation/Dataset/arith_share.py <out.json> [--limit N] [--rows <rows.jsonl>]
       (--rows 는 선정 함수마다 한 줄: definition_id·tier·layer·범위별 산술 유무와 수·폐포 크기·못 본 까닭. 기본 출력은 같다.)
@@ -235,7 +243,8 @@ def message_only(call, callee, ix):
 
 def closure(fd, ix, mode):
     """대상 함수 → (닿는 정의 id 집합(대상·modifier 포함), 못 본 까닭 Counter). mode = static | dispatch | engine.
-    engine = dispatch + 오류 문구 규칙(C-45): 문구 자리 안의 호출 가운데 message_only 인 것은 따라가지 않는다(info:message_skipped)."""
+    engine = dispatch + 오류 문구 규칙(C-45): 문구 자리 안의 호출 가운데 message_only 인 것은 본문을 따라가지 않는다(info:message_skipped).
+    산술은 폐포를 정하는 일과 따로 센다 — 문구 식과 그 호출의 인자는 호출한 쪽 본문이라 arith 가 센다(B-329)."""
     M = None
     own = ix.contract_of.get(fd["id"])
     if mode in ("dispatch", "engine") and own is not None and own.get("contractKind") != "library":
@@ -362,11 +371,15 @@ def per_file(rec, idx):
             row["mod_nomsg"] = [arith(ix.by_id[m], ix, False, True, nomsg=True) for m in mods]
             for mode in ("static", "dispatch", "engine"):
                 seen, why = closure(fd, ix, mode)
-                vals = [arith(ix.by_id[x], ix, False, True, nomsg=(mode == "engine"))
-                        for x in sorted(seen) if (ix.by_id.get(x) or {}).get("body")]
+                bodies = [ix.by_id[x] for x in sorted(seen) if (ix.by_id.get(x) or {}).get("body")]
+                # (B-329) 엔진은 문구 식(과 문구 안 호출의 인자)을 계산하고 message_only 호출의 본문만 건너뛴다 — 산술은 그대로 센다.
+                vals = [arith(n, ix, False, True) for n in bodies]
                 row["reach_" + mode] = (sum(v[0] for v in vals), sum(v[1] for v in vals))
                 row["closure_%s_n" % mode] = len(seen)
                 row["why_" + mode] = dict(why)
+                if mode == "engine":                      # 대조 행: B-325 판(문구 자리의 산술도 뺌)
+                    vn_ = [arith(n, ix, False, True, nomsg=True) for n in bodies]
+                    row["reach_engine_nomsg_all"] = (sum(v[0] for v in vn_), sum(v[1] for v in vn_))
             out[did] = row
     return out
 
@@ -415,8 +428,10 @@ def main():
     res = {"target_functions_sha256": tf_sha, "files": len(files), "limit": limit, "checks": chk, "checks_ok": ok,
            "file_failures": fail,
            "definitions": {
-               "primary": "table.selected.<group>.ops.reach_engine (산술 arith_ops>0 기준, 닿는 함수 = dispatch 폐포에서 오류 문구 규칙(C-45)을 따른 것 — 도구가 해석하는 코드). reach_dispatch 는 대조 행(B-325)",
-               "nomsg": "(B-325) 문구 제외: require 의 둘째 인자부터·내장 revert(...) 의 인자·revert E(...) 의 인자(엔진 _in_message 자리) 안의 산술은 세지 않고, 그 안의 호출 가운데 view·pure 이고 memory(·string·bytes) 파라미터에 부른 쪽의 memory(·string·bytes, 상태변수 아님) 변수가 닿지 않는 것은 따라가지 않는다(Engine._message_only). 그 밖의 문구 안 호출은 엔진처럼 따라간다(info:message_entered)",
+               "primary": "table.selected.<group>.ops.reach_engine (산술 arith_ops>0 기준, 닿는 함수 = dispatch 폐포에서 오류 문구 규칙(C-45)을 따른 것 — 도구가 해석하는 코드). reach_dispatch 는 대조 행(B-325·B-329)",
+               "reach_engine": "(B-329) dispatch 폐포에서 문구 자리(require 의 둘째 인자부터·내장 revert(...) 의 인자·revert E(...) 의 인자, 엔진 _in_message 자리) 안의 호출 가운데 view·pure 이고 memory(·string·bytes) 파라미터에 부른 쪽의 memory(·string·bytes, 상태변수 아님) 변수가 닿지 않는 것(Engine._message_only)은 본문을 따라가지 않는다(info:message_skipped). 문구 식 자체와 그 호출의 인자 안 산술은 엔진이 계산하므로 센다. 그 밖의 문구 안 호출은 따라간다(info:message_entered)",
+               "reach_engine_nomsg_all": "대조 행(B-325 판): reach_engine 의 폐포에서 문구 자리의 산술도 세지 않은 것 — 엔진보다 좁다",
+               "nomsg": "self(문구 제외)·self+modifier(문구 제외): 대조 행, 문구 자리의 산술을 세지 않음",
                "arith": "+ - * / % ** · += -= *= /= %= · ++ -- 단항 -. 시프트 제외, 컴파일 시점 상수 부분식 제외, emit 문 안 산술 포함(대조 행 self_reconcile)",
                "input_dep": "어림: select_functions.Taint 를 함수·modifier 마다 따로 — callee 안에서는 callee 자기 파라미터·비상수 상태변수·msg/block/tx 가 입력이고, 호출자 입력이 실제로 흘러가는지는 보지 않는다",
                "scopes": "self = 대상 본문, self+modifier = + 대상의 modifier 본문, reach_* = + 닿는 정의 전부(전이적, 대상·modifier 포함)",
@@ -448,12 +463,14 @@ def main():
                 "mod_nomsg_ops": g["self_nomsg"][0] + mod_nm_ops, "mod_nomsg_dep": g["self_nomsg"][1] + mod_nm_dep,
                 "reach_engine_ops": g["reach_engine"][0], "reach_engine_dep": g["reach_engine"][1],
                 "why_engine": g["why_engine"], "reach_engine_n": g["closure_engine_n"],
+                "reach_engine_nomsg_all_ops": g["reach_engine_nomsg_all"][0], "reach_engine_nomsg_all_dep": g["reach_engine_nomsg_all"][1],
             })
         cols = [("json_self(arith_ops, 시프트 포함·emit 제외)", "json_self_ops", "json_self_dep"),
                 ("self", "self_ops", "self_dep"), ("self+modifier", "mod_ops", "mod_dep"),
                 ("reach_static", "reach_static_ops", "reach_static_dep"), ("reach_dispatch", "reach_dispatch_ops", "reach_dispatch_dep"),
                 ("self(문구 제외)", "self_nomsg_ops", "self_nomsg_dep"), ("self+modifier(문구 제외)", "mod_nomsg_ops", "mod_nomsg_dep"),
-                ("reach_engine", "reach_engine_ops", "reach_engine_dep")]
+                ("reach_engine", "reach_engine_ops", "reach_engine_dep"),
+                ("reach_engine_nomsg_all", "reach_engine_nomsg_all_ops", "reach_engine_nomsg_all_dep")]
         groups = {"all": lambda r: True, "T1": lambda r: r["tier"] == "T1", "T2": lambda r: r["tier"] == "T2",
                   "structural": lambda r: r["layer"] == "structural", "operation": lambda r: r["layer"] == "operation",
                   }
@@ -519,7 +536,8 @@ def main():
             G = [r for r in rows if r["sel"] and gp(r)]
             ent = {"n": len(G)}
             for crit, sfx in (("ops", "ops"), ("input_dep", "dep")):
-                for a_, b_ in (("self", "self_nomsg"), ("mod", "mod_nomsg"), ("reach_dispatch", "reach_engine")):
+                for a_, b_ in (("self", "self_nomsg"), ("mod", "mod_nomsg"), ("reach_dispatch", "reach_engine"),
+                               ("reach_engine", "reach_engine_nomsg_all"), ("reach_dispatch", "reach_engine_nomsg_all")):
                     ent["%s|%s->%s|lost" % (crit, a_, b_)] = sum(1 for r in G if r["%s_%s" % (a_, sfx)] > 0 and r["%s_%s" % (b_, sfx)] == 0)
                     ent["%s|%s->%s|gained" % (crit, a_, b_)] = sum(1 for r in G if r["%s_%s" % (a_, sfx)] == 0 and r["%s_%s" % (b_, sfx)] > 0)
             res["nomsg_change"][gname] = ent
@@ -541,14 +559,15 @@ def main():
                     "ops_gt0": {"json_self": r["json_self_ops"] > 0, "self": r["self_ops"] > 0, "mod": r["mod_ops"] > 0,
                                 "reach_static": r["reach_static_ops"] > 0, "reach_dispatch": r["reach_dispatch_ops"] > 0,
                                 "self_nomsg": r["self_nomsg_ops"] > 0, "mod_nomsg": r["mod_nomsg_ops"] > 0,
-                                "reach_engine": r["reach_engine_ops"] > 0},
+                                "reach_engine": r["reach_engine_ops"] > 0, "reach_engine_nomsg_all": r["reach_engine_nomsg_all_ops"] > 0},
                     "input_dep_gt0": {"json_self": r["json_self_dep"] > 0, "self": r["self_dep"] > 0, "mod": r["mod_dep"] > 0,
                                       "reach_static": r["reach_static_dep"] > 0, "reach_dispatch": r["reach_dispatch_dep"] > 0,
                                       "self_nomsg": r["self_nomsg_dep"] > 0, "mod_nomsg": r["mod_nomsg_dep"] > 0,
-                                      "reach_engine": r["reach_engine_dep"] > 0},
+                                      "reach_engine": r["reach_engine_dep"] > 0, "reach_engine_nomsg_all": r["reach_engine_nomsg_all_dep"] > 0},
                     "ops": {"self": r["self_ops"], "mod": r["mod_ops"], "reach_static": r["reach_static_ops"],
                             "reach_dispatch": r["reach_dispatch_ops"], "self_nomsg": r["self_nomsg_ops"],
-                            "mod_nomsg": r["mod_nomsg_ops"], "reach_engine": r["reach_engine_ops"]},
+                            "mod_nomsg": r["mod_nomsg_ops"], "reach_engine": r["reach_engine_ops"],
+                            "reach_engine_nomsg_all": r["reach_engine_nomsg_all_ops"]},
                     "reach_n": {"static": r["reach_static_n"], "dispatch": r["reach_dispatch_n"], "engine": r["reach_engine_n"]},
                     "unseen_static": r["why_static"], "unseen_dispatch": r["why_dispatch"], "unseen_engine": r["why_engine"],
                 }, ensure_ascii=False, sort_keys=True) + "\n")

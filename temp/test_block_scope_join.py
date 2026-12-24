@@ -17,8 +17,10 @@ A = {"a": {"t": "address", "id": 65537}, "acc[a]": iv(7), "total": iv(0)}
 CASES = [
     ("f1", {**A, "d": iv(3), "speed": iv(2)}, {"acc[a]": (8, 8), "speed": (6, 6)}),
     ("f1", {**A, "d": iv(0, 5), "speed": iv(2)}, {"acc[a]": (8, 8), "speed": (2, 10)}),
-    ("f2", {**A, "d": iv(2), "s": iv(0)}, {"acc[a]": (8, 8), "s": (0, 0)}),
-    ("f2", {**A, "d": iv(1), "s": iv(0)}, {"acc[a]": (8, 8), "s": (5, 5)}),
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 다 26) d = 2 길에서 s 는 진입 값인데 s 는 쓰기만 해 칸이 아니라 ⊤ 다(DECISIONS 56).
+    #   그 갈래가 쓰는 flag(bool 지역 acc = true)를 본다 — 그 갈래의 acc 가 지역 bool 로 해석됐다는 증거. d == 1 의 s = 5 는 아래 경우가 본다.
+    ("f2", {**A, "d": iv(2)}, {"acc[a]": (8, 8), "flag": (1, 1)}),
+    ("f2", {**A, "d": iv(1)}, {"acc[a]": (8, 8), "s": (5, 5)}),   # (v23 사본) s 는 칸이 아니라 입력에서 뺌(56)
     ("f3", {**A, "n": iv(5)}, {"acc[a]": (8, 8), "total": 12}),
     ("f4", {**A}, {"acc[a]": (8, 8), "total": 4}),
     ("f5", {**A}, {"acc[a]": (8, 8), "total": 2}),
@@ -28,7 +30,8 @@ CASES = [
 def get(st, k):
     if k == "acc[a]":
         k = next((x for x in st if x.startswith("acc[")), k)
-    return str(st.get(k)).strip()
+    v = str(st.get(k)).strip()
+    return {"true": "[1,1]", "false": "[0,0]"}.get(v, v)          # (v23 사본) bool 글을 구간 꼴로
 
 
 def check(text, want):
@@ -45,7 +48,8 @@ for fn, vals, truth in CASES:
             s = engine_api.EngineSession()
             s.analyze_source(SRC)
             s.structure(contract="Scope", func=fn)
-            ev = s.evaluate(vals, contract="Scope", func=fn)
+            # (v23 사본, 검증 승인 2026-12-23) total 은 f1·f2 에서 건드리지 않아 칸이 아니다 — 그때만 뺀다(그 밖의 칸 아닌 입력은 엔진이 거부)
+            ev = s.evaluate({k: v for k, v in vals.items() if not (k == "total" and s.match_slot(k) is None)}, contract="Scope", func=fn)
         st = next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit).state
     except Exception as e:                                   # noqa: BLE001
         print(f"FAIL {fn} {vals}: {type(e).__name__}: {str(e)[:200]}")

@@ -4,6 +4,37 @@ from typing import Dict, Any
 from antlr4 import *
 from Parser.SolidityLexer  import SolidityLexer
 from Parser.SolidityParser import SolidityParser
+
+
+# (3 차 묶음 (나), 2026-12-24 — 사용자 결정 "응 그렇게 하고 intent 쪽은 학위논문 때 고치자", LOG_impl 이어서 87, KNOWN_ISSUES I124) 디버그 값 줄의
+#   칸 이름 구간 = 머리 토큰(@StateVar·@Param·@GlobalVar·@IReturn)부터 '=' 앞까지. 칸 이름은 소스 식 글이라 intent 문법이 쓰이지 않는데, 그 안의
+#   코드 식 규칙(`[ … ]` 의 expression)이 intent 단어를 키워드로 받아 `array[array.length - 1]` 이 읽히지 않았다. 그 구간에서만 intent 전용 단어
+#   토큰을 Identifier 로 바꾼다 — '=' 뒤의 값(array[…]·any·symbolicAddress …)과 @During·@Post 줄은 그대로(intent 쪽 같은 구멍은 I124 — 기록만).
+_LIT = list(SolidityLexer.literalNames)
+_DEBUG_KEY_START = frozenset(_LIT.index(x) for x in ("'@StateVar'", "'@Param'", "'@GlobalVar'", "'@IReturn'"))
+_ASSIGN_TOKEN = _LIT.index("'='")
+_INTENT_WORDS = frozenset(getattr(SolidityLexer, n) for n in (
+    "BEFORE", "AFTER", "ENTRY", "EXIT", "ASSIGN", "ARRAY_KW", "ARRAY_ADDRESS_KW", "ANY_KW", "ARG_KW", "CEIL_KW", "FLOOR_KW", "CHANGED_KW",
+    "NOT_KW", "RETURN_EXPR_KW", "PERCENT_OF_KW", "SYM_ADDRESS_KW", "SYM_BYTES_KW", "SYM_STRING_KW"))
+
+
+class _IntentLexer(SolidityLexer):
+    """intent 모드 렉서 — 디버그 값 줄의 칸 이름 구간에서 intent 전용 단어를 이름으로."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._in_key = False
+
+    def nextToken(self):
+        t = super().nextToken()
+        ty = t.type
+        if ty in _DEBUG_KEY_START:
+            self._in_key = True
+        elif ty == _ASSIGN_TOKEN:
+            self._in_key = False
+        elif self._in_key and ty in _INTENT_WORDS:
+            t.type = SolidityLexer.Identifier
+        return t
 from antlr4.error.ErrorListener import ErrorListener, ConsoleErrorListener
 from Utils.Errors import AnnotationSyntaxError, GrammarGapError
 
@@ -64,8 +95,9 @@ class ParserHelpers:
     def new_lexer(src: str, *, intent: bool) -> SolidityLexer:
         """SolidityLexer 를 만드는 유일한 곳. `intent=True` 일 때만 intent 전용 단어(`array`, `Entry`, `not` …)가
         키워드 토큰이 되고, 코드에서는 일반 `Identifier` 다(문법의 lexer action). 렉서를 직접 만들면 기본값
-        `intentMode=False` 라 코드로 렉싱된다 — 어노테이션을 파싱하는 곳은 반드시 이 함수를 쓴다."""
-        lexer = SolidityLexer(InputStream(src))
+        `intentMode=False` 라 코드로 렉싱된다 — 어노테이션을 파싱하는 곳은 반드시 이 함수를 쓴다.
+        (2026-12-24) intent 렉서는 디버그 값 줄의 칸 이름 구간에서 intent 단어를 이름으로 읽는다(_IntentLexer)."""
+        lexer = (_IntentLexer if intent else SolidityLexer)(InputStream(src))
         lexer.intentMode = intent
         return lexer
 

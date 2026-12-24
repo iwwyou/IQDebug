@@ -28,16 +28,17 @@ contract C {
     uint256 public fails;
 
     function f(address r, uint256 a) public returns (uint256) {
-        uint256 out = 0;
+        (uint256 out, uint256 y) = (0, 0);
         try IR(r).ping(a) returns (uint256 v) {
             out = v;
-            last = 1;
+            y = 1;
         } catch Error(string memory reason) {
             fails = fails + 1;
             out = 7;
         } catch (bytes memory data) {
             out = 9;
         }
+        last = y;
         return out;
     }
 }
@@ -99,7 +100,7 @@ def st_in(ev, line, var):
 
 # (2026-10-29 재설계) catch 들은 if/else-if 와 **동형인 순서 있는 조건 체인**이다.
 #   MULTI 의 줄 배치:  L13 try / L14,L15 try 본문 / L16 catch Error / L17,L18 본문
-#                      L19 catch (bytes) / L20 본문 / L21 체인 닫는 `}` / L22 return
+#                      L19 catch (bytes) / L20 본문 / L21 체인 닫는 `}` / L22 last = y / L23 return  (v23 사본: L12 튜플 선언·L15 y = 1)
 print("=== T1. 다중 catch — 조건 체인 ===")
 s = engine_api.EngineSession()
 st = s.analyze(slice_solidity(MULTI), contract="C", func="f")
@@ -135,7 +136,9 @@ check("마지막 catch 에는 false 간선이 없다 (맞는 절이 없으면 �
 check("try 본문이 try_true 뒤",
       [b.name for b in G.successors(succ_on(G, cond, True)[0])] == ["Assign_14"])
 
-ev = s.evaluate({"a": IV(1, 1), "last": IV(0, 0), "fails": IV(3, 3)}, contract="C", func="f")
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 다 29) last 를 성공 갈래에서만 쓰면 다른 갈래는 진입 값 = ⊤(DECISIONS 56) —
+#   지역 y(0 시작, 줄 수를 지키려고 L12 의 튜플 선언)를 성공 갈래(L15)에서 1 로 쓰고 체인 뒤(L22) last = y. last 는 쓰기만 해 입력에서 뺌.
+ev = s.evaluate({"a": IV(1, 1), "fails": IV(3, 3)}, contract="C", func="f")
 #  각 절 "자기 경로" 의 상태는 그 절 본문 마지막 문장에서 본다 — 체인이라 `catch_join_16` 은
 #  catch1 ⊔ catch2 의 join 이다(else-if 의 `else_if_join` 과 같다).
 check("catch Error 경로: fails=4, out=7",
@@ -145,8 +148,10 @@ check("catch (bytes) 경로: fails=3, out=9",
       st_out(ev, 20, "fails") == "[3,3]" and st_out(ev, 20, "out") == "[9,9]",
       f"L20 fails={st_out(ev, 20, 'fails')} out={st_out(ev, 20, 'out')}")
 j = node_state(ev, "try_join_")
-check("join: last=[0,1], fails=[3,4]",
-      str(j.get("last")) == "[0,1]" and str(j.get("fails")) == "[3,4]", str(j)[:120])
+#   본문이 갈래 안에 놓이지 않고 join 뒤에 붙는 결함이면 y = [1,1] 이 된다.
+ex_st = next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit).state
+check("join: y=[0,1], fails=[3,4], 출구 last=[0,1]",
+      str(j.get("y")) == "[0,1]" and str(j.get("fails")) == "[3,4]" and str(ex_st.get("last")) == "[0,1]", (str(j)[:120], ex_st.get("last")))
 #  체인의 join 들은 **전부** 체인 닫는 `}` 줄(L21)로 재계산된다(else-if 와 같다). 그중 바깥
 #  하나만 착지 노드로 남는 것은 프론트의 join 접기(`isCollapsedJoin`) 몫이고, 줄 단사성(S2)은
 #  `temp/test_nav_symmetry.py` 가 착지 규칙 전체로 검사한다.
@@ -274,9 +279,9 @@ check("try/catch 뒤: s = [1,99]", st_in(ev, 17, "s") == "[1,99]", f"L17 IN s={s
 
 print("\n=== T7. `returns` 변수의 스코프 (try 성공 블록 한정) ===")
 #  같은 결과를 재사용한다. r 은 try 앞(L11)·try/catch 뒤(L17)에 보이면 안 된다.
-check("try 앞(L11)에 r 이 없다", "r" not in at(ev, 11).in_state,
+check("try 앞(L11)에 r 이 없다", "r" not in at(ev, 11).in_state and "n" in at(ev, 11).in_state,   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
      f"L11 IN r={at(ev, 11).in_state.get('r')}")
-check("try/catch 뒤(L17)에 r 이 없다", "r" not in at(ev, 17).in_state,
+check("try/catch 뒤(L17)에 r 이 없다", "r" not in at(ev, 17).in_state and "s" in at(ev, 17).in_state,   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
      f"L17 IN r={at(ev, 17).in_state.get('r')}")
 
 print("\n=== T8. `try new C(...)` 는 명시적으로 거부한다 (지원 범위 밖) ===")

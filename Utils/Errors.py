@@ -55,6 +55,24 @@ class GrammarGapError(ValueError):
         self.errors = errors
 
 
+class SkippedCallStorageRef(ValueError):
+    """(2026-12-24, DECISIONS 58 — 사용자 "전용 예외로 해야 하지 않을까 싶긴 한데 2번", LOG_impl I-218 이어서 96) storage 참조를 돌려주는 호출을 해석기가
+    들어가지 않았다(재귀·본문 없음·함수 변수 — DECISIONS C-45 의 까닭) — 그 참조가 가리키는 자리를 계산하지 않으므로 명시적으로 멈춘다. 엔진 결손이 아니라
+    정해 둔 미지원 범위다(Yul 미지원 27-21 과 같은 꼴, 생성기 unsupported 사유 `skipped_call_storage_ref` = 칸 덮기 감사 §8-6 의 7 과 같은 이름).
+      why     recursion · no_body · variable(해석기 engine._skipped_call 의 까닭)
+      callee  들어가지 않은 함수의 이름(`C.f`)·함수 변수 식
+      name    그 참조를 묶는 storage 지역 이름"""
+    WHYS = ("recursion", "no_body", "variable")
+
+    def __init__(self, why: str, callee: str, name: str, text: str):
+        assert why in self.WHYS, why
+        super().__init__(f"storage 참조 '{name}' = `{text}`: 들어가지 않는 호출({why}, {callee})이 돌려준 storage 참조 — "
+                         f"해석기가 본문을 따라가지 않아 그 자리를 계산하지 않는다(DECISIONS 58)")
+        self.why = why
+        self.callee = callee
+        self.name = name
+
+
 class YulUnsupported(ValueError):
     """(2026-12-11 사용자 승인, DECISIONS 27-21) 인라인 어셈블리(Yul) 중 엔진이 해석하지 않는 구문이 **실행되려 한다** —
     결과가 sound 하지 않으므로 명시적으로 멈춘다. 엔진 내부 실패가 아니라 정해 둔 미지원 범위다(생성기는 unsupported 사유 `yul`).

@@ -94,7 +94,7 @@ iv, sl, _s, err = ivars(C("""    function f(uint256 x) public {
         uint256 i = x * 2;
         r = arr[i];
     }"""))
-check("array index not counted", "x" not in iv, err or iv)
+check("array index not counted", "x" not in iv and "x" in sl, err or (iv, sl))   # (v23 사본, 검증 요청 2026-12-23) iv 는 비는 것이 기대 — 분석이 돌아 칸을 냈음을 sl 로 함께 단언
 
 iv, sl, _s, err = ivars(C("""    function f(uint256 i) public {
         r = m[arr[i]];
@@ -105,7 +105,7 @@ iv, sl, _s, err = ivars(C("""    function f() public {
         uint256 id = oracle.getId();
         r = m[id];
     }""", extra="    IOracle oracle;\n").replace("contract C {", "interface IOracle {\n    function getId() external view returns (uint256);\n}\ncontract C {"))
-check("IReturn is not a source", not ({k for k in iv} - {"oracle"}) and "oracle" not in iv, err or iv)
+check("IReturn is not a source", not ({k for k in iv} - {"oracle"}) and "oracle" not in iv and any(k.startswith("m[") for k in sl), err or (iv, sl))   # (v23 사본, 검증 요청 2026-12-23) iv 는 비는 것이 기대 — 분석이 돌아 칸을 냈음을 sl 로 함께 단언
 
 iv, sl, _s, err = ivars(C("""    function f(uint256 x) public {
         owner = x;
@@ -136,14 +136,15 @@ iv, sl, _s, err = ivars(C("""    function f(uint256 value) public {
         buffer[value % 3] = 0x30;
         r = value;
     }"""))
-check("local bytes index not counted (declared type)", "value" not in iv, err or iv)
+check("local bytes index not counted (declared type)", "value" not in iv and "value" in sl, err or (iv, sl))   # (v23 사본, 검증 요청 2026-12-23) iv 는 비는 것이 기대 — 분석이 돌아 칸을 냈음을 sl 로 함께 단언
 
 
 # (2026-12-02) 경로 단위 — 상태 struct 의 다른 필드·지역 struct 의 다른 필드는 인덱스 변수가 아니다
+#   (v23 사본, 검증 요청 2026-12-23 헛통과 훑기) "다른 필드는 인덱스 변수가 아니다" 는 그 칸이 있을 때만 뜻이 있다 — 칸이 있음도 단언한다
 iv, sl, _s, err = ivars(C("""    function f() public {
         r = m[cfg.id] + cfg.amount;
     }""", extra="    struct Cfg {\n        uint256 id;\n        uint256 amount;\n    }\n    Cfg cfg;\n"))
-check("state struct: only the key field", sl.get("cfg.id") == "direct" and not sl.get("cfg.amount"), err or sl)
+check("state struct: only the key field", sl.get("cfg.id") == "direct" and "cfg.amount" in sl and not sl["cfg.amount"], err or sl)
 
 iv, sl, _s, err = ivars(C("""    struct V {
         uint256 k;
@@ -162,7 +163,7 @@ iv, sl, _s, err = ivars(C("""    function f(uint256 id) public {
         Cfg storage c = cfgs[id];
         r = m[c.key] + c.amount;
     }""", extra="    struct Cfg {\n        uint256 key;\n        uint256 amount;\n    }\n    mapping(uint256 => Cfg) cfgs;\n"))
-check("storage ref member: only that field", sl.get("cfgs[id].key") == "data" and not sl.get("cfgs[id].amount")
+check("storage ref member: only that field", sl.get("cfgs[id].key") == "data" and "cfgs[id].amount" in sl and not sl["cfgs[id].amount"]
       and iv.get("id") == "direct", err or (sl, iv))   # cfgs[id] 자체가 mapping 접근
 
 
@@ -216,7 +217,7 @@ contract C {
         r = apy;
     }
 }""")
-check("using-for filtered by receiver type", "extra" not in iv and "base" not in iv, err or iv)
+check("using-for filtered by receiver type", "extra" not in iv and "base" not in iv and "base" in sl, err or (iv, sl))   # (v23 사본, 검증 요청 2026-12-23) iv 는 비는 것이 기대 — 분석이 돌아 칸을 냈음을 sl 로 함께 단언
 
 
 # (2026-12-02) struct 파라미터도 경로 단위 — 키 필드만(BorrowLogic.executeBorrow 의 params.* 가 전부 잡혔다), callee 로 넘겨도
@@ -230,7 +231,7 @@ iv, sl, _s, err = ivars(C("""    struct P {
     function f(P memory p) public {
         r = g(p) + p.amount;
     }"""))
-check("struct param: only key field (through callee)", sl.get("p.id") == "direct" and not sl.get("p.amount"), err or (sl, iv))
+check("struct param: only key field (through callee)", sl.get("p.id") == "direct" and "p.amount" in sl and not sl["p.amount"], err or (sl, iv))
 
 
 # (2026-12-02) 상태변수 쓰기도 경로 단위 — 같은 struct 의 다른 필드에 쓴 값이 키 필드로 섞이지 않는다(AOC_BEP userInfo.balance/.level)
@@ -248,7 +249,9 @@ iv, sl, _s, err = ivars(C("""    struct U {
         upd(a);
         r = m[ui[a].level];
     }"""))
-check("state write path-sensitive: other field not mixed", "bals" not in iv and not sl.get("bals[a]") and sl.get("ui[a].level") in ("direct", "data"),
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 21) callee 가 ui[a].level = 2 로 먼저 써서 m[ui[a].level] 의 읽기는 칸 m[2] 이고
+#   ui[a].level 은 입력이 아니다(DECISIONS 55 3층). 다른 필드(bal ← bals[a])가 섞이면 열쇠가 상수 하나가 아니게 되어 m[2] 가 나오지 않는다.
+check("state write path-sensitive: other field not mixed", "bals" not in iv and "bals[a]" in sl and not sl["bals[a]"] and "m[2]" in sl and "ui[a].level" not in sl,
       err or (iv, sl))
 
 
@@ -401,7 +404,7 @@ iv, sl, _s, err = ivars(C("""    function f(uint256 x, uint256 k) public returns
         }
         return m[2] + k;
     }"""))
-check("R11 early return choosing between constant keys: x not counted", "x" not in iv, err or iv)
+check("R11 early return choosing between constant keys: x not counted", "x" not in iv and "k" in sl, err or (iv, sl))   # (v23 사본, 검증 요청 2026-12-23) iv 는 비는 것이 기대 — 분석이 돌아 칸을 냈음을 sl 로 함께 단언
 
 
 # 범위 입력 거부

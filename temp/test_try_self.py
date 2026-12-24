@@ -161,6 +161,12 @@ T = {
 }
 
 
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(쓰기만 하는 자리 DECISIONS 56·
+    읽지 않는 파라미터 55)이고 엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다."""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
+
 def ind(body):
     out, d = [], 2
     for ln in body.split("\n"):
@@ -214,7 +220,7 @@ def run(name, a, extra=None):
     with contextlib.redirect_stdout(io.StringIO()):
         e = engine_api.EngineSession()
         e.analyze(slice_solidity(src), contract="C", func=name)
-        return e.evaluate({"a": iv(pts(a)), **(extra or {})}, contract="C", func=name)
+        return e.evaluate(_v23_drop(e, {"a": iv(pts(a)), **(extra or {})}, {"a", "p.y"}), contract="C", func=name)
 
 
 def node(ev, line):
@@ -259,7 +265,7 @@ for name in names:
             cal = [c for k, c in (ev.callees if isinstance(ev.callees, dict) else vars(ev.callees)).items() if k.endswith("C.bad")]
             check(tag + " callee 의 MayFail 은 그대로", len(cal) == 1 and any(q.may_fail == ("may_fail" if a != 20 else "never_fails") for q in cal[0].nodes), [q.may_fail for c in cal for q in c.nodes])
             ca = next(q for q in ev.cfg.nodes if q.cond_type == "catch")
-            check(tag + " catch 에는 returns 의 이름이 없다", "r" not in ca.state, ca.state.get("r"))
+            check(tag + " catch 에는 returns 의 이름이 없다", "r" not in ca.state and "a" in ca.state, ca.state.get("r"))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
         if name in ("err", "bytes_", "many", "catch_panic_value"):
             names_q = {q.display_line for q in ev.cfg.nodes if "q" in q.state}
             check(tag + " catch 의 파라미터는 그 절 안에서만", names_q and ev.cfg.exit not in {q.id for q in ev.cfg.nodes if "q" in q.state} and all(q.state["q"] != "None" for q in ev.cfg.nodes if "q" in q.state), names_q)

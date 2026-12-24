@@ -94,7 +94,7 @@ print("[2] 주석·문자열·체인")
 def body(s):
     return normalize(wrap(s)).text
 check("문자열 안 //", '"http://x"' in body('string memory u = "http://x"; // tail'))
-check("꼬리 주석 제거", "tail" not in body('total = 1; // tail'))
+check("꼬리 주석 제거", "tail" not in body('total = 1; // tail') and "total = 1" in body('total = 1; // tail'))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
 check("블록 주석 줄 보존", normalize("a\n/* x\ny */\nb\n").text == "a\n\n\nb\n", repr(normalize("a\n/* x\ny */\nb\n").text))
 check("문자열 안 키워드 무시", normalize(wrap('string memory s = "if (x) y;";')).braces_inserted == 0)
 check("주석 안 키워드 무시", normalize(wrap('// if (x) y;\ntotal = 1;')).braces_inserted == 0)

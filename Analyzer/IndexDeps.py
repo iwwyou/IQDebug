@@ -232,7 +232,7 @@ class IndexDepAnalyzer:
         outs, seen = [], set()
 
         def add(g):
-            if g is not None and getattr(g, "graph", None) is not None and id(g) not in seen:
+            if g is not None and IrWalk.has_body(g) and id(g) not in seen:          # (B1) 따라갈지 = 판정 하나
                 seen.add(id(g))
                 outs.append(g)
 
@@ -920,7 +920,7 @@ class IndexDepAnalyzer:
                 if named and not any(r is base for _g, r in out):
                     # 이름이 맞는 후보가 있는데 타입 비교로 전부 빠졌다 — 타입 이름 표기 차이일 수 있으니 전부 둔다(막는 쪽)
                     out += [(g, base) for g in named]
-        out = [(g, r) for g, r in out if getattr(g, "graph", None) is not None]
+        out = [(g, r) for g, r in out if IrWalk.has_body(g)]                        # (B1) 따라갈지 = 판정 하나
         # (2026-12-02) 오버로드는 인자 개수로 거른다(수신자 = using-for 첫 파라미터). 맞는 후보가 없으면 전부 둔다(막는 쪽).
         #   안 거르면 `mul_(Exp, Exp)` 가 모든 `mul_` 에 붙어 오버로드끼리 거짓 재귀 묶음이 된다(ComptrollerG7).
         n = len(getattr(e, "arguments", None) or []) + len(getattr(e, "named_arguments", None) or {})

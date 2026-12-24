@@ -328,8 +328,20 @@ class Builder:
     def __init__(self, f, slots, elem_slot=None, conditions=None, index_kind=None, rule_a_unknown=None, constants=None,
                  ireturn_varying=None, contract_calls=None, iface_args=None, recv_resolved=None, recv_written=None,
                  env_reads=None, value_transfers=None, write_paths=None, key_resolved=None, presets=None, array_len=None,
-                 self_immutables=None):
+                 self_immutables=None, walk=None, ireturn_sites=None, legacy_site_match=False):
         from engine_api import _index_texts
+        # (v23 IReturn §3-6, 2026-12-23) AST 걸음(ast_conds.Walk) — 외부 반환 행의 인자·받는 쪽 식 나무(expr)를 만든다. 칸 집합·이름은 엔진에서 받는다
+        self.walk = walk
+        self.ext_info = {}                       # IReturn 칸 키 → 행의 call 정보(_prepare_ext_rows)
+        # (④ D-1, 검증 61 절 2·62 절 — LOG_impl I-218 이어서 95) 엔진 IReturn 자리 표 — 칸 키 ↔ AST 호출 자리 짝 맞추기의 정본. 넘기지 않으면 elem_slot 의
+        #   세션(EngineSession.match_slot 의 주인)에서 얻는다(마지막 structure). 없으면 IReturn 칸마다 명시 실패(ireturn_site_table_missing).
+        #   legacy_site_match = 옛 글자 맞추기(시험 전용 끄개) — 쓴 수를 ext_cross["legacy_site_match"] 에 센다(⑥ 에서 0 이어야 한다)
+        self.legacy_site_match = bool(legacy_site_match)
+        if ireturn_sites is None and not self.legacy_site_match:
+            _sess = getattr(elem_slot, "__self__", None)
+            _get = getattr(_sess, "ireturn_sites", None)
+            ireturn_sites = _get() if callable(_get) else None
+        self.ireturn_sites = ireturn_sites
         # (2026-12-13, LOG_impl I-75) 선언 초기식이 `address(this)` 인 immutable(재대입 없음) — 엔진은 입력 칸으로 두지만 값은 배포 주소 하나다
         self.self_immutables = set(self_immutables or ())
         # (d1-c.1) 규칙 A — 키(슬롯 키) → 인덱스 변수 경로 종류 | None. unknown 이면 범위 실험에서 뺀다
@@ -364,7 +376,8 @@ class Builder:
         self.z3_info = None
         self.group_alias = {}
         # (2026-12-12 사용자 결정, DECISIONS 27-34·27-35 — LOG_impl I-48) AST(ast_conds.Walk)로 정한 외부 호출 정보 — 값은 정하지 않는다.
-        #   ireturn_varying: 값 하나로 줄 수 없는 IReturn 칸 키(공백 없는 `수신자.f()`) — 비우고 ⊤.
+        #   ireturn_varying·iface_args·recv_resolved·recv_written: 옛 판(인자 없는 키)의 판정 입력 — v23 에서는 받기만 하고 쓰지 않는다(§3-6 M1–M3,
+        #   이름 없음은 엔진 unnamed, 인자 식은 self.walk). 옛 판 견주기용으로 인자를 남겨 둔다.
         #   contract_calls: 컨트랙트 타입 수신자 호출 — 그 인스턴스 상태·반환은 입력 칸이 없다(빈칸 행).
         self.ireturn_varying = set(ireturn_varying or ())
         self.contract_calls = list(contract_calls or ())
@@ -396,6 +409,30 @@ class Builder:
         self.addresses[a] = {"hex": "0x%040x" % n, "id": n}
         self.id_alias[n] = a
         return a
+
+    def _addr_tab(self):
+        """(2026-12-23) ext_expr.evaluate 의 주소 별칭 표 — 주소 ↔ 정수 형변환. 별칭의 정수값 = hex 의 값(a<k>·lit<k>·sender 는 id 와 같다).
+        self 는 hex 가 배포 뒤에야 정해져 값을 모른다(엔진도 address(this) → 정수 = ⊤) → Unresolved. 정수 n → hex 값이 n 인 별칭, 없으면
+        0 은 zero, 그 밖은 리터럴 별칭을 새로 만든다(_recv_alias 의 상수 주소와 같은 길)."""
+        b = self
+
+        class _T:
+            @staticmethod
+            def to_int(al):
+                h = (b.addresses.get(al) or {}).get("hex")
+                if not (isinstance(h, str) and h.startswith("0x")):
+                    from ext_expr import Unresolved
+                    raise Unresolved("address_int_unknown")
+                return int(h, 16)
+
+            @staticmethod
+            def of_int(n):
+                for al, d in b.addresses.items():
+                    h = d.get("hex")
+                    if isinstance(h, str) and h.startswith("0x") and int(h, 16) == n:
+                        return al
+                return b._literal_alias(n)
+        return _T()
 
     def _next_int(self, slot):
         self.n_int += 1
@@ -515,21 +552,15 @@ class Builder:
     def assign(self):
         order = sorted(range(len(self.slots)), key=lambda i: (self.slots[i].kind not in ("Param", "GlobalVar"), i))
         self.array_lengths = []                    # (slot, container, n)
-        loop_slots, distinct_slots = [], []
+        loop_slots = []
         for i in order:
             s = self.slots[i]
+            if getattr(s, "distinctFrom", None):
+                # (v23, DECISIONS 60·설계 2 절 4 — §3-6 D1) v23 엔진은 distinctFrom 을 내지 않는다(engine_api 가 eq_distinct 를 비움). 들어오면 옛 길
+                #   (IQDEBUG_V23_SLOTS=0)이 섞인 것 — 조용히 넘기지 않고 멈춘다. 옛 판의 _aliased_pairs·entry_key_aliased 길(반복 칸 포함)은 뺐다
+                raise ValueError("distinctFrom 이 든 칸 %s — v23 생성기는 옛 엔진 길(IQDEBUG_V23_SLOTS=0)의 칸을 받지 않는다" % s.key)
             if getattr(s, "loopIndex", None) and s.valueKind != "array":
                 loop_slots.append(s)               # (2026-12-10, 27-18 §2) 끝 값이 다른 칸(배열 길이·파라미터)에 기대므로 맨 뒤에
-                continue
-            if getattr(s, "distinctFrom", None):
-                distinct_slots.append(s)           # (2026-12-10, Tribe) 조건의 경로 값이 다른 칸에 기대므로 뒤에
-                continue
-            self._assign_slot(s)
-        for s in distinct_slots:
-            bad = self._aliased_pairs(s.distinctFrom)
-            if bad:
-                self.unfilled.append({"slot": getattr(s, "entryKey", None) or s.key,
-                                      "reason": "진입 시점 키가 먼저 쓰인 칸과 같을 수 있다(%s = %s)" % tuple(bad[0])})
                 continue
             self._assign_slot(s)
         # (2026-12-12 사용자 승인, LOG_impl I-39) 반복 칸끼리도 키의 index 가 다른 반복 칸 경로일 수 있다(`bal[list[i]]` 의 `list[i]`) —
@@ -569,17 +600,6 @@ class Builder:
             if k in pw and k not in rd:
                 u["write_only"] = True
 
-    def _aliased_pairs(self, pairs):
-        """(2026-12-10, Tribe) [(읽는 경로, 먼저 쓰인 경로)] 중 이 케이스 값으로 **다르다고 확인되지 않는** 쌍 — 두 경로를 구체 경로로 풀어
-        (index 는 이 케이스가 넣은 값) 같거나 어느 쪽이든 못 풀면 그 쌍을 돌려준다."""
-        out = []
-        for a, b in pairs or []:
-            pa, ua, _sa = self.to_path(a)
-            pb, ub, _sb = self.to_path(b)
-            if ua or ub or pa == pb:
-                out.append((a, b))
-        return out
-
     def _fill_array(self, s, base, ae):
         """(2026-12-11 사용자 결정, LOG_impl I-25·I-27) 배열 칸의 원소 목록을 채운다 — 사용자의 + 입력을 생성기가 대신.
         동적 배열 원소 수 = max(ARRAY_LEN, minLength(리터럴 index 접근 + 1)), 정적 = 선언 길이(최대 STATIC_MAX).
@@ -607,15 +627,11 @@ class Builder:
         rs = self.key_resolved.get(key.replace(" ", "")) or set()
         return next(iter(rs)) if len(rs) == 1 else None
 
-    def _varying_ireturn(self, key):
-        k = key.replace(" ", "")
-        return any(k == p or (k.startswith(p) and k[len(p):len(p) + 1] in ("[", ".")) for p in self.ireturn_varying)
-
     def _assign_slot(self, s):
-            if s.kind == "IReturn" and self._varying_ireturn(s.key):
-                # (DECISIONS 27-35) 같은 IReturn 칸이 인자가 다른 호출(반복마다 바뀌는 인자 포함)을 덮는다 — 값 하나는 "모든 인자에 같은 답" 이라는
-                #   실제와 다른 세계를 만든다. 비워서 IQDebug 는 ⊤, baseline 은 기본 mock(⊤ 에 포함)
-                self.unfilled.append({"slot": s.key, "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤)"})
+            if s.kind == "IReturn" and getattr(s, "unnamed", False):
+                # (v23, 설계 3 절 3·§3-6 — 27-35 를 대신함) 엔진이 이름을 정하지 못한 외부 반환 지점(받는 쪽·인자가 시작 식 하나가 아님 — 반복마다
+                #   바뀌는 인자 등) — 입력 칸이 없다(⊤). 행은 args null 로 남긴다(_prepare_ext_rows). 옛 판은 AST 로 "인자가 달라짐" 을 정해 비웠다
+                self.unfilled.append({"slot": s.key, "reason": "외부 반환값 지점의 이름이 없다 — 받는 쪽·인자가 시작 식 하나가 아니다(⊤)"})
                 return
             ae = getattr(s, "arrayElements", None)
             if s.valueKind == "array" and ae is not None and self.elem_slot is not None:
@@ -714,16 +730,6 @@ class Builder:
                 key = re.sub(r"(?<![\w$.])%s(?![\w$])" % re.escape(v), str(k), key)
             if key in self.env:
                 continue                           # 다른 칸이 이미 같은 키를 채웠다
-            pairs = []
-            for a, b in getattr(s, "distinctFrom", None) or []:
-                for (v, _ks), k in zip(axes, combo):
-                    a = re.sub(r"(?<![\w$.])%s(?![\w$])" % re.escape(v), str(k), a)
-                    b = re.sub(r"(?<![\w$.])%s(?![\w$])" % re.escape(v), str(k), b)
-                pairs.append((a, b))
-            bad = self._aliased_pairs(pairs)
-            if bad:
-                self.unfilled.append({"slot": key, "reason": "진입 시점 키가 먼저 쓰인 칸과 같을 수 있다(%s = %s)" % tuple(bad[0])})
-                continue
             if not self._entry_names_ok(key):
                 self.unfilled.append({"slot": key, "reason": "반복 키의 index 가 이 케이스의 칸이 아니다"})
                 continue
@@ -814,44 +820,6 @@ class Builder:
                 out += "()"
         return out, unresolved, sources
 
-    def _call_info(self, key):
-        """(d1-c.3) IReturn 키 `<수신자>.f()<반환 접근>` → baseline mock 정보. 수신자 주소는 수신자가 이 케이스의 주소 슬롯
-        (상태변수 핸들·파라미터)이거나 그 형변환일 때 그 별칭, 아니면 None(baseline 이 실행 때 정한다). selector 는 storage_paths 가 붙인다."""
-        from Interpreter.Semantics.IReturnKey import split_key
-        sk = split_key(key)
-        if sk is None:
-            return {"function": None}
-        recv, fn, acc = sk
-        cst0 = _call_site_text(key)
-        site = cst0
-        if cst0 not in self.iface_args:
-            cand0 = [t for t in self.iface_args if _strip_args(t) == _strip_args(cst0)]
-            site = cand0[0] if len(cand0) == 1 else None
-        wr = self.recv_written.get(site) if site is not None else None
-        if wr is not None:
-            # (d2-b.15, 27-63) 수신자 뿌리가 호출 전에 다시 쓰였다 — 모든 그런 지점이 같은 쓴 값으로 풀렸을 때만 그 주소, 아니면 주소 없음
-            #   (하네스가 실행 때 정한다 — 27-37: 못 푼 수신자 행을 ⊤ 로 비우지 않는다. 값이 다른 주소 없는 행끼리는 아래 receiver_unresolved 규칙)
-            rs = self.recv_resolved.get(site) or set()
-            v = self._recv_alias(next(iter(rs))) if wr == "alias" and len(rs) == 1 else None
-            return {"receiver": recv, "receiver_address": v, "function": fn,
-                    "returns": acc or None, "args": "any"}
-        v = self._recv_alias(recv)
-        if v is None:
-            # (2026-12-12, DECISIONS 27-37 (2)) 수신자가 지역 memory struct 필드 등이라 못 풀면, AST 가 진입 이름 식으로 푼 꼴이 하나일 때 그것으로
-            rs = self.recv_resolved.get(_call_site_text(key)) or set()
-            cst = _call_site_text(key)
-            if not rs and cst not in self.iface_args:
-                # (2026-12-14, LOG_impl I-115 (사)) 엔진 키는 안쪽 호출 인자를 뗀 꼴(`IPool().getReserveData()`)이라 AST 원문
-                #   (`IPool(ADDRESSES_PROVIDER.getPool()).getReserveData()`)과 글자가 다르다 — 원문이 그대로인 호출 지점이 없고, 인자를 뗀 꼴이
-                #   같은 호출 지점(풀었든 못 풀었든)이 꼭 하나이며 그것을 풀었으면 그 풀이를 쓴다
-                sk = _strip_args(cst)
-                cand = [t for t in self.iface_args if _strip_args(t) == sk]
-                rs = (self.recv_resolved.get(cand[0]) or set()) if len(cand) == 1 else set()
-            if len(rs) == 1:
-                v = self._recv_alias(next(iter(rs)))
-        return {"receiver": recv, "receiver_address": v, "function": fn,
-                "returns": acc or None, "args": "any"}
-
     def _recv_alias(self, text):
         """수신자 식 → 주소 별칭 | None. 상수 주소(`IKeep3rV1 constant KP3R = IKeep3rV1(0x…)`)는 리터럴 별칭(27-37 (2))."""
         v, _src = self._key_value(text)
@@ -868,10 +836,9 @@ class Builder:
                 if not m or m.group(1).count("(") != m.group(1).count(")"):
                     break
                 t = m.group(1)
-            sk = _strip_args(t)
-            hits = [k for k in self.env if isinstance(k, str) and "(" in k and _strip_args(k) == sk]
-            if len(hits) == 1 and self.env[hits[0]] in self.addresses:
-                return self.env[hits[0]]
+            # (v23 §3-6 M4) v23 키는 안쪽 외부 반환 키를 글자 그대로 담는다(설계 3 절 1) — 인자를 떼지 않고 같은 글의 칸을 찾는다
+            if t in self.env and self.env[t] in self.addresses:
+                return self.env[t]
         return None
 
     def _iq_value_key(self, key):
@@ -919,7 +886,8 @@ class Builder:
         for s, container, n in _lens.values():
             cpath, une, src = self.to_path(container)
             ent = {"path": cpath, "length": n, **({"path_expr": True} if une else {}),
-                   **({"index_sources": src} if src else {})}
+                   **({"index_sources": src} if src else {}),
+                   "slot": str(container)}         # (④ baseline 물음 2) 엔진 칸 키 — mapping 안 배열처럼 path 와 엔진 열쇠가 다를 때 하네스가 찾는다
             if s.kind == "StateVar":
                 state.append(ent)
             elif s.kind == "Param":
@@ -952,11 +920,20 @@ class Builder:
                 if p is not None and key == root:
                     p.update({"value": val} if not isinstance(val, dict) else {k: v for k, v in rv.items() if k != "slot"})
                 elif p is not None:
-                    p.setdefault("fields", []).append({"path": path, **extra, **rv})
+                    ft = self._field_type(key)        # (④ baseline 물음 1) 필드 끝의 solc 타입 글(데이터 위치 말 뺌) — 정하지 못하면 싣지 않음
+                    p.setdefault("fields", []).append({"path": path, **extra, **rv, **({"type": ft} if ft else {})})
             elif s.kind == "StateVar":
                 state.append({"path": path, **extra, **rv})
             elif s.kind == "IReturn":
-                externals.append({"group": "CG2", "sites": s.ireturnSites or 1, **rv, "call": self._call_info(key)})
+                # (v23 §3-6) 행 = 엔진 칸 하나: call.args 는 목록(인자마다 text·type·value·expr), receiver_expr, value(기준점 값)
+                info = self.ext_info.get(key) or {}
+                row = {"group": "CG2", "sites": s.ireturnSites or 1, **rv, "call": info.get("call") or {"function": None, "args": None},
+                       **({"type": info["type"]} if info.get("type") else {})}     # (④ baseline 물음 1) 반환 접근 끝의 solc 타입 글
+                if "receiver_expr" in info:
+                    row["receiver_expr"] = info["receiver_expr"]
+                    if info.get("receiver_why"):
+                        row["receiver_why"] = info["receiver_why"]
+                externals.append(row)
             if key in range_keys:
                 rng.append({"slot": key, "center": val, "signed": bool(s.signed), "bits": s.bits or 256,
                             **({"boundary": self.plan.info[key]} if key in self.plan.info else {})})
@@ -968,7 +945,9 @@ class Builder:
         grp = collections.defaultdict(list)
         for x in externals:
             ci = x.get("call") or {}
-            grp[(ci.get("function"), ci.get("returns"))].append(x)
+            # (v23 §3-6 M10) 하네스는 (주소, calldata) 로 고르므로 묶음 열쇠에 인자 값을 더한다 — 인자 값이 다르면 길이 갈린다
+            grp[(ci.get("function"), ci.get("returns"),
+                 json.dumps([a.get("value") for a in (ci.get("args") or [])], sort_keys=True, default=str))].append(x)
         drop = set()
         for _g, xs in grp.items():
             nr = [x for x in xs if not (x.get("call") or {}).get("receiver_address")]
@@ -980,23 +959,32 @@ class Builder:
             for k in sorted(drop):
                 self.iq.pop(k, None)
                 self.unfilled.append({"slot": k, "reason": "외부 반환 칸의 수신자 주소를 풀지 못해 같은 함수의 다른 값 칸과 baseline 길을 가를 수 없다 — 비운다(⊤)"})
+        # (v23 §3-6) 이름 없는 지점 = args null 행(값 없음 — 빈칸 사유 ireturn_unnamed). 하네스는 실행에서 그 호출 자리를 본다(baseline 몫)
+        for k in sorted(k for k, v in self.ext_info.items() if v.get("unnamed")):
+            sl = next((x for x in self.slots if x.key == k), None)
+            externals.append({"group": "CG2", "slot": k, "sites": (getattr(sl, "ireturnSites", None) or 1), "unnamed": True,
+                              "call": self.ext_info[k]["call"]})
+        if getattr(self, "ext_cross", None) and any(self.ext_cross.values()):
+            self.ext_cross_out = {k: v for k, v in self.ext_cross.items() if v}
         range_out = {"vars": rng, "index_fixed": index_fixed}
         if self.rule_a_unknown:
             # (설계 §15, 사용자 결정 2026-12-02) 규칙 A 분류가 완전하지 않은 함수는 범위 실험에서 뺀다 — 폭 0(w = 0) 케이스로만 쓴다
             range_out = {"vars": [], "index_fixed": index_fixed, "excluded": "rule_a_unknown", "unknown": self.rule_a_unknown}
-        return {"addresses": self.addresses, "sender": "sender", "value": self.env.get("msg.value", 0),
+        return _leak_checked({"addresses": self.addresses, "sender": "sender", "value": self.env.get("msg.value", 0),
                 "context": {**{k: self.env[k] for k in CONTEXT if k in self.env},
                             # (27-40 (사)) 대상 잔고 — 하네스가 대상 주소에 놓는다(필드 이름은 iqdebug 키와 같게)
                             **({"address(this).balance": self.env["address(this).balance"]}
                                if "address(this).balance" in self.env else {})},
                 "params": params_list, "state": state, "externals": externals,
                 "unfilled": self.unfilled, "entry_keyed": self.entry_keyed, "range": range_out, "boundary": self.plan.summary(),
-                "iqdebug": self.iq}
+                # (v23 §3-6 A1·C-2) 교차 확인 — AST 외부 호출 글이 엔진 칸 키에 없음 / 엔진 키에 맞는 AST 지점이 없음(조용히 버리지 않고 센다)
+                **({"ireturn_cross": self.ext_cross_out} if getattr(self, "ext_cross_out", None) else {}),
+                "iqdebug": self.iq})
 
     def unify_cells(self):
         """(d1-b.2) 같은 구체 칸을 가리키는 키들은 같은 값 — 주소 묶음으로 `m[a]` 와 `m[msg.sender]` 가 같은 칸이 되면 앞의 값으로 맞춘다
         (외부 검토 라운드 10 Q5 — 구체 위치별 충돌 검사). 예전엔 "디버그 입력 모순" 으로 케이스가 무효가 됐다."""
-        self._blank_cross_slot_varying()
+        self._prepare_ext_rows()                 # (v23 §3-6) 행 정보·인자 값 — 인자 값을 못 정한 행은 여기서 비운다(M5). 옛 _blank_cross_slot_varying 은 뺐다(M6)
         seen = {}
         for i, (s, key, val) in enumerate(self.placed):
             if isinstance(val, dict) or not _parse_label(key)[1]:
@@ -1007,10 +995,12 @@ class Builder:
                 #   값이 강제로 같아졌다(BorrowLogic.executeRepay). baseline mock 은 (수신자 주소, selector) 단위이고 인자는 보지 않으므로
                 #   (call.args = any) 같은 칸은 수신자 주소·함수·반환 접근이 모두 같을 때뿐이다. 수신자 주소를 모르면 baseline 이 그 값을
                 #   쓰지 않으므로(하네스 no_receiver, F-21) 묶지 않는다.
-                ci = self._call_info(key)
-                if not ci.get("receiver_address"):
+                # (v23 §3-6 M5) 같은 (받는 쪽 주소, 함수, 인자 값, 반환 접근) = 같은 칸 — 엔진의 같은 호출 진단과 같은 규칙. 인자가 다르면 다른 칸이다
+                ci = (self.ext_info.get(key) or {}).get("call") or {}
+                if not ci.get("receiver_address") or ci.get("args") is None:
                     continue
-                path = "%s.%s()%s" % (ci["receiver_address"], ci["function"], ci.get("returns") or "")
+                path = json.dumps([ci["receiver_address"], ci["function"], [a.get("value") for a in ci["args"]], ci.get("returns")],
+                                  sort_keys=True, default=str)
             else:
                 path, une, _src = self.to_path(key)
                 if une:
@@ -1023,34 +1013,248 @@ class Builder:
             else:
                 seen.setdefault(path, (key, val))
 
-    def _blank_cross_slot_varying(self):
-        """(2026-12-12, DECISIONS 27-35 — 검증 세션 지적: 칸을 넘는 인자 차이) 원문이 다른 IReturn 칸들도 (수신자 주소, 함수, 반환 접근)이
-        같으면 한 칸으로 묶인다(unify_cells). 그 칸들의 호출 인자가 서로 다르면 묶음은 "모든 인자에 같은 답" 을 다시 강제하므로, 묶이는 칸을
-        모두 비운다(⊤). 각 칸의 인자 꼴을 AST 로 확인할 수 있고 모두 하나의 같은 꼴일 때만 값 하나로 둔다(확인할 수 없으면 비운다 — ⊤ 쪽)."""
-        groups = collections.defaultdict(list)
-        for s, key, val in self.placed:
-            if s.kind != "IReturn" or isinstance(val, dict):
+    # ── (④ baseline 물음 1) AST 타입 글 ──
+    @staticmethod
+    def _strip_loc(ts):
+        ts = re.sub(r" (?:storage ref|storage pointer|memory|calldata|storage|pointer|ref|slice)\b", "", str(ts or "")).strip()
+        return "address" if ts == "address payable" else ts
+
+    def _struct_def(self, canon):
+        cache = getattr(self, "_struct_cache", None)
+        if cache is None:
+            cache = self._struct_cache = {n.get("canonicalName"): n for n in self.walk.ast.nodes.values()
+                                          if n.get("nodeType") == "StructDefinition"}
+        return cache.get(canon)
+
+    def _walk_type(self, ts, accs):
+        """타입 글 ts 에서 접근(멤버·index)을 따라 내려간 끝 타입 글 | None."""
+        for kind, x in accs:
+            ts = self._strip_loc(ts)
+            if kind == "member":
+                m = re.fullmatch(r"struct (\S+)", ts)
+                sd = self._struct_def(m.group(1)) if m else None
+                mem = next((v for v in (sd or {}).get("members") or [] if v.get("name") == x), None)
+                if mem is None:
+                    return None
+                ts = (mem.get("typeDescriptions") or {}).get("typeString")
+            elif kind == "index":
+                if ts.startswith("mapping("):
+                    body, depth = ts[len("mapping("):-1], 0
+                    for i in range(len(body) - 1):
+                        depth += {"(": 1, ")": -1}.get(body[i], 0)
+                        if depth == 0 and body[i:i + 4] == " => ":
+                            ts = body[i + 4:]
+                            break
+                    else:
+                        return None
+                elif ts.endswith("]"):
+                    ts = ts[:ts.rindex("[")]
+                elif ts == "bytes" or re.fullmatch(r"bytes\d+", ts):
+                    ts = "bytes1"
+                else:
+                    return None
+            else:
+                return None
+        return self._strip_loc(ts) or None
+
+    def _field_type(self, key):
+        """대상 함수 파라미터 필드 칸 키(`p.list[k].a`) → 끝 타입 글 | None."""
+        if self.walk is None:
+            return None
+        from engine_api import _parse_label
+        try:
+            root, accs = _parse_label(key)
+        except Exception:                       # noqa: BLE001
+            return None
+        pd = next((x for x in (self.walk.fn.get("parameters") or {}).get("parameters", []) if x.get("name") == root), None)
+        if pd is None:
+            return None
+        return self._walk_type((pd.get("typeDescriptions") or {}).get("typeString"), accs)
+
+    def _ret_type(self, d, tail):
+        """interface 함수 선언 d 의 반환 + 반환 접근 꼬리(`.tok`·`[0]`) → 끝 타입 글 | None. 반환이 둘 이상이면 꼬리의 첫 [i] 가 그 자리를 고른다."""
+        from engine_api import _parse_label
+        rets = [(x.get("typeDescriptions") or {}).get("typeString") for x in ((d or {}).get("returnParameters") or {}).get("parameters", [])]
+        if not rets:
+            return None
+        try:
+            accs = _parse_label("x" + tail)[1] if tail else []
+        except Exception:                       # noqa: BLE001
+            return None
+        if len(rets) > 1:
+            if not accs or accs[0][0] != "index" or not re.fullmatch(r"\d+", str(accs[0][1]).strip()) or int(accs[0][1]) >= len(rets):
+                return None
+            return self._walk_type(rets[int(accs[0][1])], accs[1:])
+        return self._walk_type(rets[0], accs)
+
+    def _ext_sites(self, key):
+        """(④ D-1) 엔진 IReturn 칸 키 → (AST 외부 호출 기록들, 반환 접근 꼬리 | None, 실패 까닭 | None). 칸 키 = 엔진 자리 표 행의 key + 반환 접근(`.x`·`[0]`).
+        그 key 의 엔진 자리마다 서명(site)·사슬(chain)이 같은 AST 기록 하나를 찾는다 — 엔진 이름이 시작 값이라 AST 원문과 글이 다를 수 있다(DECISIONS 55 1층).
+        까닭: site_table_missing(표 없음) · site_unmatched(맞는 AST 기록 없음 또는 키에 맞는 엔진 자리 없음) · site_ambiguous(엔진 차례를 못 정함·AST 기록 둘 이상)."""
+        w = self.walk
+        if w is None:
+            return [], None, "site_unmatched"
+        if self.legacy_site_match:
+            self.ext_cross["legacy_site_match"] = self.ext_cross.get("legacy_site_match", 0) + 1
+            recs, tail = self._ext_sites_text(key)
+            return recs, tail, (None if recs else "site_unmatched")
+        if self.ireturn_sites is None:
+            return [], None, "site_table_missing"
+        cand = [r for r in self.ireturn_sites if r.get("key") and (key == r["key"] or (key.startswith(r["key"]) and key[len(r["key"]):][:1] in (".", "[")))]
+        if not cand:
+            return [], None, "site_unmatched"
+        n = max(len(r["key"]) for r in cand)
+        cand = [r for r in cand if len(r["key"]) == n]
+        recs = []
+        for r in cand:
+            if (r.get("site") or [None] * 4)[3] is None:
+                return [], None, "site_ambiguous"
+            m, seen = [], set()
+            for c in w.iface_calls:
+                if c.get("site") == r["site"] and c.get("chain") == r["chain"] and id(c["node"]) not in seen:
+                    seen.add(id(c["node"]))
+                    m.append(c)
+            if not m:
+                return [], None, "site_unmatched"
+            if len(m) > 1:
+                return [], None, "site_ambiguous"
+            recs.append(m[0])
+        return recs, (key[n:] or None), None
+
+    def _ext_sites_text(self, key):
+        """(옛 글자 맞추기 — 시험 전용, legacy_site_match) AST 기록의 key 글 + 반환 접근. 공백까지 같은 글로, 못 찾으면 공백을 뺀 글로 한 번 더."""
+        w = self.walk
+        for norm in (lambda t: t, lambda t: t.replace(" ", "")):
+            k = norm(key)
+            recs = [c for c in w.iface_calls if c.get("key") is not None and k.startswith(norm(c["key"]))
+                    and k[len(norm(c["key"])):][:1] in ("", ".", "[")]
+            if recs:
+                n = max(len(norm(c["key"])) for c in recs)
+                recs = [c for c in recs if len(norm(c["key"])) == n]
+                return recs, (k[n:] or None)
+        return [], None
+
+    def _prepare_ext_rows(self):
+        """(v23 IReturn, 설계 §3-6) 엔진 IReturn 칸마다 행의 call 정보 — receiver(Start 글)·receiver_address·function·args[{text, type, value, expr}]·
+        returns·receiver_expr. 인자 값은 케이스 입력으로 계산하고(ext_expr), 계산하지 못하면 그 행을 비우고 사유를 남긴다(M5, 검증 회신 C-1).
+        이름 없는 칸(엔진 unnamed)은 args null 행(사유 ireturn_unnamed). 엔진 키에 맞는 AST 지점이 없으면 비우고 사유(ireturn_ast_unmatched)를 남긴다."""
+        import z3_ast as Z3A
+        from ext_expr import Conv, Unresolved, evaluate, norm_type, arg_abi_type, call_selector, param_abi_type, ARG_LEAF
+        from ast_conds import _fmt_atom
+        self.ext_info, self.ext_cross = {}, {"ast_key_not_slot": [], "engine_key_no_ast": []}
+        lens = {str(c).replace(" ", "") + ".length": int(n) for _s, c, n in self.array_lengths}
+        sender = self.env.get("msg.sender", "sender")
+        fixed_vals = {"this": "self", "address(this)": "self", "msg.sender": sender, "tx.origin": "sender", **CONTEXT}
+
+        def val_of(lb):
+            if lb in self.env:
+                return self.env[lb]
+            if lb in fixed_vals:
+                return fixed_vals[lb]
+            if lb in lens:
+                return lens[lb]
+            raise Unresolved("slot_unfilled")
+
+        def is_slot(lb):
+            return lb in self.env or lb in fixed_vals
+
+        tr = Z3A.Tr(self.walk, is_slot, set(fixed_vals), typed=True) if self.walk is not None else None
+        conv = Conv(is_slot, {k[:-len(".length")] for k in lens}, addr_lit=self._literal_alias)
+        engine_keys = {sl.key for sl in self.slots if sl.kind == "IReturn"}
+        if self.walk is not None:
+            self.ext_cross["ast_key_not_slot"] = sorted({c["key"] for c in self.walk.iface_calls if c.get("key") is not None
+                                                         and not any(k == c["key"] or k.startswith(c["key"]) and k[len(c["key"]):][:1] in (".", "[")
+                                                                     for k in engine_keys)})
+        drop = []
+        for sl in self.slots:
+            if sl.kind != "IReturn":
                 continue
-            ci = self._call_info(key)
-            if not ci.get("receiver_address"):
+            key = sl.key
+            if getattr(sl, "unnamed", False):
+                m = re.search(r"\.([A-Za-z_$][\w$]*)\(", key)
+                self.ext_info[key] = {"unnamed": True, "call": {"receiver": None, "receiver_address": None, "function": m.group(1) if m else None,
+                                                                "args": None, "returns": None}}
                 continue
-            groups["%s.%s()%s" % (ci["receiver_address"], ci["function"], ci.get("returns") or "")].append(key)
-        drop = set()
-        for _p, keys in groups.items():
-            if len(set(keys)) < 2:
+            if key not in self.env:
+                continue                                # 다른 까닭으로 빈 칸(사유는 이미 있다)
+            recs, ret, sw = self._ext_sites(key)
+            if sw is not None or not recs or tr is None:
+                self.ext_cross["engine_key_no_ast"].append(key)
+                drop.append((key, {"site_table_missing": "외부 반환값 칸의 엔진 자리 표가 없다 — 인자 식을 적을 수 없어 비운다(⊤)",
+                                   "site_ambiguous": "외부 반환값 칸의 엔진 자리에 맞는 AST 호출 지점을 하나로 정하지 못했다 — 비운다(⊤)",
+                                   }.get(sw, "외부 반환값 칸의 엔진 자리와 맞는 AST 호출 지점이 없다 — 인자 식을 적을 수 없어 비운다(⊤)")))
                 continue
-            # 인자 꼴만 비교한다(꼴의 첫 원소는 수신자 — 묶음은 이미 같은 수신자 주소다)
-            forms = [None if self.iface_args.get(_call_site_text(k)) is None
-                     else {tuple(x[1:]) for x in self.iface_args[_call_site_text(k)]} for k in keys]
-            if not (all(f is not None and len(f) == 1 for f in forms) and len({next(iter(f)) for f in forms}) == 1):
-                drop.update(keys)
-        if not drop:
-            return
-        self.placed = [(s, k, v) for s, k, v in self.placed if k not in drop]
-        for k in sorted(drop):
-            self.env.pop(k, None)
-            self.iq.pop(k, None)
-            self.unfilled.append({"slot": k, "reason": "외부 반환값 칸이 서로 다른 인자의 호출을 덮는다 — 값 하나로 줄 수 없어 비운다(⊤, 같은 수신자·함수의 다른 칸과 인자가 다름)"})
+            c = recs[0]
+            node, sub = c["node"], c["subst"]
+            e = node.get("expression") or {}
+            d = self.walk.ast.nodes.get(e.get("referencedDeclaration")) or {}
+            params = (d.get("parameters") or {}).get("parameters") or []
+            args = list(node.get("arguments") or [])
+            names = list(node.get("names") or [])
+            if names:
+                by = dict(zip(names, args))
+                args = [by[p.get("name")] for p in params]
+            base = e.get("expression") or {}
+            out_args, why = [], None
+            with Z3A._at(self.walk, c["snap"]):
+                for a, p in zip(args, params):
+                    # (B-353 (c)) enum 인자 = uint8. (B-2026-12-15-363) 잎이 아닌 타입(struct·배열·UDVT·외부 함수 타입)도 선언의 typeName 으로 ABI 글을
+                    #   적는다 — 예전엔 None. expr 의 문맥 타입(리터럴의 타입)으로는 잎 타입만 쓴다(예전과 같다: 잎이 아니면 None).
+                    pt = param_abi_type(p, self.walk.ast.nodes) or arg_abi_type((p.get("typeDescriptions") or {}).get("typeString"))
+                    want = pt if pt is not None and ARG_LEAF.fullmatch(pt) else None
+                    item = {"text": self.walk.render(a, sub, True), "type": pt, "value": None, "expr": None}
+                    try:
+                        item["expr"] = conv.node(tr.tree(a, sub, c["snap"], c["written"], []), want)
+                        v = evaluate(item["expr"], val_of, self._addr_tab())
+                        if v is None:
+                            raise Unresolved("reverts_at_base")       # 기준점에서 인자 계산이 되돌림(넘침·0 으로 나눔)
+                        item["value"] = v if isinstance(v, (bool, str)) else str(v)
+                    except Unresolved as u:
+                        item["why"] = str(u)
+                        why = why or str(u)
+                    if pt in ("string", "bytes") and item.get("why") is None:
+                        # (④ baseline 물음 3) 동적 인자는 하네스가 expr 로 계산하지 않는다(dynamic_arg_expr) — expr 은 비우고 까닭을 단다, value 는 남긴다
+                        item["expr"], item["why"] = None, "dynamic_arg"
+                    out_args.append(item)
+                try:
+                    rexpr = conv.node(tr.tree(base, sub, c["snap"], c["written"], []), "address")
+                except Unresolved as u:
+                    rexpr = None
+                    rwhy = str(u)
+            # (④ D-1) 받는 쪽 글 = AST 기록의 진입 이름(recv — 27-37 (2) 별칭·27-63 쓴 값·반환을 거친 받는 쪽). 27-63 으로 풀지 못한(unres) 받는 쪽은 글이
+            #   없다(주소를 정하지 않음 — DECISIONS 59). 예전엔 원문 render 를 써서 호출 전에 쓰인 받는 쪽(tokW = nt)을 진입 저장값으로 풀었다
+            if c.get("recv_written") == "unres":
+                rtext = None
+            elif c.get("recv"):
+                rtext = c["recv"]
+            else:
+                rtext = self.walk.render(base, sub, True)
+            call = {"receiver": _fmt_atom(rtext) if rtext is not None else None, "receiver_address": None, "function": e.get("memberName"),
+                    "args": out_args, "returns": ret}
+            # (B-2026-12-15-353 (b), 설계 §3-6·DESIGN_GAP A4) selector 하나 = 호출 자리가 가리키는 선언(referencedDeclaration, 위 d)의
+            #   functionSelector — 오버로드여도 하나다. FunctionDefinition(external·public)·public 상태변수 getter(VariableDeclaration)가 갖는다.
+            #   없으면 null + 까닭(하네스는 storage_paths.annotate_case 가 이름으로 붙인 목록을 쓰고, 여럿이면 cg2_args_selector 로 멈춘다).
+            call["selector"], sel_why = call_selector(d)
+            if sel_why:
+                call["selector_why"] = sel_why
+            if call["receiver"] is not None:
+                call["receiver_address"] = self._recv_alias(call["receiver"])
+            info = {"call": call, "receiver_expr": rexpr}
+            rt = self._ret_type(d, ret)                 # (④ baseline 물음 1) 외부 반환 행의 반환 접근 끝 타입
+            if rt:
+                info["type"] = rt
+            if rexpr is None:
+                info["receiver_why"] = rwhy
+            self.ext_info[key] = info
+            if why is not None:
+                drop.append((key, "외부 반환값 칸의 인자 값을 케이스 입력으로 계산하지 못한다(%s) — 값 하나로 줄 수 없어 비운다(⊤)" % why))
+        if drop:
+            ks = {k for k, _r in drop}
+            self.placed = [(s_, k, v) for s_, k, v in self.placed if k not in ks]
+            for k, r in drop:
+                self.env.pop(k, None)
+                self.iq.pop(k, None)
+                self.unfilled.append({"slot": k, "reason": r})
 
     # ── 1.5 단계: z3 로 진입 조건 함께 풀기 (2026-12-05, d1-c.7 — DECISIONS B-27-10) ──────────────
     def _hard_conditions(self, plan):
@@ -1212,6 +1416,15 @@ UNFILLED_CODES = (
     ("반복 키 ", "loop_cap", "generator"),
     ("같은 mapping 에 값 방식 입력이 있어", "concrete_key_needed", "generator"),
     ("진입 시점 키가 먼저 쓰인 칸과 같을 수 있다", "entry_key_aliased", "generator"),
+    # (v23 §3-6, 2026-12-23 — 검증 회신 C-3) ireturn_unnamed 가 옛 ireturn_varying_args 를 대신한다(by tool — 엔진이 이름을 정하지 못한 지점, 입력 형식의 한계).
+    #   ireturn_arg_unresolved·ireturn_ast_unmatched 는 생성기가 인자 식·값을 적지 못한 것(by generator). 옛 코드는 옛 케이스 읽기용으로 남긴다
+    ("외부 반환값 지점의 이름이 없다", "ireturn_unnamed", "tool"),
+    ("외부 반환값 칸의 인자 값을 케이스 입력으로 계산하지 못한다", "ireturn_arg_unresolved", "generator"),
+    ("외부 반환값 칸의 AST 호출 지점을 찾지 못했다", "ireturn_ast_unmatched", "generator"),
+    # (④ D-1, 검증 61 절 2·62 절) 엔진 자리 표로 짝 맞추기의 명시 실패 — 생성기 몫
+    ("외부 반환값 칸의 엔진 자리 표가 없다", "ireturn_site_table_missing", "generator"),
+    ("외부 반환값 칸의 엔진 자리와 맞는 AST 호출 지점이 없다", "ireturn_site_unmatched", "generator"),
+    ("외부 반환값 칸의 엔진 자리에 맞는 AST 호출 지점을 하나로 정하지 못했다", "ireturn_site_ambiguous", "generator"),
     ("외부 반환값 칸이 서로 다른 인자의 호출을 덮는다", "ireturn_varying_args", "tool"),        # (2026-12-12, DECISIONS 27-35)
     ("컨트랙트 타입 수신자의 외부 호출", "contract_receiver_return", "tool"),                   # (2026-12-12, DECISIONS 27-34)
     ("결과를 쓰는 비-view 외부 호출", "nonview_return", "tool"),                              # (2026-12-12, DECISIONS 27-40)
@@ -1226,28 +1439,33 @@ UNFILLED_CODES = (
 )
 
 
-def _strip_args(text):
-    """(I-115 (사)) 괄호 안 인자를 모두 뗀 꼴(`IPool(p.getPool()).f(a).x` → `IPool().f().x`) — 엔진 IReturn 키와 AST 원문을 맞출 때."""
-    out, depth = [], 0
-    for ch in (text or "").replace(" ", ""):
-        if ch == "(":
-            if depth == 0:
-                out.append("(")
-            depth += 1
-        elif ch == ")":
-            depth -= 1
-            if depth == 0:
-                out.append(")")
-        elif depth == 0:
-            out.append(ch)
-    return "".join(out)
+def _leak_checked(body):
+    """(2026-12-23 검증 요청 — 출구 불변식) 케이스 몸통의 칸 글(iqdebug 열쇠, state·params 필드·externals·unfilled·entry_keyed·range 의 slot,
+    externals 인자의 slot 마디)에 내부 표시(engine_api.leaked_marker — 제어 글자·★·`[?]`)가 있으면 명시 오류. 조용히 지우지 않는다."""
+    from engine_api import leaked_marker
+    out = list(body.get("iqdebug") or {})
+    for sect in ("state", "externals", "unfilled", "entry_keyed"):
+        out += [x.get("slot") for x in body.get(sect) or [] if isinstance(x, dict)]
+    out += [f.get("slot") for p in body.get("params") or [] for f in (p.get("fields") or []) if isinstance(f, dict)]
+    out += [r.get("slot") for r in (body.get("range") or {}).get("vars") or []]
 
-
-def _call_site_text(key):
-    """IReturn 칸 키 → 호출 지점 원문 `수신자.f()`(공백 없음, 뒤의 반환 접근 `[0]`·`.x` 를 뗀다 — 마지막 `()` 까지)."""
-    k = key.replace(" ", "")
-    i = k.rfind("()")
-    return k[:i + 2] if i >= 0 else k
+    def walk_expr(e):
+        if isinstance(e, dict):
+            if "slot" in e and len(e) == 1:
+                out.append(e["slot"])
+            for v in e.values():
+                walk_expr(v)
+        elif isinstance(e, list):
+            for v in e:
+                walk_expr(v)
+    for x in body.get("externals") or []:
+        walk_expr(x.get("receiver_expr"))
+        walk_expr([a.get("expr") for a in ((x.get("call") or {}).get("args") or [])])
+    bad = sorted({t for t in out if t is not None and leaked_marker(t)})
+    if bad:
+        from engine_api import InternalMarkerLeak
+        raise InternalMarkerLeak("케이스 몸통에 내부 표시가 든 칸 글 %d 개: %r" % (len(bad), bad[:5]))
+    return body
 
 
 def classify_unfilled(reason):

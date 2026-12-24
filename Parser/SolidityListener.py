@@ -548,6 +548,15 @@ class SolidityListener(ParseTreeListener):
         pass
 
 
+    # Enter a parse tree produced by SolidityParser#IReturnPatternKey.
+    def enterIReturnPatternKey(self, ctx:SolidityParser.IReturnPatternKeyContext):
+        pass
+
+    # Exit a parse tree produced by SolidityParser#IReturnPatternKey.
+    def exitIReturnPatternKey(self, ctx:SolidityParser.IReturnPatternKeyContext):
+        pass
+
+
     # Enter a parse tree produced by SolidityParser#IReturnPatternA.
     def enterIReturnPatternA(self, ctx:SolidityParser.IReturnPatternAContext):
         pass
@@ -563,6 +572,15 @@ class SolidityListener(ParseTreeListener):
 
     # Exit a parse tree produced by SolidityParser#IReturnPatternB.
     def exitIReturnPatternB(self, ctx:SolidityParser.IReturnPatternBContext):
+        pass
+
+
+    # Enter a parse tree produced by SolidityParser#ireturnArgs.
+    def enterIreturnArgs(self, ctx:SolidityParser.IreturnArgsContext):
+        pass
+
+    # Exit a parse tree produced by SolidityParser#ireturnArgs.
+    def exitIreturnArgs(self, ctx:SolidityParser.IreturnArgsContext):
         pass
 
 

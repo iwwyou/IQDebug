@@ -113,7 +113,7 @@ try:
     sa = SolidityAnalyzer(); ca = sa.contract_analyzer
     rep = R.load(sa, ca, root, ("C",), verbose=False)
     check("타깃 C → 의존 폐포 {P} 만", rep["units"] == ["P"] and rep["target_unit"] == "C", str(rep["units"]))
-    check("C 는 로드되지 않음", "C" not in ca.contract_cfgs)
+    check("C 는 로드되지 않음", "C" not in ca.contract_cfgs and "P" in ca.contract_cfgs)   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
     try:
         R.load(SolidityAnalyzer(), SolidityAnalyzer().contract_analyzer, root, ("C", "Other"), verbose=False)
         check("선언 집합이 다르면 오류", False)
@@ -153,7 +153,7 @@ try:
     _, m = R.current_build(root)
     check("P 사라짐, C 미해석에 P", "P" not in m["units"] and "P" in m["units"]["C"]["unresolved"],
           str(m["units"]["C"]["unresolved"]))
-    check("IA·IB 는 다시 분석 안 함", "IA" not in done and "IB" not in done, str(sorted(done)))
+    check("IA·IB 는 다시 분석 안 함", "IA" not in done and "IB" not in done and "C" in done, str(sorted(done)))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
 
     print("\n=== T8. 같은 이름을 두 단위가 선언 → 둘 다 Invalid ===")
     reg = R.ProjectRegistry.from_build(root)

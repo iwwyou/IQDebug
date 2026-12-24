@@ -15,6 +15,10 @@ from __future__ import annotations
 
 import re
 
+# (v23, 2026-12-23 검증 — 결함 B (나)) ireturn_registry 열쇠 (V23_TAG, 호출 부분 키, 반환 접근 사슬) 의 첫 자리. 입력 줄 `@IReturn hex"…"꼬리 = 값`
+#   의 hex 는 엔진이 지은 호출 부분 키(실행 찾기 표의 키)의 UTF-8 바이트다 — 키 글을 다시 쪼개거나 조립하지 않고 그대로 견준다.
+V23_TAG = "\x01v23"
+
 from Domain.IR import Expression
 
 _ELEMENTARY = re.compile(r"address|payable|bool|string|bytes\d*|u?int\d*")

@@ -1164,6 +1164,11 @@ class ContractAnalyzer:
 
     def _evaluate_constant(self, variable_obj, init_expr, state_vars):
         """상수 선언의 초기화식을 평가해 variable_obj.value 에 넣는다. state_vars = 식이 읽을 수 있는 변수."""
+        # (DECISIONS 57, LOG_impl I-218 이어서 96) 초기식이 문자열 리터럴이면 그 정규 글을 표시한다 — 칸 이름에서 상수 이름 대신 쓴다(a[P] 와 a["P"] 가 한 칸)
+        from Utils.StringLit import is_literal_text as _is_lit, normalize as _lit_norm
+        _li = getattr(init_expr, "literal", None)
+        if getattr(init_expr, "context", None) == "LiteralExpContext" and _is_lit(_li):
+            variable_obj._lit_init = _lit_norm(_li)
         # 5. constant 표현식 평가 (value types와 string만 지원)
         if isinstance(variable_obj, EnumVariable):
             # 열거형도 value type이므로 지원
@@ -2661,7 +2666,7 @@ class ContractAnalyzer:
 
         return None
 
-    def process_ireturn_key(self, receiver: str, interface_name, func_name: str, access_chain: tuple, value):
+    def process_ireturn_key(self, receiver: str, interface_name, func_name: str, access_chain: tuple, value, args=None):
         """(2026-11-27) @IReturn 입력 — 키 = (수신자 원문, 함수 이름, 반환값 접근). 규칙: Interpreter/Semantics/IReturnKey.py.
         수신자의 인터페이스를 알 수 있으면(캐스트 `I(..)`, 타깃의 상태변수·파라미터·지역 핸들) 검증한다: 진짜 인터페이스인가,
         그 함수가 있고 view/pure 인가. 모르면(callee·modifier 의 지역 핸들 — 원문 키라 타깃 범위에 없다) 검증 없이 받는다;
@@ -2700,7 +2705,20 @@ class ContractAnalyzer:
         self.current_target_function_cfg = ccf.get_function_cfg(self.current_target_function, param_types=self.current_target_function_param_types)
         if self.current_target_function_cfg is None:
             raise ValueError("@IReturn must be inside a function.")
-        self.current_target_function_cfg.ireturn_registry[(receiver, func_name, tuple(access_chain))] = value
+        # (v23, 설계 3 절 5) 인자 목록이 있으면 키 넷째 자리 = 인자 글(공백 없음). 없으면 옛 키(세 자리) 그대로.
+        self.current_target_function_cfg.ireturn_registry[(receiver, func_name, tuple(access_chain))
+                                                          + ((args,) if args is not None else ())] = value
+        self._batch_targets.add(self.current_target_function_cfg)
+
+    def process_ireturn_v23(self, call_key: str, access_chain: tuple, value):
+        """(v23, 2026-12-23 검증 — 결함 B (나)) @IReturn 입력 — 호출 부분 키(엔진이 지은 칸 이름의 호출 부분) 그대로. interface·view 검사는
+        하지 않는다 — engine_api 가 이 줄을 만들기 전에 키가 이 함수의 칸인지 보았고, 칸은 interface 의 view·pure 호출에만 생긴다(ireturn_rejected)."""
+        from Interpreter.Semantics.IReturnKey import V23_TAG
+        ccf = self.contract_cfgs[self.current_target_contract]
+        self.current_target_function_cfg = ccf.get_function_cfg(self.current_target_function, param_types=self.current_target_function_param_types)
+        if self.current_target_function_cfg is None:
+            raise ValueError("@IReturn must be inside a function.")
+        self.current_target_function_cfg.ireturn_registry[(V23_TAG, call_key, tuple(access_chain))] = value
         self._batch_targets.add(self.current_target_function_cfg)
 
     # 하위 호환(테스트·옛 호출) — 키 하나로 보낸다

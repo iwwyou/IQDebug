@@ -80,6 +80,14 @@ def node_exprs(n):
         yield ce
 
 
+def has_body(fn) -> bool:
+    """(3 차 묶음 B1, 2026-12-24 — 검증 47·57 절, LOG_impl 이어서 87) callee 의 본문을 따라갈지(걸을지)의 판정 하나 — 그래프가 있고 본문이 있다.
+    본문 없는 함수(abstract virtual·interface 선언 — has_body False)는 그래프(빈 본문)가 있어도 따라가지 않는다. 해석기는 그 호출을 요약한다
+    (Evaluation _unimplemented_call_summary — 비-view 면 상태 전체 모름). 예전엔 자리마다 graph 유무로 갈라 빈 본문을 걸었다(StartFlow·옛 스캔·
+    IndexDeps·감사). callee 를 따라갈지 정하는 자리는 모두 이 함수를 쓴다."""
+    return getattr(fn, "graph", None) is not None and getattr(fn, "has_body", True) is not False
+
+
 def is_call(e) -> bool:
     """호출식인가. 옵션만 붙은 식(`f{value: v}`)은 호출이 아니다 — 그 바깥이 호출이다."""
     return getattr(e, "function", None) is not None and getattr(e, "context", None) != OPTION

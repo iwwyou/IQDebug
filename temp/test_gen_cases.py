@@ -90,9 +90,10 @@ def ast_part():
     w = walk_of(SRC, "C", "f")
     ren = [(w.render(*c["l"]), c["op"], w.render(*c["r"]), w.const(*c["l"]), w.const(*c["r"]), c["via"][-1]) for c in w.comparisons]
     texts = [(a, op, b) for a, op, b, _x, _y, _v in ren]
+    # (2026-12-24, 상수식 접기 VERIFY_I §81) `5 ether` 의 render = 엔진 칸 글과 같은 10진(Utils/ConstFold) — 예전 "5" 는 단위를 잃은 글(B-373 4)
     check("순서: modifier → 본문, 호출 자리에서 callee(override → super → 라이브러리)",
           texts == [("msg.sender", "==", "owner"), ("amount", "<=", "LIMIT"), ("amount", ">=", "1"),
-                    ("balances[msg.sender]", ">=", "amount"), (None, "<", "5"), ("amount", "<=", "total"),
+                    ("balances[msg.sender]", ">=", "amount"), (None, "<", "5000000000000000000"), ("amount", "<=", "total"),
                     ("cap", "==", "7")], texts)
     check("constant 변수 LIMIT = 1000", ren[1][4] == ("int", 1000), ren[1])
     check("단위 5 ether = int_const", ren[4][4] == ("int", 5 * 10 ** 18), ren[4])
@@ -305,8 +306,10 @@ def distinct_key_part():
         check("loopSum %s: 엔진이 입력을 받는다(오류 없음)" % k, not errs, errs)
     s, cases = _cases_of(DIST_SRC, "D", "ext", [{"name": "u", "type": "address"}])
     iq = cases[0][1]["iqdebug"]
-    check("ext: 수신자가 다른 외부 반환(IT(ta)·IT(tb) balanceOf)은 다른 칸 — 값이 다르고 same_cell 없음",
-          iq["IT(ta).balanceOf()"] != iq["IT(tb).balanceOf()"] and not cases[0][1].get("same_cell"), (iq, cases[0][1].get("same_cell")))
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층: 외부 반환 키는 인자를 시작 식으로 적는다 — 옛 키 IT(ta).balanceOf()
+    check("ext: 수신자가 다른 외부 반환(IT(ta)·IT(tb) balanceOf(u))은 다른 칸 — 값이 다르고 same_cell 없음",
+          iq.get("IT(ta).balanceOf(u)") is not None and iq.get("IT(tb).balanceOf(u)") is not None
+          and iq["IT(ta).balanceOf(u)"] != iq["IT(tb).balanceOf(u)"] and not cases[0][1].get("same_cell"), (iq, cases[0][1].get("same_cell")))
     s, cases = _cases_of(DIST_SRC, "EM", "_get", [{"name": "map", "type": "struct EM.Map"}, {"name": "key", "type": "bytes32"}])
     b = cases[0][1]
     fields = {f["path"]: f.get("value") for p in b["params"] for f in p.get("fields") or []}
@@ -436,18 +439,27 @@ def ext_call_part():
         return sorted(x.key for x in st.debug_slots), b, codes, errs
 
     sl, b, codes, errs = run("loopVary", [])
-    check("loopVary: 반복마다 바뀌는 인자(assets[i])의 IReturn 칸 oracle.price() 는 비운다(ireturn_varying_args), 입력에 없음",
-          codes.get("oracle.price()") == "ireturn_varying_args" and "oracle.price()" not in b["iqdebug"], (sl, codes, sorted(b["iqdebug"])))
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층·3 절 3: 반복마다 바뀌는 인자는 시작 식 하나가 아니다 — 엔진이 이름 없는 칸 oracle.price(<?>), 생성기 사유 ireturn_unnamed
+    #   (옛 기대: 칸 oracle.price() 의 사유 ireturn_varying_args — 27-35). 비우는 뜻은 같다
+    check("loopVary: 반복마다 바뀌는 인자(assets[i])의 IReturn 칸은 이름 없음 oracle.price(<?>) — 비운다(ireturn_unnamed), 입력에 없음",
+          "oracle.price(<?>)" in sl and codes.get("oracle.price(<?>)") == "ireturn_unnamed" and "oracle.price(<?>)" not in b["iqdebug"],
+          (sl, codes, sorted(b["iqdebug"])))
     check("loopVary: 엔진이 입력을 받는다", not errs, errs)
     sl, b, codes, errs = run("loopSame", [])
     check("loopSame: 반복 안이어도 인자가 없으면 값 하나(oracle.latest() 채움)",
           "oracle.latest()" in b["iqdebug"] and "oracle.latest()" not in codes, (sl, codes, sorted(b["iqdebug"])))
     sl, b, codes, errs = run("twoArgs", [{"name": "a", "type": "address"}, {"name": "b", "type": "address"}])
-    check("twoArgs: 같은 칸을 서로 다른 인자(a·b)로 두 곳에서 부르면 비운다",
-          codes.get("oracle.price()") == "ireturn_varying_args" and "oracle.price()" not in b["iqdebug"], (sl, codes))
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층(27-1·27-35 를 바꿈): 인자가 다르면 칸이 둘(oracle.price(a)·oracle.price(b))이고 둘 다 채운다. 하네스는
+    #   (주소, calldata) 로 고르므로 a·b 의 값이 달라야 길이 갈린다(옛 기대: 칸 oracle.price() 하나를 비움 — ireturn_varying_args)
+    check("twoArgs: 인자가 다른 두 자리는 칸 둘(oracle.price(a)·oracle.price(b)) — 둘 다 채우고 a·b 값이 다르다",
+          all(k in b["iqdebug"] and k not in codes for k in ("oracle.price(a)", "oracle.price(b)"))
+          and b["iqdebug"]["a"] != b["iqdebug"]["b"], (sl, codes, {k: b["iqdebug"].get(k) for k in ("a", "b")}))
     sl, b, codes, errs = run("sameArgs", [{"name": "a", "type": "address"}])
-    check("sameArgs: 같은 인자로 두 번 부르면 값 하나(채움)",
-          "oracle.price()" in b["iqdebug"] and "oracle.price()" not in codes, (sl, codes, sorted(b["iqdebug"])))
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층: 같은 인자의 두 자리는 칸 하나 oracle.price(a)(자리 2) — 옛 키 oracle.price()
+    ex_ = {e["slot"]: e for e in b.get("externals") or []}
+    check("sameArgs: 같은 인자로 두 번 부르면 칸 하나 oracle.price(a)(자리 2), 값 하나(채움)",
+          "oracle.price(a)" in b["iqdebug"] and "oracle.price(a)" not in codes and (ex_.get("oracle.price(a)") or {}).get("sites") == 2,
+          (sl, codes, sorted(b["iqdebug"])))
     sl, b, codes, errs = run("viaContract", [])
     check("viaContract: 컨트랙트 타입 수신자 k.get() — IReturn 칸 없음, 빈칸 행 contract_receiver_return(케이스 partial)",
           not any(k.startswith("k.get") for k in sl) and codes.get("k.get()") == "contract_receiver_return" and b.get("unfilled"),
@@ -457,14 +469,17 @@ def ext_call_part():
     check("viaGetter: 컨트랙트 타입 수신자의 public 상태변수 getter k.s() 도 빈칸 행 contract_receiver_return(VERIFY_I-48 (나))",
           codes.get("k.s()") == "contract_receiver_return" and b.get("unfilled"), (sl, codes))
     sl, b, codes, errs = run("cacheAlias", [])
+    # ((라) 2026-12-24 — LOG_impl I-218 이어서 114) 칸 도출이 내부 함수가 돌려준 memory(_cacheOf 의 새 객체 c.tok = tokAddr)를 따라가 칸 이름이
+    #   시작 식 IO(tokAddr).latest() 다(앞 판: 이름 없는 <?>.latest() — v23 사본 회귀의 FAILED 2). 옛 기대 칸 글은 IO(c.tok).latest()
     ext = {e["slot"]: (e.get("call") or {}) for e in b.get("externals") or []}
-    ra = (ext.get("IO(c.tok).latest()") or {}).get("receiver_address")
+    ra = (ext.get("IO(tokAddr).latest()") or {}).get("receiver_address")
     check("cacheAlias: memory struct 필드 복사(c.tok = tokAddr)를 따라 수신자 주소를 푼다 — receiver_address = tokAddr 의 별칭(27-37 (2))",
           ra is not None and b["addresses"][ra]["id"] == b["iqdebug"]["tokAddr"]["id"], (sl, ext, b["iqdebug"].get("tokAddr")))
     check("cacheAlias: 엔진이 입력을 받는다", not errs, errs)
     sl, b, codes, errs = run("ptrAlias", [{"name": "key", "type": "uint256"}])
+    # ((라)) 같은 까닭으로 칸 이름 = IO(sm[key].tok).latest()(callee 의 storage 포인터 파라미터 r 을 지나 부르는 쪽 key 로)
     ext = {e["slot"]: (e.get("call") or {}) for e in b.get("externals") or []}
-    ra = (ext.get("IO(c.tok).latest()") or {}).get("receiver_address")
+    ra = (ext.get("IO(sm[key].tok).latest()") or {}).get("receiver_address")
     tk = b["iqdebug"].get("sm[key].tok")
     check("ptrAlias: callee 지역 storage 포인터(r = sm[k])를 지나 memory 복사된 수신자도 푼다 — receiver_address = sm[key].tok 의 별칭(27-37 (2))",
           ra is not None and tk is not None and b["addresses"][ra]["id"] == tk["id"], (sl, ext, tk))
@@ -475,21 +490,27 @@ def ext_call_part():
           ra is not None and int(b["addresses"][ra]["hex"], 16) == 0x1234, (sl, ext))
     sl, b, codes, errs = run("recvLoop", [])
     tk = [k for k in sl if k.endswith(".latest()")]
-    check("recvLoop: 반복마다 바뀌는 수신자(t = toks[i])의 IReturn 칸은 비운다(ireturn_varying_args, 27-37 (1))",
-          tk and all(codes.get(k) == "ireturn_varying_args" and k not in b["iqdebug"] for k in tk), (sl, codes))
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층·3 절 3: 반복마다 바뀌는 수신자는 이름 없는 칸 <?>.latest() — 사유 ireturn_unnamed(옛 ireturn_varying_args, 27-37 (1))
+    check("recvLoop: 반복마다 바뀌는 수신자(t = toks[i])의 IReturn 칸은 이름 없음 <?>.latest() — 비운다(ireturn_unnamed)",
+          tk == ["<?>.latest()"] and all(codes.get(k) == "ireturn_unnamed" and k not in b["iqdebug"] for k in tk), (sl, codes))
     check("recvLoop: 엔진이 입력을 받는다", not errs, errs)
     sl, b, codes, errs = run("crossArgs", [{"name": "a", "type": "address"}, {"name": "b", "type": "address"}])
     print("    crossArgs 칸:", sl, "빈칸:", codes, "same_cell:", b.get("same_cell"))
-    irs = [k for k in sl if k.endswith(".price()")]
-    check("crossArgs: 원문이 다른 두 칸(oracle.price()·IO(address(oracle)).price())이 같은 수신자로 묶이고 인자가 다르면 둘 다 비운다(검증 세션 지적, 27-35)",
-          len(irs) == 2 and all(codes.get(k) == "ireturn_varying_args" for k in irs) and not b.get("same_cell")
-          and not any(k in b["iqdebug"] for k in irs), (sl, codes, b.get("same_cell")))
+    irs = [k for k in sl if ".price(" in k]
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층 + 설계 13 절(값을 바꾸지 않는 캐스트 IO(address(oracle)) → oracle): 원문이 다른 두 자리도 같은 받는 쪽이고 인자가
+    #   다르면 칸 둘(oracle.price(a)·oracle.price(b)) — 둘 다 채운다(옛 기대: 둘 다 비움, 27-35)
+    check("crossArgs: 원문이 다른 두 자리(oracle.price(a)·IO(address(oracle)).price(b))는 칸 둘 oracle.price(a)·oracle.price(b) — 둘 다 채움, same_cell 없음",
+          sorted(irs) == ["oracle.price(a)", "oracle.price(b)"] and all(k in b["iqdebug"] and k not in codes for k in irs)
+          and not b.get("same_cell"), (sl, codes, b.get("same_cell")))
     check("crossArgs: 엔진이 입력을 받는다", not errs, errs)
     sl, b, codes, errs = run("crossSame", [{"name": "a", "type": "address"}])
-    irs = [k for k in sl if k.endswith(".price()")]
-    check("crossSame: 같은 인자면 묶어 값 하나(same_cell 한 행)",
-          len(irs) == 2 and all(k in b["iqdebug"] for k in irs) and len(b.get("same_cell") or []) == 1
-          and b["iqdebug"][irs[0]] == b["iqdebug"][irs[1]], (sl, codes, b.get("same_cell")))
+    irs = [k for k in sl if ".price(" in k]
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층 + 설계 13 절: 같은 받는 쪽·같은 인자의 두 자리는 칸 하나 oracle.price(a)(자리 2) — 채움, same_cell 없음
+    #   (옛 기대: 원문마다 칸 둘을 same_cell 한 행으로 묶음)
+    ex_ = {e["slot"]: e for e in b.get("externals") or []}
+    check("crossSame: 같은 인자면 칸 하나 oracle.price(a)(자리 2) — 값 하나, same_cell 없음",
+          irs == ["oracle.price(a)"] and "oracle.price(a)" in b["iqdebug"] and (ex_.get("oracle.price(a)") or {}).get("sites") == 2
+          and not b.get("same_cell"), (sl, codes, b.get("same_cell")))
 
 
 NEWV_SRC = """// SPDX-License-Identifier: MIT
@@ -897,7 +918,7 @@ def callsite_part():
           isinstance(v, int) and v <= 5, (b["base_point"]["centers"], st_of(b)))
     b = run("peek", pi)
     check("(B) peek(음성): 반환값이 검사에 쓰이지 않으면(return _exists(id)) callee 의 if 는 기준점을 정하지 않는다(조기 return 회피 아님)",
-          "proj[id]" not in b["base_point"]["centers"], b["base_point"]["centers"])
+          "proj[id]" not in b["base_point"]["centers"] and "id" in b["iqdebug"], b["base_point"]["centers"])   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
     b = run("drawLocal", pi)
     c = b["base_point"]["centers"].get("idxOf[id]") or {}
     check("(B) drawLocal(음성): 지역 선언이 낀 callee 는 조건 사슬이 아니다 — 예전처럼 if-return 회피(진리 거짓)",
@@ -1773,8 +1794,13 @@ def boundary_part():
           b["iqdebug"]["idxA[a]"]["lo"] == "6" and len(o) == 1 and o[0]["slot"] == "idxA[a]" and o[0]["length"] == 3
           and o[0]["source"] == "check", (b["iqdebug"].get("idxA[a]"), o))
     b, inv, errs = run("idxExpr", [{"name": "a", "type": "address"}])
-    check("idxExpr: index 가 식(idxA[a] - 1)이면 0 을 넣지 않는다(array_index 행 없음, 값은 예전 규칙)",
-          "idxA[a]" not in ai_rows(b) and b["iqdebug"]["idxA[a]"]["lo"] != "0", (ai_rows(b), b["iqdebug"].get("idxA[a]")))
+    # (v23 사본, 검증 61 절 2 — ④ D-3, LOG_impl I-218 이어서 95) index 식이 "진입 칸 ± 상수"(`addrA[idxA[a] - 1]`)이면 그 칸을 index 가 0 이상인 가장 작은
+    #   값으로 정한다 — idxA[a] = 1(index 0), array_index 행에 offset −1·index 0, 범위 안. 옛 기대(I-104: 식이면 0 을 넣지 않고 행 없음, 값은 예전 규칙 10 —
+    #   index 9 로 길이 밖)를 D-3 이 넓혔다
+    r_ = ai_rows(b).get("idxA[a]") or {}
+    check("idxExpr: index 식 idxA[a] - 1 — idxA[a] = 1(index 0), array_index 행 offset −1·index 0, conflicts 없음",
+          b["iqdebug"]["idxA[a]"]["lo"] == "1" and [(x.get("offset"), x.get("index")) for x in r_.get("arrays") or []] == [(-1, 0)]
+          and not oob(b), (ai_rows(b), b["iqdebug"].get("idxA[a]"), oob(b)))
     # (2026-12-13 사용자 결정 "그렇게하자", LOG_impl I-104 (나)) 문맥 전역 block.timestamp·block.number 는 기준점 비교에서 상수(케이스 고정값)
     b, inv, errs = run("ctxReq", [{"name": "deadline", "type": "uint256"}])
     c = b["base_point"]["centers"].get("deadline") or {}
@@ -1925,7 +1951,8 @@ def boundary_part():
     b, inv, errs = run("approveLike", [])
     bk = [k for k in b["iqdebug"] if k.startswith("blackG[")]
     check("(나) 키 안의 직선 callee(`blackG[_msgS()]`, 반환 `payable(msg.sender)`)를 엔진 키로 풀어 검사 통과 쪽 false",
-          bk == ["blackG[payable(msg.sender)]"] and bv(b, bk[0]) == "false" and not errs, (bk, [bv(b, k) for k in bk], errs))
+          bk == ["blackG[msg.sender]"] and bv(b, bk[0]) == "false" and not errs, (bk, [bv(b, k) for k in bk], errs))
+    # (v23 사본, 검증 승인 2026-12-23, LOG_impl I-218 이어서 45 6 절) 설계 13 절: 값을 바꾸지 않는 형변환 사슬(payable)은 칸 이름에서 뺀다 — 옛 기대 blackG[payable(msg.sender)]
     b, inv, errs = run("depLike", [])
     check("(라) enum 상태 변수 같음 검사(`stG == StG.Pre`) — stG = Pre",
           bv(b, "stG") == "Pre" and b["base_point"]["centers"].get("stG", {}).get("member") == "Pre" and not errs,
@@ -1937,19 +1964,25 @@ def boundary_part():
     ex = {x["slot"]: x for x in b["externals"]}
     ra = lambda k: ((ex.get(k) or {}).get("call") or {}).get("receiver_address")
     tk = [k for k in ex if k.endswith(".totalSupply()")]
-    rdk = [k for k in ex if k.endswith(".rd().tok")]
-    check("(사) 외부 반환을 거친 수신자 — `IPT(provG.getPool()).rd(a)` 의 수신자 = getPool() 칸 값, `ITS(r.tok)` 의 수신자 = rd().tok 칸 값",
+    rdk = [k for k in ex if k.endswith(".rd(a).tok")]
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층·설계 7 절(외부 view 가 돌려준 memory 의 이름 = 그 지점의 칸 이름): 받는 쪽 r.tok 의 이름 = IPT(provG.getPool()).rd(a).tok,
+    #   칸 ITS(IPT(provG.getPool()).rd(a).tok).totalSupply()(옛 키 ITS(r.tok).totalSupply()·…rd().tok). D-1(엔진 IReturn 표로 AST 자리 짝) 뒤 통과
+    check("(사) 외부 반환을 거친 수신자 — `IPT(provG.getPool()).rd(a)` 의 수신자 = getPool() 칸 값, `ITS(r.tok)` 의 수신자 = rd(a).tok 칸 값",
           len(tk) == 2 and None not in [ra(k) for k in tk] and len({ra(k) for k in tk}) == 2 and rdk
           and ra(rdk[0]) == (ex.get("provG.getPool()") or {}).get("value")
-          and ra("ITS(r.tok).totalSupply()") == (ex.get(rdk[0]) or {}).get("value") and not errs,
+          and ra("ITS(IPT(provG.getPool()).rd(a).tok).totalSupply()") == (ex.get(rdk[0]) or {}).get("value") and not errs,
           ({k: (x.get("value"), ra(k)) for k, x in ex.items()}, errs))
     b, inv, errs = run("ambLike", [U("i")])
     ex = {x["slot"]: x for x in b["externals"]}
-    rows = [u for u in b["unfilled"] if u.get("slot") == "ITS(t).totalSupply()"]
+    rows = [u for u in b["unfilled"] if u.get("slot") == "<?>.totalSupply()"]
     MC.annotate_unfilled(b)
     # (I-116 (나), VERIFY_I-2026-12-14-115 보정 1) 값 수는 주소 없는 행끼리만 센다 — 못 푼 행 하나·푼 행 하나면 하네스가 길을 정하므로 남긴다
-    check("(I-116 나) 못 푼 수신자 행이 하나뿐이면(다른 행은 주소를 풂) 값이 달라도 남긴다(receiver_unresolved 아님)",
-          "ITS(t).totalSupply()" in ex and not [u for u in b["unfilled"] if u.get("code") == "receiver_unresolved"],
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층: 다시 쓰인 지역 t 의 받는 쪽은 이름 없음 — 칸 <?>.totalSupply()(값 없는 행, ireturn_unnamed). 값 있는 못 푼 행이 없으므로
+    #   receiver_unresolved 비우기가 일어날 자리가 없다(옛 기대: 칸 ITS(t).totalSupply() 를 값과 함께 남김). 푼 행 ITS(provG) 는 남는다
+    check("(I-116 나) 다시 쓰인 지역 받는 쪽은 이름 없는 칸(ireturn_unnamed) — receiver_unresolved 없음, 푼 행 ITS(provG) 는 남음",
+          "<?>.totalSupply()" in ex and ex["<?>.totalSupply()"].get("unnamed") and ra("ITS(provG).totalSupply()") is not None
+          and [u.get("code") for u in rows] == ["ireturn_unnamed"]
+          and not [u for u in b["unfilled"] if u.get("code") == "receiver_unresolved"],
           ({k: (x.get("value"), ra(k)) for k, x in ex.items()}, rows))
     # (d2-b.15, DECISIONS 27-63 — LOG_impl I-140, tuning_v4 CErc20.initialize) 수신자 뿌리 상태 변수가 호출 전에 다시 쓰이면 진입 저장값으로 풀지 않는다
     A = lambda n: {"name": n, "type": "address"}
@@ -1959,7 +1992,9 @@ def boundary_part():
     def alias_id(b, a):
         return None if a is None else b["addresses"][a]["id"]
     b, inv, errs = run("wroteRecv", [A("nt")])
-    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층: 쓰기 뒤 받는 쪽의 이름 = 쓴 값의 시작 식 — 칸 ITS(nt).totalSupply()(옛 키 ITS(tokW)…, 별칭으로 nt 를 풂 — 27-63).
+    #   D-1(엔진 IReturn 표로 AST 자리 짝) 뒤 통과. 아래 wroteViaCallee·wroteChain·wroteInBranchUse 도 같다
+    ra_ = recv_of(b, "ITS(nt).totalSupply()")
     check("(27-63) 쓰고 나서 부르는 수신자 `tokW = nt; ITS(tokW).f()` — 수신자 주소 = 파라미터 nt(진입 저장값 tokW 아님)",
           ra_ is not None and alias_id(b, ra_) == b["iqdebug"]["nt"]["id"]
           and alias_id(b, ra_) != (b["iqdebug"].get("tokW") or {}).get("id") and not errs,
@@ -1970,43 +2005,59 @@ def boundary_part():
           ra_ is not None and alias_id(b, ra_) == (b["iqdebug"].get("tokW") or {}).get("id") and not errs,
           (ra_, b["iqdebug"].get("nt"), b["iqdebug"].get("tokW"), errs))
     b, inv, errs = run("wroteViaCallee", [A("nt")])
-    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    ra_ = recv_of(b, "ITS(nt).totalSupply()")
     check("(27-63) callee 안에서 쓴 뒤 부르는 수신자 `_setTokW(nt)` — 수신자 주소 = nt(callee 파라미터 치환을 따라감)",
           ra_ is not None and alias_id(b, ra_) == b["iqdebug"]["nt"]["id"] and not errs,
           (ra_, b["iqdebug"].get("nt"), b["iqdebug"].get("tokW"), errs))
     b, inv, errs = run("wroteUnres", [A("nt"), U("k")])
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층: 삼항으로 쓴 받는 쪽도 시작 식 하나라 이름이 있다 — 칸 ITS(k > 3 ? nt : msg.sender).totalSupply().
+    #   값은 AST 규칙에서 내므로(27-15, 검증 61 절 2) 쓰인 tokW 는 풀지 않는다 — 주소 없음(DECISIONS 59 한계, 옛 기대와 같은 뜻: 진입 저장값 tokW 로
+    #   풀지 않는다). 칸 키만 바뀐다(옛 키 ITS(tokW)…). D-1 뒤 통과
+    k_ = "ITS(k > 3 ? nt : msg.sender).totalSupply()"
+    x_ = {e["slot"]: e for e in b["externals"]}.get(k_) or {}
+    ra_ = recv_of(b, k_)
+    check("(27-63) 쓴 값이 삼항이면 칸 ITS(k > 3 ? nt : msg.sender)… — 행이 있고 수신자 주소는 없다(진입 tokW 로 풀지 않음)",
+          ra_ is None and x_.get("slot") == k_ and not errs, (ra_, [e["slot"] for e in b["externals"]], errs))
+    # (27-63 보정, VERIFY_I-2026-12-14-140) 갈래·반복 안의 쓰기는 별칭으로 남지 않는다 — 그 뒤(밖)·다른 갈래의 호출은 주소 없음
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층·4층: 갈래·반복 안의 쓰기 뒤(밖)는 합류에서 {tokW, nt} 라 이름 없음 — 칸 <?>.totalSupply()(ireturn_unnamed, 주소 없음).
+    #   쓰기가 없는 다른 갈래(wroteThenElse 의 else)의 호출은 엔진 칸 ITS(tokW)…(그 길의 tokW = 진입 값). 수신자 주소는 생성기 AST 규칙(27-15·27-63 보정
+    #   "다른 갈래의 호출은 주소 없음")이라 정하지 않는다 — 옛 기대 그대로(엔진 이름은 더 정밀하지만 값은 AST 규칙, 검증 61 절 2)
+    for fn in ("wroteInBranch", "wroteInLoop"):
+        b, inv, errs = run(fn, [A("nt"), U("k")])
+        x_ = {e["slot"]: e for e in b["externals"]}.get("<?>.totalSupply()") or {}
+        check("(27-63 보정) %s — 갈래·반복 안 쓰기 뒤(밖)의 호출은 이름 없는 칸 <?>.totalSupply() — 값·주소 없음(ireturn_unnamed)" % fn,
+              x_.get("unnamed") and (x_.get("call") or {}).get("receiver_address") is None and not errs,
+              ([e["slot"] for e in b["externals"]], errs))
+    b, inv, errs = run("wroteThenElse", [A("nt"), U("k")])
     ra_ = recv_of(b, "ITS(tokW).totalSupply()")
-    check("(27-63) 쓴 값을 진입 이름 식으로 풀 수 없으면(삼항) 수신자 주소 없음 — 진입 저장값으로 풀지 않는다",
+    check("(27-63 보정) wroteThenElse — 다른 갈래의 호출은 칸 ITS(tokW)…, 수신자 주소 없음(nt·진입 tokW 어느 쪽으로도 풀지 않음)",
           ra_ is None and "ITS(tokW).totalSupply()" in {e["slot"] for e in b["externals"]} and not errs,
           (ra_, [e["slot"] for e in b["externals"]], errs))
-    # (27-63 보정, VERIFY_I-2026-12-14-140) 갈래·반복 안의 쓰기는 별칭으로 남지 않는다 — 그 뒤(밖)·다른 갈래의 호출은 주소 없음
-    for fn in ("wroteInBranch", "wroteThenElse", "wroteInLoop"):
-        b, inv, errs = run(fn, [A("nt"), U("k")])
-        ra_ = recv_of(b, "ITS(tokW).totalSupply()")
-        check("(27-63 보정) %s — 갈래·반복 안 쓰기 뒤(밖) 또는 다른 갈래의 호출은 수신자 주소 없음(nt·진입 tokW 어느 쪽으로도 풀지 않음)" % fn,
-              ra_ is None and "ITS(tokW).totalSupply()" in {e["slot"] for e in b["externals"]} and not errs,
-              (ra_, [e["slot"] for e in b["externals"]], errs))
     # (27-63 v3) 별칭은 만든 자리에서 오른쪽 값을 푼다 — 사슬(ArthController.setETHGMUOracle 꼴)과 그 뒤 오른쪽 변수 다시 쓰기
     b, inv, errs = run("wroteChain", [A("nt")])
-    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    ra_ = recv_of(b, "ITS(nt).totalSupply()")
     check("(27-63 v3) 사슬 `cfgW = nt; tokW = cfgW; ITS(tokW).f()` — 수신자 주소 = nt(진입 cfgW·tokW 아님)",
           ra_ is not None and alias_id(b, ra_) == b["iqdebug"]["nt"]["id"] and not errs, (ra_, b["iqdebug"].get("nt"), errs))
     b, inv, errs = run("wroteStale", [A("nt")])
-    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층: 칸 ITS(cfgW).totalSupply()(옛 키 ITS(tokW)…) — 주소 = 진입 cfgW 는 그대로. D-1 뒤 통과
+    ra_ = recv_of(b, "ITS(cfgW).totalSupply()")
     check("(27-63 v3) `tokW = cfgW; cfgW = nt;` — 수신자 = 진입 cfgW(뒤의 cfgW 쓰기는 이미 정한 tokW 를 바꾸지 않는다)",
           ra_ is not None and alias_id(b, ra_) == (b["iqdebug"].get("cfgW") or {}).get("id") and not errs,
           (ra_, b["iqdebug"].get("cfgW"), b["iqdebug"].get("nt"), errs))
     b, inv, errs = run("wroteInBranchUse", [A("nt"), U("k")])
-    ra_ = recv_of(b, "ITS(tokW).totalSupply()")
+    ra_ = recv_of(b, "ITS(nt).totalSupply()")
     check("(27-63 보정) 같은 갈래 안에서 쓰고 부르면 그 쓰기가 지배한다 — 수신자 주소 = nt",
           ra_ is not None and alias_id(b, ra_) == b["iqdebug"]["nt"]["id"] and not errs, (ra_, b["iqdebug"].get("nt"), errs))
     b, inv, errs = run("amb2Like", [U("i")])
     ex = {x["slot"]: x for x in b["externals"]}
     MC.annotate_unfilled(b)
     ru = sorted(u["slot"] for u in b["unfilled"] if u.get("code") == "receiver_unresolved")
-    check("(사) 음성: 수신자를 풀 수 없는 행 둘(다시 쓰인 지역 t·u)의 값이 다르면 baseline 이 길을 가를 수 없어 둘 다 비운다(receiver_unresolved, ⊤), 푼 행은 남긴다",
-          ru == ["ITS(t).totalSupply()", "ITS(u).totalSupply()"] and "ITS(t).totalSupply()" not in b["iqdebug"]
-          and "ITS(address(provG)).totalSupply()" in ex,
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층: 다시 쓰인 지역 t·u 의 두 자리는 이름 없는 칸 하나 <?>.totalSupply()(자리 2, 값 없음 — ireturn_unnamed). 값 있는 못 푼
+    #   행이 없으므로 receiver_unresolved 는 없다. 푼 행은 캐스트를 뺀 키 ITS(provG).totalSupply()(설계 13 절, 옛 키 ITS(address(provG))…)
+    x_ = ex.get("<?>.totalSupply()") or {}
+    check("(사) 음성: 다시 쓰인 지역 t·u 받는 쪽은 이름 없는 칸 하나(자리 2, 값 없음) — receiver_unresolved 없음, 푼 행 ITS(provG) 는 남는다",
+          not ru and x_.get("unnamed") and x_.get("sites") == 2 and "<?>.totalSupply()" not in b["iqdebug"]
+          and "ITS(provG).totalSupply()" in ex,
           ({k: (x.get("value"), ra(k)) for k, x in ex.items()}, ru))
     # (2026-12-14 사용자 결정 "A: 빈 저장 칸을 0으로 보고 맞춤 (Recommended)", LOG_impl I-116 (가), DECISIONS 27-55 (다) 예외)
     b, inv, errs = run("xferLike", [U("id")])
@@ -2016,20 +2067,24 @@ def boundary_part():
     snd = av("msg.sender")
     own = [k for k in b["iqdebug"] if k.startswith("ownG[")]
     app = [k for k in b["iqdebug"] if k.startswith("apprG[")]
-    check("(I-116 가) ERC721 _isApprovedOrOwner 꼴: `sp == o || apprG[id] == sp || opG[o][sp]` — 생성기가 비운 opG 를 false 로 번역해 "
-          "앞 두 원자 중 하나를 맞춘다(z3 changed, unfilled_zero 뿌리 opG)",
-          [u.get("code") for u in b["unfilled"] if u.get("slot") == "opG"] == ["whole_mapping"]
-          and [r for x in z.get("unfilled_zero", []) for r in x["roots"]] == ["opG"]
-          and z.get("status") == "changed" and not [u for u in z.get("untranslated", []) if u["kind"] == "require"]
+    # (v23 사본, 검증 승인 2026-12-23, LOG_impl I-218 이어서 45 6 절) 1층(DECISIONS 55): opG[o][sp] 는 시작 이름 칸 opG[ownG[id]][msg.sender] 가 되어
+    #   생성기 빈칸 행(opG whole_mapping)·unfilled_zero 가 없다. 옛 기대는 "빈칸 opG 를 false 로 번역해 z3 changed".
+    check("(I-116 가) ERC721 _isApprovedOrOwner 꼴: `sp == o || apprG[id] == sp || opG[o][sp]` — opG 는 엔진 칸 opG[ownG[id]][msg.sender] "
+          "(빈칸 행·unfilled_zero 없음), 세 원자 번역, 앞 두 원자 중 하나를 맞춘다",
+          "opG[ownG[id]][msg.sender]" in b["iqdebug"] and not [u for u in b["unfilled"] if u.get("slot", "").startswith("opG")]
+          and not z.get("unfilled_zero") and z.get("soft_total") == z.get("soft_sat") == 2
+          and not [u for u in z.get("untranslated", []) if u["kind"] == "require"]
           and snd is not None and snd in [av(k) for k in own + app] and not errs,
-          (z, {k: av(k) for k in own + app}, snd, errs))
+          (z, {k: av(k) for k in own + app}, snd, sorted(b["iqdebug"]), errs))
     b, inv, errs = run("callIdx", [U("v"), U("i")])
     MC.annotate_unfilled(b)
     z = zr(b)
-    check("(I-116 가) index 안에 호출이 있는 생성기 빈칸 행(`dG[_pickG(i)]`)도 저장 칸 — `v == 7 || dG[..] > 0` 을 `v == 7` 로(unfilled_zero 뿌리 dG)",
-          [r for x in z.get("unfilled_zero", []) for r in x["roots"]] == ["dG"] and ival(b, "v") == 7
-          and [u.get("by") for u in b["unfilled"] if u.get("slot", "").startswith("dG[")] == ["generator"] and not errs,
-          (z, ival(b, "v"), [(u.get("slot"), u.get("code")) for u in b["unfilled"]], errs))
+    # (v23 사본, 검증 승인 2026-12-23, LOG_impl I-218 이어서 45 6 절) 1층: index 안의 호출(`dG[_pickG(i)]`)은 시작 이름 칸 dG[i > 2 ? msg.sender : address(this)] 이 되어
+    #   생성기 빈칸 행이 없다. 그 검사는 삼항 키라 z3_kind 로 남는다(27-55 (마)의 정한 사유). 옛 기대는 "빈칸 행 dG, unfilled_zero 뿌리 dG".
+    check("(I-116 가) index 안에 호출이 있는 키(`dG[_pickG(i)]`)는 엔진 칸 dG[i > 2 ? msg.sender : address(this)] — 빈칸 행 없음, 검사는 z3_kind, v == 7 로 통과",
+          "dG[i > 2 ? msg.sender : address(this)]" in b["iqdebug"] and not [u for u in b["unfilled"] if u.get("slot", "").startswith("dG")]
+          and [w_ for u in z.get("untranslated", []) for w_ in u["why"]] == ["z3_kind"] and ival(b, "v") == 7 and not errs,
+          (z, ival(b, "v"), sorted(b["iqdebug"]), [(u.get("slot"), u.get("code")) for u in b["unfilled"]], errs))
     b, inv, errs = run("soloLike", [U("id")])
     z = zr(b)
     check("(I-116 가) 음성: `&&`·`||` 밖의 같은 원자(require(isAllG(o, sender)) 하나)는 0 으로 바꾸지 않는다 — untranslated 로 남음",
@@ -2039,7 +2094,8 @@ def boundary_part():
         b, inv, errs = run(fn, params)
         MC.annotate_unfilled(b)
         z = zr(b)
-        gen = [u for u in b["unfilled"] if u.get("slot", "").startswith(root + "[") and u.get("by") == "generator"]
+        # (v23 사본, 검증 승인 2026-12-23, LOG_impl I-218 이어서 45 6 절) 1층: 반복마다 바뀌는 키는 시작 이름이 하나로 정해지지 않아 빈칸 행 이름이 뿌리(usedG·pgG·cgG)다
+        gen = [u for u in b["unfilled"] if (u.get("slot", "") == root or u.get("slot", "").startswith(root + "[")) and u.get("by") == "generator"]
         check("(I-117) 음성: %s — 생성기 빈칸 행(%s)이 있어도 0 으로 보지 않는다(untranslated 로 남음)" % (why, root),
               gen and not z.get("unfilled_zero") and [u for u in z.get("untranslated", []) if u["kind"] == "require"] and extra(b) and not errs,
               (z, [(u.get("slot"), u.get("code"), u.get("by")) for u in b["unfilled"]], errs))
@@ -2047,9 +2103,26 @@ def boundary_part():
     # (I-118, VERIFY_I-2026-12-14-117 보정) 반복 안 쓰기는 뿌리 수준 — 검사 뒤 storage 포인터·callee 안 쓰기도 둘째 회차에서는 "전"
     zneg("loopPtr", [U("v")], "pgG", lambda b: True, "①′ 둘러싼 반복 안, 검사 뒤 storage 포인터로 같은 뿌리를 쓴다(`PG storage p = pgG[k]; p.u = true;`)")
     zneg("loopCall", [U("v")], "cgG", lambda b: True, "①″ 둘러싼 반복 안, 검사 뒤 callee 가 같은 뿌리를 쓴다(`_markG(k)` → `cgG[k] = true`)")
-    zneg("wroteBefore", [U("v"), U("i")], "wbG", lambda b: True, "② 그 자리 전에 같은 뿌리를 쓴다 — 왼쪽이 칸 키로 풀리지 않는 쓰기(`wbG[_pickU(i)] = true`)")
+    # (v23 사본, 검증 승인 2026-12-23, LOG_impl I-218 이어서 45 6 절) 3층: 앞에서 쓴 뒤 읽는 자리는 입력이 아니라 wbG 칸·빈칸 행이 없다 — 검사는 written_before 로 남는다(27-57 (다)).
+    #   옛 기대는 "생성기 빈칸 행 wbG 가 있어도 0 으로 보지 않는다".
+    b, inv, errs = run("wroteBefore", [U("v"), U("i")])
+    MC.annotate_unfilled(b)
+    z = zr(b)
+    check("(I-117) 음성: ② 그 자리 전에 같은 뿌리를 쓴다(`wbG[_pickU(i)] = true`) — wbG 칸·빈칸 행 없음, 검사는 written_before, 0 으로 보지 않는다",
+          not [k for k in b["iqdebug"] if k.startswith("wbG")] and not [u for u in b["unfilled"] if u.get("slot", "").startswith("wbG")]
+          and not z.get("unfilled_zero") and [w_ for u in z.get("untranslated", []) for w_ in u["why"]] == ["written_before"] and not errs,
+          (z, sorted(b["iqdebug"]), [(u.get("slot"), u.get("code")) for u in b["unfilled"]], errs))
     zneg("placedRoot", [U("v"), U("i")], "plG", lambda b: "plG[3]" in b["iqdebug"], "③ 같은 뿌리 아래 케이스에 놓인 칸(plG[3])이 있다")
-    zneg("dynArr", [U("v"), U("i")], "dmG", lambda b: True, "④ 경로가 동적 배열 원소를 지난다(`dmG[k][0]` — 빈 배열 읽기는 revert)")
+    # (v23 사본, 검증 승인 2026-12-23, LOG_impl I-218 이어서 45 6 절) 1층: 키 dmG[_pickU(i)] 는 시작 이름 배열 칸 dmG[i > 1 ? i : block.number] 이 되어 빈칸 행이 없다.
+    #   검사는 삼항 키라 z3_kind 로 남는다(27-55 (마)). 옛 기대는 "생성기 빈칸 행 dmG 가 있어도 0 으로 보지 않는다".
+    b, inv, errs = run("dynArr", [U("v"), U("i")])
+    MC.annotate_unfilled(b)
+    z = zr(b)
+    check("(I-117) 음성: ④ 경로가 동적 배열 원소를 지난다(`dmG[k][0]`) — 엔진 배열 칸 dmG[i > 1 ? i : block.number], 빈칸 행 없음, 검사는 z3_kind, 0 으로 보지 않는다",
+          [k for k in b["iqdebug"] if k.startswith("dmG[i > 1 ? i : block.number][")]
+          and not [u for u in b["unfilled"] if u.get("slot", "").startswith("dmG")]
+          and not z.get("unfilled_zero") and [w_ for u in z.get("untranslated", []) for w_ in u["why"]] == ["z3_kind"] and not errs,
+          (z, sorted(b["iqdebug"]), [(u.get("slot"), u.get("code")) for u in b["unfilled"]], errs))
     zneg("toolRow", [U("v"), U("i")], "sG", lambda b: [u for u in b["unfilled"] if u.get("slot") == "sG[1].s" and u.get("by") == "tool"],
          "⑤ 같은 뿌리 아래 도구 빈칸 행(sG[1].s dynamic_bytes)이 있다")
     b, inv, errs = run("mockOr", [U("v")])
@@ -2162,13 +2235,19 @@ def boundary_part():
     check("gl: gasleft() → 빈칸 gasleft", any(c == "gasleft" for c, _w in codes_of(b3).values()), codes_of(b3))
     b3, _i, _e = run("wonly", [{"name": "k", "type": "uint256"}])
     wo_rows = [k for k, (c, w) in codes_of(b3).items() if w]
-    check("wonly: 쓰기만 하는 칸 wo[t] 의 빈칸 행은 write_only(completeness 에서 뺀다)", "wo[t]" in wo_rows, codes_of(b3))
+    # (v23 사본, 검증 승인 2026-12-23, LOG_impl I-218 이어서 45 6 절) DECISIONS 56: 쓰기만 하는 변수의 시작값은 모름(⊤) — 입력이 아니므로 wo[t] 는 칸도 빈칸 행도 없다.
+    #   옛 기대는 "wo[t] 빈칸 행이 write_only". 읽는 wo[k] 는 칸이다.
+    check("wonly: 쓰기만 하는 wo[t] 는 칸·빈칸 행이 없다(DECISIONS 56), 읽는 wo[k] 는 칸",
+          not wo_rows and "wo[t]" not in codes_of(b3) and "wo[t]" not in b3["iqdebug"] and "wo[k]" in b3["iqdebug"], (codes_of(b3), sorted(b3["iqdebug"])))
     b3, _i, _e = run("selfBal", [])
     check("selfBal: address(this).balance 칸 값이 context 에도 실린다(하네스가 대상 잔고를 놓는다)",
           "address(this).balance" in b3["iqdebug"] and "address(this).balance" in b3["context"], (sorted(b3["iqdebug"]), b3["context"]))
     b3, _i, errs3 = run("mcopy", [{"name": "id", "type": "uint256"}])
     ek = [x["entry_key"] for x in b3.get("entry_keyed") or [] if x["slot"].startswith("sc[")]
-    check("mcopy: memory 복사본 index(sc[l.e])를 진입 키 sc[lk2[id].e] 로 채운다(27-40 (마))", ek == ["sc[lk2[id].e]"], (ek, codes_of(b3)))
+    # (v23 사본, 검증 승인 2026-12-23, LOG_impl I-218 이어서 45 6 절) StartFlow 가 memory 복사본 키를 시작 이름으로 적어(mem_copy_keys) 칸 이름 자체가 sc[lk2[id].e] 다 —
+    #   진입 키 채움(entry_keyed)이 필요 없다. 옛 기대는 "entry_keyed 의 진입 키 sc[lk2[id].e]".
+    check("mcopy: memory 복사본 index(sc[l.e])는 엔진 칸 sc[lk2[id].e] 그대로(entry_keyed 없음, 27-40 (마)의 목적)",
+          not ek and "sc[lk2[id].e]" in b3["iqdebug"], (ek, sorted(b3["iqdebug"]), codes_of(b3)))
     check("mcopy: 엔진이 그 키 입력을 받는다", not errs3, errs3)
     b3, _i, _e = run("g", [{"name": "n", "type": "uint256"}])
     fx3 = {x["slot"]: x for x in b3["range"].get("index_fixed") or []}
@@ -2209,7 +2288,7 @@ def boundary_part():
     check("gp: 엔진이 입력을 받는다", not errs5, errs5)
     b5, _i, _e = run("gb", [{"name": "amt", "type": "uint256"}])
     check("gb: 분기 있는 getter(branchyG)는 펼치지 않는다 — amt 는 기준점 없음",
-          "amt" not in b5["base_point"]["centers"], b5["base_point"]["centers"].get("amt"))
+          "amt" not in b5["base_point"]["centers"] and "amt" in b5["iqdebug"], b5["base_point"]["centers"].get("amt"))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
     b5, _i, errs5 = run("arity", [{"name": "xs", "type": "uint256[]"}, {"name": "ys", "type": "uint256[]"}])
     nx = len([k for k in b5["iqdebug"] if k.startswith("xs[")])
     ny = len([k for k in b5["iqdebug"] if k.startswith("ys[")])
@@ -2259,8 +2338,8 @@ def alias_write_part():
     kr = {fn: walk_of(KR_SRC, "KR", fn) for fn in ("plain", "afterInc", "afterPP", "copyInc")}
     check("plain: struct 생성식 V(0, epoch) 의 필드 — pts[v.e] → pts[epoch]",
           kr["plain"].key_resolved.get("pts[v.e]") == {"pts[epoch]"}, kr["plain"].key_resolved)
-    check("afterInc: v.e += 1 뒤의 pts[v.e] 는 풀지 않는다", "pts[v.e]" not in kr["afterInc"].key_resolved, kr["afterInc"].key_resolved)
-    check("afterPP: v.e++ 뒤의 pts[v.e] 는 풀지 않는다", "pts[v.e]" not in kr["afterPP"].key_resolved, kr["afterPP"].key_resolved)
+    check("afterInc: v.e += 1 뒤의 pts[v.e] 는 풀지 않는다", "pts[v.e]" not in kr["afterInc"].key_resolved and "pts[v.e]" in kr["afterInc"].read_paths, kr["afterInc"].key_resolved)   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
+    check("afterPP: v.e++ 뒤의 pts[v.e] 는 풀지 않는다", "pts[v.e]" not in kr["afterPP"].key_resolved and "pts[v.e]" in kr["afterPP"].read_paths, kr["afterPP"].key_resolved)   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
     check("copyInc: 쓰기 전 pts[v.a] 는 vs[id].a, 다른 필드 pts[v.e] 는 그대로 vs[id].e",
           kr["copyInc"].key_resolved.get("pts[v.a]") == {"pts[vs[id].a]"} and kr["copyInc"].key_resolved.get("pts[v.e]") == {"pts[vs[id].e]"},
           kr["copyInc"].key_resolved)
@@ -2362,15 +2441,20 @@ def selfcast_part():
         return {x.key: x.kind for x in st.debug_slots}, b, codes, errs, w
 
     sl, b, codes, errs, w = run("loopCallRecv")
-    check("(27-66 가) 생성기 키 = 엔진 칸 키 IT().decimals()", [c["text"] for c in w.iface_calls if "decimals" in c["text"]] == ["IT().decimals()"]
-          and sl.get("IT().decimals()") == "IReturn", ([c["text"] for c in w.iface_calls], sl))
-    check("(27-66 가·나) 반복 안 callee 지역 별칭(v = u, u = us[i])을 따라 IT().decimals()·v.underlying() 는 비운다(ireturn_varying_args)",
-          codes.get("IT().decimals()") == "ireturn_varying_args" and codes.get("v.underlying()") == "ireturn_varying_args"
-          and "IT().decimals()" not in b["iqdebug"], (codes, sorted(b["iqdebug"])))
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층·3 절 3(27-66 (가)의 자리 글 IT().decimals() 를 바꿈): 반복 안 callee 지역 별칭(v = u, u = us[i])의 받는 쪽은 바퀴마다 다르다 —
+    #   엔진 칸은 이름 없음 <?>.decimals()·<?>.underlying()(생성기 사유 ireturn_unnamed, 옛 ireturn_varying_args). 비우는 뜻은 같다
+    check("(27-66 가·나) 반복 안 callee 지역 별칭의 받는 쪽 — 엔진 칸 이름 없음 <?>.decimals()·<?>.underlying(), 생성기는 비운다(ireturn_unnamed)",
+          sl.get("<?>.decimals()") == "IReturn" and sl.get("<?>.underlying()") == "IReturn"
+          and codes.get("<?>.decimals()") == "ireturn_unnamed" and codes.get("<?>.underlying()") == "ireturn_unnamed"
+          and "<?>.decimals()" not in b["iqdebug"], (codes, sl, sorted(b["iqdebug"])))
     check("(27-66) loopCallRecv: 엔진이 입력을 받는다", not errs, errs)
     sl, b, codes, errs, w = run("oneCallRecv")
-    check("(27-66) 음성: 반복 밖 IT().decimals() 는 값 하나(채움)", "IT().decimals()" in b["iqdebug"] and "IT().decimals()" not in codes,
-          (codes, sorted(b["iqdebug"])))
+    # (v23 사본, 검증 61 절 2 — LOG_impl I-218 이어서 94) DECISIONS 55 1층: 받는 쪽이 외부 반환이면 그 칸 이름을 품는다 — IT(us[0].underlying()).decimals()(옛 자리 글 IT().decimals(), 27-66 (가)).
+    #   생성기 AST 키(_render_ireturn)가 엔진 칸 키와 같고, 채운다
+    ok_ = "IT(us[0].underlying()).decimals()"
+    check("(27-66 가) 음성: 반복 밖 받는 쪽 = 외부 반환 — 엔진 칸·생성기 AST 키 모두 IT(us[0].underlying()).decimals(), 값 하나(채움)",
+          sl.get(ok_) == "IReturn" and [c["key"] for c in w.iface_calls if "decimals" in c["text"]] == [ok_]
+          and ok_ in b["iqdebug"] and ok_ not in codes, (codes, sl, [c["key"] for c in w.iface_calls], sorted(b["iqdebug"])))
     sl, b, codes, errs, w = run("selfPay")
     check("(D2-47·27-66 다) 자기 캐스트 IP(address(this)).pay(5) — IReturn 칸·외부 호출 기록 없음, 본문이 읽는 bal 이 칸",
           "IReturn" not in sl.values() and sl.get("bal") == "StateVar" and not w.iface_calls and not w.contract_calls

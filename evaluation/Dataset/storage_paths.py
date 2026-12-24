@@ -288,6 +288,19 @@ def resolve(layout: dict, path: str, addresses: dict, arrays_out: list | None = 
             "bytes": int(t.get("numberOfBytes", 32)), "encoding": t.get("encoding")}
 
 
+def pick_selectors(call: dict, by_name) -> list:
+    """(B-2026-12-15-353 (b), DESIGN_GAP A4) 행의 `call.selectors` 를 정한다. by_name = 단위 안 그 함수 이름의 [(시그니처, selector)] 전부.
+    행에 `call.selector`(make_cases 가 호출 자리의 referencedDeclaration 에서 적은 하나)가 있으면 그 하나만 둔다 — 시그니처는 by_name 에서
+    같은 selector 를 찾아 붙이고, 없으면 함수 이름을 둔다. 없으면 예전처럼 이름 기준 전부(옛 꼴 행·selector 를 정하지 못한 행).
+    예전엔 늘 이름 기준 전부로 덮어 오버로드 함수의 인자 꼴 행이 하네스에서 cg2_args_selector 로 멈췄다(B-349 2 (가))."""
+    sel = call.get("selector")
+    if sel:
+        sel = str(sel).lower()
+        hit = [[s, x] for s, x in by_name if str(x).lower() == sel]
+        return hit[:1] or [[call.get("function"), sel]]
+    return [list(x) for x in by_name]
+
+
 def annotate_case(case: dict) -> dict:
     """케이스에 baseline 용 위치를 붙인다 → 요약 {"resolved", "immutable", "unresolved": [(경로, 사유)], "error"}.
     - state 줄·storage 참조 파라미터 위치: `storage`(slot·offset·타입)
@@ -296,14 +309,15 @@ def annotate_case(case: dict) -> dict:
       대상 배포 코드에 위치가 없으면(추상 컨트랙트·그 immutable 을 읽는 external 함수 없음) `code_refs = null` + `code_refs_missing` 사유 —
       위치는 하네스 컴파일에서 이름으로 찾는다(d1-c.7, 2026-12-05 baseline 회신 §2-3).
     - `reinstantiate` 줄: `array_index` = 경로의 배열 index 단계별 위치 계산 정보(`resolve` 의 arrays_out, 회신 §2-4).
-    - CG2 외부 반환(`externals`): `call.selectors` = 그 함수 이름의 [시그니처, selector] 전부 — mock 은 인자와 무관하게 같은 값(DEBUG_SLOTS §8)."""
+    - CG2 외부 반환(`externals`): `call.selectors` = 그 함수 이름의 [시그니처, selector] 전부 — mock 은 인자와 무관하게 같은 값(DEBUG_SLOTS §8).
+      (B-2026-12-15-353) 행에 `call.selector`(호출 자리의 선언 하나)가 있으면 그 하나만 둔다 — `pick_selectors`."""
     unit = unit_of(case["target"])
     layout, err = unit.layout(case["contract"])
     summ = {"resolved": 0, "immutable": 0, "immutable_harness": 0, "unresolved": [], "error": err}
     for ex in case.get("externals") or []:
         fn = (ex.get("call") or {}).get("function")
         if fn and unit.err is None:
-            ex["call"]["selectors"] = [list(x) for x in unit.selectors(fn)]
+            ex["call"]["selectors"] = pick_selectors(ex["call"], unit.selectors(fn))
     if layout is None:
         return summ
     imm = unit.immutables(case["contract"])

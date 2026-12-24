@@ -249,19 +249,22 @@ REF = """    struct D {
 #   구체 칸 s[0..5].v = 2 로 준다(실행 중 s[x] 는 여전히 범위 선택자라 이 절의 같은-칸 관계 검사는 그대로다).
 XV = {"x": {"t": "interval", "lo": "0", "hi": "5"}, **{f"s[{i}].v": {"t": "interval", "lo": "2", "hi": "2"} for i in range(6)}}
 MAXV = "[0,115792089237316195423570985008687907853269984665640564039457584007913129639935]"
+# (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 16) 참조 세 경우는 입력 없이 — s[x].v 는 참조로 먼저 쓴 뒤 읽어 입력이 아니고(DECISIONS 55 3층),
+#   x 는 키 변수라 범위 입력이 거부된다(규칙 A). x 를 비워 ⊤ 로 두면 실행 중 s[x] 가 범위 선택자로 남는다(이 절의 원래 뜻).
+XV0 = {}
 st, err = run("contract C {\n" + REF + """    function f(uint256 x) public {
         D storage d = s[x];
         d.v = 1;
         r = s[x].v;
     }
-}""", vals=XV)
+}""", vals=XV0)
 check("ref write seen through s[x]", st is not None and norm(st.get("r")) == "[1,1]", err or st.get("r"))
 st, err = run("contract C {\n" + REF + """    function f(uint256 x) public {
         D storage d = s[x];
         s[x].v = 7;
         r = d.v;
     }
-}""", vals=XV)
+}""", vals=XV0)
 check("s[x] write seen through ref", st is not None and norm(st.get("r")) == "[7,7]", err or st.get("r"))
 st, err = run("contract C {\n" + REF + """    function f(uint256 x) public {
         D storage d = s[x];
@@ -270,7 +273,7 @@ st, err = run("contract C {\n" + REF + """    function f(uint256 x) public {
         r = s[x].v;
         r2 = d.v;
     }
-}""", vals=XV)
+}""", vals=XV0)
 check("ref of ref keeps same cell", st is not None and norm(st.get("r")) == "[1,1]" and norm(st.get("r2")) == "[1,1]",
       err or (st.get("r"), st.get("r2")))
 st, err = run("contract C {\n" + REF + """    function f(uint256 x, bool c) public {
@@ -340,7 +343,7 @@ try:
                           contract="C", func="f")
     _keys = sorted(d.key for d in _st.debug_slots)
     _r = next((n.state or {}) for n in _ev.cfg.nodes if n.id == _ev.cfg.exit).get("r")
-    check("constant-initialized immutable is fixed", _keys == ["a", "admin", "fee", "r"] and norm(_r) == "[57,57]",
+    check("constant-initialized immutable is fixed", _keys == ["a", "admin", "fee"] and norm(_r) == "[57,57]",   # (v23 사본, 검증 승인 2026-12-23) r 은 쓰기만 해 칸이 아니다(DECISIONS 56)
           (_keys, _r))
 except Exception as e:                           # noqa: BLE001
     check("constant-initialized immutable is fixed", False, f"{type(e).__name__}: {e}")

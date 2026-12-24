@@ -64,6 +64,12 @@ T = {
 }
 
 
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(쓰기만 하는 자리 DECISIONS 56·
+    읽지 않는 파라미터 55)이고 엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다."""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
+
 def main():
     bad = []
     for name, (lines, vals, want, call) in T.items():
@@ -77,7 +83,7 @@ def main():
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 e = engine_api.EngineSession()
                 e.analyze(slice_solidity(src), contract="C", func="f")
-                ev = e.evaluate(vals, contract="C", func="f")
+                ev = e.evaluate(_v23_drop(e, vals, {"s", "t"}), contract="C", func="f")
         except Exception as ex:                          # noqa: BLE001
             bad.append((name, type(ex).__name__, str(ex)[:160]))
             continue

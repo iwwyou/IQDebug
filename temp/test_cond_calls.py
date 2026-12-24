@@ -84,7 +84,8 @@ MAX = 2 ** 256 - 1
 I = "        "
 CASES = [  # 이름, x, t, 본문 줄들, 출구 x, 출구 t — None 은 보지 않는다
     ("호출 결과로는 좁히지 않고 변수 쪽만 좁힌다", (0, 10), (0, 0), ["require(id(3) < x);"], "[4,10]", None),
-    ("쓰지 않는 호출은 예전과 같다", (0, 10), (0, 0), ["if (id(x) > 0) {", "    t = 1;", "}"], None, "[0,1]"),
+    # (v23 사본, 검증 승인 2026-12-23) t 를 한 갈래에서만 쓰면 다른 갈래의 t 는 진입 값 = ⊤(56) — 지역 y(0 시작)를 거쳐 같은 갈래 판정을 본다
+    ("쓰지 않는 호출은 예전과 같다", (0, 10), (0, 0), ["uint256 y = 0;", "if (id(x) > 0) {", "    y = 1;", "}", "t = y;"], None, "[0,1]"),
     ("두 호출 모두 한 번씩", (1, 1), (0, 0), ["require(inc() && inc());"], None, "[2,2]"),
     ("앞의 쓰기를 뒤의 식이 읽는다", (1, 1), (0, 0), ["require(inc() && t == 1);"], None, "[1,1]"),
     ("앞에서 읽은 값은 쓰기 전 값", (1, 1), (0, 0), ["require(t == 0 && inc());"], None, "[1,1]"),
@@ -236,7 +237,9 @@ def main():
         assert set(evm) == set(range(len(CASES))), "EVM 결과가 빠진 경우: %s" % sorted(set(range(len(CASES))) - set(evm))
     for i, (nm, x, t, body, wx, wt) in enumerate(CASES + ABSTRACT):
         try:
-            got = ends(x, t, body, i >= len(CASES), [k for k, w in (("x", wx), ("t", wt)) if w is not None and w != "⊥"])
+            # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 다 27) 쓰기만 하는 x·t 는 칸이 아니다(DECISIONS 56). 기대가 정확한 구간 글이면
+            #   입력이 엔진에 닿지 않을 때 값이 ⊤ 로 바뀌어 기대와 어긋나므로 need 없이도 드러난다 — need 는 정확한 글이 아닌 기대에만 둔다.
+            got = ends(x, t, body, i >= len(CASES), [k for k, w in (("x", wx), ("t", wt)) if w is not None and w != "⊥" and not (isinstance(w, str) and w.startswith("["))])
         except Exception as e:                        # noqa: BLE001
             got = ("%s: %s" % (type(e).__name__, str(e)[:160]),) * 2
         bad = [] if holds(wx, got[0]) and holds(wt, got[1]) else ["기대 %s" % ((wx, wt),)]

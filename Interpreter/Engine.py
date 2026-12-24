@@ -2078,6 +2078,10 @@ class Engine:
                 fcfg.ireturn_registry.setdefault(key, val)
 
         _saved_node_vars = self._reset_node_vars(fcfg)
+        _iq_path = getattr(self, "_iq_path", None)
+        if _iq_path is not None:
+            _iq_path.append((getattr(_call_site_node, "_iq_node", None), getattr(_call_expr, "_iq_site", None),
+                             getattr(fcfg, "_iq_fn", None)))
         an.storage.push_frame(fcfg.function_name, _aliases)
         self._call_stack().append(self._func_key(fcfg))
         capturing = bool(getattr(an, "_capture_debug_fcfg", False)) and bool(self._capture_stack)
@@ -2102,6 +2106,8 @@ class Engine:
                 self._capture_stack.pop()
                 self._trace_stack.pop()
             self._call_stack().pop()
+            if _iq_path is not None:
+                _iq_path.pop()
             an.storage.pop_frame()
             for blk, saved_vars in _saved_node_vars.items():
                 blk.variables = saved_vars
@@ -2372,6 +2378,15 @@ class Engine:
         # (2026-11-20) 타깃 = 바닥 프레임 — 호출 지점이 없다. worklist 가 노드마다 덮어쓰는 `_call_site_node` 가
         #   해석이 끝난 뒤에도 남아, 다음 회차의 프레임 밖 호출이 이전 회차의 노드를 호출 지점으로 잡았다.
         self._call_site_node = None
+        # (v23 IReturn, 설계 3 절 4) 실행 때 찾기 표 — 칸 도출이 대상 CFG 에 실은 것(사본이 그대로 옮김). 문맥 사슬은 내부 호출로 들어갈 때마다
+        #   (호출 지점 노드 번호, 호출식 번호, callee 번호)를 쌓는다. 입력(registry)은 대상의 것 하나를 쓴다(callee 의 이름도 시작 식이다).
+        self._iq_table = getattr(run, "_v23_ireturn_table", None)
+        self._iq_path = []
+        self._iq_registry = run.ireturn_registry
+        # (2026-12-23 검증 요청) 두 방향 셈 — 실행이 평가한 표 지점(_iq_seen)과 IReturn 으로 물은 지점(_iq_asked). 끝에 iq_check 로 남긴다
+        self._iq_seen = set() if self._iq_table is not None else None
+        self._iq_asked = set() if self._iq_table is not None else None
+        self.iq_check = None                    # 앞 실행의 셈이 남아 헛통과하지 않게
         try:
             an.current_target_function = run.function_name
             an.current_target_function_cfg = run
@@ -2431,6 +2446,21 @@ class Engine:
         finally:
             self._capture_stack, self._trace_stack = [], []
             self._call_site_node = None
+            if self._iq_table is not None:
+                # unasked = 평가했지만 IReturn 으로 묻지 않은 표 지점(0 이어야 한다 — StartFlow 와 해석기의 판정 어긋남),
+                # unseen = 한 번도 평가하지 않은 표 지점(죽은 코드·늘 앞에서 되돌림이면 0 이 아닐 수 있다 — 따로 센다)
+                self.iq_check = {"table": len(self._iq_table), "asked": len(self._iq_asked),
+                                 "keys": sorted(self._iq_table.values(), key=repr),
+                                 # missing = IReturn 으로 물었는데 표에 없는 지점(첫 방향 — 조회가 오류로 멈추므로 보통 하나)
+                                 "missing": sorted((s for s in self._iq_asked if s not in self._iq_table), key=repr),
+                                 "unasked": sorted(((s, self._iq_table[s]) for s in self._iq_seen - self._iq_asked), key=repr),
+                                 "unseen": sorted(((s, self._iq_table[s]) for s in set(self._iq_table) - self._iq_seen), key=repr),
+                                 # (2026-12-23 검증 25 절 (2)) 칸 도출의 열쇠 안 IReturn — 출처 판정과 옛 글 찾기의 견주기
+                                 #   idxir_mismatch = 있음/없음 판정이 다른 칸(0 이어야 한다), idxir_diff = 모음만 다른 칸(중첩 안쪽 키 등)
+                                 "idxir_mismatch": [x for x in (getattr(run, "_v23_idxir_cmp", None) or []) if x["decision"]],
+                                 "idxir_diff": [x for x in (getattr(run, "_v23_idxir_cmp", None) or []) if not x["decision"]]}
+            self._iq_table, self._iq_path, self._iq_registry = None, None, None   # (v23 IReturn) 이 실행 밖으로 표가 새지 않게
+            self._iq_seen, self._iq_asked = None, None
             an.current_target_function = _old_func
             an.current_target_function_cfg = _old_fcfg
             self._record_enabled = _old_record_enabled

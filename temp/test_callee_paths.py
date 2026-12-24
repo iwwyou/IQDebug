@@ -73,7 +73,7 @@ check("S1 조건식 안 호출의 z", got == [["[0,10]"]], got)
 ev = run("    function h(uint256 z) internal {\n        for (uint256 i = 0; i < 3; i++) {\n            if (z < 5) {\n                return;\n"
          "            }\n        }\n        t = z;\n    }\n" + F % "        h(x);\n        h(7);")
 got = [sorted(e.kind for n in c.nodes for e in (n.loop_exits or []) if e.feasible) for c in follow(ev, "h")]
-check("S2 호출마다 루프 탈출 경로", len(got) == 2 and "return" in got[0] and "return" not in got[1], got)
+check("S2 호출마다 루프 탈출 경로", len(got) == 2 and "return" in got[0] and "return" not in got[1] and bool(got[1]), got)   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
 
 # S3 오버로드·modifier 있는 callee 의 구조
 ev = run("    function h(uint256 z) internal {\n        t = z;\n    }\n    function h(uint256 z, uint256 w) internal {\n        t = z + w;\n    }\n"
@@ -170,11 +170,15 @@ for nm, b, want in [
         ("실행되지 않는 호출", "        x = 1;\n        bool r = x > 5 && inc();", ""), ("실행될 수도 있는 호출", "        bool r = x > 5 && inc();", "inc"), ("되돌려진 뒤의 호출은 없다", "        require(a() > bad());", "bad"),
         ("뒤가 되돌려지면 앞의 것까지", "        require(bad() > a());", "a bad"), ("삼항은 조건 → 참 → 거짓", "        x = c1() ? (x > 3 ? a() : b()) : g(3);", "c1 a b"), ("외부 호출만", "        x = IT(address(7)).price();", "IT(address(7)).price!")]:
     src = TOK + "contract C {\n    event Ev(uint256 v);\n    uint256 x;\n    uint256 public t;\n%s\n}" % (AB + MORE + F % b)
-    with contextlib.redirect_stdout(io.StringIO()):
-        s = engine_api.EngineSession()
-        st = s.analyze(slice_solidity(src), contract="C", func="f")
-        v = {d.key: {"t": "interval", "lo": "0", "hi": "10" if d.key == "x" else "0"} for d in st.debug_slots if d.kind == "StateVar" and d.valueKind == "interval"}
-        ev = s.evaluate(v, contract="C", func="f")
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            s = engine_api.EngineSession()
+            st = s.analyze(slice_solidity(src), contract="C", func="f")
+            v = {d.key: {"t": "interval", "lo": "0", "hi": "10" if d.key == "x" else "0"} for d in st.debug_slots if d.kind == "StateVar" and d.valueKind == "interval"}
+            ev = s.evaluate(v, contract="C", func="f")
+    except Exception as e:                      # noqa: BLE001 — (2026-12-23 검증 요청) 한 경우의 예외가 뒤 경우를 가리지 않게 FAIL 로 센다
+        check("S6 %s" % nm, False, "%s: %s" % (type(e).__name__, str(e)[:200]))
+        continue
     RECAP.append(s._ca._callee_recaptured)
     got = " ".join(r.name if r.enterable else r.label + "!" for n in ev.cfg.nodes for r in (n.callees or []))
     check("S6 %s" % nm, got == want, got)

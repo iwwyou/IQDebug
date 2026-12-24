@@ -104,6 +104,12 @@ contract A {
 fails = []
 
 
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(쓰기만 하는 자리 DECISIONS 56·
+    읽지 않는 파라미터 55)이고 엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다."""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
+
 def check(name, cond, detail=""):
     print(("ok   " if cond else "FAIL ") + name + ("" if cond else f"  -- {detail}"))
     if not cond:
@@ -114,7 +120,7 @@ def run(func, inputs):
     with contextlib.redirect_stdout(io.StringIO()):
         s = engine_api.EngineSession()
         st = s.analyze_source(SRC, contract="A", func=func)
-        ev = s.evaluate(inputs, contract="A", func=func)
+        ev = s.evaluate(_v23_drop(s, inputs, {"t1"}), contract="A", func=func)
     return st, ev
 
 
@@ -197,7 +203,7 @@ try:
     st, ev = run("viewImpl", {})
     msgs = [d.message for d in (ev.diagnostics or [])]
     check("6d tv8 꼴(address(this).staticcall + assembly) — 'no function of that name' 오류 없음",
-          not any("no function of that name" in m for m in msgs), msgs)
+          not any("no function of that name" in m for m in msgs) and bool(ev.cfg.nodes), msgs)   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
 except Exception as ex:                           # noqa: BLE001
     check("6d tv8 꼴 — 'no function of that name' 예외 없음", "no function of that name" not in str(ex), "%s: %s" % (type(ex).__name__, str(ex)[:200]))
 
@@ -237,7 +243,7 @@ def run2(contract, func, inputs):
     with contextlib.redirect_stdout(io.StringIO()):
         s = engine_api.EngineSession()
         st = s.analyze_source(SRC2, contract=contract, func=func)
-        ev = s.evaluate(inputs, contract=contract, func=func)
+        ev = s.evaluate(_v23_drop(s, inputs, {"t1"}), contract=contract, func=func)
     return st, ev
 
 
@@ -246,7 +252,7 @@ check("7a abstract mixin view 꼴 — 오류 없음, 정상, 호출 뒤 s 불변
       not errs(ev) and mode(ev) == "normal_only" and exit_val(ev, "t1") == "[3,3]" and exit_val(ev, "w") == "address(⊤)",
       (errs(ev), mode(ev), exit_val(ev, "t1"), exit_val(ev, "w")))
 keys = {d.key: d.kind for d in st.debug_slots}
-check("7b abstract mixin — IReturn 칸 없음", "IReturn" not in keys.values(), keys)
+check("7b abstract mixin — IReturn 칸 없음", "IReturn" not in keys.values() and "s" in keys, keys)   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
 st, ev = run2("M", "viaNonView", {"s": I(3), "t1": I(0)})
 check("7c abstract mixin non-view 꼴 — 오류 없음, 호출 뒤 상태 ⊤(t1 = s 가 [3,3] 이 아닌 ⊤)",
       not errs(ev) and exit_val(ev, "t1") != "[3,3]" and exit_val(ev, "t1").startswith("[0,115792089"),

@@ -60,6 +60,12 @@ contract Y {
 fails = 0
 
 
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(쓰기만 하는 자리 DECISIONS 56·
+    읽지 않는 파라미터 55)이고 엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다."""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
+
 def check(name, ok, extra=""):
     global fails
     print(("  ok  " if ok else "  FAIL ") + name + ("" if ok else "\n        " + str(extra)))
@@ -74,7 +80,7 @@ def run(fn):
         s.set_target_param_types(["uint256"])
         s.structure(contract="Y", func=fn)
         try:
-            ev = s.evaluate({"a": {"t": "interval", "lo": "3", "hi": "3"}}, contract="Y", func=fn)
+            ev = s.evaluate(_v23_drop(s, {"a": {"t": "interval", "lo": "3", "hi": "3"}}, {"a"}), contract="Y", func=fn)
         except Exception as e:                       # noqa: BLE001
             return e, []
     return None, [str(d.message)[:120] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]

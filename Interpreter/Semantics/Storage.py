@@ -615,6 +615,12 @@ class Storage:
                     gone.append(e)
                     return []
                 if not isinstance(v, StorageRef) or not v.targets:
+                    # (DECISIONS 58, LOG_impl I-218 이어서 96) 해석기가 이 호출식을 들어가지 않은 호출로 적었으면(재귀·본문 없음·함수 변수, C-45) 까닭 있는
+                    #   미지원 — 전용 예외. 그 밖은 예전대로 엔진 결손(ValueError)
+                    from Utils.Errors import SkippedCallStorageRef
+                    sk = getattr(getattr(self.ev, "engine", None), "_skipped_call", None)
+                    if sk is not None and sk[1] in SkippedCallStorageRef.WHYS and (sk[0] is e or str(sk[0]) == str(e)):
+                        raise SkippedCallStorageRef(sk[1], str(sk[2]), name, str(e))
                     raise ValueError(f"storage 참조 '{name}' = `{e}`: 호출이 storage 위치를 반환하지 않았다")
                 env = {**variables, **v.hidden}
                 live = self._live_aliases(v)
@@ -759,6 +765,12 @@ class Storage:
             m = _BYTESN.fullmatch(getattr(kt, "elementaryTypeName", None) or "")
             if m:
                 n = int(m.group(1))
+                if isinstance(v, str):
+                    # (DECISIONS 57) 문자열 리터럴 열쇠 → bytesN 값(왼쪽 정렬) — `a["P"]` 와 상수 `P = 'P'` 가 같은 칸
+                    from Utils.StringLit import to_bytes_n as _lit_bn
+                    iv = _lit_bn(v, n)
+                    if iv is not None:
+                        return BytesSet(values={iv}, byte_size=n)
                 if isinstance(v, int) and not isinstance(v, bool):
                     return BytesSet(values={v}, byte_size=n) if 0 <= v < 1 << (8 * n) else v
                 if isinstance(v, _INTERVALS):

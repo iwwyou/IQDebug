@@ -74,7 +74,7 @@ M2 = """contract C {
 }"""
 st, ds, err = run(M2, {"x": iv(3), "m[x]": iv(10)})
 check("var key with index modified later = entry cell", st is not None and norm(st.get("a")) == "[10,10]"
-      and "10,10" not in norm(st.get("b")) and not reasons(ds, "m[x]"), err or (st, ds))
+      and st.get("b") is not None and "10,10" not in norm(st.get("b")) and not reasons(ds, "m[x]"), err or (st, ds))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
 
 # 3. 같은 칸 — m[3] 과 m[x](x = 3): 같은 값이면 받아들이고, 다르면 Contradictory(두 키 모두 거부, 다른 입력은 유지)
 st, ds, err = run(M1, {"x": iv(3), "m[x]": iv(5), "m[3]": iv(5), "y": iv(1)})
@@ -182,7 +182,7 @@ M9 = """contract C {
 }"""
 st, ds, err = run(M9, {"k": iv(3), "h[3][0]": iv(9)})
 check("array in mapping: entered -> count, other entry ⊤", st is not None and norm(st.get("a")) == "[1,1]"
-      and "1,1" not in norm(st.get("b")), err or (st, ds))
+      and st.get("b") is not None and "1,1" not in norm(st.get("b")), err or (st, ds))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
 
 # ───── (2026-12-02) P1-3 — 키 사이 의존(해결 순서 무관)·서로 기대는 키·bytesN 입력 ─────
 KD = """contract C {

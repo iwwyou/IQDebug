@@ -103,7 +103,8 @@ def check(name, ok, extra=""):
 if __name__ == "__main__":
     print("[직접 키 + index 가 접근 전에 쓰임 → 전체 칸이 남는다]")
     sl, _, _ = run("g2")
-    check("g2 (cnt++ 뒤 ids[cnt] 읽기): 전체 칸 ids 가 있다", "ids" in sl, sorted(sl))
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 19) 27-22 의 판정을 3층이 대신한다(DECISIONS 55) — 먼저 쓴 cnt 를 따라 시작 식 cnt + 1 로 적는다
+    check("g2 (cnt++ 뒤 ids[cnt] 읽기): 칸 ids[cnt + 1], 전체 칸 ids 없음", "ids[cnt + 1]" in sl and "ids" not in sl, sorted(sl))
     sl, _, _ = run("w2")
     check("w2 (p.end = 5 뒤 callee 의 sc[n.end] 읽기): 전체 칸 sc 가 있다", "sc" in sl, sorted(sl))
     sl, _, _ = run("w")
@@ -121,8 +122,10 @@ if __name__ == "__main__":
         check("w 실행: sc[ob[msg.sender].end]=%d → %s" % (v, ex), ex == want and not errs, (ex, errs))
     print("[쓰기만 하는 왼쪽은 대상 아님]")
     sl, _, _ = run("g4")
-    check("g4 (cnt++ 뒤 ids[cnt] = 1 — 쓰기만): 전체 칸 ids 없음", "ids" not in sl, sorted(sl))
+    check("g4 (cnt++ 뒤 ids[cnt] = 1 — 쓰기만): 전체 칸 ids 없음", "ids" not in sl and "cnt" in sl, sorted(sl))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
     sl, _, _ = run("g1")
-    check("g1 (바꿔 쓴 키 경로) 은 그대로 requiresIndex 칸", sl.get("ids[id]") is not None and sl["ids[id]"].requiresIndex, sorted(sl))
+    # (v23 사본, 검증 승인 2026-12-23) 지역 id = cnt(먼저 cnt++) 를 따라 ids[cnt + 1] — 반복 변수가 아니라 requiresIndex 없음(55 1층·3층)
+    check("g1 (바꿔 쓴 키 경로): 칸 ids[cnt + 1](requiresIndex 없음), 전체 칸 ids 없음",
+          sl.get("ids[cnt + 1]") is not None and not sl["ids[cnt + 1]"].requiresIndex and "ids" not in sl, sorted(sl))
     print("FAILED %d" % fails if fails else "ALL PASSED")
     sys.exit(1 if fails else 0)

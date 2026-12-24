@@ -13,6 +13,7 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "evaluation", "Dataset"))
 import engine_api  # noqa: E402
 from Dependencies.main import slice_solidity  # noqa: E402
 
@@ -49,31 +50,31 @@ def check(name, ok, extra=""):
 
 
 def main():
-    with contextlib.redirect_stdout(io.StringIO()):
-        s = engine_api.EngineSession()
-        s.analyze(slice_solidity(SRC), contract="C", func="f")
-        s.structure(contract="C", func="f")
-    conds = s.entry_conditions()
+    # (v23 사본, 검증 요청 2026-12-23) 갈래 판정을 엔진 entry_conditions(`*_reverts`·`*_may_revert`) 대신 생성기 AST 쪽(ast_conds._if_branch·
+    #   _always_revert — 27-57 (가), 정본 생성기가 쓰는 판정)으로 본다. 엔진 조건 수집은 27-15 에 따라 지울 대상(27-13).
+    #   뺀 단언: "x > 0: 참 갈래는 revert 할 수도" — AST 판정에는 "할 수도" 가 없다(반드시만 본다). "할 수도" 는 옛 d1-b 비교 실행
+    #   (make_cases BRANCH_REVERT=may)에만 쓰였다.
+    import storage_paths as SP
+    import ast_conds as AC
+    u = SP.compile_unit({"T.sol": SRC}, SP.SOLC_DIR / "solc-0.8.9.exe")
+    ast = AC.Ast(u.out, {"T.sol": SRC.encode()})
+    src = SRC.encode()
     by = {}
-    for c in conds:
-        if c.get("kind") in ("if", "else if", "else_if"):
-            by.setdefault(c.get("text", "").strip(), c)
-
-    def get(sub):
-        return next((c for t, c in by.items() if sub in t), None)
-
-    a, b, d = get("x > 0"), get("w == 7"), get("y > 5")
-    check("조건 수집", a is not None and b is not None and d is not None, sorted(by))
+    for n in ast.nodes.values():
+        if n.get("nodeType") == "IfStatement":
+            s0, l0, _ = (int(x) for x in n["condition"]["src"].split(":"))
+            by[src[s0:s0 + l0].decode()] = n
+    a, b, d = by.get("x > 0"), by.get("w == 7"), by.get("y > 5")
+    check("조건 수집(AST if 셋)", a is not None and b is not None and d is not None, sorted(by))
     if a is not None:
-        check("x > 0: 참 갈래는 revert 할 수도(안쪽 if)", a.get("true_may_revert") is True, a)
-        check("x > 0: 참 갈래가 반드시 revert 는 아니다", a.get("true_reverts") is False, a)
-        check("x > 0: 거짓 갈래는 revert 아님", a.get("false_reverts") is False and a.get("false_may_revert") is False, a)
+        check("x > 0: 참 갈래가 반드시 revert 는 아니다(plain — 안쪽 if 만 revert)", AC._if_branch(a) == "plain", AC._if_branch(a))
+        check("x > 0: 거짓 갈래는 없다(revert 아님)", a.get("falseBody") is None, a.get("falseBody"))
     if b is not None:
-        check("w == 7: 참 갈래는 반드시 revert", b.get("true_reverts") is True and b.get("true_may_revert") is True, b)
-        check("w == 7: 거짓 갈래는 revert 아님", b.get("false_reverts") is False, b)
+        check("w == 7: 참 갈래는 반드시 revert", AC._if_branch(b) == "revert", AC._if_branch(b))
+        check("w == 7: 거짓 갈래는 없다(revert 아님)", b.get("falseBody") is None, b.get("falseBody"))
     if d is not None:
-        check("y > 5: else 갈래는 반드시 revert", d.get("false_reverts") is True, d)
-        check("y > 5: 참 갈래는 revert 아님", d.get("true_reverts") is False and d.get("true_may_revert") is False, d)
+        check("y > 5: else 갈래는 반드시 revert", AC._always_revert(d.get("falseBody")), d.get("falseBody"))
+        check("y > 5: 참 갈래는 revert 아님", AC._if_branch(d) == "plain" and not AC._always_revert(d.get("trueBody")), AC._if_branch(d))
     print()
     if fails:
         print("FAILED - %d" % fails)

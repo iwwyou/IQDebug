@@ -30,12 +30,18 @@ WANT = [[2, 2], [34, 34], [1, 1], [1, 1], [5, 5], [2, 2], [2, 2], [9, 9]]      #
 G.S, G.WANT = S, WANT
 
 
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(쓰기만 하는 자리 DECISIONS 56·
+    읽지 않는 파라미터 55)이고 엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다."""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
+
 def run(body, values):
     import engine_api
     from Dependencies.main import slice_solidity
     with contextlib.redirect_stdout(io.StringIO()):
         s = engine_api.EngineSession(); s.analyze(slice_solidity(H + "".join("        %s\n" % l for l in body) + "    }\n}\n"), contract="C", func="f")
-        ev = s.evaluate(values, contract="C", func="f")
+        ev = s.evaluate(_v23_drop(s, values, {"x"}), contract="C", func="f")
     return next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit).state, [d.message for d in ev.diagnostics]
 
 

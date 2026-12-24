@@ -255,18 +255,9 @@ def _const_bytes(e):
         return None
     lit = getattr(e, "literal", None)
     if isinstance(lit, str):
-        t = lit.strip()
-        if t[:4] in ('hex"', "hex'") and t[-1] == t[3]:
-            h = t[4:-1].replace("_", "")
-            try:
-                return bytes.fromhex(h)
-            except ValueError:
-                return None
-        if t[:8] in ('unicode"', "unicode'"):
-            t = t[7:]
-        if len(t) >= 2 and t[0] in ("'", '"') and t[-1] == t[0] and "\\" not in t[1:-1]:
-            return t[1:-1].encode("utf-8")
-        return None
+        # (DECISIONS 57) 정규 글(이스케이프 포함)·옛 꼴 모두 풀어낸 바이트 — 예전엔 이스케이프가 있으면 None(⊤)이라 keccak256("\x52") 가 keccak256("R") 과 갈렸다
+        from Utils.StringLit import decode as _lit_dec
+        return _lit_dec(lit)
     if getattr(e, "typeName", None) == "bytes" and getattr(e, "expression", None) is not None:
         return _const_bytes(e.expression)
     fn = getattr(e, "function", None)
@@ -397,6 +388,16 @@ class Evaluation (CallOnce):
             target = top_val
             for i, step in enumerate(chain):
                 is_last = (i == len(chain) - 1)
+                if step[0] == "member" and isinstance(target, ArrayVariable) and step[1] == "length":
+                    # (v23, 2026-12-23 검증 31 절) IReturn 동적 배열의 `.length` — 길이를 정한다("빈 배열" = `.length = 0`). 값 하나만
+                    if not is_last or not target.typeInfo.isDynamicArray:
+                        raise ValueError(f"@IReturn {interface_name}.{func_name}: `.length` 는 동적 배열의 끝에만 넣는다")
+                    n = getattr(val, "min_value", None)
+                    if n is None or n != getattr(val, "max_value", None) or not isinstance(n, int):
+                        raise ValueError(f"@IReturn {interface_name}.{func_name}: 배열 길이는 값 하나여야 한다({val})")
+                    target.elements = {k: v for k, v in target.elements.items() if k < n}
+                    target.length = UnsignedIntegerInterval(n, n, 256)
+                    continue
                 if step[0] == "member":
                     if isinstance(target, StructVariable) and step[1] in target.members:
                         if is_last:
@@ -451,6 +452,27 @@ class Evaluation (CallOnce):
                     else:
                         break
 
+        # (v23, 2026-12-23 검증 31 절) 동적 배열 = 넣은 원소 목록 — 길이를 따로 넣지 않았으면 넣은 가장 큰 index + 1(DECISIONS 27-23,
+        #   DebugInitializer.finalize_entry_arrays 와 같은 규칙). 원소를 하나도 넣지 않은 배열은 길이 ⊤ 그대로, 띄운 원소는 원소 타입의 ⊤
+        _fin_seen = set()
+
+        def _fin(v):
+            if id(v) in _fin_seen:
+                return
+            _fin_seen.add(id(v))
+            if isinstance(v, ArrayVariable):
+                if v.typeInfo.isDynamicArray and v.length is None and v.elements:
+                    n = max(v.elements) + 1
+                    v.length = UnsignedIntegerInterval(n, n, 256)
+                for e in list(v.elements.values()):
+                    _fin(e)
+            elif isinstance(v, StructVariable):
+                for m in v.members.values():
+                    _fin(m)
+            elif isinstance(v, list):
+                for x in v:
+                    _fin(x)
+        _fin(top_val)
         return self._mapping_lookup_if_needed(top_val, callerObject)
 
     def _resolve_ireturn_pattern_a(self, fcfg, interface_name, contract_var, func_name, callerObject):
@@ -479,6 +501,36 @@ class Evaluation (CallOnce):
             return None
         nm = getattr(st, "interfaceName", None) if getattr(st, "typeCategory", None) == "interface" else None
         return nm if nm in (self.an.interface_names or ()) else None
+
+    def _iq_site_of(self, expr):
+        """(v23 IReturn) 이 호출의 지점 = (문맥 사슬, 호출 지점 노드 번호, 호출식 번호) — 칸 도출 표(StartFlow.ireturn_table)의 열쇠 꼴."""
+        eng = self.engine
+        return (tuple(eng._iq_path), getattr(getattr(eng, "_call_site_node", None), "_iq_node", None), getattr(expr, "_iq_site", None))
+
+    def _ireturn_lookup_v23(self, expr, base_expr, member_name, variables, callerObject):
+        """(v23 IReturn, 설계 3 절 4) 이 호출 지점의 키를 칸 도출 표에서 (문맥 사슬, 노드 번호, 호출식 번호)로 찾아 입력 값을 쓴다.
+        표에 없는 지점 = 칸 도출과 실행이 다르게 들어간 어긋남 — 명시적 오류(⊤ 로 넘기지 않음). 이름 없는 지점·입력 없는 키는 _NO_IRETURN."""
+        import re as _re_
+        eng = self.engine
+        site = self._iq_site_of(expr)
+        if getattr(eng, "_iq_asked", None) is not None:
+            eng._iq_asked.add(site)
+        if site not in eng._iq_table:
+            raise ValueError(f"IReturn 지점이 칸 도출 표에 없다(문맥 {site[0]}, 노드 {site[1]}, 호출 {site[2]}, "
+                             f"`{member_name}`) — 칸 도출과 실행이 다르게 들어갔다")
+        key = eng._iq_table[site]
+        if key is None:
+            return _NO_IRETURN
+        # (v23, 2026-12-23 검증 — 결함 B (나)) 입력은 호출 부분 키 그대로 (V23_TAG, 키, 반환 접근) — 표의 키와 바로 견준다(다시 조립하지 않는다)
+        from Interpreter.Semantics.IReturnKey import V23_TAG
+        entries = {}
+        for k, val in (eng._iq_registry or {}).items():
+            if len(k) == 3 and k[0] == V23_TAG and k[1] == key:
+                entries[k[2]] = val
+        if not entries:
+            return _NO_IRETURN
+        iface = self._ireturn_iface(base_expr, variables)
+        return self._assemble_ireturn_value(iface, member_name, entries, callerObject)
 
     def _ireturn_lookup(self, base_expr, member_name, variables, callerObject):
         """(2026-11-27) @IReturn 조회 — 키 (수신자 원문 | `IFace()`, 함수, 반환값 접근). 입력이 없으면 _NO_IRETURN."""
@@ -2015,16 +2067,10 @@ class Evaluation (CallOnce):
             #   상수의 구체 값 집합은 **싱글턴**이므로 값이 정확하면 이것이 가장 좁은
             #   건전한 추상화다. ⊤ 로 두면 BytesSet.equals 가 항상 Unknown 을 내
             #   (`hasRole(ROLE_ADMIN, ...)`, mapping key) verdict 가 전부 Warning 이 된다.
-            if len(lit) >= 2 and lit[0] in ("'", '"') and lit[-1] == lit[0]:
-                body = lit[1:-1]
-                # 모델링하지 않은 형태는 **틀린 싱글턴**을 만든다 — ⊤ 로 덮지 말고 터뜨린다.
-                #   (⊤ 는 "정밀도만 잃는" 게 아니라 잘못된 경로를 믿게 만든다.
-                #    현재 이 케이스들은 이미 오류로 드러나 있으므로 raise 는 현상 유지다.)
-                if "\\" in body:
-                    raise ValueError(
-                        f"bytes{byte_size} 문자열 리터럴에 이스케이프가 있어 바이트열을 "
-                        f"확정할 수 없다: {lit!r}")
-                raw = body.encode("utf-8")
+            # (DECISIONS 57) 정규 글의 이스케이프(`\xNN`)·hex·unicode 를 풀어낸 바이트 — 예전엔 이스케이프가 있으면 멈췄다
+            from Utils.StringLit import decode as _lit_dec, is_literal_text as _is_lit
+            raw = _lit_dec(lit) if _is_lit(lit) else None
+            if raw is not None:
                 if len(raw) > byte_size:
                     raise ValueError(
                         f"문자열 리터럴 {lit!r} 이 bytes{byte_size} 범위를 넘는다 "
@@ -2032,8 +2078,7 @@ class Evaluation (CallOnce):
                 return BytesSet(values={int.from_bytes((raw + bytes(byte_size - len(raw))), "big")},
                                 byte_size=byte_size)
             raise ValueError(
-                f"bytes{byte_size} 로 해석할 수 없는 리터럴: {lit!r} "
-                f"(hex\"..\" / unicode\"..\" 형태는 아직 미구현)")
+                f"bytes{byte_size} 로 해석할 수 없는 리터럴: {lit!r}")
 
         if ety in ("string", "bytes"):
             maybe_int = _parse_maybe_int(lit)
@@ -2328,7 +2373,10 @@ class Evaluation (CallOnce):
                 else:
                     return mvar.value
             else:
-                raise ValueError(f"This '{ident_str}' may not be included in enum def '{callerObject.enum_name}'")
+                # (2026-12-23 검증 32 절) 배열·struct·enum·mapping 이 아닌 값(리터럴 등) 위의 이름 접근 — 명시 오류. 예전 문구는 enum 이라
+                #   가정하고 enum_name 을 읽어 엉뚱한 AttributeError 로 멈췄다(`m[5[i]]`). 입력 열쇠 검사(engine_api)를 지나온 꼴의 둘째 그물
+                raise ValueError(f"이름 `{ident_str}` 을 {type(callerObject).__name__} 값 위의 index·멤버로 쓸 수 없다"
+                                 f" — 배열·struct·enum·mapping 이 아니다({str(callerObject)[:60]})")
 
         # callerObject가 없고 callerContext는 있는 경우
         if callerContext is not None:
@@ -2747,19 +2795,23 @@ class Evaluation (CallOnce):
         # 3-A. AddressSet  (address.balance, address.transfer(), address.send())
         # ──────────────────────────────────────────────────────────────
         if isinstance(baseVal, AddressSet):
+            # (2026-12-23, test_ireturn_sites 꼴 행렬 — `IV(a).transfer(2, x)` 가 값 없는 주소 transfer 가 됐다) 주소의 내장 멤버인지는 값이 아니라
+            #   받는 쪽의 정적 타입으로 정한다 — interface·컨트랙트 타입 값도 AddressSet 이라 이름(transfer·send·call·balance …)만 보면 그 타입의
+            #   함수를 내장으로 읽는다(CallOnce 의 저수준 판정·StartFlow 와 같은 규칙)
+            _typed_recv = self._static_interface_of(expr.base, variables) is not None
             # 주소의 내장 멤버(Domain/Builtins) — 값은 그 타입의 모름이다
-            if member == "balance":
+            if member == "balance" and not _typed_recv:
                 # (2026-12-17 사용자 승인, I68) 입력한 잔고는 **이 컨트랙트의 것**이다 — 주소가 이 컨트랙트 하나로 정해질 때만 쓴다. 예전엔 어느
                 #   주소든 그 값을 돌려줬다(`who.balance` 가 내 잔고). 잔고의 변화는 모델링하지 않는다(DECISIONS 27-46, KNOWN_ISSUES I43)
                 own = None
                 if not baseVal.is_top and set(baseVal.ids) == set(self.an.addr_mgr.make_symbolic_address(THIS_ADDRESS, "this").ids):
                     own = self._get_address_this_balance(variables)
                 return own if own is not None else self._top_value("uint256")
-            if member in ADDRESS_VALUES:
+            if member in ADDRESS_VALUES and not _typed_recv:
                 return self._top_value(ADDRESS_VALUES[member])
 
             # 주소의 내장 호출 — 여러 값이면 자리를 지키는 목록, bytes 는 다른 동적 bytes 와 같이 심볼. ETH 를 보낸 효과는 호출식이 낸다(_forget_balance)
-            if callerContext == "functionCallContext" and member in ADDRESS_CALLS:
+            if callerContext == "functionCallContext" and member in ADDRESS_CALLS and not _typed_recv:
                 if member in ("call", "delegatecall", "staticcall"):
                     return [BoolInterval.top(), f"symbol_{member}_returndata"]
                 return BoolInterval.top() if member == "send" else None
@@ -3735,6 +3787,13 @@ class Evaluation (CallOnce):
         return v
 
     def _evaluate_function_call_value(self, expr, variables, callerObject=None, callerContext=None):
+        # (v23 IReturn, 2026-12-23 검증 요청 — 두 방향 셈) 표에 있는 지점을 실행이 평가했다. 아래에서 IReturn 으로 묻지 않고 다른 길로 가면
+        #   실행 끝에 "평가했지만 묻지 않음" 으로 센다(StartFlow 는 IReturn 으로 본 지점을 해석기는 다르게 본 어긋남 — 쓰이지 않는 칸)
+        _seen = getattr(self.engine, "_iq_seen", None)
+        if _seen is not None and "_iq_site" in expr.__dict__:
+            _site = self._iq_site_of(expr)
+            if _site in self.engine._iq_table:
+                _seen.add(_site)
         # [TRACE]
         _fn = getattr(expr, 'function', None)
         _fn_ctx = getattr(_fn, 'context', None) if _fn else None
@@ -3776,7 +3835,11 @@ class Evaluation (CallOnce):
                     self.evaluate_this_function_call_context(expr, variables, _L), callerObject)
 
             # (2026-11-27) @IReturn — 수신자 일반화(경로·캐스트·`IFace()`). 키 규칙 = Interpreter/Semantics/IReturnKey.py
-            hit = self._ireturn_lookup(base_expr, member_name, variables, callerObject)
+            if getattr(self.engine, "_iq_table", None) is not None and self._ireturn_iface(base_expr, variables) is not None \
+                    and self._type_declares_member(self._ireturn_iface(base_expr, variables), member_name) is True:
+                hit = self._ireturn_lookup_v23(expr, base_expr, member_name, variables, callerObject)   # (v23) 지점 표로
+            else:
+                hit = self._ireturn_lookup(base_expr, member_name, variables, callerObject)
             if hit is not _NO_IRETURN:
                 return hit
 
@@ -3962,6 +4025,9 @@ class Evaluation (CallOnce):
             #   "call expression not found" 로 멈췄다). `{value: v}` 는 불린 쪽의 msg.value 다.
             from Interpreter.Semantics.CallOnce import pid
             plain.__dict__["_pid"] = pid(expr)
+            # (v23 IReturn, 2026-12-23 regress_v23t) 같은 까닭으로 칸 도출이 붙인 호출 번호도 물려받는다 — 없으면 IReturn 지점 표에서 못 찾는다
+            if "_iq_site" in expr.__dict__:
+                plain.__dict__["_iq_site"] = expr.__dict__["_iq_site"]
             value = (expr.function.options or {}).get("value")
             saved, self.engine._call_value = self.engine._call_value, None if value is None else self.evaluate_expression(value, variables, None, None)
             try:

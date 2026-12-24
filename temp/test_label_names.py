@@ -50,7 +50,9 @@ def slots(names, body, read):
 fails = 0
 for nm, n, body, read, names, wrote in S:
     got, want = slots(names, body, read), slots(tuple("pqr"[:n]), body, read)
-    ok = got == want and (("z", "", []) in want) == wrote
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 23) 앞에서 쓴 칸(d[..] = 1)을 열쇠로 읽으면 쓴 값 1 을 따라 이름 칸 z[1](DECISIONS 55 1층·3층),
+    #   겹칠 수 있는 다른 칸을 읽으면 열쇠에 이름이 없어 전체 칸 z. 이름 불변(I73)은 got == want 가 본다.
+    ok = got == want and (("z[1]", "", []) in want and ("z", "", []) not in want if wrote else ("z", "", []) in want)
     fails += not ok
     print("%s %s%s" % ("PASS" if ok else "FAIL", nm, "" if ok else " — %s, 다른 이름으로는 %s" % (got, want)))
 print("ALL PASSED %d" % len(S) if not fails else "FAILED %d / %d" % (fails, len(S)))

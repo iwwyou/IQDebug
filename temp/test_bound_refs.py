@@ -41,6 +41,12 @@ WRITE = ("안 씀", "줄이기 전", "줄인 뒤", "늘린 뒤")
 READ = ("r.q", "ls[0].q", "ls[1].q", "ls[i].q", "r.xs.length + ls.length")
 
 
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(쓰기만 하는 자리 DECISIONS 56·
+    읽지 않는 파라미터 55)이고 엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다."""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
+
 def cases():
     for (b, (bl, hs, hg)), s, g, w, rd in itertools.product(BIND.items(), range(len(SHRINK)), range(len(GROW)), WRITE, READ):
         if (hs and w == "줄이기 전") or (hg and w == "줄인 뒤") or ("qs[0]" in bl[-1] and (w != "안 씀" or rd == "r.q")):
@@ -146,7 +152,7 @@ def main():
     def out(s, name, vals):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             s.structure(contract="C", func=name)
-            ev = s.evaluate(vals, contract="C", func=name)
+            ev = s.evaluate(_v23_drop(s, vals, {"i"}), contract="C", func=name)
         return str(next(x for x in ev.cfg.nodes if x.id == ev.cfg.exit).state.get("out"))
     iv = lambda a, b: {"t": "interval", "lo": str(a), "hi": str(b)}          # noqa: E731
     assert set(real) == {t for t, _ in T}, "temp/bound_refs_evm.json 이 예제와 맞지 않는다 — 다시 만든다(--forge, --take)"

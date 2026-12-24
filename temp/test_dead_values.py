@@ -158,12 +158,21 @@ for i, name in enumerate(T):
             with contextlib.redirect_stdout(io.StringIO()):
                 e = engine_api.EngineSession()
                 e.analyze(slice_solidity(src_of([name])), contract="C", func="f_" + name)
-                ev = e.evaluate({"a": iv(pts(k[0])), "b": iv(pts(k[1])), "out": iv((0, 0)), **({"arr.length": iv((0, 0))} if "arr." in T[name][0] else {})}, contract="C", func="f_" + name)
+                # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 다 30) out 은 쓰기만 해 칸이 아니고(DECISIONS 56) b 는 읽지 않으면 칸이 아니다(55) — 그때만 뺀다
+                ev = e.evaluate({kk: vv for kk, vv in {"a": iv(pts(k[0])), "b": iv(pts(k[1])), "out": iv((0, 0)), **({"arr.length": iv((0, 0))} if "arr." in T[name][0] else {})}.items()
+                                 if not (kk in ("out", "b") and e.match_slot(kk) is None)
+                                 # a 가 열쇠에 쓰이는 인덱스 변수인데 범위로 주면 엔진이 거부한다(규칙 A) — 옛 판도 그 입력은 거부되고 a = ⊤ 로 돌았다(out 입력이
+                                 #   받아들여져 해석이 돌았다). out 을 빼면 남는 입력이 없어 해석이 돌지 않으므로, 그때 a 도 빼 같은 ⊤ 로 둔다(engine_gaps 의 x 와 같은 꼴)
+                                 and not (kk == "a" and isinstance(pts(k[0]), tuple) and pts(k[0])[0] != pts(k[0])[1]
+                                          and e.match_slot("a") is not None and (e._ensure_index_vars() or e._index_kind_of("a", "Param")))}, contract="C", func="f_" + name)
         except Exception as ex:                          # noqa: BLE001
             check(tag, False, f"{type(ex).__name__}: {ex}"[:200])
             continue
-        got = next(q for q in ev.cfg.nodes if q.id == ev.cfg.exit).state.get("out")
-        rng = None if "⊥" in got else tuple(int(z) for z in got.strip("[]").split(","))
+        # (v23 사본) "출구 ⊥" 는 out 값이 아니라 출구에 닿는가로 본다(make_cases._exit_kind 와 같은 기준: 출구 상태에 ⊥ 가 있거나 비었으면 닿지 않음).
+        #   out 은 칸이 아니라 닿지 않는 출구에는 out 열쇠가 없다. 닿는 출구에서는 out 값을 그대로 본다.
+        exst = next(q for q in ev.cfg.nodes if q.id == ev.cfg.exit).state or {}
+        got = exst.get("out")
+        rng = None if (not exst or any("⊥" in str(v) for v in exst.values())) else tuple(int(z) for z in got.strip("[]").split(","))
         check(tag, rng is not None if want == "live" else rng is None if want is None else rng == pts(want), f"{got} 기대 {want}")
         for x, y in grid(k):
             if (i, x * 100 + y) in evm:

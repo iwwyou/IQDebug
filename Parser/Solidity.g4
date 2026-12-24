@@ -291,9 +291,18 @@ debugParam
 //   B: 수신자 = 캐스트, 안은 경로·기본 타입 캐스트의 중첩(`IFace(address(this))`, `IFace(address(s.token))`) 또는 비움
 //      (`IFace()` = 원문 키로 이름 붙지 않는 그 인터페이스의 호출 전부). (2026-12-03) 키 규칙(원문)과 맞춰 중첩 캐스트를 받는다 —
 //      예전엔 `IERC721Ownable(address(this)).ownerOf()` 키를 입력 문법이 읽지 못했다(NFTPermit).
+// (v23, 설계 3 절 5) 키 = Start(받는 쪽).f(Start(인자),…) — 인자 목록을 받는다(ireturnArgs). 인자 글은 공백을 뺀 원문으로 키를 만든다.
+// (v23, 2026-12-23 검증 — 결함 B (나)) PatternKey: 칸 이름은 엔진이 지은 이름이라 호출 부분 키를 hex 리터럴(UTF-8 바이트)로 그대로 싣는다 —
+//   받는 쪽이 호출·삼항·식이 든 캐스트여도 문법이 다시 읽지 않는다. 꼬리(.멤버·[k])만 ireturnAccessChain. engine_api 는 v23 길에서 이 꼴만 쓴다;
+//   PatternA·B 는 IQDEBUG_V23_SLOTS=0(옛 길)에만 남긴다.
 debugIReturn
-    : '@IReturn' varRef '.' intentMemberName '(' ')' ireturnAccessChain? '=' debugValue        # IReturnPatternA
-    | '@IReturn' intentIdentifier '(' ireturnCastArg? ')' '.' intentMemberName '(' ')' ireturnAccessChain? '=' debugValue   # IReturnPatternB
+    : '@IReturn' HexString ireturnAccessChain? '=' debugValue        # IReturnPatternKey
+    | '@IReturn' varRef '.' intentMemberName '(' ireturnArgs? ')' ireturnAccessChain? '=' debugValue        # IReturnPatternA
+    | '@IReturn' intentIdentifier '(' ireturnCastArg? ')' '.' intentMemberName '(' ireturnArgs? ')' ireturnAccessChain? '=' debugValue   # IReturnPatternB
+    ;
+
+ireturnArgs
+    : expression (',' expression)*
     ;
 
 ireturnCastArg

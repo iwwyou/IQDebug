@@ -19,6 +19,12 @@ from Dependencies.main import slice_solidity
 fails = 0
 
 
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(쓰기만 하는 자리 DECISIONS 56·
+    읽지 않는 파라미터 55)이고 엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다."""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
+
 def check(name, ok, extra=""):
     global fails
     print(("  ok  " if ok else "  FAIL ") + name + ("" if ok else "\n        " + str(extra)))
@@ -44,7 +50,7 @@ def run(body, a, b):
     with contextlib.redirect_stdout(io.StringIO()):
         s = engine_api.EngineSession()
         s.analyze(slice_solidity(src), contract="C", func="f")
-        ev = s.evaluate({"a": I(a), "b": I(b), "total": I(0), "s.x": I(0), "m[3]": I(0)}, contract="C", func="f")
+        ev = s.evaluate(_v23_drop(s, {"a": I(a), "b": I(b), "total": I(0), "s.x": I(0), "m[3]": I(0)}, {"a", "b", "total", "s.x", "m[3]"}), contract="C", func="f")
     ex = next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit)
     return {k: str(v) for k, v in ex.state.items()}
 

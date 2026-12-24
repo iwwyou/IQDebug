@@ -8,6 +8,11 @@ import engine_api
 
 A = {"a": {"t": "interval", "lo": "0", "hi": "5"}}
 
+def _v23_drop(s, vals, ok):
+    """(v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 가) 칸이 아니게 된 입력만 뺀다 — ok 에 든 이름(쓰기만 하는 자리 DECISIONS 56·
+    읽지 않는 파라미터 55)이고 엔진이 칸으로 받지 않을 때만. 그 밖의 칸 아닌 입력은 그대로 보내 엔진이 거부하게 둔다."""
+    return {k: v for k, v in (vals or {}).items() if not (k in ok and s.match_slot(k) is None)}
+
 def build(src):
     sess = engine_api.EngineSession()
     sess.analyze(slice_solidity(src))
@@ -38,11 +43,11 @@ def equiv(label, full_src, reduced_src, del_line):
     # delete path
     sA = build(full_src)
     seeds = sA._ca.builder.delete_cfg_range(fcfg=fcfg_of(sA), start_line=del_line)
-    evA = sA.evaluate(A)
+    evA = sA.evaluate(_v23_drop(sA, A, {"a"}))
     fpA, ncA = b_fingerprint(evA), node_count(evA)
     # fresh reduced
     sB = build(reduced_src)
-    evB = sB.evaluate(A)
+    evB = sB.evaluate(_v23_drop(sB, A, {"a"}))
     fpB, ncB = b_fingerprint(evB), node_count(evB)
     print(f"   delete:  nodes={ncA} b={fpA}")
     print(f"   reduced: nodes={ncB} b={fpB}")

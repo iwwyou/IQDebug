@@ -26,7 +26,8 @@
             CALL 명령 source map 을 감싸는 가장 안쪽 FunctionCall)에서 나간 호출로 정한다. 한 라운드에 실행 순서로 가장 먼저 불린 행
             하나만 묶고 다시 실행한다(늦은 라운드 값이 앞 호출에 묶이지 않게). 원문 호출식을 찾지 못하면 cg2_callsite_unresolved.
             마지막 실행에서 행의 호출 자리가 실행됐는데 묶인 수신자를 그 selector 로 부르지 않았으면 cg2_receiver_mismatch(경보).
-            못 정하면 H2 실패(cg2_return_layout·cg2_receiver_ambiguous·cg2_receiver_has_code·cg2_value_conflict),
+            못 정하면 H2 실패(cg2_return_layout·cg2_receiver_ambiguous·cg2_receiver_has_code·cg2_value_conflict,
+            (B-2026-12-15-351) 놓을 행에 selector 가 하나도 없으면 cg2_selector_missing — `cg2_keys`),
             끝까지 호출되지 않은 행은 cg2_not_called 로 기록(DECISIONS 27-37 (3)(4), 2026-12-12).
       그 밖의 외부 호출 대상(코드 없는 주소): 한 번 실행해 코드 없는 호출 대상을 찾아 EnvMock(기본 반환 word = 1)을 놓고
             다시 실행한다 — 새 대상이 나오지 않을 때까지(2026-12-12 전에는 최대 3 회). 놓은 주소는 `env_mocks` 로 기록 —
@@ -150,6 +151,14 @@ def manifest():
 def is_precompile(to):
     """CG2 수신자 경보(B-2026-12-14-39, 사용자 결정 (ㄱ)): 프리컴파일 주소면 anvil_setCode 로 놓은 코드가 실행되지 않는다."""
     return int(to, 16) in PRECOMPILES
+
+
+def unmocked_kind(to):
+    """(B-2026-12-15-365, VERIFY_B §18) 이름 없는 지점(놓지 않은 행)의 호출이 대역이 아닌 주소로 갔을 때의 셈 이름 — 셈만 하고 동작은 바꾸지 않는다.
+    코드 없는 주소 찾기(exec_record `> 0x0a`)가 주소 0x0–0x0a 를 빼므로 거기에는 대역을 놓지 않는다: 주소 0 은 그 호출에서 되돌리고,
+    프리컴파일은 프리컴파일이 답한다. 그 밖은 실제 코드(대상 자신·라이브러리·배포한 계약)가 답한다."""
+    a = int(to, 16)
+    return "unnamed_unmocked_zero" if a == 0 else "unnamed_unmocked_precompile" if a in PRECOMPILES else "unnamed_unmocked_code"
 
 
 def cg2_receiver_code_ok(anvil, to, mock_code):
@@ -902,25 +911,340 @@ def ext_rows(case):
     return out
 
 
+def cg2_keys(x, data, observe):
+    """(B-2026-12-15-351) 놓는 CG2 행(x = ext_rows 의 원소)의 mock 열쇠 목록. 관찰할 행 = [](열쇠는 실행에서 정함),
+    calldata 가 있으면 [("cd", calldata)], 아니면 selector 마다 [("sel", selector)].
+    selector 가 하나도 없으면 cg2_selector_missing 으로 명시 실패한다 — 예전 판은 열쇠가 [] 라 아무것도 놓지 않고 지나갔다:
+    케이스가 받는 쪽 주소를 주면 빈 대역이 기본 word 1 을 돌려줘 IQDebug 입력과 조용히 어긋났고, 실행 중 찾는 쪽이면
+    묶이지 않아 cg2_not_called(실패 아님)로 남았다(B-2026-12-15-349 2 (다), 검증 세션 동의 VERIFY_B §13).
+    반환 접근이 있는 행은 이보다 앞서 return_word_index 가 cg2_return_layout no_function 으로, calldata 꼴은 ext_calldata 가
+    cg2_args_selector 로 멈추므로 이 실패에 닿는 것은 옛 꼴(selector 꼴)·반환 접근 없음 행이다."""
+    if observe:
+        return []
+    if data:
+        return [("cd", data)]
+    sels = [sel for _, sel in x["selectors"]]
+    if not sels:
+        raise Stage("H2_materialize", "cg2_selector_missing", {"slot": x["slot"], "function": x["function"], "form": x["form"]})
+    return [("sel", s) for s in sels]
+
+
 ARG_LEAF = re.compile(r"(u?int\d*|address|bool|bytes\d*|string)")
 
+# (B-2026-12-15-331, B-308 4 (1)(2)(6)) 인자 값을 어떻게 정하나.
+#   "fixed" = 기준 실행·시간 실험·준비 작업: 입력이 생성기의 기준점 그대로다. expr 가 있으면 계산해 value 와 견주고(다르면 cg2_expr_value_mismatch,
+#             생성기 결함), 놓는 값은 value 다. expr 가 없으면(null) value.
+#   "range" = 범위 실험(range_exec 의 느린 길·빠른 길): 칸 값이 조합마다 바뀐다. expr 를 그 돌림의 값으로 계산해 쓴다. expr 가 null 인 인자는
+#             실행에서 관찰한다(ArgObserve → run_case 의 라운드 루프). value 는 쓰지 않는다.
+EXT_ARG_MODE = "fixed"
 
-def ext_calldata(row, case, addr, idx):
-    """calldata 꼴 행 → 그 호출의 calldata(소문자 "0x…"). 인자가 없으면 selector 4 바이트. 인자 값이 비었거나 잎 타입이 아니면 명시 실패."""
+
+class NoRow(Exception):
+    """(B-308 4 (1)) 인자 식이 Solidity 0.8 에서 되돌린다(checked 넘침·0 나누기·enum 범위 밖) — 이 돌림에서는 호출 전에 대상이 되돌려지므로
+    이 행을 놓지 않는다. 그런데도 그 자리에서 그 selector 로 호출이 나가면 run_case 가 cg2_args_mismatch 로 둔다."""
+
+
+class ArgObserve(Exception):
+    """(B-308 4 (6)) range 모드에서 expr 가 null 인 인자 — calldata 를 실행에서 관찰해 채운다."""
+
+
+_TY_INT = re.compile(r"(u?)int(\d+)")
+_TY_BYTES = re.compile(r"bytes(\d+)")
+
+
+def _expr_fail(why, **kw):
+    return Stage("H2_materialize", "cg2_expr_format", {"why": why, **kw})
+
+
+def expr_type(t):
+    """타입 글 → ("int", signed, bits) | ("addr", False, 160) | ("bool", False, 1) | ("bytes", False, 8N). 하네스는 이 넷만 안다(B-312 2)."""
+    if t is None:
+        return None
+    m = _TY_INT.fullmatch(t)
+    if m and 8 <= int(m.group(2)) <= 256 and int(m.group(2)) % 8 == 0:
+        return ("int", m.group(1) == "", int(m.group(2)))
+    if t == "address":
+        return ("addr", False, 160)
+    if t == "bool":
+        return ("bool", False, 1)
+    m = _TY_BYTES.fullmatch(t)
+    if m and 1 <= int(m.group(1)) <= 32:
+        return ("bytes", False, 8 * int(m.group(1)))
+    raise _expr_fail("unknown_type", type=t)
+
+
+def _rng(ty):
+    k, signed, bits = ty
+    return (-(1 << (bits - 1)), (1 << (bits - 1)) - 1) if signed else (0, (1 << bits) - 1)
+
+
+def _wrap(v, ty):
+    """감아 돌림(unchecked·명시 형변환): 비트 수로 자르고 부호 있는 타입이면 2 의 보수로 읽는다."""
+    k, signed, bits = ty
+    v &= (1 << bits) - 1
+    return v - (1 << bits) if signed and v >> (bits - 1) else v
+
+
+def _checked(v, ty, unchecked):
+    lo, hi = _rng(ty)
+    if lo <= v <= hi:
+        return v
+    if unchecked:
+        return _wrap(v, ty)
+    raise NoRow("overflow")
+
+
+def _tdiv(a, b):
+    """0 쪽으로 자르는 나눗셈(Solidity)."""
+    q = abs(a) // abs(b)
+    return q if (a >= 0) == (b >= 0) else -q
+
+
+def _plain_value(v, ty_text, case, addr, idx):
+    """케이스의 값 하나 → 정수(부호 있는 값은 음수 그대로). 타입을 모르면 값의 꼴로 읽는다(별칭·self = 주소, "0x…" = 정수, bool)."""
+    if isinstance(v, bool) or v in ("true", "false"):
+        return 1 if v in (True, "true") else 0
+    t = ty_text or ""
+    if t.startswith("enum "):
+        return enum_index(idx, t, v) if isinstance(v, str) else int(v)
+    if isinstance(v, str):
+        if v == "self" or v in case["addresses"]:
+            return _addr_int(v, case, addr)
+        if re.fullmatch(r"0x[0-9a-fA-F]*", v):
+            return int(v, 16)
+        if re.fullmatch(r"-?\d+", v):
+            return int(v)
+        raise _expr_fail("untyped_value", value=v[:80], type=ty_text)
+    if isinstance(v, int):
+        return v
+    raise _expr_fail("value_shape", value=str(v)[:80])
+
+
+CTX_TYPES = {"msg.sender": "address", "tx.origin": "address", "block.coinbase": "address"}
+
+
+def expr_slot(case, key, addr, idx):
+    """(B-312 2, B-313 1) slot 마디의 열쇠 → (값, 타입 글 | None). 찾는 곳: state[].slot·params[].fields[].slot·externals[] 의 slot(키)
+    → params[].name → context 열쇠. 모두 견주어 하나에만 걸려야 한다 — 둘 이상이거나 없으면 cg2_expr_slot_unknown(생성기 결함).
+    (range.vars[].slot 은 늘 state·params 행 하나를 가리키므로 따로 보지 않는다 — range_exec.cells_of 가 그것을 검사한다.)"""
+    hits = []
+    for s in case.get("state") or []:
+        if s.get("slot") == key:
+            hits.append(("state", s.get("value"), (s.get("storage") or {}).get("type") or s.get("type")))
+    for p in case.get("params") or []:
+        for f in p.get("fields") or []:
+            if f.get("slot") == key:
+                hits.append(("field", f.get("value"), f.get("type")))
+        if p.get("name") == key and "fields" not in p:
+            hits.append(("param", p.get("value"), p.get("type")))
+    for e in case.get("externals") or []:
+        if e.get("slot", e.get("key")) == key:
+            hits.append(("external", e.get("value"), None))
+    ctx = case.get("context") or {}
+    if key in ctx:
+        hits.append(("context", ctx[key], CTX_TYPES.get(key, "uint256")))
+    if len(hits) != 1:
+        raise Stage("H2_materialize", "cg2_expr_slot_unknown",
+                    {"key": key, "why": "ambiguous" if hits else "missing", "where": [h[0] for h in hits]})
+    where, v, t = hits[0]
+    if v is None:
+        raise Stage("H2_materialize", "cg2_expr_slot_unknown", {"key": key, "why": "no_value", "where": [where]})
+    t = re.sub(r"^contract .*|^address payable$", "address", t) if t else t
+    return _plain_value(v, t, case, addr, idx), (t if t and not t.startswith("enum ") else ("uint8" if t else None))
+
+
+def expr_len(case, key):
+    """len 마디: 동적 배열 칸의 길이(넣은 원소 수). state·params[].fields[] 의 길이 행 가운데 slot 이나 path 가 열쇠와 같은 것 하나."""
+    hits = [x for x in (case.get("state") or []) if "length" in x and key in (x.get("slot"), x.get("path"))]
+    hits += [f for p in case.get("params") or [] for f in p.get("fields") or [] if "length" in f and key in (f.get("slot"), f.get("path"))]
+    if len(hits) != 1:
+        raise Stage("H2_materialize", "cg2_expr_slot_unknown", {"key": key, "why": "len_ambiguous" if hits else "len_missing"})
+    return int(hits[0]["length"])
+
+
+ARITH_OPS = {"+", "-", "*", "/", "%", "**"}
+BIT_OPS = {"&", "|", "^"}
+CMP_OPS = {"==", "!=", "<", ">", "<=", ">="}
+
+
+def expr_eval(n, case, addr, idx):
+    """(B-308 4 (1), 규칙 B-312 2·B-313 2–4) expr 마디 → (정수 값, 타입 글 | None). bool 은 0/1, 주소·bytesN 은 정수(bytesN 은 큰 쪽이 앞).
+    되돌리는 식이면 NoRow. 꼴이 틀리면 cg2_expr_format. 마디마다 그 마디의 type 으로 자르거나 넘침을 본다."""
+    if not isinstance(n, dict):
+        raise _expr_fail("node_shape", node=str(n)[:80])
+    if "slot" in n:
+        return expr_slot(case, n["slot"], addr, idx)
+    if "len" in n:
+        return expr_len(case, n["len"]), "uint256"
+    if "const" in n:
+        t = n.get("type")
+        ty = expr_type(t)
+        v = _plain_value(n["const"], t, case, addr, idx)
+        lo, hi = _rng(ty)
+        if not lo <= v <= hi:
+            raise _expr_fail("const_out_of_type", const=str(n["const"])[:80], type=t)
+        return v, t
+    if "cond" in n:
+        c, _ = expr_eval(n["cond"], case, addr, idx)
+        return expr_eval(n["then"] if c else n["else"], case, addr, idx)
+    if "cast" in n:
+        t = n["cast"]
+        ty = expr_type(t)
+        v, st = expr_eval(n["arg"], case, addr, idx)
+        sty = expr_type(st) if st else None
+        if "enum_size" in n:                              # 정수 → enum: 범위 밖이면 Panic 0x21(B-313 3)
+            if not 0 <= v < int(n["enum_size"]):
+                raise NoRow("enum_range")
+            return v, t
+        if ty[0] == "int":
+            if sty and sty[0] == "bytes" and sty[2] != ty[2]:
+                raise _expr_fail("cast_width", frm=st, to=t)
+            return _wrap(v, ty), t
+        if ty[0] == "addr":
+            if sty and (sty[0] == "bool" or sty[2] != 160):
+                raise _expr_fail("cast_address", frm=st)
+            if not 0 <= v < 1 << 160:
+                raise _expr_fail("cast_address_value", frm=st)
+            return v, t
+        if ty[0] == "bytes":
+            if sty is None:
+                raise _expr_fail("cast_source_unknown", to=t)
+            if sty[0] == "bytes":                         # bytesM → bytesN: 왼쪽 정렬(줄이면 앞을 남기고, 늘리면 오른쪽을 0 으로)
+                return (v >> (sty[2] - ty[2])) if sty[2] >= ty[2] else (v << (ty[2] - sty[2])), t
+            if sty[2] != ty[2] or sty[1]:
+                raise _expr_fail("cast_width", frm=st, to=t)
+            return v, t
+        if ty[0] == "bool":
+            if sty and sty[0] != "bool":
+                raise _expr_fail("cast_bool", frm=st)
+            return (1 if v else 0), t
+    if "un" in n:
+        t, op = n.get("type"), n["un"]
+        if op == "!":
+            v, _ = expr_eval(n["arg"], case, addr, idx)
+            return (0 if v else 1), "bool"
+        ty = expr_type(t)
+        v, _ = expr_eval(n["arg"], case, addr, idx)
+        if op == "-":
+            if ty[0] != "int" or not ty[1]:
+                raise _expr_fail("unary_minus_type", type=t)
+            return _checked(-v, ty, bool(n.get("unchecked"))), t
+        if op == "~":
+            if ty[0] not in ("int", "bytes"):
+                raise _expr_fail("bitnot_type", type=t)
+            return _wrap(~v, ty) if ty[0] == "int" else (~v) & ((1 << ty[2]) - 1), t
+        raise _expr_fail("unary_op", op=op)
+    if "op" in n:
+        op, t = n["op"], n.get("type")
+        if op in ("&&", "||"):                            # 단락: 왼쪽으로 정해지면 오른쪽은 계산하지 않는다(되돌림도 없다)
+            a, _ = expr_eval(n["l"], case, addr, idx)
+            if bool(a) == (op == "||"):
+                return (1 if a else 0), "bool"
+            b, _ = expr_eval(n["r"], case, addr, idx)
+            return (1 if b else 0), "bool"
+        a, _ = expr_eval(n["l"], case, addr, idx)
+        b, _ = expr_eval(n["r"], case, addr, idx)
+        if op in CMP_OPS:
+            return int({"==": a == b, "!=": a != b, "<": a < b, ">": a > b, "<=": a <= b, ">=": a >= b}[op]), "bool"
+        ty = expr_type(t)
+        unchecked = bool(n.get("unchecked"))
+        if op in ("<<", ">>"):                            # 넘침 검사 없음. 오른쪽이 비트 수 이상이면 0(부호 있는 >> 는 부호를 채움)
+            if b < 0:
+                raise _expr_fail("negative_shift")
+            if ty[0] == "bytes":
+                m = (1 << ty[2]) - 1
+                return ((a << b) & m if op == "<<" else a >> b) if b < ty[2] else 0, t
+            if ty[0] != "int":
+                raise _expr_fail("shift_type", type=t)
+            if op == "<<":
+                return (_wrap(a << b, ty) if b < ty[2] else 0), t
+            return (a >> b if b < ty[2] else (-1 if a < 0 else 0)), t
+        if op in BIT_OPS:
+            if ty[0] not in ("int", "bytes"):
+                raise _expr_fail("bit_type", type=t)
+            m = (1 << ty[2]) - 1
+            r = {"&": (a & m) & (b & m), "|": (a & m) | (b & m), "^": (a & m) ^ (b & m)}[op]
+            return (_wrap(r, ty) if ty[0] == "int" else r), t
+        if op in ARITH_OPS:
+            if ty[0] != "int":
+                raise _expr_fail("arith_type", type=t)
+            if op in ("/", "%"):
+                if b == 0:
+                    raise NoRow("division_by_zero")       # unchecked 여도 되돌린다
+                r = _tdiv(a, b) if op == "/" else a - b * _tdiv(a, b)
+                return _checked(r, ty, unchecked), t       # 넘칠 수 있는 것은 type(intN).min / -1 뿐
+            if op == "**":
+                if b < 0:
+                    raise _expr_fail("negative_exponent")
+                if unchecked:
+                    return _wrap(pow(a & ((1 << ty[2]) - 1), b, 1 << ty[2]), ty), t
+                if abs(a) >= 2 and b > ty[2]:
+                    raise NoRow("overflow")
+                return _checked(a ** b, ty, False), t
+            return _checked({"+": a + b, "-": a - b, "*": a * b}[op], ty, unchecked), t
+        raise _expr_fail("binary_op", op=op)
+    raise _expr_fail("node_kind", keys=sorted(n)[:6])
+
+
+def ext_calldata(row, case, addr, idx, mode=None):
+    """calldata 꼴 행 → 그 호출의 calldata(소문자 "0x…"). 인자가 없으면 selector 4 바이트. 인자 값이 비었거나 잎 타입이 아니면 명시 실패.
+    (B-2026-12-15-331) 인자마다 expr 가 있으면: fixed 모드는 계산 값을 value 와 견주고(다르면 cg2_expr_value_mismatch) value 를 놓으며,
+    range 모드는 계산 값을 놓는다. 되돌리는 식이면 NoRow(이 돌림에 행을 놓지 않음). range 모드에서 expr 가 null 이면 ArgObserve."""
+    mode = mode or EXT_ARG_MODE
     if len(row["selectors"]) != 1:
         raise Stage("H2_materialize", "cg2_args_selector", {"slot": row["slot"], "selectors": len(row["selectors"])})
     sel, args = row["selectors"][0][1], row["args"]
     if not args:
         return sel
-    if any(a.get("value") is None for a in args):
+    if mode == "fixed" and any(a.get("value") is None for a in args):
         raise Stage("H2_materialize", "cg2_arg_value_missing", {"slot": row["slot"]})
-    if any(not ARG_LEAF.fullmatch(a["type"]) for a in args):
-        raise Stage("H2_materialize", "cg2_arg_type", {"slot": row["slot"], "types": [a["type"] for a in args]})
-    vals = [_leaf_arg(a["value"], {"type": a["type"]}, case, addr, idx) for a in args]
+    # (B-2026-12-15-354) type 이 글이 아니면(None·없음 — 생성기가 잎이 아닌 인자에 타입을 적지 못함) 예전엔 fullmatch 가 TypeError·KeyError 를 내
+    #   harness_error 로 조용히 섞였다. 그것도 cg2_arg_type 으로 멈춘다.
+    if any(not isinstance(a.get("type"), str) or not ARG_LEAF.fullmatch(a["type"]) for a in args):
+        raise Stage("H2_materialize", "cg2_arg_type", {"slot": row["slot"], "types": [a.get("type") for a in args]})
+    vals = []
+    for i, a in enumerate(args):
+        inp = {"type": a["type"]}
+        e = a.get("expr")
+        if e is None:
+            if mode == "range":
+                raise ArgObserve(row["slot"])
+            vals.append(_leaf_arg(a["value"], inp, case, addr, idx))
+            continue
+        if a["type"] in ("string", "bytes"):
+            raise _expr_fail("dynamic_arg_expr", slot=row["slot"], arg=i)
+        try:
+            got = _leaf_arg(expr_eval(e, case, addr, idx)[0], inp, case, addr, idx)
+        except NoRow as why:
+            if mode == "fixed":                            # 기준점에서 생성기는 값을 냈는데 식은 되돌린다 — 둘이 어긋남
+                raise Stage("H2_materialize", "cg2_expr_value_mismatch", {"slot": row["slot"], "arg": i, "expr": str(why)})
+            raise
+        if mode == "fixed":
+            want = _leaf_arg(a["value"], inp, case, addr, idx)
+            if got != want:
+                raise Stage("H2_materialize", "cg2_expr_value_mismatch", {"slot": row["slot"], "arg": i, "expr": got, "value": want})
+            vals.append(want)
+        else:
+            vals.append(got)
     rc, out, _ = C.run([C.CAST, "abi-encode", f"f({','.join(a['type'] for a in args)})", *vals])
     if rc != 0:
         raise Stage("H2_materialize", "cg2_args_encode", {"slot": row["slot"], "out": out[-300:]})
     return (sel + out.strip().splitlines()[-1].strip()[2:]).lower()
+
+
+def observe_pick(row, rows, execs):
+    """(B-308 4 (6)) expr 가 null 인 인자가 있는 행(row, 수신자가 묶임)의 calldata 를 실행(execs = [(step, 자리, to, selector, data)])에서 고른다.
+    → None(아직 그 자리에서 불리지 않음) | calldata. 그 자리·selector 의 다른 이름 행 가운데 관찰할 행이 또 있거나, 다른 행의 열쇠를 뺀
+    calldata 가 둘 이상이면 cg2_observe_ambiguous."""
+    others = [q for q in rows if q is not row and q["slot"] != row["slot"] and q["sites"] & row["sites"] and q["sels"] & row["sels"]]
+    if any(q.get("observe") for q in others):
+        raise Stage("H2_materialize", "cg2_observe_ambiguous", {"slot": row["slot"], "why": "other_observed_rows",
+                                                                 "others": sorted(str(q["slot"]) for q in others if q.get("observe"))})
+    taken = {q["data"] for q in others if q.get("data")}
+    got = sorted({x[4] for x in execs if x[1] in row["sites"] and x[3] in row["sels"] and x[2] == row["bound"]} - taken)
+    if len(got) > 1:
+        raise Stage("H2_materialize", "cg2_observe_ambiguous", {"slot": row["slot"], "why": "several_calldata", "calls": len(got)})
+    return got[0] if got else None
 
 
 # ------------------------------------------------------------------ CG2 반환 자리·실행 중 수신자 (DECISIONS 27-37 (3)(4))
@@ -1688,6 +2012,8 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
             raise Stage("H2_materialize", "cg2_value_conflict", {"slot": slot, "receiver": maddr, "selector": key[1][:10], "key": key_text(key), "word": pos})
         ws[pos] = v
     blank = []                                   # (B-2026-12-15-302) 놓지 않는 행: 이름 없는 지점·값이 빈 행 → 호출 자리만 들고 셈
+    norow = []                                   # (B-2026-12-15-331) 인자 식이 이 돌림에서 되돌리는 행(NoRow) — 놓지 않음
+    observed = []                                # (B-2026-12-15-331) 관찰로 calldata 를 채운 행
 
     given_slots = {}                             # 케이스가 준 수신자 주소 → 그 행의 slot(cg2_receiver_has_code 기록용)
     for x in ext_rows(case):
@@ -1699,11 +2025,19 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
         pos = return_word_index(idx, x["selectors"], x["returns"]) if x["returns"] else 0
         v = encode_value(x["value"], "", 32, case, addr, idx)
         sels = [sel for _, sel in x["selectors"]]
-        data = ext_calldata(x, case, addr, idx) if x["form"] == "calldata" else None
-        keys = [("cd", data)] if data else [("sel", s) for s in sels]
         text_sites, member_sites = cg2_sites(b, idx, call)
+        observe = False
+        try:
+            data = ext_calldata(x, case, addr, idx) if x["form"] == "calldata" else None
+        except NoRow as why:                     # (B-331) 이 돌림에서는 인자 식이 되돌린다 — 놓지 않고, 그 자리에서 불리면 마지막에 명시 실패
+            norow.append({"slot": x["slot"], "sels": set(sels), "sites": text_sites or member_sites, "why": str(why)})
+            continue
+        except ArgObserve:                       # (B-331) range 모드의 expr null 인자 — 실행에서 calldata 를 관찰해 놓는다(아래 루프)
+            data, observe = None, True
+        keys = cg2_keys(x, data, observe)        # (B-2026-12-15-351) selector 가 없으면 cg2_selector_missing(예전엔 [] 로 조용히 지나감)
         row = {"slot": x["slot"], "sels": set(sels), "pos": pos, "v": v, "source": "runtime" if not ra else "case",
-               "bound": None, "sites": text_sites or member_sites, "site_kind": "text" if text_sites else "member", "keys": keys, "data": data}
+               "bound": None, "sites": text_sites or member_sites, "site_kind": "text" if text_sites else "member", "keys": keys, "data": data,
+               "observe": observe}
         rows.append(row)
         if not ra:
             if not text_sites:                   # 호출 자리를 원문으로 못 정하면 selector 로 짐작하지 않는다
@@ -1715,6 +2049,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
         maddr = "0x" + format(_addr_int(ra, case, addr), "040x")
         row["bound"] = maddr
         given_slots.setdefault(maddr, []).append(x["slot"])
+        mocks.setdefault(maddr, {})              # (B-331) 관찰할 행은 열쇠가 아직 없어도 그 주소의 검사·대역 놓기에 든다
         for key in keys:
             _put(maddr, key, pos, v, x["slot"])
     mock_code = env_mock_code().lower()
@@ -1816,6 +2151,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
                 row["bound"] = to
                 pending = [p for p in pending if p is not row]
             for slot, keys, pos, v, to in placed:
+                mocks.setdefault(to, {})         # (B-331) 관찰할 행은 열쇠 없이 수신자만 묶인다
                 for key in sorted(keys):
                     _put(to, key, pos, v, slot)
                 runtime_resolved.append({"slot": slot, "receiver": to, "round": rounds})
@@ -1823,10 +2159,26 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
                 install_mock(anvil, to, merge_mock_words(dyn, mocks[to]))
                 if to not in env_mocks:
                     env_mocks.append(to)
+        # (B-2026-12-15-331, B-308 4 (6)) 관찰로 채울 인자: 새로 놓을 것이 없는 라운드(앞 호출의 응답이 자리 잡은 뒤)에, 수신자가 묶인 행의
+        # 자리·selector·수신자로 나간 호출의 calldata 를 열쇠로 놓고 다시 실행한다. 가릴 수 없으면 cg2_observe_ambiguous(observe_pick).
+        obs_new = []
         if not new and not placed:
+            for row in rows:
+                if row["observe"] and row["data"] is None and row["bound"] is not None:
+                    d = observe_pick(row, rows, execs)
+                    if d is not None:
+                        row["data"], row["keys"] = d, [("cd", d)]
+                        _put(row["bound"], ("cd", d), row["pos"], row["v"], row["slot"])
+                        observed.append({"slot": row["slot"], "receiver": row["bound"], "round": rounds})
+                        obs_new.append(row["bound"])
+            for to in sorted(set(obs_new)):
+                install_mock(anvil, to, merge_mock_words(dyn, mocks[to]))
+                if to not in env_mocks:
+                    env_mocks.append(to)
+        if not new and not placed and not obs_new:
             break
         if rounds >= MOCK_ROUNDS_MAX:
-            exceeded = new or [p[4] for p in placed]
+            exceeded = new or [p[4] for p in placed] or obs_new
             break
         for a in new:
             if a in mocks:
@@ -1851,16 +2203,26 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
             if row["data"]:
                 for site in row["sites"]:
                     keyed[site].add(row["data"])
-        bad = [x for x in execs if x[1] in keyed and x[3] in {d[:10] for d in keyed[x[1]]} and x[4] not in keyed[x[1]]]
+        # (B-331) 인자 식이 이 돌림에서 되돌리는 행(NoRow)의 자리에서 그 selector 로 호출이 나갔으면(다른 행의 열쇠와도 다르면) 같은 명시 실패
+        norow_sels = collections.defaultdict(set)
+        for q in norow:
+            for site in q["sites"]:
+                norow_sels[site] |= q["sels"]
+        bad = [x for x in execs if (x[1] in keyed and x[3] in {d[:10] for d in keyed[x[1]]} and x[4] not in keyed[x[1]])
+               or (x[1] in norow_sels and x[3] in norow_sels[x[1]] and x[4] not in keyed.get(x[1], ()))]
         if bad:
             raise Stage("H2_materialize", "cg2_args_mismatch",
-                        {"slots": sorted({str(r["slot"]) for r in rows if r["data"] and bad[0][1] in r["sites"]}), "selector": bad[0][3],
-                         "calls": len(bad), "want": sorted(keyed[bad[0][1]])[:3], "got": bad[0][4][:202]})
+                        {"slots": sorted({str(r["slot"]) for r in rows if r["data"] and bad[0][1] in r["sites"]}
+                                         | {str(q["slot"]) for q in norow if bad[0][1] in q["sites"]}), "selector": bad[0][3],
+                         "calls": len(bad), "want": sorted(keyed.get(bad[0][1], ()))[:3], "got": bad[0][4][:202],
+                         **({"expr_reverts": True} if bad[0][1] in norow_sels else {})})
     # (B-2026-12-15-302) 대역이 무엇으로 답했는가(마지막 실행): calldata 열쇠·selector 열쇠·이름 없는 지점의 기본 응답·그 밖의 기본 응답
     answers = collections.Counter()
     blank_sites = {s for q in blank for s in q["sites"]}
     for x in execs if exceeded is None else []:
         if x[2] not in env_mocks:
+            if x[1] in blank_sites:              # (B-2026-12-15-365) 이름 없는 지점이 대역 밖으로 간 호출 — 주소 0·프리컴파일·실제 코드로 나눠 셈
+                answers[unmocked_kind(x[2])] += 1
             continue
         ks = mocks.get(x[2]) or {}
         answers["calldata" if ("cd", x[4]) in ks else "selector" if ("sel", x[3]) in ks else "unnamed_default" if x[1] in blank_sites else "default"] += 1
@@ -1908,7 +2270,10 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
                           "cg2_mocks": {k: [key_text(y) for y in v] for k, v in mocks.items()}, "cg2_unresolved": ext_unresolved,
                           **({"cg2_blank_rows": [{"slot": q["slot"], "form": q["form"]} for q in blank], "cg2_answers": dict(answers)} if blank or any(r["data"] for r in rows) else {}),
                           "cg2_runtime_resolved": runtime_resolved,
-                          "cg2_not_called": [p["slot"] for p in pending],
+                          "cg2_not_called": [p["slot"] for p in pending] + [r["slot"] for r in rows if r["observe"] and r["data"] is None and r["bound"] is not None],
+                          **({"cg2_arg_mode": EXT_ARG_MODE} if norow or any(r["data"] or r["observe"] for r in rows) else {}),
+                          **({"cg2_expr_norow": [{"slot": q["slot"], "why": q["why"]} for q in norow]} if norow else {}),
+                          **({"cg2_observed": observed} if any(r["observe"] for r in rows) else {}),
                           "env_mocks_default": [a for a in env_mocks if a not in mocks],
                           "context_unsupported": unsup, "mock_rounds": rounds}
     out["case_same_cell"] = case.get("same_cell")

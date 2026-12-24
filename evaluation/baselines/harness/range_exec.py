@@ -245,6 +245,70 @@ def arg_words(cells, make):
     return out
 
 
+def cd_layout(xrows, case, addr, idx, mode):
+    """(B-2026-12-15-331, B-308 4 (3)(5)) 인자까지 정한 외부 반환 행(calldata 꼴, 값 있음, 기준점에서 수신자가 묶인 것)의 지금 칸 값으로 만든
+    열쇠 → (L {(수신자, calldata): [word | None]}, keyed {호출 자리: {calldata}}, norow {호출 자리: {selector}}).
+    run_case 의 _put 과 같은 규칙: 같은 열쇠의 같은 word 에 다른 값이면 cg2_value_conflict. 인자 식이 되돌리면(NoRow) 그 행은 놓지 않고 norow 에 둔다.
+    range 모드에서 expr null 인자가 있으면 V.ArgObserve 가 그대로 올라간다(그 조합은 느린 길)."""
+    L, keyed, norow = {}, collections.defaultdict(set), collections.defaultdict(set)
+    for q in xrows:
+        if q["bound"] is None:
+            continue
+        try:
+            d = V.ext_calldata(q["x"], case, addr, idx, mode)
+        except V.NoRow:
+            for s in q["sites"]:
+                norow[s] |= q["sels"]
+            continue
+        ws = L.setdefault((q["bound"], d), [])
+        ws.extend([None] * (q["pos"] + 1 - len(ws)))
+        if ws[q["pos"]] is not None and ws[q["pos"]] != q["v"]:
+            raise V.Stage("H2_materialize", "cg2_value_conflict", {"slot": q["x"]["slot"], "receiver": q["bound"], "selector": d[:10],
+                                                                   "key": "cd:" + d, "word": q["pos"]})
+        ws[q["pos"]] = q["v"]
+        for s in q["sites"]:
+            keyed[s].add(d)
+    return L, keyed, norow
+
+
+def mock_writes(base_L, L, dyn):
+    """(B-308 4 (3)) 기준점의 열쇠 모음 base_L 에서 이 조합의 L 로 바꾸는 대역 storage 쓰기 {(주소, slot): 값}. EnvMock 의 자리와 같다:
+    keccak(calldata) 에 word 수, 그 뒤에 word. 이 조합에 없는 기준점 열쇠는 word 수 0 — EnvMock 이 selector 기본 응답으로 넘어간다."""
+    out = {}
+    for (a, d) in base_L:
+        if (a, d) not in L:
+            out[a, int(keccak(bytes.fromhex(d[2:])), 16)] = 0
+    for (a, d), ws in L.items():
+        if base_L.get((a, d)) == ws:
+            continue
+        words = V.merge_mock_words(dyn, {("cd", d): ws})[("cd", d)]
+        k = int(keccak(bytes.fromhex(d[2:])), 16)
+        out[a, k] = len(words)
+        for i, w in enumerate(words):
+            out[a, (k + 1 + i) & M256] = V.MOCK_DEFAULT_WORD if w is None else w
+    return out
+
+
+def bad_args(ex5, keyed, norow):
+    """(B-308 4 (4)) 인자까지 정한 행이 있는 자리에서 그 selector 로 나간 호출의 calldata 가 이 조합의 열쇠 어느 것과도 다르거나,
+    인자 식이 되돌리는 행의 자리에서 호출이 나갔으면 그 호출들(run_case 의 cg2_args_mismatch 와 같은 판정). ex5 = [(자리, to, selector, data)]."""
+    return [x for x in ex5 if (x[0] in keyed and x[2] in {d[:10] for d in keyed[x[0]]} and x[3] not in keyed[x[0]])
+            or (x[0] in norow and x[2] in norow[x[0]] and x[3] not in keyed.get(x[0], ()))]
+
+
+def answer_kinds(ex5, mocks, L, selkeys, blank_sites):
+    """(B-308 4 (8)) 대역이 무엇으로 답했나 — run_case 의 cg2_answers 와 같은 나눔: calldata 열쇠·selector 열쇠·이름 없는 지점의 기본 응답·기본 응답.
+    (B-2026-12-15-365) 이름 없는 지점이 대역 밖으로 간 호출도 V.unmocked_kind 로 센다(주소 0·프리컴파일·실제 코드)."""
+    out = collections.Counter()
+    for site, to, sel, data in ex5:
+        if to not in mocks:
+            if site in blank_sites:              # (B-2026-12-15-365) run_case 와 같은 셈 — 이름 없는 지점이 대역 밖으로 간 호출
+                out[V.unmocked_kind(to)] += 1
+            continue
+        out["calldata" if (to, data) in L else "selector" if sel in selkeys.get(to, ()) else "unnamed_default" if site in blank_sites else "default"] += 1
+    return dict(out)
+
+
 def needs_slow(r, execs, ref, rows, mocks, steps):
     """빠른 길의 결과를 쓸 수 없는 까닭(없으면 None). r = analyze_trace 의 결과, execs = [(자리, 받는 주소, selector)] 순서대로, ref = 기준점의 execs.
     rows = 외부 반환 행 [{sites, sels, bound, source}], mocks = 놓여 있는 대역 주소."""
@@ -295,8 +359,10 @@ def function(job, anvil, b, idx, cmap, case0, addr, fd, sig, fabi, imm, imm_rows
         return {s: w for s, w, _ in V.storage_words(case, addr, idx, more)[0]}
 
     def old_way(combo):
-        """기존 run_case 로 한 번 → (줄, 길, 하네스의 기록). 실패면 길이 None 이고 줄에 na 가 있다."""
+        """기존 run_case 로 한 번 → (줄, 길, 하네스의 기록). 실패면 길이 None 이고 줄에 na 가 있다.
+        (B-331) 기준점은 인자를 fixed 모드(expr 계산 = value 인지 견줌), 다른 조합은 range 모드(expr 로 계산, null 이면 관찰)로 만든다."""
         set_values(cells, combo)
+        V.EXT_ARG_MODE = "fixed" if combo == base else "range"
         try:
             put = words()
             r = real(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, srefs, layout)
@@ -304,11 +370,14 @@ def function(job, anvil, b, idx, cmap, case0, addr, fd, sig, fabi, imm, imm_rows
             return {"na": f"{s.stage}:{s.reason}"}, None, None
         finally:
             set_values(cells, base)
+            V.EXT_ARG_MODE = "fixed"
         bad = [f"{k}:{v['reason']}" for k, v in r["H"].items() if not v["ok"] and k != "H4_observe"]
         m = r["materialize"]
         row, p = digest(NOW["last"], r, idx, cmap, code_of, addr, {a.lower() for a in list(m["cg2_mocks"]) + m["env_mocks_default"]}, put)
         if bad:
             row["na"] = ",".join(bad)
+        if "cg2_answers" in m:
+            row["cg2_answers"] = m["cg2_answers"]
         return row, p, r
 
     # 1. 기준점: 기존 방식 → 저장된 기준 실행과 대조
@@ -326,13 +395,30 @@ def function(job, anvil, b, idx, cmap, case0, addr, fd, sig, fabi, imm, imm_rows
     found = collections.defaultdict(list)
     for q in m["cg2_runtime_resolved"]:
         found[q["slot"]].append(q["receiver"])
-    rows = []
-    for e in case.get("externals") or []:
-        call = e.get("call") or {}
+    rows, xrows, blank_sites, has_blank = [], [], set(), False
+    for x in V.ext_rows(case):                          # (B-331) 행 읽기는 case_v2.ext_rows 한 곳(externals 와 같은 차례)
+        call = x["call"]
         text, member = V.cg2_sites(b, idx, call)
-        ra = call.get("receiver_address")
-        rows.append({"sites": text or member, "sels": {s.lower() for _, s in call.get("selectors", [])}, "source": "case" if ra else "runtime",
-                     "bound": "0x%040x" % V._addr_int(ra, case, addr) if ra else found[e.get("slot")].pop(0) if found[e.get("slot")] else None})
+        ra = x["receiver_address"]
+        q = {"sites": text or member, "sels": {s for _, s in x["selectors"]}, "source": "case" if ra else "runtime",
+             "bound": "0x%040x" % V._addr_int(ra, case, addr) if ra else found[x["slot"]].pop(0) if found[x["slot"]] else None}
+        rows.append(q)
+        if x["form"] == "unnamed" or not x["has_value"]:
+            has_blank = True
+            blank_sites |= q["sites"]
+        elif x["form"] == "calldata":
+            xrows.append({**q, "x": x, "pos": V.return_word_index(idx, x["selectors"], x["returns"]) if x["returns"] else 0,
+                          "v": V.encode_value(x["value"], "", 32, case, addr, idx)})
+    # (B-331, B-308 4 (3)) 기준점의 calldata 열쇠를 다시 만들어 run_case 가 놓은 것과 같은지 본다 — 빠른 길은 이 모음에서 조합의 모음으로 바꾼다
+    dyn = V.dyn_default_returns(idx)[0] if xrows else {}
+    try:
+        base_L = cd_layout(xrows, case, addr, idx, "fixed")[0]
+    except (V.Stage, V.NoRow, V.ArgObserve) as e:
+        raise Bad("기준점의 calldata 열쇠를 다시 만들지 못함: " + type(e).__name__)
+    cd_given = {(a.lower(), t[3:]) for a, ts in m["cg2_mocks"].items() for t in ts if t.startswith("cd:")}
+    if set(base_L) != cd_given:
+        raise Bad("기준점의 calldata 열쇠가 run_case 가 놓은 것과 다름")
+    selkeys = {a.lower(): {t for t in ts if not t.startswith("cd:")} for a, ts in m["cg2_mocks"].items()}
 
     make = lambda: V.calldata(sig, V.param_args(case, fabi["inputs"], addr, idx, srefs)[0])
     w0, code0 = words(), code_of(addr).lower()
@@ -361,7 +447,7 @@ def function(job, anvil, b, idx, cmap, case0, addr, fd, sig, fabi, imm, imm_rows
     ref = [None]
 
     def fast(combo):
-        """→ (줄, 길, 느린 길로 보낼 까닭)."""
+        """→ (줄, 길, 느린 길로 보낼 까닭). 하네스 단계의 명시 실패는 기존 방식과 같은 줄({"na": 단계:까닭})과 길 None 이다."""
         set_values(cells, combo)
         try:
             w = words()
@@ -375,17 +461,33 @@ def function(job, anvil, b, idx, cmap, case0, addr, fd, sig, fabi, imm, imm_rows
                 data = tx["data"]
                 for k, p in at.items():
                     data = data[:p] + "%064x" % (cells[k]["values"][combo[k]] & M256) + data[p + 64:]
+            # (B-331, B-308 4 (3)(5)(6)) 이 조합의 칸 값으로 인자를 다시 계산한 calldata 열쇠. 기준점은 fixed 모드(run_case 의 기준점과 같다).
+            try:
+                L, keyed, norow = cd_layout(xrows, case, addr, idx, "fixed" if combo == base else "range") if xrows else ({}, {}, {})
+            except V.ArgObserve:
+                return None, None, "관찰로 채울 인자"
+            except V.Stage as s:
+                return {"na": f"{s.stage}:{s.reason}"}, None, None
         finally:
             set_values(cells, base)
+        mw = mock_writes(base_L, L, dyn) if xrows else {}
         t = dict(tx, data=data)
+        saved = {}
         if job["state"] == "override":
             o = {}
             if diff:
                 o["stateDiff"] = {C.u256_hex(s): C.u256_hex(v) for s, v in diff.items()}
             if code != code0:
                 o["code"] = code
-            NOW["over"] = {addr: o} if o else None
+            over = {addr: o} if o else {}
+            for (a, k), v in mw.items():
+                over.setdefault(a, {}).setdefault("stateDiff", {})[C.u256_hex(k)] = C.u256_hex(v)
+            NOW["over"] = over or None
         else:
+            for (a, k) in mw:                           # 대역 storage 는 쓰기 전 값을 읽어 두었다가 되돌린다
+                saved[a, k] = C.rpc(anvil.url, "eth_getStorageAt", [a, C.u256_hex(k), "latest"])
+            for (a, k), v in mw.items():
+                C.rpc(anvil.url, "anvil_setStorageAt", [a, C.u256_hex(k), C.u256_hex(v)])
             for s, v in diff.items():
                 C.rpc(anvil.url, "anvil_setStorageAt", [addr, C.u256_hex(s), C.u256_hex(v)])
             if code != code0:
@@ -400,14 +502,21 @@ def function(job, anvil, b, idx, cmap, case0, addr, fd, sig, fabi, imm, imm_rows
                     C.rpc(anvil.url, "anvil_setStorageAt", [addr, C.u256_hex(s), C.u256_hex(w0[s])])
                 if code != code0:
                     C.rpc(anvil.url, "anvil_setCode", [addr, code0])
+                for (a, k), v in saved.items():
+                    C.rpc(anvil.url, "anvil_setStorageAt", [a, C.u256_hex(k), v if len(v) == 66 else C.u256_hex(int(v, 16))])
         r = X.analyze_trace(tr, b, idx, cmap, anvil, addr, case_slots, fd, mock_addrs=env,
                             create_inits=[f["input"] for f in frames if f["type"] in ("CREATE", "CREATE2")] if frames is not None else None)
         calls = r.pop("_calls", None)
-        execs = [x[1:] for x in V.cg2_execs(calls, frames, idx)] if frames is not None else []
+        ex5 = [x[1:] for x in V.cg2_execs(calls, frames, idx, data=True)] if frames is not None else []
+        execs = [x[:3] for x in ex5]                    # (B-308 4 (4)) 기준점과의 비교는 (자리, 받는 주소, selector) 셋으로
         if ref[0] is None:
             ref[0] = execs                              # 첫 부름은 기준점이다
         why = needs_slow(r, execs, ref[0], rows, mocks, tr["structLogs"])
+        if not why and bad_args(ex5, keyed, norow):     # run_case 의 마지막 검사와 같은 명시 실패 — 느린 길도 같은 계산이라 보내지 않는다
+            return {"na": "H2_materialize:cg2_args_mismatch"}, None, None
         row, p = digest(tr, r, idx, cmap, code_of, addr, mocks, w)
+        if xrows or has_blank:
+            row["cg2_answers"] = answer_kinds(ex5, mocks, L, selkeys, blank_sites)
         read = [u["name"] for u in V.unprovided_immutables(imm, m["immutables"], r.pop("_target_push32_pcs", [])) if u["read"]]
         if not r["n_steps"]:
             row["na"] = "H3_execute:no_steps"
@@ -438,8 +547,9 @@ def function(job, anvil, b, idx, cmap, case0, addr, fd, sig, fabi, imm, imm_rows
             if why:
                 slow[combo] = why
                 continue
-            row["path"] = path_id(p)
-            first.setdefault(row["path"], combo)
+            if p is not None:                           # (B-331) 하네스 단계의 명시 실패 줄은 길이 없다(기존 방식과 같음)
+                row["path"] = path_id(p)
+                first.setdefault(row["path"], combo)
             done[combo] = row
         row, p, _ = fast(base)
         if d := differs(f_row, f_path, row, p):
@@ -472,6 +582,8 @@ def function(job, anvil, b, idx, cmap, case0, addr, fd, sig, fabi, imm, imm_rows
         row, p, _ = old_fresh(combo)
         mine = done[combo]
         d = ["na"] if row.get("na") != mine.get("na") else [] if p is None else differs(mine, paths[mine["path"]], row, p)
+        if mine.get("cg2_answers") != row.get("cg2_answers"):     # (B-331, B-308 4 (8)) 대역의 응답 나눔도 같아야 한다
+            d.append("cg2_answers")
         if d:
             with open(os.path.join(job["out"], "MISMATCH_" + job["name"] + ".json"), "w", encoding="utf-8") as z:
                 json.dump({"case_id": case["case_id"], "combo": combo, "differs": d, "fast": mine, "fast_path": paths[mine["path"]], "slow": row, "slow_path": p}, z, ensure_ascii=False, indent=1)
@@ -482,7 +594,7 @@ def function(job, anvil, b, idx, cmap, case0, addr, fd, sig, fabi, imm, imm_rows
     job["result"] = {
         "head": {"case_id": case["case_id"], "case_sha": job["case_sha"], "version": job["version"], "anvil": job["anvil"], "state": job["state"], "target": tgt, "base": list(base),
                  "cells": [{"slot": c["slot"], "kind": c["kind"], "values": c["values"], "in1": c["in1"]} for c in cells], "n": len(combos), "n_slow": len(slow),
-                 "n_check": len(check), "cast_calldata": at is None, "n_external_rows": len(rows), "seconds": {k: round(v, 4) for k, v in T.items()}},
+                 "n_check": len(check), "cast_calldata": at is None, "n_external_rows": len(rows), "n_calldata_rows": len(xrows), "seconds": {k: round(v, 4) for k, v in T.items()}},
         "paths": paths, "rows": [{"i": list(k), "in1": all(c["in1"][i] for c, i in zip(cells, k)), **done[k]} for k in combos]}
     return r0
 
@@ -588,6 +700,161 @@ def run(a):
 
 
 # ── 시험 ─────────────────────────────────────────────────────
+def selftest_expr(check):
+    """(B-2026-12-15-331, B-308 4 (9)) 인자 식 계산기·calldata 열쇠·관찰·응답 나눔. anvil 없이(인코딩만 cast abi-encode)."""
+    T = "0x" + "11" * 20
+    case = {"addresses": {"a1": {"hex": "0x" + "00" * 19 + "a1", "id": 0xa1}, "self": {"hex": "deployed", "id": 1}},
+            "state": [{"slot": "s", "value": 5, "storage": {"type": "uint8"}}, {"slot": "neg", "value": -128, "storage": {"type": "int8"}},
+                      {"slot": "own", "value": "a1", "storage": {"type": "address"}}, {"slot": "tok", "value": "a1", "storage": {"type": "contract IERC20"}},
+                      {"slot": "h", "value": "0x11223344" + "00" * 28, "storage": {"type": "bytes32"}}, {"path": "arr", "length": 3},
+                      {"slot": "dup", "value": 1, "storage": {"type": "uint256"}}],
+            "params": [{"name": "x", "type": "uint256", "value": 7}, {"name": "dup", "type": "uint256", "value": 2},
+                       {"name": "p", "type": "struct P", "fields": [{"path": "p.a", "slot": "p.a", "value": 3}]}],
+            "externals": [{"slot": "o.f()", "value": 9, "call": {}}], "context": {"block.timestamp": 100, "msg.sender": "a1"}}
+    S = lambda k: {"slot": k}
+    K = lambda v, t: {"const": str(v), "type": t}
+    O = lambda op, l, r, t, u=False: {"op": op, "l": l, "r": r, "type": t, "unchecked": u}
+    U = lambda op, a, t, u=False: {"un": op, "arg": a, "type": t, "unchecked": u}
+    CA = lambda t, a, **k: {"cast": t, "arg": a, **k}
+    ev = lambda n: V.expr_eval(n, case, T, None)[0]
+
+    def raises(n, kind, reason=None):
+        try:
+            ev(n)
+        except V.NoRow:
+            return kind == "norow"
+        except V.Stage as e:
+            return kind == "stage" and (reason is None or e.reason == reason)
+        return False
+    check("expr: 파라미터·전역·주소 별칭·외부 반환·struct 필드·길이",
+          [ev(S("x")), ev(S("block.timestamp")), ev(S("msg.sender")), ev(S("own")), ev(S("tok")), ev(S("o.f()")), ev(S("p.a")), ev({"len": "arr"})]
+          == [7, 100, 0xa1, 0xa1, 0xa1, 9, 3, 3])
+    check("expr: 같은 글의 칸이 둘(파라미터가 상태변수를 가림) = cg2_expr_slot_unknown", raises(S("dup"), "stage", "cg2_expr_slot_unknown"))
+    check("expr: 없는 칸 = cg2_expr_slot_unknown", raises(S("nope"), "stage", "cg2_expr_slot_unknown"))
+    check("expr: checked + 넘침 = 행 안 놓음, unchecked 는 감김", raises(O("+", S("s"), K(251, "uint8"), "uint8"), "norow")
+          and ev(O("+", S("s"), K(251, "uint8"), "uint8", True)) == 0 and ev(O("+", S("s"), K(250, "uint8"), "uint8")) == 255)
+    check("expr: 0 - 1 (uint256, checked) = 행 안 놓음", raises(O("-", K(0, "uint256"), K(1, "uint256"), "uint256"), "norow"))
+    check("expr: 나눗셈은 0 쪽으로, % 는 피제수의 부호",
+          [ev(O("/", K(-7, "int256"), K(2, "int256"), "int256")), ev(O("%", K(-7, "int256"), K(2, "int256"), "int256")),
+           ev(O("%", K(7, "int256"), K(-2, "int256"), "int256"))] == [-3, -1, 1])
+    check("expr: 0 으로 나누기는 unchecked 여도 행 안 놓음", raises(O("/", S("x"), K(0, "uint256"), "uint256", True), "norow")
+          and raises(O("%", S("x"), K(0, "uint256"), "uint256"), "norow"))
+    check("expr: int8.min / -1 은 checked 면 행 안 놓음, unchecked 면 -128", raises(O("/", S("neg"), K(-1, "int8"), "int8"), "norow")
+          and ev(O("/", S("neg"), K(-1, "int8"), "int8", True)) == -128)
+    check("expr: ** 넘침 검사(2**8 uint8), 2**7 = 128, unchecked 2**8 = 0, (-2)**7 int8 = -128",
+          raises(O("**", K(2, "uint8"), K(8, "uint8"), "uint8"), "norow") and ev(O("**", K(2, "uint8"), K(7, "uint8"), "uint8")) == 128
+          and ev(O("**", K(2, "uint8"), K(8, "uint8"), "uint8", True)) == 0 and ev(O("**", K(-2, "int8"), K(7, "uint8"), "int8")) == -128)
+    check("expr: checked 단항 - 는 부호 있는 최솟값에서 행 안 놓음, 부호 없는 타입은 꼴 오류",
+          raises(U("-", S("neg"), "int8"), "norow") and ev(U("-", K(5, "int8"), "int8")) == -5 and raises(U("-", S("x"), "uint256"), "stage", "cg2_expr_format"))
+    check("expr: ~ 와 ! ", [ev(U("~", K(5, "uint8"), "uint8")), ev(U("~", K(0, "int8"), "int8")), ev(U("!", K("false", "bool"), "bool"))] == [250, -1, 1])
+    check("expr: 시프트는 넘침 검사 없음, 비트 수 이상이면 0, 부호 있는 >> 는 부호 채움",
+          [ev(O("<<", K(1, "uint8"), K(8, "uint256"), "uint8")), ev(O("<<", K(3, "uint8"), K(7, "uint256"), "uint8")),
+           ev(O(">>", K(-8, "int8"), K(1, "uint256"), "int8")), ev(O(">>", K(-1, "int8"), K(300, "uint256"), "int8")),
+           ev(O(">>", K(5, "uint8"), K(300, "uint256"), "uint8")), ev(O("<<", K(-1, "int8"), K(7, "uint256"), "int8"))] == [0, 128, -4, -1, 0, -128])
+    check("expr: & | ^ (int8 는 2 의 보수)", [ev(O("&", K(-1, "int8"), K(0x0f, "int8"), "int8")), ev(O("|", K(1, "uint8"), K(2, "uint8"), "uint8")),
+                                          ev(O("^", K(3, "uint8"), K(1, "uint8"), "uint8"))] == [15, 3, 2])
+    div0 = O("/", S("x"), K(0, "uint256"), "uint256")
+    check("expr: && · || 는 단락(오른쪽이 되돌려도 왼쪽으로 정해지면 놓음)",
+          ev(O("&&", K("false", "bool"), O("==", div0, K(1, "uint256"), "bool"), "bool")) == 0
+          and ev(O("||", O("<", S("x"), K(9, "uint256"), "bool"), O("==", div0, K(1, "uint256"), "bool"), "bool")) == 1
+          and raises(O("&&", K("true", "bool"), O("==", div0, K(1, "uint256"), "bool"), "bool"), "norow"))
+    check("expr: cond 는 고른 쪽만 계산", ev({"cond": O(">", S("x"), K(1, "uint256"), "bool"), "then": S("x"), "else": div0}) == 7)
+    check("expr: 형변환은 자르거나 부호를 바꾼다(되돌리지 않음)",
+          [ev(CA("uint8", K(300, "uint256"))), ev(CA("int8", K(200, "uint8"))), ev(CA("uint256", K(-1, "int8"))), ev(CA("address", K(0xa1, "uint160")))]
+          == [44, -56, (1 << 256) - 1, 0xa1])
+    check("expr: bytes32 → bytes4 는 앞을 남기고, bytes4 → bytes32 는 오른쪽을 0 으로",
+          ev(CA("bytes4", S("h"))) == 0x11223344 and ev(CA("bytes32", K("0x11223344", "bytes4"))) == 0x11223344 << 224)
+    check("expr: 타입 모르는 칸의 bytesN 형변환 = 꼴 오류(조용히 짐작하지 않음)", raises(CA("bytes4", S("o.f()")), "stage", "cg2_expr_format"))
+    check("expr: address 는 uint160·bytes20 과만 — uint256 에서는 꼴 오류", raises(CA("address", K(5, "uint256")), "stage", "cg2_expr_format"))
+    check("expr: 정수 → enum 은 범위 밖이면 행 안 놓음", raises(CA("uint8", K(3, "uint8"), enum_size=3), "norow")
+          and ev(CA("uint8", K(2, "uint8"), enum_size=3)) == 2)
+    check("expr: 타입에 맞지 않는 상수·모르는 타입 = 꼴 오류", raises(K(256, "uint8"), "stage", "cg2_expr_format") and raises(K(1, "fixed128x18"), "stage", "cg2_expr_format"))
+
+    # ext_calldata: fixed 는 계산 = value 를 견주고 value 를 놓고, range 는 계산 값을 놓는다
+    sel = "0xaabbccdd"
+    xp1 = O("+", S("x"), K(1, "uint256"), "uint256")
+    row = lambda args: {"slot": "o.g(x+1)", "selectors": [("g(uint256)", sel)], "args": args}
+    enc = lambda *ws: sel + "".join("%064x" % (w & M256) for w in ws)
+    check("calldata: fixed — expr 계산(8) = value(8) 이면 value 로", V.ext_calldata(row([{"type": "uint256", "value": 8, "expr": xp1}]), case, T, None, "fixed") == enc(8))
+    try:
+        V.ext_calldata(row([{"type": "uint256", "value": 9, "expr": xp1}]), case, T, None, "fixed")
+        check("calldata: fixed — expr ≠ value 는 cg2_expr_value_mismatch", False)
+    except V.Stage as e:
+        check("calldata: fixed — expr ≠ value 는 cg2_expr_value_mismatch", e.reason == "cg2_expr_value_mismatch")
+    case["params"][0]["value"] = 10
+    check("calldata: range — 지금 칸 값(x=10)으로 계산한 11", V.ext_calldata(row([{"type": "uint256", "value": 8, "expr": xp1}]), case, T, None, "range") == enc(11))
+    case["params"][0]["value"] = 7
+    try:
+        V.ext_calldata(row([{"type": "uint256", "value": 8, "expr": None}]), case, T, None, "range")
+        check("calldata: range — expr null 은 관찰", False)
+    except V.ArgObserve:
+        check("calldata: range — expr null 은 관찰", True)
+    check("calldata: fixed — expr null 은 value", V.ext_calldata(row([{"type": "uint256", "value": 8, "expr": None}]), case, T, None, "fixed") == enc(8))
+    ovf = O("-", K(0, "uint256"), S("x"), "uint256")
+    try:
+        V.ext_calldata(row([{"type": "uint256", "value": 1, "expr": ovf}]), case, T, None, "range")
+        check("calldata: range — 넘치는 인자 식은 NoRow", False)
+    except V.NoRow:
+        check("calldata: range — 넘치는 인자 식은 NoRow", True)
+    try:
+        V.ext_calldata(row([{"type": "uint256", "value": 1, "expr": ovf}]), case, T, None, "fixed")
+        check("calldata: fixed — 기준점에서 식이 되돌리면 cg2_expr_value_mismatch", False)
+    except V.Stage as e:
+        check("calldata: fixed — 기준점에서 식이 되돌리면 cg2_expr_value_mismatch", e.reason == "cg2_expr_value_mismatch")
+    ra = {"slot": "o.h(own)", "selectors": [("h(address)", "0x11112222")], "args": [{"type": "address", "value": "a1", "expr": S("own")}]}
+    check("calldata: 주소 인자 — 별칭 value 와 칸 계산이 같음", V.ext_calldata(ra, case, T, None, "fixed") == "0x11112222" + "%064x" % 0xa1)
+
+    # cd_layout·mock_writes·bad_args: 두 키가 한 조합에서 같은 calldata (값 같음·다름), 열쇠 바꾸기, 인자 맞추기
+    A = "0x" + "22" * 20
+    xr = lambda slot, e, v, sites={1}: {"x": {"slot": slot, "selectors": [("g(uint256)", sel)], "args": [{"type": "uint256", "value": 0, "expr": e}]},
+                                       "bound": A, "sites": set(sites), "sels": {sel}, "pos": 0, "v": v}
+    xr_a, xr_b = xr("o.g(x+1)", xp1, 5), xr("o.g(8)", K(8, "uint256"), 5)
+    L1, keyed1, norow1 = cd_layout([xr_a, xr_b], case, T, None, "range")
+    check("(5) 두 키가 같은 calldata·같은 값이면 열쇠 하나", L1 == {(A, enc(8)): [5]} and keyed1 == {1: {enc(8)}} and not norow1)
+    try:
+        cd_layout([xr_a, xr("o.g(8)", K(8, "uint256"), 6)], case, T, None, "range")
+        check("(5) 같은 calldata 에 다른 값이면 cg2_value_conflict", False)
+    except V.Stage as e:
+        check("(5) 같은 calldata 에 다른 값이면 cg2_value_conflict", e.reason == "cg2_value_conflict")
+    case["params"][0]["value"] = 9
+    L2 = cd_layout([xr_a], case, T, None, "range")[0]
+    case["params"][0]["value"] = 7
+    k8, k10 = int(keccak(bytes.fromhex(enc(8)[2:])), 16), int(keccak(bytes.fromhex(enc(10)[2:])), 16)
+    dyn = {sel: [None, 7]}
+    check("(3) 조합의 열쇠로 바꿈: 기준점 열쇠는 word 수 0, 새 열쇠에 기본 응답을 바탕으로 한 word",
+          L2 == {(A, enc(10)): [5]} and mock_writes(L1, L2, dyn) == {(A, k8): 0, (A, k10): 2, (A, k10 + 1): 5, (A, k10 + 2): 7})
+    check("(3) 열쇠가 같으면 쓰지 않음", mock_writes(L1, L1, dyn) == {})
+    _, _, norow3 = cd_layout([xr("o.g(0-x)", ovf, 5, {2})], case, T, None, "range")
+    check("(4) 이 조합의 열쇠와 다른 calldata 로 나간 호출은 cg2_args_mismatch, 같으면 아님",
+          bad_args([(1, A, sel, enc(9))], keyed1, {}) and not bad_args([(1, A, sel, enc(8))], keyed1, {}) and not bad_args([(3, A, sel, enc(9))], keyed1, {}))
+    check("(1)(4) 인자 식이 되돌리는 행의 자리에서 호출이 나가면 cg2_args_mismatch", norow3 == {2: {sel}} and bad_args([(2, A, sel, enc(1))], {}, norow3))
+    try:
+        cd_layout([xr("o.g(?)", None, 5)], case, T, None, "range")
+        check("(6) 빠른 길: expr null 인자는 관찰(느린 길로)", False)
+    except V.ArgObserve:
+        check("(6) 빠른 길: expr null 인자는 관찰(느린 길로)", True)
+
+    # observe_pick: 관찰 성공·한 자리에 관찰할 행 둘(모호)·calldata 가 둘(모호)·다른 행의 열쇠를 빼고 고름
+    ob = {"slot": "o.k(h(x))", "sites": {1}, "sels": {sel}, "bound": A, "observe": True, "data": None}
+    ex = lambda *ds: [(i, 1, A, sel, d) for i, d in enumerate(ds)]
+    check("(6) 관찰: 그 자리·selector·수신자의 calldata 하나", V.observe_pick(ob, [ob], ex(enc(4))) == enc(4) and V.observe_pick(ob, [ob], []) is None)
+    for name, rows_, ex_ in (("다른 이름의 관찰할 행이 같은 자리", [ob, {**ob, "slot": "o.k(y)"}], ex(enc(4))), ("calldata 가 둘", [ob], ex(enc(4), enc(5)))):
+        try:
+            V.observe_pick(ob, rows_, ex_)
+            check("(6) 모호: " + name, False)
+        except V.Stage as e:
+            check("(6) 모호: " + name, e.reason == "cg2_observe_ambiguous")
+    check("(6) 다른 행이 열쇠로 가진 calldata 는 빼고 고름", V.observe_pick(ob, [ob, {**ob, "slot": "o.k(8)", "observe": False, "data": enc(8)}], ex(enc(8), enc(4))) == enc(4))
+    check("(8) 응답 나눔: calldata·selector·이름 없는 지점·기본",
+          answer_kinds([(1, A, sel, enc(8)), (1, A, sel, enc(9)), (2, A, "0x01020304", "0x01020304"), (3, A, "0x05060708", "0x05060708"), (4, T, sel, enc(8))],
+                       {A}, L1, {A: {sel}}, {3}) == {"calldata": 1, "selector": 1, "default": 1, "unnamed_default": 1}
+          and answer_kinds([(1, A, "0x01020304", "0x01020304")], {A}, {}, {A: {"0x01020304"}}, set()) == {"selector": 1})
+    Z, P1 = "0x" + "00" * 20, "0x" + "00" * 19 + "01"
+    check("(8) 이름 없는 지점이 대역 밖으로 간 호출: 주소 0·프리컴파일·실제 코드로 셈, 이름 없는 지점이 아니면 세지 않음(B-365)",
+          answer_kinds([(3, Z, sel, enc(1)), (3, P1, sel, enc(1)), (3, T, sel, enc(1)), (3, T, sel, enc(2)), (4, Z, sel, enc(1)), (3, A, sel, enc(1))],
+                       {A}, {}, {}, {3}) == {"unnamed_unmocked_zero": 1, "unnamed_unmocked_precompile": 1, "unnamed_unmocked_code": 2, "unnamed_default": 1})
+
+
 def selftest():
     ok = []
     check = lambda name, x: (ok.append(bool(x)), print("ok  " if x else "FAIL", name))
@@ -646,6 +913,8 @@ def selftest():
     check("부른 대역의 코드 크기는 빠른 길", needs_slow(R, e0, e0, q, {A}, [xs, call("CALL", ia)]) is None)
     check("대역이 아닌 주소의 코드 크기는 빠른 길", needs_slow(R, e0, e0, q, {L}, [xs]) is None)
     check("EXTCODEHASH 는 대역이 있을 때만", needs_slow(R, e0, e0, q, {A}, [s(1, "EXTCODEHASH", 1)]) and needs_slow(R, [], [], [], set(), [s(1, "EXTCODEHASH", 1)]) is None)
+    check("(7) 받는 주소가 조합에 따라 바뀌면 느린 길(케이스가 준 수신자)", needs_slow(R, [(1, L, "0xaa")], e0, q, {A, L}, [call("CALL", il)]))
+    selftest_expr(check)
     check("keccak 이 cast 와 같음", all(keccak(x) == V.X_keccak(x) for x in (b"", bytes(32), bytes.fromhex("35ea6a75").ljust(32, b"\0"), bytes(range(200)))))
     check("빈 메모리를 읽음", free_memory() > 1 << 28)
     print(sum(ok), "/", len(ok))

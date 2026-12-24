@@ -103,8 +103,7 @@ with contextlib.redirect_stdout(buf):
     s = engine_api.EngineSession()
     st = s.analyze(slice_solidity(SRC), contract="C", func="f")
     ev = s.evaluate({"array": {"t": "interval", "lo": "1", "hi": "2"},
-                     "floor": {"t": "interval", "lo": "3", "hi": "3"},
-                     "total": {"t": "interval", "lo": "0", "hi": "0"}}, contract="C", func="f")
+                     "floor": {"t": "interval", "lo": "3", "hi": "3"}}, contract="C", func="f")   # (v23 사본, 검증 승인 2026-12-23) total 은 쓰기만 해 칸이 아니다(DECISIONS 56) — 입력에서 뺌
 check("진단 없음", not st.diagnostics, st.diagnostics[:1])
 check("입력 오류 없음", not getattr(s, "_last_value_errors", []), getattr(s, "_last_value_errors", [])[:1])
 total = next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit).state.get("total")

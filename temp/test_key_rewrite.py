@@ -397,23 +397,26 @@ if __name__ == "__main__":
         _s, ex, errs = run("calleeLocal", ["address"], {"to": A, "count[to]": iv(3), "list[to][count[to]]": iv(v)})
         check("실행: list[to][count[to]]=%d 이 callee 의 list[to][c] 접근에 쓰인다 → %s" % (v, ex), ex in want and not errs, (ex, errs))
     sl, _e, _r = run("calleeStale", ["address"])
-    check("callee 안에서 먼저 쓰이면(count[to] += 1) 바꾸지 않는다 — 전체 칸 list 유지", "list" in sl and
-          not any(k.startswith("list[") for k in sl), sorted(sl))
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 22) entryKey·먼저 쓰임 판정 대신 칸 이름 자체가 시작 식(DECISIONS 55 1층·3층·옛 판 결과 안 씀)
+    check("callee 안에서 먼저 쓰이면(count[to] += 1) 쓴 값을 따라 list[to][count[to] + 1], 전체 칸 list 없음",
+          "list[to][count[to] + 1]" in sl and "list" not in sl, sorted(sl))
     sl, _e, _r = run("callerStale", ["address"])
-    check("호출 쪽에서 먼저 쓰이면(count[to] = 5 뒤 호출) 바꾸지 않는다 — 전체 칸 list 유지", "list" in sl and
-          not any(k.startswith("list[") for k in sl), sorted(sl))
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 22) entryKey·먼저 쓰임 판정 대신 칸 이름 자체가 시작 식(DECISIONS 55 1층·3층·옛 판 결과 안 씀)
+    check("호출 쪽에서 먼저 쓰이면(count[to] = 5 뒤 호출) 쓴 값을 따라 list[to][5], 전체 칸 list 없음",
+          "list[to][5]" in sl and "list" not in sl and "count[to]" not in sl, sorted(sl))
 
     print("[타깃 지역변수 → entryKey]")
     sl, _e, _r = run("targetLocal", ["address"])
-    s = sl.get("list[to][c]")
-    check("칸 list[to][c] 의 entryKey = list[to][count[to]]", s is not None and s.entryKey == "list[to][count[to]]",
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 22) entryKey·먼저 쓰임 판정 대신 칸 이름 자체가 시작 식(DECISIONS 55 1층·3층·옛 판 결과 안 씀)
+    s = sl.get("list[to][count[to]]")
+    check("타깃 지역 c = count[to] → 칸 list[to][count[to]](entryKey 없음)", s is not None and not s.entryKey and "list" not in sl,
           (s and s.entryKey, sorted(sl)))
     for v, want in ((0, REACH), (9, ("normal_exit_unreachable",))):
         _s, ex, errs = run("targetLocal", ["address"], {"to": A, "count[to]": iv(3), "list[to][count[to]]": iv(v)})
         check("실행: entryKey 로 넣은 값 %d 이 쓰인다 → %s" % (v, ex), ex in want and not errs, (ex, errs))
     sl, _e, _r = run("targetStale", ["address"])
-    s = sl.get("list[to][c]")
-    check("먼저 쓰이면(count[to]++) entryKey 없음", s is not None and not s.entryKey, (s and s.entryKey, sorted(sl)))
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 22) entryKey·먼저 쓰임 판정 대신 칸 이름 자체가 시작 식(DECISIONS 55 1층·3층·옛 판 결과 안 씀)
+    check("먼저 쓰이면(count[to]++) 쓴 값을 따라 list[to][count[to] + 1]", "list[to][count[to] + 1]" in sl and "list" not in sl, sorted(sl))
 
     print("[대상 아님]")
     sl, _e, _r = run("loopIdx", ["uint256"])
@@ -437,9 +440,9 @@ if __name__ == "__main__":
     li = getattr(s, "loopIndex", None) if s else None
     check("feeds[pairs[i]]: 끝 값 = pairs.length(진입 시점 식)", li and li[0]["bound"] == "pairs.length" and li[0]["op"] == "<", (li, sorted(sl)))
     sl, _e, _r = run("loopGrow", ["address"])
-    s = sl.get("feeds[pairs[i]]")
-    check("반복 안에서 끝 값이 바뀌면(pairs.push) loopIndex 없음", s is not None and not getattr(s, "loopIndex", None),
-          (s and getattr(s, "loopIndex", None), sorted(sl)))
+    # (v23 사본, 검증 승인 2026-12-23) 반복 안에서 끝 값(pairs.length)이 바뀌면 반복 변수 열쇠에 이름이 없다 → 전체 칸 feeds(55 1층 넓힘)
+    check("반복 안에서 끝 값이 바뀌면(pairs.push) 전체 칸 feeds, 이름 칸·loopIndex 없음", "feeds" in sl and not any(k.startswith("feeds[") for k in sl),
+          sorted(sl))
     sl, _e, _r = run("loopCallee", [])
     s = sl.get("feeds[pairs[i]]")
     li = getattr(s, "loopIndex", None) if s else None
@@ -453,26 +456,29 @@ if __name__ == "__main__":
           li and li[0]["init"] == 0 and li[0]["bound"] == "ids[r].length" and (s.entryKey or s.key) == "amt[ids[r][i]]",
           (s and s.key, s and s.entryKey, li, sorted(sl)))
     sl, _e, _r = run("loopPtr", ["address"])
-    s = sl.get("pays[rs[i]].start")
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 22) entryKey·먼저 쓰임 판정 대신 칸 이름 자체가 시작 식(DECISIONS 55 1층·3층·옛 판 결과 안 씀)
+    s = sl.get("pays[ids[r][i]].start")
     li = getattr(s, "loopIndex", None) if s else None
     check("callee storage 포인터(Pay storage p = pays[id]) + 반복 인자 → pays[ids[r][i]].start, loopIndex",
-          li and s.entryKey == "pays[ids[r][i]].start", (s and s.entryKey, li, sorted(sl)))
+          li and li[0]["bound"] == "ids[r].length" and not s.entryKey, (s and s.entryKey, li, sorted(sl)))
     sl, _e, _r = run("baseName", ["address"])
-    s = sl.get("list[to][c]")
-    check("기반 이름 호출 B.bal(to)(require 가드 뒤 return) 도 펼친다 → entryKey list[to][cnt[to]]", s is not None and s.entryKey == "list[to][cnt[to]]",
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 22) entryKey·먼저 쓰임 판정 대신 칸 이름 자체가 시작 식(DECISIONS 55 1층·3층·옛 판 결과 안 씀)
+    s = sl.get("list[to][cnt[to]]")
+    check("기반 이름 호출 B.bal(to)(require 가드 뒤 return) 도 펼친다 → 칸 list[to][cnt[to]]", s is not None and not s.entryKey and "list" not in sl,
           (s and s.entryKey, sorted(sl)))
 
     print("[I33 — 옮길 수 없는 접근이 남은 뿌리는 구체 키 칸이 있어도 전체 칸을 남긴다]")
     sl, _e, _r = run("burn", ["uint256"])
-    check("burn: bals[address(0)] 칸과 함께 전체 칸 bals 가 있다(owner = ownerOf(t) 는 옮길 수 없다)",
-          "bals[address(0)]" in sl and "bals" in sl, sorted(sl))
+    # (v23 사본, 검증 승인 2026-12-23) owner = ownerOf(t) 를 따라 bals[owners[t]] 로 이름이 선다 — 전체 칸 bals 없음(55 1층)
+    check("burn: bals[address(0)]·bals[owners[t]] 칸, 전체 칸 bals 없음",
+          "bals[address(0)]" in sl and "bals[owners[t]]" in sl and "bals" not in sl, sorted(sl))
     sl, _e, _r = run("writeOnly", ["uint256"])
     check("writeOnly: 옮길 수 없는 접근이 순수 대입(bals[owner] = 0)뿐이면 전체 칸 bals 없음", "bals" not in sl
           and "bals[address(0)]" in sl, sorted(sl))
     sl, _e, _r = run("writeOnly2", ["uint256"])
-    check("writeOnly2: callee 가 옮길 수 없는 키로 쓰기만 하면 bals 칸 자체가 없다", not any(k.startswith("bals") for k in sl), sorted(sl))
+    check("writeOnly2: callee 가 옮길 수 없는 키로 쓰기만 하면 bals 칸 자체가 없다", not any(k.startswith("bals") for k in sl) and "owners[t]" in sl, sorted(sl))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
     sl, _e, _r = run("calleeLocal", ["address"])
-    check("calleeLocal: 모든 접근을 옮겼으면 전체 칸 list 없음(그대로)", "list" not in sl, sorted(sl))
+    check("calleeLocal: 모든 접근을 옮겼으면 전체 칸 list 없음(그대로)", "list" not in sl and any(k.startswith("list[to][") for k in sl), sorted(sl))   # (v23 사본, 검증 요청 2026-12-23) 모음이 비어도 통과하지 않게 있음 단언을 함께 둔다
 
     print("[I35 — 괄호로 감싼 접근 (m[a])[b]]")
     sl, _e, _r = run("paren", ["address", "address"])
@@ -485,12 +491,14 @@ if __name__ == "__main__":
     print("[Tribe — 키 단위 먼저 쓰임: B 쪽 읽기는 앞에서 numCp[A] 를 썼어도 A ≠ B 면 진입 시점 키]")
     sl, _e, _r = run("moveVotes", ["address", "address", "uint96"])
     kb = "cps[dels[dst]][numCp[dels[dst]] - 1].votes"
+    # (2026-12-23 사용자 확정, DECISIONS 60 — (나) 후보가 둘 이상이면 이름 없음) B 쪽 읽기는 겹칠 수 있는 열쇠(numCp[dels[src]] 를 쓴 뒤
+    #   numCp[dels[dst]] 로 읽음, dels[src] = dels[dst] 일 수 있다)라 이름 후보가 둘 — 이름 없음(전체 칸 cps). 옛 기대: B 쪽 칸 kb 가 있고
+    #   distinctFrom = [numCp[dels[dst]], numCp[dels[src]]], 전체 칸 cps 없음 — 옛 판(v22)은 distinctFrom 조건을 붙여 칸 하나를 받아들였다. distinctFrom 은 v23 에서 없다(설계 2 절 4). 버린 안 (가) = 후보마다 이름 있는 칸(cps[b][numCp[b] - 1]·cps[b][0]) — (가)면 cps 가 없고 옛 판이면 B 쪽 칸이 있어 이 기대가 둘을 가려낸다
     s = sl.get(kb)
-    check("B 쪽 칸 %s 이 있고 distinctFrom = [numCp[dels[dst]], numCp[dels[src]]]" % kb,
-          s is not None and s.distinctFrom == [["numCp[dels[dst]]", "numCp[dels[src]]"]], (s and s.distinctFrom, sorted(sl)))
+    check("B 쪽 칸 %s 은 없다(겹칠 수 있는 열쇠 — 이름 없음, DECISIONS 60)" % kb, s is None, sorted(sl))
     s = sl.get("cps[dels[src]][numCp[dels[src]] - 1].votes")
-    check("A 쪽 칸은 조건 없음(앞에 쓰기 없음)", s is not None and not s.distinctFrom, (s and s.distinctFrom))
-    check("전체 칸 cps 없음(모든 읽기를 옮겼다)", "cps" not in sl, sorted(sl))
+    check("A 쪽 칸은 있다(앞에 쓰기 없음)", s is not None, sorted(sl))
+    check("전체 칸 cps 가 있다(B 쪽 읽기는 이름이 없다)", "cps" in sl, sorted(sl))
     print("[일반 규칙 — (가) enum 형변환·(나) 구조체 생성·배열 리터럴 투영]")
     sl, _e, _r = run("structArg", ["address"])
     check("구조체 생성 인자 L.Params(u, 3, userCat[u]) 의 params.cat → 칸 cats[userCat[u]]", "cats[userCat[u]]" in sl and "cats" not in sl,
@@ -537,9 +545,9 @@ if __name__ == "__main__":
 
     print("[키 안 함수 호출 — 기존 entryKey 에 먼저 쓰임 판정]")
     sl, _e, _r = run("grant", ["bytes32"])
-    s = next((x for k, x in sl.items() if k.startswith("members[")), None)
-    check("grant: entryKey = members[admin[r]][msg.sender]", s is not None and s.entryKey == "members[admin[r]][msg.sender]",
-          (s and s.entryKey))
+    # (v23 사본, 검증 승인 2026-12-23, V23F_CLASSIFY 나 22) entryKey·먼저 쓰임 판정 대신 칸 이름 자체가 시작 식(DECISIONS 55 1층·3층·옛 판 결과 안 씀)
+    check("grant: 칸 members[admin[r]][msg.sender]", "members[admin[r]][msg.sender]" in sl and "members" not in sl,
+          sorted(sl))
     sl, _e, _r = run("grantStale", ["bytes32", "bytes32"])
     s = next((x for k, x in sl.items() if k.startswith("members[")), None)
     check("grantStale: admin[r] 를 먼저 쓰면 entryKey 없음", s is not None and not s.entryKey, (s and s.entryKey))

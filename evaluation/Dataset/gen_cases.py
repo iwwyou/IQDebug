@@ -37,7 +37,7 @@ import ast_conds as AC                    # noqa: E402
 import base_point as BP                   # noqa: E402
 from engine_values import for_engine      # noqa: E402
 
-VERSION = "d2-a.17"   # d2-a.2 (2026-12-10): constant 값 = solc AST(contract_constants), string 키 slot
+VERSION = "d2-a.18"   # d2-a.2 (2026-12-10): constant 값 = solc AST(contract_constants), string 키 slot
 #                      d2-a.3 (2026-12-10): engine_error 케이스 completeness = unsupported
 #                      d2-a.4 (2026-12-10): 키 식 바꿔 쓰기(엔진 entryKey·동등 라벨 칸) — 중첩 칸 경로 index 받기, `칸 ± 상수` 키 계산
 #                      d2-a.5 (2026-12-10): 반복 index 칸(엔진 loopIndex) — 반복 머리대로 구체 키를 만들어 채운다
@@ -56,6 +56,10 @@ VERSION = "d2-a.17"   # d2-a.2 (2026-12-10): constant 값 = solc AST(contract_co
 #                        컨트랙트 타입 수신자 외부 호출은 빈칸 행(contract_receiver_return) — AST(ast_conds.Walk) 로 정한다
 #                      d2-a.17 (2026-12-12, LOG_impl I-51·I-52 — DECISIONS 27-34·27-37): 컨트랙트 수신자 public getter 도 빈칸 행, 반복마다 바뀌는 수신자의
 #                        IReturn 칸 비우기, 수신자 주소 풀기(memory struct 필드 복사 따라가기·상수 주소 리터럴 별칭)
+#                      d2-a.18 (2026-12-25, LOG_impl I-2026-12-24-218 이어서 138 — 검증 세션 요청, baseline B-379 출처 결함): v23 사본 판.
+#                        외부 반환 행의 인자 식을 Builder 의 walk 로 넘기고 옛 IReturn 판정 입력(ireturn_varying·iface_args·recv_resolved·recv_written)은
+#                        넘기지 않는다(SLOT_START_NAME_DESIGN 3-6 G1). 엔진의 SkippedCallStorageRef = unsupported 사유 skipped_call_storage_ref,
+#                        detail = why(DECISIONS 58, 이어서 96·97). 같은 소스에서 d2-a.17 과 다른 케이스가 나올 수 있다.
 OUT = DS / "cases_v2"
 # (2026-12-12 사용자 결정, DECISIONS 27-31·27-38 — LOG_impl I-54) 경계 중심 정본 케이스 생성(--boundary): B0 하나, 출력 cases_b
 OUT_B = DS / "cases_b"
@@ -144,8 +148,8 @@ def plan_variants(builder0, walk, irel=False):
     return out, stats
 
 
-def _builder(f, slots, kw):
-    b = MC.Builder(f, slots, conditions=None, **kw)
+def _builder(f, slots, kw, walk=None):
+    b = MC.Builder(f, slots, conditions=None, walk=walk, **kw)     # (v23 §3-6) walk = 외부 반환 행의 인자 식
     b.assign()
     return b
 
@@ -162,12 +166,12 @@ def _finish(b):
 
 def build_cases(f, slots, kw, walk, irel=False):
     """함수 하나 → [(case_kind, 케이스 몸통, variant | None)], 비교 통계. kw = Builder 키워드(elem_slot·index_kind·rule_a_unknown·constants)."""
-    b0 = _builder(f, slots, kw)
+    b0 = _builder(f, slots, kw, walk)
     plans, stats = plan_variants(b0, walk, irel) if walk is not None else ([], {"comparisons": None, "direct": 0, "indirect": 0})
     cases = [("C0", _finish(b0), None)]
     suffix = collections.Counter()
     for p in plans:
-        b = _builder(f, slots, kw)
+        b = _builder(f, slots, kw, walk)
         ok = True
         for key, val, iq, lit in p["overrides"]:
             if lit is not None:
@@ -226,6 +230,18 @@ def _yul_unsupported(e):
     seen = set()
     while e is not None and id(e) not in seen:
         if isinstance(e, YulUnsupported):
+            return e
+        seen.add(id(e))
+        e = e.__cause__
+    return None
+
+
+def _skipped_ref(e):
+    """(DECISIONS 58) 엔진의 들어가지 않는 호출이 돌려준 storage 참조(Utils.Errors.SkippedCallStorageRef)면 그 예외 — _yul_unsupported 와 같은 사슬 규칙."""
+    from Utils.Errors import SkippedCallStorageRef
+    seen = set()
+    while e is not None and id(e) not in seen:
+        if isinstance(e, SkippedCallStorageRef):
             return e
         seen.add(id(e))
         e = e.__cause__
@@ -291,12 +307,9 @@ def worker(target, commit, irel):
                                  if str(eng.get(k)).lower() != str(consts.get(k)).lower()}
             kw = {"elem_slot": s.match_slot, "index_kind": s._index_kind_of, "rule_a_unknown": ia["unknown"],
                   "constants": consts,
-                  # (2026-12-12, DECISIONS 27-34·27-35) AST 로 정한 외부 호출 정보 — 인자가 달라지는 IReturn 칸은 비우고, 컨트랙트 타입 수신자 호출은 빈칸 행
-                  "ireturn_varying": walk.varying_iface_keys() if walk is not None else set(),
+                  # (2026-12-12, DECISIONS 27-34) 컨트랙트 타입 수신자 호출은 빈칸 행. (v23 §3-6 G1) 옛 판의 IReturn 판정 입력(ireturn_varying·iface_args·
+                  #   recv_resolved·recv_written — 인자 없는 키)은 넘기지 않는다: 이름 없음은 엔진 unnamed, 인자 식은 Builder 의 walk
                   "contract_calls": walk.contract_calls if walk is not None else [],
-                  "iface_args": walk.iface_args() if walk is not None else {},
-                  "recv_resolved": walk.recv_resolved() if walk is not None else {},
-                  "recv_written": walk.recv_written() if walk is not None else {},      # (d2-b.15, 27-63)
                   # (2026-12-12, DECISIONS 27-40) 입력 밖 값 읽기·value 전송·쓰기 전용 경로·memory 복사 키 풀이
                   "env_reads": walk.env_reads if walk is not None else [],
                   "value_transfers": walk.value_transfers if walk is not None else [],
@@ -378,6 +391,7 @@ def worker(target, commit, irel):
                     eth = BOUNDARY and walk is not None and bool(walk.value_transfers)
                     reasons = [r for r, on in (("library_storage_param", f["contract_kind"] == "library" and f["requires_storage_binding"]),
                                                ("yul", st_ == "yul_unsupported" or yul_static),
+                                               ("skipped_call_storage_ref", st_ == "skipped_call_storage_ref"),   # (DECISIONS 58)
                                                ("eth_transfer", eth),
                                                ("engine_error", st_ == "engine_error")) if on]
                     unsup = reasons[0] if reasons else None
@@ -396,6 +410,8 @@ def worker(target, commit, irel):
                         if unsup == "yul":
                             case["unsupported_detail"] = (case["engine_check"].get("kind") if st_ == "yul_unsupported"
                                                           else "static:" + ",".join(sorted({x["kind"] for x in ys_engine})))
+                        elif unsup == "skipped_call_storage_ref":
+                            case["unsupported_detail"] = case["engine_check"].get("why")       # (DECISIONS 58) recursion · no_body · variable
                     MC.annotate_unfilled(case)                # (d2-a.6) 빈 칸마다 code·by(tool | generator)
                     valid = binvalid is None
                     if not valid:
@@ -436,8 +452,11 @@ def worker(target, commit, irel):
                 except Exception as e:                                    # noqa: BLE001
                     # (2026-12-11, DECISIONS 27-21) 엔진이 정해 둔 Yul 미지원으로 멈춘 것은 엔진 실패가 아니다 — 예외 타입으로 가른다
                     yu = _yul_unsupported(e)
+                    sr = _skipped_ref(e) if yu is None else None      # (DECISIONS 58) 들어가지 않는 호출이 돌려준 storage 참조
                     case["engine_check"] = ({"status": "yul_unsupported", "kind": yu.kind, "first": F.short_exc(e)[:200]}
                                             if yu is not None else
+                                            {"status": "skipped_call_storage_ref", "why": sr.why, "first": F.short_exc(e)[:200]}
+                                            if sr is not None else
                                             {"status": "engine_error", "first": F.short_exc(e)[:200]})
                 crow, valid = _finish(case)
                 print(json.dumps({"case": case, "crow": crow, "valid": valid, "file": fname}, ensure_ascii=False), flush=True)
