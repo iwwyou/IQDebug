@@ -30,7 +30,9 @@ import time
 import make_cases as MC
 import z3_ast as Z3A
 
-VERSION = "d2-b.22"  # d2-b.22 (2026-12-25, LOG_impl I-2026-12-24-218 이어서 138 — 검증 세션 요청, baseline B-379 출처 결함): v23 사본 판.
+VERSION = "d2-b.23"  # d2-b.23 (2026-12-26, baseline B-2026-12-15-449 — v24 통째, DECISIONS D2-73·C-51·27-70·27-71): 외부 반환 행 = 이름 하나 = 자리 목록(sites·site_named·call.canonical/sig/selector/tail/returns),
+#   실행 환경 행(env)·같은 호출 값 맞추기(ext_same_call_unified)·storage 참조 파라미터 가리킬 곳 고르지 않음(27-70 — 값·빈칸 행 없음, 대상 자신의 것이면 unsupported storage_param_unbound, 27-72) — make_cases.Builder·gen_cases 가 한다. v23 엔진 칸(unnamed)은 받지 않는다.
+# d2-b.22 (2026-12-25, LOG_impl I-2026-12-24-218 이어서 138 — 검증 세션 요청, baseline B-379 출처 결함): v23 사본 판.
 #   index 식 `k ± c` 의 offset(④ D-3, 이어서 95): 미리 정한 값 = index 가 0 이상인 가장 작은 값, 길이 밖 판정과 arrays 행에 offset·index,
 #   엔진 칸 키의 index 식으로 길이 밖 찾기(conflicts 의 source slot_key — 값은 고르지 않음). Builder 에 walk 를 넘김(SLOT_START_NAME_DESIGN 3-6).
 #   같은 소스에서 d2-b.21 과 다른 케이스가 나올 수 있다.

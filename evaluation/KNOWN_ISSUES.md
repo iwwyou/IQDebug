@@ -30,6 +30,7 @@
 - **I87 unchecked 의 넘침**: `unchecked { x = a * 3; }` 이 넘으면 감아 돈 값이 아니라 모름. 상한 130(unchecked 가 있는 함수). 사용자가 한계로 정함, 2026-12-19(D2-48).
 - **I85 정해진 상수**: `type(I).interfaceId` 가 모름. 상한 17(`type(…)` 를 쓰는 함수, 2,503 기준). `bytes("").length` 도 모름(소스 글자로 0). 사용자가 한계로 정함, 2026-12-19(D2-48).
 - **I37 담아 둔 값을 열쇠로**: `cur = delegates[d]; delegates[d] = e; … checkpoints[cur]` 에서 cur 가 시작할 때의 `delegates[d]` 인 줄 모르고 칸을 비운다(partial). 27 함수, 38 칸(검증 세션이 셈), 이 꼴은 14. 화면에서는 사용자가 열쇠를 직접 더할 수 있다. v21 에서 뺌.
+- **I133 함수 타입 지역 가림**: 함수 타입 지역이 같은 이름의 컨트랙트 함수를 가리면 칸 도출만 그 함수에 들어가 해석이 읽지 않는 칸이 남는다(건전 — 남는 칸). 미수정.
 
 ### 3. 오류로 멈추는 것 (조용히 틀리지 않는다. 실험 함수 0)
 - **I117·I111 `push()` 가 돌려주는 칸에 바로 쓰기**: `ps.push().n = 1;`. v21 에서 뺌.
@@ -46,12 +47,15 @@
 - **I112 닿지 않는 자리의 글**: 늘 되돌리는 문장 뒤에서 `msg.data` 는 None, 다른 칸은 옛 값으로 보인다. 수는 세지 않음. v21 에서 뺌.
 - **I113 모양이 같은 칸의 주인**: `votes[a]` 와 `votes[b]` 가 있을 때 더한 열쇠가 두 칸 아래에 모두 보이고, 기록은 첫 칸의 것으로 적는다. 기록의 빈칸 1,564 가운데 216 쯤과, 거꾸로 37 칸(검증 세션이 셈). v21 에서 뺌. 생성기 자리(많아야 48 함수)는 고치지 않기로 함.
 - **해석 전에 건 breakpoint**(I108 을 고쳐도 남는 것): 해석하기 전에는 modifier 가 펼쳐지지 않아, 해석 뒤에 설 수 없게 되는 본문의 줄에도 breakpoint 를 걸 수 있다. 해석 뒤에 Continue 는 멈추지 않는데 표시는 보통의 breakpoint 그대로이고 까닭을 말하지 않는다(`isLineUnreachable` 은 설 수 있는 지점이 있는 줄만 본다). modifier 의 반복문 안에 `_` 가 있을 때만 생기고 데이터셋의 modifier 180 에 0. 2026-12-20 코드로 봄, 기록만.
+- **I135 `symbolic_new_<id()>` 글**: `new bytes(n)` 꼴의 상태 글에 프로세스마다 다른 객체 id 가 나간다. 값·칸은 같다(견줄 때 이름 꼴로 지움).
 
 ### 5. 따로 정한 것
 - **I77 편집**: 한 번에 여러 곳을 고치면 조용히 틀릴 수 있다. 대상이 아닌 함수(대상이 부르는 함수 등)의 문장은 하나만 지우거나 고쳐도 조용히 틀린다(2026-12-21 추가). 실험은 편집을 쓰지 않아 0. **틀린 값이 나오는 것이므로** 도구를 공개하거나 시연하기 전에 반드시 고친다. 사용자가 실험 뒤로 미룸, 2026-12-18(D-24).
 - **I45 느린 반복문**: 노드마다 상태를 통째로 복사한다. 30 초를 넘는 함수 25(검증 세션이 셈). 설계상의 비용으로 둠, 2026-12-12(C-22), 2026-12-20 다시 확인("이건 안하기로 한거 아니었나?"). 값은 맞다.
 - **I121 생성기의 컴파일러 폴더**(엔진이 아니라 입력 생성기, 2026-12-21 검증 세션 발견): `evaluation/Dataset/storage_paths.py` 는 `IQDEBUG_SOLC_DIR` 을 보지 않고 자기 폴더의 `evaluation/solc` 만 본다. 저장소를 복사해 컴파일러 없이 생성기를 돌리면 그 타깃은 멈추지 않고 `layout_error` 로 지나가며 입력이 달라진다(검증 세션의 사본에서 144 개). 본 폴더에는 컴파일러가 다 있어 실험 입력과 무관하다. 전체 기록을 앞두고 있어 고치지 않았다. 고칠 때: 환경 변수를 먼저 보고, 컴파일러가 없으면 멈춘다.
 - **I122 지역 struct 를 거친 외부 호출의 반환값 칸이 빠진다**(2026-12-22 기록, 검증 세션이 slot 규칙 대조에서 발견, 7 함수, 850 에는 없음): 받는 쪽이 지역 memory struct 의 멤버인 인터페이스 호출에서 IReturn 칸이 생기지 않는다(반환값을 읽어도 ⊤). v23 에서 고친다(사용자 결정 2026-12-22 "아 그래 너가 제안한대로 하는게 더 낫겠다.", DECISIONS D2-55). 아래 절 I122.
+- **I136 넘치는 시프트·unchecked 감기**: 모름(⊤)으로 두고 감기는 상수식의 칸 이름은 접지 않는다 — 한계(DECISIONS D2 절 69).
+- **I140 대상 함수 자신의 storage 참조 파라미터**: 그 파라미터를 쓰는 함수는 해석 전에 멈춘다(StorageParamUnbound) — 지원 범위 밖(DECISIONS 27-73).
 
 ### 6. 데이터셋에 없는 한계 (2026-12-25, 사용자 결정 — 한계는 데이터셋 있음/없음으로 나눔, v24 뒤 재정리 때 이쪽으로 모은다)
 - **I129 컨테이너를 고르는 삼항 바탕 뒤의 상태를 바꾸는 호출**(검증 §138–§141 의 C1): `a = (n > 5 ? m : mv)[inc()]` 에서 해석기가 조건을 호출 뒤의 값으로 센다(forge a = 2, 해석기 1). 칸 이름은 맞다. 데이터셋 고유 775 파일에 0 건. 학위논문에서 고친다. 아래 절 I129.
@@ -697,21 +701,6 @@ DECISIONS 57(사용자 "문자열은 고치자")은 문자열 리터럴 열쇠�
 셈의 한계: sweep 행에는 읽는 칸만 있다. 한 함수 안에서 한쪽 글로 쓰고 다른 글로 읽는 꼴은 칸이 하나만 생겨 이 셈에 잡히지 않는다.
 처리: 검증 세션 67 절("0 이면 KNOWN_ISSUES 에 적고 둡니다")에 따라 기록만 한다. 실험 데이터에서 이 꼴이 나오면 그때 다시 본다.
 
-## I127. 이름 없는 외부 반환값 지점에는 입력 칸이 없다 — 설계 3 절 3 의 (+) 상수 항목을 만들지 않음 (2026-12-24) — 한계(사용자 결정)
-
-설계(SLOT_START_NAME_DESIGN 3 절 3)는 이름 없는 외부 반환값 지점(받는 쪽·인자 가운데 시작 식 하나로 적을 수 없는 자리가 있는 호출, 틀 `oracle.getPrice(<?>)`)에도 사용자가 상수만 넣은 항목(`oracle.getPrice(0xA1)`)을 더해, 실행 때 그 자리의 값이 항목의 상수와 같으면 그 값을 쓰게 했다(구체 키 칸 I33 과 같은 규칙). v23 구현은 그 항목을 만들지 않는다. 이름 없는 지점은 화면에 `DebugSlot(kind="IReturn", unnamed=True, key=틀)` 로만 보이고 입력 칸이 없다. 실행은 그 지점의 반환값을 모름(⊤)으로 둔다. 이름 없는 칸에 값을 넣으면 오류(Diagnostic)로 거부한다(LOG_impl I-218 이어서 101).
-
-사용자 결정(2026-12-24, 검증 세션 전달 — VERIFY_I 74·75 절): "응 그렇게 숫자랑 까닭 적고 한계로 하자". 처리: 한계. 설계 메모는 `IQDebug_w23_aux/PLUS_ITEM_DESIGN.md` 에 남긴다(구현하지 않음 — 7 절에 검증 조건 셋).
-
-규모(선정 2,653 함수, 사본 v23 의 A 묶음 판 sweep `IQDebug_w23_aux/sweep3/out_A`, 셈 `IQDebug_w23_aux/sweep3/count_unnamed.py`, 출력 `sweep3/unnamed_A.txt` — 엔진 없이 sweep 행만 읽음):
-- 이름 없는 IReturn 칸이 있는 함수 139 / 2,653.
-- 이름 없는 IReturn 칸 391 / 모든 IReturn 칸 1,528.
-- 호출 자리로 세면(함수마다 호출 글로 묶고 그 글의 자리 수 ireturnSites 를 더함 — 칸이 글로 묶이는 방식에 덜 기댐): 이름 없는 자리 322 / 모든 IReturn 자리 1,167(호출 글로는 280 / 1,106).
-- 까닭(이름 없는 자리/꼴, 칸 수 — 칸 하나에 까닭이 여럿이면 각각 셈, 합 445): 받는 쪽이 ★(시작 식으로 적을 수 없는 값) 180, 첫 인자가 ★ 126, 반복마다 바뀜(받는 쪽 43·인자 46) 89, 시작 식이 둘 이상(받는 쪽 41·인자 9) 50. 까닭별 함수 수는 받는 쪽 ★ 90, 첫 인자 ★ 46, 반복(받는 쪽 25·첫 인자 25 등), 둘 이상(받는 쪽 23 등).
-- 섞인 호출 글(같은 칸에 다른 틀) 0.
-
-이 수는 ⑥ 의 마지막 엔진으로 다시 센다(DECISIONS 65 와 같은 뜻). (라) 넓힘(내부 함수가 돌려준 memory 를 따라감)과 파일 수준 struct·enum 고침(LOG_impl I-218 이어서 114)은 ★ 를 이름으로 바꾸기만 하므로 이름 없는 호출 자리 수는 늘지 않는 쪽이다. 그러나 이름 없는 칸 수는 늘 수도 있다 — 칸은 호출 글로 묶이므로, 한 틀의 자리 가운데 일부가 이름(인자 등)을 더 얻으면 이름 없는 칸 하나가 둘로 갈린다(FlashLoanLogic.executeFlashLoan 의 balanceOf 꼴, 이어서 113). 그래서 칸 수와 호출 자리 수를 함께 낸다.
-
 ## I128. 자유 함수(파일 수준 function)와 파일 수준 `using … for … global` 은 분석이 명시적으로 멈춘다 (2026-12-24, 검증 77 절 같은 뿌리 물음에서 확인) — 명시적 미지원, 실험 뒤 고침(사용자 결정)
 
 지금 동작: 소스에 자유 함수(`function addOne(uint256 v) pure returns (uint256) { … }` 처럼 컨트랙트 밖의 함수)나 파일 수준 `using L for T global;` 이 있으면 줄 문맥 판정(`Analyzer/ContractAnalyzer.py` — 감싸는 컨트랙트를 찾지 못함)에서 `ValueError: Contract context not found` 로 멈추고, 파일 전체의 분석이 `IncrementalSurgeryError` 로 반영되지 않는다. 조용히 넘어가거나 틀린 칸을 내지 않는다. 시험 `temp/test_file_level.py` [멈춤] 두 줄(사본 v23, LOG_impl I-218 이어서 116)이 이 동작을 고정한다.
@@ -757,7 +746,84 @@ random_cmp 의 넷: hk2001 13·37, hk2002 18, hk3 15(`{ls[..] | ls[..]}.xs` 꼴�
 
 데이터셋: 이 문구가 나온 선정 함수 0·케이스 0 — baseline 세션 셈(LOG_baseline B-2026-12-15-441, `runlogs/B-2026-12-15-441/count_i130.py` 5f45e72044d5, 출력 count_i130.out 06bc4b635d9a). v23 케이스(baselines/full_v23/cases, 2,653)의 engine_check 는 ok 2,393·yul_unsupported 259·diagnostic_error 1(다른 글)·engine_error 0 이고, full_v23 폴더 전체 grep 도 0 파일. 한계: 함수마다 기준 입력 한 벌만 해석한 결과라 v24 케이스에서 다시 센다. 처리: 데이터셋에 없는 한계(사용자 방침 2026-12-25 — 논문은 "구현 오류가 있을 수 있음" 한 문장, 학위논문에서 고침). 위 요약 6 절에 올림.
 
+## I133. 함수 타입 지역이 같은 이름의 컨트랙트 함수를 가리면 칸 도출만 그 함수에 들어간다 (2026-12-25, B-388 정정 중 확인) — 미수정, 남는 칸(건전)
+
+`function(uint256) internal view returns (uint256) h = k2; r = h(x);` 에서 해석기는 env 의 함수 타입 `h` 로 함수 변수 호출(요약, Evaluation)을 하고,
+칸 도출은 이름으로 컨트랙트 함수 `h` 를 찾아(engine_api `candidates` — 지역 이름을 보지 않음) 그 본문을 걷는다. 그래서 해석이 읽지 않는 칸 `m[x]` 가
+남는다(탐침 `IQDebug_w23_aux/pending/fnvar/probe_fv_main.txt`, `m[x]`=7 을 넣어도 r = ⊤). 건전하다(남는 칸). 안: 이름 호출에서 그 자리에 보이는
+선언(`_vis`·`_scoped_env`)의 그 이름이 함수 타입이면 함수 변수 호출로 본다. forge 기대값 `pending/fnvar/forge_fv` 3/3.
+
+## I135. 상태 글에 프로세스마다 다른 `symbolic_new_<id()>` 가 나간다 (2026-12-25, runVd 견줌에서) — 값은 같음, 기록만
+
+`bytes memory buffer = new bytes(n)` 꼴의 상태 글에 파이썬 객체 id 가 그대로 들어가 같은 입력도 프로세스마다 글이 다르다(Strings.toHexString 등). 값·칸은 같다.
+견줄 때는 이름 꼴로 지운다(shift_count v4e, test_determinism 정규화 — I-2026-12-14-127 의 (s) 꼴).
+
+## I136. 넘치는 `<<` 와 unchecked 산술의 감기를 모름(⊤)으로 두고, 감기는 상수식의 칸 이름은 접지 않는다 (2026-12-25) — 한계(사용자 결정 "3번은 한계로 두자", DECISIONS D2 절 69)
+
+해석기(Domain/Interval)는 넘치는 시프트·unchecked 의 넘치는 덧셈·곱셈을 감은 값이 아니라 ⊤ 로 둔다(I87 과 같은 뿌리). 칸 이름 접기(Utils/ConstFold)는 감기는 결과를
+접지 않아 `uint8 t = 255; unchecked { t += 1; } g[t]` 의 칸 이름이 `g[255 + 1]` 이다(실제로 읽는 칸 g[0], 해석은 g 전체 — 넣은 값이 결과에 닿지 않는 칸, SLOT_RULES 11.1 (가)).
+수치(runVe, LOG_impl 이어서 154): 넘치는 `<<` 가 닿는 evaluate 함수 19·자리 18, 감아도 evaluate 결과가 바뀌는 함수 0, analyze 상수 1(SafeMathInt `MIN_INT256 = int256(1) << 255`),
+감기 이름 꼴의 데이터셋 함수 0. 까닭: 구간 하나로는 경계에 걸친 감기를 담을 수 없고, 값 하나·통째 넘침만 감는 것은 구현하지 않는다. 고칠 안은
+`IQDebug_w23_aux/probe_wrap/FIX_PLAN.md`(해석기 감기와 이름 접기를 함께).
+
+## I140. 대상 함수 자신의 storage 참조 파라미터를 쓰는 함수는 해석하지 않는다 (2026-12-26) — 지원 범위 밖(사용자 결정, DECISIONS 27-73)
+
+사용자 결정(2026-12-26, "응 그렇게 미지원으로 하고 회귀에 같이 넣자"): 대상 함수 자신의 storage 참조 파라미터를 거치는 접근(읽기·쓰기·다른 함수에 넘기기)이 하나라도 있으면 입력과 상관없이 해석 전에 멈춘다(`StorageParamUnbound`).
+그 참조가 가리키는 상태변수는 소스만으로 정해지지 않는다(같은 함수가 여러 자리에서 불림). 라이브러리 대상도 같다(27-20). 쓰지 않는 storage 파라미터와 대상이 부른 함수의 storage 파라미터(인자로 묶임)는 지원한다.
+생성기는 unsupported 사유 `storage_param_unbound` 로 센다. 어디든 가리킬 수 있음(may-alias)으로 해석하는 길은 학위논문(27-20 과 함께). 규모(DECISIONS 27-72 의 셈 — 엔진 없이 AST, 선정 2,653 함수, runlogs/B-2026-12-15-449/count_sparam.py): 이 파라미터에 접근이 있는 함수는 라이브러리 안 107·밖 7 이다. 라이브러리 안 107 은 v23 에서 이미 unsupported 이고, 새로 unsupported 가 되는 것은 4 함수다. 850 묶음 안은 0 이다.
+확인: `temp/test_storage_param_unbound.py`, `temp/test_param_dyn_array.py` 「P7」·「P8」, `temp/test_zero_init.py` t1–t4. 설계·규칙: SLOT_RULES 7.5, DEBUG_SLOTS 7, SEMANTICS_LOCATIONS 3.2.
+
 ## 해결됨
+
+### I139. 조건 모으기가 `#k` 칸 키가 든 조건 글을 식으로 다시 읽다 구문 오류가 나고, 부르는 자리가 그것을 삼켜 조건이 빠진다 (2026-12-26, 구현 세션이 w24 sweep 비교에서 발견) — ✅ 2026-12-26 해결(v24, engine_api 22ea7f706835 → 7aa5e293dccc — engine_api 는 엔진 지문 밖이라 지문은 그대로)
+
+증상: v24 사본 sweep 에서 앞 판(본 폴더 v23)에 있던 조건 원자 44 개(40 함수)가 `entry_conditions()` 에서 말없이 빠졌다.
+뿌리: 조건 옮기기(`_v23_cond`, DECISIONS 55)가 Γ 로 옮긴 조건 글의 조회 자리표시를 칸 키로 바꾼 뒤(StartFlow.untok) 그 글을 `parse_expression_text` 로 다시 읽었다. 같은 글의 이름 없는 조회가 둘 이상이면 칸 키가 `<글>#k`(IRETURN_WHOLE_DESIGN 2.3·2.4)라 렉서가 `#` 를 읽지 못해 GrammarGapError → ValueError 가 났고, `collect_conditions` 를 부르는 자리의 `except Exception: pass` 가 그것을 삼켜 그 노드의 조건이 통째로 빠졌다. 본 폴더 v23 엔진은 같은 노드에서 옛 번역(gamma 없음)을 써서 이 예외가 0 이다 — v23 케이스는 영향 없음.
+확인: 조건 모으기에 닿은 예외를 2,653 함수에서 셈(sys.settrace) — v24 44(모두 parse_expression_text, `_v23_cond` 를 부르는 줄), v23 0, 빠진 조건 44 = 예외 44(LOG_impl 이어서 196).
+**고친 것(검증 승인 2026-12-26, LOG_impl 이어서 196·197).** 바뀐 파일은 `engine_api.py` 하나(코어 아님). (1) 조회 자리표시(이름 있는 자리·없는 자리 모두)를 칸 키 글로 다시 읽지 않는다 — 내부 잎 식별자로 파싱한 뒤 대상 틀의 이름 표로 칸 키에 옮겨, 원자 라벨·gamma·text 가 칸 키와 글자까지 같다(IRETURN_WHOLE_DESIGN 2.3-3 구현 메모). (2) 부르는 자리는 예외를 삼키지 않고 `EngineSession.entry_condition_errors()` 에 `[{fn, line, kind, depth, exc, msg}]` 로 남긴다 — 빈 목록이어야 한다(생성기 쪽 뜻은 CASE_SCHEMA (8)). (3) 칸 도출 출구 불변식이 조건 기록의 모든 필드를 보고, 그 도출에서 쓴 잎 이름이 남아도 멈춘다.
+확인: `temp/test_cond_site_keys.py`(고치기 전 원자 빠짐 재현, 고친 뒤 41 단언 통과 — 같은 글 두 자리 `#1`·`#2`, 이름 있는 자리와 섞임, 선택자 칸, 펼친 칸, 받는 쪽 형변환, 잎 이름이 소스 이름과 겹치는 꼴, 되돌리기를 끈 누출). v24 2,653 함수 — 예외 0·기록 0·칸 같음·원자 19,560 → 19,604(빠졌던 44 모두 돌아옴)·그 밖의 차이는 19 함수 글의 쉼표 뒤 빈칸(칸 키 글 꼴)뿐(이어서 197). 저장된 5,553 함수 놓침 0·넓어짐 0(이어서 198).
+
+### I127. 이름 없는 외부 반환값 지점에는 입력 칸이 없다 — 설계 3 절 3 의 (+) 상수 항목을 만들지 않음 (2026-12-24) — 한계(사용자 결정) → ✅ 2026-12-27 해결(v24 적용, 엔진 지문 6c6fa0ab9902 → 9ba6f6bb117c)
+
+설계(SLOT_START_NAME_DESIGN 3 절 3)는 이름 없는 외부 반환값 지점(받는 쪽·인자 가운데 시작 식 하나로 적을 수 없는 자리가 있는 호출, 틀 `oracle.getPrice(<?>)`)에도 사용자가 상수만 넣은 항목(`oracle.getPrice(0xA1)`)을 더해, 실행 때 그 자리의 값이 항목의 상수와 같으면 그 값을 쓰게 했다(구체 키 칸 I33 과 같은 규칙). v23 구현은 그 항목을 만들지 않는다. 이름 없는 지점은 화면에 `DebugSlot(kind="IReturn", unnamed=True, key=틀)` 로만 보이고 입력 칸이 없다. 실행은 그 지점의 반환값을 모름(⊤)으로 둔다. 이름 없는 칸에 값을 넣으면 오류(Diagnostic)로 거부한다(LOG_impl I-218 이어서 101).
+
+사용자 결정(2026-12-24, 검증 세션 전달 — VERIFY_I 74·75 절): "응 그렇게 숫자랑 까닭 적고 한계로 하자". 처리: 한계. 설계 메모는 `IQDebug_w23_aux/PLUS_ITEM_DESIGN.md` 에 남긴다(구현하지 않음 — 7 절에 검증 조건 셋).
+
+규모(선정 2,653 함수, 사본 v23 의 A 묶음 판 sweep `IQDebug_w23_aux/sweep3/out_A`, 셈 `IQDebug_w23_aux/sweep3/count_unnamed.py`, 출력 `sweep3/unnamed_A.txt` — 엔진 없이 sweep 행만 읽음):
+- 이름 없는 IReturn 칸이 있는 함수 139 / 2,653.
+- 이름 없는 IReturn 칸 391 / 모든 IReturn 칸 1,528.
+- 호출 자리로 세면(함수마다 호출 글로 묶고 그 글의 자리 수 ireturnSites 를 더함 — 칸이 글로 묶이는 방식에 덜 기댐): 이름 없는 자리 322 / 모든 IReturn 자리 1,167(호출 글로는 280 / 1,106).
+- 까닭(이름 없는 자리/꼴, 칸 수 — 칸 하나에 까닭이 여럿이면 각각 셈, 합 445): 받는 쪽이 ★(시작 식으로 적을 수 없는 값) 180, 첫 인자가 ★ 126, 반복마다 바뀜(받는 쪽 43·인자 46) 89, 시작 식이 둘 이상(받는 쪽 41·인자 9) 50. 까닭별 함수 수는 받는 쪽 ★ 90, 첫 인자 ★ 46, 반복(받는 쪽 25·첫 인자 25 등), 둘 이상(받는 쪽 23 등).
+- 섞인 호출 글(같은 칸에 다른 틀) 0.
+
+이 수는 ⑥ 의 마지막 엔진으로 다시 센다(DECISIONS 65 와 같은 뜻). (라) 넓힘(내부 함수가 돌려준 memory 를 따라감)과 파일 수준 struct·enum 고침(LOG_impl I-218 이어서 114)은 ★ 를 이름으로 바꾸기만 하므로 이름 없는 호출 자리 수는 늘지 않는 쪽이다. 그러나 이름 없는 칸 수는 늘 수도 있다 — 칸은 호출 글로 묶이므로, 한 틀의 자리 가운데 일부가 이름(인자 등)을 더 얻으면 이름 없는 칸 하나가 둘로 갈린다(FlashLoanLogic.executeFlashLoan 의 balanceOf 꼴, 이어서 113). 그래서 칸 수와 호출 자리 수를 함께 낸다.
+
+**고친 것(v24, 사용자 결정 2026-12-26 "응 모두 제안한대로", VERIFY_I §162).** 이름 없는 지점도 소스 자리마다 `글#k` 칸이 값을 받는다. 입력 거부를 지웠다. 바뀐 파일은 `Analyzer/StartFlow.py`·`engine_api.py`(코어 아님). 확인: `temp/test_ireturn_whole.py` T5–T8, `test_unnamed_expand`. 규모는 w24 sweep 비교의 ②(새 `#k` 칸 수 — LOG_impl 이어서 195: IReturn 이름 없음 301 → 0)로 다시 셌다.
+
+### I134. 가리는 선언의 초기화식이 바깥 이름이 아니라 새 바인딩을 읽었다 — ✅ 2026-12-25(사용자 결정 "응 그렇게 고치고…") (DECISIONS D2 절 70)
+해석기 `_interpret_var_decl` 이 새 바인딩을 먼저 넣어 enum 은 첫 멤버(`St st = st;` → A, forge C), 튜플 선언 `(uint a, uint b) = (b, a)` 는 (0, 0)(forge (2, 1)),
+storage 는 명시 멈춤이었다(값 타입은 ⊤). 이제 초기화식을 새 바인딩 전에 한 번 계산하고(storage 는 바깥 환경에서 bind_ref), 튜플 선언은 가리는 이름이 있으면
+숨은 임시(`a<1E>tupN`)로 받은 뒤 이름마다 가리는 선언으로 옮긴다(오른쪽은 한 번). 칸 도출(StartFlow)은 가림 뿌리의 범위를 문장 뒤부터로 옮겼다.
+숨은 임시는 화면에 나가지 않는다(대상 상태 글은 0x1E 이름을 빼고, callee 상태 글도 `<1E>tup` 을 뺀다 — 고치기 전엔 callee 화면에 `?` 이름으로 보였다).
+초기식 안의 상태를 바꾸는 호출은 한 번(forge 대조). 회귀: `temp/test_shadow_init.py`(SH.sol 13 꼴, forge `IQDebug_w23_aux/pending/shadow_init/forge_sh` 3/3).
+데이터셋: 칸 표에서 VestingVault.addGrantAndDelegate 의 `_delegatee` 칸이 새로 생김(A4). random_cmp 묶음에는 가리는 선언이 0 이라 이 고침을 지나지 않는다(solc 2519 셈, 그물 12/12).
+
+### I132. 상태 깃발 뒤에 강하게 쓴 자리도 ★ 를 받았다 — ✅ 2026-12-25 (DECISIONS D2 절 68)
+Γ 깃발(`all_state_top`)이 그 뒤의 강한 쓰기에도 read 에서 ★ 를 붙였다. Γ `fresh`·`hcount` 로 고치고 memo(_pkey·_apply)에 넣었다. 회귀: `temp/test_havoc_fresh.py`,
+`test_startflow_determinism` [C].
+
+### I131. Yul 대입·let 을 해석하지 않는 Yul 로 보아 상태 전체에 ★ 를 더했다 — ✅ 2026-12-25 (DECISIONS 27-69)
+`x := e`·`let x := e` 가 `_is_yul` 에 걸려 havoc 였다(SLOT_RULES 2.10 과 어긋남 — PoolConfigurator initialize 의 modifier `isConstructor()` 안 extcodesize).
+이제 안쪽만 지나간다. 회귀: `temp/test_yul_cast.py`.
+
+### I138. 값 자리의 형변환·단항 안에 호출이 있으면 칸 이름이 ★ 였다 — ✅ 2026-12-25 (merge7 초안 번호 I130 — 본 폴더 I130 은 다른 주제, merge9/KNOWN_ISSUES_NUMBERING.md)
+StartFlow `ex` 에 형변환·단항 갈래가 없어 일반 갈래가 ★ 를 냈다(PoolConfigurator `IACLManager aclManager = IACLManager(_addressesProvider.getACLManager())` →
+`<?>.isPoolAdmin(msg.sender)` 등 55 함수). 회귀: `temp/test_yul_cast.py`.
+
+### I137. 입력 열쇠의 멤버 이름·문자열 리터럴 글을 이름으로 셌다 — ✅ 2026-12-25 (merge7 초안 번호 I129 — 본 폴더 I129 는 다른 주제)
+engine_api `_idents_in` 이 `.` 뒤 멤버를 이름으로 세어 멤버가 지역과 같으면 진입 시점 키를 거부했다(c16 Consideration.validate `_nonces[orders[0].parameters.offerer]`,
+Vesting `entryIdsByRecipient[entry.recipient][0..2]`). `_name_spans` 하나로 모았다(숫자에 붙은 글자·문자열 리터럴 안·멤버는 이름 아님) — `_idents_in`·`_rename_all`·
+위치 index 검사가 같이 쓴다. intent 진입 값(`bal[cfg.owner]`)도 칸이 생긴다. 회귀: `temp/test_member_key_names.py`.
 
 ### I120. 같은 함수를 다시 부르면 이름 있는 반환 변수가 0 이 아니라 앞 호출의 값에서 시작한다 — unsound (2026-12-20, baseline 세션 발견, 검증 세션이 엔진으로 확인) — ✅ 2026-12-21 해결(v22 적용, 엔진 지문 fa6316e1b52a → dc51da0146be)
 

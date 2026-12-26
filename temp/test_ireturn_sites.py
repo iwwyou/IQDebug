@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 """(v23 IReturn, 2026-12-23 검증 요청 — VERIFY_I-2026-12-22-218 13 절) 외부 호출 지점의 꼴 행렬.
+(2026-12-26 통째 고침 — 사용자 결정 "응 모두 제안한대로", IQDebug_w23_aux/IRETURN_WHOLE_DESIGN.md·IRETURN_NAME_DEFECT.md 2 판, LOG_impl I-218 이어서 181–)
+기대 바뀜 셋: (가) 받는 쪽 캐스트 `I(a)` 는 칸 글에서 지운다 — 키 `a.m(…)`(호출의 정체 = 받는 주소·서명·인자). (나) 이름 없는 지점(반복 조건의 삼항
+받는 쪽, fl)은 자리 번호 이름 `글#1`(호출식의 정규 글 + 자리 번호, DebugSlot.siteNamed — 이어서 186)이고 표 키도 그 글이며 값을 받는다(I127 해결). (다) 8 의 모든 칸 입력에 자리 번호 칸도 넣는다.
 
 칸 도출(StartFlow.ireturn_table)과 해석기가 "IReturn 지점인가" 를 따로 정하므로, 두 판정이 모든 꼴에서 같은지 본다.
 축: 받는 쪽 6(상태변수·캐스트·내부 함수 반환·struct 멤버·배열 원소·삼항) × 옵션 2 × 이름 붙인 인자 2 × 멤버 이름 11(m 과 주소 내장 이름과
@@ -54,13 +57,9 @@ def all_inputs(slots):
     """8. 이름 있는 칸마다 값 — IReturn 은 5(값 하나), 그 밖은 종류대로. varMode = False 칸: 열쇠에 IReturn 이 들면 그 값으로 구체 키, 아니면 뺀다."""
     out, skipped, irv = {}, 0, {}
     for d in slots:
-        if getattr(d, "unnamed", False):
-            continue
         if d.kind == "IReturn" and getattr(d, "valueKind", None) == "interval":
             irv[getattr(d, "ireturnCall", None) or d.key] = "5"
     for d in slots:
-        if getattr(d, "unnamed", False):
-            continue
         vk = getattr(d, "valueKind", None)
         v = (_iv(5) if d.kind == "IReturn" else _iv(3)) if vk == "interval" else {"t": "bool", "v": "true"} if vk == "bool" else \
             {"t": "address", "id": "0xA1"} if vk == "address" else None
@@ -120,8 +119,8 @@ def recv_name(r, k, pos):
     다만 반복 조건 자리에서는 본문이 y 를 바꾸므로 바퀴마다 받는 쪽이 달라 이름이 없다(None = 이름 없는 지점)."""
     if r == "tern":
         return None if pos == "loop" else "(y > 0 ? t%s : u%s)" % (k, k)
-    return {"sv": "t" + k, "cast": "I%s(a)" % k, "getter": "t" + k, "struct": "s%s.t" % k, "elem": "ar%s[1]" % k,
-            "loc": "t" + k, "par": "p" + k, "nret": "t" + k, "sptr": "s%s.t" % k, "cloc": "t" + k}[r]
+    return {"sv": "t" + k, "cast": "a", "getter": "t" + k, "struct": "s%s.t" % k, "elem": "ar%s[1]" % k,
+            "loc": "t" + k, "par": "p" + k, "nret": "t" + k, "sptr": "s%s.t" % k, "cloc": "t" + k}[r]       # (통째 (가)) 캐스트를 지운 받는 주소
 
 
 def body_of(pos, k, call):
@@ -229,7 +228,7 @@ def run_group(group):
         fs = s._ca.contract_cfgs["C"].functions.get("f%d" % i)
         fc = next(iter(fs.values())) if isinstance(fs, dict) else fs
         unm = getattr(fc, "_v23_ireturn_unmatched", None)
-        irs = [(d.key, bool(getattr(d, "unnamed", False))) for d in (st.debug_slots if st is not None else []) if d.kind == "IReturn"]
+        irs = [(d.key, bool(getattr(d, "siteNamed", False))) for d in (st.debug_slots if st is not None else []) if d.kind == "IReturn"]
         sk = {d.key for d in (st.debug_slots if st is not None else [])}
         kv = kr = None                          # 7. 열쇠 자리 실행 — 셈(chk)을 읽은 뒤 다시 실행한다
         ie, skipvm = None, 0                    # 8. 모든 칸 입력
@@ -259,10 +258,12 @@ def run_group(group):
             want_slots = "unnamed"
         else:
             want_slots = [(c["key"], False)]
-        slots_ok = (len(irs) == 1 and irs[0][1]) if want_slots == "unnamed" else irs == want_slots
+        # (통째 (나)) 이름 없는 지점 = 자리 번호 칸 하나(siteNamed, `글#1` — 호출식의 정규 글 + 자리 번호), 표 키 = 그 글
+        slots_ok = (len(irs) == 1 and irs[0][1] and irs[0][0].endswith("#1")) if want_slots == "unnamed" else irs == want_slots
+        want_tkey = (irs[0][0] if irs else "칸 없음") if (want_slots == "unnamed") else c["key"]
         flags = {"exception": exc is not None, "table!=1": chk.get("table") != 1, "asked!=1": chk.get("asked") != 1,
                  "missing": bool(chk.get("missing")), "unasked": bool(chk.get("unasked")), "unseen": bool(chk.get("unseen")),
-                 "key": chk.get("keys") != [c["key"]],
+                 "key": chk.get("keys") != [want_tkey],
                  # (2026-12-23) 값 자리: 입력 없는 외부 호출의 결과는 선언 반환 타입의 모름(uint8 전체) — 주소 내장으로 읽으면 다른 값
                  "value": c["pos"] == "assign" and exc is None and yv != U8,
                  # (2026-12-23 검증 ① 조건 (1)) 열쇠 자리: view 결과는 이름 있는 칸 mp[키], 비-view 결과는 이름이 없어 전체 칸 mp(고침 7)
@@ -417,19 +418,22 @@ def loop_args():
         with contextlib.redirect_stdout(io.StringIO()):
             st = s.structure(contract="C", func=fn)
             ev = s.evaluate({}, contract="C", func=fn)
-        out[fn] = ([(d.key, d.kind, bool(getattr(d, "unnamed", False))) for d in st.debug_slots],
+        out[fn] = ([(d.key, d.kind, bool(getattr(d, "siteNamed", False))) for d in st.debug_slots],
                    getattr(s._ca.engine, "iq_check", None) or {},
                    [str(d.message)[:120] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"])
-    bad = [k for sl, _c, _e in out.values() for k, _kd, _u in sl if any(ch in k for ch in "\x00\x01\x02\x03")]
-    check("어느 칸 이름에도 내부 표시 글자(\\x00–\\x03)가 없다", not bad, bad)
+    bad = [k for sl, _c, _e in out.values() for k, _kd, _u in sl if any(ch in k for ch in "\x00\x01\x02\x03\x05")]
+    check("어느 칸 이름에도 내부 표시 글자(\\x00–\\x03, 2.3-3 자리표시 \\x05)가 없다", not bad, bad)
     sl, chk, errs = out["fl"]
     irs = [(k, u) for k, kd, u in sl if kd == "IReturn"]
-    check("fl: tV.m(list[i], 2) = 이름 없는 칸 하나, 틀 tV.m(<?>,2), 표 키 None, 셈 0",
-          irs == [("tV.m(<?>,2)", True)] and chk.get("keys") == [None] and not chk.get("missing") and not chk.get("unasked") and not errs,
+    check("fl: tV.m(list[i], 2) = 자리 번호 칸 하나 tV.m(list[i],2)#1(siteNamed, 소스 글#k), 표 키도 그 글, 셈 0",
+          irs == [("tV.m(list[i],2)#1", True)] and chk.get("keys") == ["tV.m(list[i],2)#1"] and not chk.get("missing") and not chk.get("unasked") and not errs,
           (irs, chk, errs))
     sl, chk, errs = out["fk"]
-    check("fk: 이름 없는 외부 반환을 열쇠로 읽으면 전체 칸 mp(이름 있는 mp[…] 칸 없음)",
-          ("mp", "StateVar", False) in sl and not any(k.startswith("mp[") for k, _kd, _u in sl) and not errs, (sl, errs))
+    # (2026-12-26 이어서 189) 설계 2.3-3·DECISIONS 9: 조회 결과가 mapping 열쇠로 흘러가면 선택자 칸 — 그 조회 자리의 칸 키(자리 번호 글#k)를 넣은 이름.
+    #   예전 기대(전체 칸 mp)는 2.3-3 이전 "이름 없는 지점" 규칙이었다.
+    mps = [(k, kd, u) for k, kd, u in sl if k == "mp" or k.startswith("mp[")]
+    check("fk: 자리 번호 조회 결과를 열쇠로 읽으면 선택자 칸 mp[tV.m(list[i],2)#1] 하나(전체 칸 mp 없음)와 자리 번호 IReturn 칸",
+          mps == [("mp[tV.m(list[i],2)#1]", "StateVar", False)] and ("tV.m(list[i],2)#1", "IReturn", True) in sl and not errs, (sl, errs))
     sl, chk, errs = out["f0"]
     check("f0: 반복 밖 tV.m(list[0], 2) 는 이름 있는 칸", ("tV.m(list[0],2)", "IReturn", False) in sl and not errs, (sl, errs))
 
@@ -485,7 +489,7 @@ def mod_params():
             st = s.structure(contract="C", func=fn)
             ev = s.evaluate({}, contract="C", func=fn)
         chk = getattr(s._ca.engine, "iq_check", None) or {}
-        irs = [(d.key, bool(getattr(d, "unnamed", False))) for d in st.debug_slots if d.kind == "IReturn"]
+        irs = [(d.key, bool(getattr(d, "siteNamed", False))) for d in st.debug_slots if d.kind == "IReturn"]
         errs = [str(d.message)[:120] for d in (ev.diagnostics or []) if getattr(d, "severity", "error") == "error"]
         ins, _sk = all_inputs(st.debug_slots)
         with contextlib.redirect_stdout(io.StringIO()):

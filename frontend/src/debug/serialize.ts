@@ -17,8 +17,6 @@ export function valueToText(v: RangeValue): string {
       const p = parseAddress(v.id)
       return p.kind === 'empty' ? '' : p.kind === 'ok' ? `symbolicAddress ${p.value.toString()}` : `symbolicAddress ${String(v.id).trim()}`
     }
-    case 'location':
-      return v.path // storage 파라미터 위치(엔진이 어노테이션이 아니라 진입 바인딩으로 쓴다)
     case 'enum':
       return v.v
     case 'bytes':
@@ -74,8 +72,6 @@ export function emptyValue(slot: DebugSlot): RangeValue {
       // (2026-12-15, I-147) 빈칸 = 미입력(⊤). 예전엔 id 0 = address(0) 으로 보였다.
       // (2026-12-16, I-155 안 B) 호출자 칸(GlobalVar msg.sender·tx.origin)은 미리 채운 값으로 시작한다 — withCallerDefaults 가 같은 값을 보낸다.
       return { t: 'address', id: callerPrefill(slot) ?? '' }
-    case 'location':
-      return { t: 'location', path: '' } // 비우면 별도 칸
     case 'enum':
       return { t: 'enum', v: '' } // 비우면 모름
     case 'bytes':

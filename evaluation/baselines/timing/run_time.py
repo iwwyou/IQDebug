@@ -224,7 +224,9 @@ def _machine(tv):
     except ValueError: hw = {"error": "읽지 못함"}
     sys.path.insert(0, str(EVAL.parent)); from Dependencies import registry
     return {**hw, "git_ceiling": os.environ.get("GIT_CEILING_DIRECTORIES"), "power_plan": run("powercfg", "/getactivescheme").split("(")[0].split(":")[-1].strip(), "free_gb": free_gb(), "tools": tv, "hardhat": json.loads((HERE.parent / "harness/work/node_modules/hardhat/package.json").read_text(encoding="utf-8"))["version"],
-            "python": sys.version.split()[0], "engine_fingerprint": registry.engine_fingerprint(), "commit": run("git", "-C", str(EVAL.parent), "rev-parse", "HEAD")}
+            "python": sys.version.split()[0], "engine_fingerprint": registry.engine_fingerprint(),
+            # (baseline B-2026-12-15-522, 검증 부탁 — LOG_impl 198) 엔진 지문(ENGINE_DIRS)에 engine_api.py 가 들지 않으므로 그 sha256 앞 12 자를 함께 적는다(run_iq.py 와 같은 이름)
+            "engine_api": hashlib.sha256((EVAL.parent / "engine_api.py").read_bytes()).hexdigest()[:12], "commit": run("git", "-C", str(EVAL.parent), "rev-parse", "HEAD")}
 
 
 def _iq(points, case, lap, end, width):

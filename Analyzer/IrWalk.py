@@ -209,3 +209,103 @@ def put(text: str, start: int, end: int, new: str) -> str:
     if rw in PREC and operand(new, rw, False) != new:
         return f"({new})"
     return new
+
+
+# ── 식을 글로 — 정규 렌더 (2026-12-26, LOG_impl I-2026-12-24-218 이어서 186, IRETURN_WHOLE_DESIGN 2.4 — 검증 회신 (가)) ─────────────
+#   이름 없는 interface 조회 칸의 이름 `글#k` 의 글. IR 에는 소스 글·소스 위치가 없으므로(Domain/IR.Expression) 식을 다시 글로 적는다.
+#   정규형(이 함수 하나가 정한다):
+#     - 괄호: 우선순위가 필요한 곳에만(칸 이름 글과 같은 operand·atom 규칙). 소스의 쓸데없는 괄호는 벗긴다.
+#     - 공백: 이항·대입 연산자 양쪽에 한 칸, 삼항 `c ? a : b`. 쉼표 뒤·대괄호·점·괄호 안에는 없다(칸 이름 `t.m(2,x)` 와 같다).
+#     - 리터럴: IR 의 글 그대로(str(literal)) — 칸 이름과 같다. visitor 가 이미 정규화한 것: 단위 리터럴은 10 진 값(`1 ether` → 1000000000000000000),
+#       리터럴만으로 된 상수식은 유리수로 접은 값, 16 진·지수 꼴(`0xff`·`1e18`)과 문자열(따옴표 포함)은 소스 글 그대로다. 그 밖의 상수식 접기는 하지 않는다.
+#     - 호출: `f(a,b)`, 이름 붙인 인자는 소스 차례대로 `f({b:x,a:2})`, 호출 옵션 `f{gas:g}(x)`.
+#     - 단항 `-x`·`!x`·`~x`·`++x`·`delete x`, 후위 `x++`, 형변환 `T(x)`, 튜플 `(a,b)`, 배열 리터럴 `[a,b]`, 슬라이스 `a[s:e]`, `new T`, `type(T)`.
+#     - 다루지 못하는 갈래는 `<?>` 로 적는다(sweep 비교가 그 수를 센다 — 0 이어야).
+#   생성기(solc AST)는 같은 규칙으로 같은 글을 내야 한다(baseline 에 규칙 글을 보냄).
+def _render_args(e) -> str:
+    args = [render(a) for a in (getattr(e, "arguments", None) or [])]
+    named = getattr(e, "named_arguments", None) or {}
+    if named:
+        args.append("{" + ",".join(f"{k}:{render(v)}" for k, v in named.items()) + "}")
+    return ",".join(args)
+
+
+def _render_type(t) -> str:
+    if t is None:
+        return "<?>"
+    if isinstance(t, str):
+        return t
+    for a in ("typeName", "userDefinedTypeName", "elementaryTypeName", "name"):
+        v = getattr(t, a, None)
+        if isinstance(v, str) and v:
+            base = v
+            break
+    else:
+        return "<?>"
+    if getattr(t, "typeCategory", None) == "array" or getattr(t, "arrayBaseType", None) is not None:
+        bt = getattr(t, "arrayBaseType", None)
+        inner = _render_type(bt) if bt is not None else base
+        ln = getattr(t, "arrayLength", None)
+        return f"{inner}[{'' if ln is None else ln}]"
+    return base
+
+
+def render(e) -> str:
+    """식 e 의 정규 글(위 머리말의 규칙). e 가 식이 아니면 str(e)."""
+    if not isinstance(e, Expression):
+        return "<?>" if e is None else str(e)
+    ctx = getattr(e, "context", None)
+    els = getattr(e, "elements", None)
+    if ctx in ("TupleExpressionContext", "ParenthesizedExpContext") and getattr(e, "base", None) is None:
+        if els is not None and len(els) == 1 and els[0] is not None:
+            return render(els[0])                              # 괄호 — 필요한 곳에서 다시 씌운다
+        return "(" + ",".join("" if x is None else render(x) for x in (els or [])) + ")"
+    if ctx == "InlineArrayExpressionContext":
+        return "[" + ",".join(render(x) for x in (els or [])) + "]"
+    if getattr(e, "literal", None) is not None:
+        return str(e.literal)
+    if ctx == OPTION:
+        opts = getattr(e, "options", None) or {}
+        return f"{atom(render(e.function))}{{" + ",".join(f"{k}:{render(v)}" for k, v in opts.items()) + "}"
+    if ctx == "NewExpContext":
+        return f"new {_render_type(getattr(e, 'typeName', None))}"
+    if getattr(e, "function", None) is not None:                 # 호출(TypeWrapUnwrap·payable 포함)
+        return f"{atom(render(e.function))}({_render_args(e)})"
+    if ctx == "TypeConversion" or (getattr(e, "typeName", None) is not None and getattr(e, "expression", None) is not None
+                                   and getattr(e, "operator", None) == "typecast"):
+        return f"{_render_type(e.typeName)}({render(e.expression)})"
+    if getattr(e, "identifier", None) is not None:
+        return str(e.identifier)
+    if ctx == "IndexRangeAccessContext":
+        s, t = getattr(e, "start_index", None), getattr(e, "end_index", None)
+        return f"{atom(render(e.base))}[{'' if s is None else render(s)}:{'' if t is None else render(t)}]"
+    b = getattr(e, "base", None)
+    if b is None and getattr(e, "member", None) is not None:
+        b = getattr(e, "expression", None)
+    if b is not None and getattr(e, "member", None) is not None:
+        return f"{atom(render(b))}.{e.member}"
+    if getattr(e, "base", None) is not None:                     # 색인(멤버는 위에서 돌아갔다)
+        ix = getattr(e, "index", None)
+        return f"{atom(render(e.base))}[{'' if ix is None else render(ix)}]"
+    op = getattr(e, "operator", None)
+    l, r = getattr(e, "left", None), getattr(e, "right", None)
+    if l is not None and r is not None and op is not None:
+        if op in PREC:
+            return f"{operand(render(l), op, False)} {op} {operand(render(r), op, True)}"
+        return "<?>"
+    if getattr(e, "condition", None) is not None:
+        c, a, f = render(e.condition), render(e.true_expr), render(e.false_expr)
+        return f"{operand(c, '?', False)} ? {operand(a, '?', True)} : {operand(f, ':', True)}"
+    x = getattr(e, "expression", None)
+    if x is None and l is None:
+        x = r
+    if op is not None and isinstance(x, Expression):
+        t = render(x)
+        if getattr(e, "is_postfix", False) or ctx == "UnarySuffixOpContext":
+            return f"{atom(t, UNARY)}{op}"
+        if op == "delete":
+            return f"delete {atom(t, UNARY)}"
+        return f"{op}{atom(t, UNARY + 1 if t[:1] == op[:1] else UNARY)}"
+    if isinstance(x, Expression):
+        return render(x)
+    return "<?>"

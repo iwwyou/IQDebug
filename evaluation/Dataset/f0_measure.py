@@ -49,7 +49,9 @@ import traceback
 DS = pathlib.Path(__file__).resolve().parent
 REPO = DS.parents[1]
 for p in (str(REPO), str(DS), str(REPO / "temp")):
-    if p not in sys.path:
+    # (2026-12-26, LOG_impl 이어서 196) 글이 아니라 같은 폴더인지로 견준다 — 다른 글 꼴(사선·대소문자)로 이미 있는 폴더를 맨 앞에 다시 끼워
+    #   앞에 둔 폴더(gen24 생성기)의 모듈을 가리던 결함(baseline B-2026-12-15-502·504). 넣는 글은 resolve 꼴 그대로
+    if os.path.normcase(os.path.abspath(p)) not in {os.path.normcase(os.path.abspath(q)) for q in sys.path}:
         sys.path.insert(0, p)
 
 TARGETS = DS / "target_functions.json"

@@ -221,11 +221,13 @@ R ≠ ∅ 인 읽기의 위치마다:
   - `param_root`·`ireturn` 은 그대로다.
 - **`not_input`(새로):** 읽기지만 Γ 모음에 자기 시작 값이 없다(앞에서 쓴 값). 칸이 필요 없다. 옛 감사에서는 slot·entry_eq 로 세던 것의 일부다.
 - `write_no_read`: 그대로다.
+- **`ireturn_operand`(새로, v24 — IRETURN_WHOLE_DESIGN 2.1):** view·pure interface 조회의 받는 쪽·인자 안에서만 읽혀 칸을 만들지 않는 읽기다. 덮음 kind 가 아니라 "칸이 필요 없음" 이다(조회 칸이 값을 대신 받는다). 칸이었다면의 글(detail)·종류(cls)·그 조회의 키(site)를 남긴다. 입력이 아닌(앞에서 쓴) 읽기와 위치를 모르는 읽기는 남기지 않는다. 같은 변수를 조회 밖에서도 읽으면 그 읽기는 따로 slot 등으로 세진다. (코드로 읽음 — StartFlow `_start_slots`)
 - **`unknown_location`(옛 dropped_storage_ref 의 자리):** 위치를 모르는 storage 참조를 거친 읽기다. Yul 유래면 `covered_by_runtime_unsupported` 로, 아니면 버려짐으로 센다.
 - `spurious_binding`: storage 파라미터가 storage 가 아닌 값에 묶인 문맥(잘못 고른 후보)이다. 그 문맥의 읽기는 실행되지 않으므로 뺀다. 판정은 묶는 순간 한다 — 인자가 자리가 아니고 값이면 그 문맥이다. 옛 감사가 끝에서 판정한 까닭(같은 frame 열쇠로 뒤늦게 온 진짜 호출이 빠짐, VERIFY_I-31 §10)은 StartFlow 에는 없다: 문맥이 호출 자리마다 따로다(Ctx, calls[(노드, 식, callee)]).
 - **없어지는 kind:** `entry_eq`(바꿔 적은 이름이 곧 칸 이름), `via_call`(callee 안의 읽기가 Γ 로 직접 기록됨), `via_storage_call`·`dropped_but_covered`(돌려준 위치가 경로로 전파됨 — "callee return 식을 값으로 읽은 칸이 덮는다" 는 과대 근사가 없어짐).
 - **감사의 독립성(검증 회신 2026-12-23 — 가장 중요).** 분류는 StartFlow 기록(reads·writes·lens)으로 하되, 접근을 **세는 쪽**은 StartFlow 와 독립된 목록으로 한다 — 옛 scan 의 접근 목록(또는 IR·AST 훑기)이다. 그 목록의 (노드, 식)마다 StartFlow 기록에 분류(slot·container·whole·not_input·write_no_read·위치로만 씀·spurious_binding·top_by_skipped_call 등)가 있는지 대조하고, 없으면 새 kind **`unrecorded`** 로 세어 불변식 위반으로 다룬다. 같은 기록만 보면 StartFlow 가 아예 지나가지 못한 접근은 칸 도출과 감사 둘 다에서 보이지 않아 "버려짐 0" 을 확인하는 힘이 사라지기 때문이다.
   - **기록됨의 뜻(검증 회신 2026-12-23):** scan 이 센 접근식 e 는 (ㄱ) e 자신이 StartFlow 의 읽기·쓰기·길이·위치로만 쓴 식이거나 호출식 표시이거나, (ㄴ) 기록된 식의 위치 앞부분(`.멤버`·`[ ]` 의 base 사슬 — 대괄호 안·인자 안은 아님)일 때만 기록된 것이다. 대괄호 안·인자 안의 하위 식은 각자 자기 기록이 있어야 한다(`m[s[i]]` 의 기록이 안쪽 `s[i]` 를 덮지 않는다).
+  - (v24) 독립 목록 ↔ StartFlow 기록 대조의 '기록됨' 에는 조회의 받는 쪽·인자 읽기(iruse)도 든다(StartFlow `read_ids`). 그래서 `ireturn_operand` 로 남는 읽기는 버려짐이 아니다.
   - **닿지 않는 문장은 StartFlow 와 독립으로 정한다:** 그 함수 CFG 에서 진입부터 닿지 않는 노드(I71 의 죽은 문장)만 `dead_code` 다. StartFlow 의 방문 기록(node_in)으로 정하면 StartFlow 가 닿는 노드를 지나가지 못한 결함이 dead_code 로 숨는다.
   - **대조 단위의 한계:** 대조는 식(객체) 단위라 문맥(호출 자리)을 가리지 않는다. StartFlow 는 값으로 갈래를 가르지 않아 문맥마다 같은 노드를 지나므로 지금은 큰 구멍이 아니지만, 재귀 끊기처럼 문맥마다 다르게 들어가는 경우에 한 문맥에서만 빠진 기록은 잡지 못한다.
 - **해석기 쪽 독립 확인 둘.** (1) test_slot_walk·test_slot_keys — 해석이 실제로 읽는 칸 ⊆ 칸(문법 파일에서 갈래를 읽는다). (2) 실행 정답지(27-24). 이 둘이 not_input 판정(Γ 가 맞는가)을 밖에서 확인하는 길이다.

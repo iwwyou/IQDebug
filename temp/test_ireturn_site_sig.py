@@ -10,14 +10,20 @@
 실행: PYTHONIOENCODING=utf-8 IQDEBUG_SOLC_DIR=… .venv/Scripts/python.exe temp/test_ireturn_site_sig.py"""
 import contextlib, io, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-sys.path[:0] = [ROOT, os.path.join(ROOT, "evaluation", "Dataset")]
+# (baseline B-2026-12-15-449) gen24 사본 — 생성기는 gen24(이 파일의 윗 폴더), 엔진은 IQ_ENGINE_ROOT(기본 ../IQDebug_w24)
+# (baseline B-2026-12-15-506, MERGE_LIST_9) 본 폴더 자리: 생성기 GEN = <저장소 뿌리>/evaluation/Dataset, 엔진 기본 = 저장소 뿌리(IQ_ENGINE_ROOT 로 덮을 수 있음)
+GEN = os.path.join(os.path.dirname(HERE), "evaluation", "Dataset")
+sys.path.insert(0, GEN)
+import gen_guard as _GG  # noqa: E402  (baseline B-2026-12-15-504) 엔진 폴더 글 정규화·생성기 위치 단언
+ROOT = _GG.engine_root(os.path.abspath(os.path.join(GEN, "..", "..")))
+sys.path[:0] = [GEN, os.path.join(ROOT, "evaluation", "Dataset"), ROOT]
 import engine_api  # noqa: E402
 from Dependencies.main import slice_solidity  # noqa: E402
 import storage_paths as SP  # noqa: E402
 import ast_conds as AC  # noqa: E402
 import gen_cases as G  # noqa: E402
 import make_cases as MC  # noqa: E402
+_GG.check_generator(GEN)  # (baseline B-2026-12-15-504) 생성기 다섯이 GEN 에서 왔는지 — 아니면 바로 멈춤
 
 fails = 0
 

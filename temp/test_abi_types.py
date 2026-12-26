@@ -73,8 +73,42 @@ for f in sorted(fns, key=lambda f: f["name"]):
     if f["name"] in want:
         check("%s 의 타입 글 = %s" % (f["name"], want[f["name"]]), ",".join(str(t) for t in ts) == want[f["name"]])
     check("%s: keccak(%s)[:4] = solc selector %s" % (f["name"], sig[:70], f["functionSelector"]), None not in ts and sel == f["functionSelector"])
-check("make_cases 가 param_abi_type 으로 적고 expr 문맥 타입은 잎만", "pt = param_abi_type(p, self.walk.ast.nodes)" in MC_SRC
-      and "want = pt if pt is not None and ARG_LEAF.fullmatch(pt) else None" in MC_SRC)
+def ext_arg_ctx(src):
+    """(B-2026-12-15-500) make_cases._prepare_ext_rows 에서 외부 호출 인자의 expr 을 만드는 conv.node(tr.tree(a, …), X) 를 구문 나무로 찾아
+    X 가 `P if P is not None and ARG_LEAF.fullmatch(P) else None` 이고 P = param_abi_type(p, self.walk.ast.nodes) or … 인지 본다.
+    예전 단언은 소스 글자("want = pt if …")를 찾아 변수 이름만 바뀌어도(gen24 의 wt, B-449) FAIL 했다 — 이름과 무관하게 같은 성질을 본다.
+    돌려줌: (맞음, 까닭)"""
+    import ast as A
+    fn = [n for n in A.walk(A.parse(src)) if isinstance(n, A.FunctionDef) and n.name == "_prepare_ext_rows"]
+    if len(fn) != 1:
+        return False, "_prepare_ext_rows %d 개" % len(fn)
+    defs = {}
+    for n in A.walk(fn[0]):
+        if isinstance(n, A.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], A.Name):
+            defs.setdefault(n.targets[0].id, []).append(n.value)
+    calls = [n for n in A.walk(fn[0]) if isinstance(n, A.Call) and isinstance(n.func, A.Attribute) and n.func.attr == "node"
+             and isinstance(n.func.value, A.Name) and n.func.value.id == "conv" and len(n.args) == 2
+             and isinstance(n.args[0], A.Call) and isinstance(n.args[0].func, A.Attribute) and n.args[0].func.attr == "tree"
+             and n.args[0].args and isinstance(n.args[0].args[0], A.Name) and n.args[0].args[0].id == "a"]
+    if len(calls) != 1 or not isinstance(calls[0].args[1], A.Name):
+        return False, "conv.node(tr.tree(a, …), 이름) %d 개" % len(calls)
+    x = calls[0].args[1].id
+    if len(defs.get(x, [])) != 1 or not isinstance(defs[x][0], A.IfExp) or not isinstance(defs[x][0].body, A.Name):
+        return False, "문맥 타입 %s 의 대입이 하나의 삼항이 아니다" % x
+    p = defs[x][0].body.id
+    want_x = A.dump(A.parse("%s if %s is not None and ARG_LEAF.fullmatch(%s) else None" % (p, p, p), mode="eval").body)
+    if A.dump(defs[x][0]) != want_x:
+        return False, "%s = %s" % (x, A.unparse(defs[x][0]))
+    pv = defs.get(p, [])
+    if len(pv) != 1 or not (isinstance(pv[0], A.BoolOp) and isinstance(pv[0].op, A.Or)) \
+            or A.dump(pv[0].values[0]) != A.dump(A.parse("param_abi_type(p, self.walk.ast.nodes)", mode="eval").body):
+        return False, "%s 의 대입이 param_abi_type(p, self.walk.ast.nodes) or … 이 아니다" % p
+    return True, "%s = %s · %s = %s" % (x, A.unparse(defs[x][0]), p, A.unparse(pv[0]))
+
+
+_ok, _why = ext_arg_ctx(MC_SRC)
+print("    ", _why)
+check("make_cases 가 param_abi_type 으로 적고 expr 문맥 타입은 잎만(구문 나무, 변수 이름 무관)", _ok)
 m = re.search(r'ARG_LEAF = re\.compile\(r"([^"]+)"\)', HARNESS_SRC)
 check("생성기 ARG_LEAF 글 = 하네스 ARG_LEAF 글", m is not None and getattr(EX, "ARG_LEAF", None) is not None and EX.ARG_LEAF.pattern == m.group(1))
 print(sum(ok), "/", len(ok))

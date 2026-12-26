@@ -171,17 +171,12 @@ struct 값 경로는 멤버 leaf 까지 펼친다(`order` → `order.price`, `or
 
 ---
 
-## 7. 타깃 자신의 storage 파라미터 — 가리킬 곳 슬롯
+## 7. 타깃 자신의 storage 파라미터 — 지원하지 않는다
 
 ```solidity
 function _deposit(uint pid, uint amount, PoolInfo storage pool, UserInfo storage user) internal
 ```
-호출자가 없으므로 `pool` 이 **어느 칸을 가리키는지**가 진입 상태의 일부다. 슬롯 종류 `location`.
-- 기본 = **별도 칸**(어떤 상태변수와도 겹치지 않는 새 칸). 이때 `pool.acc` 등 멤버 슬롯이 그 칸의 값이다.
-- 후보 = 같은 타입의 상태변수 자신·그 원소(`poolInfo[]`, `userInfo[][]`, 깊이 3)·한 단계 멤버. `[]` 자리는 사용자가 진입 시점 식으로 채운다.
-  화면은 `[]` 자리마다 **키 타입이 맞는 진입 이름**을 제안한다(파라미터 → 상태변수 → 전역 순, 정수는 폭 무관·주소는 payable 무관). 자동으로 채우지 않는다.
-- 의미: 진입 환경(다른 입력이 다 놓인 뒤)에서 index 를 **그 시점 값으로 고정**해 묶는다 — 호출자가 `poolInfo[pid]` 를 넘긴 것과 같은 규칙.
-- 미지원: 두 storage 파라미터가 같은 칸(별칭)인 진입 상태.
+호출자가 없으므로 `pool` 이 어느 칸을 가리키는지는 소스만으로 정해지지 않는다. 이 파라미터를 쓰는(읽기·쓰기·넘기기) 함수는 입력과 상관없이 해석하지 않는다(`StorageParamUnbound`, 실험에서는 "지원 안 됨"). 가리킬 곳 슬롯(`location`)은 없다 — 사용자 결정 2026-12-26 "응 그렇게 미지원으로 하고 회귀에 같이 넣자"(예전의 기본 "별도 칸" 과 "고르면 해석" 을 모두 거둠, DECISIONS 27-73). 쓰지 않는 storage 파라미터와, 대상이 부른 함수의 storage 파라미터(인자로 묶임)는 그대로 지원한다. SLOT_RULES 7.5, KNOWN_ISSUES I140.
 
 ---
 
@@ -219,7 +214,6 @@ function _deposit(uint pid, uint amount, PoolInfo storage pool, UserInfo storage
 | bytesN / string | 기호 값 | 모름 |
 | (⚠ 2026-12-19 달라짐) bytesN | 16진수 하나. 동적 bytes·string 은 입력 형식이 없다 | 모름 |
 | enum | 멤버 하나(멤버 목록에서 고름) | 모든 멤버(`[0, n−1]` uint8) |
-| location | 가리킬 곳(§7) | 별도 칸 |
 
 ---
 
@@ -272,13 +266,12 @@ else                             → 키 그대로 적을 수 있다 (구체 키
 
 ### 10.3 입력 적용 `Apply(inputs)`
 ```
-검사: 입력 키 → 슬롯(정확히, 또는 index 자리만 바꾼 템플릿) / 값 종류 / 키 그대로 적을 수 있는지 / location 후보·index 식
+검사: 입력 키 → 슬롯(정확히, 또는 index 자리만 바꾼 템플릿) / 값 종류 / 키 그대로 적을 수 있는지   ; (v24) location 입력은 없다 — 대상 함수 자신의 storage 파라미터를 쓰면 해석 전에 멈춘다(§7)
 정렬: 경로 깊이(‘[’ 수) 오름차순
 for each 입력 (k, v):
     칸 ← Resolve(k) at entry env          ; index 식을 진입 값으로 평가
     Assume(칸 ∈ v)                         ; 기존 값과 meet — 비면 "모순" 오류
 동적 배열 길이 ← 넣은 가장 큰 index + 1 (넣은 원소가 없으면 ⊤ 그대로)
-location 입력 → 진입 환경에서 index 고정 후 참조로 묶기
 입력 0 개(오류 없음) → 모든 진입 값 ⊤ 로 해석;  전부 오류 → 해석 안 함
 ```
 
@@ -306,7 +299,7 @@ location 입력 → 진입 환경에서 index 고정 후 참조로 묶기
 | index 에 호출 → 키 그대로는 적지 않음 | 호출이 읽는 상태가 함수 안에서 바뀌면 진입 칸 ≠ 접근 칸 | 진입 시점 평가 → 구현 크고 어긋남 위험 |
 | IReturn 인자 무시 | 외부 코드가 없어 인자별 값의 근거가 없음 | 인자별 키 → 슬롯 폭증, 대부분 ⊤ |
 | footprint 과대 근사(타입 맞는 후보 전부) | 빠진 슬롯은 입력 수단이 없다 | 정확한 디스패치만 → 정적 시점에 불가능한 경우 존재 |
-| storage 파라미터 기본 = 별도 칸 | 가정 없는 쪽 | 같은 타입 상태변수 칸으로 자동 추측 → 확인 안 된 가정 |
+| 대상 함수 자신의 storage 파라미터 = 미지원(해석 전 멈춤) | 가리키는 곳이 소스만으로 정해지지 않음 — 고르게 하면 무엇은 되고 무엇은 안 되는 것이 일관되지 않음(사용자) | 별도 칸 가정(실제 호출에서 일어나지 않음)·고른 곳으로 묶기(거둠) |
 
 ---
 
@@ -326,7 +319,7 @@ location 입력 → 진입 환경에서 index 고정 후 참조로 묶기
 | 내용 | 위치 |
 |---|---|
 | 슬롯 도출 전체 | `engine_api.py` `_derive_debug_slots` (프레임 `enqueue`·`lab`·`scan`·`follow_call`·`type_fit`, 지점 `ireturn_sites`) |
-| 슬롯 자료형 | `engine_api.DebugSlot` (`container`·`containerKind`·`varMode`·`varModeReason`·`locationOptions`·`enumMembers`·`ireturnSites` …) ↔ `frontend/src/types/result.ts` |
+| 슬롯 자료형 | `engine_api.DebugSlot` (`container`·`containerKind`·`varMode`·`varModeReason`·`enumMembers`·`ireturnSites` …) ↔ `frontend/src/types/result.ts` |
 | 입력 검사·적용 | `EngineSession._queue_debug_values`, `match_slot`, `_entry_index_ok` / `Interpreter/Semantics/DebugInitializer.py` |
 | IReturn 키 규칙 | `Interpreter/Semantics/IReturnKey.py` (슬롯·입력 문법·실행 조회 공용), 문법 `Parser/Solidity.g4` `debugIReturn` |
 | 배열 진입 길이 | `DebugInitializer.finalize_entry_arrays` |

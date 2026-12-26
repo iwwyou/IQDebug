@@ -37,6 +37,37 @@ MEMORY_MAX_MB = 2048         # z3 전역 메모리 상한(set_param memory_max_s
 z3.set_param("memory_max_size", MEMORY_MAX_MB)
 SOFT_MAX = 400               # 함수당 부드러운 제약 상한(순회 순서 앞에서) — 넘으면 soft_capped 로 남긴다
 CTX = {"block.timestamp", "block.number", "now"}
+def _raw_of(n):
+    """(B-521) 이름 식의 소스 글(빈칸 뺌) — Identifier·MemberAccess·IndexAccess 만."""
+    t = (n or {}).get("nodeType")
+    if t == "Identifier":
+        return n.get("name")
+    if t == "MemberAccess":
+        b = _raw_of(n.get("expression") or {})
+        return None if b is None else "%s.%s" % (b, n.get("memberName"))
+    if t == "IndexAccess":
+        b, i = _raw_of(n.get("baseExpression") or {}), _raw_of(n.get("indexExpression") or {})
+        return None if b is None or i is None else "%s[%s]" % (b, i)
+    return None
+
+
+def _mentions(e, raw):
+    """(B-521) 식 e 안에 소스 글이 raw 인 이름 식이 있는가 — 자기 재대입 꼴(`vars.s = f(…, vars.s)`) 가르기."""
+    if raw is None:
+        return False
+    st = [e]
+    while st:
+        x = st.pop()
+        if isinstance(x, dict):
+            if x.get("nodeType") in ("Identifier", "MemberAccess", "IndexAccess") and _raw_of(x) == raw:
+                return True
+            st.extend(v for v in x.values() if isinstance(v, (dict, list)))
+        elif isinstance(x, list):
+            st.extend(x)
+    return False
+
+
+_DYN = re.compile(r"(bytes|string)( calldata| memory| storage ref| storage pointer)?")   # (B-516 (가)) 동적 bytes·string 타입 글
 _SKIP_BUILTIN = {"keccak256": "hash", "sha256": "hash", "ripemd160": "hash", "ecrecover": "ecrecover", "blockhash": "blockhash",
                  "gasleft": "gasleft"}
 
@@ -78,8 +109,10 @@ class Tr:
     """식 → z3_plan 식 트리. is_var(key) = 변수(또는 묶인 칸)로 쓸 칸 키인가. fixed = 고정 라벨 집합(문맥 전역·msg.sender·this·배열 길이).
     concrete(key) = 칸이 아닌 키의 index 를 묶인 칸 값으로 바꾼 키(I-115 (마))."""
 
-    def __init__(self, walk, is_var, fixed, concrete=None, zero_roots=None, typed=False):
+    def __init__(self, walk, is_var, fixed, concrete=None, zero_roots=None, typed=False, slot_why=None):
         self.w, self.is_var, self.fixed = walk, is_var, fixed
+        self.slot_why = slot_why         # (B-516 (다)) 칸이지만 z3 변수가 아닌 까닭(k → 사유 | None) — 없으면 예전처럼 not_slot
+        self._alias_visit = set()        # (B-521) 별칭·투영 내려가기 중인 (마디, 치환) — 다시 들어오면 alias_self_reassign | alias_cycle
         self.typed = typed               # (v23 IReturn §3-6, 2026-12-23) 켜면 마디마다 AST 타입 ty·이항식 unchecked unc 를 단다(외부 반환 행의 expr) — z3 단계는 끔
         self.concrete = concrete or (lambda k: k)
         self.zero_roots = zero_roots or set()   # (I-116) 기본값 0 으로 볼 수 있는 상태 변수 이름(zero_roots(b))
@@ -100,7 +133,10 @@ class Tr:
             whys.append(why)
             return {"t": "opaque", "why": why}
 
-        if not isinstance(n, dict) or depth > 24:
+        # (baseline B-2026-12-15-521, 검증 회신) 번역 깊이 상한 48 — 예전 24 는 결정 글 없는 상수였고, 걸린 꼴은 재귀가 아니라 같은 라이브러리 함수를
+        #   인자 자리에 겹겹이 부른 깊은 식(mul(mul(a,b),c))이었다. 2,653 함수의 검사·산술 자리 실제 최대 깊이 27(probe_maxdepth, 되돌기 막음
+        #   _alias_visit 을 둔 판; 26 이 62 자리) — 48 은 그 약 1.8 배 여유. 되도는 별칭은 깊이가 아니라 _alias_visit 이 막는다(alias_self_reassign).
+        if not isinstance(n, dict) or depth > 48:
             return op("depth")
         t = n.get("nodeType")
         if t == "TupleExpression" and len(n.get("components") or []) == 1:
@@ -113,6 +149,23 @@ class Tr:
                 return {"t": "lit", "v": "0x%040x" % c[1]}
             return _lit(c[1])
         if t in ("Identifier", "MemberAccess", "IndexAccess"):
+            tg = self._alias_target(n, sub, snap)
+            if tg is not None:
+                # (B-516 (나)) 지역 값 별칭·멤버 투영으로 닿는 식은 구조대로 — render 글 하나("uint32(block.timestamp)")를 칸 이름으로 받지 않는다
+                vk = (id(n), id(sub))
+                if vk in self._alias_visit:
+                    # (B-521) 같은 (마디, 치환)으로 다시 들어옴 — 끝없이 돌지 않게 멈추고 꼴을 사유로 남긴다
+                    return op("alias_self_reassign" if _mentions(tg[0], _raw_of(n)) else "alias_cycle")
+                self._alias_visit.add(vk)
+                try:
+                    return self.tree(tg[0], tg[1], snap, written, whys, depth + 1)
+                finally:
+                    self._alias_visit.discard(vk)
+            if t == "MemberAccess" and n.get("memberName") == "length" and _DYN.fullmatch(_type_string(n.get("expression") or {})) \
+                    and (n.get("expression") or {}).get("memberName") != "code":      # `addr.code.length` 는 실행 환경 값(env_code_length, _ref)
+                kk = w.render(n, sub)
+                if kk is None or not self.is_var(kk):
+                    return op("dynamic_length")         # (B-516 (가)) 동적 bytes·string 길이 — 입력 형식이 없는 값
             k = w.render(n, sub)
             if k is not None:
                 self.types.setdefault(k, _type_string(n))
@@ -174,7 +227,8 @@ class Tr:
             if k is not None:                                     # 외부 view 반환 칸(IReturn)
                 self.types.setdefault(k, _type_string(n))
                 return self._ref(k, snap, written, whys)
-            return op("call")
+            # (baseline B-2026-12-15-509) 엔진 이름을 짓지 못한 외부 조회는 그 사유(ireturn_engine_unmatched | ireturn_engine_ambiguous) — 다른 호출과 가른다
+            return op((getattr(w, "call_why", None) or (lambda *_a: None))(n, sub) or "call")
         if t == "UnaryOperation":
             o = n.get("operator")
             if o == "-":
@@ -205,6 +259,30 @@ class Tr:
             return op("literal:%s" % n.get("kind"))
         return op("node:%s" % t)
 
+    def _alias_target(self, n, sub, snap):
+        """(B-516 (나)) ast_conds 도우미와 같은 길 — 지역 값 별칭(_local_alias_target) 또는 struct 생성식·필드 별칭 투영(_member_target)의 (식, 치환) | None.
+        반복 안에서 바뀌는 지역(snap loops 의 이름)을 거치면 None(예전 _local_value 의 lw 와 같은 조건)."""
+        w, t = self.w, n.get("nodeType")
+        if not hasattr(w, "_member_target"):
+            return None
+        loops = set(snap.get("loops") or ())
+        if t == "Identifier":
+            d = w.ast.nodes.get(n.get("referencedDeclaration"))
+            if d is None or d.get("nodeType") != "VariableDeclaration" or d.get("stateVariable") or d["id"] in w.target_params \
+                    or (sub is not None and d["id"] in sub) or d.get("name") in loops:
+                return None
+            return w._local_alias_target(n, d, sub)
+        if t == "MemberAccess":
+            b = n.get("expression") or {}
+            while b.get("nodeType") in ("MemberAccess", "IndexAccess"):
+                b = (b.get("expression") if b.get("nodeType") == "MemberAccess" else b.get("baseExpression")) or {}
+            if b.get("nodeType") == "Identifier" and b.get("name") in loops and w._local_decl(b) is not None:
+                return None
+            mt = w._member_target(n, sub)
+            if mt[0] == "field" and mt[1] is not None:
+                return mt[1], mt[2]
+        return None
+
     def _ref(self, k, snap, written, whys):
         if k in CTX or k in self.fixed:
             return {"t": "ref", "label": k}
@@ -220,8 +298,11 @@ class Tr:
             whys.append("written_before")
             return {"t": "opaque", "why": "written_before"}
         if not self.is_var(k):
-            whys.append("not_slot")
-            return {"t": "opaque", "why": "not_slot"}
+            # (baseline B-2026-12-15-513 (라)) 엔진에 칸이 없는 실행 환경 값은 뜻이 드러나는 사유로(not_slot 과 가른다)
+            why = ("env_code_length" if k.endswith(".code.length") else "env_codehash" if k.endswith(".codehash")
+                   else "env_code" if k.endswith(".code") else (self.slot_why(k) if self.slot_why else None) or "not_slot")
+            whys.append(why)
+            return {"t": "opaque", "why": why}
         if r in snap["loops"]:
             whys.append("loop_varying")
             return {"t": "opaque", "why": "loop_varying"}
@@ -571,8 +652,18 @@ def run(b, walk, pinned, int_range):
         elif s.valueKind == "address" and isinstance(v, str) and v in b.addresses:
             vars_[k] = {"kind": "addr", "pref": b.addresses[v]["id"]}
     _pin_vals = {k: b.env.get(k) for k in pinned}
+    def _slot_why(k):
+        s_ = slots.get(k)
+        if s_ is None or k in fixed:
+            return None
+        if s_.kind == "GlobalVar":
+            return "z3_kind_globalvar"
+        if s_.valueKind not in ("interval", "bool", "address"):
+            return "z3_kind_%s" % s_.valueKind
+        return "z3_value_not_concrete"
     tr = Tr(walk, lambda k: k in vars_, set(fixed),
-            concrete=lambda k: concrete_key(k, _pin_vals.get, _pin_vals, lambda x: x in vars_), zero_roots=zero_roots(b))
+            concrete=lambda k: concrete_key(k, _pin_vals.get, _pin_vals, lambda x: x in vars_), zero_roots=zero_roots(b),
+            slot_why=_slot_why)
     zp, forms = build(walk, tr, vars_, fixed, sorted({a["id"] for a in b.addresses.values()}), rec)
     if os.environ.get("IQDEBUG_Z3_DEBUG"):                       # 진단용 — 부드러운 제약 목록을 파일에 덧붙인다(기본 꺼짐)
         with open(os.environ["IQDEBUG_Z3_DEBUG"], "a", encoding="utf-8") as fdbg:

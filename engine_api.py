@@ -65,7 +65,7 @@ EdgeKind = Literal["normal", "true", "false", "back_edge"]
 LoopExitKind = Literal["normal", "break", "return", "revert", "other"]
 VerdictStatus = Literal["Satisfied", "Warning", "Violated", "Unreachable"]
 DebugKind = Literal["StateVar", "Param", "GlobalVar", "IReturn"]
-ValueKind = Literal["interval", "bool", "address", "array", "bytes", "enum", "location"]
+ValueKind = Literal["interval", "bool", "address", "array", "bytes", "enum"]
 
 
 # RangeValue — 사용자가 채우는 debug 값. debugValue 캐논(Solidity.g4 329-338)으로 직렬화됨.
@@ -250,10 +250,6 @@ class DebugSlot:
     containerLength: Optional[int] = None    # static-array 의 선언 길이
     varMode: bool = False                    # 변수 방식(`m[x]` 그대로) 입력이 가능한가 — mapping 이고 index 가 함수 안에서 바뀌지 않을 때만
     varModeReason: Optional[str] = None      # 불가하면 그 이유(화면 표시)
-    # (2026-11-27) 타깃 자신의 storage 파라미터 — 가리킬 곳 후보(`poolInfo[]` 의 `[]` 는 사용자가 채우는 index). valueKind = "location"
-    locationOptions: Optional[list[str]] = None
-    # 후보별 `[]` 자리마다 키 타입이 맞는 진입 이름(파라미터 → 상태변수 → 전역 순). 제안일 뿐 자동으로 채우지 않는다
-    locationIndexHints: Optional[dict[str, list[list[str]]]] = None
     # (2026-11-27) valueKind = "enum" 일 때 멤버 이름(선언 순). 입력 = 멤버 하나, 비우면 모름
     enumMembers: Optional[list[str]] = None
     # (2026-11-27) @IReturn 키가 덮는 호출 지점 수 — `IFace().f()` 처럼 여러 곳에 같은 입력이 적용될 때 화면이 알린다
@@ -266,7 +262,15 @@ class DebugSlot:
     #   varMode = False(구체 키로 입력 — IReturn 은 범위 입력 허용, INPUT_KEY_MODEL_DESIGN §3.1 사용자 결정 2026-12-01). 판정·사유·생성기의 구체 키 계산이 이 필드를 쓴다.
     indexIReturns: Optional[list] = None
     # (v23, 설계 3 절 3) 이름 없는 외부 반환 지점 — key 는 틀(이름 없는 자리 `<?>`). 입력 칸이 아니다(값은 모름).
-    unnamed: bool = False
+    siteNamed: bool = False
+    # (통째 고침, IRETURN_WHOLE_DESIGN 2.6 — 사용자 결정 2026-12-26) siteNamed = 자리 번호 이름(`글#k` — 받는 쪽·인자를 시작 식으로 못 적은 조회,
+    #   값을 받는다; 예전 unnamed 는 "입력 칸 아님" 이었다). ireturnCanon = 찾기 표·입력 줄과 견주는 호출 부분 키(지금은 ireturnCall 과 같다),
+    #   ireturnSig = 서명 σ(`m(ABI 타입,…)`), ireturnReturns = 반환 모양 ρ(ABI 타입 목록), siteLines = 그 칸이 덮는 자리들 [{contract, fn, line}](화면 정보, 키 아님;
+    #   contract = 그 자리가 든 함수·modifier 를 선언한 컨트랙트(owner_contract) — 한 분석 안에서 파일을 정한다, 검증 2026-12-26 (가)).
+    ireturnCanon: Optional[str] = None
+    ireturnSig: Optional[str] = None
+    ireturnReturns: Optional[list] = None
+    siteLines: Optional[list] = None
     # (2026-12-01) 배열 **전체** 슬롯(valueKind "array" — 배열을 통째로 callee 에 넘기는 등 원소 접근 슬롯이 없을 때)의 원소 입력 정보.
     #   {"dynamic": bool, "length": 정적 길이 | None, "leaves": 원소 안의 입력 칸 접미사(원소가 값 타입이면 [""], struct 면 [".a", ".b"])}.
     #   원소는 `key[0]`, `key[1].a` 처럼 **리터럴 index** 로 입력한다(배열 = 원소 목록, 동적 배열 길이 = 입력한 원소 수).
@@ -1069,7 +1073,7 @@ def _bytes_value_text(v, slot):
     return f"[{n},{n}]", None
 
 
-_VALUE_KINDS = {"interval": "정수 범위", "bool": "참·거짓", "address": "주소", "enum": "enum 의 멤버", "bytes": "16진수", "location": "가리킬 곳"}
+_VALUE_KINDS = {"interval": "정수 범위", "bool": "참·거짓", "address": "주소", "enum": "enum 의 멤버", "bytes": "16진수"}
 
 
 def _value_kind_error(v: RangeValue, slot: Optional["DebugSlot"]) -> Optional[str]:
@@ -1441,6 +1445,46 @@ def _ap_is_ident(e):  return getattr(e, "identifier", None) is not None
 def _ap_is_access(e): return _ap_is_index(e) or _ap_is_member(e) or _ap_is_call(e)
 
 
+def _storage_params_used(fcfg) -> list:
+    """(2026-12-26 사용자 결정 — 이어서 187·190, Utils.Errors.StorageParamUnbound) 함수 fcfg 자신의 storage 참조 파라미터(struct·배열·mapping) 가운데
+    본문 식(노드의 문장 식과 노드의 모든 식 필드)이나 modifier 인자 식에 이름이 나오는 것 — 읽기·쓰기·다른 함수에 넘기기 모두. 선언 차례.
+    해석 전 멈춤 판정(_interpret)이 쓴다 — 이것이 비어 있지 않으면 입력과 상관없이 멈춘다(대상 함수 자신의 storage 참조 파라미터는 미지원, 이어서 190)."""
+    from Domain.IR import Expression
+    if fcfg is None:
+        return []
+    rv = getattr(fcfg, "related_variables", None) or {}
+    sref = []
+    for p in (getattr(fcfg, "parameters", None) or []):
+        ti = getattr(rv.get(p), "typeInfo", None)
+        if getattr(ti, "dataLocation", None) == "storage" and getattr(ti, "typeCategory", None) in ("struct", "array", "mapping"):
+            sref.append(p)
+    if not sref:
+        return []
+    want, found = set(sref), set()
+    stack: list = []
+    for n in fcfg.graph.nodes():
+        stack.extend(IrWalk.node_exprs(n))
+        stack.extend(v for v in getattr(n, "__dict__", {}).values() if isinstance(v, (Expression, list, tuple, dict)))
+    for _nm, margs in (getattr(fcfg, "modifier_invocations", None) or []):
+        stack.extend(margs or [])
+    seen: set = set()
+    while stack and found != want:
+        y = stack.pop()
+        if isinstance(y, (list, tuple)):
+            stack.extend(y)
+            continue
+        if isinstance(y, dict):
+            stack.extend(y.values())
+            continue
+        if not isinstance(y, Expression) or id(y) in seen:
+            continue
+        seen.add(id(y))
+        if getattr(y, "identifier", None) is not None and str(y.identifier) in want:
+            found.add(str(y.identifier))
+        stack.extend(IrWalk.children(y))
+    return [p for p in sref if p in found]
+
+
 def _whole_use_names(fcfg, names) -> set:
     """(A3, 검증 66·67 절) 함수 fcfg 의 본문 식(노드의 문장 식과 노드의 모든 식 필드)과 modifier 인자 식에서 통째로 쓰인 경로 글.
     통째 사용 = 멤버·index 접근의 바탕이 아닌 자리(인자로 넘김·abi.encode·대입·복사·return·emit). 호출 대상이 멤버 접근이면(using-for `q.f()`)
@@ -1669,61 +1713,6 @@ def _type_sig(t) -> str:
     if cat == "mapping":
         return f"mapping({_type_sig(t.mappingKeyType)}=>{_type_sig(t.mappingValueType)})"
     return str(getattr(t, "elementaryTypeName", None) or getattr(t, "interfaceName", None) or cat)
-
-
-def _location_candidates(ptype, statevars) -> list:
-    """storage 파라미터가 가리킬 수 있는 상태변수 위치 — 같은 타입의 상태변수 자신, 그 원소(`m[]`, 중첩 `m[][]`), 한 단계 멤버.
-    `[]` 자리는 사용자가 진입 시점 index 식으로 채운다. [(라벨, [`[]` 자리별 키 타입 서명])]"""
-    want, out = _type_sig(ptype), []
-
-    def walk(t, label, keys, depth):
-        if depth > 3 or t is None:
-            return
-        if _type_sig(t) == want:
-            out.append((label, keys))
-        cat = getattr(t, "typeCategory", None)
-        if cat == "mapping":
-            walk(t.mappingValueType, label + "[]", keys + [_type_sig(t.mappingKeyType)], depth + 1)
-        elif cat == "array":
-            walk(t.arrayBaseType, label + "[]", keys + ["uint256"], depth + 1)
-        elif cat == "struct" and depth == 0 and getattr(t, "structDef", None) is not None:
-            for m, mt in t.structDef.members.items():
-                walk(mt, f"{label}.{m}", keys, depth + 1)
-
-    for name, v in sorted(statevars.items()):
-        walk(getattr(v, "typeInfo", None), name, [], 0)
-    return out
-
-
-def _location_options(ptype, statevars) -> list:
-    return [label for label, _ in _location_candidates(ptype, statevars)]
-
-
-# 진입 시점에 값이 있는 전역 — index 제안용 (이름, 타입 서명)
-_GLOBAL_HINTS = (("msg.sender", "address"), ("tx.origin", "address"), ("msg.value", "uint256"),
-                 ("block.timestamp", "uint256"), ("block.number", "uint256"), ("block.chainid", "uint256"))
-
-
-def _location_index_hints(ptype, statevars, params, param_objs) -> dict:
-    """(2026-11-27) 후보마다 `[]` 자리별로 키 타입이 맞는 진입 이름 — 파라미터(선언 순) → 상태변수(이름 순) → 전역.
-    정수는 폭·부호와 무관하게 정수끼리, address 는 payable 과 무관하게 묶는다(index 식은 암시 변환·캐스트가 흔하다)."""
-    def norm(sig):
-        sig = (sig or "").replace(" payable", "")
-        return "int" if _re.fullmatch(r"u?int\d*", sig) else sig
-
-    def sig_of(v):
-        t = getattr(v, "typeInfo", None)
-        if t is None or getattr(t, "typeCategory", None) in ("struct", "array", "mapping"):
-            return None
-        return norm(_type_sig(t))
-
-    names = [(p, sig_of(param_objs.get(p))) for p in params]
-    names += [(n, sig_of(v)) for n, v in sorted(statevars.items())]
-    names += [(g, norm(t)) for g, t in _GLOBAL_HINTS]
-    out = {}
-    for label, keys in _location_candidates(ptype, statevars):
-        out[label] = [[n for n, s in names if s is not None and s == norm(k)] for k in keys]
-    return out
 
 
 def _ireturn_chain_text(chain) -> str:
@@ -2083,6 +2072,13 @@ def _ireturn_call_name(e):
     return None
 
 
+def _ireturn_final_keys(tbl, m=None):
+    """(통째 고침 — 이어서 187 에 StartFlow.ireturn_final_keys 로 옮김) 표 기록마다 칸 키와 자리 번호 이름 집합. m = 조회 결과 자리표시 → 칸 키
+    (StartFlow.site_names) — 키 글에 든 자리표시를 바꾼 뒤 서명 겹침·반환 모양 갈림을 견준다. 칸 도출과 자리 표(_ireturn_site_rows)가 이 함수 하나를 쓴다."""
+    from Analyzer import StartFlow as _SF
+    return _SF.final_keys_untok(tbl, m or {})
+
+
 def _ireturn_site_rows(root):
     """(④ D-1, 검증 61 절 2 — LOG_impl I-218 이어서 95) 칸 도출(StartFlow)이 지나간 IReturn 자리마다 생성기가 AST 호출 자리와 짝을 맞출 서명.
     행 = {key: 칸 키 글 | None(이름 없음), template, site: [함수 이름, 노드 줄, 부르는 이름, 차례 | None], chain: [[함수 이름, 노드 줄, 부르는 이름, 차례 | None,
@@ -2139,22 +2135,33 @@ def _ireturn_site_rows(root):
             o = None                            # 같은 줄의 같은 이름 호출이 여러 노드에 — 차례를 정하지 않는다
         return [getattr(fn, "function_name", None), ln, nm, o]
 
+    # (통째 고침, baseline 합의 (ㄱ)) 행의 키 = 찾기 표와 같은 키 함수·같은 합치기(_ireturn_final_keys) — 예전엔 기록마다 ireturn_text 를 다시 불러
+    #   표의 합치기(같은 열쇠 다른 키 → 이름 없음)를 따르지 않았다. 행에 view 여부·arg_only·자리 번호 이름 여부를 싣는다.
+    # (이어서 187) 번호를 붙이지 않는 걸음(stamp=False) — 이 함수가 해석기 표 뒤에 불려도 객체 번호를 덮지 않는다(예전엔 덮을 수 있었다)
+    _tbl = _SF.ireturn_table(root, stamp=False)
+    _sn = _SF.site_names(root)
+    _fin, _named_sites = _ireturn_final_keys(_tbl, _sn)
+    _by_ids = {r["ids"]: (_fin[k], r) for k, r in _tbl.items()}
     rows = []
-    stack = [(root, ())]
+    stack = [(root, (), ())]
     visiting = set()
     while stack:
-        c, path = stack.pop()
+        c, path, ipath = stack.pop()
         if len(path) > 64 or (id(c), path) in visiting:
             continue
         visiting.add((id(c), path))
         for _ik, (node, e, rv, avs, m) in c.ireturn.items():
-            rows.append({"key": _SF.ireturn_text(rv, avs, m), "template": _SF.ireturn_template(rv, avs, m),
-                         "site": _sig(c.fn, node, e), "chain": [list(x) for x in path]})
+            fk, r = _by_ids.get((ipath, id(node), id(e)), (None, {}))
+            rows.append({"key": fk, "template": _SF.untok(_SF.ireturn_template(rv, avs, m), _sn),
+                         "site": _sig(c.fn, node, e), "chain": [list(x) for x in path],
+                         "view": bool(r.get("view", True)), "arg_only": bool(r.get("arg_only")), "site_named": fk in _named_sites,
+                         "sig": r.get("sig"), "rets": r.get("rets")})
         for mc in c.modmap.values():
-            stack.append((mc, path))
+            stack.append((mc, path, ipath))
         for ck, sub in c.calls.items():
             node, e, callee = c.call_at[ck]
-            stack.append((sub, path + (tuple(_sig(c.fn, node, e)) + (getattr(callee, "function_name", None),),)))
+            stack.append((sub, path + (tuple(_sig(c.fn, node, e)) + (getattr(callee, "function_name", None),),),
+                          ipath + ((id(node), id(e), id(callee)),)))
     rows.sort(key=lambda r: _json.dumps(r, sort_keys=True, default=str))
     return rows
 
@@ -2253,6 +2260,42 @@ class SlotProvenanceError(ValueError):
     출처가 있는 라벨(label_ir)을 add() 가 받지 못했다(칸 키를 뒤에서 바꾸는 단계가 생기면 조용히 놓치므로 명시 오류)."""
 
 
+class CondSiteError(ValueError):
+    """(2026-12-26, LOG_impl 이어서 197) 조건 옮기기(_v23_cond)의 조회 자리표시를 칸 키로 옮길 수 없다 — site_names 에 없는 자리표시이거나,
+    자리표시 잎 식별자 이름이 조건 글·대상 함수 소스·대상 틀의 이름과 겹친다(명시 오류. 부르는 자리가 entry_condition_errors 로 적는다)."""
+
+
+_COND_SITE_ID = "__iq_site_"                    # (이어서 197) 조건 글의 조회 자리표시를 파싱할 때 쓰는 잎 식별자 앞 글의 시작
+
+
+def _cond_site_prefix(texts) -> str:
+    """(2026-12-26, LOG_impl 이어서 197 — 검증 (a) 안 B) 조건 옮기기의 잎 식별자 앞 글 = 불러온 소스 전체(대상 records·deps 소스)의 어느 글에도
+    나타나지 않는 글. `__iq_site_` 에서 시작해 어느 글에 있으면 끝에 `_` 를 하나씩 더한다 — 소스만으로 정해지므로 결정적이고, 잎 이름(앞 글 + 번호)이
+    소스 이름과 겹치지 않는다(겹치면 lab 이 소스 이름을 칸 키로 바꾸거나 출구 검사가 소스 이름을 잡는다)."""
+    p = _COND_SITE_ID
+    ts = [t for t in texts if t]
+    while any(p in t for t in ts):
+        p += "_"
+    return p
+
+
+def _cond_unleaf(rec: dict, gmap: dict, rx) -> tuple:
+    """(2026-12-26, LOG_impl 이어서 197 — 검증 (c)) 조건 원자 기록 하나의 모든 글에서 잎 식별자(rx)를 칸 키 글(gmap)로 되돌린다. `_wb`(객체 튜플)는 그대로.
+    돌려주는 것 = (새 기록, 되돌린 뒤에도 잎 이름이 남았는가 — 기록 전체 json 으로 봄). 시험(test_cond_site_keys)은 이 함수를 바꿔 끼워 누출을
+    일부러 만들고 출구 불변식이 잡는지 본다."""
+    def un(x):
+        if isinstance(x, str):
+            return rx.sub(lambda m_: gmap[m_.group(0)], x)
+        if isinstance(x, dict):
+            return {k_: (v_ if k_ == "_wb" else un(v_)) for k_, v_ in x.items()}
+        if isinstance(x, list):
+            return [un(v_) for v_ in x]
+        return x
+    out = un(rec)
+    left = rx.search(__import__("json").dumps({k_: v_ for k_, v_ in out.items() if k_ != "_wb"}, ensure_ascii=False, default=str))
+    return out, left is not None
+
+
 def leaked_marker(text) -> bool:
     """글에 내부 표시가 있는가: 제어 글자(0x00–0x1F — StartFlow 의 SHADOW·LOOPK·LOOPH·LOCAL 이 여기 든다), ★(StartNames.STAR), `[?]`(열쇠를 모르는 자리).
     생성기(evaluation/Dataset/gen_cases.py)도 같은 함수로 행의 글을 본다."""
@@ -2327,7 +2370,8 @@ def _v23_audit(sflow, sroot, old_recs):
             else:
                 break
     for c in ctxs:
-        for (x, _g) in list(c.reads.values()) + list(c.writes.values()) + list(c.lens.values()):
+        # (통째 고침) 조회의 피연산 읽기(iruse)도 기록된 읽기다 — 칸이 아닐 뿐(감사 ireturn_operand)
+        for (x, _g) in list(c.reads.values()) + list(c.writes.values()) + list(c.lens.values()) + [(y, h) for (y, h, _s) in getattr(c, "iruse", {}).values()]:
             add_chain(x)
         for x in c.locuse.values():
             add_chain(x)
@@ -2394,7 +2438,8 @@ def _v23_audit(sflow, sroot, old_recs):
 def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                         interface_names=None, contract_cfgs=None, an=None, intent_texts=(),
                         conditions_out: Optional[list] = None, audit_out: Optional[list] = None,
-                        yul_out: Optional[list] = None, startflow_out: Optional[list] = None) -> list[DebugSlot]:
+                        yul_out: Optional[list] = None, startflow_out: Optional[list] = None,
+                        cond_errors_out: Optional[list] = None, cond_site_prefix: str = _COND_SITE_ID) -> list[DebugSlot]:
     """구조적 debug 슬롯 도출(값 이전). 디버그 입력 = **타깃 함수 진입 시점**의 값이므로, 이 함수가 실행 중 읽을 수 있는
     모든 것 — 타깃 본문 + (2026-10-23) 내부 호출·modifier·라이브러리·super/this 로 이어지는 함수들(footprint) — 을 본다.
       Param     = 파라미터(스칼라) · 복합 파라미터의 접근 경로(`accepted.valuation`, `self.balances[account]`)
@@ -3375,7 +3420,10 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         원소 안의 배열(`nested[i][k]`, `ps[i].arr[k]`)도 그 원소의 원소 목록이다(INPUT §3.2 "원소가 배열이면 그 배열도 + 로", I-27).
         원소 안에 mapping 이 있으면(`ps[i].m[k]`) 원소 입력 형식(`_array_schema`)이 그 안을 받지 못하므로 자르지 않는다(예전 원소 칸, KNOWN_ISSUES I38).
         리터럴 index(`values[5]`, `nested[i][5]`)는 그 배열이 그만큼 원소를 가져야 범위 안이다 — 형식 경로(`nested[]`)마다 index + 1.
-        상태변수와 타깃 파라미터(memory·calldata) 배열 — storage 참조 파라미터는 가리킬 곳 칸이라 제외. 정적 배열에서 시작하는 경로는 그대로."""
+        상태변수와 타깃 파라미터 배열. 정적 배열에서 시작하는 경로는 그대로.
+        (2026-12-26 검증 VERIFY_I §176·§177, LOG_impl I-218 이어서 181–) storage 참조 파라미터도 같다(DECISIONS 27-23 — 동적 배열 = 배열 칸 하나,
+        파라미터 배열 포함). 예전엔 "가리킬 곳 칸이라 제외" 해 `self.heap[i]` 가 원소 칸으로 나왔다(데이터셋 21 함수·32 칸, MinHeap 등).
+        (이어서 190) 대상 함수 자신의 storage 참조 파라미터는 미지원이라 그 칸이 있는 함수는 해석 전에 멈춘다 — 칸 도출은 그대로 둔다."""
         if not label:
             return None
         r, accs = _parse_label(label)
@@ -3383,11 +3431,11 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             ro = statevars.get(r)
         elif cls == "Param":
             ro = param_objs.get(r)
-            if getattr(getattr(ro, "typeInfo", None), "dataLocation", None) == "storage":
-                return None
         else:
             return None
         t = getattr(ro, "typeInfo", None)
+        # (검증 §179) storage 참조 파라미터 자체가 배열(`uint[] storage a` 의 `a[i]`)이면 배열 칸 `a` 로 자른다(다른 배열과 같음).
+        #   (이어서 190) 예전엔 그 이름이 가리킬 곳 칸과 같아 그 칸에 원소 목록을 함께 실었다 — 가리킬 곳 칸을 지웠다.
         for i, (k, x) in enumerate(accs):
             if t is None:
                 return None
@@ -4801,12 +4849,17 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
 
     def _v23_cond(n, f, ce):
         """(v23, DECISIONS 55 "조건 모으기도 Γ 로 시작 식에 옮긴다", 설계 8 절 4) 조건식 ce 의 값을 그 노드의 Γ 로 시작 식 하나로 옮긴다.
-        그 함수의 문맥 가운데 그 노드에 닿은 모든 문맥이 같은 글 하나(★·지역·모르는 열쇠 없음)를 내면 그 글을 식으로 읽어 돌려준다. 아니면 None(옛 번역)."""
+        그 함수의 문맥 가운데 그 노드에 닿은 모든 문맥이 같은 글 하나(★·지역·모르는 열쇠 없음)를 내면 그 식을 돌려준다. 아니면 None(옛 번역).
+        (2026-12-26, LOG_impl 이어서 196·197 검증 승인) 돌려주는 것 = (식, {잎 식별자 → 칸 키}). 조회 결과 자리표시(SITE_TOK 쌍 — 이름 있는 자리·
+        없는 자리 모두)를 칸 키 글로 바꿔 다시 읽지 않는다: 자리표시마다 내부 식별자 잎(`<앞 글><i>`, 앞 글 = cond_site_prefix)으로 바꿔 파싱하고, collect_conditions 가
+        그 잎을 site_names 의 칸 키로 옮긴다(lab 의 이름 갈래 — 라벨이 칸 키와 글자까지 같다). 예전엔 untok 한 글을 parse_expression_text 로 읽어
+        `…#k` 칸 키(설계 2.3-3)에서 구문 오류가 났고, 부르는 자리가 그 예외를 삼켜 그 노드의 조건이 통째로 빠졌다(w24 sweep 40 함수 44 원자)."""
         if not _V23_SLOTS or sflow_box[0] is None or __import__("os").environ.get("IQDEBUG_V23_COND", "1") == "0":
             return None                         # IQDEBUG_V23_COND=0 = 옛 번역(견주기용)
         from Analyzer import StartFlow as _SF
         from Analyzer.StartNames import STAR as _STAR, TOP as _TOP
-        txts = set()
+        names = _SF.site_names(sflow_box[1])
+        txts: dict = {}                         # untok 한 글 → 그 글을 낸 자리표시 글들
         for c in _SF.contexts(sflow_box[1]):
             if c.fn is not f or id(n) not in c.node_in:
                 continue
@@ -4815,14 +4868,27 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             v = sflow_box[0].val(ce, c, c.node_in[id(n)], record=False)
             if v is _TOP or not isinstance(v, frozenset) or len(v) != 1:
                 return None
-            x = next(iter(v))
+            raw = next(iter(v))
+            x = _SF.untok(raw, names)           # (이어서 187) 조회 결과 자리표시 → 칸 키 — 아래 검사와 '같은 글 하나' 판정은 예전처럼 이 글로 한다
             if x == _STAR or _SF.LOCAL in x or _SF.SHADOW in x or _SF.LOOPK in x or "[?]" in x:
                 return None
-            txts.add(x)
-        if len(txts) != 1:
+            txts.setdefault(x, set()).add(raw)
+        if len(txts) != 1 or an is None:
             return None
-        txt = txts.pop()
-        return an.parse_expression_text(txt) if an is not None else None
+        raw = min(next(iter(txts.values())))    # 같은 글로 풀리는 자리표시 글이 둘 이상이면 정해진 하나(잎이 같은 칸 키로 옮겨지므로 결과가 같다)
+        toks = sorted(set(_SF._TOK_RE.findall(raw)))
+        miss = [t for t in toks if t not in names]
+        if miss:
+            raise CondSiteError("조건 글의 조회 자리표시 %d 개가 site_names 에 없다" % len(miss))
+        if toks and (cond_site_prefix in raw or cond_site_prefix in (func_src or "")):
+            # 앞 글은 불러온 소스 전체에 없게 정하므로(_cond_site_prefix) 닿지 않아야 한다 — 닿으면 앞 글을 정할 때 소스 글을 다 보지 못한 것(명시 오류)
+            raise CondSiteError("조건 잎 식별자 앞 글 %r 이 조건 글이나 대상 함수 소스에 이미 있다" % cond_site_prefix)
+        idmap, src = {}, raw
+        for i, t in enumerate(toks):
+            ident = "%s%d" % (cond_site_prefix, i)
+            idmap[ident] = names[t]
+            src = src.replace(t, ident)
+        return an.parse_expression_text(src), idmap
 
     def collect_conditions(n, frame, depth, f):
         ce = getattr(n, "condition_expr", None)
@@ -4830,9 +4896,18 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         if ce is None or kind is None or not getattr(n, "condition_node", False):
             return
         _g = _v23_cond(n, f, ce)
+        _gmap: dict = {}
+        if _g is not None:
+            _g, _gmap = _g
+            cond_leaf_seen.update(_gmap)        # (이어서 197) 출구 불변식이 찾을 잎 이름
         if _g is not None and target_frame_box[0] is not None:
             # Γ 로 옮긴 조건 — 진입 이름 식이라 대상 함수의 틀로 번역하고, "먼저 쓰임" 은 없다(쓰기는 이미 시작 식에 들어갔다)
             ce, frame = _g, target_frame_box[0]
+            if _gmap:
+                # (이어서 197) 조회 자리표시 잎 → 칸 키. lab 의 이름 갈래가 sub 의 라벨을 그대로 돌려준다(sub 를 더하는 꼴은 위 `{**frame, "sub": …}` 와 같음)
+                if any(k in frame["sub"] or k in frame["locs"] for k in _gmap):
+                    raise CondSiteError("조건 잎 식별자가 대상 틀의 이름과 겹친다")   # 앞 글이 소스에 없으므로 닿지 않아야 한다(명시 오류)
+                frame = {**frame, "sub": {**frame["sub"], **{k: (v, "IReturn") for k, v in _gmap.items()}}}
         base = {"kind": kind, "fn": getattr(f, "function_name", None),
                 "modifier": getattr(f, "function_type", None) == "modifier", "depth": depth,
                 "line": getattr(n, "src_line", None), "order": order[0]}
@@ -4905,8 +4980,15 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             base["expr"] = tree(ce, frame)
         except Exception:                       # noqa: BLE001  번역은 보조 — 모르면 통째로 opaque
             base["expr"] = {"t": "opaque", "text": str(ce)}
-        for at in atoms(ce):
-            conditions_out.append({**base, **at})
+        outs = [{**base, **at} for at in atoms(ce)]     # (이어서 197) 다 만든 뒤 한 번에 — 도중 예외면 이 노드의 원자를 반쯤 남기지 않는다
+        if _gmap:
+            # (이어서 197) 기록 전체(gamma·text·expr 나무·라벨 … 앞으로 늘 필드 포함)의 잎 식별자 → 칸 키 글(`_wb` 객체 튜플은 그대로).
+            #   되돌린 뒤 기록 전체 json 에 잎 이름이 남으면 명시 오류. 출구 불변식은 따로 이 실행에서 쓴 잎 이름(cond_leaf_seen)을 찾는다
+            _pairs = [_cond_unleaf(o, _gmap, cond_site_re) for o in outs]
+            if any(left_ for _o, left_ in _pairs):
+                raise CondSiteError("조건 기록에 잎 식별자가 남았다")
+            outs = [o_ for o_, _l in _pairs]
+        conditions_out.extend(outs)
 
     # (2026-12-05, d1-c.7 2 단계 — DECISIONS B-27-10) 조건식 전체를 **타깃 진입 이름** 트리로 — 입력 생성기의 z3 계획기 재료.
     #   잎 = ref(진입 이름 라벨: 파라미터·상태변수 경로·전역·상수 이름) · lit(리터럴) · opaque(지역변수·호출·모르는 모양 — 번역 안 함).
@@ -5177,8 +5259,63 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             if _cn not in _sf_const_lit and getattr(_ie, "context", None) == "LiteralExpContext" and _is_lit(getattr(_ie, "literal", None)):
                 _sf_const_lit[_cn] = _lit_norm(_ie.literal)
 
+    def _sf_abi(ts, depth=0):
+        """(통째 고침, IRETURN_NAME_DEFECT 2 판 4 절) 타입 글(FunctionCFG.parameter_types · TypeKey.type_str 꼴) → ABI 타입 글 | None(모름).
+        struct 는 튜플, contract·interface 는 address, enum 은 uint8, 배열은 원소 + 꼬리. 호출의 정체(σ)를 정하는 데만 쓴다."""
+        if ts is None or depth > 8:
+            return None
+        from Utils.TypeKey import canonical_type as _ct
+        raw = str(ts).replace("user:", "")
+        s = _ct(raw)
+        if not s:
+            return None
+        m = _re.fullmatch(r"(.+?)((?:\[\d*\])+)", s)
+        if m:
+            b = _sf_abi(m.group(1), depth + 1)
+            return None if b is None else b + m.group(2)
+        if _re.fullmatch(r"u?int(?:8|16|24|32|40|48|56|64|72|80|88|96|104|112|120|128|136|144|152|160|168|176|184|192|200|208|216|224|232|240|248|256)"
+                         r"|address|bool|string|bytes(?:[1-9]|[12]\d|3[0-2])?|function", s):
+            return s
+        q = _re.sub(r"\s+", "", _re.sub(r"(?<![\w$])(?:memory|storage|calldata|payable|struct|enum|contract)(?![\w$])", " ", raw))
+        names = [x for x in dict.fromkeys([q, s]) if x]
+        for nm in names:
+            if nm in enum_names:
+                return "uint8"
+        for nm in names:
+            sd = struct_defs.get(nm)
+            if sd is not None and isinstance(getattr(sd, "members", None), dict):
+                parts = [_sf_abi(TypeKey_str(mt), depth + 1) for mt in sd.members.values()]
+                return None if any(x is None for x in parts) else "(" + ",".join(parts) + ")"
+        for nm in names:
+            if nm in contract_cfgs or nm in (interface_names or ()):
+                return "address"
+        return None
+
+    def TypeKey_str(t):
+        from Utils.TypeKey import type_str as _ts
+        return _ts(t)
+
     class _SFHooks:
         type_names = _sf_type_names
+
+        @staticmethod
+        def abi_sig(g, m):
+            """(통째 고침) interface 함수 선언 g 의 서명 σ = `m(ABI 타입,…)` | None(파라미터 타입을 ABI 로 적을 수 없음)."""
+            ps = [_sf_abi(t) for t in (getattr(g, "parameter_types", None) or [])]
+            if len(ps) != len(getattr(g, "parameters", None) or []) or any(x is None for x in ps):
+                return None
+            return f"{m}({','.join(ps)})"
+
+        @staticmethod
+        def abi_returns(g):
+            """(통째 고침) 반환 모양 ρ = ABI 타입 글 목록 | None(모름)."""
+            rs = [_sf_abi(TypeKey_str(t)) for t in (getattr(g, "return_types", None) or [])]
+            return None if any(x is None for x in rs) else rs
+
+        @staticmethod
+        def abi_of(t):
+            """(통째 고침) SolType → ABI 타입 글 | None — 인자의 정적 타입으로 오버로드를 고를 때."""
+            return _sf_abi(TypeKey_str(t)) if t is not None else None
 
         @staticmethod
         def callees(e, f, vis=None):
@@ -5476,6 +5613,10 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
     _yul_globals: set = set()                  # (v23) Yul 전역값 builtin — Γ 로 칸을 다시 모을 때도 남긴다
     frame_depth = [0]
     cond_start = len(conditions_out) if conditions_out is not None else 0
+    if conditions_out is not None and cond_errors_out is None:
+        cond_errors_out = []                    # (이어서 197) 부르는 쪽이 기록을 받지 않아도 예외는 삼키지 않고 이 목록에 남는다(밖에서 못 볼 뿐)
+    cond_leaf_seen: set = set()                 # (이어서 197) 이 도출에서 조건 옮기기가 쓴 잎 식별자 — 출구 불변식(조건 기록 전체)이 찾는다
+    cond_site_re = _re.compile(r"(?<![\w$])%s\d+(?![\w$])" % _re.escape(cond_site_prefix))   # (이어서 197) 잎 식별자
     enqueue(fcfg, {p: (p, "Param") for p in params}, lib_of(fcfg), 0)
     target_frame_box[0] = queue[0][1] if queue else None
     _yul_seen: set = set()
@@ -5497,8 +5638,12 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             if conditions_out is not None:
                 try:
                     collect_conditions(n, frame, depth, f)
-                except Exception:               # noqa: BLE001  수집은 보조 — 슬롯 도출을 막지 않는다
-                    pass
+                except Exception as _cx:        # noqa: BLE001  수집은 보조 — 슬롯 도출을 막지 않는다
+                    # (2026-12-26, LOG_impl 이어서 196·197 검증 승인) 말없이 삼키지 않고 까닭을 남긴다 — EngineSession.entry_condition_errors().
+                    #   생성기는 케이스 진단에 적고, 시험·sweep 은 0 이 아니면 실패로 센다. structure() 는 멈추지 않는다(조건은 생성기 재료일 뿐)
+                    cond_errors_out.append({"fn": getattr(f, "function_name", None), "line": getattr(n, "src_line", None),
+                                            "kind": getattr(n, "condition_node_type", None), "depth": depth,
+                                            "exc": type(_cx).__name__, "msg": str(_cx)[:300]})
         modifiers_of(f, frame, depth)
     finalize_entry_eq()                         # (2026-12-10) 모든 호출 문맥이 모인 뒤 — 동등 키의 "먼저 쓰임" 판정
     if startflow_out is not None:
@@ -5614,7 +5759,9 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
                 compound.setdefault(_lb + ".length", _k)
                 if _k == "Param":
                     _read_params.add(label_root_name(_lb))
-        params[:] = [p for p in params if p in _read_params]      # 읽지 않는 파라미터는 칸이 아니다(11 절 2)
+        # 읽지 않는 파라미터는 칸이 아니다(11 절 2). (이어서 190) 예전(이어서 187)엔 쓰기만·넘기기만 하는 storage 참조 파라미터에도 가리킬 곳 칸을 냈다 —
+        #   대상 함수 자신의 storage 참조 파라미터는 미지원(해석 전 멈춤)이라 그 칸을 지웠다
+        params[:] = [p for p in params if p in _read_params]
         # (A3, 설계 11 절 1 — 이어서 104) struct 파라미터는 읽은 멤버만 칸(멤버 읽기는 위 compound 로 멤버 칸). 통째로 쓰이면 모든 멤버:
         #   (가) Γ 라벨이 뿌리 그대로, (나) 대상 본문·modifier 인자 식에서 그 이름이 멤버·index 접근의 바탕이 아닌 자리에 나옴(검증 66 절 3)
         _whole_params = {_lb for _lb, _k in _new["labels"].items() if _k == "Param" and _lb == label_root_name(_lb)}
@@ -5716,8 +5863,10 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         """(v23) 열쇠 글들 idx 에 든 IReturn 호출 부분 키(StartFlow 표의 이름 있는 키) — 엔진이 지은 키 집합과 정확히 맞춘다(문법으로 다시 읽지 않는다).
         맞춤 경계: 앞 글자가 이름·점이 아니고 키 전체가 그 자리에 있다. 키 안의 키(중첩 받는 쪽)도 함께 든다."""
         if not _ir_key_box:
-            from Analyzer.StartFlow import ireturn_table as _irt
-            _ir_key_box.append(sorted({r["key"] for r in _irt(sflow_box[1]).values() if r["key"] is not None}, key=len, reverse=True))
+            from Analyzer.StartFlow import ireturn_table as _irt, site_names as _sitn
+            # (이어서 187) 번호 없는 걸음 + 자리표시를 바꾼 칸 키(자리 번호 이름 `글#k` 도 든다)
+            _fk = _ireturn_final_keys(_irt(sflow_box[1], stamp=False), _sitn(sflow_box[1]))[0]
+            _ir_key_box.append(sorted({v for v in _fk.values() if v is not None}, key=len, reverse=True))
         out = set()
         for t in idx:
             for k in _ir_key_box[0]:
@@ -5816,11 +5965,6 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
     for p in params:
         po = param_objs.get(p)
         pt = getattr(po, "typeInfo", None)
-        if getattr(pt, "dataLocation", None) == "storage" and getattr(pt, "typeCategory", None) in ("struct", "array", "mapping"):
-            # (2026-11-27) 타깃 자신의 storage 파라미터 — 가리킬 곳(기본 = 별도 칸). 별도 칸이면 아래 멤버 슬롯이 그 칸의 값이다
-            add_slot(DebugSlot(kind="Param", key=p, label=p, valueKind="location",
-                               locationOptions=_location_options(pt, statevars),
-                               locationIndexHints=_location_index_hints(pt, statevars, params, param_objs)))
         if isinstance(po, StructVariable):
             if _whole_params is None or p in _whole_params:
                 emit_path(p, "Param", po)
@@ -5978,6 +6122,8 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
     ireturn_parts: dict = {}               # (v23 IReturn) 칸 라벨 → (호출 부분 키, 꼬리) — 키 글을 다시 읽지 않는다(검증 2026-12-23)
     ireturn_unnamed_calls: set = set()     # (v23 IReturn, 검증 62 절 2) 이름 없는 기록의 틀(호출 부분) — 펼친 칸(struct 필드·튜플 원소)도 이것으로 가른다
     ireturn_named_calls: set = set()       # 이름 있는 기록의 키(호출 부분) — 틀과 같은 글이면 섞인 호출 글로 센다(진단)
+    ireturn_site_lines: dict = {}          # (통째) 호출 부분 키 → {(선언한 컨트랙트, 함수 이름, 줄)} — 화면 정보 siteLines
+    ireturn_sigmeta: dict = {}             # (통째) 호출 부분 키 → (σ, ρ)
     if _V23_SLOTS and sflow_box[1] is not None:
         # (v23, 설계 3 절 1–3) IReturn 칸 이름 = Start(받는 쪽).f(Start(인자),…)<반환 접근> — 호출 지점·문맥마다 StartFlow 의 값으로.
         #   옛 스캔은 반환 접근(site_suffix)과 인터페이스·함수(site_meta)만 준다. 같은 키 = 칸 하나, 이름 없는 지점은 틀(`<?>`)로 알린다.
@@ -5985,36 +6131,45 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         from Analyzer.StartFlow import ireturn_table as _ireturn_table
         _tbl = _ireturn_table(sflow_box[1])
         ireturn_table_out.clear()
-        ireturn_table_out.update({k: v["key"] for k, v in _tbl.items()})
+        # (통째 고침, IRETURN_WHOLE_DESIGN 2.3·2.4 · IRETURN_NAME_DEFECT 2 판 — 사용자 결정 2026-12-26) 칸 키 정하기:
+        #   이름 있는 view 지점은 키 글. 같은 글이 서로 다른 서명 σ 로 겹치면 `s.m{σ}(인자)` 로 가르고, 같은 σ 에 반환 모양 ρ 가 갈리면 자리마다.
+        #   이름 없는 view 지점(시작 식으로 못 적음·서명을 못 정함·사슬마다 키가 다름)은 자리 번호 이름 `글#k` — 값을 받는다(I127 해결).
+        #   k 는 같은 글(호출식의 정규 글, IrWalk.render)을 가진 소스 자리(호출식) 가운데의 차례다(표의 걸음 차례 — 대상 → modifier → callee, 깊이 우선). arg_only 지점(바깥 조회의 인자 안)은 칸을 내지 않되 표에는 키를
+        #   둔다(같은 호출은 같은 값 — 그 키의 칸이 다른 자리에 없으면 해석은 ⊤).
+        from Analyzer.StartFlow import site_names as _site_names, untok as _untok
+        _sn = _site_names(sflow_box[1])          # (이어서 187) 조회 결과 자리표시 → 칸 키
+        _final, _site_named = _ireturn_final_keys(_tbl, _sn)
+        ireturn_table_out.update(_final)
         ireturn_labels.clear()
         site_ids.clear()
         for _k, _rec in _tbl.items():
             _e = _rec["expr"]
             if id(_e) not in site_meta:
-                ireturn_unmatched.append(_rec["template"])     # StartFlow 는 interface 조회로 보았는데 옛 스캔은 아님 — 시험이 0 을 본다
+                ireturn_unmatched.append(_untok(_rec["template"], _sn))     # StartFlow 는 interface 조회로 보았는데 옛 스캔은 아님 — 시험이 0 을 본다
                 continue
             if site_meta[id(_e)] == _DEFER_IFACE or site_meta[id(_e)] != (_rec.get("iface"), _rec.get("member")):
                 # (2026-12-23 검증) 칸 메타는 StartFlow(블록 범위의 타입 판정)의 것 — 옛 스캔이 정하지 못했거나 다르면 StartFlow 를 쓰고,
                 #   다른 것은 어긋남으로 센다(정하지 못한 것은 어긋남이 아니다)
                 if site_meta[id(_e)] != _DEFER_IFACE:
-                    ireturn_unmatched.append(_rec["template"])
+                    ireturn_unmatched.append(_untok(_rec["template"], _sn))
                 site_meta[id(_e)] = (_rec.get("iface"), _rec.get("member"))
+            _fk = _final[_k]
+            if _fk is None or _rec.get("arg_only"):
+                continue
             for _sfx in sorted(site_suffix.get(id(_e)) or {""}):
-                if _rec["key"] is None:
-                    ireturn_unnamed_calls.add(_rec["template"])
-                    ireturn_unnamed[_rec["template"] + _sfx] = site_meta[id(_e)]
-                    ireturn_labels.add(_rec["template"] + _sfx)
-                    ireturn_meta[_rec["template"] + _sfx] = site_meta[id(_e)]
-                    ireturn_parts[_rec["template"] + _sfx] = (_rec["template"], _sfx)
-                    # (④, LOG_impl I-218 이어서 95) 이름 없는 칸도 덮는 호출 자리 수를 센다 — 예전엔 이름 있는 키만 세어 ireturnSites 가 비었다(생성기 행 sites 1)
-                    site_ids.setdefault(_rec["template"], set()).add(_k[2])
-                    continue
-                ireturn_named_calls.add(_rec["key"])
-                _lb = _rec["key"] + _sfx
+                _lb = _fk + _sfx
                 ireturn_labels.add(_lb)
                 ireturn_meta[_lb] = site_meta[id(_e)]
-                ireturn_parts[_lb] = (_rec["key"], _sfx)
-                site_ids.setdefault(_rec["key"], set()).add(_k[2])
+                ireturn_parts[_lb] = (_fk, _sfx)
+            site_ids.setdefault(_fk, set()).add(_k[2])
+            if _fk in _site_named:
+                ireturn_unnamed_calls.add(_fk)          # (통째) 이제 "자리 번호 이름" 의 호출 부분 — 칸 메타 siteNamed
+            else:
+                ireturn_named_calls.add(_fk)
+            _node = _rec.get("node")
+            ireturn_site_lines.setdefault(_fk, set()).add((getattr(_rec.get("fn"), "owner_contract", None) or "",
+                                                           getattr(_rec.get("fn"), "function_name", None) or "", getattr(_node, "src_line", None)))
+            ireturn_sigmeta.setdefault(_fk, (_rec.get("sig"), _rec.get("rets")))
     for label in sorted(ireturn_labels):
         if ireturn_rejected(label):
             continue
@@ -6055,9 +6210,13 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
             # (2026-12-24, 검증 62 절 2 — LOG_impl 이어서 99 의 152 칸) 이름 없음은 호출 부분 단위: 칸 글(s.key)만 맞추면 add_ireturn 이
             #   펼친 struct 필드·튜플 원소([k]) 칸은 표에 없어 이름 있는 칸으로 남았다(해석은 그 지점을 _NO_IRETURN 으로 읽지 않는다). 같은 호출
             #   글이 다른 자리에서는 이름 있는 키여도 이름 없음 — 이름 없는 자리에서 다른 도구만 값을 받지 않게(검증 62 절 2)
-            if s.kind == "IReturn" and (s.key in ireturn_unnamed or s.ireturnCall in ireturn_unnamed_calls):
-                s.unnamed = True
-                s.opaque = True                 # 이름 없는 지점 — 입력 칸이 아니다(설계 3 절 3)
+            if s.kind == "IReturn" and s.ireturnCall in ireturn_unnamed_calls:
+                s.siteNamed = True              # (통째) 자리 번호 이름(`글#k`) — 값을 받는다(I127 해결, 예전 unnamed·opaque)
+            if s.kind == "IReturn" and s.ireturnCall in ireturn_sigmeta:
+                s.ireturnCanon = s.ireturnCall
+                s.ireturnSig, s.ireturnReturns = ireturn_sigmeta[s.ireturnCall]
+                s.siteLines = [{"contract": c, "fn": f, "line": ln}
+                               for c, f, ln in sorted(ireturn_site_lines.get(s.ireturnCall, ()), key=lambda x: (x[0], x[1], x[2] or 0))]
         # 실행 때 찾기 표는 대상 CFG 에 싣는다 — evaluate 의 실행용 사본(pickle)이 그대로 옮긴다(설계 3 절 4)
         fcfg._v23_ireturn_table = dict(ireturn_table_out)
         # (v23 결함 P2 안전 그물) F 밖 상태를 읽거나 쓴 맥락·F 밖 상태가 바뀐 맥락의 셈과 memo 맞음·걸음 수 — sweep 이 행에 싣는다(그물은 0 이어야 한다)
@@ -6065,16 +6224,33 @@ def _derive_debug_slots(fcfg, ccf=None, func_src: str = "", func_name: str = "",
         fcfg._v23_p2 = {"net": dict(getattr(_sf, "p2_net", {}) or {}), "hits": sum((getattr(_sf, "hits", None) or {}).values()),
                         "walks": sum((getattr(_sf, "walks", None) or {}).values())} if _sf is not None else None
         fcfg._v23_ireturn_unmatched = list(ireturn_unmatched)
-        fcfg._v23_ireturn_mixed = sorted(ireturn_unnamed_calls & ireturn_named_calls)   # (검증 62 절 2) 섞인 호출 글 — 이름 없음으로 둔다, 수만 센다
+        fcfg._v23_ireturn_mixed = sorted(ireturn_unnamed_calls & ireturn_named_calls)   # (통째) 자리 번호 이름과 이름 있는 글이 같은 호출 부분 — 0 이어야
     finalize_audit([x.key for x in slots])      # (I-31 보완) 감사 기록의 끝 판정 — 칸 목록은 바꾸지 않는다
     if _V23_SLOTS:
         # (2026-12-23 검증 요청, 이어서 57) 출구 불변식 — 밖으로 나가는 글에 내부 표시가 있으면 명시 오류(조용히 지우지 않는다)
         _outs = [("칸", x.key) for x in slots] + [("IReturn 표 키", k) for k in ireturn_table_out.values() if k is not None]
         if conditions_out is not None:
-            _outs += [("조건 글", c.get("gamma")) for c in conditions_out[cond_start:] if c.get("gamma")]
-        _bad = [(w, t) for w, t in _outs if leaked_marker(t)]
+            # (2026-12-26, LOG_impl 이어서 197 검증 (b)) 조건 기록의 모든 필드(text·left·right·expr 나무·written_before …)의 글 — 예전엔 gamma 만 봐서
+            #   조건 옮기기 v1 의 text 누출(잎 식별자)을 놓쳤다
+            def _cstrs(x):
+                if isinstance(x, str):
+                    yield x
+                elif isinstance(x, dict):
+                    for v_ in x.values():
+                        yield from _cstrs(v_)
+                elif isinstance(x, (list, tuple, set, frozenset)):
+                    for v_ in x:
+                        yield from _cstrs(v_)
+            for c in conditions_out[cond_start:]:
+                for k_, v_ in c.items():
+                    _outs += [("조건 " + str(k_), t_) for t_ in _cstrs(v_)]
+        _leaf_re = _re.compile(r"(?<![\w$])(?:%s)(?![\w$])" % "|".join(sorted(map(_re.escape, cond_leaf_seen)))) if cond_leaf_seen else None
+        _bad = [(w, t) for w, t in _outs if leaked_marker(t) or (_leaf_re is not None and w.startswith("조건 ") and _leaf_re.search(t))]
         if _bad:
-            raise InternalMarkerLeak("칸 도출 출구에 내부 표시가 든 글 %d 개: %s" % (len(_bad), "; ".join("%s %r" % x for x in _bad[:5])))
+            _byf = {}
+            for w, _t in _bad:
+                _byf[w] = _byf.get(w, 0) + 1
+            raise InternalMarkerLeak("칸 도출 출구에 내부 표시가 든 글 %d 개(필드별 %s): %s" % (len(_bad), _byf, "; ".join("%s %r" % x for x in _bad[:5])))
     if _V23_SLOTS and sflow_box[1] is not None:
         # (2026-12-23 검증 25 절 (3)(4)) 열쇠 안 IReturn 출처의 단언. 생성기가 indexIReturns 의 이름으로 구체 키를 계산한다
         _irkeys = {x.key for x in slots if x.kind == "IReturn"}
@@ -6392,7 +6568,6 @@ class EngineSession:
         self._batch.reset()
         applied = 0
         errors: list[Diagnostic] = []
-        self._ca._pending_ref_bindings = {}
         self._queued_keys = []
         # (2026-12-01, INPUT_KEY_MODEL_DESIGN §3.4) "한 mapping 에 한 방식(섞기 금지)" 폐지 — 모든 키가 진입 시점의 구체 칸 하나로
         #   풀리므로(규칙 B, Storage.assume_select) 섞어도 두 키는 반드시 같은 칸이거나 반드시 다른 칸이다. 같은 칸이면 값 검사.
@@ -6408,43 +6583,7 @@ class EngineSession:
                 if _kerr is not None:
                     errors.append(Diagnostic(line=0, severity="error", message=f"{key}: 열쇠 글을 읽을 수 없다 — {_kerr}"))
                     continue
-            # (2026-12-24, 검증 VERIFY_I 63 절 2 — 설계 3 절 3 "이름 없는 지점은 입력 칸이 없다") 해석은 그 지점을 키 None 으로 보아 입력을
-            #   읽지 않는다(Evaluation _ireturn_lookup_v23 → _NO_IRETURN). 예전엔 줄을 만들어 applied 로 세고 조용히 무시했다 — 키 단위 입력 오류.
-            #   빈 칸은 아래 규칙대로 입력 안 함(화면이 아직 이름 없는 칸을 모른다 — 이어서 101). 받는 쪽·인자 자리에 상수를 넣은 (+) 항목
-            #   (`oracle.getPrice(0xA1)`)은 칸 키(틀 `<?>`)와 글이 달라 여기 오지 않는다(아직 미구현 — 이어서 101)
-            _blank = _value_text(val) is None or (val.get("t") == "interval" and not str(val.get("lo", "")).strip()
-                                                   and not str(val.get("hi", "")).strip())
-            if slot is not None and slot.kind == "IReturn" and getattr(slot, "unnamed", False) and not _blank:
-                errors.append(Diagnostic(line=0, severity="error",
-                                         message=f"{key}: 이름 없는 외부 반환값 지점이라 입력 칸이 아니다(받는 쪽·인자가 시작 식 하나가 아니다 — 모름)"))
-                continue
-            if slot is not None and slot.valueKind == "location":
-                if val.get("t") == "none" or (val.get("t") == "location" and not str(val.get("path") or "").strip()):
-                    continue            # 비움 = 별도 칸(기본)
-                path = str(val.get("path") or "").strip() if val.get("t") == "location" else None
-                err = None if path is not None else "storage 파라미터에는 위치를 준다"
-                if path:
-                    pr, pa = _parse_label(path)
-                    tmpl = [o for o in (slot.locationOptions or []) if _parse_label(o)[0] == pr
-                            and [(k, x if k != "index" else "") for k, x in _parse_label(o)[1]] == [(k, x if k != "index" else "") for k, x in pa]]
-                    locs = getattr(self, "_slot_locals", set()) or set()
-                    if not tmpl:
-                        err = f"`{path}` 는 이 파라미터가 가리킬 수 있는 위치(같은 타입의 상태변수)가 아니다"
-                    elif not all(_entry_index_ok(x, locs) and x for k, x in pa if k == "index"):
-                        err = f"`{path}` 의 index 는 진입 시점에 정해지는 식이어야 한다(파라미터·상태변수·리터럴)"
-                    else:
-                        # index 식의 이름 = 이 함수의 진입 이름(슬롯 루트)이거나 전역·타입 이름
-                        known = {_parse_label(k)[0] for k in self._slots} | {"msg", "block", "tx", "this", "address"}
-                        unknown = sorted(n for k, x in pa if k == "index" for n in _idents_in(x)
-                                         if n not in known and not _re.fullmatch(r"u?int\d*|bytes\d*", n))
-                        if unknown:
-                            err = f"`{path}` 의 index 에 모르는 이름이 있다: {', '.join(unknown)}"
-                if err:
-                    errors.append(Diagnostic(line=0, severity="error", message=f"{key}: {err}"))
-                elif path:
-                    self._ca._pending_ref_bindings[key] = path
-                    applied += 1
-                continue
+            # (통째 고침, 2026-12-26 사용자 결정 — I127 해결) 자리 번호 이름 칸(siteNamed)도 값을 받는다. 예전의 "이름 없는 외부 반환값" 입력 거부를 지웠다.
             if slot is not None and (err := _value_kind_error(val, slot)) is not None:
                 errors.append(Diagnostic(line=0, message=f"{key}: {err}", severity="error"))
                 continue
@@ -6521,6 +6660,14 @@ class EngineSession:
 
         applied = self._queue_debug_values(self._last_debug_values)
         self._last_applied = applied
+        # (2026-12-26 사용자 결정 — 이어서 187 "응 그렇게 진행해줘", 이어서 190 "응 그렇게 미지원으로 하고 회귀에 같이 넣자") 대상 함수 자신의 storage 참조
+        #   파라미터를 거치는 접근(읽기·쓰기·넘기기)이 있으면 입력과 상관없이 해석하지 않고 명시적으로 멈춘다(실험에서는 "지원 안 됨").
+        #   예전(이어서 187)엔 가리킬 곳을 고르면 해석했다 — 무엇은 되고 무엇은 안 되는 것이 일관되지 않아 고르기를 지웠다(사용자). 입력 오류가 있어도
+        #   멈춤이 먼저다(그 함수는 어떤 입력으로도 해석하지 않는다). 쓰지 않는 storage 파라미터는 멈추지 않는다(해석기 open_params).
+        _unb = _storage_params_used(fcfg)
+        if _unb:
+            from Utils.Errors import StorageParamUnbound
+            raise StorageParamUnbound(_unb, func or getattr(fcfg, "function_name", "") or "")
         if applied == 0 and self._last_value_errors:
             # 넣은 값이 전부 입력 오류 — 조용히 ⊤ 로 실행하지 않는다(오류만 보인다)
             return fcfg, None
@@ -6649,6 +6796,7 @@ class EngineSession:
         func_src = "\n".join(r.get("code", "") for r in self._prev_records
                              if lo_ln <= r.get("startLine", -1) <= hi_ln)
         self._entry_conditions = []
+        self._entry_condition_errors = []       # (2026-12-26, 이어서 197) 조건 모으기가 멈춘 조건 노드와 까닭 — entry_condition_errors()
         self._slot_audit = []                   # (2026-12-11, I-31) 칸 덮기 감사 — slot_audit()
         self._yul_static = []                   # (2026-12-12, DECISIONS 27-41) footprint 의 해석기 거부 Yul — yul_static()
         self._start_flow = []                   # (v23) 이름 맥락 Γ 의 결과 (StartFlow, 대상 문맥) — 시험이 본다
@@ -6657,7 +6805,9 @@ class EngineSession:
                                     contract_cfgs=getattr(self._ca, "contract_cfgs", None), an=self._ca,
                                     intent_texts=[getattr(i, "text", "") for i in (getattr(self, "_intents", None) or [])],
                                     conditions_out=self._entry_conditions, audit_out=self._slot_audit,
-                                    yul_out=self._yul_static, startflow_out=self._start_flow)
+                                    yul_out=self._yul_static, startflow_out=self._start_flow,
+                                    cond_errors_out=self._entry_condition_errors,
+                                    cond_site_prefix=_cond_site_prefix(self._source_texts()))
         # (2026-12-01) 배열 전체 슬롯에 원소 입력 정보 — match_slot 이 `key[0]`·`key[1].a` 를 원소 슬롯으로 받는다
         self._whole_types = {}
         self._root_types = {}
@@ -6835,6 +6985,11 @@ class EngineSession:
         """(2026-12-01, D1) 마지막 structure 가 모은 조건식 원자들(타깃 진입 이름) — 입력 생성기의 경계값 분석 재료."""
         return list(getattr(self, "_entry_conditions", []) or [])
 
+    def entry_condition_errors(self) -> list:
+        """(2026-12-26, LOG_impl 이어서 197) 마지막 structure 에서 조건 모으기가 멈춘 조건 노드 — [{fn, line, kind, depth, exc, msg}].
+        빈 목록이어야 한다. 예전엔 부르는 자리가 예외를 삼켜 그 노드의 조건이 말없이 빠졌다(입력 생성기의 경계값 재료가 줄어듦)."""
+        return list(getattr(self, "_entry_condition_errors", []) or [])
+
 
     def match_slot(self, key: str) -> Optional[DebugSlot]:
         """디버그 입력 키 → 슬롯. 슬롯 키 그대로이거나, 경로 슬롯의 **인덱스 자리만** 바꾼 키면 그 템플릿 슬롯
@@ -6877,7 +7032,8 @@ class EngineSession:
             return DebugSlot(kind="IReturn", key=key, label=key, valueKind=kd.get("valueKind", "interval"), opaque=False,
                              signed=kd.get("signed"), bits=kd.get("bits"), enumMembers=kd.get("enumMembers"), container=s.key,
                              ireturnCall=s.ireturnCall, ireturnTail=(s.ireturnTail or "") + key[len(s.key):],
-                             unnamed=bool(getattr(s, "unnamed", False)))      # (검증 63 절 2) 이름 없는 그릇의 원소도 이름 없음 — 입력 거부를 탄다
+                             siteNamed=bool(getattr(s, "siteNamed", False)), ireturnCanon=s.ireturnCanon, ireturnSig=s.ireturnSig,
+                             ireturnReturns=s.ireturnReturns, siteLines=s.siteLines)      # (통째) 그릇의 칸 메타를 원소도 이어받는다
         return None
 
     def _key_text_error(self, key) -> Optional[str]:
@@ -7175,6 +7331,15 @@ class EngineSession:
                                   if self._deps_root is not None else solc_gate.Project())
         return [Diagnostic(line=e["line"], message=e["message"], category="compile")
                 for e in solc_gate.check(source, self._solc_project)]
+
+    def _source_texts(self) -> list:
+        """(2026-12-26, LOG_impl 이어서 197) 불러온 소스 전체의 글 — 대상 records 의 code 와 deps 소스(solc 게이트가 읽는 Project.files 와 같은 것,
+        아직 읽지 않았으면 같은 규칙으로 읽어 둔다). 조건 옮기기의 잎 앞 글(_cond_site_prefix)을 정하는 데 쓴다."""
+        import solc_gate
+        if self._solc_project is None:
+            self._solc_project = (solc_gate.Project.load(self._deps_root, self._deps_exclude)
+                                  if self._deps_root is not None else solc_gate.Project())
+        return [r.get("code", "") for r in (self._prev_records or [])] + list((self._solc_project.files or {}).values())
 
     def _load_deps(self) -> None:
         if self._deps_root is not None:

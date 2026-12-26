@@ -33,7 +33,7 @@ class DebugBatchManager:
 
     # ── flush : 누적된 모든 라인 순서대로 해석 ────────────────
     def flush(self, target=None):
-        """(2026-11-27) target = 해석할 함수 CFG. 주면 줄이 없어도(입력 0개 = 모든 진입 값 ⊤, 위치 입력만 있음) 그 함수를 해석한다."""
+        """(2026-11-27) target = 해석할 함수 CFG. 주면 줄이 없어도(입력 0개 = 모든 진입 값 ⊤) 그 함수를 해석한다. (이어서 190) 예전의 "위치 입력만 있음" 꼴은 없다 — 가리킬 곳 입력을 지웠다."""
         from Interpreter.Semantics.InputVerdict import DebugInputError
         self.rejected = {}
         if not self._lines and target is None:

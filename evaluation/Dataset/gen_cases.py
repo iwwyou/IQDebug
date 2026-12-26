@@ -37,7 +37,11 @@ import ast_conds as AC                    # noqa: E402
 import base_point as BP                   # noqa: E402
 from engine_values import for_engine      # noqa: E402
 
-VERSION = "d2-a.18"   # d2-a.2 (2026-12-10): constant 값 = solc AST(contract_constants), string 키 slot
+VERSION = "d2-a.19"   # d2-a.19 (2026-12-26, baseline B-2026-12-15-449): v24 통째 — 케이스 꼴은 base_point d2-b.23 과 같다(make_cases.Builder).
+#                      externals_without_address 는 이름 있는 값 행만 센다(자리 번호 이름·비운 행은 받는 쪽이 없다).
+#                      (DECISIONS 27-72) 대상 자신의 storage 참조 파라미터를 거치는 접근이 있으면 unsupported 사유 storage_param_unbound(소스 구조 판정,
+#                      엔진 StorageParamUnbound 와 같은 조건 — 엔진이 그 까닭으로 멈추면 engine_check.status = storage_param_unbound).
+#                      d2-a.2 (2026-12-10): constant 값 = solc AST(contract_constants), string 키 slot
 #                      d2-a.3 (2026-12-10): engine_error 케이스 completeness = unsupported
 #                      d2-a.4 (2026-12-10): 키 식 바꿔 쓰기(엔진 entryKey·동등 라벨 칸) — 중첩 칸 경로 index 받기, `칸 ± 상수` 키 계산
 #                      d2-a.5 (2026-12-10): 반복 index 칸(엔진 loopIndex) — 반복 머리대로 구체 키를 만들어 채운다
@@ -236,6 +240,59 @@ def _yul_unsupported(e):
     return None
 
 
+def _storage_param_unbound(e):
+    """(v24, DECISIONS 27-72) 엔진의 저장소 파라미터 멈춤(Utils.Errors.StorageParamUnbound — 대상 함수 자신의 storage 참조 파라미터를 거치는 접근이 있는데
+    가리킬 곳 입력으로 묶이지 않음)이면 그 예외 — _yul_unsupported 와 같은 사슬 규칙. 옛 엔진(그 이름이 없음)에서는 None."""
+    try:
+        from Utils.Errors import StorageParamUnbound
+    except ImportError:
+        return None
+    seen = set()
+    while e is not None and id(e) not in seen:
+        if isinstance(e, StorageParamUnbound):
+            return e
+        seen.add(id(e))
+        e = e.__cause__
+    return None
+
+
+def storage_param_accessed(walk):
+    """(v24, DECISIONS 27-72 — 27-20 과 같은 소스 구조 판정) 대상 함수 선언(walk.fn)의 storageLocation == storage 파라미터 가운데, 선언 안(파라미터 목록 밖 —
+    본문·modifier 호출 인자)의 Identifier 가 가리키는(referencedDeclaration) 것이 있는 파라미터 이름 목록(선언 차례). 대상이 부른 callee 의 파라미터는 보지 않는다.
+    엔진 StorageParamUnbound 의 조건(대상 자신의 storage 파라미터 이름이 본문·modifier 인자에 나옴)과 같다. 셈 재현: runlogs/B-2026-12-15-449/count_sparam.py."""
+    if walk is None:
+        return []
+    fd = walk.fn
+    sp = [(p["id"], p.get("name")) for p in (fd.get("parameters") or {}).get("parameters", []) if p.get("storageLocation") == "storage"]
+    if not sp:
+        return []
+    used = set()
+
+    def go(n):
+        if isinstance(n, dict):
+            if n.get("nodeType") == "Identifier":
+                used.add(n.get("referencedDeclaration"))
+            for v in n.values():
+                go(v)
+        elif isinstance(n, list):
+            for v in n:
+                go(v)
+    go({k: v for k, v in fd.items() if k not in ("parameters", "returnParameters")})
+    return [nm for i, nm in sp if i in used]
+
+
+def unsupported_reasons(f, st_, yul_static, eth, sparam):
+    """케이스 unsupported 사유 목록(우선순위 차례). 우선순위 library_storage_param > storage_param_unbound > yul > skipped_call_storage_ref > eth_transfer > engine_error.
+    (v24, DECISIONS 27-72) storage_param_unbound = 대상 자신의 storage 참조 파라미터를 거치는 접근이 있다(소스 구조 — sparam = storage_param_accessed)
+    또는 엔진이 그 까닭으로 멈췄다(st_ == storage_param_unbound). 라이브러리는 27-20 의 태그가 먼저이고 이 사유도 함께 목록에 남는다."""
+    return [r for r, on in (("library_storage_param", f["contract_kind"] == "library" and f["requires_storage_binding"]),
+                            ("storage_param_unbound", bool(sparam) or st_ == "storage_param_unbound"),
+                            ("yul", st_ == "yul_unsupported" or yul_static),
+                            ("skipped_call_storage_ref", st_ == "skipped_call_storage_ref"),   # (DECISIONS 58)
+                            ("eth_transfer", eth),
+                            ("engine_error", st_ == "engine_error")) if on]
+
+
 def _skipped_ref(e):
     """(DECISIONS 58) 엔진의 들어가지 않는 호출이 돌려준 storage 참조(Utils.Errors.SkippedCallStorageRef)면 그 예외 — _yul_unsupported 와 같은 사슬 규칙."""
     from Utils.Errors import SkippedCallStorageRef
@@ -294,9 +351,16 @@ def worker(target, commit, irel):
                 continue
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 ia = s.index_vars_info()
+                # (baseline B-2026-12-15-518, LOG_impl 196) 엔진 조건 모으기 실패 기록 — 케이스 진단에 싣는다(조용히 삼키지 않게). 옛 엔진엔 없음
+                _ece_f = getattr(s, "entry_condition_errors", None)
+                ece = list(_ece_f()) if callable(_ece_f) else None
+            if ece is not None:
+                row["entry_condition_errors"] = len(ece)
             row["stage"] = "ast"
-            walk = AC.function_walk(ast, f["definition_id"], rel_of) if ast is not None else None
+            # (baseline B-2026-12-15-509) 외부 조회 이름 = 엔진 자리 표(SLOT_START_NAME_DESIGN 4 절 2) — 걸음을 만들 때 넘긴다
+            walk = AC.function_walk(ast, f["definition_id"], rel_of, engine_sites=s.ireturn_sites()) if ast is not None else None
             row["ast"] = "ok" if walk is not None else "function_not_found"
+            sparam = storage_param_accessed(walk)        # (v24, DECISIONS 27-72) 대상 자신의 storage 참조 파라미터 — unsupported(storage_param_unbound)
             row["stage"] = "build"
             # (2026-12-10, DECISIONS 27-15 경계) constant 값 = solc AST 초기식(ast_conds.contract_constants) — 엔진 평가값은 대조로만 남긴다
             consts = AC.contract_constants(ast, walk.tc) if walk is not None else {}
@@ -345,6 +409,7 @@ def worker(target, commit, irel):
                         "visibility": f["visibility"], "mutability": f["mutability"], **body,
                         "completeness": "full" if not [u for u in body["unfilled"] if not u.get("write_only")] else "partial",
                         "observe": {"exit": ["ret", "state"]},
+                        **({"entry_condition_errors": ece} if ece is not None else {}),
                         "generator": {"version": (BP.VERSION if BOUNDARY else VERSION), "engine_commit": commit,
                                       "slot_fingerprint": MC._fingerprint(st.debug_slots),
                                       "source_sha256": (man.get("sha256") or {})}}
@@ -359,7 +424,8 @@ def worker(target, commit, irel):
                                     "immutable_harness": bsum["immutable_harness"],
                                     "storage_unresolved": len(bsum["unresolved"]), "layout_error": bsum["error"],
                                     "externals_without_address": sum(1 for x in case["externals"]
-                                                                     if not (x.get("call") or {}).get("receiver_address")),
+                                                                     if not x.get("site_named") and x.get("value") is not None
+                                                                     and not (x.get("call") or {}).get("receiver_address")),
                                     "ready": bsum["error"] is None and not bsum["unresolved"]}
                 # 입력 형식 검사(27-0) — 엔진이 키 단위로 거부한 칸은 unfilled 로(그 칸은 IQDebug 에서 ⊤ 인 partial 과 같은 뜻).
                 #   (2026-12-07) 엔진이 이 함수를 분석하지 못하거나(미지원 인라인 어셈블리 등 — 예외) 입력 거부가 아닌 오류 진단을 내도
@@ -389,11 +455,7 @@ def worker(target, commit, irel):
                     # (2026-12-12 사용자 결정, DECISIONS 27-46 — C8 대체) 폐포에 ETH 를 보내는 코드가 있으면 unsupported(eth_transfer) — B0 경로와 무관.
                     #   우선순위 library_storage_param > yul > eth_transfer > engine_error, 겹치는 사유는 unsupported_reasons 목록에 모두
                     eth = BOUNDARY and walk is not None and bool(walk.value_transfers)
-                    reasons = [r for r, on in (("library_storage_param", f["contract_kind"] == "library" and f["requires_storage_binding"]),
-                                               ("yul", st_ == "yul_unsupported" or yul_static),
-                                               ("skipped_call_storage_ref", st_ == "skipped_call_storage_ref"),   # (DECISIONS 58)
-                                               ("eth_transfer", eth),
-                                               ("engine_error", st_ == "engine_error")) if on]
+                    reasons = unsupported_reasons(f, st_, yul_static, eth, sparam)
                     unsup = reasons[0] if reasons else None
                     _counted = [u for u in case["unfilled"] if not u.get("write_only")]   # (27-40 (라)) 쓰기 전용 행은 세지 않는다
                     case["completeness"] = ("unsupported" if unsup else "full" if not _counted else "partial")
@@ -410,6 +472,9 @@ def worker(target, commit, irel):
                         if unsup == "yul":
                             case["unsupported_detail"] = (case["engine_check"].get("kind") if st_ == "yul_unsupported"
                                                           else "static:" + ",".join(sorted({x["kind"] for x in ys_engine})))
+                        elif unsup == "storage_param_unbound":
+                            # (DECISIONS 27-72) 가리킬 곳이 없는 파라미터 이름 — 소스 구조 판정(엔진이 멈췄으면 그 params 와 같아야 한다)
+                            case["unsupported_detail"] = ",".join(sparam or case["engine_check"].get("params") or [])
                         elif unsup == "skipped_call_storage_ref":
                             case["unsupported_detail"] = case["engine_check"].get("why")       # (DECISIONS 58) recursion · no_body · variable
                     MC.annotate_unfilled(case)                # (d2-a.6) 빈 칸마다 code·by(tool | generator)
@@ -417,6 +482,7 @@ def worker(target, commit, irel):
                     if not valid:
                         case["invalid_reason"] = binvalid             # (27-33) 사유 없는 same_cell — 생성기 결함 신호
                     crow = {"case_id": case["case_id"], "kind": kind, "engine_check": case["engine_check"]["status"],
+                            "entry_condition_errors": len(case.get("entry_condition_errors") or []),
                             "completeness": case["completeness"], "unsupported_reason": case.get("unsupported_reason"),
                             "unsupported_detail": case.get("unsupported_detail"),
                             "unfilled": len(case["unfilled"]),
@@ -453,8 +519,12 @@ def worker(target, commit, irel):
                     # (2026-12-11, DECISIONS 27-21) 엔진이 정해 둔 Yul 미지원으로 멈춘 것은 엔진 실패가 아니다 — 예외 타입으로 가른다
                     yu = _yul_unsupported(e)
                     sr = _skipped_ref(e) if yu is None else None      # (DECISIONS 58) 들어가지 않는 호출이 돌려준 storage 참조
+                    su = _storage_param_unbound(e) if yu is None and sr is None else None   # (DECISIONS 27-72)
                     case["engine_check"] = ({"status": "yul_unsupported", "kind": yu.kind, "first": F.short_exc(e)[:200]}
                                             if yu is not None else
+                                            {"status": "storage_param_unbound", "params": list(getattr(su, "params", None) or []),
+                                             "first": F.short_exc(e)[:200]}
+                                            if su is not None else
                                             {"status": "skipped_call_storage_ref", "why": sr.why, "first": F.short_exc(e)[:200]}
                                             if sr is not None else
                                             {"status": "engine_error", "first": F.short_exc(e)[:200]})
@@ -634,6 +704,9 @@ def main():
                "unsupported_reason": dict(C(c.get("unsupported_reason") for c in crows if c["completeness"] == "unsupported")),
                "unsupported_yul_detail": dict(C(c.get("unsupported_detail") for c in crows if c.get("unsupported_reason") == "yul")),
                "engine_check": dict(C(c["engine_check"] for c in crows)),
+               # (B-518) 엔진 조건 모으기 실패 기록이 있는 케이스 수와 기록 합
+               "entry_condition_errors": {"cases_with": sum(1 for c in crows if c.get("entry_condition_errors")),
+                                          "total": sum(c.get("entry_condition_errors") or 0 for c in crows)},
                "unfilled_by": {"tool": sum(c.get("unfilled_tool", 0) for c in crows),
                                "generator": sum(c.get("unfilled_generator", 0) for c in crows),
                                "unknown": sum(c.get("unfilled_unknown", 0) for c in crows)}}

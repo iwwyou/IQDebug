@@ -49,6 +49,7 @@ LOCAL = "\x03"            # 지역 뿌리 앞에 붙인다(`\x03<문맥>:<이름
 SHADOW = "\x00"             # 대상 파라미터에 가려진 상태변수의 뿌리 앞에 붙인다(글로 낼 때 뗀다)
 LOOPK = "\x01"
 LOOPH = "\x02"             # 반복 변수 자리표시자 열쇠 앞에 붙인다(27-18 §2 — loopIndex, 글로 낼 때 뗀다)
+SITE_TOK = "\x05"          # (이어서 187) view 조회 결과의 자리표시 글 앞뒤 — 칸 이름이 정해지면 site_names 로 바꾼다(글로 내지 않는다)
 # (설계 2 절 9, A7 — 이어서 103) Yul builtin 의 Γ 효과: 상태 전체 ★ 는 storage 를 쓰거나 남의 코드를 이 storage 로 돌리는 것만,
 #   memory 를 쓰는 것(반환 데이터를 memory 에 쓰는 호출 포함)은 memory 뿌리마다 ★ 를 약하게. 보통의 call·staticcall·create 는 상태를
 #   바꾸지 않는다(DECISIONS C-3). 식 갈래(ex)와 문장 갈래(yul)가 같은 규칙(_yul_builtin_effect)을 쓴다.
@@ -252,6 +253,7 @@ class Ctx:
     def __init__(self, fn, kind, ext=None):
         self.fn, self.kind, self.ext = fn, kind, ext
         self.tag = next(Ctx._ids)
+        self.chain = ()                # (이어서 189) 대상에서 이 문맥까지 거친 내부 호출 자리 (노드, 호출식, callee) 의 차례 — 칸 표의 사슬과 같다(객체)
         # (이어서 167, 검증 §135) 읽기와 열쇠의 이름은 그것을 읽은 때의 Γ 로. (id(노드), id(식)) -> (세대, 값, 다시 셀 때의 Γ | None, 읽기를 적었나).
         #   val 이 셈한 부분식과 ex 가 실행한 쓰기 식의 값을 남긴다. 같은 세대(노드를 한 번 지나는 동안)에 다시 오면 다시 셈하지 않아 쓰기·호출 뒤의 Γ 로
         #   이름을 덮지 않는다. 걸음이 끝나면 done — 끝에서 다시 구하는 자리(places·_v23_cond)는 마지막 걸음의 값을 쓴다.
@@ -293,12 +295,30 @@ class Ctx:
         self.top_why: dict = {}        # storage 참조 뿌리 -> 그 참조가 TOP 인 까닭(yul_slot·skipped_call·spurious_binding·uninit·unassigned_return)
         # (v23 IReturn) 외부 interface 조회 지점: (id(노드), id(호출식)) -> (노드, 호출식, 받는 쪽 값, 인자 값들, 함수 이름) — 마지막으로 지나간 때
         self.ireturn: dict = {}
+        # (통째 고침, IRETURN_WHOLE_DESIGN 2.1) view interface 조회의 받는 쪽·인자 안의 효과 없는 부분식은 읽기로 세지 않는다 — 깊이가 0 보다 크면
+        #   읽기를 reads 가 아니라 iruse 에 남긴다(감사 kind ireturn_operand). ir_site = 지금 셈하는 조회 지점 열쇠. 안쪽 view 조회는 arg_only.
+        self.ir_depth = 0
+        self.ir_site = None
+        self.iruse: dict = {}          # (id(노드), id(읽는 식)) -> (식, 읽기 직전의 Γ, 조회 지점 열쇠)
+        self.ir_globals: dict = {}     # 전역 이름 -> 조회 지점 열쇠(피연산 안의 address(this).balance)
+        self.ireturn_meta: dict = {}   # (id(노드), id(호출식)) -> {"sig": σ | "" (못 정함) | None(비-view), "rets": ρ | None, "view": bool, "arg_only": bool}
         self.call_at: dict = {}        # calls 의 열쇠 -> (노드, 호출식, callee) — 실행 문맥 사슬(ireturn_table)
         self.callmem: dict = {}        # ((라)) (id(노드), id(호출식)) -> [후보 callee 마다 memret | None] — 그 노드에서 마지막으로 지나간 때
         self.memret = None             # ((라)) 이 문맥이 돌려준 memory 객체 — 반환 자리마다 MemRet | None(memory 가 아님·모름)
 
     def root(self, nm):
         return f"{LOCAL}{self.tag}:{nm}"
+
+
+def _note_read(ctx, k, e, g):
+    """(통째 고침) 읽기 하나를 남긴다 — 조회의 피연산 안(ctx.ir_depth > 0)이면 iruse(칸이 아님, 감사 ireturn_operand), 아니면 reads."""
+    if ctx.ir_depth:
+        ctx.iruse[k] = (e, g, ctx.ir_site)
+    else:
+        ctx.reads[k] = (e, g)
+    ctx.at_node[k] = ctx.cur_node
+    ctx.at_sh[k] = ctx.cur_sh
+    ctx.at_dt[k] = ctx.cur_dt
 
 
 class StartFlow:
@@ -321,6 +341,9 @@ class StartFlow:
         self._fnvar_seen = set()   # (P2·P3 안전 그물 다섯 — 0 이어야 한다; mem_top 은 설계된 꼴의 셈)
         self._m_all: set = set()               # (P3) 걸음 안에서 TOP 별칭이 생긴 함수 — 이 흐름에서 이후 M = 전체
         self._callroot: dict = {}              # ((라)) id(호출식) -> 임시 뿌리 — 호출 결과의 멤버 읽기(`f().tok`)를 자리로 풀 동안만
+        self.site_tok: dict = {}               # (이어서 187, 설계 2.3-3) (사슬, 노드, view 조회식) -> 그 결과의 자리표시 글(SITE_TOK 번호 SITE_TOK) — 칸 이름이 정해지면 바꾼다
+        #   (이어서 189) 정체 = 칸 표(ireturn_table) 기록의 열쇠와 같은 (사슬, 노드, 호출식). 예전 (id(문맥), id(식)) 은 반복에서 다시 걷는 callee 의
+        #   문맥이 바퀴마다 새것이라 자리표시가 끝없이 늘어 고정점이 서지 않았다. 객체를 붙들므로 주소 다시 쓰임도 없다.
 
     @contextlib.contextmanager
     def prov_scope(self):
@@ -540,15 +563,9 @@ class StartFlow:
         e0 = e
         e = _unparen(e)
         if record and (_is_ident(e) or _is_member(e) or _is_index(e)):
-            ctx.reads[(id(ctx.cur_node), id(e0))] = (e0, g)
-            ctx.at_node[(id(ctx.cur_node), id(e0))] = ctx.cur_node
-            ctx.at_sh[(id(ctx.cur_node), id(e0))] = ctx.cur_sh
-            ctx.at_dt[(id(ctx.cur_node), id(e0))] = ctx.cur_dt
+            _note_read(ctx, (id(ctx.cur_node), id(e0)), e0, g)
             if e is not e0:
-                ctx.reads[(id(ctx.cur_node), id(e))] = (e, g)
-                ctx.at_node[(id(ctx.cur_node), id(e))] = ctx.cur_node
-                ctx.at_sh[(id(ctx.cur_node), id(e))] = ctx.cur_sh
-                ctx.at_dt[(id(ctx.cur_node), id(e))] = ctx.cur_dt
+                _note_read(ctx, (id(ctx.cur_node), id(e)), e, g)
         lit = getattr(e, "literal", None)
         if lit is not None:
             return frozenset({str(lit)})
@@ -581,7 +598,10 @@ class StartFlow:
                 return frozenset({f"{b.identifier}.{e.member}"})   # Lib.CONST, E.Value, type(X).max 등
             bv = self.val(b, ctx, g, record)
             if e.member == "balance" and "address(this)" in bv and record:
-                ctx.globals_read.add("address(this).balance")      # 대상 자신의 잔고 — 전역 칸(담은 변수를 거쳐도)
+                if ctx.ir_depth:
+                    ctx.ir_globals.setdefault("address(this).balance", ctx.ir_site)    # (통째) 조회의 피연산 안 — 칸이 아니다
+                else:
+                    ctx.globals_read.add("address(this).balance")      # 대상 자신의 잔고 — 전역 칸(담은 변수를 거쳐도)
             return _combine([bv], lambda c: f"{IrWalk.atom(c[0])}.{e.member}", access=True)
         if _is_index(e):
             ps = self.places(e, ctx, g)
@@ -656,12 +676,20 @@ class StartFlow:
                         ctx.top_why[k] = "yul_slot"
             return STARV, g
         if ctxn == "AssignmentOpContext":
-            v, g = self.assign(e.left, e.operator, e.right, ctx, g)
+            d, ctx.ir_depth = ctx.ir_depth, 0             # (통째) 쓰기는 효과 — 그 안의 읽기는 조회의 피연산이어도 지금처럼 센다
+            try:
+                v, g = self.assign(e.left, e.operator, e.right, ctx, g)
+            finally:
+                ctx.ir_depth = d
             self._memo_write(e, v, ctx)                   # (이어서 165·167) 대입 식의 값 = 넣은 값 — val 은 다시 들어가지 않는다
             return v, g
         if ctxn in ("UnaryPrefixOpContext", "UnarySuffixOpContext") and e.operator in ("++", "--", "delete"):
             x = e.expression if isinstance(getattr(e, "expression", None), Expression) else e.right
-            v, g = self.unary(x, e.operator, ctx, g, postfix=ctxn == "UnarySuffixOpContext")
+            d, ctx.ir_depth = ctx.ir_depth, 0             # (통째) 쓰기는 효과
+            try:
+                v, g = self.unary(x, e.operator, ctx, g, postfix=ctxn == "UnarySuffixOpContext")
+            finally:
+                ctx.ir_depth = d
             self._memo_write(e, v, ctx)                   # (이어서 165·167) 후위는 쓰기 전 값, 전위는 쓴 값
             return v, g
         if IrWalk.is_call(e):
@@ -709,11 +737,7 @@ class StartFlow:
                 if self.places(e, ctx, g) is None:
                     # (감사 §8, 2026-12-23) 이 읽기도 남긴다 — 예전엔 val 을 거치지 않아 `_wrap(k).b`(Yul 로 정한 참조의 멤버) 같은 읽기가
                     #   기록에 없었다. 위치를 모르는 읽기라 칸은 생기지 않고, 감사가 그 까닭(callval 의 PtrVal.why·callwhy)으로 분류한다.
-                    k_ = (id(ctx.cur_node), id(e))
-                    ctx.reads[k_] = (e, g)
-                    ctx.at_node[k_] = ctx.cur_node
-                    ctx.at_sh[k_] = ctx.cur_sh
-                    ctx.at_dt[k_] = ctx.cur_dt
+                    _note_read(ctx, (id(ctx.cur_node), id(e)), e, g)
                     cv = self._callres_val(e, ctx, g)
                     if cv is not None:
                         return cv, g                # ((라)) 내부 함수가 돌려준 memory 의 멤버
@@ -1334,6 +1358,70 @@ class StartFlow:
         return x if prev[0] == bk[0] else None
 
     def call(self, e, ctx, g):
+        """(통째 고침) 조회의 피연산 안(ir_depth > 0)에서 효과 있는 호출(값만 내는 호출·view interface 조회가 아닌 것)은 그 안의 읽기를
+        지금처럼 센다 — 깊이를 0 으로 두고 부른다."""
+        if ctx.ir_depth and not self._ir_value_call(e, ctx) and self._ir_view_iface(e, ctx) is None:
+            d, ctx.ir_depth = ctx.ir_depth, 0
+            try:
+                return self._call(e, ctx, g)
+            finally:
+                ctx.ir_depth = d
+        return self._call(e, ctx, g)
+
+    def _ir_value_call(self, e, ctx):
+        """(통째) 효과 없이 값만 내는 호출 — 형변환·UDVT wrap/unwrap·struct 생성식·내장 함수·abi/bytes/string 멤버·한정 타입 이름."""
+        if _wrap_arg(e) is not None or self.struct_ctor(e) is not None:
+            return True
+        fn = IrWalk.callee_expr(e)
+        if _is_ident(fn):
+            nm = str(fn.identifier)
+            if _TYPE_WORD.fullmatch(nm) or nm in self.h.type_names:
+                return True
+            return nm in _BUILTIN_CALLS and self.root_of(nm, ctx) is None and not self.h.callees(e, ctx.fn, self._vis(ctx))
+        if _is_member(fn) and _is_ident(_base(fn)):
+            bn = str(_base(fn).identifier)
+            return self.root_of(bn, ctx) is None and (bn in ("abi", "bytes", "string") or f"{bn}.{fn.member}" in self.h.type_names)
+        return False
+
+    def _ir_view_iface(self, e, ctx):
+        """(통째) e 가 view·pure interface 조회면 그 interface 이름, 아니면 None. 내부 호출(후보가 있음)·주소 저수준 호출은 아니다."""
+        fn = IrWalk.callee_expr(e)
+        if not _is_member(fn) or self.h.callees(e, ctx.fn, self._vis(ctx)):
+            return None
+        recv = _base(fn)
+        if (fn.member in _LOWLEVEL or fn.member in ("push", "pop")) and not self._typed_recv(recv, ctx):
+            return None
+        iname = self.h.iface(recv, ctx.fn, self._vis(ctx))
+        if iname is None:
+            return None
+        fns = self.h.iface_fns(iname, fn.member)
+        return iname if fns and any(self.h.is_view(c) for c in fns) else None
+
+    def _ir_sig(self, fns, m, args, named, ctx):
+        """(통째, 이름 결함 2 판) 부르는 함수의 서명 σ — 인자 수(이름 붙인 인자는 이름 집합)가 맞는 선언들의 σ 가 하나면 그것,
+        여럿이면 인자의 정적 타입(ABI 글)이 맞는 것 하나. 못 정하면 ""."""
+        n = len(args) + len(named)
+        cs = [c for c in fns if len(getattr(c, "parameters", None) or ()) == n
+              and (not named or sorted(named) == sorted(getattr(c, "parameters", None) or ()))]
+        sigs = {}
+        for c in cs:
+            sg = self.h.abi_sig(c, m)
+            if sg is not None:
+                sigs.setdefault(sg, c)
+        if len(sigs) == 1:
+            return next(iter(sigs))
+        if not sigs:
+            return ""
+        tf = getattr(self.h, "type_of", None)
+        if tf is None or named:
+            return ""
+        ats = [self.h.abi_of(tf(a, ctx.fn, self._vis(ctx))) for a in args]
+        if any(t is None for t in ats):
+            return ""
+        hit = [sg for sg in sigs if sg[sg.index("(") + 1:-1].split(",") == ats or (not ats and sg.endswith("()"))]
+        return hit[0] if len(hit) == 1 else ""
+
+    def _call(self, e, ctx, g):
         wa = _wrap_arg(e)
         if wa is not None:
             return self.ex(wa, ctx, g)                      # (UDVT) wrap·unwrap — 인자를 실행하고 그 값(값을 바꾸지 않는 형변환)
@@ -1406,24 +1494,26 @@ class StartFlow:
         if not cands:
             # 외부 호출(interface·컨트랙트 타입·주소) — Γ 를 바꾸지 않는다(DECISIONS C-3, 설계 2-9). 값: interface 조회면 그 글.
             recv = _base(fn) if _is_member(fn) else None
-            rv = frozenset()
-            if recv is not None:
-                cs = self._cast_step(recv)
-                if cs is not None and cs[0] in self.h.type_names and self._same_type_cast(cs, ctx):
-                    # (2026-12-23 검증 — 설계 13 절 3 다듬음) 안쪽(13 절로 줄인 뒤)의 정적 타입이 캐스트 타입과 같으면 캐스트는 값도 부르는 함수도
-                    #   바꾸지 않는다 — 뺀다: IO(address(oracle))(oracle 은 IO) → oracle. 같은 값이 이름 둘을 갖지 않게.
-                    rv, g = self.ex(cs[1], ctx, g)
-                elif cs is not None and cs[0] in self.h.type_names:
-                    # 받는 쪽 자리의 interface·컨트랙트 캐스트는 남긴다 — 어떤 함수를 부르는지 알려 준다(검증 2026-12-23). 안쪽은 값 자리라 정규화.
-                    #   안쪽 타입이 다르거나 모르면 남긴다(IO(oa), oa 는 address). 부모 interface 로의 캐스트도 남는다(13 절 4 — 군더더기 칸)
-                    iv, g = self.ex(cs[1], ctx, g)
-                    rv = _combine([iv], lambda c, _n=cs[0]: f"{_n}({c[0]})") if isinstance(iv, frozenset) else STARV
-                else:
+            site = (id(ctx.cur_node), id(e))
+            # (통째 고침, IRETURN_WHOLE_DESIGN 2.1 — 사용자 결정 2026-12-26) view·pure interface 조회의 받는 쪽·인자는 조회에만 쓰이면 읽기로 세지
+            #   않는다(호출 자리마다 통짜 slot). 안의 효과 있는 부분식(쓰기·내부 호출)은 call·ex 가 깊이를 0 으로 두어 지금처럼 센다.
+            viface = self._ir_view_iface(e, ctx) if recv is not None else None
+            outer, osite = ctx.ir_depth, ctx.ir_site
+            if viface is not None:
+                ctx.ir_depth, ctx.ir_site = outer + 1, site
+            try:
+                rv = frozenset()
+                if recv is not None:
+                    # (통째 고침, IRETURN_NAME_DEFECT 2 판) 받는 쪽은 값 자리와 같은 길로 셈한다 — 값을 바꾸지 않는 형변환(주소에 대한
+                    #   interface·컨트랙트 캐스트 포함)은 call 의 형변환 갈래가 지운다. 예전엔 받는 쪽 캐스트만 남겨 `token = I(u); token.f()` 와
+                    #   `I(u).f()` 가 다른 이름이었다. 호출의 정체 = (받는 주소 s, 서명 σ, 인자) — interface 이름은 넣지 않는다.
                     rv, g = self.ex(recv, ctx, g)
-            avs = []
-            for a in list(args) + [named[k] for k in named]:
-                v, g = self.ex(a, ctx, g)
-                avs.append(v if isinstance(v, frozenset) else STARV)
+                avs = []
+                for a in list(args) + [named[k] for k in named]:
+                    v, g = self.ex(a, ctx, g)
+                    avs.append(v if isinstance(v, frozenset) else STARV)
+            finally:
+                ctx.ir_depth, ctx.ir_site = outer, osite
             iname = self.h.iface(recv, ctx.fn, self._vis(ctx)) if recv is not None and isinstance(rv, frozenset) else None
             if iname is not None:
                 m = fn.member
@@ -1435,18 +1525,37 @@ class StartFlow:
                     ps = [p for p in ps if sorted(p) == sorted(named)]
                     pos = {k: len(args) + i for i, k in enumerate(named)}
                     avs = [avs[pos[k]] for k in ps[0]] if len(ps) == 1 else [STARV] * len(avs)
-                ctx.ireturn[(id(ctx.cur_node), id(e))] = (ctx.cur_node, e, rv, tuple(avs), m)
-                ctx.ireturn_iface[(id(ctx.cur_node), id(e))] = iname
-                if not any(self.h.is_view(c) for c in fns):
+                view = any(self.h.is_view(c) for c in fns)
+                sig = self._ir_sig(fns, m, list(args), dict(named), ctx) if view else None
+                rets = None
+                if view and sig:
+                    rr = {tuple(r) if r is not None else None for r in (self.h.abi_returns(c) for c in fns if self.h.abi_sig(c, m) == sig)}
+                    rets = list(next(iter(rr))) if len(rr) == 1 and None not in rr else None
+                ctx.ireturn[site] = (ctx.cur_node, e, rv, tuple(avs), m)
+                ctx.ireturn_iface[site] = iname
+                ctx.ireturn_meta[site] = {"sig": sig, "rets": rets, "view": view, "arg_only": view and outer > 0}
+                if not view:
                     # (2026-12-23) view·pure 가 아닌 함수의 결과는 칸이 아니고(ireturn_rejected, M5) 부를 때마다 다를 수 있다 — 같은 글이
                     #   같은 값이라는 Γ 의 약속을 지킬 수 없으므로 이름을 주지 않는다. 지점은 표에 남긴다(실행이 찾는다, 칸 없음 → 보통 외부 호출)
                     return STARV, g
-                # (2026-12-23) 호출 결과의 이름 = 그 지점의 키(칸 이름)와 같다 — 이름 없는 지점(후보 둘 이상·자리표시자 등)이면 ★(입력 칸이 아니다).
-                #   예전엔 후보마다 조합한 글을 돌려 그 값을 담은 칸(`m[tok.bal(list[i])]`)이 칸이 아닌 IReturn 을 열쇠에 담았다
-                key = ireturn_text(rv, tuple(avs), m)
-                if key is not None:
-                    _note_self(key)     # (v23 출처) 호출 결과의 글 = 그 지점의 칸 이름 — 안쪽 키는 넣지 않는다(바깥 키만)
-                return (frozenset({key}) if key is not None else STARV), g
+                # (2026-12-23) 호출 결과의 이름 = 그 지점의 칸 키.
+                #   (이어서 187, 설계 2.3-3 — 검증 2026-12-26 결함 고침) 칸 키는 표 전체를 본 뒤에 정해진다(같은 글의 서명 붙임 `{σ}`·반환 모양이 갈린
+                #   자리·사슬마다 다른 키·이름 없는 자리의 `글#k`). 그래서 결과는 자리마다 자리표시 글로 두고, 칸 도출(start_slots·engine_api)이
+                #   site_names 로 최종 키로 바꾼다. 이름 없는 자리의 결과도 이제 이름이다 — 열쇠에 들면 `mp[t.v(list[i])#1]`(예전엔 ★ → 전체 칸 `mp`).
+                #   바깥 조회의 인자 안(arg_only)은 칸이 없으므로 예전대로 키 글 | ★(바깥 조회의 이름이 그것으로 정해진다).
+                key = ireturn_text(rv, tuple(avs), m, sig)
+                if outer > 0:
+                    if key is not None:
+                        _note_self(key)     # (v23 출처) 호출 결과의 글 = 그 지점의 칸 이름 — 안쪽 키는 넣지 않는다(바깥 키만)
+                    return (frozenset({key}) if key is not None else STARV), g
+                # 자리표시는 (사슬, 노드, 식)마다 = 칸 표 기록마다 — 다른 사슬로 들어온 같은 callee 는 다른 자리표시라 기록마다 최종 키가 정해진다
+                #   (인자가 다르면 다른 slot, 사용자 결정 §162 — 최종 키는 ireturn_final_keys 가 정함). (이어서 189) 예전 (id(문맥), id(식)) 은
+                #   반복에서 다시 걷는 callee 의 문맥이 바퀴마다 새것이라 바퀴마다 새 자리표시 → 새 열쇠가 쌓여 고정점이 서지 않았다(test_site_tok_loop).
+                #   memo 적중으로 한 문맥을 다른 사슬이 나눠 쓰면 처음 사슬의 자리표시를 쓴다 — 두 사슬의 최종 키가 다르면 site_names 가 멈춘다.
+                tok = self.site_tok.setdefault((ctx.chain, ctx.cur_node, e), f"{SITE_TOK}{len(self.site_tok)}{SITE_TOK}")
+                ctx.ireturn_meta[site]["tok"] = tok
+                _note_self(tok)
+                return frozenset({tok}), g
             if self.h.unfollowed_internal(e, ctx.fn):
                 ctx.callwhy[(id(ctx.cur_node), id(e))] = "skipped_call"
                 site = (id(ctx.fn), id(e))
@@ -1515,7 +1624,7 @@ class StartFlow:
                 if k in ps:
                     exprs[ps.index(k)], vals[ps.index(k)] = a, nargv[k]
             sub, sub_exit = self.enter(callee, g0, dict(zip(ps, zip(exprs, vals))), "call", ext=ext if is_this or ctx.ext else None,
-                                       caller=ctx)
+                                       caller=ctx, site=(ctx.cur_node, e, callee))
             ctx.calls[(id(ctx.cur_node), id(e), id(callee))] = sub   # 노드까지 — do-while 의 앞 바퀴 사본은 같은 식 객체를 나눠 쓴다
             ctx.call_at[(id(ctx.cur_node), id(e), id(callee))] = (ctx.cur_node, e, callee)
             outs.append((sub_exit, sub.ret if sub.ret is not None else (STARV,)))
@@ -1788,7 +1897,7 @@ class StartFlow:
         except Exception:                       # noqa: BLE001 — 모르면 넓게
             return tuple(sorted(act))
 
-    def enter(self, fn, g, binds, kind, ext=None, caller=None):
+    def enter(self, fn, g, binds, kind, ext=None, caller=None, site=None):
         """fn 을 Γ g 와 파라미터 묶음 binds{p: (식, 값)} 로 지나간 문맥과 나갈 때의 Γ. 같은 (함수, 파라미터를 묶은 뒤 callee 가 볼 수 있는 Γ,
         묶음, msg, 재귀 판정) 이면 한 번 걷고, 다시 오면 그 효과를 지금 Γ 에 적용한다(설계 10 절 1-1). 반환 (문맥, 나갈 때의 Γ)."""
         bkey = tuple(sorted((p, None if v is None else tuple(sorted(v)) if isinstance(v, frozenset) else str(v),
@@ -1796,6 +1905,8 @@ class StartFlow:
         g_in = g
         ctx = Ctx(fn, kind, ext=ext)
         self.ctx_by_tag[ctx.tag] = ctx
+        # (이어서 189) site = 부르는 자리 (노드, 호출식, callee) — 사슬은 부르는 문맥의 사슬 + 이 자리(칸 표 ireturn_table 의 path 와 같은 차례)
+        ctx.chain = (caller.chain + (site,)) if (caller is not None and site is not None) else ()
         ctx.locs = set(self.h.locals(fn)) | set(p for p in (getattr(fn, "parameters", None) or []) if "\x1e" not in p) \
             | set(self.h.ret_names(fn))
         if kind == "target":
@@ -1952,6 +2063,7 @@ class StartFlow:
             v, g = self.ex(a, ctx, g)
             binds[p] = (a, v if isinstance(v, frozenset) else STARV)
         mctx = Ctx(mfn, "modifier", ext=ctx.ext)
+        mctx.chain = ctx.chain          # (이어서 189) modifier 문맥은 그 함수와 같은 사슬(칸 표와 같게)
         self.ctx_by_tag[mctx.tag] = mctx
         ctx.modmap[len(self.h.mods(fn)) - len(mods)] = mctx     # 자리마다 마지막 것(고정점의 끝) — 앞 바퀴의 문맥은 버린다
         mctx.locs = set(self.h.locals(mfn)) | set(mps)
@@ -2293,8 +2405,12 @@ def _ir_part(v):
     return p
 
 
-def ireturn_text(rv, avs, m):
-    """(v23 IReturn, 설계 3 절 1) 키 글 | None(이름 없음). 받는 쪽과 인자가 모두 이름 하나(★ 없음)일 때만 이름."""
+def ireturn_text(rv, avs, m, sig=None):
+    """(v23 IReturn, 설계 3 절 1) 키 글 | None(이름 없음). 받는 쪽과 인자가 모두 이름 하나(★ 없음)일 때만 이름.
+    (통째 고침) sig = "" 는 view 조회인데 서명 σ 를 못 정한 것 — 이름 없음. σ 는 글에 넣지 않는다(같은 글이 서로 다른 σ 로 겹칠 때만
+    engine_api 가 칸 글·표 키에 붙인다 — IRETURN_NAME_DEFECT 2 판 4 절)."""
+    if sig == "":
+        return None
     parts = [_ir_part(rv)] + [_ir_part(a) for a in avs]
     if any(p is None for p in parts):
         return None
@@ -2308,36 +2424,145 @@ def ireturn_template(rv, avs, m):
     return f"{IrWalk.atom(parts[0]) if parts[0] != '<?>' else '<?>'}.{m}({','.join(parts[1:])})"
 
 
-def ireturn_table(root):
+def ireturn_table(root, stamp=True):
     """(v23 IReturn, 설계 3 절 4) 실행 때 찾기 표: (문맥 사슬, 노드 번호, 호출식 번호) -> {"key": 글 | None, "template": 틀, "expr": 호출식}.
     문맥 사슬 = 대상에서 그 문맥까지 거친 내부 호출의 (노드 번호, 호출식 번호, callee 번호) 차례. modifier 문맥은 그 함수와 같은 사슬(실행이
     modifier 를 함수 사본 안에 합성하므로). 노드를 넣는 까닭: do-while 의 앞 바퀴 사본은 본문과 식 객체를 나눠 쓰지만 노드는 따로다(검증 조건 1).
     같은 열쇠에 두 기록이 다르면(문맥이 같은 사슬로 닿는 두 갈래) 이름 없음으로 합친다. 번호는 여기서 붙인다(칸 도출마다 새로).
     같은 callee 문맥이 여러 사슬로 닿으면(memo) 사슬마다 적는다 — 실행은 사슬로 찾기 때문이다."""
+    # (이어서 187) stamp=False: 객체에 번호를 붙이지 않고 id 로 열쇠를 만든다 — 자리표시 바꿈 표(site_names)·생성기 자리 표처럼 해석기 표가 아닌 쓰임.
+    #   번호는 부를 때마다 새로 붙어 덮이므로(해석기는 객체 속성을 읽는다), 해석기 표(engine_api 의 마지막 부름) 뒤에 번호를 다시 붙이면 짝이 어긋난다.
     seen: dict = {}
     out: dict = {}
-    stack = [(root, ())]
+    stack = [(root, (), ())]
     visiting = set()
+    _ns = (lambda n: _node_stamp(n, seen)) if stamp else (lambda n: None if n is None else id(n))
+    _st = (lambda o, a: _stamp(o, a, seen)) if stamp else (lambda o, a: id(o))
     while stack:
-        c, path = stack.pop()
+        c, path, ipath = stack.pop()
         if len(path) > 64 or (id(c), path) in visiting:
             continue
         visiting.add((id(c), path))
         for _ik, (node, e, rv, avs, m) in c.ireturn.items():
-            k = (path, _node_stamp(node, seen), _stamp(e, SITE_ATTR, seen))
-            rec = {"key": ireturn_text(rv, avs, m), "template": ireturn_template(rv, avs, m), "expr": e, "fn": c.fn,
-                   "iface": c.ireturn_iface.get(_ik), "member": m}
+            k = (path, _ns(node), _st(e, SITE_ATTR))
+            meta = c.ireturn_meta.get(_ik) or {}
+            parts = [_ir_part(rv)] + [_ir_part(a) for a in avs]
+            # (통째 고침) sig·rets·view·arg_only 와 이름 조각(받는 쪽 atom, 인자들) — engine_api 가 서명 붙임(`{σ}`)·자리 번호 이름을 정한다
+            # (이어서 186) src = 호출식의 정규 글(IrWalk.render) — 이름 없는 조회의 칸 이름 `글#k` 의 글(IRETURN_WHOLE_DESIGN 2.4; 예전엔 틀 글을 썼다)
+            rec = {"key": ireturn_text(rv, avs, m, meta.get("sig")), "template": ireturn_template(rv, avs, m), "src": IrWalk.render(e), "expr": e, "fn": c.fn,
+                   "iface": c.ireturn_iface.get(_ik), "member": m, "node": node,
+                   "sig": meta.get("sig"), "rets": meta.get("rets"), "view": meta.get("view", True), "arg_only": bool(meta.get("arg_only")),
+                   "parts": None if any(x is None for x in parts) else (IrWalk.atom(parts[0]), list(parts[1:])),
+                   "ids": (ipath, id(node), id(e)),       # (통째) 자리 표(engine_api _ireturn_site_rows)가 같은 키를 찾는 열쇠
+                   "toks": {meta["tok"]} if meta.get("tok") else set()}   # (이어서 187) 결과의 자리표시 글(arg_only·비-view 는 없음)
             old = out.get(k)
-            if old is not None and old["key"] != rec["key"]:
-                rec = {**rec, "key": None}
+            if old is not None:
+                rec = {**rec, "toks": rec["toks"] | old["toks"]}      # 같은 열쇠로 합치는 기록의 자리표시는 모두 이 기록의 키로 풀린다
+                if old["key"] != rec["key"]:
+                    rec = {**rec, "key": None, "parts": None}
             out[k] = rec
+        # (이어서 186) 걸음 차례 = 대상 문맥(그 안은 실행 흐름 차례) → modifier 문맥(붙은 차례) → callee 문맥(부르는 차례), 깊이 우선.
+        #   자리 번호 이름 `글#k` 의 k 가 이 차례를 따른다. 더미에 거꾸로 넣어 꺼내는 차례가 위 차례가 되게 한다(예전엔 뒤에서부터였다).
+        #   번호(stamp)는 객체에 붙고 해석기는 그 속성을 읽으므로 차례가 바뀌어도 짝은 그대로다.
+        later = []
         for m in c.modmap.values():
-            stack.append((m, path))
+            later.append((m, path, ipath))
         for ck, sub in c.calls.items():
             node, e, callee = c.call_at[ck]
-            step = (_node_stamp(node, seen), _stamp(e, SITE_ATTR, seen), _stamp(callee, FN_ATTR, seen))
-            stack.append((sub, path + (step,)))
+            step = (_ns(node), _st(e, SITE_ATTR), _st(callee, FN_ATTR))
+            later.append((sub, path + (step,), ipath + ((id(node), id(e), id(callee)),)))
+        stack.extend(reversed(later))
     return out
+
+
+def ireturn_final_keys(tbl):
+    """(통째 고침, IRETURN_WHOLE_DESIGN 2.3·2.4 · IRETURN_NAME_DEFECT 2 판 — 사용자 결정 2026-12-26; 이어서 187 에 engine_api 에서 옮김) 표 기록마다 칸 키.
+    이름 있는 view 지점은 키 글. 같은 글이 서로 다른 서명 σ 로 겹치면 `s.m{σ}(인자)` 로 가르고, 같은 σ 에 반환 모양 ρ 가 갈리면 자리마다.
+    이름 없는 view 지점(시작 식으로 못 적음·서명을 못 정함·사슬마다 키가 다름)은 자리 번호 이름 `글#k` — 값을 받는다(I127 해결).
+    k 는 같은 글(호출식의 정규 글, IrWalk.render)을 가진 소스 자리(호출식) 가운데의 차례다(표의 걸음 차례 — 대상 → modifier → callee, 깊이 우선).
+    비-view 지점은 예전 키 그대로(칸은 engine_api ireturn_rejected 가 뺀다).
+    반환 ({표 열쇠: 키 | None}, 자리 번호 이름 집합). 칸 도출·자리 표(engine_api)·자리표시 바꿈(site_names)이 이 함수 하나를 쓴다.
+    표의 키 글에 자리표시가 남아 있으면 그대로 다룬다 — 바꾼 뒤의 글로 견주려면 final_keys_untok 을 쓴다."""
+    sigs, rets = {}, {}
+    for r in tbl.values():
+        if r.get("view", True) and r["key"] is not None:
+            sigs.setdefault(r["key"], set()).add(r.get("sig"))
+            rets.setdefault((r["key"], r.get("sig")), set()).add(tuple(r["rets"]) if r.get("rets") is not None else None)
+    site_no, site_ct = {}, {}
+
+    def final(r):
+        if not r.get("view", True):
+            return r["key"]
+        key = r["key"]
+        if key is not None and len(sigs.get(key, ())) > 1:
+            key = (f"{r['parts'][0]}.{r['member']}{{{r['sig']}}}({','.join(r['parts'][1])})" if r.get("parts") and r.get("sig") else None)
+        if key is not None and len(rets.get((r["key"], r.get("sig")), ())) > 1:
+            key = None
+        if key is None:
+            src = id(r["expr"])
+            if src not in site_no:
+                # (이어서 186) 글 = 호출식의 정규 글(표의 src = IrWalk.render). 예전엔 틀 글(`<?>`)을 써서 설계 2.4 와 달랐다.
+                t = r["src"]
+                site_ct[t] = site_ct.get(t, 0) + 1
+                site_no[src] = f"{t}#{site_ct[t]}"
+            key = site_no[src]
+        return key
+    out = {k: final(r) for k, r in tbl.items()}
+    return out, set(site_no.values())
+
+
+_TOK_RE = re.compile(re.escape(SITE_TOK) + r"\d+" + re.escape(SITE_TOK))
+
+
+def untok(text, m):
+    """글 안의 자리표시를 m(자리표시 → 칸 키)으로 바꾼다. m 에 없는 자리표시는 그대로 둔다(출구 불변식 leaked_marker 가 잡는다)."""
+    if text is None or SITE_TOK not in text:
+        return text
+    return _TOK_RE.sub(lambda x: m.get(x.group(0), x.group(0)), text)
+
+
+def final_keys_untok(tbl, m):
+    """표의 키·이름 조각·틀에서 자리표시를 바꾼 뒤 ireturn_final_keys — 서명 겹침·반환 모양 갈림을 바꾼 글로 견준다."""
+    sub = {}
+    for k, r in tbl.items():
+        pr = r.get("parts")
+        sub[k] = dict(r, key=untok(r["key"], m), template=untok(r.get("template"), m),
+                      parts=None if pr is None else (untok(pr[0], m), [untok(x, m) for x in pr[1]]))
+    fin, named = ireturn_final_keys(sub)
+    return {k: untok(v, m) for k, v in fin.items()}, named
+
+
+class SiteNameConflict(ValueError):
+    """(이어서 187) 한 조회 자리의 결과 자리표시가 두 칸 키로 풀렸다 — 칸 키를 정하는 규칙(ireturn_final_keys)과 자리표시가 어긋남. 조용히 고르지 않는다."""
+
+
+def site_names(root):
+    """(이어서 187, 설계 2.3-3) view 조회 결과의 자리표시 → 그 자리의 칸 키 표. 키 글에 다른 조회의 자리표시가 들 수 있으므로(지역에 담은 조회 결과를
+    받는 쪽·인자로 씀) 바꿀 수 있는 것부터 바꾸고 표 전체로 키를 다시 정하기를 되풀이한다(바깥 키는 안쪽 키가 정해진 뒤에 정해진다).
+    번호를 붙이지 않는 표 걸음(stamp=False)이라 해석기 표와 무관하다. root 에 한 번만 셈해 둔다."""
+    got = getattr(root, "_site_names", None)
+    if got is not None:
+        return got
+    tbl = ireturn_table(root, stamp=False)
+    m: dict = {}
+    for _round in range(len(tbl) + 2):
+        fin, _named = final_keys_untok(tbl, m)
+        vals: dict = {}
+        for k, r in tbl.items():
+            for tk in r.get("toks") or ():
+                vals.setdefault(tk, set()).add(fin[k])
+        bad = {tk: sorted(vs) for tk, vs in vals.items() if len(vs) > 1 and all(SITE_TOK not in v for v in vs)}
+        if bad:
+            raise SiteNameConflict("조회 자리 결과의 자리표시가 두 칸 키로 풀림: %r" % (list(bad.values())[:3],))
+        new = {tk: next(iter(vs)) for tk, vs in vals.items() if len(vs) == 1 and SITE_TOK not in next(iter(vs))}
+        if new == m:
+            break
+        m = new
+    try:
+        root._site_names = m
+    except AttributeError:
+        pass
+    return m
 
 
 def contexts(root):
@@ -2403,8 +2628,10 @@ def _start_slots(flow, root, audit=None, label=str):
             return "StateVar"
         return None
 
+    _sn = site_names(root)                      # (이어서 187) 조회 결과 자리표시 → 칸 키
+
     def text(p):
-        return re.sub(LOOPH + r"[\d_]+", "", ptext(p).replace(SHADOW, "").replace(LOOPK, ""))
+        return untok(re.sub(LOOPH + r"[\d_]+", "", ptext(p).replace(SHADOW, "").replace(LOOPK, "")), _sn)
 
     def loops_of(c, p):
         ks = []
@@ -2413,14 +2640,26 @@ def _start_slots(flow, root, audit=None, label=str):
                 ks += re.findall(re.escape(LOOPK) + r"([A-Za-z_$][\w$.]*" + LOOPH + r"[\d_]+)", x)
         return [flow.loopmeta.get(k) for k in dict.fromkeys(ks)]
 
-    def A(kind, e, c, detail=None):
+    def A(kind, e, c, detail=None, extra=None):
         if audit is not None:
             try:
                 txt = label(e)
             except Exception:                   # noqa: BLE001
                 txt = str(e)
             audit.append({"kind": kind, "fn": getattr(c.fn, "function_name", None) or getattr(c.fn, "name", None),
-                          "text": txt, "detail": detail, "_eid": id(e), "_ctx": c.tag})
+                          "text": txt, "detail": detail, "_eid": id(e), "_ctx": c.tag, **(extra or {})})
+
+    def site_key(c, site):
+        """(통째) 피연산 읽기가 든 조회 지점의 키 글 | None."""
+        r = c.ireturn.get(site) if site is not None else None
+        if r is None:
+            return None
+        _n, _e, rv, avs, m = r
+        meta = c.ireturn_meta.get(site) or {}
+        if meta.get("tok") in _sn:
+            return _sn[meta["tok"]]                 # (이어서 187) 그 자리의 칸 키(이름 있음·`{σ}`·자리 번호 `글#k`)
+        # 바깥 조회의 인자 안(arg_only — 칸 없음)은 키 글 | 틀(`<?>`)
+        return untok(ireturn_text(rv, avs, m, meta.get("sig")) or ireturn_template(rv, avs, m), _sn)
 
     for c in contexts(root):
         for _k, (e, g) in c.reads.items():
@@ -2495,10 +2734,26 @@ def _start_slots(flow, root, audit=None, label=str):
                 out["labels"].setdefault(text(p), k)
                 _irs = _prov_get(*(x for a, x in p[1:] if a == "k"))
                 if _irs:
-                    out["label_ir"][text(p)] = sorted(set(out["label_ir"].get(text(p), [])) | set(_irs))
+                    out["label_ir"][text(p)] = sorted(set(out["label_ir"].get(text(p), [])) | {untok(x, _sn) for x in _irs})
                 A("slot", e, c, text(p))
         out["globals"] |= c.globals_read
-        read_ids = {id(x) for (x, _g) in c.reads.values()}
+        if audit is not None:
+            # (통째 고침, IRETURN_WHOLE_DESIGN 2.1) view interface 조회의 받는 쪽·인자로만 읽힌 것 — 칸이 아니다. 칸이었다면의 글(detail)·종류(cls)와
+            #   그 조회의 키(site)를 남긴다(생성기의 실행 환경 행 — baseline 합의 (ㄹ)). 입력이 아닌(앞에서 쓴) 읽기와 위치를 모르는 읽기는 남기지 않는다.
+            for _k, (e, g, site) in c.iruse.items():
+                c.cur_node = c.at_node.get(_k)
+                c.cur_sh = c.at_sh.get(_k, ())
+                c.cur_dt = c.at_dt.get(_k, ())
+                for p in (flow.places(e, c, g) or []):
+                    k = cls_of(p[0])
+                    if k is None or not g.is_input(tuple(p), flow.is_state_root):
+                        continue
+                    gp = tuple(p[:2]) if k == "GlobalVar" and len(p) > 2 else p
+                    A("ireturn_operand", e, c, text(gp), {"cls": k, "site": site_key(c, site)})
+            for gname, site in c.ir_globals.items():
+                audit.append({"kind": "ireturn_operand", "fn": getattr(c.fn, "function_name", None) or getattr(c.fn, "name", None),
+                              "text": gname, "detail": gname, "_eid": None, "_ctx": c.tag, "cls": "GlobalVar", "site": site_key(c, site)})
+        read_ids = {id(x) for (x, _g) in c.reads.values()} | {id(x) for (x, _g, _s) in c.iruse.values()}
         for _k, (e, g) in c.writes.items():
             c.cur_node = c.at_node.get(_k)
             c.cur_sh = c.at_sh.get(_k, ())

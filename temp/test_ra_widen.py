@@ -8,6 +8,9 @@
   `this.f()` 는 외부 호출 — 돌려준 memory 는 ABI 사본이라 인자의 별칭이 아니다.
   함수 꼴 칸 자격은 그대로: 컨트랙트 타입 수신자(27-34)·view/pure 가 아닌 함수(M5)는 IReturn 칸 없음, using-for 라이브러리 호출은 IReturn 이 아니다 —
   이름만 붙는다(앞 판 `<?>.latest()` → `IO(tokAddr).latest()`).
+  (2026-12-26 통째 고침 — IRETURN_NAME_DEFECT 2 판, LOG_impl I-218 이어서 181–) 칸 글에서 주소에 대한 interface 캐스트를 지운다:
+  `IO(tokAddr).latest()` → `tokAddr.latest()`, `IO(sm[key].tok).latest()` → `sm[key].tok.latest()`. 받는 쪽 주소는 내부 함수가 memory 를
+  만들 때(조회 밖) 읽으므로 그 칸(tokAddr·sm[key].tok·key)은 남는다(설계 2.2, 검증 회신 (가) — 사용자에게 따로 올림).
 [파일 수준] 같은 시험이 찾은 결함(같은 묶음에서 고침): 칸 도출의 타입 표가 파일 수준 struct·enum 을 몰라 `C(sa, 4)`(파일 수준 C)를 모르는 객체로,
   `E(se)`(파일 수준 enum)를 모르는 호출로 봤다 — 컨트랙트 안 enum 과 같은 꼴이 되어야 한다.
 실행 값의 기대는 forge 실측(IQDebug_w23_aux/forge_ra — src/RA.sol 은 temp/ra_widen/RA.sol 과 같은 글, test/RA.t.sol 7 개 통과).
@@ -84,11 +87,11 @@ CASES = [
     ("extCopy", [("StateVar", "g[9]"), ("StateVar", "g[q.b]")], [("StateVar", "g")],
      "`this.idExt(q)` 는 ABI 사본 — r.b = 5 는 q.b 에 닿지 않는다(g[q.b] 이름 있음)",
      [({"q.a": _iv(1), "q.b": _iv(21), "g[9]": _iv(109), "g[q.b]": _iv(121)}, (109, 121))], ("y", "w")),
-    ("recvNew", [("IReturn", "IO(tokAddr).latest()")], [("IReturn", "<?>.latest()")], "(가) 받는 쪽 주소가 새 객체의 필드 — 이름 붙은 IReturn 칸",
-     [({"IO(tokAddr).latest()": _iv(42)}, (42,))], ("y",)),
-    ("recvPtr", [("IReturn", "IO(sm[key].tok).latest()")], [("IReturn", "<?>.latest()")],
+    ("recvNew", [("IReturn", "tokAddr.latest()")], [("IReturn", "<?>.latest()")], "(가) 받는 쪽 주소가 새 객체의 필드 — 이름 붙은 IReturn 칸",
+     [({"tokAddr.latest()": _iv(42)}, (42,))], ("y",)),
+    ("recvPtr", [("IReturn", "sm[key].tok.latest()")], [("IReturn", "<?>.latest()")],
      "(가) callee 의 storage 포인터 파라미터를 지난 필드 — 이름 붙은 IReturn 칸",
-     [({"key": _iv(1), "IO(sm[key].tok).latest()": _iv(42)}, (42,))], ("y",)),
+     [({"key": _iv(1), "sm[key].tok.latest()": _iv(42)}, (42,))], ("y",)),
     ("usingFor", [("StateVar", "g[sa + 1]")], [("StateVar", "g")], "using-for 라이브러리 호출 `c.a.inc()` 는 따라 들어간다 — IReturn 아님",
      [({"sa": _iv(11), "g[sa + 1]": _iv(112)}, (112,))], ("y",)),
     ("ctorLocal", [("StateVar", "g[sa]"), ("StateVar", "g[4]")], [("StateVar", "g")], "[파일 수준] 파일 수준 struct 의 생성식 `C(sa, 4)`",

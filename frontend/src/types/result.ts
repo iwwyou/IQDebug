@@ -162,14 +162,13 @@ export interface TopVar {
 export type DebugKind = 'StateVar' | 'Param' | 'GlobalVar' | 'IReturn'
 
 // 값 입력 종류 — 슬롯의 타입이 결정 (numeric→interval, bool→bool, address→symbolicAddress)
-export type ValueKind = 'interval' | 'bool' | 'address' | 'array' | 'bytes' | 'enum' | 'location'
+export type ValueKind = 'interval' | 'bool' | 'address' | 'array' | 'bytes' | 'enum'
 
 // 사용자가 입력하는 값 (debugValue 캐논으로 직렬화됨)
 export type RangeValue =
   | { t: 'interval'; lo: string; hi: string }
   | { t: 'bool'; v: 'true' | 'false' | 'any' }
   | { t: 'address'; id: string } // (2026-12-15, I-147) 사용자가 친 글 그대로(`0xA1`·`161`·20 바이트 주소). '' = 미입력(⊤). 읽기 규칙 debug/address.ts
-  | { t: 'location'; path: string } // (2026-11-27) storage 파라미터가 가리킬 곳 — `poolInfo[pid]`. 비우면 별도 칸
   | { t: 'enum'; v: string } // (2026-11-27) enum 멤버 이름 하나. 비우면 모름
   | { t: 'bytes'; hex: string } // (2026-12-02, P1-3) bytesN 값 하나 — 16진수, 짧으면 오른쪽 0 채움. 비우면 미입력
   | { t: 'none' }
@@ -209,14 +208,28 @@ export interface DebugSlot {
   /** 코드에 적힌 키 그대로(`m[x]`) 입력할 수 있나 — mapping 이고 index 가 반복 변수·지역변수·함수 호출이 아닐 때. 값으로 적은 칸(`m[3]`)과 섞어도 된다 */
   varMode?: boolean
   varModeReason?: string | null
-  /** valueKind = 'location' (타깃 storage 파라미터) — 가리킬 곳 후보. `[]` 는 사용자가 채우는 index */
-  locationOptions?: string[] | null
-  /** 후보별 `[]` 자리마다 키 타입이 맞는 진입 이름 (파라미터 → 상태변수 → 전역). 제안일 뿐 자동으로 채우지 않는다 */
-  locationIndexHints?: Record<string, string[][]> | null
   /** valueKind = 'enum' — 멤버 이름(선언 순) */
   enumMembers?: string[] | null
   /** @IReturn 키가 덮는 호출 지점 수(2 이상일 때만) — 같은 입력이 그 호출들에 모두 적용된다 */
   ireturnSites?: number | null
+  /** (v23, 2026-12-23) IReturn 칸의 호출 부분 키(실행 찾기 표의 키)와 그 뒤 반환 접근 꼬리(`.a`·`[0]`, 없으면 "") */
+  ireturnCall?: string | null
+  ireturnTail?: string | null
+  /** (v23) 열쇠 안에 든 외부 반환값 이름(IReturn 호출 부분 키)들 — 있으면 varMode = false(구체 키로 입력) */
+  indexIReturns?: string[] | null
+  /**
+   * (v24, 2026-12-26 — IRETURN_WHOLE_DESIGN 2.6) 자리 번호 이름(`글#k`): 받는 쪽·인자를 시작 식으로 적지 못한 interface 조회.
+   * 값을 받는다(예전 v23 의 unnamed = "입력 칸 아님" 을 대신한다).
+   */
+  siteNamed?: boolean
+  /** (v24) 찾기 표·입력 줄과 견주는 호출 부분 키 */
+  ireturnCanon?: string | null
+  /** (v24) 서명 σ = `m(ABI 타입,…)` */
+  ireturnSig?: string | null
+  /** (v24) 반환 모양 ρ = 반환 ABI 타입 목록 */
+  ireturnReturns?: string[] | null
+  /** (v24) 그 칸이 덮는 자리들 — 화면 정보(키 아님). contract = 그 자리가 든 함수·modifier 를 선언한 컨트랙트(한 분석 안에서 파일을 정함) */
+  siteLines?: { contract: string; fn: string; line: number | null }[] | null
   /**
    * (2026-12-01) 배열 **전체** 슬롯(원소 접근 슬롯 없이 배열을 통째로 넘기는 경우)의 원소 입력 정보.
    * 원소는 `key[0]`, `key[1].a` 처럼 리터럴 index 키로 입력한다(동적 배열 길이 = 입력한 원소 수).

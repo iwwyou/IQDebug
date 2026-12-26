@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """엔진이 계약 자신의 주소에 쓰는 번호(KNOWN_ISSUES I46). 고치기 전 엔진과 v14·v16 은 1, v18 부터는 주소 모양의 상수다(사용자 결정, B-2026-12-15-144).
-번호는 기록 폴더의 meta 에 적힌 엔진 지문으로 정한다(self_ids.json). 모르는 지문이면 멈춘다. 폴더 이름은 보지 않는다."""
+번호는 기록 폴더의 meta 에 적힌 엔진 지문으로 정한다(self_ids.json). 모르는 지문이면 멈춘다. 폴더 이름은 보지 않는다.
+(baseline B-2026-12-15-522, 검증 부탁) engine_api.py 는 엔진 지문 밖이지만 이 번호를 바꾸지 않는다 — 번호는 Domain/AddressSet.py 의 THIS_ADDRESS(지문 안)이고
+engine_api 는 그것을 불러 쓰기만 한다(w24 engine_api 1020 행 `from Domain.AddressSet import THIS_ADDRESS`). 그래서 지문만으로 고른다."""
 import json, pathlib, re
 
 IDS = {k: int(str(v), 0) for k, v in json.loads(pathlib.Path(__file__).with_name("self_ids.json").read_text(encoding="utf-8")).items()}

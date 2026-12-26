@@ -93,6 +93,24 @@ class YulUnsupported(ValueError):
         self.what = what
 
 
+class StorageParamUnbound(ValueError):
+    """(2026-12-26 사용자 결정 — 검증 세션 전달, LOG_impl I-2026-12-24-218 이어서 187 "응 그렇게 진행해줘", 이어서 190 "응 그렇게 미지원으로 하고 회귀에
+    같이 넣자") 대상 함수 자신의 storage 참조 파라미터를 거치는 접근(읽기·쓰기·다른 함수에 넘기기)이 있다 — 입력과 상관없이 명시적으로 멈춘다(미지원).
+    그 참조가 어느 상태변수를 가리키는지는 소스만으로 알 수 없다(같은 함수가 여러 자리에서 불림). 예전의 "어느 상태변수와도 겹치지 않는 따로 된 자리"
+    가정은 실제 호출에서 일어나지 않는 가정이라 거두었고(이어서 187), 가리킬 곳을 골라 해석하던 길도 지웠다(이어서 190 — 무엇은 되고 무엇은 안 되는 것이
+    일관되지 않음). 엔진 결손이 아니라 정해 둔 미지원 범위다(Yul 미지원 27-21 과 같은 꼴, 생성기 unsupported 사유 `storage_param_unbound`).
+    라이브러리 대상 함수도 같다(27-20). 불린 함수의 storage 파라미터는 부르는 쪽 인자로 묶이므로 여기에 오지 않는다. 어디든 가리킬 수 있음(may-alias)으로
+    해석하는 길은 학위논문.
+      params  쓰이는 storage 참조 파라미터 이름들(선언 차례)
+      fn      대상 함수 이름"""
+
+    def __init__(self, params, fn: str):
+        self.params = list(params)
+        self.fn = fn
+        super().__init__(f"{fn}: 대상 함수 자신의 storage 참조 파라미터 {', '.join(self.params)} 를 쓰는 함수는 지원하지 않는다 — 어느 상태변수를 "
+                         f"가리키는지 소스만으로 알 수 없어 해석하지 않는다")
+
+
 class UndefinedType(SourceError, UnresolvedName):
     """어디에도 선언이 없는 타입 이름 — 소스 오류(SourceError)이면서 미해석 이름(UnresolvedName)."""
     def __init__(self, name: str, message: str, line: int | None = None):

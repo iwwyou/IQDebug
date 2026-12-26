@@ -12,6 +12,7 @@ import type {
   DebugSlot,
   IntentItem,
   RangeValue,
+  Termination,
   TopVar,
   VerdictItem,
 } from '../types/result'
@@ -34,6 +35,8 @@ export interface Diagnostic {
   line: number
   message: string
   severity: 'error' | 'warning'
+  /** (2026-10-22·11-24) syntax = 문법 게이트, compile = solc 오류, semantic = 사용자 소스 의미 오류 (engine_api.Diagnostic.category) */
+  category?: 'syntax' | 'compile' | 'semantic'
   /** (2026-12-01) 디버그 입력 판정 — 키 단위로 거부된 입력에만 (engine_api.Diagnostic 과 1:1) */
   inputVerdict?: 'Contradictory' | 'Unsupported' | 'Invalid'
   inputReason?: 'contradictory' | 'unsupported' | 'missing_dependency' | 'index_var_range' | 'malformed' | 'type_path'
@@ -59,6 +62,8 @@ export interface EvaluateResult {
   slotCells?: Record<string, string>
   /** (2026-11-27) 이번 실행에 놓인 입력 수. 0 = 입력 없이 적용 → 모든 진입 값 ⊤ */
   appliedInputs?: number
+  /** (2026-12-14, DECISIONS C-37) C3 종료 양상 — engine_server /evaluate 가 보낸다. 2026-12-26 계약 대조에서 빠진 것을 찾아 더함(navCore 의 되돌림 자리) */
+  termination?: Termination | null
 }
 
 // verify() = intent 판정

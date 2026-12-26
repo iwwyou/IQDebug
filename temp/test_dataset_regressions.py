@@ -29,10 +29,18 @@ CASES = [
     # D2-37 this.f() → 미구현 요약
     ("protocol/contracts/Liquidity/Lender.sol", "redeemInternal", "ok", {}),
     # D2-40 대입 오른쪽 읽기 + D2-35/36 연쇄 대입(의존성 ReserveLogic)
+    # (2026-12-26, 검증 회신) 회귀 감시가 적는 "인덱스 미입력" 거부 셋 — 이 함수의 _reserves[asset], 아래 StableDebtToken mint 의 _userState[onBehalfOf]·
+    #   burn 의 _userState[user] (f0_measure 의 evaluate) — 는 v23 에도 있던 꼴이다(merge8 regress8 에 같은 오류). 까닭은 F0 입력이 인덱스
+    #   파라미터를 주지 않는 것이며 엔진 결함이 아니다. stage 판정에는 영향이 없다.
     ("contracts/protocol/pool/Pool.sol", "mintUnbacked", "ok", {}),
-    ("logic/BridgeLogic.sol", "mintUnbacked", "ok", {}),
+    # (2026-12-26, 27-20·27-72 사용자 결정 "응 그렇게 진행해줘") 대상이 라이브러리 함수이고 자기 storage 참조 파라미터(reserve·userConfig)를 쓴다.
+    #   입력과 상관없이 해석 전에 StorageParamUnbound 로 멈추고 실험에서는 "지원 안 됨" 으로 센다(이어서 190 — 대상 함수 자신의 storage 참조 파라미터는
+    #   전부 미지원, 가리킬 곳 고르기는 지웠다). 라이브러리 대상도 같다(27-20).
+    #   D2-40·D2-35/36 의 뜻은 위 Pool.mintUnbacked 가 계속 지킨다.
+    ("logic/BridgeLogic.sol", "mintUnbacked", "evaluate", {"present": ["StorageParamUnbound", "reserve", "userConfig"]}),
     # D2-35 중첩 삼항
-    ("2d21bcc62d7a5b770a1f0ed1cf31eca/contracts/utils/Counters.sol", "decrement", "ok", {}),
+    # (2026-12-26, 27-20·27-72) 라이브러리 함수가 자기 storage 참조 파라미터 counter 를 쓴다 — 위와 같은 까닭으로 멈춘다. 중첩 삼항(D2-35)은 test_assoc 이 지킨다.
+    ("2d21bcc62d7a5b770a1f0ed1cf31eca/contracts/utils/Counters.sol", "decrement", "evaluate", {"present": ["StorageParamUnbound", "counter"]}),
     # D2-35 연쇄 대입(타깃 자신)
     ("StableDebtToken.sol", "mint(", "ok", {}),
     ("StableDebtToken.sol", "burn(", "ok", {}),
@@ -84,8 +92,9 @@ def main():
             check(f"{label} → {r['sig'][:48]}: stage {want}", r["stage"] == want, f"{r['stage']} {why[:200]}")
             if reason.get("absent"):
                 check(f"    이유에 '{reason['absent']}' 없음", reason["absent"] not in why, why[:200])
-            if reason.get("present"):
-                check(f"    이유에 '{reason['present']}' 있음", reason["present"] in why, why[:200])
+            pres = reason.get("present")
+            for x in ([pres] if isinstance(pres, str) else (pres or [])):
+                check(f"    이유에 '{x}' 있음", x in why, why[:200])
     print()
     if fails:
         print("FAILED - %d" % fails)

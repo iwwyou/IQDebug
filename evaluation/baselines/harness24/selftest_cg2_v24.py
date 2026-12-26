@@ -23,6 +23,10 @@ interface I {
     function pair(uint256 x) external view returns (uint256 a, uint256 b);
 }
 
+interface IR {
+    function get(uint256 k) external view returns (address);
+}
+
 contract W {
     uint256 public out;
 
@@ -59,6 +63,18 @@ contract W {
         (uint256 a, uint256 b) = t.pair(1);
         out = a * 1000 + b;
         return out;
+    }
+
+    function f7(IR r, uint256 x) external returns (uint256) {
+        uint256 v = I(r.get(x)).v(x);
+        out = v;
+        return v;
+    }
+
+    function f8(I t, I u2, uint256 x) external returns (uint256) {
+        uint256 v = t.v(u2.v(x));
+        out = v;
+        return v;
     }
 }
 """.replace("t.u(x)", "t.v(x)")
@@ -99,7 +115,7 @@ def row(slot, value, canonical, sites, sel, sig="v(uint256)", tail=None, site_na
     return r
 
 
-SEL_V, SEL_PAIR = "0x1d9ee5e6", "0x645751af"     # v(uint256), pair(uint256) — main 에서 cast sig 로 다시 확인한다
+SEL_V, SEL_PAIR, SEL_GET = "0x1d9ee5e6", "0x645751af", None     # v(uint256), pair(uint256) — main 에서 cast sig 로 다시 확인한다. get(uint256) 은 main 이 cast sig 로 채운다
 U = lambda n, v: {"text": n, "type": "uint256", "value": str(v), "expr": None}
 
 
@@ -119,6 +135,16 @@ def build_cases():
                      row("q.v(7)", vq, "q.v{v(uint256)}(7)", [s5q], SEL_V, args=[], recv="q")]
     r6 = [row("t.pair(1)[0]", 3, "t.pair{pair(uint256)}(1)", [s6], SEL_PAIR, sig="pair(uint256)", tail="[0]", args=[], recv="t"),
           row("t.pair(1)[1]", 4, "t.pair{pair(uint256)}(1)", [s6], SEL_PAIR, sig="pair(uint256)", tail="[1]", args=[], recv="t")]
+    s7i, s7o, s8i, s8o = src_of("r.get(x)"), src_of("I(r.get(x)).v(x)"), src_of("u2.v(x)"), src_of("t.v(u2.v(x))")
+    F7, F8 = ("f7", "f7(address,uint256)"), ("f8", "f8(address,address,uint256)")
+    p7 = [("r", "IR", "a1"), ("x", "uint256", 3)]
+    r7 = [{**row("r.get(x)", "a2", "r.get{get(uint256)}(x)", [s7i], SEL_GET, sig="get(uint256)", args=[U("x", 3)], recv="r"), "env": "receiver",
+           "type": "address"},
+          row("r.get(x).v(x)", 9, "r.get(x).v{v(uint256)}(x)", [s7o], SEL_V, args=[U("x", 3)], recv="r.get(x)")]
+    r7[0]["call"]["returns"] = ["address"]
+    p8 = [("t", "I", "a1"), ("u2", "I", "a2"), ("x", "uint256", 3)]
+    r8 = [{**row("u2.v(x)", 4, "u2.v{v(uint256)}(x)", [s8i], SEL_V, args=[U("x", 3)], recv="u2"), "env": "arg"},
+          row("t.v(u2.v(x))", 11, "t.v{v(uint256)}(u2.v(x))", [s8o], SEL_V, args=[{"text": "u2.v(x)", "type": "uint256", "value": "4", "expr": None}], recv="t")]
     old = copy.deepcopy(r1[0])
     del old["sites"], old["site_named"]
     bad_src = copy.deepcopy(r1)
@@ -146,6 +172,12 @@ def build_cases():
         ("T12 생성기가 비운 행(값 없음): 놓지 않고 기본 응답(1)으로 셈", ("f2", "f2(address)"),
          case("f2", "f2(address)", [("t", "I", "a1")], [row("t.v(i)#1", None, "t.v(i){v(uint256)}#1", [s2], SEL_V, site_named=True)]),
          {"ret": 3, "answers": {"blank_default": 3}}),
+        # (B-2026-12-15-456) 칸 아닌 안쪽 조회(arg_only)의 실행 환경 행 — 생성기가 외부 반환 행 + env 로 준다. 하네스는 보통 행처럼 자리로 묶는다
+        ("T13 받는 쪽 안의 조회에 실행 환경 행: 바깥 호출이 그 주소(a2)로 가고 자리 값을 받음", F7, case(*F7, p7, r7), {"ret": 9, "answers": {"site_value": 2}, "no": ["site_zero_address"], "mock_at": "a2"}),
+        # (B-457, 검증 세션 회신) 기본 응답은 주소 0 이 아니라 하네스의 고정 주소다(기존 동작) — 결함의 뜻(모든 안쪽 조회가 한 주소로 모임)은 같고 default 셈에 드러난다
+        ("T14 (옛 결함 고정) 안쪽 행이 없으면 바깥 대역이 기본 응답 주소(케이스 별칭 아님)에 놓이고 default 1", F7, case(*F7, p7, r7[1:]),
+         {"ret": 9, "answers": {"site_value": 1, "default": 1}, "no": ["site_zero_address"], "mock_not_at": ["a1", "a2"]}),
+        ("T15 인자 안의 조회에 실행 환경 행: 바깥 calldata 가 안쪽 값(4)으로 정해짐", F8, case(*F8, p8, r8), {"ret": 11, "answers": {"site_value": 2}, "inner_arg": 4}),
     ]
 
 
@@ -161,6 +193,10 @@ def main(out_fp):
     rc, outv, _ = V.C.run([V.C.CAST, "sig", "v(uint256)"])
     rc2, outp, _ = V.C.run([V.C.CAST, "sig", "pair(uint256)"])
     sels_ok = outv.strip().splitlines()[-1] == SEL_V and outp.strip().splitlines()[-1] == SEL_PAIR
+    global SEL_GET
+    _rc3, outg, _ = V.C.run([V.C.CAST, "sig", "get(uint256)"])
+    SEL_GET = outg.strip().splitlines()[-1]
+    sels_ok = sels_ok and SEL_GET.startswith("0x") and len(SEL_GET) == 10
     print(("맞음 " if sels_ok else "틀림 ") + "selector 상수가 cast sig 와 같음")
     res, n_ok = {}, int(sels_ok)
     tests = build_cases()
@@ -177,10 +213,20 @@ def main(out_fp):
             rd = ex.get("return_data") or ""
             ret = int(rd[2:66], 16) if isinstance(rd, str) and len(rd) >= 66 else None
             ans = m.get("cg2_answers") or {}
-            ok = bad is None and ex.get("kind") == "normal" and ret == want["ret"] and all(ans.get(k) == v for k, v in want["answers"].items())
+            ok = bad is None and ex.get("kind") == "normal" and ret == want["ret"] and all(ans.get(k) == v for k, v in want["answers"].items()) \
+                and not any(ans.get(k) for k in want.get("no") or [])
+            mk = m.get("cg2_mocks") or {}
+            if "inner_arg" in want:
+                # 바깥 호출(받는 주소 a1)에 놓인 대역 열쇠의 calldata 마지막 word = 안쪽 조회 값(실행 환경 행) — 기본 응답이면 다른 word 다
+                ok = ok and any(str(k_).rstrip("')\" ").endswith("%064x" % want["inner_arg"]) for k_ in mk.get(ADDR["a1"]["hex"], []))
+            if "mock_not_at" in want:
+                ok = ok and bool(mk) and not any(ADDR[a_]["hex"] in mk for a_ in want["mock_not_at"])   # 대역이 케이스 별칭 주소가 아닌 곳에 놓였다
+            if "mock_at" in want:
+                ok = ok and ADDR[want["mock_at"]]["hex"] in mk               # 바깥 행이 안쪽 값의 주소에 놓였다
+            got_m = {a_: v_ for a_, v_ in mk.items()}
             if want.get("shared"):
                 ok = ok and all(c_["shared"] for c_ in m.get("cg2_calls") or [{}])
-            got = {"bad": bad, "exit": ex.get("kind"), "ret": ret, "answers": ans}
+            got = {"bad": bad, "exit": ex.get("kind"), "ret": ret, "answers": ans, "mocks": got_m}
         n_ok += ok
         print(("맞음 " if ok else "틀림 ") + name + ("" if ok else f"  | 받은 것 {got}"), flush=True)
     with open(out_fp, "w", encoding="utf-8") as f:

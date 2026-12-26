@@ -515,8 +515,9 @@ class Storage:
         return False
 
     def loosen(self, v, expr) -> None:
-        """v 안의 배열(expr 의 자리)에서 칸이 빠졌다 — 대상 함수의 storage 인자가 그 칸을 가리킬 수 있으면 길이 밖의 칸을 모름으로 둔다. 위치 입력으로
-        묶이지 않은 인자는 어느 칸인지 알 수 없어 타입으로 본다(묶인 인자는 보통의 참조다). (2026-12-19, KNOWN_ISSUES I88)"""
+        """v 안의 배열(expr 의 자리)에서 칸이 빠졌다 — 대상 함수의 storage 인자가 그 칸을 가리킬 수 있으면 길이 밖의 칸을 모름으로 둔다. open_params 에는
+        대상 함수가 쓰지 않는 storage 인자만 남는다(쓰는 인자는 DECISIONS 27-73 으로 해석 전에 멈추고, 위치 입력 묶기는 지웠다 — 2026-12-26). 그런 인자는
+        어느 칸인지 알 수 없어 타입으로 본다. (2026-12-19, KNOWN_ISSUES I88)"""
         if not self.open_params:
             return
         root = expr

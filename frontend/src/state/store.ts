@@ -307,6 +307,7 @@ export const useStore = create<AppState>()(
         let topVars = cur?.top_vars ?? []
         let slotCells = cur?.slotCells
         let appliedInputs = cur?.appliedInputs
+        let termination = cur?.termination
         let valueErrors: { line: number; message: string }[] = []
         // structure 를 안 도는 tier(evaluate-only)에선 직전 문법오류를 유지 — 값 계산이
         // 문법 상태를 바꾸진 않으므로 빈 배열로 덮으면 squiggle 이 잘못 사라진다.
@@ -341,6 +342,7 @@ export const useStore = create<AppState>()(
               topVars = ev.top_vars
               slotCells = ev.slotCells
               appliedInputs = ev.appliedInputs
+              termination = ev.termination // (2026-12-26 계약 대조) 예전엔 옮기지 않아 navCore 의 termination.sources 가 화면에서 늘 비었다
               valueErrors = (ev.diagnostics ?? []).map((d) => ({ line: d.line, message: d.message }))
             }
           }
@@ -362,6 +364,7 @@ export const useStore = create<AppState>()(
             debugSlots,
             slotCells: needStructure && !needEvaluate ? undefined : slotCells,
             appliedInputs: needStructure && !needEvaluate ? undefined : appliedInputs,
+            termination: needStructure && !needEvaluate ? undefined : termination,
           }
           set({ results: { ...get().results, [key]: result }, valueErrors, syntaxErrors })
           // evaluate 가 실제로 돈 경우에만 nav 재배치 신호(intent-only verify 는 커서 안 옮김).

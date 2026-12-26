@@ -2020,7 +2020,8 @@ class Engine:
                     continue
                 b = VariableEnv.copy_single_variable(val)
                 b.identifier = pname
-                # 되쓰기(참조 의미)는 memory → memory 와 별도 칸(타깃 자신의 storage 파라미터)만.
+                # 되쓰기(참조 의미)는 memory → memory 만. 예전의 '별도 칸(타깃 자신의 storage 파라미터)' 은 지웠다 — 대상 함수 자신의 storage 참조
+                #   파라미터는 미지원이라(DECISIONS 27-73) 그것을 넘기면 쓰는 것이고 engine_api 가 해석 전에 StorageParamUnbound 로 멈춘다(2026-12-26).
                 #   상태변수를 memory·calldata 파라미터로 넘기면 사본이다(callee 가 바꿔도 상태변수는 그대로).
                 if kind != "this" and not in_state:
                     if ploc == "storage" and aexpr is not None and caller_env is not None and self.eval.moved(aexpr) is not None:
@@ -2434,10 +2435,8 @@ class Engine:
             # (2026-11-27, 4단계) 타깃의 memory 파라미터·named return = 서로 다른 heap 객체(결정 7 의 가정)
             self._memoryize_frame(start_block.variables, run, ":target")
 
-            # (2026-11-27) 타깃 storage 파라미터의 위치 입력 — 진입 환경(입력이 다 놓인 상태)에서 index 를 고정해 묶는다.
-            #   실행용 사본의 환경이라 되돌릴 것이 없다.
-            for p, path in (getattr(an, "_pending_ref_bindings", None) or {}).items():
-                an.storage.bind_ref(start_block.variables, p, an.parse_expression_text(path))
+            # (2026-12-26 사용자 결정 — LOG_impl I-2026-12-24-218 이어서 190, 승인된 코어 고침) 타깃 storage 파라미터의 위치 입력 묶기를 지웠다 —
+            #   대상 함수 자신의 storage 참조 파라미터를 쓰면 engine_api 가 해석 전에 멈추므로(StorageParamUnbound) 여기까지 오는 것은 쓰지 않는 파라미터뿐이다.
 
             an.storage.open_params = {p: v.typeInfo for p in (run.parameters or []) for v in [start_block.variables.get(p)]
                                       if v is not None and not isinstance(v, StorageRef) and getattr(v.typeInfo, "dataLocation", None) == "storage"}

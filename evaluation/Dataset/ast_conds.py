@@ -268,8 +268,19 @@ def _fn_sig(fd):
 class Walk:
     """타깃 함수 하나의 순회 결과: 비교 목록(순서대로)·읽는 이름 뿌리."""
 
-    def __init__(self, ast: Ast, target_fn: dict, target_contract: dict):
+    FALLBACK_LOG_CAP = 50          # (B-2026-12-15-509) 대체 규칙 예를 걸음마다 몇 개까지 남길지(조사 도구는 크게 둔다)
+
+    def __init__(self, ast: Ast, target_fn: dict, target_contract: dict, engine_sites=None):
         self.ast, self.fn, self.tc = ast, target_fn, target_contract
+        # (baseline B-2026-12-15-509 — SLOT_START_NAME_DESIGN 4 절 2 "외부 반환값의 수신자·인자 글은 엔진 칸에서 받고") 외부 조회 마디의 이름은
+        #   엔진 자리 표(EngineSession.ireturn_sites — view 행의 (site, chain) → key)에서 받는다. 표가 없으면(None) 예전처럼 AST 로 그린다(_render_ireturn).
+        self._eng_rows, self._eng_sc, self._eng_site, self._eng_node = None, {}, {}, {}
+        self.engine_key_miss, self._eng_miss_why, self._walking = collections.Counter(), {}, True
+        self.engine_key_fallback, self.engine_fallback_log = 0, []     # (a) 대체 규칙이 쓰인 수와 그때의 자리·사슬(까닭을 밝히려고 — 덮지 않는다)
+        self.engine_fallback_why = collections.Counter()               # (B-511) 대체가 쓰인 사유: subst_chain_unknown | chain_not_in_table
+        self._subst_chain = {}          # (B-511) id(치환) → (치환, 그 프레임의 엔진 사슬 튜플) — 치환을 만들 때 등록(대상 ()·modifier = 그 함수·callee = 사슬 + 한 걸음·다시 묶기)
+        if engine_sites is not None:
+            self._set_engine(engine_sites)
         self.lin = [ast.nodes[i] for i in (target_contract.get("linearizedBaseContracts") or []) if i in ast.nodes]
         self.comparisons, self.reads = [], set()
         self.target_params = {p["id"]: p["name"] for p in (target_fn.get("parameters") or {}).get("parameters", [])}
@@ -325,7 +336,168 @@ class Walk:
         #   arith = checked 산술 자리(0.8 암묵 검사 — 뺄셈 ≥ 0·덧셈·곱셈 ≤ 타입 최대·나눗셈·나머지 분모 ≠ 0), unchecked 블록 밖만.
         #   검사(checks)·산술 자리는 같은 순서 번호(seq)로 순회 순서를 남긴다. 기록 시점의 지역 쓰기·반복 이름 스냅숏(snap)을 함께 둔다.
         self.arith, self._seq, self._unchecked, self._arith_off = [], 0, 0, False
-        self._walk_function(target_fn, {}, 0, [target_fn.get("name") or "?"])
+        _s0 = {}
+        self._reg_subst(_s0, ())
+        self._walk_function(target_fn, _s0, 0, [target_fn.get("name") or "?"])
+        self._walking = False
+        if self._eng_rows is not None:
+            self._bind_records()
+
+    # ── 엔진 자리 표의 이름 (baseline B-2026-12-15-509) ──
+
+    @staticmethod
+    def _tup(x):
+        return tuple(Walk._tup(v) for v in x) if isinstance(x, (list, tuple)) else x
+
+    def _reg_subst(self, sub, chain):
+        if isinstance(sub, dict):
+            self._subst_chain[id(sub)] = (sub, self._tup(chain))
+
+    def _chain_of(self, sub):
+        v = self._subst_chain.get(id(sub))
+        return v[1] if v is not None and v[0] is sub else None
+
+    def _set_engine(self, rows):
+        self._eng_rows = rows
+        self._eng_sc, self._eng_site = {}, {}
+        for r in rows or []:
+            if not r.get("key") or not r.get("view", True):
+                continue
+            st, ch = self._tup(r.get("site") or []), self._tup(r.get("chain") or [])
+            self._eng_sc.setdefault((st, ch), set()).add(r["key"])
+            self._eng_site.setdefault(st, set()).add(r["key"])
+
+    def _bind_records(self):
+        """외부 조회 기록마다 그 (site, chain) 의 엔진 key — 기록 key 를 엔진 key 로 두고 옛 AST 글은 key_ast 로 남긴다(대조용). (마디, 치환) → key 표도 만든다
+        (걸음이 끝난 뒤 z3 단계가 그리는 마디)."""
+        self._eng_node = {}
+        for c in self.iface_calls:
+            c.setdefault("key_ast", c.get("key"))
+            ks = self._eng_sc.get((self._tup(c.get("site") or []), self._tup(c.get("chain") or []))) or set()
+            c["key"] = next(iter(ks)) if len(ks) == 1 else None
+            if c["key"] is not None:
+                self._eng_node[(id(c["node"]), id(c["subst"]))] = c["key"]
+
+    def attach_engine_sites(self, rows):
+        """걸음 뒤에 엔진 자리 표를 붙인다(시험처럼 표 없이 만든 걸음). 같은 표(==)면 아무것도 하지 않는다. 다르면 그 표로 걸음을 처음부터
+        다시 걷는다 — 걷는 동안 그린 글(fixed_keys·key_resolved 등)도 엔진 이름이 되게(붙이기 전 옛 글을 남기지 않는다, 검증 c582c486abb7 2 (b))."""
+        if rows is None or (self._eng_rows is not None and rows == self._eng_rows):
+            return
+        self.__init__(self.ast, self.fn, self.tc, engine_sites=rows)
+
+    def _local_alias_target(self, n, d, subst):
+        """(B-513) render 의 지역 별칭 조건: 직선 몸의 지역이 선언 때 한 번만 대입되었으면 그 별칭 (식, 치환) | None."""
+        if d["id"] in self._val_alias and d["id"] not in self._local_written and d["id"] not in self._val_branchy \
+                and self._in_straight_fn(d) and id(n) not in self._rendering:
+            a2, s3 = self.alias_of(d["id"], subst)
+            if a2 is not None:
+                return a2, s3
+        return None
+
+    def _member_target(self, n, subst):
+        """(B-513) _render_alias 의 멤버 투영: 받는 쪽 이름을 치환·값 별칭으로 따라가 struct 생성식이면 그 필드 식, 지역 필드 별칭이면 그 식 —
+        ("field", 식 | None, 치환). 아니면 ("base", 따라간 받는 쪽 식, 치환)."""
+        b, s = n.get("expression") or {}, subst
+        while isinstance(b, dict) and b.get("nodeType") == "Identifier":
+            d = self.ast.nodes.get(b.get("referencedDeclaration"))
+            if d is not None and s is not None and d["id"] in s:
+                b, s = s[d["id"]]
+                continue
+            if d is not None and d["id"] in self._val_alias and (d["id"], n.get("memberName")) not in self._field_alias:
+                r_ = self.alias_of(d["id"], s)
+                if r_ is None or r_[0] is None:        # (B-513) 별칭 식이 없으면 멈춘다(const 가 모든 멤버 식에서 부르므로)
+                    break
+                b, s = r_
+                continue
+            break
+        if not isinstance(b, dict):
+            return "base", {}, s
+        if b.get("nodeType") == "FunctionCall" and b.get("kind") == "structConstructorCall":
+            return "field", _struct_field(self.ast, b, n.get("memberName")), s   # `P({n: cnt}).n` → cnt
+        d = self._local_decl(b)
+        if d is not None and (d["id"], n.get("memberName")) in self._field_alias:
+            a, s2 = self._field_alias[(d["id"], n.get("memberName"))]
+            if a is not None and (d["id"], n.get("memberName"), id(a)) in self._field_own and s is not None:
+                # (v23, 2026-12-23) 같은 걸음의 치환(alias_of 와 같은 까닭). 지금 닿는 길 없음(LOG_impl I-218 이어서 45): 이 표는 검사 자리
+                #   스냅숏(567 행, z3_ast._at())으로 읽혀 그 걸음의 치환을 갖고, 반환식 밖에서 callee 필드를 읽는 길은 z3 에서 branchy_call 로 빠진다
+                s2 = s
+            return "field", a, s2
+        return "base", b, s
+
+    def _assigned_ids(self):
+        """(B-513) 대입 왼쪽이 가리키는 선언 id — contract_constants 의 immutable 조건과 같은 집합(한 번 만든다)."""
+        if getattr(self, "_assigned_cache", None) is None:
+            self._assigned_cache = {(x.get("leftHandSide") or {}).get("referencedDeclaration") for x in self.ast.nodes.values()
+                                    if x.get("nodeType") == "Assignment"}
+        return self._assigned_cache
+
+    def _enclosing_def(self, n):
+        x = self.ast.parent.get(n.get("id"))
+        while isinstance(x, dict) and x.get("nodeType") not in ("FunctionDefinition", "ModifierDefinition"):
+            x = self.ast.parent.get(x.get("id"))
+        return x
+
+    def _engine_name(self, n, subst):
+        """외부 조회 마디 n(치환 subst)의 엔진 이름: ① 걸음 뒤면 (마디, 치환) 기록 ② 걷는 중이면 (자리, 지금 사슬) ③ 자리 하나에 엔진 키가 하나면 그 키.
+        못 지으면 None 과 사유(ireturn_engine_unmatched — 엔진 view 행 없음 | ireturn_engine_ambiguous — 자리의 키가 사슬마다 다름)."""
+        k = self._eng_node.get((id(n), id(subst)))
+        if k is not None:
+            return k
+        st = self._tup(self._site_sig(n, self._enclosing_def(n)))
+        ch = self._chain_of(subst)
+        if ch is not None:
+            ks = self._eng_sc.get((st, ch)) or set()
+            if len(ks) == 1:
+                return next(iter(ks))
+            if len(ks) > 1:
+                self.engine_key_miss["ireturn_engine_ambiguous"] += 1
+                self._eng_miss_why[id(n)] = "ireturn_engine_ambiguous"
+                return None
+        fb_why = "subst_chain_unknown" if ch is None else "chain_not_in_table"
+        ks = self._eng_site.get(st) or set()
+        if len(ks) == 1:
+            self.engine_key_fallback += 1
+            self.engine_fallback_why[fb_why] += 1
+            if len(self.engine_fallback_log) < self.FALLBACK_LOG_CAP:
+                self.engine_fallback_log.append({"site": list(st), "walking": self._walking, "chain_now": [list(x) for x in self._chain], "why": fb_why,
+                                                 "subst_chain": None if ch is None else [list(x) for x in ch],
+                                                 "engine_chains": sorted([list(c) for (s_, c) in self._eng_sc if s_ == st], key=str),
+                                                 "subst_known": any(n_ == id(n) for (n_, _s) in self._eng_node)})
+            return next(iter(ks))
+        why = "ireturn_engine_ambiguous" if ks else "ireturn_engine_unmatched"
+        self.engine_key_miss[why] += 1
+        self._eng_miss_why[id(n)] = why
+        return None
+
+    def call_why(self, n, subst):
+        """(z3_ast — 불투명 call 의 사유, 검증 c582c486abb7 2 (c)) 엔진 이름을 짓지 못한 외부 조회면 그 사유(ireturn_engine_unmatched·ambiguous).
+        아니면 호출 갈래: contract_call(컨트랙트 타입 받는 쪽 — 27-34 칸 없음) · nonview_call(비-view 외부 호출) · getter_call(public 상태변수 getter) ·
+        internal_call(내부·라이브러리·this·super 호출 — 직선 callee 가 아님) · builtin_call(내장·형변환 밖 내장 멤버) · call(그 밖)."""
+        if id(n) in self._eng_miss_why:
+            return self._eng_miss_why[id(n)]
+        e = n.get("expression") or {}
+        while e.get("nodeType") == "FunctionCallOptions":
+            e = e.get("expression") or {}
+        d = self.ast.nodes.get(e.get("referencedDeclaration"))
+        if d is None:
+            return "builtin_call"
+        if d.get("nodeType") == "VariableDeclaration":
+            return "getter_call"
+        if d.get("nodeType") != "FunctionDefinition":
+            return "call"
+        dc = self.ast.contract_of(d)
+        kind = (dc or {}).get("contractKind")
+        if e.get("nodeType") == "MemberAccess":
+            base = e.get("expression") or {}
+            bd = self.ast.nodes.get(base.get("referencedDeclaration"))
+            internal = (kind == "library" or (base.get("nodeType") == "Identifier" and base.get("name") in ("this", "super"))
+                        or _self_cast(base) or (bd is not None and bd.get("nodeType") == "ContractDefinition")
+                        or not _type_string(base).startswith("contract "))
+            if not internal:
+                if d.get("stateMutability") not in ("view", "pure"):
+                    return "nonview_call"
+                return "contract_call" if kind == "contract" else "call"
+        return "internal_call"
 
     # ── 호출 대상 ──
     def _most_derived(self, fd, after=None):
@@ -386,6 +558,7 @@ class Walk:
             ms = {}
             for p, a in zip((md.get("parameters") or {}).get("parameters", []), mi.get("arguments") or []):
                 ms[p["id"]] = (a, subst)
+            self._reg_subst(ms, self._chain)              # (B-511) modifier 는 그 함수와 같은 사슬(IRETURN_WHOLE_DESIGN 2.3 1 구현 글)
             for a in mi.get("arguments") or []:
                 self._walk(a, subst, depth, via, fd)
             self._walk(md.get("body"), ms, depth, via + [md.get("name")], md)
@@ -1024,28 +1197,10 @@ class Walk:
                 return self._render_alias(a, s2, depth + 1)
             return None
         if t == "MemberAccess":
-            b, s = n.get("expression") or {}, subst
-            while b.get("nodeType") == "Identifier":
-                d = self.ast.nodes.get(b.get("referencedDeclaration"))
-                if d is not None and d["id"] in s:
-                    b, s = s[d["id"]]
-                    continue
-                if d is not None and d["id"] in self._val_alias and (d["id"], n.get("memberName")) not in self._field_alias:
-                    b, s = self.alias_of(d["id"], s)
-                    continue
-                break
-            if b.get("nodeType") == "FunctionCall" and b.get("kind") == "structConstructorCall":
-                a = _struct_field(self.ast, b, n.get("memberName"))   # `P({n: cnt}).n` → cnt
-                return None if a is None else self._render_alias(a, s, depth + 1)
-            d = self._local_decl(b)
-            if d is not None and (d["id"], n.get("memberName")) in self._field_alias:
-                a, s2 = self._field_alias[(d["id"], n.get("memberName"))]
-                if a is not None and (d["id"], n.get("memberName"), id(a)) in self._field_own and s is not None:
-                    # (v23, 2026-12-23) 같은 걸음의 치환(alias_of 와 같은 까닭). 지금 닿는 길 없음(LOG_impl I-218 이어서 45): 이 표는 검사 자리
-                    #   스냅숏(567 행, z3_ast._at())으로 읽혀 그 걸음의 치환을 갖고, 반환식 밖에서 callee 필드를 읽는 길은 z3 에서 branchy_call 로 빠진다
-                    s2 = s
-                return self._render_alias(a, s2, depth + 1)
-            bs = self._render_alias(b, s, depth + 1)
+            mt = self._member_target(n, subst)          # (B-513) 투영 규칙은 _member_target 하나 — const 도 같은 도우미
+            if mt[0] == "field":
+                return None if mt[1] is None else self._render_alias(mt[1], mt[2], depth + 1)
+            bs = self._render_alias(mt[1], mt[2], depth + 1)
             return None if bs is None else "%s.%s" % (bs, n.get("memberName"))
         if t == "IndexAccess":
             bs = self._render_alias(n.get("baseExpression"), subst, depth + 1)
@@ -1071,6 +1226,7 @@ class Walk:
                 saved = (self._ret_decl, self._ret_expr, self._last_ret, self._last_ret_expr)
                 self._this_ctx += 1
                 self._chain.append(self._site_sig(n, ctx_fn) + [tc.get("name")])     # (④ D-1) 엔진 사슬 한 걸음(this.f() 도 들어간 내부 호출)
+                self._reg_subst(cs, self._chain)
                 try:
                     self._walk_function(tc, cs, depth + 1, via + [tc.get("name")])
                 finally:
@@ -1100,6 +1256,7 @@ class Walk:
             if sel is not None:
                 self._sel_ifs |= sel[1]
             self._chain.append(self._site_sig(n, ctx_fn) + [cd.get("name")])         # (④ D-1) 엔진 사슬 한 걸음
+            self._reg_subst(cs, self._chain)
             try:
                 self._walk_function(cd, cs, depth + 1, via + [cd.get("name")])
             finally:
@@ -1249,8 +1406,7 @@ class Walk:
             return r
         return r[0], self.rebind(n, r[1], sub)
 
-    @staticmethod
-    def rebind(n, s, sub):
+    def rebind(self, n, s, sub):
         """(d2-b.14 (A)) callee 치환 s 에서 호출 노드 n 의 인자(using-for 수신자 포함)를 가리키는 칸의 호출 쪽 치환을 sub 로 바꾼 새 치환.
         n 의 인자를 가리키는 칸이 없으면 s 그대로(지역 값 별칭처럼 다른 문맥의 치환)."""
         if not isinstance(s, dict) or sub is None:
@@ -1265,6 +1421,10 @@ class Walk:
                 out[k], hit = (v[0], sub), True
             else:
                 out[k] = v
+        if hit:
+            cs_, cp_ = self._chain_of(s), self._chain_of(sub)
+            if cs_ and cp_ is not None:
+                self._reg_subst(out, cp_ + (cs_[-1],))    # (B-511) 다시 묶은 callee 치환 = 호출 쪽 사슬 + 같은 호출 한 걸음
         return out if hit else s
 
     def _calldata_scope(self):
@@ -1388,6 +1548,11 @@ class Walk:
         if call.get("kind") not in (None, "functionCall"):
             return
         e = call.get("expression") or {}
+        while e.get("nodeType") == "FunctionCallOptions":
+            # (B-2026-12-15-459, 검증 세션 회신 — test_key_compare K1 opt) 호출 옵션 `t.v{gas: g}(x)` 은 옵션을 벗긴 안쪽 MemberAccess 가 부르는 함수다.
+            #   예전엔 여기서 돌아가 이 조회를 기록하지 않았다(엔진 자리 표와 짝이 빠짐 — 데이터셋 0, count_callopts). 이름 있는 키는 엔진 IrWalk.plain 처럼
+            #   옵션을 뺀 글(_render_ireturn 이 e 로 만든다), 자리 번호 이름의 글은 key_compare.Render 가 옵션을 남긴다(엔진 T13 opt)
+            e = e.get("expression") or {}
         if e.get("nodeType") != "MemberAccess":
             return
         d = self.ast.nodes.get(e.get("referencedDeclaration"))
@@ -1579,15 +1744,14 @@ class Walk:
                     and d["id"] not in self.target_params:
                 # (v23, 27-55 (가)·27-57 (라) 안의 확장 — 검증 2026-12-23 (B)) 직선 몸(_straight_getter)의 지역이 선언 때 한 번만 대입되었으면
                 #   그 별칭(초기화식·직선 callee 반환식)으로 그린다. 갈래 있는 callee 반환(_val_branchy)·다시 쓰인 지역(_local_written)은 아니다.
-                if d["id"] in self._val_alias and d["id"] not in self._local_written and d["id"] not in self._val_branchy \
-                        and self._in_straight_fn(d) and id(n) not in self._rendering:
-                    a2, s3 = self.alias_of(d["id"], subst)
-                    if a2 is not None:
-                        self._rendering.add(id(n))
-                        try:
-                            return self.render(a2, s3, _key)
-                        finally:
-                            self._rendering.discard(id(n))
+                #   (B-513) 조건은 _local_alias_target 하나 — const 도 같은 도우미로 따라간다
+                tg = self._local_alias_target(n, d, subst)
+                if tg is not None:
+                    self._rendering.add(id(n))
+                    try:
+                        return self.render(tg[0], tg[1], _key)
+                    finally:
+                        self._rendering.discard(id(n))
                 return None                              # 지역변수 — 진입 시점 칸이 아니다
             return n.get("name")
         if t == "MemberAccess":
@@ -1683,6 +1847,8 @@ class Walk:
             return None
         if d.get("stateMutability") not in ("view", "pure"):
             return None
+        if self._eng_rows is not None:
+            return self._engine_name(n, subst)       # (baseline B-2026-12-15-509) 이름 규칙은 엔진 하나 — AST 로 다시 그리지 않는다
         args = list(n.get("arguments") or [])
         names = list(n.get("names") or [])
         if names:
@@ -1691,7 +1857,17 @@ class Walk:
                 return None
             by = dict(zip(names, args))
             args = [by[p] for p in params]
-        if base.get("nodeType") == "FunctionCall" and base.get("kind") == "typeConversion" and len(base.get("arguments") or []) == 1:
+        _steps, _x = [], base
+        while isinstance(_x, dict) and _x.get("nodeType") == "FunctionCall" and _x.get("kind") == "typeConversion" and len(_x.get("arguments") or []) == 1:
+            _steps.append(_x)
+            _x = _x["arguments"][0]
+        if _steps and isinstance(_x, dict) and not (_x.get("nodeType") == "Identifier" and _x.get("name") == "this") \
+                and _cast_kind(_type_string(_x)) == ("addr", 160) and all(_cast_kind(_type_string(s)) == ("addr", 160) for s in _steps):
+            # (v24 통째, baseline B-2026-12-15-456 — DECISIONS 73 (1), 엔진 w24 StartFlow._call 의 형변환 갈래) 받는 쪽의 주소 꼴 형변환 사슬
+            #   (interface·컨트랙트·address — 값을 바꾸지 않음)은 이름에서 벗긴다: 호출 정체성 s = 형변환을 지운 받는 쪽. `IT(reg.get(k)).bal(a)` →
+            #   `reg.get(k).bal(a)`. 예전(v23)엔 받는 쪽 캐스트를 남겼다(아래 갈래 — 안쪽 타입이 주소 꼴이 아닐 때만 남는다)
+            b = self.render(_x, subst, True)
+        elif base.get("nodeType") == "FunctionCall" and base.get("kind") == "typeConversion" and len(base.get("arguments") or []) == 1:
             # (2026-12-23, test_gen_cases crossArgs — ireturn_ast_unmatched) 받는 쪽 자리의 interface·컨트랙트 캐스트는 남긴다 — 엔진 StartFlow 의
             #   외부 호출 갈래와 같은 규칙("어떤 함수를 부르는지 알려 준다", 검증 2026-12-23). 안쪽만 값 자리라 13 절로 줄인다:
             #   IO(address(oracle)) → IO(oracle). 예전엔 사슬 전체를 줄여 oracle 로 그려 엔진 키 IO(oracle).price(b) 와 어긋났다.
@@ -1717,6 +1893,53 @@ class Walk:
         if not isinstance(n, dict):
             return None
         t = n.get("nodeType")
+        if t in ("Identifier", "MemberAccess"):
+            # (baseline B-2026-12-15-513 (가), DECISIONS 27-16 "constant 값 = solc AST 초기식") constant·값 있고 다시 대입하지 않는 immutable —
+            #   contract_constants 와 같은 계산(const_value + _cast_to). 예전엔 아래 Identifier 갈래가 초기식을 이 함수로 다시 읽어 이항식(RAY / 2)·
+            #   단항 -·줄여 적힌 큰 int_const·멤버 접근(L.LIMIT)을 놓쳤고, z3 가 그 이름을 칸으로 보아 not_slot 이 되었다
+            d = self.ast.nodes.get(n.get("referencedDeclaration"))
+            if d is not None and d.get("nodeType") == "VariableDeclaration" and d.get("stateVariable") and d.get("value") \
+                    and (d.get("constant") or (d.get("mutability") == "immutable" and d["id"] not in self._assigned_ids())):
+                v = _cast_to(const_value(self.ast, d["value"]), _type_string(d))
+                if v is not None and v[0] in ("int", "addr", "bool"):
+                    return v[0], v[1]
+            if t == "MemberAccess" and n.get("memberName") == "selector":
+                # (B-513 (다)) 함수·오류·이벤트 selector = solc 가 AST 에 적은 값(keccak256(서명) 앞 4 바이트 · 이벤트는 32 바이트)
+                fd = self.ast.nodes.get((n.get("expression") or {}).get("referencedDeclaration")) or {}
+                sel = fd.get("functionSelector") or fd.get("errorSelector") or fd.get("eventSelector")
+                if sel:
+                    return "int", int(sel, 16)
+        if t == "Identifier":
+            # (B-513) render 와 같은 지역 별칭 길(_local_alias_target) — `uint x = 0; return x` 의 0
+            d = self.ast.nodes.get(n.get("referencedDeclaration"))
+            if d is not None and d.get("nodeType") == "VariableDeclaration" and not d.get("stateVariable") \
+                    and d["id"] not in self.target_params and d["id"] not in subst:
+                tg = self._local_alias_target(n, d, subst)
+                if tg is not None:
+                    self._rendering.add(id(n))
+                    try:
+                        return self.const(tg[0], tg[1])
+                    finally:
+                        self._rendering.discard(id(n))
+        if t == "MemberAccess" and isinstance(n.get("expression"), dict) and id(n) not in self._rendering:
+            # (B-513) _render_alias 와 같은 멤버 투영(_member_target) — `Exp({mantissa: C}).mantissa` 의 C
+            mt = self._member_target(n, subst)
+            if mt[0] == "field" and mt[1] is not None:
+                self._rendering.add(id(n))
+                try:
+                    return self.const(mt[1], mt[2])
+                finally:
+                    self._rendering.discard(id(n))
+        if t == "FunctionCall" and n.get("kind") in (None, "functionCall") and id(n) in self._call_straight and id(n) not in self._rendering:
+            # (B-513 (나)) 직선 callee 호출(`votingDelay()` → `return 1`) — render 의 _call_straight 갈래와 같은 규칙으로 반환식의 상수.
+            #   예전엔 render 만 반환식을 펼쳐 리터럴 글 "1" 을 냈고, z3 가 그 글을 칸 이름으로 보아 not_slot 이 되었다
+            r = self.call_ret(n, subst)
+            if r is not None:
+                self._rendering.add(id(n))
+                try:
+                    return self.const(r[0], r[1])
+                finally:
+                    self._rendering.discard(id(n))
         if t == "MemberAccess":
             # (2026-12-14, LOG_impl I-115 (라), VERIFY t1b StakefishServicesContract) enum 멤버 `State.PreDeposit` — 기준점이 enum 칸의 같음 검사를 맞춘다
             ed = self.ast.nodes.get((n.get("expression") or {}).get("referencedDeclaration"))
@@ -1731,20 +1954,11 @@ class Walk:
             if d is not None and d["id"] in subst:
                 a, s2 = subst[d["id"]]
                 return self.const(a, s2)
-        ts = _type_string(n)
-        m = re.fullmatch(r"int_const (-?\d+)", ts)
-        if m:
-            return "int", int(m.group(1))
-        if t == "Literal":
-            if n.get("kind") == "bool":
-                return "bool", n.get("value") == "true"
-            v = str(n.get("value") or "")
-            if ts.startswith("address") and re.fullmatch(r"0x[0-9a-fA-F]{40}", v):
-                return "addr", int(v, 16)
-        if t == "Identifier":
-            d = self.ast.nodes.get(n.get("referencedDeclaration"))
-            if d is not None and d.get("nodeType") == "VariableDeclaration" and d.get("constant") and d.get("value"):
-                return self.const(d["value"], {})
+        # (baseline B-2026-12-15-513, 검증 회신 "계산기는 하나") 소스로 정해지는 식(리터럴·int_const 타입 식·constant 를 가리키는 이름)의 값은
+        #   27-16 계산기 const_value 하나로 낸다 — 예전의 int_const 글 정규식(줄여 적힌 큰 수를 놓침)·리터럴·초기식 다시 읽기 갈래를 대신한다
+        v = const_value(self.ast, n)
+        if v is not None and v[0] in ("int", "addr", "bool"):
+            return v[0], v[1]
         if t == "FunctionCall" and n.get("kind") == "typeConversion" and len(n.get("arguments") or []) == 1:
             c = self.const(n["arguments"][0], subst)
             if c is not None and c[0] == "enum":
@@ -2057,7 +2271,7 @@ def _loop_written(loop):
     return out
 
 
-def function_walk(ast: Ast, definition_id: str, rel_of_target: dict):
+def function_walk(ast: Ast, definition_id: str, rel_of_target: dict, engine_sites=None):
     """케이스 definition_id(`…|<원본 경로>|<컨트랙트>|start:len:idx`) → Walk. rel_of_target = 원본 경로 → 정규화 상대 경로."""
     parts = definition_id.split("|")
     path, contract, loc = parts[-3], parts[-2], parts[-1]
@@ -2070,7 +2284,7 @@ def function_walk(ast: Ast, definition_id: str, rel_of_target: dict):
               (ast.contracts.get(contract) or [None])[0])
     if tc is None:
         return None
-    return Walk(ast, fd, tc)
+    return Walk(ast, fd, tc, engine_sites=engine_sites)
 
 
 # ── constant 상태변수 값 (2026-12-10, DECISIONS 27-15 경계 — 엔진 평가값 MC._constants 를 대신한다) ─────────────────────────────
@@ -2149,11 +2363,13 @@ def const_value(ast: Ast, n, depth=0):
             x = _number_literal(v, n.get("subdenomination"))
             return None if x is None else ("int", x)      # solc 는 긴 int_const 를 typeString 에서 줄여 적는다(`1e36`, 64 자리 hex)
         return None
-    if t == "Identifier":
+    if t in ("Identifier", "MemberAccess") and (t == "Identifier" or n.get("referencedDeclaration") is not None):
+        # (baseline B-2026-12-15-513) 멤버 접근으로 가리킨 constant(`L.LIMIT`)도 같은 규칙 — 예전엔 Identifier 만 따라갔다
         d = ast.nodes.get(n.get("referencedDeclaration"))
         if d is not None and d.get("nodeType") == "VariableDeclaration" and d.get("constant") and d.get("value"):
             return _cast_to(const_value(ast, d["value"], depth + 1), _type_string(d))
-        return None
+        if t == "Identifier":
+            return None
     if t == "MemberAccess" and n.get("memberName") in ("max", "min"):
         e = n.get("expression") or {}
         if e.get("nodeType") == "FunctionCall" and (e.get("expression") or {}).get("name") == "type":

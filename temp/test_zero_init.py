@@ -419,6 +419,8 @@ OWN_SRC = """abstract contract C {
     uint256 public out;
     P[] ps;
     H[] hs;
+    P pv;
+    Q qv;
     function two() internal {
         delete ps;
         ps.push(P(1));
@@ -450,7 +452,9 @@ OWN_SRC = """abstract contract C {
     }
     function t4(P[] storage list) internal {
         P storage p = ps[0];
-        delete list;
+        while (list.length > 0) {
+            list.pop();
+        }
         p.n = 5;
         list.push();
         out = list[0].n;
@@ -488,10 +492,35 @@ OWN_SRC = """abstract contract C {
         ps.push();
         out = ps[0].n;
     }
+    function w1() public {
+        delete ps;
+        ps.push(P(9));
+        t1(ps[0]);
+    }
+    function w3() public {
+        delete hs;
+        hs.push();
+        hs[0].inner.n = 9;
+        t3(hs[0].inner);
+    }
 }
 """
-OWN = [("t1", "원소 타입이 같은 storage 인자", False), ("t2", "원소 타입이 다른 storage 인자", True), ("t3", "원소 안의 struct 를 가리킬 수 있는 storage 인자", False),
-       ("t4", "storage 인자인 배열을 지움, 같은 타입의 참조", False), ("t5", "구현 없는 함수", False), ("t6", "구현 없는 view 함수", True), ("t7", "재귀 호출", False), ("t8", "함수 포인터", False)]
+# (2026-12-26, 27-20·27-72 사용자 결정 "응 그렇게 진행해줘"; 이어서 190 사용자 결정 "응 그렇게 미지원으로 하고 회귀에 같이 넣자") t1–t4 는 대상 함수 자신의
+#   storage 참조 파라미터를 쓴다 — 입력과 상관없이 해석 전에 StorageParamUnbound 로 멈춘다(실험에서는 "지원 안 됨", 가리킬 곳 고르기는 지웠다).
+#   예전 판정(0 이라고 하면 안 됨 / 0 이어야 함)의 뜻은 아래 w1·w3(callee 파라미터 묶기 — 지원)가 지킨다.
+STOP = [("t1", ["p"]), ("t2", ["p"]), ("t3", ["p"]), ("t4", ["list"])]
+OWN = [("t5", "구현 없는 함수", False), ("t6", "구현 없는 view 함수", True), ("t7", "재귀 호출", False), ("t8", "함수 포인터", False),
+       ("w1", "원소 타입이 같은 storage 인자 — 대상 밖에서 ps[0] 을 넘김(t1 별칭, callee 파라미터 묶기)", False),
+       ("w3", "원소 안의 struct 를 가리키는 storage 인자 — hs[0].inner 를 넘김(t3 별칭, callee 파라미터 묶기)", False)]
+# 위치 입력을 준 실행: (함수, 파라미터, 위치, 예전 후보 틀, 이름, 예전 기대 "0 이어야 하는가"). (이어서 190) 이제 모두 StorageParamUnbound 로 멈춘다 —
+#   아래 실제 값(OWN_EVM 의 t*:… 다섯)은 이어서 189 의 forge 실측 기록으로만 남긴다(--forge-own 소스가 같은 꼴을 그대로 만든다).
+BIND = [("t1", "p", "ps[0]", "ps[]", "원소 타입이 같은 storage 인자 → ps[0](별칭)", False),
+        ("t1", "p", "pv", "pv", "원소 타입이 같은 storage 인자 → pv(비별칭)", True),
+        ("t2", "p", "qv", "qv", "원소 타입이 다른 storage 인자 → qv", True),
+        ("t3", "p", "ps[0]", "ps[]", "원소 안의 struct 를 가리킬 수 있는 storage 인자 → ps[0](hs 와 비별칭)", True),
+        ("t4", "list", "ps", "ps", "storage 인자인 배열 → ps(같은 타입의 참조 p = ps[0] 와 별칭)", False)]
+# 실제 값(forge, --forge-own 이 만든 소스, solc 0.8.38): 이름 → out. 감싸개는 prep 뒤에 부른다(ps = [P(9)], hs = [H(P(9))], pv.n = qv.z = 9).
+OWN_EVM = {"w1":5,"w3":5,"t1:ps[0]":5,"t1:pv":0,"t2:qv":0,"t3:ps[0]":0,"t4:ps":5}
 
 
 def engine(src, func):
@@ -511,6 +540,25 @@ def engine(src, func):
     return None if v == "⊥" else [int(x) for x in re.fullmatch(r"\[(-?\d+),(-?\d+)\]", v).groups()]
 
 
+def engine_b(src, func, inputs):
+    """(칸 열쇠 집합, 결과): 결과 = StorageParamUnbound | (출구 out 의 [최소, 최대] | None(⊥), 오류 글들)."""
+    import engine_api
+    from Dependencies.main import slice_solidity
+    from Utils.Errors import StorageParamUnbound
+    with contextlib.redirect_stdout(io.StringIO()):
+        s = engine_api.EngineSession()
+        s.analyze(slice_solidity(src), contract="C", func=func)
+        st = s.structure(contract="C", func=func)
+        opts = {d.key for d in st.debug_slots}
+        try:
+            ev = s.evaluate(inputs, contract="C", func=func)
+        except StorageParamUnbound as e:
+            return opts, e
+    errs = [d.message for d in ev.diagnostics if d.severity == "error"]
+    v = str(next(n for n in ev.cfg.nodes if n.id == ev.cfg.exit).state["out"])
+    return opts, (None if v == "⊥" else [int(x) for x in re.fullmatch(r"\[(-?\d+),(-?\d+)\]", v).groups()], errs)
+
+
 def report(bad, n):
     for b in bad:
         print("FAIL", *b)
@@ -528,15 +576,63 @@ def main():
             n += 1
             if not (got == [min(vs), max(vs)] if kind == "=" else holds):
                 bad.append((name, kind, "실제", real, "엔진", got))
+    from Utils.Errors import StorageParamUnbound
+    for func, params in STOP:
+        _o, r = engine_b(OWN_SRC, func, {})
+        n += 1
+        if not (isinstance(r, StorageParamUnbound) and r.params == params):
+            bad.append((func, "가리킬 곳 없이 부르면 StorageParamUnbound(%s)" % params, "엔진", r))
     for func, name, zero in OWN:
         got = engine(OWN_SRC, func)
         n += 1
-        if (got == [0, 0]) != zero:
-            bad.append((name, "0 이어야 함" if zero else "0 이라고 하면 안 됨", "엔진", got))
+        real = OWN_EVM.get(func)
+        holds = real is None or (isinstance(got, list) and got[0] <= real <= got[1])
+        if (got == [0, 0]) != zero or not holds:
+            bad.append((name, "0 이어야 함" if zero else "0 이라고 하면 안 됨", "실제", real, "엔진", got))
+    for func, prm, path, _tmpl, name, _zero in BIND:
+        # (이어서 190) 위치 입력을 주어도 입력과 상관없이 멈춘다(가리킬 곳 칸을 지웠다 — 동적 배열 파라미터 자체는 27-23 대로 배열 칸이 남는다, t4 의 list)
+        _opts, r = engine_b(OWN_SRC, func, {prm: {"t": "location", "path": path}})
+        n += 1
+        if not (isinstance(r, StorageParamUnbound) and prm in r.params):
+            bad.append((name, "위치 입력을 주어도 StorageParamUnbound(%s)" % prm, "엔진", r))
     report(bad, n)
 
 
-if "--forge" in sys.argv:
+if "--forge-own" in sys.argv:
+    # (2026-12-26) OWN·BIND·감싸개의 실제 값. 같은 상태(prep)에서 부르고 out 을 console.log 로 낸다.
+    W = [("w1", "w1()"), ("w3", "w3()")] + [("%s:%s" % (f, pa), "b_%s_%s()" % (f, pa.replace("[", "_").replace("]", "").replace(".", "_"))) for f, _p, pa, _t, _n, _z in BIND]
+    Z = "".join("    function b_%s_%s() external {\n        prep();\n        %s(%s);\n    }\n" % (f, pa.replace("[", "_").replace("]", "").replace(".", "_"), f, pa) for f, _p, pa, _t, _n, _z in BIND)
+    T = "".join("        _run(\"%s\", abi.encodeWithSignature(\"%s\"));\n" % (k, sig) for k, sig in W)
+    open(sys.argv[-1], "w", encoding="utf-8", newline="\n").write("// SPDX-License-Identifier: MIT\npragma solidity 0.8.38;\n" + OWN_SRC + """contract ZO is C {
+    function hole() internal override {}
+    function look() internal view override returns (uint256) {
+        return 0;
+    }
+    function prep() internal {
+        delete ps;
+        delete hs;
+        ps.push(P(9));
+        hs.push();
+        hs[0].inner.n = 9;
+        pv.n = 9;
+        qv.z = 9;
+    }
+""" + Z + """}
+contract ZeroOwnTest {
+    address constant CONSOLE = 0x000000000000000000636F6e736F6c652e6c6f67;
+    function _log(string memory s, uint256 v) internal view {
+        (bool ok, ) = CONSOLE.staticcall(abi.encodeWithSignature("log(string,uint256)", s, v));
+        ok;
+    }
+    function _run(string memory k, bytes memory cd) internal {
+        ZO z = new ZO();
+        (bool ok, ) = address(z).call(cd);
+        if (ok) _log(string(abi.encodePacked("ZOWN ", k)), z.out());
+        else _log(string(abi.encodePacked("ZOWN_REVERT ", k)), 0);
+    }
+    function test_own() public {
+""" + T + "    }\n}\n")
+elif "--forge" in sys.argv:
     L = "".join("        run(address(new N()), %d, %d, %d, %s);\n" % (k, k, i, c) for k in range(len(NAMED)) for i in (0, 1) for c in ("false", "true"))
     M = "    }\n".join("    function test_push_%d() public {\n" % g + "".join("        run(address(new C()), %d, %d, %d, %s);\n" % (100 + k, k, i, c) for k in range(g, min(g + 15, len(PUSH))) for i in (0, 1) for c in ("false", "true")) for g in range(0, len(PUSH), 15))
     open(sys.argv[-1], "w", encoding="utf-8", newline="\n").write("// SPDX-License-Identifier: MIT\npragma solidity 0.8.38;\n" + named_src(range(len(NAMED))).replace("contract C {", "contract N {").replace('(C t)', '(N t)') + push_src(range(len(PUSH))) + """interface Out {

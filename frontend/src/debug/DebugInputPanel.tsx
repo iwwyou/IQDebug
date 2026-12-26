@@ -3,7 +3,7 @@ import { useStore, keyOf } from '../state/store'
 import type { AnalysisResult, DebugKind, DebugSlot, RangeValue } from '../types/result'
 import { callerPrefill, emptyValue, slotToAnnotation } from './serialize'
 import { addrText, parseAddress } from './address'
-import { differentSelector, indexesOf, matchesTemplate, parseLabel, suggestKeys, withIndexes } from './slotTemplate'
+import { differentSelector, indexesOf, matchesTemplate, suggestKeys, withIndexes } from './slotTemplate'
 
 /** (2026-11-27) 블록 안 템플릿이 이 수 이상이면 처음엔 접고, 펼쳐도 앞의 이만큼만(+ 입력·오류 있는 것) 보인다 */
 const COLLAPSE_AT = 8
@@ -203,7 +203,7 @@ export default function DebugInputPanel({ result }: { result: AnalysisResult }) 
         <br />mapping 은 코드에 적힌 그대로(<code>m[x]</code> — 진입 시점 <code>x</code> 가 고르는 칸)와 칸을 값으로 추가하는 것(<code>m[3]</code>)을
         함께 쓸 수 있다. 같은 칸을 두 번 적으면 두 값의 겹치는 부분이고, 겹치지 않으면 오류로 알린다.
         동적 배열은 원소 목록이고 길이는 가장 큰 index + 1 이다. 원소를 넣지 않으면 길이도 모르는 것으로 둔다.
-        <br />storage 파라미터는 가리킬 곳을 고른다. 비우면 상태변수와 겹치지 않는 별도 칸이다.
+        <br />함수 자신의 storage 참조 파라미터를 쓰는 함수는 해석하지 않는다(지원 안 함 — 가리킬 곳이 소스만으로 정해지지 않는다).
         <br />값 입력 후 <b>적용</b>을 눌러야 실행됩니다. 실행한 뒤 커서는 함수의 첫 지점에 놓입니다.
       </div>
     </div>
@@ -395,9 +395,6 @@ function ValueInput({
         {p.kind === 'ok' && p.warning && <span className="cell-note">⚠ {p.warning}</span>}
       </span>
     )
-  }
-  if (slot.valueKind === 'location') {
-    return <LocationInput slot={slot} value={value} onChange={onChange} />
   }
   if (slot.valueKind === 'enum') {
     // (2026-11-27) 멤버 하나를 고른다. 비우면 모름(모든 멤버)
@@ -757,70 +754,6 @@ function ContainerBlock({
         </button>
       )}
     </details>
-  )
-}
-
-/** (2026-11-27) 타깃 storage 파라미터가 가리킬 곳 — 후보(`poolInfo[]`)를 고르고 `[]` 자리에 진입 시점 index 식을 넣는다. */
-function LocationInput({
-  slot,
-  value,
-  onChange,
-}: {
-  slot: DebugSlot
-  value: RangeValue
-  onChange: (v: RangeValue) => void
-}) {
-  const opts = slot.locationOptions ?? []
-  const hints = slot.locationIndexHints ?? {}
-  const path = value.t === 'location' ? value.path : ''
-  // 현재 경로가 어느 후보인가 — index 자리를 비운 모양이 같다
-  const shape = (k: string) => withIndexes(k, indexesOf(k).map(() => ''))
-  const tmpl = path ? (opts.find((o) => shape(o) === shape(path)) ?? '') : ''
-  const idx = path && tmpl ? indexesOf(path) : []
-  const set = (t: string, xs: string[]) =>
-    onChange(t ? { t: 'location', path: withIndexes(t, indexesOf(t).map((_, n) => xs[n] ?? '')) } : { t: 'none' })
-  return (
-    <span className="loc-in">
-      <select value={tmpl} onChange={(e) => set(e.target.value, [])} title="이 storage 파라미터가 가리킬 곳">
-        <option value="">(별도 칸)</option>
-        {opts.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-      {tmpl &&
-        parseLabel(tmpl)
-          .accs.filter((a) => a.kind === 'index')
-          .map((_, n) => {
-            // 키 타입이 맞는 진입 이름 제안 (자동으로 채우지 않는다)
-            const listId = `loc-hint-${slot.key}-${n}`
-            const sugg = hints[tmpl]?.[n] ?? []
-            return (
-              <span key={n}>
-                <input
-                  className="num idx"
-                  value={idx[n] ?? ''}
-                  placeholder={sugg.length ? `예: ${sugg[0]}` : `index ${n + 1}`}
-                  title="진입 시점에 정해지는 식 — 파라미터·상태변수·전역·리터럴"
-                  list={sugg.length ? listId : undefined}
-                  onChange={(e) => {
-                    const next = idx.slice()
-                    next[n] = e.target.value
-                    set(tmpl, next)
-                  }}
-                />
-                {sugg.length > 0 && (
-                  <datalist id={listId}>
-                    {sugg.map((s) => (
-                      <option key={s} value={s} />
-                    ))}
-                  </datalist>
-                )}
-              </span>
-            )
-          })}
-    </span>
   )
 }
 

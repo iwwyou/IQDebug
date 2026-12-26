@@ -34,9 +34,9 @@
 2. **값의 모음 Γ.** 대입·선언·갈래·반복·열쇠 있는 쓰기·포인터·memory 를 어떻게 따라가는가. (2절)
 3. **호출.** 들어가는 함수, 인자 묶기, 반환값, 들어가지 않는 호출의 ★ 규칙. (3절)
 4. **입력 판정.** 읽기와 쓰기. 쓰기만 하는 곳은 slot이 아니다. (4절)
-5. **이름이 없을 때.** 전체 칸, 반복 변수 자리표시자, 자리를 모르는 참조, 이름 없는 외부 반환. (5절)
+5. **이름이 없을 때.** 전체 칸, 반복 변수 자리표시자, 자리를 모르는 참조. (5절) 이름 없는 외부 반환은 v24 에서 없어졌다 — 소스 자리마다 `글#k` 칸이 값을 받는다(7.4 의 5) (근거: DECISIONS 73 — 통째 조회·자리 번호 이름, IRETURN_WHOLE_DESIGN 2.3·2.4).
 6. **거르고 합치기.** (6절)
-7. **종류와 모양.** GlobalVar, Param, StateVar, IReturn, storage 파라미터가 가리킬 곳. (7절)
+7. **종류와 모양.** GlobalVar, Param, StateVar, IReturn. (7절)
 8. **넣을 수 있는 값.** (8절)
 9. **한도와 명시적 멈춤.** (9절, 10절)
 
@@ -111,6 +111,7 @@ slot이 될 수 있는 것은 여전히 **접근 경로**(이름 `x`, 멤버 `e.
 5. 대입은 모음 전체를 넘긴다. Γ(y) = {a, b} 이면 `x = y` 뒤 Γ(x) = {a, b}(이름 없음). [시험 `test_start_names_domain` 「대입은 모음 전체를 넘긴다」]
 6. `delete x` 는 x 의 타입대로 기본값을 쓴다(2.9). `delete owner; y = bal[owner];` → `bal[address(0)]` [시험 `test_start_flow` 「delete 는 0」]
 7. 초기화식 없는 값 지역변수는 그 타입의 0 이다. `uint256 t; t++; y = g[t];` → `g[1]` [시험 `test_const_fold` 「incr」]
+8. **가리는 선언의 초기화식은 바깥 이름을 읽는다**(이름은 선언 문장 뒤부터 보인다, DECISIONS D2 절 70). `uint256 tot = tot + 1;` → 칸 `tot` [시험 `test_shadow_init`] — KNOWN_ISSUES I134
 
 ### 2.3 갈래와 반복
 
@@ -131,6 +132,10 @@ slot이 될 수 있는 것은 여전히 **접근 경로**(이름 `x`, 멤버 `e.
    - `numCheckpoints[a] = 1; y = checkpoints[b][numCheckpoints[b] - 1];` → `numCheckpoints[b]` 칸은 있다(입력). 그 값 {numCheckpoints[b], 1} 은 시작 식 하나가 아니므로, 그 값을 열쇠로 쓰는 `checkpoints[b][…]` 는 전체 칸 `checkpoints` [시험 `test_start_flow` 「(다) 겹칠 수 있는 열쇠 — 약한 갱신」·「(다) 그 열쇠로 읽는 칸은 이름이 없다」]. 후보가 둘 이상이면 이름이 없다는 원칙에 예외를 두지 않는다(DECISIONS 60).
 3. 열쇠를 하나로 정할 수 없는 쓰기(`m[?]`)는 그 뿌리의 모든 자리에 약하게 더한다. [시험 `test_start_names_domain` 「ANY 열쇠 쓰기 = 모든 항목에 약하게」]
 4. 통째로 쓴 뒤 멤버를 읽으면 쓴 값의 멤버다. 멤버만 쓴 뒤 통째로 읽으면 {자기, ★} 다(입력). [시험 `test_start_names_domain` 「통째로 쓴 뒤 멤버 = 시작 식의 멤버」·「★ 멤버만 쓴 뒤 통째 읽기 = {s, ★}」]
+5. **상태 깃발 뒤의 강한 쓰기는 쓴 값이다**(DECISIONS D2 절 68). 상태 전체에 ★ 를 더하는 일(2.10·3.7 의 `sstore`·`delegatecall` 류, 들어가지 않는 비-view 호출, 자리를 모르는 쓰기)
+   뒤에 열쇠가 정해진 자리를 강하게 쓰면, 그 자리(와 그 아래)를 읽을 때 ★ 를 다시 붙이지 않는다. 깃발이 다시 서면 다시 ★ 다. 두 갈래를 합칠 때는 둘 다 깃발이면
+   두 쪽 모두 강하게 쓴 자리만, 한쪽만 깃발이면 그쪽에서 강하게 쓴 자리를 그대로 둔다(합친 값이 시작 식 하나여야 이름이 선다 — 2.1 의 3). (코드로 읽음 — `StartNames.Gamma.fresh`·`_fresh_cover`·`_join`,
+   memo 를 다시 쓸 때 `StartFlow._apply` 의 `havocked`) [시험 `test_havoc_fresh` 17 단언, `test_yul_cast` 「storeThenWrite」·「writeThenStore」·「joinBoth」·「joinBothOneWrite」·「joinOne」·「viaCallee」·「memoReflag」] — KNOWN_ISSUES I132
 
 ### 2.5 storage 참조
 
@@ -172,7 +177,8 @@ slot이 될 수 있는 것은 여전히 **접근 경로**(이름 `x`, 멤버 `e.
 1. **값을 바꾸지 않는 형변환은 이름에서 뺀다**(DECISIONS 63). 사슬 전체로 값이 그대로이고 바깥 종류가 안쪽과 같으면 안쪽 식으로 줄인다.
    - `bal[payable(msg.sender)] = 5; y = bal[msg.sender];` → 같은 칸이라 `bal[msg.sender]` 는 입력이 아니다 [시험 `test_start_flow` 「값을 바꾸지 않는 형변환 — payable(msg.sender) …」], `address(owner)` 「… address(owner)」, `uint256(cnt)` 「… 같은 타입 uint256(cnt)」, `address(IOracle(owner))` 「값 자리의 interface 캐스트 …」, `address(uint160(owner))` 「값이 그대로인 캐스트 사슬 …」도 같다.
    - 폭을 줄이는 것은 남긴다: `m[uint8(cnt)]` → `m[uint8(cnt)]`, `m[uint256(uint8(cnt))]` → 그대로 [시험 `test_start_flow` 「폭이 바뀌는 형변환은 남긴다」·「폭을 줄이는 사슬은 남긴다」]
-   - 외부 호출 받는 쪽의 interface 캐스트는 남긴다: `IOracle(owner).price(admin)` → `m[IOracle(owner).price(admin)]` [시험 `test_start_flow` 「받는 쪽 자리의 interface 캐스트는 남긴다」]. 다만 안쪽의 정적 타입이 이미 그 interface 이면 뺀다 (코드로 읽음 — `_same_type_cast` 1201–1208, 호출 갈래 1331–1334).
+   - 외부 호출 받는 쪽의 interface 캐스트는 지운다 (근거: DECISIONS 73 (6) — 같은 호출인데 이름 글이 갈리는 꼴은 결함, IRETURN_WHOLE_DESIGN 2.4 — 이름 있는 키는 받는 쪽 형변환·interface 이름을 뺀다) — 받는 쪽은 형변환을 지운 주소의 시작 식(IRETURN_NAME_DEFECT 2 판 4 절): `IOracle(owner).price(admin)` → `m[owner.price(admin)]` [확인: 시험 `test_start_flow` 「받는 쪽 interface 캐스트는 키에서 지운다」]. 이 규칙은 7.4 의 3 과 같다.
+   - 값 자리의 형변환 안에 호출이 있어도 같은 규칙이다: `IACL a = IACL(p.getACL()); a.isAdmin(msg.sender)` → 받는 쪽 이름 `p.getACL()`, 칸 `p.getACL().isAdmin(msg.sender)` [시험 `test_yul_cast` 「direct」 — 기대 칸 `_addressesProvider.getACLManager().isPoolAdmin(msg.sender)`]. 단항도 같다: `bool ok = !t.paused(); y = mb[ok];` → `mb[!t.paused()]` 「notPaused」. (코드로 읽음 — `StartFlow.ex` 의 형변환·단항 갈래, 예전엔 일반 갈래가 ★ 를 냈다 — KNOWN_ISSUES I138)
 2. **UDVT 의 `P.wrap(x)`·`P.unwrap(p)` 는 값을 바꾸지 않는다.** `P p = P.wrap(s); y = g[P.unwrap(p)];` → `g[s]` [시험 `test_file_level` 「udvtFile」], 컨트랙트 안 UDVT 「udvtContract」, 라이브러리 안에서 거쳐도 `g[s * 2]` 「udvtLib」.
 3. **상수식은 접는다**(DECISIONS 67, `Utils/ConstFold.py`).
    - 소스의 리터럴끼리는 solc 의 임의 정밀 규칙: `g[7 / 2 * 2]` → `g[7]` 「litDiv」, `g[2**256 - 1]` → `g[115…935]` 「litMax」, `g[1 ether]` → `g[1000000000000000000]` 「litEther」, `g[1e3]` → `g[1000]` 「litSci」, `g[1 << 4]` → `g[16]` 「litShift」 [시험 `test_const_fold`]
@@ -215,6 +221,10 @@ slot이 될 수 있는 것은 여전히 **접근 경로**(이름 `x`, 멤버 `e.
    - memory 파라미터 열쇠 `m[p.a]` 는 `sstore` 뒤 그대로 「yMemKeySstore」, `mstore`·`call` 뒤 전체 칸 `m` 「yMemKeyMstore」·「yMemKeyCall」
 2. 엔진이 해석하지 않는 Yul(제어 흐름, Yul 함수, `.slot`/`.offset` 등 — `YulUnsupportedStatement`)을 지나면 상태 전체에 ★ 를 더한다. 해석은 그 문장을 실행하려 할 때 `YulUnsupported` 로 멈춘다(10절) (코드로 읽음 — `StartFlow.ex` 605–613).
 3. Yul 의 환경 값 builtin(`chainid()`·`timestamp()`·`callvalue()` …)은 GlobalVar 칸이 된다(DECISIONS 27-42) (코드로 읽음 — engine_api 5466–5473, `_yul_footprint_items` 2187–2221).
+4. **Yul 대입 `x := e` 와 `let x := e` 는 상태를 바꾸지 않는다**(DECISIONS 27-69). 안쪽 식만 지나간다 — 그 안에서 읽는 Solidity 이름은 읽기이고, builtin 의 효과는 1 을 따른다.
+   대입받는 이름의 값은 ★ 다(word 와 대상 타입 사이의 cleanup 을 이름으로 옮기지 않는다). `sload` 는 읽기라 상태를 바꾸지 않는다(해석은 실행 때 `YulUnsupported` 로 멈춘다 — 10 절).
+   (코드로 읽음 — `StartFlow.ex` 의 YulAssignValue·YulWordContext·YulAssignmentContext 갈래 — KNOWN_ISSUES I131)
+   - `assembly { let t := extcodesize(address()) cs := t } y = m[s];` → `m[s]` 「yulRead」, `cs := sload(0)` 도 `m[s]` 「slotRead」, modifier 안 `cs := extcodesize(address())` 뒤 `_addressesProvider = provider; _addressesProvider.getPool()` → `provider.getPool()` 「initialize」 [시험 `test_yul_cast`]
 
 ---
 
@@ -285,7 +295,7 @@ callee 에 들어갈 때 파라미터를 묶는다 (코드로 읽음 — `StartF
 
 1. 보통의 외부 호출(interface 호출, 컨트랙트 타입 인스턴스 호출, `call`·`staticcall`·`transfer`·`send`)은 Γ 를 바꾸지 않는다. 재진입은 다루지 않는다(DECISIONS C-3). `t.call(""); y = bal[owner];` → `owner` 이름 그대로 [시험 `test_start_flow` 「보통의 외부 호출은 Γ 를 바꾸지 않는다」]
 2. `delegatecall`·`callcode` 는 상태 전체에 ★ 를 더한다. `t.delegatecall(""); y = bal[owner];` → `owner` 는 입력이고 이름 없음 [시험 `test_start_flow` 「delegatecall 뒤의 상태변수」]
-3. interface 로 부른 view·pure 함수의 반환값은 이름 있는 시작 식이다(IReturn, 7.4). view·pure 가 아닌 함수의 결과는 ★ 다 — 부를 때마다 다를 수 있다. [시험 `test_ireturn_sites` 「[비-view 결과의 이름]」 — `mp[t.v(1)]` 칸 하나, 비-view `t.n(1)` 은 전체 칸 `mp`]
+3. interface 로 부른 view·pure 함수의 반환값은 그 조회의 slot 이름이다(IReturn, 7.4). 그 조회의 **받는 쪽과 인자는 읽기로 세지 않는다**(7.4 의 2). view·pure 가 아닌 함수의 결과는 ★ 다 — 부를 때마다 다를 수 있다. 비-view 조회의 받는 쪽·인자는 지금처럼 읽기다. [시험 `test_ireturn_sites` 「[비-view 결과의 이름]」 — `mp[t.v(1)]` 칸 하나, 비-view `t.n(1)` 은 전체 칸 `mp`]
 4. 컨트랙트 타입 인스턴스 호출(`c.k.get()`)에는 들어가지 않고 반환값은 ★ 다. IReturn 칸도 없다(DECISIONS 27-34). [시험 `test_ra_widen` 「recvContract」 — IReturn 칸 없음]
 5. 주소의 내장 멤버(`balance`·`code`·`codehash`·`transfer`·`send`·`call`·`staticcall`·`delegatecall`)는 IReturn 지점이 아니다 [시험 `test_ireturn_sites` 「[주소 내장 대조]」]. interface 타입 받는 쪽의 같은 이름 함수는 그 interface 의 함수다 [같은 시험의 이름 축 11 개].
 
@@ -361,7 +371,7 @@ struct 파라미터도 상태변수 struct 처럼 읽은 멤버만 칸이다(DEC
 - `checkpoints[b][numCheckpoints[b] - 1]`(겹칠 수 있는 쓰기 뒤) → `checkpoints` [시험 `test_start_flow` 「(다) 그 열쇠로 읽는 칸은 이름이 없다」]
 - `sstore` 뒤 `m[k]` → `m` [시험 `test_design_gaps` 「ySstore」]
 - 반복 안에서 끝 값이 바뀌는 반복 변수 열쇠 → `feeds` [시험 `test_key_rewrite` 「반복 안에서 끝 값이 바뀌면(pairs.push) 전체 칸 feeds …」]
-- 이름 없는 외부 반환값을 열쇠로 읽음 → `mp` [시험 `test_ireturn_sites` 「fk: … 전체 칸 mp」]
+- (v24 에서 빠짐) 이름 없는 외부 반환값을 열쇠로 읽으면 전체 칸이던 꼴은 없어졌다 — 자리 번호 조회 결과를 열쇠로 읽으면 선택자 칸 `mp[tV.m(list[i],2)#1]` 하나다(7.4 의 5) (근거: DECISIONS 73 — 통째 조회·자리 번호 이름, IRETURN_WHOLE_DESIGN 2.3·2.4) [확인: 시험 `test_ireturn_sites` 「fk: 자리 번호 조회 결과를 열쇠로 읽으면 선택자 칸 …(전체 칸 mp 없음)」]
 
 전체 칸 자체에는 값을 넣지 못한다. 그것은 "여기에 이름으로 적을 수 없는 읽기가 있다"는 표시다. 개발자가 실제 키를 알면 구체 키 칸(`_balances[address(1001)]`)을 더해 넣을 수 있고, 실행 중 그 값이 그 키일 때 쓰인다. [시험 `test_i33_dynamic_key`]
 
@@ -376,7 +386,7 @@ struct 파라미터도 상태변수 struct 처럼 읽은 멤버만 칸이다(DEC
 - `levels[i].start` → loopIndex `i` 1..4(`<=`), step 1 [시험 `test_key_rewrite` 「levels[i].start: loopIndex …」]
 - 지역 memory 구조체 멤버 반복 변수 `vars.i` 도 된다 → `list2[vars.i]` loopIndex 끝 값 `cnt2` [시험 같은 파일 「list2[vars.i] …」]
 - 거꾸로 세는 반복(`i--`)이나 머리가 문맥마다 다르면 자리표시자가 없고 전체 칸이 남는다 (코드로 읽음 — `loop_var_info` 2691–2697, engine_api 5607–5612).
-- 반복 변수가 IReturn 인자에 들면 자리표시자를 쓰지 않고 이름 없는 지점이다(7.4) [시험 `test_ireturn_sites` 「fl: tV.m(list[i], 2) = 이름 없는 칸 하나, 틀 tV.m(<?>,2) …」]
+- 반복 변수가 IReturn 인자에 들면 자리표시자를 쓰지 않고 자리 번호 칸이다(7.4 의 5) (근거: DECISIONS 73 — 통째 조회·자리 번호 이름, IRETURN_WHOLE_DESIGN 2.3·2.4) — `tV.m(list[i], 2)` → `tV.m(list[i],2)#1`(값을 받음) [확인: 시험 `test_ireturn_sites` 「fl: tV.m(list[i], 2) = 자리 번호 칸 하나 tV.m(list[i],2)#1 …」]
 
 ### 5.3 자리를 모르는 참조
 
@@ -384,7 +394,7 @@ storage 참조의 자리를 모르면(Yul `.slot` 으로 정한 참조, 들어�
 
 ### 5.4 이름 없는 외부 반환 지점
 
-7.4 의 5.
+이름 없는 외부 반환 지점은 이제 없다. 받는 쪽이나 인자를 시작 식 하나로 적을 수 없는 조회도 소스 자리마다 값을 받는 칸이 된다 — 이름은 `글#k` 다(7.4 의 5).
 
 ---
 
@@ -426,7 +436,8 @@ storage 참조의 자리를 모르면(Yul `.slot` 으로 정한 참조, 들어�
 | 동적 배열 | `xs` 하나(원소를 넣는다) |
 | 정적 배열 | `ys` 하나, 그리고 읽은 자리마다 `ys[1]` |
 | `bytes`, `string` | `d`(넣는 형식 없음) |
-| storage 참조(internal 함수를 대상으로 골랐을 때) | 가리킬 곳 `s`, 그리고 읽은 멤버마다 `s.amount` |
+| storage 참조(internal 함수를 대상으로 골랐을 때) | 읽은 멤버마다 `s.amount`. 멤버가 동적 배열이면 배열 칸 하나(`self.heap`, 원소 목록) — 원소 칸 `self.heap[i]` 는 없다(27-23). 가리킬 곳 칸은 없다 — 이 파라미터를 쓰는 함수는 해석하지 않는다(7.5) |
+| storage 참조이고 그 자체가 동적 배열(`uint[] storage a`) | 배열 칸 `a` 하나(원소 목록) — 원소 칸 `a[i]` 는 없다(27-23). 해석하지 않는다(7.5) |
 
 표의 struct 행은 [시험 `test_design_gaps` [A3]], 나머지 행은 (코드로 읽음 — engine_api 5797–5810).
 
@@ -451,42 +462,45 @@ mapping 의 대괄호 안에 남을 수 있는 것은 **시작 식**이다: 파�
 ### 7.4 IReturn
 
 1. **언제 생기는가.** interface 로 부른 외부 호출이고, 그 함수가 `view`·`pure` 일 때다. 결과를 쓰지 않는 자리(식만 있는 문장, `try`)에서도 생긴다. [시험 `test_ireturn_sites` — view 는 자리 11 가지 모두에서 칸 하나, 비-view·반환 없음은 칸 없음]
-2. **이름 = `받는 쪽.함수(인자,…)<반환 접근>`.** 받는 쪽과 인자를 모두 **시작 식**으로 적는다(DECISIONS 55 — 옛 A-8 을 바꿈). 인자가 다르면 다른 칸이다.
-   - 받는 쪽: 상태변수 `t`, 캐스트 `I(a)`, 내부 함수가 돌려준 값(`g()` 가 `return t` → `t`), struct 멤버 `s.t`, 배열 원소 `ar[1]`, 삼항 `(y > 0 ? t : u)`, 지역(`l = t` → `t`), 파라미터 `p`, 이름 있는 반환(`rr = t` → `t`), storage 포인터 멤버(`pt.t` → `s.t`), callee 지역(`t`) [시험 `test_ireturn_sites` 의 받는 쪽 축 11]
-   - 인자: 이름 붙인 인자는 선언 차례로 적는다 — `m({b: x, a: 2})` 와 `m(2, x)` 는 같은 칸 `t.m(2,x)` [시험 `test_ireturn_sites` 의 이름 붙인 인자 축]. 파라미터 이름이 맞는 선언이 하나로 정해지지 않으면 인자를 ★ 로 본다 (코드로 읽음 — `call` 1350–1356).
-   - 내부 함수가 돌려준 memory 의 필드가 받는 쪽이어도 따라간다: `IO(c.tok).latest()`(c = `_cacheOf()`) → `IO(tokAddr).latest()` [시험 `test_ra_widen` 「recvNew」], storage 포인터 파라미터를 지난 필드 → `IO(sm[key].tok).latest()` 「recvPtr」
-   - 옛 판의 `IToken().balanceOf()` 묶음은 없다.
-3. **같은 이름 = 같은 칸.** 같은 키를 가진 지점이 여럿이면 칸 하나에 지점 수(`ireturnSites`, 2 이상일 때)를 적는다. `y = mp[t.v(1)] + mp[t.v(1)]` → 칸 `mp[t.v(1)]` 하나 [시험 `test_ireturn_sites` 「view: 같은 서명의 두 결과는 같은 이름 …」]
-4. **돌려주는 값의 모양.**
+2. **조회는 통째로 한 칸이다(사용자 결정 2026-12-26, VERIFY_I §162).** 조회의 받는 쪽과 인자 안의 읽기는 칸을 만들지 않는다. 값은 조회 칸 하나로 넣는다.
+   - `uint r = t.v(q); return r;` → 칸 `t.v(q)` 하나. `q`·`t` 는 칸이 아니다 — 넣으면 "디버그 슬롯이 아니다" 오류다. [시험 `test_ireturn_whole` 「T1」]
+   - 같은 변수를 조회 밖에서도 읽으면 그 읽기의 칸은 남는다: `require(address(t) != address(0))` 의 `t`, `t.v(q) + q` 의 오른쪽 `q`, 내부 함수에 넘긴 `q`. [「T2」 셋]
+   - 효과 있는 부분식(대입·`++`·`--`·`delete`·들어가는 내부 호출·들어가지 않는 내부 호출·비-view 외부 호출) 안의 읽기는 그대로 읽기다: `t.v(n++)` → 칸 `n` 과 `t.v(n)`. [「T3」]
+   - 인자 안의 다른 view 조회(`t.v(u.w(x))`)는 칸을 내지 않는다 — 그 값은 바깥 조회의 인자로만 흐르기 때문이다. 바깥 칸 `t.v(u.w(x))` 하나뿐이고 `x` 칸도 없다. 찾기 표에는 그 지점이 남고(`arg_only`) 실행은 모름(⊤)으로 둔다. [「T4」]
+   - 되돌림이 걸린 인자 연산(길이 밖 배열 index·0 나누기·산술 넘침)의 피연산자도 칸이 아니다(S1 (가)). `t.v(arr[i])` → 칸 `t.v(arr[i])` 하나, `arr`·`i` 없음. [「T9」] 한계: 인자 계산이 늘 되돌려지는 실행을 엔진이 정상으로 보일 수 있다(IRETURN_WHOLE_DESIGN 2.1).
+   - 건너뛴 읽기는 칸 덮기 감사에 kind `ireturn_operand` 로 남는다(SLOT_COVERAGE_DEFINITION 8-3). (코드로 읽음 — StartFlow `_note_read` 311, `call` 1355–1366, `_start_slots` 2616–2628)
+3. **이름 = `받는 쪽.함수(인자,…)<반환 접근>`.** 받는 쪽과 인자는 **시작 식**으로 적는다(DECISIONS 55). 이 글은 이름일 뿐이고, 그 안의 변수는 따로 넣지 않는다(2).
+   - 받는 쪽은 형변환을 지운 주소의 시작 식이다. interface 이름은 글에 넣지 않는다. 그래서 지역 변수·받는 쪽 형변환·내부 함수 반환을 거친 같은 호출은 한 칸이다: `IA a = IA(und); a.f()`·`IA(und).f()`·`tk().f()`(tk 가 `IA(und)` 를 돌려줌) → `und.f()` 하나(ireturnSites 3). 서명이 같은 다른 interface 의 같은 호출도 한 칸이다. [「T10」 앞 둘]
+   - 한 대상 함수 안에서 같은 글이 서로 다른 서명 σ 로 나오면 서명을 붙여 가른다: `und.g{g(uint256)}(y)`·`und.g{g(uint8)}(y)`. [「T10」 셋째]
+   - 같은 σ 인데 반환 모양 ρ 가 다르면 소스 자리마다 칸이다(5 의 `#k`). [「T10」 넷째]
+   - 이름 붙인 인자는 선언 차례로 적는다(`m({b: x, a: 2})` = `t.m(2,x)`). 내부 함수가 돌려준 memory 의 필드, storage 포인터 파라미터를 지난 필드를 따라가는 것은 옛 판과 같다. [시험 `test_ireturn_sites` 의 받는 쪽 축 11·이름 붙인 인자 축, `test_ra_widen` 「recvNew」·「recvPtr」]
+   (코드로 읽음 — StartFlow `_ir_sig` 1395, `ireturn_text` 2389, engine_api `_ireturn_final_keys` 2112)
+4. **같은 이름 = 같은 칸.** 같은 키의 지점이 여럿이면 칸 하나에 지점 수(`ireturnSites`, 2 이상일 때)를 적는다. 한 실행 안에서 같은 호출은 같은 값으로 본다. 한계: 두 호출 사이에 외부 상태가 바뀌어 다른 값을 돌려주는 실행은 나타내지 못한다(IRETURN_WHOLE_DESIGN 5 의 3 — 예 A). [시험 `test_ireturn_sites` 「view: 같은 서명의 두 결과는 같은 이름 …」, `test_ireturn_whole` 「T12」 — 자리 표 행 수 = ireturnSites]
+5. **자리 번호 이름(옛 이름 없는 지점).** 받는 쪽이나 인자 가운데 시작 식 하나로 적을 수 없는 자리가 있거나, 서명을 정하지 못하거나, 한 지점에 문맥마다 다른 키가 부딪히면 그 조회의 이름은 `글#k` 다(`t.v(list[i])#1`). 글은 호출식의 정규 렌더(`IrWalk.render` — 공백·불필요한 괄호·리터럴 정규형, IRETURN_WHOLE_DESIGN 2.4)이고, k 는 같은 글의 소스 자리(호출식) 가운데의 차례다(1 부터, 칸 도출의 표 걸음 차례 — 대상 → modifier → callee, 깊이 우선). [「T7」 같은 글 두 자리 #1·#2, 대상 #1·callee #2 와 siteLines, 「T13」 렌더 갈래 열다섯]
+   - 이 칸은 **값을 받는다**(`siteNamed = True`, `opaque = False`). 넣은 값은 "이 자리에서 조회가 돌려주는 값" 이다. 반복 안의 자리는 모든 바퀴에 같은 값을 가정한다 — 바퀴마다 다르면 범위로 넣는다. [「T5」 — 값 4 → r = 4, 범위 [4,6] → r = [4,6]]
+   - 한 소스 자리가 여러 문맥으로 닿아도 칸은 하나다. 같은 틀의 두 자리는 `#1`·`#2` 로 따로다. [「T7」]
+   - 펼친 칸(struct 필드·튜플 원소·배열 원소)은 키 뒤에 접근을 붙인다: `t.info(k)#1.a`, `t.pair(k)#1[0]`. 모두 siteNamed 이고 값을 받는다. [「T6」, `test_unnamed_expand`]
+   - 줄 번호는 키에 넣지 않는다. 다른 줄을 고쳐도 키가 그대로다. [「T8」]
+   - 이름이 정해지지 않는 까닭(받는 쪽·인자 자리 × ★·반복·둘 이상)은 옛 판과 같다 (코드로 읽음 — `_ir_part`).
+   - 결과를 열쇠로 읽으면 그 칸의 이름이 열쇠에 들어간다(`mp[t.v(a)#1]`, indexIReturns, varMode = False — 구체 키로 넣는다). 옛 판처럼 뿌리 전체 칸으로 가지 않는다(설계 2.3-3, 이어서 187 고침).
+     구현: 칸 도출은 view 조회의 결과를 (문맥, 식)마다 자리표시 글로 두고, 표 전체로 칸 키가 정해진 뒤 바꾼다(StartFlow.site_names) — 서명 붙임 `{σ}`·반환 모양이 갈린 자리·사슬마다 다른 키도 같은 길. 범위도 받는다(DECISIONS 9 — 규칙 A 출처 아님·범위 허용·선택자 칸). [시험 `test_ireturn_whole` 「T15」 — 구체 키 mp[5] 7 → y 7, 범위 [5,6] → y [7,8], 반복 안 자리 `mp[t.v(list[i])#1]`]
+   (코드로 읽음 — engine_api `_ireturn_final_keys` 2112–2142, 칸 메타 6197–6201, 입력 거부를 지움 6582)
+6. **돌려주는 값의 모양.** 옛 판의 표 그대로다(값 하나·튜플·struct 네 겹·배열 원소 목록).
+7. **만들지 않는 것.** 옛 판 그대로다(비-view·컨트랙트 타입·`new`·`call` 류·`this.f()`·자기 캐스트·using-for·주소 내장 멤버·`I.f.selector`). 비-view 조회의 받는 쪽·인자 읽기는 칸이다.
+8. **칸 메타.** `ireturnCanon`(찾기 표·입력 줄과 견주는 호출 부분 키), `ireturnSig`(σ = `m(ABI 타입,…)`), `ireturnReturns`(ρ = 반환 ABI 타입 목록), `siteLines`(그 칸이 덮는 모든 자리 — `{contract, fn, line}`, contract 는 그 자리가 든 함수·modifier 를 선언한 컨트랙트라 한 분석 안에서 파일을 정한다; 화면 정보, 키 아님). [「T1」 σ·ρ·canon, 「T11」 siteLines 두 자리, 「T11b」 부모 컨트랙트(의존성 파일)의 modifier 안 자리 → contract = 부모 이름]
+9. **실행 때 찾기.** 옛 판 그대로다 — (문맥 사슬, 노드 번호, 호출식 번호) → 키 표. 해석기는 바꾸지 않았다. 표에 없는 지점은 명시 오류로 멈춘다. (코드로 읽음 — StartFlow `ireturn_table` 2408, Evaluation `_ireturn_lookup_v23` 510)
 
-   | 돌려주는 값 | 이름 |
-   |---|---|
-   | 값 하나 | `t.m(2,x)` |
-   | 값 여럿(튜플) | `s.pair(k)[0]`, `s.pair(k)[1]` |
-   | struct | `s.info(k).a`, `s.info(k).b`(네 겹까지 펼침) |
-   | 배열 | `tA.amts(x)` — 원소 목록으로 넣는다(동적 배열과 같음), struct 안 배열 `tA.rq(a).arr`, 튜플 원소 배열 `tA.two(a)[0]`, 정적 배열 `tA.fix(a)` |
+### 7.5 대상 함수 자신의 storage 참조 파라미터 — 지원하지 않는다
 
-   튜플·struct 행은 [시험 `test_unnamed_expand` 「c1: struct 필드·튜플 원소 칸이 이름 있음」], 배열 행은 [시험 `test_ireturn_array_input`], 네 겹은 (코드로 읽음 — engine_api 5944).
-5. **이름 없는 지점.** 받는 쪽이나 인자 가운데 시작 식 하나로 적을 수 없는 자리가 있으면 이름 없는 지점이다. 칸은 틀(`tV.m(<?>,2)` — 이름 없는 자리를 `<?>` 로)을 키로 하고 `unnamed = True` 이며 **입력 칸이 아니다** — 값을 넣으면 Diagnostic 오류로 거부한다. 실행은 그 지점의 반환을 모름(⊤)으로 둔다. 설계의 (+) 상수 항목은 만들지 않는다(DECISIONS 65, KNOWN_ISSUES I127). (코드로 읽음 — `ireturn_text`·`ireturn_template` 2228–2240, engine_api 6034–6041)
-   - 이름이 없는 까닭은 자리(받는 쪽 recv·인자 arg i) × 꼴 셋이다 (코드로 읽음 — `_ir_part` 2218–2225).
-     - **★(star)**: 그 자리의 값이 시작 식으로 적을 수 없다(★ 를 품음 — 비-view 결과, 모르는 memory, 들어가지 않는 호출 뒤 등).
-     - **반복(loop)**: 반복 변수 자리표시자가 든다(바퀴마다 다른 값). `tV.m(list[i], 2)` → 틀 `tV.m(<?>,2)` [시험 `test_ireturn_sites` 「fl」], 반복 조건 자리의 삼항 받는 쪽 [같은 시험, `tern`·`loop`]
-     - **둘 이상(multi)**: 시작 식이 둘 이상이다(갈래마다 다름).
-     - 그 밖에 한 지점에 두 문맥의 다른 키가 부딪히면(같은 modifier 를 다른 인자로 두 번 붙임) 그 지점은 이름 없음이고, 그 틀과 같은 글의 다른 이름 있는 칸도 이름 없음이 된다 [시험 `test_unnamed_expand` 「F4」].
-   - 이름 없는 지점의 펼친 칸(struct 필드·튜플 원소·배열 원소)도 모두 이름 없음이다 [시험 `test_unnamed_expand` 「F1·F2·F3」·「f5」]. 입력 거부 [같은 시험 [I] 「f3: 이름 없는 칸 … → 입력 오류」·「f5: 그 원소 열쇠 … → 입력 오류」]. 빈 값은 오류 없이 입력 안 함 [「f3: 같은 칸의 빈 값 → 오류 없음」].
-   - 규모(A 묶음 판 sweep out_A, (라) 이전 — ⑥ 최종 엔진으로 다시 센다): 이름 없는 IReturn 칸이 있는 함수 139 / 2,653, 이름 없는 칸 391 / 1,528, 까닭별 칸 수 받는 쪽 ★ 180·첫 인자 ★ 126·반복 89·둘 이상 50 (KNOWN_ISSUES I127).
-6. **만들지 않는 것.** view·pure 가 아닌 외부 호출(지점은 표에 남고 결과는 ★), 컨트랙트 타입으로 부른 것(27-34), `new`, `call` 류, `this.f()`·자기 캐스트(들어감), using-for 라이브러리 호출(들어감), 주소 내장 멤버, `I.f.selector` 처럼 부르지 않고 이름만 쓴 것. [시험 `test_ra_widen` 「[(라)] 함수 꼴 칸 자격은 그대로」 세 꼴, `test_ireturn_sites` 「[주소 내장 대조]」] 마지막 꼴은 (코드로 읽음).
-7. **실행 때 찾기.** 이름이 시작 식이므로 실행은 그 자리의 글이 아니라 칸 도출이 낸 표((문맥 사슬, 노드 번호, 호출식 번호) → 키 | 이름 없음)로 찾는다. 표에 없는 지점은 명시 오류로 멈춘다. (코드로 읽음 — `ireturn_table` 2243–2272, engine_api 5966–5998·6043)
+대상 함수의 파라미터가 `Grant storage s` 이고 그 파라미터를 거치는 접근(읽기·쓰기·다른 함수에 넘기기)이 하나라도 있으면, 입력과 상관없이 **해석 전에 명시적으로 멈춘다**(`StorageParamUnbound`). 실험에서는 "지원 안 됨" 으로 센다.
 
-### 7.5 storage 파라미터가 가리킬 곳
+- 까닭: 그 참조가 어느 상태변수를 가리키는지는 소스만으로 정해지지 않는다(같은 함수가 여러 자리에서 불림 — ERC20Snapshot._updateSnapshot). 사용자 결정(2026-12-26, "응 그렇게 미지원으로 하고 회귀에 같이 넣자"): 가리킬 곳을 골라 해석하는 길은 무엇은 되고 무엇은 안 되는 것이 일관되지 않아 두지 않는다.
+- 가리킬 곳 칸(위치 입력)은 없다. 그 파라미터 이름으로 입력을 넣어도 받지 않는다(그 함수는 해석하지 않는다). [시험 `test_storage_param_unbound` 「U1」–「U4b」·「U8」·「U8b」, `test_param_dyn_array` 「P7」·「P8」, `test_zero_init` t1–t4]
+- 멈추지 않는 것: 쓰지 않는 storage 파라미터(칸도 없음), 대상이 부른 함수의 storage 파라미터(부르는 자리의 인자로 묶임 — 지원). [「U5」·「U6」·「U9」, `test_zero_init` w1·w3]
+- 라이브러리 대상 함수도 같다(27-20). [「U7」, `test_param_dyn_array` 「P2」·「P5」·「P6」]
+- 어디든 가리킬 수 있음(may-alias)으로 해석하는 길은 학위논문에서(27-20 과 함께).
 
-대상 함수의 파라미터가 `Grant storage s` 이고 **읽히면**, `s` 에 위치를 고르는 칸을 만든다.
-
-- 후보는 같은 타입의 저장 위치다. 그 타입의 상태변수(`g0`), mapping 이나 배열의 원소(`grants[]`, 두 겹이면 `m[][]`), struct 변수의 한 단계 멤버. 세 단계 안쪽까지만 찾는다.
-- 빈 대괄호에는 시작할 때 정해지는 식을 적는다. 타입이 맞는 **읽힌** 파라미터, 상태변수, 전역 값을 보기로 보여 준다.
-- 고르지 않으면 어느 상태변수와도 겹치지 않는 새 자리로 본다. 그때는 `s.amount` 같은 멤버 칸에 값을 넣는다.
-
-(코드로 읽음 — engine_api 5800–5804, `_location_candidates` 1671–1692, `_location_index_hints` 1704–1723)
+(코드로 읽음 — engine_api `_storage_params_used`, `_interpret` 의 멈춤, Utils/Errors.StorageParamUnbound — 줄 번호는 합칠 때 grep -n 으로)
 
 ---
 
@@ -500,8 +514,8 @@ mapping 의 대괄호 안에 남을 수 있는 것은 **시작 식**이다: 파�
 4. **enum**: 멤버 하나.
 5. **`bytes1`–`bytes32`**: 16진수 하나.
 6. **동적 배열**: 원소마다 그 타입의 값. 빈 배열은 길이 0. 외부 반환 배열도 같다 — 원소 키는 리터럴 index 만(`tA.rq(a).arr[0]`), 길이 = 넣은 가장 큰 index + 1, 띄운 원소는 ⊤, 원소를 넣지 않으면 길이 ⊤, `.length` 는 값 하나만, 정적 배열의 `.length` 는 칸이 아니다. 외부 반환 배열의 원소는 범위도 받는다. [시험 `test_ireturn_array_input` 「f1 원소 두 개 …」·「f1 변수 index 원소 키는 거부」·「f2 띄운 원소 …」·「f5 `.length = 0` = 빈 배열」·「f5 `.length` 범위는 진단으로 거부」·「f4 정적 배열의 `.length` 는 입력 칸이 아니다」, 상태변수 배열 「상태변수 xs.length 범위도 진단」]
-7. **storage 파라미터**: 가리킬 곳.
-8. **`bytes` 와 `string`, 전체 칸, 이름 없는 IReturn 칸**: 넣을 수 없다. 이름 없는 IReturn 칸에 값을 넣으면 오류다(7.4 의 5).
+7. **storage 파라미터**(대상 함수 자신의 것): 넣을 수 없다 — 그 함수는 해석하지 않는다(7.5) (근거: DECISIONS 27-73).
+8. **`bytes` 와 `string`, 전체 칸**: 넣을 수 없다. 자리 번호 IReturn 칸(`글#k`)은 값을 받는다(7.4 의 5 — v24, 예전엔 이름 없는 IReturn 칸에 값을 넣으면 오류였다) (근거: DECISIONS 73 — 통째 조회·자리 번호 이름, IRETURN_WHOLE_DESIGN 2.3·2.4).
 
 넣지 않은 칸은 "모름"이다. 0 이 아니다(DECISIONS A-1).
 
@@ -510,6 +524,8 @@ mapping 의 대괄호 안에 남을 수 있는 것은 **시작 식**이다: 파�
 **mapping 의 키를 정하는 데 쓰이는 정수는 범위로 넣을 수 없고 값 하나만** 받는다(규칙 A, DECISIONS A-13). 같은 이유로 `balances[a]` 를 넣으려면 `a` 도 넣어야 한다. 숫자로 적은 칸(`balances[0xB2]`)은 다른 것 없이 넣을 수 있다. 칸 이름에 무작위 산술식이 든 열쇠에 넣은 값이 그 칸에 그대로 읽힌다. [시험 `test_slot_keys` 1 부]
 
 입력 줄의 칸 이름 구간(`@StateVar`·`@Param`·`@GlobalVar`·`@IReturn` 부터 `=` 앞까지)에서는 intent 전용 단어(`array`·`any` 등 18 개)도 이름으로 읽는다(DECISIONS 61). [시험 `test_debug_key_words` A·C]
+
+열쇠 글의 이름은 `.` 뒤의 멤버 이름과 문자열 리터럴 안의 글을 빼고 센다 — 멤버 `offerer` 가 지역 `offerer` 와 같아도 `_nonces[orders[0].parameters.offerer]` 를 받는다, 원소 키 `ids[entry.recipient][0]` 도 같다 [시험 `test_member_key_names`]. (코드로 읽음 — engine_api `_name_spans`·`_idents_in` — KNOWN_ISSUES I137)
 
 ---
 
@@ -525,7 +541,7 @@ mapping 의 대괄호 안에 남을 수 있는 것은 **시작 식**이다: 파�
 6. **외부 반환 struct 는 네 겹까지 펼친다.** (코드로 읽음 — engine_api 5944)
 7. **모르는 memory 별칭의 타입 경로는 깊이 5 까지** 찾는다. 더 깊으면 그 뿌리 전체에 ★. [시험 `test_design_gaps` 「deep」]
 8. **정적 배열 delete·0 값은 원소 32 개까지** 원소마다 쓴다. 33 개 이상이면 통째 ★. [시험 `test_design_gaps` 「dWbVal」] 타입을 7 겹 넘게 따라가지 않는다 (코드로 읽음 — `_sf_delete_plan` 5095).
-9. **storage 파라미터 후보는 상태변수에서 세 단계 안쪽까지.** (코드로 읽음 — `_location_candidates` 1677)
+9. (v24 에서 빠짐) storage 파라미터 후보의 깊이 한도 — 가리킬 곳 칸이 없어졌다(7.5) (근거: DECISIONS 27-73).
 10. **IReturn 실행 표의 문맥 사슬은 64 단계까지.** 그보다 깊은 지점은 표에 없고 실행이 명시 오류로 멈춘다. (코드로 읽음 — `ireturn_table` 2255)
 
 옛 판의 한도 가운데 "불린 함수 여섯 단계", "지역변수 다섯 개를 이은 것", "`return E` 다섯 개", "struct 생성식 여섯 단계" 는 없어졌다(12절).
@@ -550,7 +566,7 @@ mapping 의 대괄호 안에 남을 수 있는 것은 **시작 식**이다: 파�
 
 ### 11.1 결함이거나 결함일 수 있는 것 (아직 고치지 않음)
 
-1. **(가) 감기는 상수식의 칸 이름이 다른 칸을 가리킬 수 있다 — 확인 필요.** unchecked `uint8 t = 255; t += 1; y = g[t];` 의 칸 이름은 `g[255 + 1]` 이다 [시험 `test_const_fold` 「wrapKeep」 — 이름만 보고 실행은 보지 않음]. 실제로 읽는 칸은 g[0] 이다(forge). 글 `255 + 1` 에는 uint8 이라는 타입이 없으므로, 이 글을 열쇠로 계산하면 256 이 되어 다른 칸일 수 있다. 입력 쪽(규칙 B)이 이 글을 어떤 타입으로 계산하는지는 확인하지 않았다. (코드로 읽음 — `StartFlow._bin_mk` 419–433, `ConstFold` (마)) 데이터셋에서의 규모(검증 세션의 정적 셈, VERIFY_I 104 절 — 실행 확인은 아님): 본 폴더 sweep out_M 의 칸 19,441 가운데 열쇠가 리터럴만의 산술인 칸은 0 이다. 산술 열쇠는 62 칸(24 함수)이고, 그 가운데 unchecked 가 든 소스는 AMPT·AMPTChild `_writeCheckpoint` 의 `nCheckpoints - 1` 셋뿐이며 `nCheckpoints > 0` 가드 뒤에 있다. 확인 탐침은 `IQDebug_w23_aux/probe_wrap/`(LOG_impl I-2026-12-24-218 이어서 145).
+1. **(가) 감기는 상수식의 칸 이름이 다른 칸을 가리킬 수 있다 — 확인 필요.** unchecked `uint8 t = 255; t += 1; y = g[t];` 의 칸 이름은 `g[255 + 1]` 이다 [시험 `test_const_fold` 「wrapKeep」 — 이름만 보고 실행은 보지 않음]. 실제로 읽는 칸은 g[0] 이다(forge). 글 `255 + 1` 에는 uint8 이라는 타입이 없으므로, 이 글을 열쇠로 계산하면 256 이 되어 다른 칸일 수 있다. 입력 쪽(규칙 B)이 이 글을 어떤 타입으로 계산하는지는 확인하지 않았다. (코드로 읽음 — `StartFlow._bin_mk` 419–433, `ConstFold` (마)) 데이터셋에서의 규모(검증 세션의 정적 셈, VERIFY_I 104 절 — 실행 확인은 아님): 본 폴더 sweep out_M 의 칸 19,441 가운데 열쇠가 리터럴만의 산술인 칸은 0 이다. 산술 열쇠는 62 칸(24 함수)이고, 그 가운데 unchecked 가 든 소스는 AMPT·AMPTChild `_writeCheckpoint` 의 `nCheckpoints - 1` 셋뿐이며 `nCheckpoints > 0` 가드 뒤에 있다. 확인 탐침은 `IQDebug_w23_aux/probe_wrap/`(LOG_impl I-2026-12-24-218 이어서 145). 한계로 정함(2026-12-25, DECISIONS D2 절 69, KNOWN_ISSUES I136).
 2. **(나) require 문구 식 안의 읽기도 칸이 된다 — 해석기는 그 함수를 실행하지 않는다.** StartFlow 는 노드의 `message_expr` 을 지나가고 그 안의 내부 호출에 들어간다(`StartFlow.body` 2027–2029). 해석기는 오류 문구를 만드는 view·pure 함수를 실행하지 않는다(DECISIONS C-45 의 예외, `Interpreter/Engine.py` 148 부근). 그래서 해석이 읽지 않는 칸이 남는다. 남는 칸이라 건전성에는 해가 없다. 옛 판은 이 자리를 훑지 않았다. (코드로 읽음)
 3. **(다) `immutable` 이 모르는 호출 뒤 ★ 를 받는다.** 들어가지 않는 비-view 호출·`sstore`·`delegatecall` 뒤 상태 전체 ★ 는 immutable 에도 닿는다(`StartNames.Gamma.read` 382–389 가 `is_state` 인 모든 뿌리에 ★, engine_api 5183–5184 의 `is_state` 에 immutable 이 듦). 해석기는 immutable 을 그런 요약이 지우지 않게 표시한다(`EnhancedSolidityVisitor` 387–389). 그 뒤 immutable 로 만든 열쇠는 이름을 잃고 전체 칸이 된다(건전, 정밀도 손실). (코드로 읽음)
 4. **(라) 상수 인자의 `keccak256` 열쇠가 이름을 잃는다.** 해석기는 인자가 상수 바이트열이면 keccak256 을 계산한다(DECISIONS A-26-1). 칸 도출은 keccak256 결과를 늘 ★ 로 본다(`_BUILTIN_CALLS` 75, `call` 1273–1276). 그래서 `m[keccak256("R")]` 을 읽으면 전체 칸 `m` 이 남는다. 이름 있는 constant(`ROLE`)로 쓰면 이름 그대로라 이 문제가 없다. (코드로 읽음)
@@ -565,7 +581,7 @@ mapping 의 대괄호 안에 남을 수 있는 것은 **시작 식**이다: 파�
 
 설계 = `evaluation/SLOT_START_NAME_DESIGN.md`. 규칙 본문은 코드를 따랐다.
 
-1. **이름 없는 IReturn 지점의 (+) 상수 항목** — 설계 3 절 3(38 행)은 둔다, 코드는 만들지 않는다(engine_api 6039–6041 이 `unnamed`·`opaque` 만 표시). 사용자 결정으로 한계(DECISIONS 65, KNOWN_ISSUES I127).
+1. (v24 에서 해결) **이름 없는 IReturn 지점의 (+) 상수 항목** — 이름 없는 지점이 없어져(소스 자리마다 `글#k` 칸이 값을 받음, 7.4 의 5) 이 다름도 없어졌다(KNOWN_ISSUES I127 해결) (근거: DECISIONS 73 — 통째 조회·자리 번호 이름, IRETURN_WHOLE_DESIGN 2.3·2.4).
 2. **결과를 쓰지 않는 view 외부 호출의 IReturn 칸** — 설계 5 절 0(78 행)은 "IReturn 칸이 생기는 호출은 view·pure 이고 반환값을 쓰는 호출뿐(27-40)" 이라 적었다. 코드는 결과를 버리는 문장·`try` 자리에서도 칸을 낸다 [시험 `test_ireturn_sites` 의 `stmt`·`try` 자리 기대 = view 칸 하나]. 남는 칸이다.
 3. **IReturn 키의 빈칸** — 설계 3 절 1(36 행) "공백은 지금처럼 뺀다". 코드는 인자 사이 쉼표 뒤 빈칸은 빼지만 인자 안 이항 연산자 양쪽에는 빈칸을 둔다(`StartFlow` 432·`ireturn_text` 2233). 입력은 칸 키를 그대로 싣으므로 동작은 같다(DESIGN_GAP B6).
 4. **들어가는 깊이 상한** — 설계 2 절 5(27 행)는 상한이 없다. IReturn 실행 표만 문맥 사슬 64 에서 자른다(`ireturn_table` 2255, DESIGN_GAP B7).
@@ -617,6 +633,10 @@ mapping 의 대괄호 안에 남을 수 있는 것은 **시작 식**이다: 파�
 33. **정리 틀 제안(10절, 439–445 행)** — 뺐다. v23 의 규칙은 Γ 한 장치에서 나오므로 "문법 + 이름 바꾸기" 틀이 맞지 않는다. 빠짐없음은 여전히 `test_slot_walk` 가 문법 갈래마다 본다.
 34. **근거(449–472 행)** — 코드 위치를 v23 의 것으로 바꿨다(아래).
 
+**v24(2026-12-26–27, MERGE_LIST_9):** interface 조회는 통짜 한 칸 — 받는 쪽·인자 읽기는 칸이 아님(7.4 의 2), 이름 없는 지점은 `글#k` 로 값을 받음(7.4 의 5),
+받는 쪽 형변환을 지운 이름과 σ·ρ 로 가름(7.4 의 3, 2.7 의 1), storage 파라미터의 동적 배열 = 배열 칸(7.2), 대상 함수 자신의 storage 참조 파라미터를 쓰는 함수는
+해석하지 않음(StorageParamUnbound, 7.5 — DECISIONS 27-73), 이름 없는 조회의 결과도 열쇠 이름(5.1·5.2), 깃발 뒤 강한 쓰기·Yul 대입·let·가리는 선언(2.4 의 5·2.10 의 4·2.2 의 8 — merge7 초안에서 옮김).
+
 ---
 
 ## 근거
@@ -645,7 +665,7 @@ mapping 의 대괄호 안에 남을 수 있는 것은 **시작 식**이다: 파�
 | 5 이름 없음 | `_start_slots` 2411–2414, `StartFlow._loop_key` 447–478; engine_api `loop_var_info` 2658–2702, 5607–5612 |
 | 6 거르기 | engine_api 2400(constant)·2403(이름 없는 파라미터)·5621–5645(intent)·5654–5685(`emit_path`)·5717–5794(`add`)·5812–5830(상태변수, 글자 규칙 끔 5825); `EnhancedSolidityVisitor` 387–397(immutable) |
 | 7.4 IReturn | `StartFlow.ireturn_text`·`ireturn_template`·`ireturn_table` 2228–2272, `_ir_part` 2218; engine_api `add_ireturn` 5939–5956, 5958–6041 |
-| 7.5 가리킬 곳 | engine_api `_location_candidates` 1671–1692, `_location_index_hints` 1704–1723, 5800–5804 |
+| 7.5 storage 파라미터 미지원 | engine_api `_storage_params_used`·`_interpret` 의 멈춤, Utils/Errors.StorageParamUnbound (줄 번호는 v24 판 — 근거 표 머리 참고) |
 | 8 값 | engine_api `match_slot` 6820, `_array_schema` 1764–1806 |
 | 10 멈춤 | `Utils/Errors.py` `UnsupportedShadowing` 26, `SkippedCallStorageRef` 58, `YulUnsupported` 80; `Interpreter/Semantics/Storage.py` 620–623; `Analyzer/StaticCFGFactory.py` 257–267 |
 
@@ -658,4 +678,4 @@ v23 시험: `temp/test_start_flow.py`, `test_start_names_domain.py`, `test_v23_s
 - 검증 세션 탐침 probe11(읽지 않는 파라미터·쓰기 뒤 읽기 아홉 꼴): `paper/reviews/VERIFY_P-2026-12-23-193.md` 45 절.
 - 규칙 변경의 기록: LOG_impl I-2026-12-24-218 이어서 103–120(A 묶음 A7·A3·A6·A3b·A1·A2, (라) 넓힘, 파일 수준 struct·enum, UDVT, 자유 함수·using global 멈춤, 0 값 memory, 상수식 접기).
 - 설계와 구현의 차이 목록: `IQDebug_w23_aux/DESIGN_GAP_v23.md`(A 묶음은 이어서 103–110 에서 고쳐짐, B·C·D 는 11.2 에 반영).
-- 결정: `evaluation/DECISIONS.md` A-6·A-32(갱신 표시), 27-18·27-21·27-23·27-34·27-41·27-42, D2-55–67. 이름 없는 IReturn 의 수: `evaluation/KNOWN_ISSUES.md` I127. 자유 함수·using global: I128.
+- 결정: `evaluation/DECISIONS.md` A-6·A-32(갱신 표시), 27-18·27-21·27-23·27-34·27-41·27-42, D2-55–67. 이름 없는 IReturn: `evaluation/KNOWN_ISSUES.md` I127(v24 에서 해결 — DECISIONS 73). 자유 함수·using global: I128.

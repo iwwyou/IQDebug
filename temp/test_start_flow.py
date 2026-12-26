@@ -79,6 +79,7 @@ def probe(body, func, text):
         s.analyze(slice_solidity(HEAD % lines(body)), contract="C", func=func)
         s.structure(contract="C", func=func)
     flow, rc = s._start_flow[0]
+    sn = SF.site_names(rc)                      # (설계 2.3-3) 조회 결과 자리표시 → 칸 키 — 출력 쪽과 같은 바꾸기
     out = []
     for c in all_ctx(rc):
         for _k, (e, g) in c.reads.items():
@@ -95,7 +96,8 @@ def probe(body, func, text):
             if name is not None and SF.LOCAL in name:
                 name = None                     # 지역 이름은 칸이 아니다
             inp = any(g.is_input(tuple(p), flow.is_state_root) for p in ps)
-            out.append((name, inp, single(v)))
+            val = single(v)
+            out.append((SF.untok(name, sn), inp, SF.untok(val, sn) if isinstance(val, str) else val))
     return sorted(set(out), key=str)
 
 
@@ -217,9 +219,11 @@ CASES = [
      "function f() public { bal[address(uint160(owner))] = 2; y = bal[owner]; }", "f", "bal[owner]", [("bal[owner]", False, "2")]),
     ("폭을 줄이는 사슬은 남긴다 — uint256(uint8(cnt))",
      "function f() public { y = m[uint256(uint8(cnt))]; }", "f", "m[uint256(uint8(cnt))]", [("m[uint256(uint8(cnt))]", True, "m[uint256(uint8(cnt))]")]),
-    ("받는 쪽 자리의 interface 캐스트는 남긴다 — IOracle(owner).price(admin)",
+    # (이어서 189) 설계 2.4·IRETURN_NAME_DEFECT 2 판 4 절: 받는 쪽은 값을 바꾸지 않는 형변환을 지운 시작 식, interface 이름은 키에 넣지 않는다.
+    #   찾는 글 m[IOracle(owner).price()] 는 _ap_label 대조용이라 그대로다.
+    ("받는 쪽 interface 캐스트는 키에서 지운다(IRETURN_NAME_DEFECT 2 판 4 절) — IOracle(owner).price(admin)",
      "function f() public { y = m[IOracle(owner).price(admin)]; }", "f", "m[IOracle(owner).price()]",
-     [("m[IOracle(owner).price(admin)]", True, "m[IOracle(owner).price(admin)]")]),
+     [("m[owner.price(admin)]", True, "m[owner.price(admin)]")]),
     # (2026-12-23, 생성기 mcopy 조사에서 찾음) storage → memory 복사(`S memory s = ss[k]`)의 원본 경로 안 열쇠도 읽기다 — 예전엔 원본 읽기만 남고
     #   열쇠 k 의 읽기가 빠져, 칸 이름(ss[k].a)이 칸이 아닌 k 를 가리켰다(엔진이 "인덱스 k 의 진입 값이 정해지지 않았다" 로 입력을 거부)
     ("storage → memory 복사의 열쇠도 읽기", "function f(uint256 k) public { S memory s = ss[k]; y = s.a; }",

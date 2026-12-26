@@ -52,8 +52,16 @@ contract C {
         return a * b + 1;
     }
     function f(uint256 n, uint256 k0, uint256 k1, uint256 k2, uint256 k3, uint256 k4, uint256 k5, uint256 k6, uint256 k7, uint256 k8, uint256 k9, uint256 x) public {
-        m[k0] = 10; m[k1] = 11; m[k2] = 12; m[k3] = 13; m[k4] = 14;
-        m[k5] = 15; m[k6] = 16; m[k7] = 17; m[k8] = 18; m[k9] = 19;
+        m[k0] = 10;
+        m[k1] = 11;
+        m[k2] = 12;
+        m[k3] = 13;
+        m[k4] = 14;
+        m[k5] = 15;
+        m[k6] = 16;
+        m[k7] = 17;
+        m[k8] = 18;
+        m[k9] = 19;
         for (uint256 i = 0; i < n; i++) {
             m[arr[i]] = m[x] + g(i, s);
             s = s + m[x];
@@ -76,9 +84,9 @@ def _count_run(SF, SN, go):
     st = {"enter": 0, "visits": 0, "exit": None}
     oe, orun = SF.StartFlow.enter, SF._run
 
-    def enter(self, fn, g, binds, kind, ext=None, caller=None):
+    def enter(self, fn, g, binds, kind, ext=None, caller=None, **kw):    # (이어서 189) kw = site(부르는 자리, StartFlow 사슬) 등 — 그대로 넘긴다(site 가 없는 앞 판 엔진에서도 돈다)
         st["enter"] += 1
-        out = oe(self, fn, g, binds, kind, ext, caller)
+        out = oe(self, fn, g, binds, kind, ext, caller, **kw)
         if kind == "target":
             ctx = out[0] if isinstance(out, tuple) else out
             st["exit"] = hashlib.sha256(canon(ctx.exit, SN).encode("utf-8")).hexdigest()
@@ -102,6 +110,8 @@ def _count_run(SF, SN, go):
 
 
 def child_contract():
+    # (이어서 189) SRC_B 는 예전에 한 줄에 대입 다섯을 두어 slice_solidity 가 입력 전제 위반(SourceError — 한 줄 다중 문장 거부, Dependencies/main.py slice_solidity)으로 멈췄다 —
+    #   빈 stdout 을 {} 로 읽던 spawn 탓에 [B] 가 시드끼리 '같다' 로 통과해 왔다. 문장마다 한 줄로 고쳤다(뜻은 같음).
     import contextlib, io
     sys.path.insert(0, str(ROOT))
     import engine_api
@@ -157,16 +167,22 @@ def spawn(kind, seed, extra=()):
     env = dict(os.environ, PYTHONHASHSEED=str(seed), PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
     out = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "child", kind] + list(extra), cwd=str(ROOT), env=env,
                          stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8")
-    line = (out.stdout.strip().splitlines() or ["{}"])[-1]
+    # (이어서 189) rc·마지막 줄을 본다 — 예전엔 자식이 예외로 죽으면 빈 stdout 을 "{}" 로 읽어 {} 가 되어 시드끼리 '같다' 로 통과했다
+    lines = out.stdout.strip().splitlines()
+    if out.returncode != 0 or not lines:
+        return {"error": "rc=%s %s" % (out.returncode, out.stderr[-600:])}
     try:
-        return json.loads(line)
+        r = json.loads(lines[-1])
     except Exception:                           # noqa: BLE001
-        return {"error": out.stderr[-600:]}
+        return {"error": "rc=%s stdout 마지막 줄이 json 이 아님: %s" % (out.returncode, lines[-1][-300:])}
+    return r if isinstance(r, dict) else {"error": "rc=%s json 이 dict 가 아님" % out.returncode}
 
 
 def same_across(kind, extra=()):
     res = {sd: spawn(kind, sd, extra) for sd in SEEDS}
-    return res, len({json.dumps(v, sort_keys=True) for v in res.values()}) == 1
+    errs = {sd: v["error"] for sd, v in res.items() if "error" in v}
+    check("%s: 자식 프로세스가 모두 정상으로 끝난다(rc 0·json 한 줄)" % kind, not errs, errs)
+    return res, not errs and len({json.dumps(v, sort_keys=True) for v in res.values()}) == 1
 
 
 def main():
@@ -183,20 +199,25 @@ def main():
     check("A: 값 = 합집합을 한 번 접은 것({★, m[x]})", v == sorted(["★", "m[x]"]), v)
     if len(a) >= 2 and a[0] == "old":
         resn, okn = same_across("gamma", [a[1]])
-        check("A(앞 판 %s): 시험이 결함을 잡는다 — 시드에 따라 값이 다르다" % pathlib.Path(a[1]).name, not okn,
-              {k: v_.get("read") for k, v_ in resn.items()})
+        check("A(앞 판 %s): 시험이 결함을 잡는다 — 시드에 따라 값이 다르다" % pathlib.Path(a[1]).name,
+              not okn and not any("error" in v_ for v_ in resn.values()), {k: v_.get("read") or v_.get("error") for k, v_ in resn.items()})
     print("[B] 작은 계약 — 반복문 안의 약한 쓰기·읽기·내부 호출")
     res, ok = same_across("contract")
     check("B: enter·노드 방문·나가는 Γ·칸이 시드 0–5 에서 같다", ok,
           {k: (v_.get("enter"), v_.get("visits"), str(v_.get("exit"))[:12]) for k, v_ in res.items()})
     print("[C] FlashLoanLogic.executeFlashLoan (deps 가 이 엔진 지문일 때만)")
     r0 = spawn("flash", SEEDS[0])
-    if "skip" in r0 or "error" in r0:
-        print("  SKIP", r0.get("skip") or r0.get("error"))
+    if "skip" in r0:
+        print("  SKIP", r0.get("skip"))
+    elif "error" in r0:
+        # (이어서 189) 예전엔 error 도 SKIP 이었다 — 칸 도출이 예외(고정점 실패 등)로 멈추면 그것이 결함이다
+        check("C: 자식 프로세스가 정상으로 끝난다(시드 %s)" % SEEDS[0], False, r0["error"])
     else:
         res = {SEEDS[0]: r0}
         res.update({sd: spawn("flash", sd) for sd in SEEDS[1:]})
-        ok = len({json.dumps(v_, sort_keys=True) for v_ in res.values()}) == 1
+        errs = {sd: v_.get("error") or "skip " + str(v_["skip"]) for sd, v_ in res.items() if "error" in v_ or "skip" in v_}
+        check("C: 자식 프로세스가 모두 정상으로 끝난다(rc 0·json 한 줄)", not errs, errs)
+        ok = not errs and len({json.dumps(v_, sort_keys=True) for v_ in res.values()}) == 1
         check("C: enter·노드 방문·나가는 Γ·칸이 시드 0–5 에서 같다", ok,
               {k: (v_.get("enter"), v_.get("visits"), str(v_.get("exit"))[:12]) for k, v_ in res.items()})
     print("ALL PASSED" if not FAILS else "FAILED %d" % len(FAILS))

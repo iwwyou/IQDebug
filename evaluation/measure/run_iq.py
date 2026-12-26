@@ -112,12 +112,23 @@ def _worker(mode, path, w, out):
             guard.cancel()
         row.update(status="error", error_type=type(e).__name__, error=str(e)[:400], laps=laps)
     row["engine_fingerprint"] = _fingerprint()        # 행마다 어느 판의 것인지 남긴다 — 기록을 옮기거나 여러 폴더를 합쳐도 알 수 있게(2026-12-19, baseline 요청)
+    row["engine_api"] = _engine_api_hash()            # (2026-12-27) 지문에 engine_api 가 없어 따로 — LOG_impl 이어서 199
     print("ROW " + json.dumps(row, ensure_ascii=False), flush=True)
 
 
 def _fingerprint():
     from Dependencies import registry
     return registry.engine_fingerprint()
+
+
+def _engine_api_hash():
+    """(2026-12-27, LOG_impl 이어서 199 — 검증 요청) 이 행을 낸 engine_api.py 의 sha256 앞 12 자. 엔진 지문(ENGINE_DIRS)에는 engine_api 가 없어
+    engine_api 만 다른 두 판의 기록을 가리지 못했다(random_cmp 답 이름도 같은 까닭으로 고침, 이어서 198). 불러온 engine_api 가 있으면 그 파일,
+    아직이면(일꾼을 띄우는 쪽) common.REPO 의 engine_api.py — 일꾼이 불러오는 파일과 같다."""
+    import hashlib
+    mod = sys.modules.get("engine_api")
+    f = pathlib.Path(mod.__file__) if mod is not None and getattr(mod, "__file__", None) else M.REPO / "engine_api.py"
+    return hashlib.sha256(f.read_bytes()).hexdigest()[:12]
 
 
 def _spawn(mode, path, w, out, timeout, extra=None):
@@ -127,13 +138,14 @@ def _spawn(mode, path, w, out, timeout, extra=None):
         p = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, timeout=timeout,
                            env={**os.environ, "PYTHONIOENCODING": "utf-8", "IQ_SPAWNED": repr(time.time()), **(extra or {})})
     except subprocess.TimeoutExpired:
-        return {"file": str(path), "w": w, "mode": mode, "status": "timeout", "limit_s": timeout, "engine_fingerprint": _fingerprint()}
+        return {"file": str(path), "w": w, "mode": mode, "status": "timeout", "limit_s": timeout, "engine_fingerprint": _fingerprint(),
+                "engine_api": _engine_api_hash()}
     wall = time.perf_counter() - t0
     line = next((x[4:] for x in p.stdout.decode("utf-8", "replace").splitlines() if x.startswith("ROW ")), None)
     if line is None:
         return {"file": str(path), "w": w, "mode": mode, "status": "worker_fail", "rc": p.returncode,
-                "stderr": p.stderr.decode("utf-8", "replace")[-400:], "engine_fingerprint": _fingerprint()}
-    return {"engine_fingerprint": _fingerprint(), **json.loads(line), "process_s": round(wall, 6)}
+                "stderr": p.stderr.decode("utf-8", "replace")[-400:], "engine_fingerprint": _fingerprint(), "engine_api": _engine_api_hash()}
+    return {"engine_fingerprint": _fingerprint(), "engine_api": _engine_api_hash(), **json.loads(line), "process_s": round(wall, 6)}
 
 
 def main():
