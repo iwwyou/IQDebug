@@ -214,6 +214,16 @@ def _read_build(bd):
     return {"ok": True, "arts": arts, "asts": asts}
 
 
+def _engine_api_hash(root):
+    """(baseline B-2026-12-15-528, LOG_impl 이어서 209) engine_api.py 해시 = evaluation/measure/api_hash.py 의 engine_api_hash(CRLF→LF 뒤 sha256 앞 12 자).
+    common.py 를 불러오면 REPO·Dataset·temp 가 sys.path 앞에 들어가므로 api_hash.py 를 경로 없이 파일로 불러 부른다(temp/random_cmp/compare.py 와 같은 꼴)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("iq_api_hash", EVAL / "measure" / "api_hash.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m.engine_api_hash(root)
+
+
 def _machine(tv):
     """기계와 설정을 읽어서 적기만 한다(바꾸지 않는다)."""
     ps = "$c=Get-CimInstance Win32_Processor;$o=Get-CimInstance Win32_OperatingSystem;$m=try{Get-MpComputerStatus -ErrorAction Stop}catch{$null};" \
@@ -225,8 +235,8 @@ def _machine(tv):
     sys.path.insert(0, str(EVAL.parent)); from Dependencies import registry
     return {**hw, "git_ceiling": os.environ.get("GIT_CEILING_DIRECTORIES"), "power_plan": run("powercfg", "/getactivescheme").split("(")[0].split(":")[-1].strip(), "free_gb": free_gb(), "tools": tv, "hardhat": json.loads((HERE.parent / "harness/work/node_modules/hardhat/package.json").read_text(encoding="utf-8"))["version"],
             "python": sys.version.split()[0], "engine_fingerprint": registry.engine_fingerprint(),
-            # (baseline B-2026-12-15-522, 검증 부탁 — LOG_impl 198) 엔진 지문(ENGINE_DIRS)에 engine_api.py 가 들지 않으므로 그 sha256 앞 12 자를 함께 적는다(run_iq.py 와 같은 이름)
-            "engine_api": hashlib.sha256((EVAL.parent / "engine_api.py").read_bytes()).hexdigest()[:12], "commit": run("git", "-C", str(EVAL.parent), "rev-parse", "HEAD")}
+            # (baseline B-2026-12-15-522, 검증 부탁 — LOG_impl 198) 엔진 지문(ENGINE_DIRS)에 engine_api.py 가 들지 않으므로 그 sha256 앞 12 자를 함께 적는다(run_iq.py 와 같은 이름) — (B-2026-12-15-528) 규칙은 evaluation/measure/api_hash.py 하나(CRLF→LF 뒤 sha256 앞 12 자, 엔진 지문과 같은 줄끝 규칙)
+            "engine_api": _engine_api_hash(EVAL.parent), "commit": run("git", "-C", str(EVAL.parent), "rev-parse", "HEAD")}
 
 
 def _iq(points, case, lap, end, width):

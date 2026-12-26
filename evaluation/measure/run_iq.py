@@ -124,11 +124,12 @@ def _fingerprint():
 def _engine_api_hash():
     """(2026-12-27, LOG_impl 이어서 199 — 검증 요청) 이 행을 낸 engine_api.py 의 sha256 앞 12 자. 엔진 지문(ENGINE_DIRS)에는 engine_api 가 없어
     engine_api 만 다른 두 판의 기록을 가리지 못했다(random_cmp 답 이름도 같은 까닭으로 고침, 이어서 198). 불러온 engine_api 가 있으면 그 파일,
-    아직이면(일꾼을 띄우는 쪽) common.REPO 의 engine_api.py — 일꾼이 불러오는 파일과 같다."""
-    import hashlib
+    아직이면(일꾼을 띄우는 쪽) common.REPO 의 engine_api.py — 일꾼이 불러오는 파일과 같다.
+    (2026-12-27, 이어서 209) 해시 규칙은 common.engine_api_hash(= api_hash.py, CRLF → LF 뒤 sha256 앞 12 자) — 예전엔 바이트 그대로여서
+    본 폴더(CRLF) 판은 사본(LF)과 같은 내용이어도 다른 값이었다."""
     mod = sys.modules.get("engine_api")
     f = pathlib.Path(mod.__file__) if mod is not None and getattr(mod, "__file__", None) else M.REPO / "engine_api.py"
-    return hashlib.sha256(f.read_bytes()).hexdigest()[:12]
+    return M.engine_api_hash(f)
 
 
 def _spawn(mode, path, w, out, timeout, extra=None):

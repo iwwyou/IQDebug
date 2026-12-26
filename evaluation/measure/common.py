@@ -11,6 +11,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 for p in (str(REPO), str(REPO / "evaluation" / "Dataset"), str(REPO / "temp")):
     if p not in sys.path:
         sys.path.insert(0, p)
+from api_hash import engine_api_hash                  # noqa: E402,F401 — (2026-12-27, LOG_impl 이어서 209) engine_api 해시 규칙(CRLF → LF 뒤 sha256 앞 12 자)은 api_hash.py 하나
 
 
 def load_case(path):

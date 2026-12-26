@@ -3,8 +3,9 @@
 놓친 값만 세는 시험은 D5 가 되찾은 정밀도 손실(KNOWN_ISSUES I103)을 잡지 못했다. 엔진을 고치면 늘 이것을 돌린다.
 
   compare.py run <엔진 폴더> [K N]     그 엔진으로 모든 함수를 돌려 answers/<지문>.json.gz 에 적는다. K N = N 으로 나눈 K 번째만(조각 파일)
-                                      지문 = 엔진 지문 앞 12 자 + "_" + engine_api.py sha256 앞 12 자(2026-12-27 — 엔진 지문에는 engine_api 가
-                                      없어서 engine_api 만 다른 두 판의 답이 같은 이름으로 덮였다, LOG_impl 이어서 198). 옛 답은 앞 12 자 이름 그대로
+                                      지문 = 엔진 지문 앞 12 자 + "_" + engine_api.py(CRLF → LF 뒤) sha256 앞 12 자(2026-12-27 — 엔진 지문에는 engine_api 가
+                                      없어서 engine_api 만 다른 두 판의 답이 같은 이름으로 덮였다, LOG_impl 이어서 198; 줄끝 규칙은 evaluation/measure/api_hash.py,
+                                      이어서 209). 옛 답은 앞 12 자 이름 그대로
   compare.py join <지문>               조각 파일을 합친다(빠진 조각이 있으면 멈춘다)
   compare.py cmp <앞 지문> <새 지문>    견준다. 놓침이나 까닭을 적지 않은 넓어짐이 있거나, 새 판의 답이 빠졌으면 종료값 1
   compare.py list                      묶음과 가진 답
@@ -40,14 +41,23 @@ def verdict(v, real):
     return "맞음" if all(r and r[0] <= x <= r[1] for x in real) else "놓침"
 
 
+def _engine_api_hash(root):
+    """(2026-12-27, LOG_impl 이어서 209) 이 저장소의 evaluation/measure/api_hash.py 를 경로 없이 파일로 불러 부른다 — common.py 를 불러오면
+    본 폴더 REPO·Dataset·temp 가 sys.path 앞에 들어가 다른 엔진 폴더(root) 실행에 섞일 수 있다."""
+    import importlib.util
+    p = os.path.join(H, os.pardir, os.pardir, "evaluation", "measure", "api_hash.py")
+    spec = importlib.util.spec_from_file_location("iq_api_hash", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m.engine_api_hash(root)
+
+
 def run(root, k=0, n=1):
     sys.path.insert(0, os.path.abspath(root))
     import engine_api
     from Dependencies import registry
     from Dependencies.main import slice_solidity
-    import hashlib
-    with open(os.path.join(os.path.abspath(root), "engine_api.py"), "rb") as f_:
-        api = hashlib.sha256(f_.read()).hexdigest()[:12]
+    api = _engine_api_hash(root)                      # (2026-12-27, 이어서 209) CRLF → LF 뒤 sha256 앞 12 자 — evaluation/measure/api_hash.py
     assert os.path.normcase(os.path.abspath(engine_api.__file__)) == os.path.normcase(os.path.join(os.path.abspath(root), "engine_api.py")), \
         "불러온 engine_api 가 그 엔진 폴더의 것이 아니다: %s" % engine_api.__file__
     fp, out, at = registry.engine_fingerprint()[:12] + "_" + api, {}, -1     # (2026-12-27) 답 이름에 engine_api 해시
