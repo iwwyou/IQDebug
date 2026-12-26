@@ -26,10 +26,10 @@ bad = n = 0
 for name, (mod, use, body_ok, yes, no) in CASES.items():
     src = H % (mod, use, BODY); lines = src.split("\n")
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        e = engine_api.EngineSession(); e.analyze(slice_solidity(src), contract="C", func="f"); ev = e.evaluate({k: {"t": "interval", "lo": "0", "hi": "0"} for k in ("s", "t")}, contract="C", func="f")
+        e = engine_api.EngineSession(); e.analyze(slice_solidity(src), contract="C", func="f"); ev = e.evaluate({k: {"t": "interval", "lo": "0", "hi": "0"} for k in ("s", "t") if not (k == "t" and e.match_slot(k) is None)}, contract="C", func="f")   # (B-2026-12-15-413, VERIFY_I §132·§133) 칸이 아니게 된 입력(쓰기만 하는 자리, DECISIONS 56)만 이름으로 빼고 입력 오류가 없음을 단언 — 예전엔 넣고 거부되게 두었다
     g = nav.Nav(ev.cfg) if hasattr(nav, "Nav") else next(c for c in vars(nav).values() if isinstance(c, type) and hasattr(c, "is_landable"))(ev.cfg)
     at = {lines[x.display_line - 1].strip() for x in ev.cfg.nodes if x.display_line > 0 and g.is_landable(x)}
     want_yes, want_no = set(yes) | (IN if body_ok else set()), set(no) | {"t = t + 1"} | (set() if body_ok else IN)
-    err = [f"설 수 있어야 함: {w}" for w in want_yes if not any(l.startswith(w) for l in at)] + [f"설 수 없어야 함: {w}" for w in want_no if any(l.rstrip(" ;{") == w for l in at)] + nav.check(name, ev.cfg)
+    err = [f"입력 오류(B-413): {d.message[:80]}" for d in (ev.diagnostics or []) if getattr(d, "severity", None) == "error"] + [f"설 수 있어야 함: {w}" for w in want_yes if not any(l.startswith(w) for l in at)] + [f"설 수 없어야 함: {w}" for w in want_no if any(l.rstrip(" ;{") == w for l in at)] + nav.check(name, ev.cfg)
     n += 1; bad += bool(err); print("통과" if not err else "실패", name, *err, sep=" | ")
 print(f"{n} 꼴, 실패 {bad}"); sys.exit(1 if bad else 0)

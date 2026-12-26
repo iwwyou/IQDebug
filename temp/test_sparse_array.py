@@ -55,7 +55,11 @@ t0 = time.perf_counter()
 s = engine_api.EngineSession()
 st = s.analyze(slice_solidity(SRC), contract="C", func="f")
 check("진단 없음", st.diagnostics == [], str(st.diagnostics))
-ev = s.evaluate({"i": IV(3, 5), "c": {"t": "bool", "v": "any"} if False else IV(0, 1)}, contract="C", func="f")
+# (B-2026-12-15-413, VERIFY_I §132·§133) c 는 bool 칸이라 정수 범위 IV(0,1) 는 거부되고 있었다(단언하지 않는 거부, 그 결과 c = ⊤ 에 기댐).
+#   뜻(c 를 모름 = 두 갈래 모두)을 받아들이는 입력 any 로 적고, 입력 오류가 없음을 단언한다
+ev = s.evaluate({"i": IV(3, 5), "c": {"t": "bool", "v": "any"}}, contract="C", func="f")
+check("입력 오류 없음(B-413)", not [d for d in (ev.diagnostics or []) if getattr(d, "severity", None) == "error"],
+      str([d.message[:80] for d in ev.diagnostics or []]))
 dt = time.perf_counter() - t0
 peak = tracemalloc.get_traced_memory()[1] / 1e6
 check("큰 정적 배열이어도 빠르고 작다", dt < 60 and peak < 500, f"{dt:.1f}s peak {peak:.0f}MB")

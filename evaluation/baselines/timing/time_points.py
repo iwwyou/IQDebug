@@ -14,7 +14,8 @@ usage(저장소 뿌리): .venv/Scripts/python.exe evaluation/baselines/timing/ti
 """
 import argparse, collections, glob, json, os, pathlib, sys
 sys.stdout.reconfigure(encoding="utf-8")
-HARNESS = pathlib.Path(__file__).resolve().parents[1] / "harness"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); import harness_sel as HS      # noqa: E402  (B-436 — IQ_HARNESS, 기본 harness/)
+HARNESS = HS.HARNESS
 sys.path.insert(0, str(HARNESS))
 import case_v2 as V, exec_record as X                      # noqa: E402
 LOOPS = {"ForStatement", "WhileStatement", "DoWhileStatement"}

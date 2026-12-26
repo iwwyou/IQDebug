@@ -43,6 +43,10 @@ class _ReturnAcc(list):
         super().__init__()
         self.loop_vals = []
 
+
+_NO_PRE = object()      # (2026-12-25, KNOWN_ISSUES I134) _interpret_var_decl 의 shadow_pre "계산하지 않음" 표시
+
+
 class Engine:
     def __init__(self, an: "ContractAnalyzer"):
         self.an = an
@@ -282,6 +286,13 @@ class Engine:
                              f"block without a scope-exit node (bare/unchecked/do/try block) — not supported")
         if getattr(stmt, "shadows", False) and var_name in variables:
             variables[f"{var_name}{self.SHADOW_SEP}shadow@{id(stmt)}"] = variables[var_name]
+        # (2026-12-25, KNOWN_ISSUES I134) 가리는 선언의 초기화식은 바깥 이름을 읽는다(Solidity — 이름은 선언 문장 뒤부터 보인다). 새 바인딩 전에 한 번
+        #   계산해 두고 아래 2 에서 쓴다. memory 는 _bind_memory 가 먼저 풀고, storage 는 아래에서 바깥 환경으로 묶는다
+        loc_ = getattr(var_type, "dataLocation", None)
+        ref_kind = var_type.typeCategory in ("struct", "array", "mapping") and loc_ in ("memory", "storage")
+        shadow_pre = _NO_PRE
+        if getattr(stmt, "shadows", False) and init_expr is not None and not ref_kind:
+            shadow_pre = self.eval.evaluate_expression(init_expr, variables, None, None)
         # (2026-10-23) 새 바인딩 — 이 이름을 읽던 선택자 셀(`m[i]`)은 이제 다른 위치를 가리킨다
         self.an.storage.on_assign(variables, var_name)
         if getattr(stmt, "unknown", False):                 # (2026-12-18, I80) catch 의 파라미터
@@ -300,6 +311,10 @@ class Engine:
             return variables
         if var_type.typeCategory in ("struct", "array", "mapping") and getattr(var_type, "dataLocation", None) == "storage":
             # (2026-11-26) storage 참조 — 값을 복사하지 않고 위치에 묶는다(Storage.bind_ref)
+            if getattr(stmt, "shadows", False) and init_expr is not None:
+                # (I134) 가리는 참조는 새 참조를 넣기 전에 바깥 환경에서 풀어 묶는다(`P storage sp = sp;`)
+                self.an.storage.bind_ref(variables, var_name, init_expr, type_info=var_type)
+                return variables
             variables[var_name] = StorageRef(identifier=var_name, typeInfo=var_type)
             if init_expr is not None:
                 self.an.storage.bind_ref(variables, var_name, init_expr)
@@ -347,7 +362,7 @@ class Engine:
         if init_expr is not None:
             if var_type.typeCategory in ("struct", "array", "mapping"):
                 # 구조체/배열/매핑: 초기화식 평가 결과로 변수 대체
-                eval_result = self.eval.evaluate_expression(init_expr, variables, None, None)
+                eval_result = shadow_pre if shadow_pre is not _NO_PRE else self.eval.evaluate_expression(init_expr, variables, None, None)
                 if isinstance(eval_result, (StructVariable, ArrayVariable, MappingVariable)):
                     eval_result.identifier = var_name
                     variables[var_name] = eval_result
@@ -359,7 +374,7 @@ class Engine:
             else:
                 # Elementary 타입: 값 평가 후 업데이트
                 vobj = variables[var_name]
-                eval_result = self.eval.evaluate_expression(init_expr, variables, None, None)
+                eval_result = shadow_pre if shadow_pre is not _NO_PRE else self.eval.evaluate_expression(init_expr, variables, None, None)
 
                 # 평가 결과가 Variables 객체면 그 value를 추출
                 if isinstance(eval_result, Variables) and not isinstance(eval_result, (ArrayVariable, StructVariable, MappingVariable)):
@@ -2573,7 +2588,7 @@ class Engine:
         def _flat(env) -> dict[str, str]:
             flat: dict[str, str] = {}
             for k, var in (env or {}).items():
-                if self.SHADOW_SEP in k or is_tmp(k):      # (Phase 3b) 보관된 바깥 binding · (C-42) 조건의 임시 값 — 내부용
+                if self.SHADOW_SEP in k or is_tmp(k) or "\x1etup" in k:      # (Phase 3b) 보관된 바깥 binding · (C-42) 조건의 임시 값 · (I134) 튜플 가림의 숨은 임시 — 내부용
                     continue
                 self.rec._flatten_var(var, k, flat)
             return {kk: ("⊥" if vv == "[None,None]" else vv) for kk, vv in flat.items()}

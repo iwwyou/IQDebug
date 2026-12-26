@@ -1488,6 +1488,16 @@ class ContractAnalyzer:
 
         cur_blk = self.builder.get_current_block()
 
+        # (2026-12-25, KNOWN_ISSUES I134) 가리는 이름이 있으면 숨은 임시로 받고 이름마다 가리는 선언으로 옮긴다 — 오른쪽은 바깥 이름을 읽는다
+        #   (`(uint a, uint b) = (b, a);` → (2, 1), forge). 오른쪽은 예전처럼 한 번, 튜플 대입문 하나
+        shadow_names = [d for d in var_declarations if d is not None
+                        and self.shadowing_info(fcfg, d[1], self.current_start_line)[0]] if init_expr is not None else []
+        moves = []
+        if shadow_names:
+            tmp = {d[1]: f"{d[1]}\x1etup{self.current_start_line}" for d in shadow_names}
+            moves = [(d[0], d[1], tmp[d[1]]) for d in shadow_names]
+            var_declarations = [None if d is None else (d[0], tmp.get(d[1], d[1])) for d in var_declarations]
+
         tuple_lhs = None
         if init_expr is not None:
             tuple_lhs = Expression(
@@ -1504,6 +1514,9 @@ class ContractAnalyzer:
             fcfg=fcfg,
             line_info=self.sa.line_info,
         )
+        for type_obj, nm, tnm in moves:                     # (I134) 이름마다 가리는 선언 = 임시에서
+            stmt_blk.add_variable_declaration_statement(type_obj, nm, Expression(identifier=tnm, context="IdentifierExpContext"),
+                                                        self.current_start_line)
         for st in stmt_blk.statements:                      # (Phase 3b, D8)
             if st.statement_type == "variableDeclaration":
                 self._mark_shadowing(fcfg, st)

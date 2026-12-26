@@ -196,7 +196,7 @@ def real(a):
             skip, ctx = load(cid); n["건너뜀" if skip else "준비 실패 있음" if any(ctx["prep"].values()) else "준비됨"] += 1
         print(json.dumps(n, ensure_ascii=False)); return 0
     tv = {t: subprocess.run([e, "--version"], capture_output=True, text=True).stdout.splitlines()[0] for t, e in (("forge", C.FORGE), ("cast", C.CAST), ("anvil", C.ANVIL), ("node", "node"))}
-    meta = {"points_sha256": sha(a.points), "ids_sha256": hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest(), "laps": a.laps, "probe": a.probe, "seed": SEED, "tools": tv, "git": a.git, "git_ceiling": os.environ["GIT_CEILING_DIRECTORIES"],
+    meta = {"points_sha256": sha(a.points), "ids_sha256": hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest(), "laps": a.laps, "probe": a.probe, "seed": SEED, "tools": tv, "git": a.git, "git_ceiling": os.environ["GIT_CEILING_DIRECTORIES"], "harness": R.HS.record(),
             "files": {p: sha(q / p)[:12] for q, ps in ((HERE, ("run_time.py", "runners.py", "instrument.py")), (R.HARNESS, ("common.py", "inject_v2.py", "case_v2.py")), (EVAL / "measure", ("run_iq.py", "common.py"))) for p in ps if (q / p).exists()}}
     return Run(a.out, {i: pts[i] for i in ids}, load, measure, a.laps, meta, until=deadline(a.until) if a.until else None, probe=a.probe, machine=lambda: _machine(tv), last_lap=a.stop_after_lap).go()
 

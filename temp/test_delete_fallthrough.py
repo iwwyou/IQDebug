@@ -67,15 +67,94 @@ def summarize(ev):
             "exit_line": by[cfg.exit].src_line}
 
 
-def run(before, after):
+# (B-2026-12-15-419) 사례 → 거를 이름(공백으로 나눔, 비면 거르지 않음). 소스를 읽고 손으로 정했다 — 칸 도출 결과를 옮겨 적은 것이 아니다.
+EXPECT_DROP = {
+    '마지막 문장 삭제': 'n total',
+    '가운데 문장 삭제': 'n total',
+    'if 뒤 마지막 문장 삭제': 'total',
+    'I1 원래 사례(앞 추가 + 뒤 삭제)': 'total',
+    '마지막 if 블록 통째 삭제': 'n total',
+    '마지막 if-else 블록 통째 삭제': 'n total',
+    '마지막 while 통째 삭제': 'n total',
+    '마지막 for 통째 삭제': 'n total',
+    'if 본문의 마지막 문장 삭제': 'total',
+    'while 본문의 마지막 문장 삭제': '',
+    'while 뒤 마지막 문장 삭제': '',
+    '안쪽 while 이 바깥 본문의 마지막 — 삭제': '',
+    'while 본문 안 if 블록 삭제': '',
+    'while 본문 안 가운데 if 블록 삭제': '',
+    'while 본문 안 return 이 든 if 삭제': '',
+    'while 본문 안 require 가 든 if 삭제': '',
+    'if 벗기기': 'n total',
+    'if 감싸기': 'total',
+    'while 감싸기': 'total',
+    'while 벗기기': 'n total',
+    '중첩 if 를 감싼 바깥 if 벗기기': '',
+    '두 문장 중 하나만 감싸기': '',
+    'else 삭제·본문은 if 뒤로': 'total',
+    'else 추가·기존 문장을 else 안으로': 'total',
+    'else 절 삭제': '',
+    'else-if 절 삭제(뒤 else 유지)': 'total',
+    '마지막 else-if 절 삭제': 'total',
+    '헤더 조건만 수정(본문 유지)': 'total',
+    '마지막 require 삭제(ERROR 간선 제거)': 'n total',
+    '첫 require 삭제(ERROR 간선 제거)': 'n total',
+    '마지막 assert 삭제': 'n total',
+    'require 뒤 마지막 문장 삭제(ERROR 간선 보존)': 'total',
+    '루프 본문 마지막 require 삭제': '',
+    'if 안의 selfdestruct 삭제': 'total',
+    'if 안에 selfdestruct 추가': 'total',
+    '죽은 문장 앞의 return 삭제': 'total',
+    '마지막 return 삭제(뒤에 죽은 문장)': 'n total',
+    '죽은 문장이 있는 return 앞에 문장 추가': 'total',
+    '죽은 문장 삭제': 'total',
+    '죽은 if 삭제': 'n total',
+    'return 뒤에 문장 추가': 'total',
+}
+REASON = {"total": "시작 값을 읽지 않음 — 모든 길에서 쓰기가 먼저이거나 읽지 않는다(쓰기만 하는 자리, DECISIONS 56)",
+          "n": "읽지 않는 파라미터(DECISIONS 55)"}
+DROP_BAD = []      # (사례, 실제 칸 아님, 기대) — 비어야 한다
+CUR = None         # 지금 사례 이름(호출 앞에서 정함)
+
+
+def drop_expected(s, vals):
+    """(B-2026-12-15-419, VERIFY_I §136 2) 사례마다 정한 이름(EXPECT_DROP)만 거른다. 실제 칸 아님 집합(match_slot None)이 그 목록과
+    다르면 DROP_BAD 에 적는다 — 칸 도출 결함으로 칸이 사라지면 그 이름은 거르지 않고 넣으므로 엔진이 거부하고 감시에 남는다."""
+    want = set(EXPECT_DROP.get(CUR, "").split())
+    got = {k for k in vals if s.match_slot(k) is None}
+    if CUR not in EXPECT_DROP or got != want or not want <= set(REASON):
+        DROP_BAD.append((CUR, sorted(got), sorted(want)))
+    return {k: v for k, v in vals.items() if k not in want}
+
+
+def ran(ev):
+    """해석이 돌았다 = 진단 오류 없음 + 상태가 채워진 노드가 있음."""
+    return (not [d for d in (ev.diagnostics or []) if getattr(d, "severity", None) == "error"]
+            and any(n.state for n in ev.cfg.nodes))
+
+
+def run(before, after, old=False):
     with contextlib.redirect_stdout(io.StringIO()):
         s = engine_api.EngineSession()
         s.analyze(slice_solidity(W(before)), contract="C", func="f")
         r = s.update(W(after), contract="C", func="f")
-        inc = summarize(s.evaluate(INP, contract="C", func="f"))
+        vi = INP if old else drop_expected(s, INP)
+        if old:
+            ev_i = s.evaluate(INP, contract="C", func="f")              # 그물 자리(옛 입력) — 감시의 제외 목록은 이 줄만
+        else:
+            ev_i = s.evaluate(vi, contract="C", func="f")
+        inc = summarize(ev_i)
         f = engine_api.EngineSession()
         f.analyze(slice_solidity(W(after)), contract="C", func="f")
-        fresh = summarize(f.evaluate(INP, contract="C", func="f"))
+        vf = INP if old else drop_expected(f, INP)
+        if old:
+            ev_f = f.evaluate(INP, contract="C", func="f")              # 그물 자리(옛 입력)
+        else:
+            ev_f = f.evaluate(vf, contract="C", func="f")
+        fresh = summarize(ev_f)
+    inc["ran"], fresh["ran"] = ran(ev_i), ran(ev_f)
+    inc["empty"], fresh["empty"] = not any(n.state for n in ev_i.cfg.nodes), not any(n.state for n in ev_f.cfg.nodes)
+    inc["keys"], fresh["keys"] = sorted(vi), sorted(vf)
     return r, inc, fresh
 
 
@@ -155,6 +234,7 @@ CASES = [
 print("[1] 증분 update ≡ 새 analyze (EXIT 값·분기 라벨·sink 도달)")
 for name, b, a in CASES:
     try:
+        CUR = name
         r, inc, fresh = run(b, a)
     except Exception as e:
         check(name, False, "예외 %s: %s" % (type(e).__name__, e))
@@ -163,7 +243,11 @@ for name, b, a in CASES:
         check(name, False, "update 거부 %s" % r.get("diagnostics"))
         continue
     problems = []
-    if inc["exit_reachable"] != fresh["exit_reachable"]:        # 늘 return 으로 끝나는 본문은 새 분석에서도 EXIT 로 가는 간선이 없다
+    if not (inc["ran"] and fresh["ran"]):                       # (B-413) 빈 상태끼리 견주지 않는다
+        problems.append("해석이 돌지 않음 증분=%s 새분석=%s" % (inc["ran"], fresh["ran"]))
+    if inc["keys"] != fresh["keys"]:
+        problems.append("입력 칸 증분=%s 새분석=%s" % (inc["keys"], fresh["keys"]))
+    if inc["exit_reachable"] != fresh["exit_reachable"]:       # 늘 return 으로 끝나는 본문은 새 분석에서도 EXIT 로 가는 간선이 없다
         problems.append("EXIT 도달 증분=%s 새분석=%s" % (inc["exit_reachable"], fresh["exit_reachable"]))
     if inc["exit"] != fresh["exit"]:
         problems.append("EXIT 증분=%s 새분석=%s" % (inc["exit"], fresh["exit"]))
@@ -173,6 +257,22 @@ for name, b, a in CASES:
         problems.append("분기 증분-새분석=%s 새분석-증분=%s"
                         % (sorted(inc["branches"] - fresh["branches"]), sorted(fresh["branches"] - inc["branches"])))
     check(name, not problems, "; ".join(problems))
+
+check("[1] 거른 이름 = 사례마다 정한 목록(B-419)", not DROP_BAD, DROP_BAD)
+# (B-419 그물) 칸이 사라진 것처럼 꾸민 세션 — 목록과 다르다고 적히고, 목록 밖 이름은 거르지 않고 넣는다(엔진이 거부 → 감시에 남음)
+class _NoSlots:
+    def match_slot(self, k):
+        return None
+_save = (CUR, list(DROP_BAD))
+CUR = "while 본문의 마지막 문장 삭제"          # 정한 목록 = 거르지 않음(n·total 모두 칸)
+_v = drop_expected(_NoSlots(), INP)
+check("그물(B-419): 칸이 사라지면 DROP_BAD 에 적히고 그 이름은 걸러지지 않는다",
+      len(DROP_BAD) == len(_save[1]) + 1 and sorted(_v) == ["n", "total"], (DROP_BAD[len(_save[1]):], sorted(_v)))
+CUR, DROP_BAD[:] = _save[0], _save[1]
+
+print("[1b] 그물 — 옛 입력(n·total 을 그대로)이면 해석이 아예 돌지 않는(상태 없음) 사례가 있다(B-413·414, 옛 판이 헛통과였음)")
+_net = [nm for nm, b, a in CASES[:3] if (lambda t: t[1]["empty"] and t[2]["empty"])(run(b, a, old=True))]
+check("그물: 옛 입력이면 상태 없이 끝나는 사례가 있다(앞 셋 가운데 '마지막 문장 삭제')", "마지막 문장 삭제" in _net, _net)
 
 print("[2] 삭제 구간 계산 — break/continue 가 든 블록 (update 는 break/continue 편집을 미지원으로 거부하므로 빌더 직접 호출)")
 #   기대: 블록 노드만 사라지고, 바깥 루프·sink 는 남고, ENTRY 에서 EXIT 에 닿는다.

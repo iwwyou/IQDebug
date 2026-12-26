@@ -360,20 +360,28 @@ class Gamma:
     """vals: 강한 항목 자리 → 모음|⊤. weak: 뿌리 → {(쓴 자리, 모음|⊤)} — 열쇠를 하나로 못 정한 쓰기·겹칠 수 있는 쓰기의 기록.
     all_state_top: 상태변수 전부가 ⊤(sstore·delegatecall·들어가지 않는 비-view 호출 뒤). is_state(뿌리) 는 부르는 쪽이 준다.
     ptr: storage 포인터 지역 → 가리킬 수 있는 자리들(모음) | ⊤."""
-    __slots__ = ("vals", "weak", "all_state_top", "ptr")
+    __slots__ = ("vals", "weak", "all_state_top", "ptr", "fresh", "hcount")
 
-    def __init__(self, vals=None, weak=None, all_state_top=False, ptr=None):
+    def __init__(self, vals=None, weak=None, all_state_top=False, ptr=None, fresh=None, hcount=0):
         self.vals = RootDict(vals or {})
         self.weak = {r: frozenset(s) for r, s in (weak or {}).items()}
         self.all_state_top = all_state_top
         self.ptr = dict(ptr or {})
+        # (2026-12-25, 이어서 156 — 검증 VERIFY_I §114) fresh = 깃발(all_state_top) 뒤 강하게 쓴 자리 — read 가 깃발의 ★ 를 붙이지 않는다.
+        #   hcount = 깃발을 세운 수(같음·memo 열쇠에는 넣지 않는다 — memo 를 다시 쓸 때 callee 가 깃발을 세웠는지만 본다)
+        self.fresh = frozenset(fresh or ())
+        self.hcount = hcount
 
     def copy(self):
-        return Gamma(self.vals, self.weak, self.all_state_top, self.ptr)
+        return Gamma(self.vals, self.weak, self.all_state_top, self.ptr, self.fresh, self.hcount)
 
     def __eq__(self, o):
         return isinstance(o, Gamma) and self.vals == o.vals and self.weak == o.weak \
-            and self.all_state_top == o.all_state_top and self.ptr == o.ptr
+            and self.all_state_top == o.all_state_top and self.ptr == o.ptr and self.fresh == o.fresh
+
+    def _fresh_cover(self, path) -> bool:
+        """자리 path 또는 그 앞부분을 깃발 뒤에 강하게 썼는가."""
+        return bool(self.fresh) and any(tuple(path[:n]) in self.fresh for n in range(1, len(path) + 1))
 
     def __repr__(self):
         return f"Γ({ {ptext(k): v for k, v in self.vals.items()} }, weak={ {r: len(s) for r, s in self.weak.items()} }, top={self.all_state_top})"
@@ -382,7 +390,7 @@ class Gamma:
     def read(self, path, is_state=lambda r: True):
         """자리의 지금 값이 될 수 있는 시작 식들의 모음 | ⊤."""
         touch(path[0])
-        star_all = self.all_state_top and is_state(path[0])
+        star_all = self.all_state_top and is_state(path[0]) and not self._fresh_cover(path)
         if star_all and not POLICY.star:
             return TOP
         v = self._read(path)
@@ -450,6 +458,8 @@ class Gamma:
         if exact:
             self.vals[path] = fold(value, ptext(path))
             w = frozenset(x for x in w if x[0][:len(path)] != path)   # 통째로(또는 같은 자리를) 다시 썼다 — 덮인 앞 기록은 지운다
+            if self.all_state_top:
+                self.fresh = self.fresh | {tuple(path)}            # (이어서 156) 깃발 뒤 강한 쓰기 — 그 자리의 값은 쓴 값이다
         self.weak[path[0]] = w | {(path, value)}
 
     def weak_write(self, path, value):
@@ -503,6 +513,8 @@ class Gamma:
 
     def havoc_all_state(self):
         self.all_state_top = True
+        self.fresh = frozenset()                # (이어서 156) 앞서 강하게 쓴 자리도 이제 ★ 를 받는다
+        self.hcount += 1
 
     def drop_local(self, root):
         """지역 이름이 범위를 벗어남 — 그 뿌리의 항목을 지운다."""
@@ -510,6 +522,8 @@ class Gamma:
             del self.vals[k]
         self.weak.pop(root, None)
         self.ptr.pop(root, None)
+        if self.fresh:
+            self.fresh = frozenset(p for p in self.fresh if p[0] != root)
 
     # 합치기 ------------------------------------------------------------
     @staticmethod
@@ -523,6 +537,10 @@ class Gamma:
     @staticmethod
     def _join(a: "Gamma", b: "Gamma") -> "Gamma":
         out = Gamma(all_state_top=a.all_state_top or b.all_state_top)
+        # (이어서 156) 깃발 뒤 강한 쓰기 — 둘 다 깃발이면 두 쪽 모두 강하게 쓴 자리, 한쪽만 깃발이면 그쪽 것(다른 쪽은 깃발이 없어 그 자리를 정확히 안다)
+        out.fresh = (a.fresh & b.fresh) if (a.all_state_top and b.all_state_top) else a.fresh if a.all_state_top \
+            else b.fresh if b.all_state_top else frozenset()
+        out.hcount = max(a.hcount, b.hcount)
         for k in set(a.vals) | set(b.vals):
             va = a.vals.get(k)
             vb = b.vals.get(k)

@@ -23,12 +23,17 @@
 4. 함수 단위(micro)와 스냅샷 단위(macro)를 함께 보고한다(상위 1 스냅샷이 14.3%).
 5. `cg3_effect`(782), `has_delegatecall`(47), `requires_storage_binding`(117) 함수는 결과에서 따로 표시한다.
 6. 데이터셋 선정은 도구 결과로 되돌려 바꾸지 않는다. 실행·관찰 실패는 지우지 않고 원인별로 보고한다.
-7. **분모 (2026-12-05, IQDebug F0 반영).** F0(`evaluation/Dataset/f0_results/`, 2026-12-05) = 2,653 중 IQDebug `stage == "ok"` **2,362**
-   (T1 1,448 · T2 914), evaluate 실패 **291**(T1 160 · T2 131, 전부 inline assembly — 명시적 미지원, `../DECISIONS.md` E-14).
-   - **쌍 비교**(IQDebug 와 baseline 이 둘 다 성공, ROADMAP 0.A-12 의 D3-W)의 기본 집합 = IQDebug ok 2,362 중 baseline 도 성공한 함수.
-   - **baseline 단독 관찰**(D2-W)은 2,653 전부를 돌린다. Yul 291 은 "IQDebug 미지원"으로 따로 보고하고, baseline 이 그중 몇 개를 관찰했는지 함께 적는다
-     (빼면 "baseline 은 되고 IQDebug 는 안 되는 영역"이 보고에서 사라진다).
-   - 291 에 정본 케이스가 생성되는지는 확인 대기(케이스 입력이 IQDebug 슬롯에서 나오므로). 케이스가 없으면 처리 방식을 따로 정한다.
+7. **분모 (2026-12-25 고침 — 출처를 v24 케이스 engine_check 로, VERIFY_I-2026-12-22-218 §137).** 정의는 그대로다: "IQDebug 가 상태를 냄" =
+   그 함수의 정본 케이스(B0) 입력 — 실험과 같은 케이스 입력 — 으로 최종 엔진이 해석을 마치고 상태 붙은 CFG 를 냄 = 케이스의 `engine_check.status == "ok"`.
+   수는 A7(v24 입력 재생성) 뒤 `evaluation/baselines/full_v24/cases` 에서 센다(최종 엔진 수·명령 하나로 다시 나와야 한다는 규칙 — 세는 명령도 그때 여기 적는다).
+   **(A7 뒤 채움)** ok ____ (T1 ____ · T2 ____) · yul_unsupported ____ · 그 밖 ____. 참고(옛 판, 쓰지 않음): v23 케이스 ok 2,393 · yul_unsupported 259 · diagnostic_error 1.
+   - **옛 F0, 쓰지 않음:** F0(`evaluation/Dataset/f0_results/`, 2026-12-05) = 2,653 중 IQDebug `stage == "ok"` 2,362(T1 1,448 · T2 914), evaluate 실패 291
+     (T1 160 · T2 131, 전부 inline assembly). 그 뒤 엔진이 여러 판 바뀌었고, F0 의 기본 입력(`f0_measure.default_values`)은 엔진이 받지 않는 칸(`<?>`·주소
+     파라미터 없는 mapping 칸)에도 값을 넣어 실험 입력과 다르다(LOG_baseline B-2026-12-15-413·417).
+   - **쌍 비교**(IQDebug 와 baseline 이 둘 다 성공, ROADMAP 0.A-12 의 D3-W)의 기본 집합 = 위 v24 ok 함수 중 baseline 도 성공한 함수.
+   - **baseline 단독 관찰**(D2-W)은 2,653 전부를 돌린다. 위 v24 yul_unsupported 함수는 "IQDebug 미지원"으로 따로 보고하고, baseline 이 그중 몇 개를 관찰했는지
+     함께 적는다(빼면 "baseline 은 되고 IQDebug 는 안 되는 영역"이 보고에서 사라진다).
+   - (닫힘) Yul 함수에도 정본 케이스가 생긴다 — v23 케이스 2,653 개가 2,653 함수 모두에 있고, Yul 함수는 engine_check 가 yul_unsupported 로 적는다.
 
 ## 0.2 소스와 컴파일
 
@@ -260,6 +265,7 @@
    - 경보 (ㄱ): 케이스가 준 수신자든 실행 중 찾은 수신자든 프리컴파일 주소(0x01–0x11, 0x100)면 mock 을 놓지 않고 H2 `cg2_receiver_precompile` 로 멈춘다.
    - 집계에 걸리는 뜻: `cg2_receiver_precompile` 은 받아들이는 ⑦ 이 아니라 결함 신호다. 한 건이라도 나오면 그 묶음의 새 결함 종류로 세고(연속 수 0), 원인을 고친다(stop_causes 판정 기준 보충 (마)).
    - 넓힘(B-2026-12-14-42, 새 사용자 결정이 아니라 위 사용자 결정을 검증 세션이 같은 꼴에 넓혀 적용한 제안 — VERIFY_B-2026-12-14-41): 실행 중 수신자를 selector 가 아니라 그 행의 호출 자리(원문 호출식 `수신자 식.멤버(…)`)에서 나간 호출로 정하고, 한 라운드에 실행 순서로 가장 먼저 불린 행 하나만 묶는다. 마지막 실행에서 CG2 행의 호출 자리가 그 selector 로 실행됐는데 묶인 수신자를 부르지 않았으면 H2 `cg2_receiver_mismatch` 로 멈춘다(케이스가 준 수신자 행 포함). 집계 뜻은 `cg2_receiver_precompile` 과 같다. 계기: selector 만으로 정해 같은 selector 를 먼저 받은 다른 수신자(tv2 CompoundLens.cTokenBalances)·overload 이름으로 모은 selector(tv2 CDaiDelegate)에 값이 묶이고, 같은 라운드의 늦은 값이 앞 호출 주소에 묶였다(t1b·tv2 TrancheFactory ×3 — 정상 종료인데 케이스 값 미전달).
+   - v24 케이스(interface 조회 통째, DECISIONS D2-73·C-51, 하네스 판 harness24 — LOG_baseline B-2026-12-15-434·435): 받는 주소를 케이스에서 받지 않고 실행된 호출을 소스 자리로 묶는다. `cg2_receiver_precompile` 의 뜻은 그대로다. `cg2_receiver_mismatch` 는 "자리 호출이 자리 값을 받지 못함"(구성상 나오면 안 됨)으로 바뀌고 집계 뜻은 같다(결함 신호). 새 멈춤 `cg2_site_collision`(같은 (주소, calldata)에 다른 값)은 ⑦ 로 세되, 이름 있는 두 행끼리의 충돌은 결함 신호다(생성기가 미리 맞춤). 이름과 뜻의 목록은 HARNESS_STEPS_AND_STOP_CAUSES.md 6 부.
 
 
 ---

@@ -163,8 +163,12 @@ for i, name in enumerate(T):
                                  if not (kk in ("out", "b") and e.match_slot(kk) is None)
                                  # a 가 열쇠에 쓰이는 인덱스 변수인데 범위로 주면 엔진이 거부한다(규칙 A) — 옛 판도 그 입력은 거부되고 a = ⊤ 로 돌았다(out 입력이
                                  #   받아들여져 해석이 돌았다). out 을 빼면 남는 입력이 없어 해석이 돌지 않으므로, 그때 a 도 빼 같은 ⊤ 로 둔다(engine_gaps 의 x 와 같은 꼴)
-                                 and not (kk == "a" and isinstance(pts(k[0]), tuple) and pts(k[0])[0] != pts(k[0])[1]
-                                          and e.match_slot("a") is not None and (e._ensure_index_vars() or e._index_kind_of("a", "Param")))}, contract="C", func="f_" + name)
+                                 #   (B-2026-12-15-413, VERIFY_I §132·§133) b 도 같다 — b 가 인덱스 변수인데 범위로 주던 호출(1)이 단언 없이 거부되고 있었다
+                                 and not (kk in ("a", "b") and isinstance(pts(k["ab".index(kk)]), tuple) and pts(k["ab".index(kk)])[0] != pts(k["ab".index(kk)])[1]
+                                          and e.match_slot(kk) is not None and (e._ensure_index_vars() or e._index_kind_of(kk, "Param")))}, contract="C", func="f_" + name)
+            # (B-413) 넣은 입력이 거부되지 않았다 — 거부에 기대지 않는다
+            check(tag + " 입력 오류 없음", not [d for d in (ev.diagnostics or []) if getattr(d, "severity", None) == "error"],
+                  [d.message[:100] for d in ev.diagnostics or []])
         except Exception as ex:                          # noqa: BLE001
             check(tag, False, f"{type(ex).__name__}: {ex}"[:200])
             continue

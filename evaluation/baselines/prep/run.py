@@ -11,8 +11,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gen as G, shape as SH, vary as VV      # noqa: E402
 from project import B, V, Proj, count, make, masks, quick, sha      # noqa: E402
+import harness_sel as HS      # noqa: E402  (B-436 — values.py 가 sys.path 에 baselines 를 넣었다)
 CODE = ("values.py", "gen.py", "castgen.py", "vary.py", "shape.py", "project.py", "run.py", "cast_run.py", "log_run.py",
-        "../timing/time_points.py", "../harness/case_v2.py", "../harness/exec_record.py", "../../Dataset/storage_paths.py")      # 결과에 닿는 코드 모두(B-2026-12-15-292: W3b 의 지점은 time_points 가 정한다)
+        "../timing/time_points.py", f"../{HS.NAME}/case_v2.py", f"../{HS.NAME}/exec_record.py", "../../Dataset/storage_paths.py")      # 결과에 닿는 코드 모두(B-2026-12-15-292: W3b 의 지점은 time_points 가 정한다)
 
 
 # ── 자료 ──
@@ -23,7 +24,7 @@ def load(tids):
         if pathlib.Path(f).parent.name in tids:
             c = json.loads(open(f, encoding="utf-8").read())
             by[c["case_id"]] = (pathlib.Path(f).parent.name, c)
-    for f in sorted(glob.glob(str(B / "harness/results/exec/full_v1_c[0-9][0-9].jsonl"))):
+    for f in sorted(glob.glob(str(HS.HARNESS / "results/exec/full_v1_c[0-9][0-9].jsonl"))):
         for l in open(f, encoding="utf-8"):
             if any(t in l[:200] for t in tids):
                 r = json.loads(l)
@@ -37,7 +38,7 @@ def load(tids):
 
 def reference(T, r):
     """기준 실행의 행 → 생성기가 쓰는 것. 대역 계약이 실제로 불린 selector 는 대역이 읽은 자리(keccak(selector))로 안다."""
-    plan = json.loads((B / "harness/results/exec" / r["inject_plan"]["file"]).read_text(encoding="utf-8"))
+    plan = json.loads((HS.HARNESS / "results/exec" / r["inject_plan"]["file"]).read_text(encoding="utf-8"))
     m, read = r["materialize"], collections.defaultdict(dict)
     for s in r["sloads"]:
         if s["address"] is None:                        # 만들어지는 중인 계약의 읽기
@@ -278,7 +279,7 @@ def one(tid, items, opt):
             t1 = time.perf_counter()
             __import__(mod).target(P, fns, rows, read, low, base, save, *([opt["w2cmd"]] if name == "W2" else []))
             sec[name] = time.perf_counter() - t1
-    head = {"타깃": tid, "solc": P.solc, "코드": code_hash(), "도구": [n for n in ("W2", "w2cmd", "W3b", "all") if opt[n]], "forge-std": "1.16.2" if P.new else "1.13.0", "함수": len(rows)}
+    head = {"타깃": tid, "solc": P.solc, "코드": code_hash(), "하네스": HS.NAME, "도구": [n for n in ("W2", "w2cmd", "W3b", "all") if opt[n]], "forge-std": "1.16.2" if P.new else "1.13.0", "함수": len(rows)}
     tmp = opt["out"] / f"{tid}.jsonl.tmp"
     tmp.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in [head, *rows]), encoding="utf-8", newline="\n")
     tmp.replace(opt["out"] / f"{tid}.jsonl")
@@ -293,7 +294,7 @@ def one(tid, items, opt):
 
 
 def main():
-    a, opt = sys.argv[1:], {"w2cmd": False, "W2": False, "W3b": False, "all": False, "again": False, "keep": False, "work": B / "harness" / "work" / "_prep", "out": HERE / "out"}
+    a, opt = sys.argv[1:], {"w2cmd": False, "W2": False, "W3b": False, "all": False, "again": False, "keep": False, "work": HS.HARNESS / "work" / "_prep", "out": HERE / "out"}
     tids = []
     while a:
         x = a.pop(0)

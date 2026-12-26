@@ -18,6 +18,7 @@ import compare_values as V          # noqa: E402
 import selfid                       # noqa: E402
 
 B = HERE.parent
+sys.path.insert(0, str(B)); import harness_sel as HS      # noqa: E402  (B-436 — IQ_HARNESS, 기본 harness/)
 SEALED = B / "sealed" / "records"
 TARGETS = SEALED / "range_exec" / "targets.json"
 TRACK = {}                          # put 이 판정한 칸 "자리 경로" → (엔진 값, 실제 값, 실제 값이 시작 값과 다른가, 시작 값). 견줄 수 없는 값은 na 로만 센다
@@ -279,7 +280,7 @@ def first(a):
     old = {r["case_id"]: r for r in map(json.loads, open(SEALED / "first_experiment20" / "values.jsonl", encoding="utf-8")) if r["case_id"] in want}
     ex = {}
     for ch in sorted({t["chunk"] for t in ts}):
-        for l in open(B / "harness" / "results" / "exec" / f"full_v1_{ch}.jsonl", encoding="utf-8"):
+        for l in open(HS.HARNESS / "results" / "exec" / f"full_v1_{ch}.jsonl", encoding="utf-8"):
             r = json.loads(l)
             if r["case_id"] in want:
                 ex[r["case_id"]] = {k: r[k] for k in ("exit", "sstore_seq", "opcodes", "inject_plan", "statements")}
@@ -287,7 +288,7 @@ def first(a):
     for t in ts:
         cid = t["case_id"]
         case, e = json.loads((B / t["file"]).read_bytes()), ex[cid]
-        plan = json.loads((B / "harness" / "results" / "exec" / e["inject_plan"]["file"]).read_text(encoding="utf-8"))
+        plan = json.loads((HS.HARNESS / "results" / "exec" / e["inject_plan"]["file"]).read_text(encoding="utf-8"))
         store = next((x.get("storage") for k, x in plan["prestate"].items() if k.lower() == plan["target"].lower()), None) or {}
         rec, sid = load(fulls, cid)
         F = Function(case, rec, sid, ONES)

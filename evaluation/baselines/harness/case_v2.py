@@ -1021,6 +1021,8 @@ def _plain_value(v, ty_text, case, addr, idx):
 
 
 CTX_TYPES = {"msg.sender": "address", "tx.origin": "address", "block.coinbase": "address"}
+SELF_KEYS = ("this", "address(this)")          # (B-2026-12-15-387) expr_slot 의 마지막 자리: 배포 주소(addresses.self)
+SENDER_KEYS = ("msg.sender", "tx.origin")      # (B-2026-12-15-387) expr_slot 의 마지막 자리: 케이스 sender
 
 
 def expr_slot(case, key, addr, idx):
@@ -1043,6 +1045,13 @@ def expr_slot(case, key, addr, idx):
     ctx = case.get("context") or {}
     if key in ctx:
         hits.append(("context", ctx[key], CTX_TYPES.get(key, "uint256")))
+    # (B-2026-12-15-387, VERIFY_B §29) 행·context 에 걸린 것이 없을 때만: 생성기는 인자 식에 this·address(this)·msg.sender 를 slot 마디로 적는데
+    #   케이스의 그 값은 context 가 아니라 addresses.self(배포 주소)·맨 위 sender 에 있다(CASE_SCHEMA 188 행 — sender 는 msg.sender·tx.origin).
+    #   그 밖의 전역은 지금처럼 missing 으로 멈춘다(조용히 0 으로 두지 않는다).
+    if not hits and key in SELF_KEYS:
+        hits.append(("self", "self", "address"))
+    elif not hits and key in SENDER_KEYS:
+        hits.append(("sender", case.get("sender"), "address"))
     if len(hits) != 1:
         raise Stage("H2_materialize", "cg2_expr_slot_unknown",
                     {"key": key, "why": "ambiguous" if hits else "missing", "where": [h[0] for h in hits]})

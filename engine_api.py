@@ -1255,7 +1255,10 @@ def _rename_all(text: str, to: dict) -> str:
     if not to:
         return text
     rx = "|".join(_re.escape(n) for n in sorted(to, key=lambda n: (-len(n), n)))
-    return _re.sub(r"(?<![\w$.])(?:%s)(?![\w$])" % rx, lambda m: IrWalk.put(text, m.start(), m.end(), to[m[0]]), text)   # 필요하면 괄호(I94)
+    # (2026-12-25, 이어서 149) 이름 자리(_name_spans)만 바꾼다 — 문자열 리터럴 안의 글(`m["a"]`)과 `. ` 뒤 멤버 이름은 이름이 아니다
+    spans = set(_name_spans(text))
+    return _re.sub(r"(?<![\w$.])(?:%s)(?![\w$])" % rx,
+                   lambda m: IrWalk.put(text, m.start(), m.end(), to[m[0]]) if m.span() in spans else m[0], text)   # 필요하면 괄호(I94)
 
 
 def _callee_view(cfg: CFG) -> dict:
@@ -1931,8 +1934,24 @@ def _index_texts(label: str) -> list:
     return [x for k, x in _parse_label(label)[1] if k == "index"]
 
 
+_STR_LIT = _re.compile(r"""(?:(?<![\w$])(?:hex|unicode))?(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')""")
+_NAME = _re.compile(r"(?<![\w$])[A-Za-z_$][\w$]*")          # 0x1a 의 x1a·1e18 의 e18 은 숫자에 붙어 이름이 아니다
+
+
+def _name_spans(text: str) -> list:
+    """(2026-12-25, 이어서 149 — 검증 VERIFY_B §27 c16) 글 속 이름(식별자)의 자리들. 이름이 아닌 것: 숫자에 붙은 글자, 문자열 리터럴 안의 글
+    (`m["abc"]`, `hex"ab"`), `.` 뒤(공백 허용)의 멤버 이름(`orders[0].parameters.offerer` 의 parameters·offerer). 이름 뽑기는 이것 하나다 —
+    예전엔 `_idents_in` 이 멤버 이름까지 세어 지역 `offerer` 와 겹친 입력 열쇠를 거부했고, 위치 index 검사(_queue_debug_values)·_rename_all 은
+    따로 `(?<![\w$.])` 를 써서 규칙이 둘이었다."""
+    t = text or ""
+    strs = [m.span() for m in _STR_LIT.finditer(t)]
+    return [m.span() for m in _NAME.finditer(t)
+            if not any(a <= m.start() < b for a, b in strs) and not t[:m.start()].rstrip().endswith(".")]
+
+
 def _idents_in(text: str) -> set:
-    return set(_re.findall(r"(?<![\w$])[A-Za-z_$][\w$]*", text or ""))   # 0x1a 의 x1a 는 식별자 아님
+    t = text or ""
+    return {t[a:b] for a, b in _name_spans(t)}
 
 
 _TYPE_WORD = _re.compile(r"address|payable|bool|string|bytes\d*|u?int\d*")
@@ -6416,7 +6435,7 @@ class EngineSession:
                     else:
                         # index 식의 이름 = 이 함수의 진입 이름(슬롯 루트)이거나 전역·타입 이름
                         known = {_parse_label(k)[0] for k in self._slots} | {"msg", "block", "tx", "this", "address"}
-                        unknown = sorted(n for k, x in pa if k == "index" for n in _re.findall(r"(?<![\w$.])[A-Za-z_$][\w$]*", x)
+                        unknown = sorted(n for k, x in pa if k == "index" for n in _idents_in(x)
                                          if n not in known and not _re.fullmatch(r"u?int\d*|bytes\d*", n))
                         if unknown:
                             err = f"`{path}` 의 index 에 모르는 이름이 있다: {', '.join(unknown)}"

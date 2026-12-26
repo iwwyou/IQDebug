@@ -284,7 +284,8 @@ st, err = run("contract C {\n" + REF + """    function f(uint256 x, bool c) publ
         d.v = 1;
         r = s[x].v;
     }
-}""", vals=XV)
+}""", vals={k: v for k, v in XV.items() if k != "x"})     # (B-2026-12-15-413, VERIFY_I §133) x 는 키 변수라 범위 입력이 거부된다(규칙 A) — V23F(2026-12-23)
+#   "뺀다" 대로 명시적으로 뺀다. 예전엔 넣고 거부돼 x = ⊤ 로 돌았다(뺀 것과 같은 진입 상태, 거부에 기대던 꼴)
 check("same-cell relation broken when x may change", st is not None and norm(st.get("r")) == MAXV, err or st.get("r"))
 # (2026-12-02, 규칙 A) x·y 가 키에 쓰이는 파라미터면 범위 입력이 거부된다 — 실행 중 범위 선택자는 입력이 아니라 조건식으로 만든다
 #   (c·e 는 bool 이고 미입력 ⊤ → x, y ∈ [0,5]).

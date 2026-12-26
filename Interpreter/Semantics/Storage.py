@@ -148,10 +148,12 @@ class Storage:
     # ───────────────────────────── storage 참조 (2026-11-26) ─────────────────────────────
     REF_SEP = "\x1e"        # 숨은 index 변수 이름 구분자 (`d␞k0`). Engine.SHADOW_SEP(\x1f) 와 다르다 — 그쪽은 블록 종료 때 복원된다.
 
-    def bind_ref(self, variables, name, init_expr):
+    def bind_ref(self, variables, name, init_expr, type_info=None):
         """storage 참조 name 을 init_expr 가 가리키는 위치에 묶는다. index 는 지금 값으로 고정한다(숨은 변수).
         다시 묶을 때(`d = s[y]`)도 같은 경로로 — 숨은 변수에 새 값을 넣고, 그 변수를 읽던 선택자 셀을 버린다."""
-        ref, hidden = self.freeze_ref(name, getattr(variables.get(name), "typeInfo", None), init_expr, variables)
+        # (2026-12-25, KNOWN_ISSUES I134) type_info 가 있으면 그것 — 가리는 선언은 새 참조를 넣기 전에(variables[name] 은 바깥 이름) 묶는다
+        ref, hidden = self.freeze_ref(name, type_info if type_info is not None else getattr(variables.get(name), "typeInfo", None),
+                                      init_expr, variables)
         aliases, self._frozen_aliases = self._frozen_aliases, {}
         for hk, hv in hidden.items():
             variables[hk] = hv

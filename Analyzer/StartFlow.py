@@ -239,9 +239,25 @@ class Ctx:
         return [self.modmap[k] for k in sorted(self.modmap)]
     _ids = itertools.count(1)
 
+    # (이어서 167, 검증 §135) 지나가는 노드를 바꾸면(노드를 한 번 지나기 시작하면) 세대가 바뀐다 — 남긴 값(memo)은 같은 세대 안에서만 쓴다
+    @property
+    def cur_node(self):
+        return self._cur_node
+
+    @cur_node.setter
+    def cur_node(self, n):
+        self._cur_node = n
+        self.gen += 1
+
     def __init__(self, fn, kind, ext=None):
         self.fn, self.kind, self.ext = fn, kind, ext
         self.tag = next(Ctx._ids)
+        # (이어서 167, 검증 §135) 읽기와 열쇠의 이름은 그것을 읽은 때의 Γ 로. (id(노드), id(식)) -> (세대, 값, 다시 셀 때의 Γ | None, 읽기를 적었나).
+        #   val 이 셈한 부분식과 ex 가 실행한 쓰기 식의 값을 남긴다. 같은 세대(노드를 한 번 지나는 동안)에 다시 오면 다시 셈하지 않아 쓰기·호출 뒤의 Γ 로
+        #   이름을 덮지 않는다. 걸음이 끝나면 done — 끝에서 다시 구하는 자리(places·_v23_cond)는 마지막 걸음의 값을 쓴다.
+        self.gen = 0
+        self.done = False
+        self.memo: dict = {}
         self.reads: dict = {}          # (id(노드), id(읽는 식)) -> (식, 읽기 직전의 Γ)
         self.before: dict = {}         # (id(노드), 문장 차례) -> 문장 직전의 Γ
         self.calls: dict = {}          # (id(노드), id(호출식), id(callee)) -> Ctx
@@ -330,6 +346,8 @@ class StartFlow:
                 g.ptr["&" + p] = frozenset()
         with self.prov_scope():
             self.root_ctx, _g_out = self.enter(self.target, g, {}, "target", ext=None)
+        for c in list(self.ctx_by_tag.values()) + contexts(self.root_ctx):
+            c.done = True                                   # (이어서 167) 걸음 끝 — 남긴 값은 마지막 걸음의 것
         return self.root_ctx
 
     def is_state_root(self, r):
@@ -485,7 +503,38 @@ class StartFlow:
         return out if len(out) <= MAX_SET else STARV
 
     def val(self, e, ctx, g, record=True):
-        """식 e 의 값(시작 식 모음) — 쓰기 없이(쓰는 식은 ex 가 먼저 처리했다고 본다)."""
+        """식 e 의 값(시작 식 모음) — 쓰기 없이(쓰는 식은 ex 가 먼저 처리했다고 본다).
+        (이어서 167, 검증 §135) 같은 세대에 이미 셈한 식이면 그 값(그때의 Γ 로 셈한 것)을 돌려주고 읽기를 다시 적지 않는다. 그때 읽기를 적지
+        않았고(record=False) 지금 적어야 하면 그때의 Γ 로 다시 셈해 적는다. 식 안에서 Γ 가 바뀌지 않았으면 다시 셈한 값과 같다."""
+        if not isinstance(e, Expression):
+            return self._val(e, ctx, g, record)
+        k = (id(ctx.cur_node), id(e))
+        m = self._memo_get(ctx, e)
+        if m is None and _unparen(e) is not e:
+            m = self._memo_get(ctx, _unparen(e))
+        if m is not None and (ctx.done or m[0] == ctx.gen):
+            gen, v, g_at, rec = m[:4]
+            if record and not rec and g_at is not None:
+                v = self._val(e, ctx, g_at, True)
+                if not ctx.done:
+                    ctx.memo[k] = (gen, v, None, True, e, ctx.cur_node)
+            return v
+        v = self._val(e, ctx, g, record)
+        if not ctx.done:
+            ctx.memo[k] = (ctx.gen, v, None if record else g, record, e, ctx.cur_node)
+        return v
+
+    @staticmethod
+    def _memo_get(ctx, e):
+        """(이어서 169, 검증 §138 D1) memo 항목 = (세대, 값, 다시 셀 Γ, 읽기를 적었나, 식, 노드). 식과 노드를 붙들어 두므로 항목이 있는
+        동안 그 id 는 다른 객체에 다시 쓰이지 않는다. 그래도 꺼낼 때 is 로 같은 객체인지 확인한다(임시 식이 앞 임시 식의 값을 받지 않게)."""
+        m = ctx.memo.get((id(ctx.cur_node), id(e)))
+        if m is None or m[4] is not e or m[5] is not ctx.cur_node:
+            return None
+        return m
+
+    def _val(self, e, ctx, g, record=True):
+        """val 의 몸 — 남긴 값을 보지 않고 셈한다(자식은 val 로)."""
         if not isinstance(e, Expression):
             return STARV if e is None else frozenset({str(e)})
         e0 = e
@@ -576,21 +625,6 @@ class StartFlow:
         return STARV                                         # 단항·지나가지 않은 호출 등 — 시작 식으로 적지 않는다
 
     # ── 실행(쓰기·호출을 차례대로) ────────────────────────────────
-    def _ex_loc(self, e, ctx, g):
-        """접근 사슬의 앞부분(`m[k()]` 의 `m[k()]` 를 품은 `m[k()][q]`·`s[k()].a`)을 위치로만 실행한다 — 그 안의 호출·쓰기는 차례대로
-        실행하되 앞부분 자체는 값 읽기로 적지 않는다. 위치로만 쓰이는 식은 칸이 아니다(DECISIONS D2-30, 컨테이너 칸 금지).
-        예전엔 ex 를 불러 앞부분이 읽기로 남아 채울 수 없는 컨테이너 칸(`stake[msg.sender]`)이 생겼다(2026-12-23)."""
-        e = _unparen(e)
-        if _is_index(e):
-            g = self._ex_loc(e.base, ctx, g) if self._active(e.base) else g
-            _y, g = self.ex(e.index, ctx, g) if self._active(e.index) else (None, g)
-            return g
-        if _is_member(e) and not IrWalk.is_call(e):
-            b = _base(e)
-            return self._ex_loc(b, ctx, g) if self._active(b) else g
-        _v, g = self.ex(e, ctx, g)
-        return g
-
     def ex(self, e, ctx, g):
         """식 e 를 실행 순서대로 지나가며 쓰기·호출을 적용한다. 반환 (값, Γ). 값은 모음 또는 튜플(모음들)."""
         if not isinstance(e, Expression):
@@ -602,6 +636,16 @@ class StartFlow:
                 _v, g = self.ex(a, ctx, g)        # Yul 안에서 읽는 Solidity 이름도 읽기다
             g = _yul_builtin_effect(str(getattr(e, "identifier", "")), g)     # (A7) 설계 2 절 9
             return STARV, g
+        if ctxn in ("YulAssignValue", "YulWordContext"):
+            # (2026-12-25, 이어서 156 — 검증 VERIFY_I §114, SLOT_RULES 2.10) 해석기가 실행하는 Yul 값(`x := e` 의 오른쪽, `let x := e` 의 초기화식).
+            #   예전엔 아래 `_is_yul` 에 걸려 상태 전체에 ★ 였다. 안쪽을 지나 읽기·builtin 효과를 적용하고, 값은 ★(word 와 대상 타입 사이 cleanup 을
+            #   이름으로 옮기지 않는다)
+            x = getattr(e, "expression", None)
+            if isinstance(x, Expression):
+                _v, g = self.ex(x, ctx, g)
+            return STARV, g
+        if ctxn == "YulAssignmentContext":
+            return self.assign(e.left, e.operator, e.right, ctx, g)
         if _is_yul(e):
             g = g.copy()
             g.havoc_all_state()                   # 다루지 않는 Yul(해석은 여기서 명시적으로 멈춘다) — 건전하게 ★
@@ -612,10 +656,14 @@ class StartFlow:
                         ctx.top_why[k] = "yul_slot"
             return STARV, g
         if ctxn == "AssignmentOpContext":
-            return self.assign(e.left, e.operator, e.right, ctx, g)
+            v, g = self.assign(e.left, e.operator, e.right, ctx, g)
+            self._memo_write(e, v, ctx)                   # (이어서 165·167) 대입 식의 값 = 넣은 값 — val 은 다시 들어가지 않는다
+            return v, g
         if ctxn in ("UnaryPrefixOpContext", "UnarySuffixOpContext") and e.operator in ("++", "--", "delete"):
             x = e.expression if isinstance(getattr(e, "expression", None), Expression) else e.right
-            return self.unary(x, e.operator, ctx, g, postfix=ctxn == "UnarySuffixOpContext")
+            v, g = self.unary(x, e.operator, ctx, g, postfix=ctxn == "UnarySuffixOpContext")
+            self._memo_write(e, v, ctx)                   # (이어서 165·167) 후위는 쓰기 전 값, 전위는 쓴 값
+            return v, g
         if IrWalk.is_call(e):
             v, g = self.call(e, ctx, g)
             ctx.callval[(id(ctx.cur_node), id(e))] = v
@@ -644,15 +692,18 @@ class StartFlow:
         if getattr(e, "left", None) is not None and getattr(e, "right", None) is not None:
             _b, g = self.ex(e.right, ctx, g)              # 이항 — 오른쪽이 먼저(CallOnce.ORDER)
             _a, g = self.ex(e.left, ctx, g)
+            # (이어서 167) 두 쪽은 위에서 그때의 Γ 로 셈해 남았다 — val 은 다시 셈하지 않고 남긴 값을 합친다(쓰기·호출 뒤의 Γ 로 덮지 않음)
             return self.val(e, ctx, g), g
         if _is_index(e):
-            g = self._ex_loc(e.base, ctx, g) if self._active(e.base) else g
-            _y, g = self.ex(e.index, ctx, g) if self._active(e.index) else (None, g)
+            if self._active(e):
+                # (이어서 167, 검증 §135) 열쇠를 앞에서부터 셈한다 — 실행이 없는 열쇠도 그때의 Γ 로 읽어 남긴다(예전엔 뒤 열쇠의 쓰기·호출 뒤에
+                #   val 이 앞 열쇠를 셈했다: `mm[n][n++]` → mm[n + 1][n]). 앞부분은 위치로만(D2-30) — _ex_place 는 열쇠만 읽는다
+                g = self._ex_place(e, ctx, g)
             return self.val(e, ctx, g), g
         if _is_member(e):
             b = _base(e)
             if self._active(b) and (_is_index(_unparen(b)) or (_is_member(_unparen(b)) and not IrWalk.is_call(_unparen(b)))):
-                g = self._ex_loc(b, ctx, g)                 # 앞부분이 접근 사슬이면 위치로만 실행(D2-30) — 값은 아래 val 이 자리로 읽는다
+                g = self._ex_place(b, ctx, g)               # 앞부분이 접근 사슬이면 위치로만 실행(D2-30), 열쇠는 앞에서부터 그때의 Γ 로(이어서 167)
             elif self._active(b):
                 bv, g = self.ex(b, ctx, g)
                 if self.places(e, ctx, g) is None:
@@ -670,11 +721,41 @@ class StartFlow:
                         return STARV, g             # 튜플·모르는 storage 참조의 멤버는 시작 식으로 적지 않는다
                     return _combine([bv], lambda c: f"{IrWalk.atom(c[0])}.{e.member}", access=True), g
             return self.val(e, ctx, g), g
+        if getattr(e, "typeName", None) is not None and isinstance(getattr(e, "expression", None), Expression) \
+                and self._active(e.expression):
+            # (2026-12-25, 이어서 156 — 검증 VERIFY_I §114, SLOT_RULES 253·설계 13 절) 값 자리의 형변환 안에 호출·대입 — 예전엔 아래 일반 갈래가 ★.
+            #   안쪽을 지나 Γ 를 받고, 값은 val 과 같은 규칙(값을 바꾸지 않는 형변환 사슬은 이름에서 뺀다, 아니면 T(v))
+            b = self._value_cast_base(e, ctx)
+            v, g = self.ex(b if b is not None else e.expression, ctx, g)
+            if not isinstance(v, frozenset):
+                return STARV, g
+            if b is not None:
+                return v, g
+            return _combine([v], lambda c: f"{e.typeName}({c[0]})"), g
+        uop = getattr(e, "operator", None)
+        if uop in ("-", "!", "~") and getattr(e, "left", None) is None:
+            x = e.expression if isinstance(getattr(e, "expression", None), Expression) else getattr(e, "right", None)
+            if isinstance(x, Expression) and self._active(x):
+                # (이어서 156) 단항 안에 호출 — val 557– 과 같은 조합(상수식 접기 포함)
+                v, g = self.ex(x, ctx, g)
+                if not isinstance(v, frozenset):
+                    return STARV, g
+                if uop in ("-", "~") and _has_int(v):
+                    lit = _is_lit(x)
+                    ty = None if lit else self._ity(x, ctx)
+                    return _combine([v], lambda c: _CF.fold_unary(uop, c[0], ty, exact=lit)
+                                    or _unary_text(uop, _CF.norm_int(c[0], ty) if ty else c[0])), g
+                return _combine([v], lambda c: _unary_text(uop, c[0])), g
         if self._active(e):
             for c in IrWalk.children(e):
                 _v, g = self.ex(c, ctx, g)
             return STARV, g
         return self.val(e, ctx, g), g
+
+    def _memo_write(self, e, v, ctx):
+        """(이어서 165·167) ex 가 실행한 쓰기 식(대입·++·--·delete)의 값을 남긴다 — val 은 그 식 안으로 다시 들어가지 않는다."""
+        if not ctx.done:
+            ctx.memo[(id(ctx.cur_node), id(e))] = (ctx.gen, v if isinstance(v, frozenset) and v else STARV, None, True, e, ctx.cur_node)
 
     def _active(self, e):
         if not isinstance(e, Expression):
@@ -1552,7 +1633,8 @@ class StartFlow:
         return (tuple(sorted((tuple(map(str, k)), fz(v)) for k, v in g.vals.items())),
                 tuple(sorted((r, tuple(sorted((tuple(map(str, p)), fz(v)) for p, v in s))) for r, s in g.weak.items())),
                 g.all_state_top,
-                tuple(sorted((k, fz(v) if v is TOP else tuple(sorted(map(str, v)))) for k, v in g.ptr.items())))
+                tuple(sorted((k, fz(v) if v is TOP else tuple(sorted(map(str, v)))) for k, v in g.ptr.items())),
+                tuple(sorted(tuple(map(str, p)) for p in g.fresh)))        # (이어서 156)
 
     # (v23 결함 P, 2026-12-23 검증 40 절 3 — 설계 10 절 1-1) memo 열쇠는 callee 가 볼 수 있는 Γ 만 담는다. callee 는 부르는 쪽의 값 지역·
     #   storage 포인터 지역을 이름으로 볼 수 없고 바꾸지도 못한다(이름 풀기는 callee 문맥의 뿌리, storage 인자는 들어갈 때 경로로 묶여 자기
@@ -1655,14 +1737,19 @@ class StartFlow:
                             if not self._excl(r, g.ptr, own, K, M)))
         ptr = tuple(sorted((t(k), fp(v)) for k, v in g.ptr.items()
                            if (k.startswith("&") and not self._out_m(k[1:], g.ptr, own, M)) or (not k.startswith("&") and not self._foreign(k, g.ptr, own))))
-        return vals, weak, g.all_state_top, ptr
+        fresh = tuple(sorted(pt(p) for p in g.fresh if not self._excl(p[0], g.ptr, own, K, M)))   # (이어서 156) callee 가 볼 수 있는 자리만
+        return vals, weak, g.all_state_top, ptr, fresh
 
-    def _apply(self, cur, done, K=None, M=None):
+    def _apply(self, cur, done, K=None, M=None, havocked=True):
         """memo 의 효과를 지금 Γ 에 — 부르는 쪽(다른 문맥)의 값·포인터 지역, (P2·P3) K 밖 지역 아닌 뿌리, M 밖 memory 뿌리는 지금 Γ(cur) 그대로,
         나머지(K 안·M 안·깃발)는 memo 문맥이 나갈 때의 Γ(done). 열쇠가 같으므로 done 의 그 부분 = 지금 Γ 로 걸었을 때의 결과다. 두 쪽이 같은
         뿌리를 다르게 보면(있어선 안 됨) None — 부르는 쪽은 다시 걷는다."""
         out = Gamma(all_state_top=done.all_state_top)
         own = "\x00no-own"
+        # (이어서 156) fresh: 발자국 안은 memo 문맥이 나갈 때의 것, 밖은 지금 것 — callee 가 깃발을 세웠으면(havocked) 밖의 것도 ★ 를 받으므로 버린다
+        out.fresh = frozenset(p for p in done.fresh if not self._excl(p[0], done.ptr, own, K, M)) | (
+            frozenset() if havocked else frozenset(p for p in cur.fresh if self._excl(p[0], cur.ptr, own, K, M)))
+        out.hcount = cur.hcount + (1 if havocked else 0)
         for k, v in cur.vals.items():
             if self._excl(k[0], cur.ptr, own, K, M):
                 out.vals[k] = v
@@ -1749,7 +1836,7 @@ class StartFlow:
         fname = getattr(fn, "function_name", None) or getattr(fn, "name", None) or "?"
         hit = self.memo.get(key)
         if hit is not None and hit.exit is not None:
-            ex = self._apply(g_in, hit.exit, getattr(hit, "p2_F", None), getattr(hit, "p3_M", None))
+            ex = self._apply(g_in, hit.exit, getattr(hit, "p2_F", None), getattr(hit, "p3_M", None), getattr(hit, "p2_havoc", True))
             if ex is not None:
                 self.hits[fname] += 1
                 # (P2 그물 1) 걷지 않은 걸음이 처음 걸음에서 닿은 뿌리를 바깥 걸음들의 모음에 더한다
@@ -1768,6 +1855,7 @@ class StartFlow:
         finally:
             self.active.pop()
             _TOUCH.reset(tok)
+        ctx.p2_havoc = getattr(g_out, "hcount", g.hcount + 1) > g.hcount     # (이어서 156) 이 걸음이 상태 깃발을 세웠는가 — memo 를 다시 쓸 때
         ctx.p2_touched = frozenset(r for r in mine if not r.startswith(own))
         if K is not None or M is not None:
             # (P2·P3 그물) 처음 걸음이 발자국 밖에 닿았는가·발자국 밖 항목이 들어갈 때와 나갈 때 다른가 — 그러면 그 맥락은 memo 에 남기지
@@ -2016,6 +2104,9 @@ class StartFlow:
                     # 선언의 범위는 그 문장 뒤부터(초기화식은 바깥 이름을 본다)
                     self._dt_type[id(st)] = getattr(st, "type_obj", None)
                     ctx.cur_dt = tuple(x for x in ctx.cur_dt if x != (st.var_name, id(st))) + ((st.var_name, id(st)),)
+                    if getattr(st, "shadows", False):
+                        # (I134) 가리는 지역의 범위도 문장 뒤부터 — stmt 의 뿌리 이름과 같은 글(ctx.root 는 이름의 함수)
+                        ctx.cur_sh = ctx.cur_sh + ((st.var_name, ctx.root(f"{st.var_name}#{getattr(st, 'src_line', None)}")),)
             if not getattr(n, "fixpoint_evaluation_node", False) and getattr(n, "condition_node_type", None) != "try":
                 ctx.sh_anchor[id(n)] = ctx.cur_sh            # if·else-if 의 기준 = 그 노드를 지난 뒤 보이던 것
                 ctx.dt_anchor[id(n)] = ctx.cur_dt
@@ -2090,7 +2181,7 @@ class StartFlow:
             nm = st.var_name
             if getattr(st, "shadows", False):
                 r = ctx.root(f"{nm}#{getattr(st, 'src_line', None)}")     # 가리는 지역 — 선언마다 따로(바깥 같은 이름과 섞지 않는다)
-                ctx.cur_sh = ctx.cur_sh + ((nm, r),)
+                # (2026-12-25, KNOWN_ISSUES I134) 범위(cur_sh)에는 문장 뒤에 더한다(노드 걸음의 stmt 호출 뒤 — cur_dt 와 같은 자리). 초기화식은 바깥 이름을 읽는다
             else:
                 r = ctx.root(nm)
                 ctx.locs.add(nm)
@@ -2171,29 +2262,6 @@ class StartFlow:
             return g
         for x in IrWalk.statement_exprs(st):
             _v, g = self.ex(x, ctx, g)
-        return g
-
-    def yul(self, st, ctx, g):
-        """Yul 이 든 문장 — 쓰는 Solidity 이름은 ★ 를 약하게(모르는 쓰기), 상태·메모리를 바꾸는 builtin 이면 상태 전체에 ★."""
-        g = g.copy()
-        t = getattr(st, "statement_type", None)
-        if t == "assignment" and getattr(st, "left", None) is not None:
-            ps = self.places(st.left, ctx, g)
-            if ps:
-                for p in ps:
-                    g.havoc(tuple(p))
-        seen, todo = set(), list(IrWalk.statement_exprs(st))
-        while todo:
-            x = todo.pop()
-            if id(x) in seen or not isinstance(x, Expression):
-                continue
-            seen.add(id(x))
-            if getattr(x, "context", None) == "YulBuiltinContext":
-                g = _yul_builtin_effect(str(getattr(x, "identifier", "")), g)     # (A7) 식 갈래와 같은 규칙(예전엔 목록이 달랐다)
-            todo.extend(c for c in x.__dict__.values() if isinstance(c, Expression))
-            for c in x.__dict__.values():
-                if isinstance(c, (list, tuple)):
-                    todo.extend(y for y in c if isinstance(y, Expression))
         return g
 
 

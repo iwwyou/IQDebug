@@ -12,7 +12,8 @@
   after_at = next 뒤에 선 자리."""
 import http.client, json, os, pathlib, re, shutil, socket, subprocess, sys, threading, time
 HERE = pathlib.Path(__file__).resolve().parent
-HARNESS = HERE.parent / "harness"
+sys.path.insert(0, str(HERE.parent)); import harness_sel as HS      # noqa: E402  (B-436 — IQ_HARNESS, 기본 harness/)
+HARNESS = HS.HARNESS
 sys.path[:0] = [str(HARNESS), str(HERE)]
 import case_v2 as V, common as C, exec_record as X, inject_v2 as J          # noqa: E402
 import instrument as I                                                     # noqa: E402

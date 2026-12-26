@@ -272,6 +272,10 @@ def ev(s, fn, v):
     try:
         with quiet(): e = s.evaluate(v, contract="C", func=fn)
     except Exception as x: return f"오류 {type(x).__name__}: {x}"                     # noqa: BLE001
+    # (B-2026-12-15-413, VERIFY_I §132·§133) 해석이 돌지 않은 결과(입력 거부로 상태 없음)는 글로 돌려 비교가 빈 상태끼리 통과하지 않게 한다.
+    #   예전엔 t6 의 index 변수 x 에 범위 Z 를 넣은 호출(8)이 모두 거부돼 빈 상태끼리 견줘 통과했다
+    de = [d.message for d in (e.diagnostics or []) if getattr(d, "severity", None) == "error"]
+    if de or not any(z.state for z in e.cfg.nodes): return f"해석 없음 {de[:2]}"
     H = {}                                                  # memory 객체의 내부 이름에는 주소가 들어 있다 — 나온 차례로 다시 매긴다
     name = lambda t: re.sub(r"[0-9a-f]{9,}", lambda m: H.setdefault(m[0], f"#{len(H)}"), t) if "@" in t else t
     R = [[(re.sub(r"\d+$", "", z.name), {name(k): name(str(w)) for k, w in (z.state or {}).items()}) for z in c.nodes] for c in [e.cfg] + list(e.callees.values())]
@@ -298,17 +302,27 @@ with tempfile.TemporaryDirectory() as td:
         del G, before
     check(not changed, "해석이 선언을 바꿈:", len(changed), *[f"\n   {k}: {v}" for k, v in sorted(changed.items())[:int(os.environ.get("SHOW", 8))]])
     print("바뀌어도 되는 필드 가운데 실제로 바뀐 것", sorted(used), "| 바뀐 적 없는 것", sorted(set(MAY) - used))
+    def idx_x(fn):                                          # (B-413) x 가 index 변수(규칙 A)인 함수 — 범위 Z 는 입력이 아니라 넣지 않는다
+        with quiet(): s = new(str(root), fn); s._ensure_index_vars(); return bool(s._index_kind_of("x", "Param"))
+    NOZ = {fn for fn in FN if idx_x(fn)}
+    check(NOZ == {"t6"}, "x 가 index 변수인 함수(범위 Z 를 빼는 함수)가 t6 하나가 아님", sorted(NOZ))
     for fn in FN:                                           # (2)
-        want = {str(v): ev(new(str(root), fn), fn, v) for v in (A, B, Z)}
+        VS = (A, B) if fn in NOZ else (A, B, Z)
+        want = {str(v): ev(new(str(root), fn), fn, v) for v in VS}
         if fn != "t9": check(all(not isinstance(w, str) for w in want.values()), fn, want)
-        for first in (A, B, Z, iv(9, 9)):
+        for first in (*VS, iv(9, 9)):
             s = new(str(root), fn); ev(s, fn, first)
-            for v in (B, A, Z, B):
+            for v in (B, A, *VS[2:], B):
                 got = ev(s, fn, v); check(got == want[str(v)], "앞의 해석이 남음", fn, "처음", first, "다음", v, "얻음", got if isinstance(got, str) or isinstance(want[str(v)], str) else [(x, y) for p, q in zip(got[0], want[str(v)][0]) for x, y in zip(p, q) if x != y][:2])
     s = new(str(root), "t9"); e = ev(s, "t9", iv(9, 9)); check(isinstance(e, str), "오류로 멈추는 예가 멈추지 않음", e)
     for fn in FN:                                           # (3)
-        for v in (A, B, Z, {}):
+        for v in ((A, B, {}) if fn in NOZ else (A, B, Z, {})):
             want, s = ev(new(str(root), fn), fn, v), new(str(root), fn); k = strip(); got = ev(s, fn, v); check(k > 5 and got == want, "선언의 값을 읽음", fn, v, got if isinstance(got, str) else "")
+            if fn != "t9": check(not isinstance(got, str), "(3) 해석이 돌지 않음(B-413)", fn, v, got)
+    # (B-413 그물) 옛 입력(t6 의 x 에 범위 Z)이면 해석 없이 끝난다 — 옛 판은 이것을 빈 상태끼리 견줘 통과했다
+    with quiet(): _ns = new(str(root), "t6"); _ne = _ns.evaluate(Z, contract="C", func="t6")          # 그물 자리(옛 입력) — 감시의 제외 목록은 이 줄만
+    check(not any(z.state for z in _ne.cfg.nodes) and any(getattr(d, "severity", None) == "error" for d in _ne.diagnostics or []),
+          "그물: t6 에 Z 를 넣으면 상태 없이 끝나야 한다(옛 판은 이것을 빈 상태끼리 견줘 통과)", [d.message[:80] for d in _ne.diagnostics or []])
     seen = set()
     for fn in ("p1", "p2", "p3", "p4", "p5", "p6"):
         for op in ("== 7", "<= 7", "> 100"):

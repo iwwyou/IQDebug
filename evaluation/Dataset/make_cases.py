@@ -1407,6 +1407,10 @@ UNFILLED_CODES = (
     ("index 가 함수 지역변수라", "local_index", "generator"),
     ("index 에 함수 호출", "call_index", "generator"),
     ("index 가 반복 변수다", "loop_index", "generator"),
+    # (2026-12-25, 이어서 150 — 검증 VERIFY_B §30 2, B-387 ProxyFactory) 엔진 varModeReason 가운데 표에 없던 둘(engine_api 5755·5761) — 둘 다 구체 키로
+    #   채울 칸이라 생성기 몫. 엔진 varModeReason 글이 모두 이 표에 있는지는 temp/test_unfilled_codes.py 가 본다
+    ("index 가 값을 바꾸는 식이라", "mutating_index", "generator"),
+    ("열쇠가 외부 호출 반환값이라", "ireturn_key", "generator"),
     ("배열은 원소 목록으로 입력한다", "array_template", "generator"),
     ("mapping 전체 슬롯 — 어떤 키를", "whole_mapping", "generator"),
     ("진입 시점 키의 index 가 접근 전에 쓰였을 수 있다", "entry_index_written", "generator"),   # (2026-12-11, I-29) 27-22 로만 남은 전체 칸(I37 집계)

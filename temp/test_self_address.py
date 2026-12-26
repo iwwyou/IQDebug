@@ -63,7 +63,7 @@ def main():
         st, dg = run(cmp_, {"owner": A(v)})
         check("입력 %r" % (v,), st.get("x") == "[%d,%d]" % (w, w) and not dg, (st.get("x"), dg))
     st, dg = run(cmp_, {"owner": A("self")})
-    check("모르는 글은 오류", bool(dg), dg)
+    check("모르는 글은 오류", any(m.startswith("owner: 주소로 읽을 수 없다") for m in dg), dg)   # (B-2026-12-15-413) 그 진단을 단언(예전: 아무 진단)
     st, dg = run(["x = address(this).balance;"], {"address(this).balance": iv(1000)})
     check("this 의 잔고는 입력한 값", st.get("x") == "[1000,1000]", st.get("x"))
     st, dg = run(["x = address(1).balance;", "owner = address(this).balance > 5 ? owner : owner;"], {"address(this).balance": iv(1000)})

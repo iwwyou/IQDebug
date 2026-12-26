@@ -461,13 +461,56 @@ SCOPED = set(TRY_CASES)          # 스코프를 명시해 분석해야 하는 �
 INPUT = {"n": {"t": "interval", "lo": "0", "hi": "10"}}
 
 
-def analyze(src, scoped=False):
+# (B-2026-12-15-419) 사례 → 거를 이름(공백으로 나눔, 비면 거르지 않음). 소스를 읽고 손으로 정했다 — 칸 도출 결과를 옮겨 적은 것이 아니다.
+EXPECT_DROP = {
+    **{k: '' for k in CASES},     # 나머지 사례는 모두 n 을 읽는다(조건·return n·this.h(n) — 소스를 읽고 확인)
+    'straight line': 'n',
+    'while': 'n',
+    'for': 'n',
+    'nested loops': 'n',
+    'return after loop': 'n',
+    'one-line empty while': 'n',
+}
+REASON = {"total": "시작 값을 읽지 않음 — 모든 길에서 쓰기가 먼저이거나 읽지 않는다(쓰기만 하는 자리, DECISIONS 56)",
+          "n": "읽지 않는 파라미터(DECISIONS 55)"}
+DROP_BAD = []      # (사례, 실제 칸 아님, 기대) — 비어야 한다
+CUR = None         # 지금 사례 이름(호출 앞에서 정함)
+
+
+def drop_expected(s, vals):
+    """(B-2026-12-15-419, VERIFY_I §136 2) 사례마다 정한 이름(EXPECT_DROP)만 거른다. 실제 칸 아님 집합(match_slot None)이 그 목록과
+    다르면 DROP_BAD 에 적는다 — 칸 도출 결함으로 칸이 사라지면 그 이름은 거르지 않고 넣으므로 엔진이 거부하고 감시에 남는다."""
+    want = set(EXPECT_DROP.get(CUR, "").split())
+    got = {k for k in vals if s.match_slot(k) is None}
+    if CUR not in EXPECT_DROP or got != want or not want <= set(REASON):
+        DROP_BAD.append((CUR, sorted(got), sorted(want)))
+    return {k: v for k, v in vals.items() if k not in want}
+
+
+OLD = False        # (B-2026-12-15-413) 그물: True 면 옛 입력 그대로
+NOT_RAN = []       # 해석이 돌지 않은 사례
+
+
+def analyze(src, scoped=False, label=None):
     kw = {"contract": "C", "func": "f"} if scoped else {}
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         sess = engine_api.EngineSession()
         sess.analyze(slice_solidity(src), **kw)
-        ev = sess.evaluate(INPUT, **kw)
+        # (B-2026-12-15-413, VERIFY_I §132·§133) 칸인 입력만 넣는다 — v23 뒤 `n` 을 읽지 않는 사례(6)는 `n` 이 칸이 아니라,
+        # 예전엔 그 사례가 해석 없이(상태·loop_exits 없이) S1–S5 를 지나 통과했다
+        global CUR
+        CUR = label
+        vals = INPUT if OLD else drop_expected(sess, INPUT)
+        if OLD:
+            ev = sess.evaluate(INPUT, **kw)                     # 그물 자리(옛 입력) — 감시의 제외 목록은 이 줄만
+        else:
+            ev = sess.evaluate(vals, **kw)
+    if OLD:
+        if not any(n.state for n in ev.cfg.nodes):              # (B-414) 그물은 상태 없음만 센다
+            NOT_RAN.append(label)
+    elif [d for d in (ev.diagnostics or []) if getattr(d, "severity", None) == "error"] or not any(n.state for n in ev.cfg.nodes):
+        NOT_RAN.append(label)
     return ev.cfg
 
 
@@ -533,7 +576,7 @@ def main():
     fails = []
     for label, src in CASES.items():
         try:
-            cfg = analyze(src, scoped=label in SCOPED)
+            cfg = analyze(src, scoped=label in SCOPED, label=label)
         except Exception as e:          # 분석 실패는 이 테스트의 대상이 아니다 — 드러내고 넘긴다
             msg = "analyze failed: %s: %s" % (type(e).__name__, str(e)[:120])
             fails.append("[%s] %s" % (label, msg))
@@ -546,6 +589,24 @@ def main():
             print("      " + b)
         fails += ["[%s] %s" % (label, b) for b in bad]
 
+    if DROP_BAD:                                    # (B-419) 거른 이름이 사례마다 정한 목록과 다름
+        fails += ["[%s] 거른 이름 %s ≠ 정한 목록 %s" % x for x in DROP_BAD]
+    if NOT_RAN:                                     # (B-413) 해석 없이 지나간 사례는 실패
+        fails += ["[%s] 해석이 돌지 않음" % lb for lb in NOT_RAN]
+        print("  해석이 돌지 않은 사례: %s" % NOT_RAN)
+    # (B-413 그물) 옛 입력(n 그대로)이면 해석 없이 끝나는 사례가 있다 — 옛 판이 헛통과였음
+    global OLD
+    OLD, n0 = True, len(NOT_RAN)
+    for label, src in CASES.items():
+        try:
+            analyze(src, scoped=label in SCOPED, label=label)
+        except Exception:                           # noqa: BLE001
+            pass
+    OLD, net = False, NOT_RAN[n0:]
+    del NOT_RAN[n0:]
+    print("  그물: 옛 입력이면 상태 없이 끝나는 사례 %d %s" % (len(net), net))
+    if not net:
+        fails.append("[그물] 옛 입력으로도 모든 사례가 해석됨 — 그물이 빈 시험을 잡지 못한다")
     print()
     if fails:
         print("FAILED - %d" % len(fails))

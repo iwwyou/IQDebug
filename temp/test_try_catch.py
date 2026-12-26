@@ -245,7 +245,11 @@ INPUT = {"n": IV(0, 10), "total": IV(0, 0)}
 def run_f(src):
     sess = engine_api.EngineSession()
     sess.analyze(slice_solidity(src), contract="C", func="f")
-    return sess.evaluate(INPUT, contract="C", func="f")
+    # (B-2026-12-15-413, VERIFY_I §132·§133) 칸이 아니게 된 입력(쓰기만 하는 자리, DECISIONS 56)만 이름으로 빼고 입력 오류가 없음을 단언 — 예전엔 넣고 거부되게 두었다
+    ev = sess.evaluate({k: v for k, v in INPUT.items() if not (k == "total" and sess.match_slot(k) is None)}, contract="C", func="f")
+    errs = [d.message[:100] for d in (ev.diagnostics or []) if getattr(d, "severity", None) == "error"]
+    check("입력 오류 없음(B-413)", not errs, str(errs))
+    return ev
 
 
 print("\n=== T3. 루프 안 try/catch — h:return 1 → catch 분기가 죽어서는 안 된다 ===")

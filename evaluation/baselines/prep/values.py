@@ -2,7 +2,8 @@
 """케이스의 값을 Solidity 의 글로 옮긴다(정의 baselines/PREPARATION_DEFINITION.md). AST 와 storage layout 만 쓴다. gen.py 가 부른다."""
 import collections, json, pathlib, re, sys
 B = pathlib.Path(__file__).resolve().parents[1]; E = B.parent
-sys.path[:0] = [str(B / "harness"), str(E / "Dataset")]
+sys.path.insert(0, str(B)); import harness_sel as HS      # noqa: E402  (B-436 — IQ_HARNESS, 기본 harness/)
+sys.path[:0] = [str(HS.HARNESS), str(E / "Dataset")]
 import case_v2 as V, storage_paths as SP      # noqa: E402
 SENDER = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
 LOC = re.compile(r"\s+(storage|memory|calldata)(\s+(ref|pointer|slice))?$")

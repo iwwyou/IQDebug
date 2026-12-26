@@ -53,6 +53,10 @@
 - **I121 생성기의 컴파일러 폴더**(엔진이 아니라 입력 생성기, 2026-12-21 검증 세션 발견): `evaluation/Dataset/storage_paths.py` 는 `IQDEBUG_SOLC_DIR` 을 보지 않고 자기 폴더의 `evaluation/solc` 만 본다. 저장소를 복사해 컴파일러 없이 생성기를 돌리면 그 타깃은 멈추지 않고 `layout_error` 로 지나가며 입력이 달라진다(검증 세션의 사본에서 144 개). 본 폴더에는 컴파일러가 다 있어 실험 입력과 무관하다. 전체 기록을 앞두고 있어 고치지 않았다. 고칠 때: 환경 변수를 먼저 보고, 컴파일러가 없으면 멈춘다.
 - **I122 지역 struct 를 거친 외부 호출의 반환값 칸이 빠진다**(2026-12-22 기록, 검증 세션이 slot 규칙 대조에서 발견, 7 함수, 850 에는 없음): 받는 쪽이 지역 memory struct 의 멤버인 인터페이스 호출에서 IReturn 칸이 생기지 않는다(반환값을 읽어도 ⊤). v23 에서 고친다(사용자 결정 2026-12-22 "아 그래 너가 제안한대로 하는게 더 낫겠다.", DECISIONS D2-55). 아래 절 I122.
 
+### 6. 데이터셋에 없는 한계 (2026-12-25, 사용자 결정 — 한계는 데이터셋 있음/없음으로 나눔, v24 뒤 재정리 때 이쪽으로 모은다)
+- **I129 컨테이너를 고르는 삼항 바탕 뒤의 상태를 바꾸는 호출**(검증 §138–§141 의 C1): `a = (n > 5 ? m : mv)[inc()]` 에서 해석기가 조건을 호출 뒤의 값으로 센다(forge a = 2, 해석기 1). 칸 이름은 맞다. 데이터셋 고유 775 파일에 0 건. 학위논문에서 고친다. 아래 절 I129.
+- **I130 후보가 여럿인 storage 참조를 통한 delete·객체 찾기**(검증 §180, random_cmp 의 앞과 같은 오류 4): `S storage s = c ? a[i] : b[j]; delete s.x;` 꼴에서 해석이 일반 ValueError 로 멈춘다(`Update.py` 222, 코어). v23 케이스 2,653 에 0(baseline B-441). 학위논문에서 고친다. 아래 절 I130.
+
 **다시 꺼내는 때**: 여기 있는 것에서 틀린 값이 나오는 것으로 드러날 때(바로 사용자에게 묻는다), 그리고 사용자가 다음 판을 열 때. 문장마다의 값을 견준 결과가 나오면 1 과 2 의 수를 까닭별 수로 바꾼다.
 지원 범위 밖으로 정한 것(Yul, 재진입, ETH 송금 등)은 여기 적지 않는다: DECISIONS E 절, C-2, 27-46.
 
@@ -720,6 +724,38 @@ DECISIONS 57(사용자 "문자열은 고치자")은 문자열 리터럴 열쇠�
 - 주의: 파일 수준 using 을 고칠 때 `ContractAnalyzer.process_using_directive` 의 "컨트랙트 밖 using 은 무시" 갈래(`if not contract_cfg: return`)를 함께 고친다. 줄 문맥만 풀면 그 갈래에 닿아 using 이 조용히 버려진다.
 
 처리: 사용자 결정(2026-12-24 15:13 뒤, 검증 세션 전달 — VERIFY_I 79 절) "1. 실험 뒤에 고치는 걸로 하자" — 물음 "이 두 가지를 실험 뒤에 고치는 것으로 정해도 될까요?"(지금 고치기 = 코어 승인·반나절–1 일 + 2–3 시간, 실험 뒤 고치기 = 지금은 명시적 미지원으로 적고 실험 뒤 화면 작업과 함께). 지금은 명시적 미지원으로 두고 실험 뒤 고친다.
+
+## I129. 컨테이너를 고르는 삼항이 접근 사슬의 바탕이고 그 뒤에 상태를 바꾸는 호출이 오면 해석기가 조건을 호출 뒤의 값으로 센다 (2026-12-25, 구현 세션 RMW 행렬에서 발견, 검증 §138–§141 의 C1) — 데이터셋에 없는 한계(사용자 결정), 학위논문에서 고침
+
+꼴: `a = (n > 5 ? m : mv)[inc()]` (inc 는 `n += 1` 하고 0 을 돌려주는 내부 함수, n = 5). Solidity 는 바탕을 먼저 셈한다 — n = 5 라 mv 를 고르고 그 뒤 inc 를 실행해 a = mv[0] = 2(forge, `temp/rmw/rmw_evm.json` 의 f_tbm_tb). 해석기는 a = 1 — 조건을 inc 뒤의 n = 6 으로 세어 m 을 고른다. 입력 칸(`m[0]`·`mv[0]`·`n`)은 맞고 바탕 컨테이너 칸은 없다(v23 칸 도출, StartFlow 는 바탕을 먼저 셈한다).
+
+원인(코드 읽기, 구현 세션·검증 세션이 따로 같은 결론): `Interpreter/Semantics/CallOnce.py` 의 순서 표는 IndexAccess 를 (바탕, 열쇠) 차례로 세지만, 문장 안의 호출을 먼저 실행할 때 바탕의 값을 떠 두는 `_hold` 가 삼항의 조건 값을 떠 두지 않는다. 바탕인 삼항은 호출이 없어 미리 실행하는 대상(active)이 아니고, role "place" 로 만나면 `_PATH` 가 아니라 아무것도 떠 두지 않으며, role "value" 여도 고른 것이 컨테이너(mapping·struct·배열)면 `Held(None)` 만 둔다. 그래서 마지막 평가(`Semantics/Evaluation.py` 의 moved 조회)가 조건을 바뀐 상태로 다시 센다.
+
+같은 뿌리의 꼴: 컨테이너를 고르는 삼항이 접근 사슬(`[…]`·`.멤버`)의 바탕이고, 같은 문장에서 그 뒤에 조건이 읽는 상태를 바꾸는 호출이 오는 모든 꼴 — 예 `(c ? sm[n] : sm[1]).w[inc()]`. 같은 자리의 쓰기 식(`(n > 5 ? sm[n] : sm[1]).w[n++]`)은 해석이 `SideEffectUnsupported` 로 명시적으로 멈추므로 조용히 틀리지 않는다(f_tbs_tb). 값 타입 바탕(`mm[n][inc()]`)은 떠 둔 값을 써서 맞다.
+
+데이터셋: 괄호로 싼 삼항이 접근 사슬의 바탕인 꼴 `( … ? … : … )[` · `( … ? … : … ).` 은 deps 소스 2,387 파일(고유 775)에 0 건 — 검증 세션 스캔 `evaluation/reviews/runlogs/V-2026-12-25-1/tern_base/scan_tern_base.py`(d2e91fda3713, 주석·문자열을 지우고 괄호 짝을 맞춰 셈, 자체 시험 `selftest.out` 2 건 잡음), 결과 `out_dataset.txt`(d2ecd9ee84b0). 실험 결과에는 영향이 없다.
+
+시험: `temp/test_rmw_slots.py` 의 f_tbm_tb 출구 a 는 지금 값 1 을 "알려진 한계 C1" 기대값으로 둔다(`KNOWN_C1`, 주석에 forge 값 2). 고치면 이 단언이 뒤집혀 드러난다(test_message_calls 와 같은 방식). 칸·바탕 컨테이너 칸 없음·f_tbs_tb 의 멈춤 단언은 forge 기준 그대로다.
+
+고치는 길(코어, 학위논문 때): `_hold` 가 삼항 바탕을 만나면 조건 값(또는 고른 갈래)을 떠 두고, 마지막 평가가 그 갈래를 쓰게 한다.
+
+처리: 사용자 결정(2026-12-25 23:32:28 이전, 검증 세션 전달 — VERIFY_I 141 절) "데이터셋에 없으니 한계로 두고 학위논문에서 고치자". 코어(CallOnce)는 건드리지 않는다.
+
+## I130. 후보가 여럿인 storage 참조를 통한 delete·객체 찾기에서 해석이 일반 ValueError 로 멈춘다 (2026-12-26, 검증 세션이 random_cmp 의 "앞과 같음" 오류 4 를 풀어 봄 — VERIFY_I §180) — 데이터셋에 없는 한계(v23 케이스 0), 학위논문에서 고침
+
+지금 동작: `Interpreter/Semantics/Update.py` 222 행. `update_left_var` 가 왼쪽 식에서 후보 위치(`RefChoiceContext` — `split_choice`, `Storage.py` 1441)를 만나고 값이 없을 때(rVal is None — 객체만 찾는 `resolve_lhs_expr`, 1288–1298) `ValueError("…: 후보가 여럿인 storage 참조를 통한 delete·객체 찾기는 지원하지 않는다")` 를 낸다. 값을 쓰는 대입(rVal 있음)은 후보마다 쓰고 합친다(같은 갈래 바로 아래). 전용 미지원 예외(`Utils/Errors` 의 SkippedCallStorageRef·YulUnsupported 꼴)가 아니라 일반 ValueError 라 SLOT_RULES 10 절(명시적 멈춤)에 없고, 하네스·생성기는 engine_error 로 센다.
+
+꼴: 후보가 둘 이상인 storage 참조(`S storage s = c ? a[i] : b[j];` 또는 갈래마다 다시 묶음)를 통해
+- `delete s.x;`·`delete s;` (`handle_delete` 가 `resolve_lhs_expr` 로 객체를 찾는다),
+- bytes 의 `push`·`pop`(`Evaluation.py` 2641–2650 이 `resolve_lhs_expr(expr.base)` — 배열 push·pop 은 `Storage.py` 1155 근처가 후보마다 나눠 처리하므로 해당 없음),
+- 그 밖에 `resolve_lhs_expr` 로 객체를 찾는 자리(디버그 입력 패치 `Update.py` 1536 근처는 입력 키라 후보 위치가 오지 않는다 — 코드로 읽음, 확인 못함).
+random_cmp 의 넷: hk2001 13·37, hk2002 18, hk3 15(`{ls[..] | ls[..]}.xs` 꼴의 delete). v21(LOG_impl 이어서 5768 행 근처)부터 같은 4 다.
+
+같은 뿌리: 후보가 여럿인 참조의 "값 없는 쓰기"(객체를 찾아 호출자가 직접 바꿈)를 후보마다 나누는 갈래가 없다. 값 있는 쓰기(`Update.py` 223–233)와 배열 push·pop(`Storage.py` 1150–1158)은 후보마다 사본 환경에 적용하고 합치는 갈래가 있다.
+
+고치는 길(코어 — 고치지 않음): handle_delete·bytes push/pop 이 후보마다 환경 사본에서 객체를 찾아 바꾸고 `_merge_by_mode(…, "join")` 으로 합친다(값 있는 쓰기와 같은 꼴). 또는 전용 미지원 예외로 바꿔 10 절에 올린다.
+
+데이터셋: 이 문구가 나온 선정 함수 0·케이스 0 — baseline 세션 셈(LOG_baseline B-2026-12-15-441, `runlogs/B-2026-12-15-441/count_i130.py` 5f45e72044d5, 출력 count_i130.out 06bc4b635d9a). v23 케이스(baselines/full_v23/cases, 2,653)의 engine_check 는 ok 2,393·yul_unsupported 259·diagnostic_error 1(다른 글)·engine_error 0 이고, full_v23 폴더 전체 grep 도 0 파일. 한계: 함수마다 기준 입력 한 벌만 해석한 결과라 v24 케이스에서 다시 센다. 처리: 데이터셋에 없는 한계(사용자 방침 2026-12-25 — 논문은 "구현 오류가 있을 수 있음" 한 문장, 학위논문에서 고침). 위 요약 6 절에 올림.
 
 ## 해결됨
 

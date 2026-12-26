@@ -62,7 +62,10 @@ def main():
             with contextlib.redirect_stdout(io.StringIO()):
                 s = engine_api.EngineSession()
                 s.analyze(slice_solidity(SRC), contract="RefSem", func=fn)
-                ev = s.evaluate(INP, contract="RefSem", func=fn)
+                # (B-2026-12-15-413, VERIFY_I §132·§133) 칸이 아니게 된 입력(쓰기만 하는 자리, DECISIONS 56)만 이름으로 빼고 입력 오류가 없음을 단언 — 예전엔 넣고 거부되게 두었다
+                ev = s.evaluate({k: v for k, v in INP.items() if not (k in ("total", "total2") and s.match_slot(k) is None)}, contract="RefSem", func=fn)
+            check(fn + " — 입력 오류 없음(B-413)", not [d for d in (ev.diagnostics or []) if getattr(d, "severity", None) == "error"],
+                  [d.message[:100] for d in ev.diagnostics or []])
         except Exception as e:                                   # noqa: BLE001
             check(fn + " — 해석", False, "%s: %s" % (type(e).__name__, e))
             continue

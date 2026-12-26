@@ -66,6 +66,31 @@ TIMEOUT = 60
 
 fails = 0
 
+# (2026-12-25, LOG_impl I-2026-12-24-218 이어서 156 — 검증 VERIFY_I §112 1) 프로세스마다 바뀌는 식별자 꼴만 지운다. 예전엔 6 자 이상 16진 꼴을
+#   모두 지워 6 자리 이상 숫자 값도 지웠다(큰 값이 실행마다 달라도 같다고 봄). 꼴은 shift_count v4e·c3_canon_cmp(I-2026-12-14-127)와 같다
+NAME_FORMS = [
+    (re.compile("(?<=[\x1e@])[0-9a-f]{9,16}(?![0-9A-Za-z_])"), "#"),          # (r·h) 0x1E·@ 뒤 id()
+    (re.compile(r"(#\d+:)[0-9a-f]{12}(?![0-9A-Za-z])"), r"\1#"),              # (m) modifier 문맥 이름의 노드 uid
+    (re.compile(r"(symbolic_new_)[0-9a-f]{8,16}(?![0-9A-Za-z])"), r"\1#"),     # (s) symbolic_new_<id()>
+    (re.compile(r"(?<![0-9A-Za-z])[0-9a-f]{12}(?=#\d+#)"), "#"),               # (k) callee 키의 호출 자리 uid
+]
+
+
+def norm(x):
+    s = str(x)
+    for rx, rep in NAME_FORMS:
+        s = rx.sub(rep, s)
+    return s
+
+
+def selftest():
+    """그물 — 엔진 없음. 큰 값만 다른 두 상태는 다르게, 이름 꼴만 다른 두 상태는 같게."""
+    a = "[1000000,1000000] x\x1e1f2e3d4c5b6a.k0 symbolic_new_3007877651744 onlyPool#0:bdc0bd09a06c#0#C.f abcdef012345#3#g"
+    b = "[1000000,1000000] x\x1e7a6b5c4d3e2f.k0 symbolic_new_1940442352080 onlyPool#0:7fb519b115bf#0#C.f 0123456789ab#3#g"
+    c = a.replace("[1000000,1000000]", "[9999999,9999999]")
+    check("정규화 그물: 이름 꼴만 다른 두 상태는 같다", norm(a) == norm(b), (norm(a), norm(b)))
+    check("정규화 그물: 큰 값만 다른 두 상태는 다르다", norm(a) != norm(c), (norm(a), norm(c)))
+
 
 def check(name, ok, extra=""):
     global fails
@@ -95,17 +120,21 @@ def child(case):
     with contextlib.redirect_stdout(io.StringIO()):
         s = engine_api.EngineSession()
         s.analyze(slice_solidity(src), contract="C", func="f")
-        ev = s.evaluate({"total": {"t": "interval", "lo": "0", "hi": "0"}}, contract="C", func="f")
+        # (이어서 156) 칸인 입력만 넣는다 — v23 에서 쓰기만 하는 `total` 은 칸이 아니라 예전엔 evaluate 가 진단 오류로 해석 전에 멈췄다(transfer 0)
+        inp = {k: v for k, v in {"total": {"t": "interval", "lo": "0", "hi": "0"}}.items()
+               if s.match_slot(k) is not None or os.environ.get("DET_OLD_INPUT") == "1"}    # 그물: 옛 입력 그대로
+        ev = s.evaluate(inp, contract="C", func="f")
+    errs = [d.message for d in (ev.diagnostics or []) if getattr(d, "severity", None) == "error"]
 
-    def norm(x):
-        return re.sub(r"[0-9a-f]{6,}", "#", str(x))
     sig = sorted(repr((n.display_line, sorted((norm(k), norm(v)) for k, v in n.state.items()))) for n in ev.cfg.nodes)
-    print(json.dumps({"transfer": cnt["transfer"], "hidden": len(hidden),
+    print(json.dumps({"transfer": cnt["transfer"], "hidden": len(hidden), "errors": errs[:3],
                       "state": hashlib.sha1("\n".join(sig).encode()).hexdigest()[:16],
                       "sec": round(time.time() - t0, 2)}))
 
 
 def main():
+    print("=== 정규화 그물")
+    selftest()
     for case, (_, _, sites) in CASES.items():
         print("=== " + case)
         outs, errs = [], []
@@ -123,12 +152,25 @@ def main():
         check(f"모든 실행이 끝난다({len(SEEDS) * RUNS}회)", not errs, errs)
         if not outs:
             continue
+        # (이어서 156) 해석이 실제로 돌았다 — 진단 오류 없이 transfer > 0 (예전엔 두 사례가 해석 전에 멈춘 채 같다고 통과했다)
+        check("해석이 돌았다(진단 오류 없음, transfer > 0)", all(not o.get("errors") and o["transfer"] > 0 for o in outs),
+              sorted({(o["transfer"], tuple(o.get("errors") or ())) for o in outs}))
         key = lambda o: (o["transfer"], o["hidden"], o["state"])
         check("transfer 횟수·숨은 변수 수·상태가 모든 실행에서 같다", len({key(o) for o in outs}) == 1,
               sorted({key(o) for o in outs}))
         check(f"숨은 index 변수 종류 ≤ 인덱스 자리 수({sites})", max(o["hidden"] for o in outs) <= sites,
               [o["hidden"] for o in outs])
         print("      (transfer %d, 숨은 변수 %d, 최대 %.2fs)" % (outs[0]["transfer"], outs[0]["hidden"], max(o["sec"] for o in outs)))
+    # (이어서 156 그물) 옛 입력(칸이 아닌 total 을 그대로)이면 "해석이 돌았다" 가 거짓이어야 한다 — 새 단언이 빈 시험을 잡는지
+    print("=== 그물: 옛 입력")
+    case0 = next(iter(CASES))
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONHASHSEED="0", DET_OLD_INPUT="1")
+    p = subprocess.run([sys.executable, __file__, "--child", case0], capture_output=True, text=True,
+                       encoding="utf-8", env=env, timeout=TIMEOUT, cwd=ROOT)
+    line = (p.stdout.strip().splitlines() or [""])[-1]
+    o = json.loads(line) if p.returncode == 0 and line.startswith("{") else None
+    check("그물: 옛 입력(total)이면 '해석이 돌았다' 가 거짓(진단 오류 있음 또는 transfer 0)",
+          o is not None and (bool(o.get("errors")) or o["transfer"] == 0), (p.returncode, line[-300:]))
     print()
     if fails:
         print("FAILED - %d" % fails)
