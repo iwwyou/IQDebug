@@ -989,12 +989,42 @@ class Builder:
         params_list = [{"name": p["name"], "type": p["type"]} for p in self.f["params"]]
         params_out = {p["name"]: e for p, e in zip(self.f["params"], params_list) if (p.get("name") or "").strip()}
         state, externals, rng = [], [], []
+        # (baseline B-2026-12-15-532, 검증 전달 — LOG_impl 이어서 215 range_missing) mapping 한 개에 한 방식: 변수 방식 칸을 값 방식 열쇠로 바꾸는
+        #   표를 여기 한 곳에서 정한다(key → vk, 만들 수 없으면 None). 예전엔 iqdebug 열쇠만 아래 고리에서 vk 로 바꾸고 range.vars·index_fixed·state·
+        #   params fields 의 slot 은 바꾸기 전 key 를 써서, range.vars slot 이 iqdebug 에 없었다(v23 2,653 중 8 케이스, run_iq KeyError) —
+        #   iqdebug_values 는 그 칸을 말없이 폭 0 으로 두었다. 이제 출력의 slot 은 모두 vkey 를 거친다(_vk)
+        vkey = {}
+        for s, key, val in self.placed:
+            if getattr(s, "containerKind", None) == "mapping" and s.container in self.to_value_mode and not F._literal_indexes(key):
+                vkey[key] = self._iq_value_key(key)
+        _vk = lambda k: vkey.get(k, k)
+        # (B-532, 검증 회신 21:07 2) 바꾼 열쇠가 다른 칸의 열쇠와 같은 칸(구체 키 m[5] 가 있고 m[i] 의 i 도 5 — 기준점의 guard_equal 등)이면
+        #   예전엔 iqdebug 를 말없이 덮고 state 행 둘이 같은 칸을 가리켰다(range.vars 는 옛 키). 같은 칸 맞추기(unify_cells)가 값을 같게 했으면
+        #   뒤 칸을 앞 칸에 합친다(행·범위·폭 0 을 내지 않음). 같은 칸 기록은 unify_cells 와 같은 목록(self.unified → 케이스 same_cell, 27-33 사유
+        #   판정·27-39 옮기기)에 — 값이 처음부터 같아 unify 가 적지 않았으면 여기서 적는다. 값이 다르면 값을 잃으므로 멈춘다
+        claim, vk_merged = {k_: k_ for _s, k_, _v in self.placed if k_ not in vkey}, {}
+        for s, key, val in self.placed:
+            vk = vkey.get(key)
+            if vk is None:
+                continue
+            if vk in claim:
+                own = claim[vk]
+                if self.env.get(own) != self.env.get(key):
+                    raise ValueError("값 방식 열쇠 겹침에 값이 다름(B-2026-12-15-532): %s → %s(%r ≠ %s %r)"
+                                     % (key, vk, self.env.get(key), own, self.env.get(own)))
+                vk_merged[key] = own
+                if not any(u.get("slot") == key and u.get("same_cell_as") == own for u in self.unified):
+                    self.unified.append({"slot": key, "same_cell_as": own, "path": self.to_path(key)[0]})   # unify 행과 같은 꼴(CASE_SCHEMA same_cell)
+            else:
+                claim[vk] = key
         range_keys, index_fixed = set(), []
         for s, key, val in self.placed:
             if self.iq[key].get("t") == "interval" and s.kind in ("Param", "StateVar"):
+                if key in vk_merged or (key in vkey and vkey[key] is None):
+                    continue                                     # 값 방식 열쇠를 만들 수 없는 칸 — 아래에서 unfilled 로 간다
                 k = self.index_kind(key, s.kind)
                 if k:
-                    index_fixed.append({"slot": key, "kind": k})   # 규칙 A — 폭 0
+                    index_fixed.append({"slot": _vk(key), "kind": k})   # 규칙 A — 폭 0
                 else:
                     range_keys.add(key)
         # (2026-12-11, I-25) 같은 배열의 길이 행은 하나 — 엔진 길이 = 넣은 원소의 가장 큰 index + 1 이므로 그 배열에 넣은 원소 수의 최댓값.
@@ -1017,15 +1047,18 @@ class Builder:
                     p.setdefault("fields", []).append(ent)
         for s, key, val in list(self.placed):
             # mapping 한 개에 한 방식 — 변수 방식 슬롯을 값 방식 키로
-            if getattr(s, "containerKind", None) == "mapping" and s.container in self.to_value_mode \
-                    and not F._literal_indexes(key):
-                vk = self._iq_value_key(key)
+            if key in vkey:
+                vk = vkey[key]
                 iq = self.iq.pop(key)
                 if vk is None:
                     self.unfilled.append({"slot": key, "reason": "같은 mapping 에 값 방식 입력이 있어 구체 키가 필요한데 만들 수 없다"})
                     continue
+                if key in vk_merged:
+                    continue                                 # 앞 칸(vk_merged[key])과 같은 칸·같은 값 — 위 표에서 합침
+                if vk in self.iq and vk != key:              # 위 표가 겹침을 다 걸렀어야 한다(값 다르면 위에서 멈춤) — -O 로 빠지지 않게 raise
+                    raise ValueError("값 방식 열쇠 겹침이 표에서 빠짐(B-2026-12-15-532): %s → %s" % (key, vk))
                 self.iq[vk] = iq
-            rv = {"slot": key, "value": val} if not isinstance(val, dict) else {"slot": key, **val}
+            rv = {"slot": _vk(key), "value": val} if not isinstance(val, dict) else {"slot": _vk(key), **val}
             if s.kind == "IReturn":
                 # (v24) 행 = 엔진 칸 하나 = 이름 하나 = 소스 자리 목록(CASE_SCHEMA v24 (1)). 경로(to_path)는 쓰지 않는다 — 자리 번호 이름(`글#k`)은
                 #   칸 경로 글이 아니다
@@ -1057,7 +1090,7 @@ class Builder:
             elif s.kind == "StateVar":
                 state.append({"path": path, **extra, **rv})
             if key in range_keys:
-                rng.append({"slot": key, "center": val, "signed": bool(s.signed), "bits": s.bits or 256,
+                rng.append({"slot": _vk(key), "center": val, "signed": bool(s.signed), "bits": s.bits or 256,
                             **({"boundary": self.plan.info[key]} if key in self.plan.info else {})})
         # (v24, IRETURN_WHOLE_HARNESS 2-5) 예전의 "받는 주소를 못 푼 행 묶음 비우기"(I-115 (사)·I-116 (나))는 뺐다 — 하네스가 실행된 호출을 자리로 묶으므로
         #   받는 주소로 길을 가르지 않는다. 같은 (to, calldata)에 다른 값이면 하네스가 cg2_site_collision 으로 멈춘다(C-51).
@@ -1119,13 +1152,32 @@ class Builder:
         if self.rule_a_unknown:
             # (설계 §15, 사용자 결정 2026-12-02) 규칙 A 분류가 완전하지 않은 함수는 범위 실험에서 뺀다 — 폭 0(w = 0) 케이스로만 쓴다
             range_out = {"vars": [], "index_fixed": index_fixed, "excluded": "rule_a_unknown", "unknown": self.rule_a_unknown}
+        if vkey:
+            def _vk_tree(x):
+                if isinstance(x, dict):
+                    return {k_: (_vk(v_) if k_ == "slot" and isinstance(v_, str) else _vk_tree(v_)) for k_, v_ in x.items()}
+                if isinstance(x, list):
+                    return [_vk_tree(v_) for v_ in x]
+                return x
+            externals = [{**e_, **({"call": _vk_tree(e_["call"])} if isinstance(e_.get("call"), dict) else {})} for e_ in externals]
+            for r_ in rng:                                   # 경계 기록의 관계 상대 칸도 같은 열쇠로(정보용 — 하네스·run_iq 는 읽지 않음)
+                if isinstance(r_.get("boundary"), dict) and r_["boundary"].get("relation") in vkey:
+                    r_["boundary"] = {**r_["boundary"], "relation": _vk(r_["boundary"]["relation"])}
+        # (B-532, 검증 메모) 조건 없이 늘 — 범위 칸·폭 0 칸의 slot 은 iqdebug 열쇠여야 한다(run_iq·하네스가 그 열쇠로 찾음). -O 로 빠지지 않게 raise
+        lost = sorted({r_["slot"] for r_ in rng + index_fixed if r_["slot"] not in self.iq})
+        if lost:
+            raise ValueError("범위·폭 0 칸이 iqdebug 열쇠에 없다(B-2026-12-15-532): %s" % lost)
+        bsum = self.plan.summary()
+        if vkey:                                             # 경계 요약(정보용)의 칸 열쇠도 같은 표로
+            bsum = {**bsum, "centers": {_vk(k_): ({**v_, "relation": _vk(v_["relation"])} if isinstance(v_, dict) and "relation" in v_ else v_)
+                                        for k_, v_ in bsum["centers"].items()}}
         return _leak_checked({"addresses": self.addresses, "sender": "sender", "value": self.env.get("msg.value", 0),
                 "context": {**{k: self.env[k] for k in CONTEXT if k in self.env},
                             # (27-40 (사)) 대상 잔고 — 하네스가 대상 주소에 놓는다(필드 이름은 iqdebug 키와 같게)
                             **({"address(this).balance": self.env["address(this).balance"]}
                                if "address(this).balance" in self.env else {})},
                 "params": params_list, "state": state, "externals": externals,
-                "unfilled": self.unfilled, "entry_keyed": self.entry_keyed, "range": range_out, "boundary": self.plan.summary(),
+                "unfilled": self.unfilled, "entry_keyed": self.entry_keyed, "range": range_out, "boundary": bsum,
                 # (v23 §3-6 A1·C-2) 교차 확인 — AST 외부 호출 글이 엔진 칸 키에 없음 / 엔진 키에 맞는 AST 지점이 없음(조용히 버리지 않고 센다)
                 **({"ireturn_cross": self.ext_cross_out} if getattr(self, "ext_cross_out", None) else {}),
                 # (v24) 외부 반환 행 요약(CASE_SCHEMA v24 (4))
@@ -1662,8 +1714,10 @@ def iqdebug_values(case, w):
         c, bits = int(r["center"]), int(r["bits"])
         lo_t, hi_t = ((-(1 << (bits - 1)), (1 << (bits - 1)) - 1) if r["signed"] else (0, (1 << bits) - 1))
         lo, hi = max(lo_t, c - w // 2), min(hi_t, c + (w - w // 2))
-        if r["slot"] in out:
-            out[r["slot"]] = {"t": "interval", "lo": str(lo), "hi": str(hi)}
+        if r["slot"] not in out:
+            # (B-2026-12-15-532) 예전엔 말없이 건너뛰어(폭 0 그대로) 생성기의 열쇠 어긋남(range.vars slot ∉ iqdebug)을 숨겼다
+            raise KeyError("range slot not in iqdebug: %s" % r["slot"])
+        out[r["slot"]] = {"t": "interval", "lo": str(lo), "hi": str(hi)}
     return out
 
 

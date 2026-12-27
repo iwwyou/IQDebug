@@ -1102,11 +1102,57 @@ class Walk:
                     self._drop_fields(d["id"])               # (I-101) 통째로 다시 묶이면 옛 필드 별칭도 버린다
                     if rhs.get("nodeType") == "FunctionCall":
                         self._copy_ret(rhs, d["id"])
+            elif lhs.get("nodeType") == "TupleExpression":
+                # (baseline B-2026-12-15-532, 검증 메모 1 — 튜플 분해와 같은 뿌리) 선언 아닌 튜플 대입 `(a, b) = f()`·`(s.x, a) = (y, z)` — 원소마다
+                #   단일 대입처럼 옛 별칭을 끊는다. 예전엔 어느 갈래도 타지 않아 옛 별칭이 남았다: Identifier 는 _local_written 표시로 render·z3 가
+                #   막았지만 멤버 투영(_member_target)은 그 표시를 보지 않아 다시 대입된 memory struct 지역의 옛 필드 식을 읽을 수 있었다.
+                #   원소 별칭은 새로 두지 않는다(대입된 지역은 local_written 이라 어차피 진입 값 식이 아니다)
+                st_ = list(lhs.get("components") or [])
+                while st_:
+                    c_ = st_.pop()
+                    if not isinstance(c_, dict):
+                        continue
+                    if c_.get("nodeType") == "TupleExpression":
+                        st_.extend(c_.get("components") or [])
+                    elif c_.get("nodeType") == "Identifier":
+                        d2 = self._local_decl(c_)
+                        if d2 is not None:
+                            self._ptr_alias.pop(d2["id"], None)
+                            self._val_alias.pop(d2["id"], None)
+                            self._drop_fields(d2["id"])
+                    elif c_.get("nodeType") in ("MemberAccess", "IndexAccess"):
+                        self._invalidate_local(c_, subst)
         elif t == "VariableDeclarationStatement":
-            decls = [x for x in (n.get("declarations") or []) if x]
+            raw_decls = n.get("declarations") or []
+            decls = [x for x in raw_decls if x]
             for x in decls:
                 self._local_written.discard(x["id"])     # (I-103) 다시 선언(callee 를 또 걸음·반복) = 새 지역 — 이전 쓰기 표시를 지운다
             init = n.get("initialValue")
+            if len(raw_decls) > 1:
+                # (baseline B-2026-12-15-532, 사용자 결정 '라·다-작음' 의 node:TupleExpression) 튜플 분해 `(T a, , T c) = e` — 이름마다 그 자리의 원소.
+                #   예전엔 빈 자리를 뺀 decls 가 하나면 단일 선언으로 보아 a 가 e 전체(callee 의 반환 튜플)를 가리켰고(SpaceMonkey.deliver
+                #   `(uint256 rAmount, , , , , ) = _getValues(tAmount)` → z3 node:TupleExpression), 둘 이상이면 별칭이 없었다(옛 걸음의 별칭이 남을 수도).
+                #   e 가 튜플 식이거나 직선·갈래 callee 의 반환 튜플(같은 원소 수)일 때만 원소를 받고, 아니면 별칭 없음. 반환 struct 복사(_copy_ret)·
+                #   storage 포인터 별칭은 분해 선언에 걸지 않는다(원소가 아니라 전체를 가리키게 되므로)
+                ret = self._last_ret_expr[1] if (isinstance(init, dict) and init.get("nodeType") == "FunctionCall" and self._last_ret_expr
+                                                 and self._last_ret_expr[0] == id(init)) else None
+                for i, x in enumerate(raw_decls):
+                    if not x:
+                        continue
+                    self._val_alias.pop(x["id"], None)
+                    self._val_alias_src.pop(x["id"], None)
+                    self._val_branchy.discard(x["id"])
+                    if isinstance(init, dict) and init.get("nodeType") == "TupleExpression" and len(init.get("components") or []) == len(raw_decls) \
+                            and init["components"][i]:
+                        self._val_alias[x["id"]] = (init["components"][i], subst)
+                        self._val_alias_src[x["id"]] = ("own", init)
+                    elif ret is not None and isinstance(ret[0], dict) and ret[0].get("nodeType") == "TupleExpression" \
+                            and len(ret[0].get("components") or []) == len(raw_decls) and ret[0]["components"][i]:
+                        self._val_alias[x["id"]] = (ret[0]["components"][i], ret[1])
+                        self._val_alias_src[x["id"]] = ("ret", init)
+                        if id(init) not in self._call_straight:
+                            self._val_branchy.add(x["id"])
+                decls = []                                # 아래 단일 선언 갈래를 타지 않게
             if len(decls) == 1 and isinstance(init, dict) and init.get("nodeType") == "FunctionCall":
                 self._copy_ret(init, decls[0]["id"])
             if len(decls) == 1 and isinstance(init, dict) and decls[0].get("storageLocation") == "storage":

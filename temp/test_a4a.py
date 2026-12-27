@@ -6,7 +6,9 @@ usage: .venv/Scripts/python.exe temp/test_a4a.py   — 본 폴더 evaluation/Dat
      설계 §3-6 꼴 expr 로 적는다(예전 판은 Unresolved → expr null).
   2. 값: 생성기 ext_expr.evaluate 와 baseline 하네스 case_v2.expr_eval 이 같은 입력에서 같은 값 또는 둘 다 되돌림(NoRow ↔ None).
      하네스 계산이 Solidity 0.8 규칙의 기준이다(B-312·313 에서 forge 로 맞춘 규칙).
-  3. z3 단계(typed=False)의 나무는 고치기 전과 같다(삼항·~·비트·enum 형변환은 그대로 opaque).
+  3. z3 단계(typed=False)의 나무: 삼항·enum 형변환은 z3 단계도 번역(B-2026-12-15-532), ~·비트는 그대로 opaque(다-중간, 고치지 않음).
+     출처: 사용자 결정(검증 세션 전달 VERIFY_I 20:00:55, 원문 "1. 라랑 다-작음 정도 하고 다-중간, 다-큼은 별도로 인지해야될 이슈로 적어줘")·LOG_baseline B-532.
+     새 기대의 마디 꼴은 typed 단계와 같은 설계 §3-6 의 cond·cast+enum_size(멤버 수 = 선언 차례 0..n−1).
 화면에는 ok/FAIL 과 합만."""
 import importlib.util, itertools, os, sys, types
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -204,14 +206,18 @@ e = agree("-x (int8 unchecked)", un("-", ident("x", "int8"), "int8", unc=True), 
 check("unchecked 단항 -: -(-128) = -128(감김), checked 는 되돌림",
       isinstance(e, dict) and e.get("unchecked") is True and gen_val(e, {"x": -128}) == -128)
 
-# 6. z3 단계(typed=False)는 그대로 opaque
-for name, n, why in (("삼항", cond(ident("c", "bool"), ident("x", "uint8"), ident("y", "uint8"), "uint8"), "ternary"),
-                     ("~", un("~", ident("x", "uint8"), "uint8"), "side_effect:~"),
+# 6. z3 단계(typed=False): ~·비트 연산은 그대로 opaque(다-중간) · (B-2026-12-15-532) 삼항·enum 형변환은 z3 단계도 옮긴다
+for name, n, why in (("~", un("~", ident("x", "uint8"), "uint8"), "side_effect:~"),
                      ("&", bn("&", ident("x", "uint8"), ident("y", "uint8"), "uint8"), "bitop:&"),
-                     ("<<", bn("<<", ident("x", "uint8"), num(1), "uint8"), "bitop:<<"),
-                     ("enum 형변환", enum_cast(ident("x", "uint256")), "cast:enum")):
+                     ("<<", bn("<<", ident("x", "uint8"), num(1), "uint8"), "bitop:<<")):
     t = to_expr(n, {"c", "x", "y"}, typed=False)
     check("z3 단계 %s → opaque(%s) 그대로" % (name, why), t == {"t": "opaque", "why": why})
+t = to_expr(cond(ident("c", "bool"), ident("x", "uint8"), ident("y", "uint8"), "uint8"), {"c", "x", "y"}, typed=False)
+check("z3 단계 삼항 → cond 마디(조건·두 갈래 ref, B-532)",
+      t == {"t": "cond", "c": {"t": "ref", "label": "c"}, "a": {"t": "ref", "label": "x"}, "b": {"t": "ref", "label": "y"}})
+t = to_expr(enum_cast(ident("x", "uint256")), {"x"}, typed=False)
+check("z3 단계 enum 형변환 → cast(enum_size 3, 멤버 수 = 선언 차례 0..2, B-532)",
+      t == {"t": "cast", "type": "enum C.E", "a": {"t": "ref", "label": "x"}, "enum_size": 3})
 t = to_expr(un("-", ident("x", "int8"), "int8", unc=True), {"x"}, typed=False)
 check("z3 단계 단항 - 에 unc·ty 가 붙지 않음", t == {"t": "neg", "a": {"t": "ref", "label": "x"}})
 print(sum(ok), "/", len(ok))

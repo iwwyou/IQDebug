@@ -16,6 +16,14 @@
     (번역 깊이 상한 depth 가 아님).
   (B-2026-12-15-521, 검증 회신) 같은 라이브러리 함수를 인자 자리에 겹겹이 부른 깊은 식(깊이 30 쯤)은 상한 48 안이라 번역된다 — depth 사유 없음,
     기준점은 검사 통과 쪽(27-31 (가)): add1 을 열 번 겹친 v + 10 > 100 → v ≥ 91.
+  (B-2026-12-15-532, 사용자 결정(검증 전달) "1. 라랑 다-작음 정도 하고 다-중간, 다-큼은 별도로 인지해야될 이슈로 적어줘") z3 단계가 새로 옮기는 꼴 —
+    기대값은 Solidity 0.8 규칙(검증 회신 20:03 3 항)에서: enum = 선언 차례 0..n−1·정수 → enum 형변환은 n 이상이면 되돌림(Panic 0x21) ·
+    bytesN = 8N 비트 부호 없는 정수(hex 왼쪽 정렬), bytesN ← bytesM 은 작으면 오른쪽 0 채움·크면 높은 쪽 N 바이트, uint ↔ bytesN 은 같은 크기끼리 ·
+    삼항 = If(c, a, b)·고르지 않은 쪽은 계산하지 않음 · 식 안 대입의 값 = 대입한 값, `x++` 의 값 = 읽은 값·`++x` = 바뀐 값(checked) ·
+    대상 잔고 address(this).balance = 하네스가 케이스 context 값 B 를 두고 호출 전 잔고를 B − msg.value 로 놓는다(DECISIONS C7) → B ≥ msg.value.
+    예전 기대(en: z3_kind_enum, bal: z3_kind_globalvar)는 이 결정으로 바뀜(분류 (가)).
+    규칙 글의 forge 실측: runlogs/B-2026-12-15-532/forge_z3(test/Z3Rules.t.sol, solc 0.8.13 — enum Panic 0x21·bytes 좁히기/넓히기·
+    uint↔bytesN·x++/++x/x--/--x 값과 뒤 값·checked Panic 0x11·대입식 값·삼항 고르지 않은 쪽·nonces[s]++, 6 passed, forge_z3.out).
 엔진: IQ_ENGINE_ROOT(기본 ../IQDebug_w24). 실행: PYTHONIOENCODING=utf-8 IQDEBUG_SOLC_DIR=… .venv/Scripts/python.exe evaluation/baselines/gen24/tests/test_z3_consts.py"""
 import contextlib
 import io
@@ -38,6 +46,10 @@ import base_point as BPm  # noqa: E402
 from Dependencies.main import slice_solidity  # noqa: E402
 from Utils.Keccak import keccak256  # noqa: E402
 _GG.check_generator(GEN)
+import z3_ast as _Z3A_  # noqa: E402
+import z3_plan as _ZP_  # noqa: E402
+# (B-2026-12-15-532, 검증 확인 2) 불러온 판 — z3_ast·base_point·make_cases 는 GEN, z3_plan 은 엔진 쪽 Dataset(고치지 않음)
+print("modules:", {m.__name__: m.__file__ for m in (_Z3A_, _ZP_, BPm, MC)})
 
 SOLC = SP.SOLC_DIR / "solc-0.8.9.exe"
 FAILS = []
@@ -165,6 +177,73 @@ contract C {
         require(v.s > 10);
         return v.s;
     }
+    function balPay() public payable returns (uint256) {
+        require(msg.value > 100);
+        require(address(this).balance < 50);
+        return 1;
+    }
+    function tern(uint256 a) public pure returns (uint256) {
+        require((a > 5 ? a : 10) > 7);
+        return a;
+    }
+    function ternDiv(uint256 a) public pure returns (uint256) {
+        require((a > 0 ? 100 / a : 0) > 3);
+        return a;
+    }
+    function asg(uint256 a) public pure returns (uint256) {
+        uint256 x;
+        require((x = a + 1) > 10);
+        return x;
+    }
+    function asgClash(uint256 a) public pure returns (uint256) {
+        uint256 x;
+        require((x = a) > 0 && x < 5);
+        return x;
+    }
+    uint256 cnt;
+    mapping(address => uint256) nonces;
+    function preInc() public returns (uint256) {
+        require(++cnt > 3);
+        return cnt;
+    }
+    function postInc(address s, uint256 n) public returns (uint256) {
+        require(n == nonces[s]++);
+        return n;
+    }
+    function ecast(uint8 k) public pure returns (uint256) {
+        require(S(k) == S.B);
+        return 1;
+    }
+    bytes32 root;
+    function bEq(bytes32 r) public view returns (uint256) {
+        require(r == root);
+        return 1;
+    }
+    function bCast(uint256 x, bytes32 h) public pure returns (uint256) {
+        require(bytes32(x) == h);
+        return 1;
+    }
+    function bTrunc(bytes32 h) public pure returns (uint256) {
+        require(bytes16(h) == bytes16(uint128(5)));
+        return 1;
+    }
+    function bPad(bytes16 a, bytes32 h) public pure returns (uint256) {
+        require(bytes32(a) == h);
+        return 1;
+    }
+    function gv(uint256 t) internal pure returns (uint256, uint256) {
+        return (t * 2, t + 1);
+    }
+    function tup1(uint256 t) public pure returns (uint256) {
+        (uint256 r, ) = gv(t);
+        require(r > 10);
+        return r;
+    }
+    function tup2(uint256 t) public pure returns (uint256) {
+        (uint256 r, uint256 q) = gv(t);
+        require(q > 20);
+        return r;
+    }
 }
 """
 PARAMS = {"libConst": [{"name": "v", "type": "uint256"}], "contConst": [{"name": "v", "type": "uint256"}],
@@ -172,7 +251,13 @@ PARAMS = {"libConst": [{"name": "v", "type": "uint256"}], "contConst": [{"name":
           "structField": [{"name": "v", "type": "uint256"}], "sel": [{"name": "x", "type": "uint256"}],
           "codeLen": [{"name": "a", "type": "address"}], "calib": [{"name": "m", "type": "uint32"}], "blk": [{"name": "m", "type": "uint64"}],
           "dynLen": [{"name": "p", "type": "bytes"}], "en": [], "bal": [{"name": "a", "type": "uint256"}],
-          "selfRe": [{"name": "a", "type": "uint256"}], "deepNest": [{"name": "v", "type": "uint256"}]}
+          "selfRe": [{"name": "a", "type": "uint256"}], "deepNest": [{"name": "v", "type": "uint256"}],
+          "balPay": [], "tern": [{"name": "a", "type": "uint256"}], "ternDiv": [{"name": "a", "type": "uint256"}],
+          "asg": [{"name": "a", "type": "uint256"}], "asgClash": [{"name": "a", "type": "uint256"}], "preInc": [],
+          "postInc": [{"name": "s", "type": "address"}, {"name": "n", "type": "uint256"}], "ecast": [{"name": "k", "type": "uint8"}],
+          "bEq": [{"name": "r", "type": "bytes32"}], "bCast": [{"name": "x", "type": "uint256"}, {"name": "h", "type": "bytes32"}],
+          "bTrunc": [{"name": "h", "type": "bytes32"}], "bPad": [{"name": "a", "type": "bytes16"}, {"name": "h", "type": "bytes32"}],
+          "tup1": [{"name": "t", "type": "uint256"}], "tup2": [{"name": "t", "type": "uint256"}]}
 
 
 def b0_of(fn):
@@ -244,11 +329,81 @@ def main():
     ws = whys(body)
     check("dynLen: p.length(동적 bytes) — 사유 dynamic_length(not_slot 아님)", "dynamic_length" in ws and "not_slot" not in ws, ws)
     _s, _st, body, _w, _a = b0_of("en")
-    ws = whys(body)
-    check("en: enum 칸 st — z3 가 다루지 않는 종류의 사유 z3_kind_enum(not_slot 아님)", "z3_kind_enum" in ws and "not_slot" not in ws, ws)
+    ws, iq = whys(body), body.get("iqdebug") or {}
+    check("en: enum 칸 st 는 z3 변수(순번 0..n−1) — st == S.B 를 맞춰 st = B, 사유 없음",
+          iq.get("st") == {"t": "enum", "v": "B"} and not ws, (iq.get("st"), ws, (body.get("base_point") or {}).get("z3")))
     _s, _st, body, _w, _a = b0_of("bal")
-    ws = whys(body)
-    check("bal: address(this).balance(문맥 전역 칸) — 사유 z3_kind_globalvar(not_slot 아님)", "z3_kind_globalvar" in ws and "not_slot" not in ws, ws)
+    ws, iq = whys(body), body.get("iqdebug") or {}
+    b_, a_ = iq.get("address(this).balance") or {}, iq.get("a") or {}
+    check("bal: 대상 잔고 B 는 z3 변수 — B ≥ a 를 맞춤, context 에도 같은 B, 사유 없음",
+          b_.get("t") == "interval" and a_.get("t") == "interval" and int(b_["lo"]) >= int(a_["lo"]) and not ws
+          and (body.get("context") or {}).get("address(this).balance") == int(b_["lo"]), (b_, a_, ws, body.get("context")))
+    _s, _st, body, _w, _a = b0_of("balPay")
+    iq, ctx = body.get("iqdebug") or {}, body.get("context") or {}
+    z = (body.get("base_point") or {}).get("z3") or {}
+    B, V = ctx.get("address(this).balance"), body.get("value")
+    check("balPay: payable — 곁조건 B ≥ msg.value(C7) 를 늘 지킴: msg.value > 100 을 받고 B < 50 은 함께 못 맞춰 unsat 로 남음",
+          isinstance(B, int) and isinstance(V, int) and V > 100 and B >= V and z.get("status") == "partial" and not whys(body), (B, V, z))
+
+    def ival(body, k):
+        v = (body.get("iqdebug") or {}).get(k) or {}
+        return int(v["lo"]) if v.get("t") == "interval" and v.get("lo") == v.get("hi") else None
+
+    _s, _st, body, _w, _a = b0_of("tern")
+    a = ival(body, "a")
+    check("tern: 삼항 (a > 5 ? a : 10) > 7 — 값이 규칙을 맞춤, 사유 ternary 없음",
+          a is not None and ((a if a > 5 else 10) > 7) and "ternary" not in whys(body), (a, whys(body), (body.get("base_point") or {}).get("z3")))
+    _s, _st, body, _w, _a = b0_of("ternDiv")
+    a = ival(body, "a")
+    check("ternDiv: (a > 0 ? 100 / a : 0) > 3 — 고른 쪽만 계산(나눗셈 곁조건은 a > 0 일 때만) → 1 ≤ a ≤ 33",
+          a is not None and 1 <= a <= 33 and not whys(body), (a, whys(body)))
+    _s, _st, body, _w, _a = b0_of("asg")
+    a = ival(body, "a")
+    check("asg: (x = a + 1) > 10 — 대입식 값 = a + 1 → a ≥ 10, 사유 없음", a is not None and a + 1 > 10 and not whys(body), (a, whys(body)))
+    _s, _st, body, _w, _a = b0_of("asgClash")
+    check("asgClash: (x = a) > 0 && x < 5 — 대상 x 를 같은 식이 또 읽음(읽기 순서) → 번역하지 않고 사유 assign_in_expr",
+          "assign_in_expr" in whys(body), whys(body))
+    _s, _st, body, _w, _a = b0_of("preInc")
+    c = ival(body, "cnt")
+    check("preInc: ++cnt > 3 — 앞 증감 값 = cnt + 1 → cnt ≥ 3, 사유 없음", c is not None and c + 1 > 3 and not whys(body), (c, whys(body)))
+    _s, _st, body, _w, _a = b0_of("postInc")
+    iq = body.get("iqdebug") or {}
+    nk = [k for k in iq if k.startswith("nonces[")]
+    nv = ival(body, nk[0]) if len(nk) == 1 else None
+    check("postInc: n == nonces[s]++ — 뒤 증감 값 = 읽은 값 → n = nonces[s], 사유 side_effect 없음",
+          nv is not None and ival(body, "n") == nv and not whys(body), (nk, nv, ival(body, "n"), whys(body)))
+    _s, _st, body, _w, _a = b0_of("ecast")
+    z = (body.get("base_point") or {}).get("z3") or {}
+    check("ecast: S(k) == S.B — enum 형변환을 옮김(사유 cast:enum 없음, 순번 곁조건 0 ≤ k < 2); k 는 enum 형변환 칸이라 0 으로 묶여(I-104 (다)) unsat 로 남음",
+          "cast:enum" not in whys(body) and not whys(body) and z.get("status") == "partial", (whys(body), z))
+    _s, _st, body, _w, _a = b0_of("bEq")
+    iq = body.get("iqdebug") or {}
+    r_, t_ = iq.get("r") or {}, iq.get("root") or {}
+    check("bEq: bytes32 칸 둘 r == root — 8N 비트 변수, 같은 hex(64 자리)로 맞춤, 사유 z3_kind_bytes 없음",
+          r_.get("t") == "bytes" and t_.get("t") == "bytes" and r_.get("hex") == t_.get("hex") and len(r_["hex"]) == 66 and not whys(body),
+          (r_, t_, whys(body)))
+    _s, _st, body, _w, _a = b0_of("bCast")
+    iq = body.get("iqdebug") or {}
+    x, h = ival(body, "x"), (iq.get("h") or {}).get("hex")
+    check("bCast: bytes32(x) == h — uint256 ↔ bytes32 같은 비트, 사유 없음", x is not None and h is not None and int(h, 16) == x and not whys(body),
+          (x, h, whys(body)))
+    _s, _st, body, _w, _a = b0_of("bTrunc")
+    h = ((body.get("iqdebug") or {}).get("h") or {}).get("hex")
+    check("bTrunc: bytes16(h) == bytes16(uint128(5)) — 높은 쪽 16 바이트 = 5, 사유 cast:bytes16 없음",
+          h is not None and (int(h, 16) >> 128) == 5 and not whys(body), (h, whys(body)))
+    _s, _st, body, _w, _a = b0_of("bPad")
+    iq = body.get("iqdebug") or {}
+    a16, h = (iq.get("a") or {}).get("hex"), (iq.get("h") or {}).get("hex")
+    check("bPad: bytes32(a) == h(a 는 bytes16) — 오른쪽 0 채움: h = a << 128, a 는 32 자리 hex",
+          a16 is not None and h is not None and len(a16) == 34 and int(h, 16) == int(a16, 16) << 128 and not whys(body), (a16, h, whys(body)))
+    _s, _st, body, _w, _a = b0_of("tup1")
+    t = ival(body, "t")
+    check("tup1: (uint256 r, ) = gv(t) — r 은 반환 튜플의 첫 원소 t * 2(예전엔 튜플 전체) → t * 2 > 10, 사유 없음",
+          t is not None and t * 2 > 10 and not whys(body), (t, whys(body)))
+    _s, _st, body, _w, _a = b0_of("tup2")
+    t = ival(body, "t")
+    check("tup2: (uint256 r, uint256 q) = gv(t) — q 는 둘째 원소 t + 1 → t + 1 > 20, 사유 없음(예전 local_no_init)",
+          t is not None and t + 1 > 20 and not whys(body), (t, whys(body)))
 
     _s, _st, body, _w, _a = b0_of("selfRe")
     ws = whys(body)

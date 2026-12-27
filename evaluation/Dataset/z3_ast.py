@@ -117,6 +117,7 @@ class Tr:
         self.concrete = concrete or (lambda k: k)
         self.zero_roots = zero_roots or set()   # (I-116) 기본값 0 으로 볼 수 있는 상태 변수 이름(zero_roots(b))
         self.types = {}                  # 칸 키 → AST 타입 문자열(정적 집계가 칸 집합 없이 변수 종류를 정할 때 쓴다)
+        self._top = None                 # (B-2026-12-15-532) 지금 번역하는 검사 식(산술 자리는 두 피연산자) — 식 안 쓰기의 읽기 순서 판정(_order_clash)
 
     def tree(self, n, sub, snap, written, whys, depth=0):
         d = self._tree(n, sub, snap, written, whys, depth)
@@ -205,13 +206,22 @@ class Tr:
                     return {"t": "cast", "type": ts, "a": a}
                 if ts.startswith("address") or ts.startswith("contract ") or ts.startswith("type(contract "):
                     return {"t": "cast", "type": "address", "a": a}
-                if self.typed and ts.startswith("enum "):
+                if ts.startswith("enum "):
                     # (B-2026-12-15-361, 설계 §3-6 "cast 의 타입 글", DESIGN_GAP A4) 정수 → enum: 범위 밖이면 되돌림(Panic 0x21) — 멤버 수를 단다.
-                    #   외부 반환 행(typed)에서만. z3 단계는 예전처럼 opaque(cast:enum).
+                    #   (B-2026-12-15-532, 사용자 결정 '라·다-작음') z3 단계도 같은 마디 — StrictPlan.term 이 값 = 순번, 곁조건 0 ≤ a < 멤버 수로 옮긴다
+                    #   (예전 z3 단계는 opaque cast:enum)
                     sz = _enum_size(w, n.get("expression") or {})
                     if sz is None:
                         return op("enum_size_unknown")
                     return {"t": "cast", "type": ts, "a": a, "enum_size": sz}
+                mb = re.fullmatch(r"bytes(\d+)", ts)
+                if mb and not self.typed:
+                    # (B-532) bytesN ← bytesM(작으면 오른쪽 0 채움 = 왼쪽으로 8(N−M) 비트, 크면 높은 쪽 N 바이트 = 오른쪽으로 버림)·uint(8N)(같은 비트).
+                    #   Solidity 0.8 은 uint ↔ bytesN 을 같은 크기끼리만 허락한다. 외부 반환 행(typed)은 예전대로 opaque
+                    fs = _type_string(args[0])
+                    fb, ib = re.fullmatch(r"bytes(\d+)", fs), _int_bits(fs)
+                    if fb or (ib and not ib[0] and ib[1] == 8 * int(mb.group(1))):
+                        return {"t": "cast", "type": ts, "a": a, "from": fs}
                 return op("cast:%s" % ts.split(" ")[0])
             if kind not in (None, "functionCall"):
                 return op("call_kind:%s" % kind)
@@ -237,6 +247,10 @@ class Tr:
                 return {"t": "not", "a": self.tree(n.get("subExpression"), sub, snap, written, whys, depth + 1)}
             if o == "~" and self.typed:                               # (B-2026-12-15-361) 외부 반환 행만 — z3 단계는 예전처럼 opaque
                 return {"t": "bnot", "a": self.tree(n.get("subExpression"), sub, snap, written, whys, depth + 1)}
+            if o in ("++", "--") and not self.typed and not self._order_clash(n, n.get("subExpression")):
+                # (B-532) 식 안 증감: 값 = 앞(prefix)은 바뀐 값, 뒤(postfix)는 읽은 값 · 곁조건 = checked 증감이 되돌리지 않음(타입 최대·0)
+                return {"t": "incdec", "op": o, "prefix": bool(n.get("prefix")), "bits": list(_int_bits(_type_string(n)) or (False, 256)),
+                        "a": self.tree(n.get("subExpression"), sub, snap, written, whys, depth + 1)}
             return op("side_effect:%s" % o)
         if t == "BinaryOperation":
             o = n.get("operator")
@@ -248,16 +262,51 @@ class Tr:
                         "r": self.tree(n.get("rightExpression"), sub, snap, written, whys, depth + 1)}
             return op("bitop:%s" % o)
         if t == "Conditional":
-            if self.typed:                                            # (B-2026-12-15-361) 외부 반환 행만 — z3 단계는 예전처럼 opaque
-                return {"t": "cond", "c": self.tree(n.get("condition"), sub, snap, written, whys, depth + 1),
-                        "a": self.tree(n.get("trueExpression"), sub, snap, written, whys, depth + 1),
-                        "b": self.tree(n.get("falseExpression"), sub, snap, written, whys, depth + 1)}
-            return op("ternary")
+            # (B-2026-12-15-361) 외부 반환 행 — (B-2026-12-15-532) z3 단계도 같은 마디(StrictPlan.term: If, 고르지 않은 쪽 곁조건은 그쪽을 고를 때만).
+            #   예전 z3 단계의 사유 ternary 는 이제 조건·갈래 가운데 번역되지 않는 쪽의 사유로 옮겨 간다
+            return {"t": "cond", "c": self.tree(n.get("condition"), sub, snap, written, whys, depth + 1),
+                    "a": self.tree(n.get("trueExpression"), sub, snap, written, whys, depth + 1),
+                    "b": self.tree(n.get("falseExpression"), sub, snap, written, whys, depth + 1)}
         if t == "Assignment":
+            o = n.get("operator")
+            if not self.typed and o in ("=", "+=", "-=", "*=", "/=", "%=") and not self._order_clash(n, n.get("leftHandSide")):
+                # (B-532) 대입식의 값 = 대입한 값(`=` 는 오른쪽, `op=` 는 왼쪽 op 오른쪽 — checked 곁조건은 bin 과 같다).
+                #   같은 검사 식이 대상을 다른 자리에서도 읽으면 읽기 순서(D2-35·D2-40·I53–I58)에 매이므로 opaque 그대로(_order_clash)
+                r = self.tree(n.get("rightHandSide"), sub, snap, written, whys, depth + 1)
+                if o == "=":
+                    return r
+                return {"t": "bin", "op": o[0], "l": self.tree(n.get("leftHandSide"), sub, snap, written, whys, depth + 1), "r": r}
             return op("assign_in_expr")
         if t == "Literal":
             return op("literal:%s" % n.get("kind"))
         return op("node:%s" % t)
+
+    def _order_clash(self, n, target):
+        """(B-2026-12-15-532) 식 안 쓰기 n(대입·++·--)의 대상 target 이 지금 번역하는 검사 식(self._top)의 다른 자리에서도 읽히는가 —
+        그러면 값이 읽기 순서에 매여(D2-35·D2-40·I53–I58) 이 번역(대상은 진입 값으로 읽음)과 어긋날 수 있으므로 번역하지 않는다.
+        대상이 이름 식이 아니면 겹침으로 본다. n 이 검사 식 밖(별칭으로 닿은 앞 문장의 대입)이면 그 쓰기는 이미 끝났으므로 겹침이 아니다.
+        같은 뿌리 이름(`a[i]` 와 `a[j]`)도 같은 칸일 수 있어 겹침으로 본다."""
+        raw = _raw_of(target)
+        if raw is None:
+            return True
+        top = self._top
+        if top is None or not _contains(top, n):
+            return False
+        root = _root(raw)
+        st = [top]
+        while st:
+            x = st.pop()
+            if isinstance(x, dict):
+                if x is target:
+                    continue
+                if x.get("nodeType") in ("Identifier", "MemberAccess", "IndexAccess"):
+                    rx = _raw_of(x)
+                    if rx is not None and _root(rx) == root:
+                        return True
+                st.extend(v for v in x.values() if isinstance(v, (dict, list)))
+            elif isinstance(x, list):
+                st.extend(x)
+        return False
 
     def _alias_target(self, n, sub, snap):
         """(B-516 (나)) ast_conds 도우미와 같은 길 — 지역 값 별칭(_local_alias_target) 또는 struct 생성식·필드 별칭 투영(_member_target)의 (식, 치환) | None.
@@ -332,6 +381,20 @@ class Tr:
         else:
             return r
         return {**r, "zero": z, "zroot": root}
+
+
+def _contains(e, n):
+    """(B-532) 식 e 안에 마디 n(같은 객체)이 있는가."""
+    st = [e]
+    while st:
+        x = st.pop()
+        if x is n:
+            return True
+        if isinstance(x, dict):
+            st.extend(v for v in x.values() if isinstance(v, (dict, list)))
+        elif isinstance(x, list):
+            st.extend(x)
+    return False
 
 
 _STATIC = re.compile(r"\[\d+\]( storage.*)?$")
@@ -448,6 +511,89 @@ class StrictPlan(ZP.Z3Plan):
             return z3.And(l, r) if (t["op"] == "&&") == want else z3.Or(l, r)
         return super().formula(t, want)
 
+    # ── (B-2026-12-15-532, 사용자 결정 '라·다-작음') z3_plan(27-10 도 씀)은 그대로 두고 여기서만 받는 항 ──
+    def exact(self, t):
+        """bool 식 → (z3 Bool, 곁조건) — 충분 조건이 아니라 값 그대로(삼항의 조건은 양쪽 갈래를 고르므로 값이 정확해야 한다).
+        `&&`·`||` 오른쪽의 곁조건은 오른쪽을 계산할 때만(단락)."""
+        k = t.get("t")
+        if k == "not":
+            e, s_ = self.exact(t["a"])
+            return z3.Not(e), s_
+        if k == "bin" and t["op"] in ("&&", "||"):
+            l, sl = self.exact(t["l"])
+            r, sr = self.exact(t["r"])
+            if t["op"] == "&&":
+                return z3.And(l, r), sl + ([z3.Implies(l, z3.And(*sr))] if sr else [])
+            return z3.Or(l, r), sl + ([z3.Implies(z3.Not(l), z3.And(*sr))] if sr else [])
+        if k == "bin" and t["op"] in ZP._CMP:
+            a, ka, sa = self.term(t["l"])
+            b, kb, sb = self.term(t["r"])
+            if ka != kb or (ka in ("bool", "addr") and t["op"] not in ("==", "!=")):
+                raise ZP._No
+            return {"==": a == b, "!=": a != b, "<": a < b, "<=": a <= b, ">": a > b, ">=": a >= b}[t["op"]], sa + sb
+        v, kv, sv = self.term(t)
+        if kv != "bool":
+            raise ZP._No
+        return v, sv
+
+    def _branch(self, t):
+        if t.get("t") == "not" or (t.get("t") == "bin" and (t["op"] in ("&&", "||") or t["op"] in ZP._CMP)):
+            e, s_ = self.exact(t)
+            return e, "bool", s_
+        return self.term(t)
+
+    def term(self, t):
+        k = t.get("t")
+        if k == "cond":
+            # 삼항 = If(c, a, b) — 고르지 않은 쪽은 계산하지 않으므로 그쪽 곁조건은 그 쪽을 고를 때만
+            cx, sc = self.exact(t["c"])
+            a, ka, sa = self._branch(t["a"])
+            b, kb, sb = self._branch(t["b"])
+            if ka != kb:
+                raise ZP._No
+            side = list(sc) + ([z3.Implies(cx, z3.And(*sa))] if sa else []) + ([z3.Implies(z3.Not(cx), z3.And(*sb))] if sb else [])
+            return z3.If(cx, a, b), ka, side
+        if k == "incdec":
+            a, ka, sa = self.term(t["a"])
+            signed, nb = t.get("bits") or (False, 256)
+            if ka != "int" or signed:
+                raise ZP._No
+            if t["op"] == "++":
+                return (a + 1 if t["prefix"] else a), "int", sa + [a + 1 <= (1 << nb) - 1]
+            return (a - 1 if t["prefix"] else a), "int", sa + [a - 1 >= 0]
+        if k == "cast" and str(t.get("type", "")).startswith("enum "):
+            a, ka, sa = self.term(t["a"])
+            if ka != "int" or not t.get("enum_size"):
+                raise ZP._No
+            return a, "int", sa + [a >= 0, a < int(t["enum_size"])]          # 순번 n 이상 → Panic 0x21
+        m = re.fullmatch(r"bytes(\d+)", str(t.get("type", ""))) if k == "cast" else None
+        if m and t.get("from"):
+            a, ka, sa = self.term(t["a"])
+            if ka != "int":
+                raise ZP._No
+            fb = re.fullmatch(r"bytes(\d+)", t["from"])
+            if fb is None:
+                return a, "int", sa                                            # uint(8N) → bytesN: 같은 비트
+            nt, nf = int(m.group(1)), int(fb.group(1))
+            if nt >= nf:
+                return a * (1 << (8 * (nt - nf))), "int", sa                   # 오른쪽 0 채움
+            return a / (1 << (8 * (nf - nt))), "int", sa + [a >= 0]            # 높은 쪽 nt 바이트
+        return super().term(t)
+
+    def _domain(self):
+        out = super()._domain()
+        for k, v in sorted(self.vars.items()):
+            x = self.z[k]
+            if v.get("kind") == "int" and "lo" in v:
+                out += [x >= v["lo"], x <= v["hi"]]                             # enum 순번 0..n−1
+            g = v.get("ge")
+            if g is not None:                                                   # 대상 잔고 ≥ msg.value(실행 중 잔고에 이미 들어 있다, C7)
+                if g in self.z:
+                    out.append(x >= self.z[g])
+                elif isinstance(self.fixed.get(g), int):
+                    out.append(x >= self.fixed[g])
+        return out
+
 
 def _has_opaque(t):
     if isinstance(t, dict):
@@ -465,8 +611,12 @@ def _arith_tree(a, tr):
     if signed:
         return None, "signed"
     mx = (1 << nb) - 1
-    l = tr.tree(a["l"], a["subst"], a["snap"], a["written"], whys)
-    r = tr.tree(a["r"], a["subst"], a["snap"], a["written"], whys) if a["r"] is not None else _lit(1)
+    tr._top = {"l": a["l"], "r": a["r"]}                                # (B-532) 읽기 순서 판정의 꼭대기 = 이 자리의 두 피연산자
+    try:
+        l = tr.tree(a["l"], a["subst"], a["snap"], a["written"], whys)
+        r = tr.tree(a["r"], a["subst"], a["snap"], a["written"], whys) if a["r"] is not None else _lit(1)
+    finally:
+        tr._top = None
     if _has_opaque(l) or _has_opaque(r):
         return None, "unresolved"
     o = a["op"]
@@ -500,8 +650,12 @@ def soft_list(walk, tr):
         if want is None:
             continue                                                  # plain if·반복 조건은 검사가 아니다
         whys = []
-        with _at(walk, ch["snap"]):
-            t = tr.tree(ch["cond"], ch["subst"], ch["snap"], ch["written"], whys)
+        tr._top = ch["cond"]                                                 # (B-532) 읽기 순서 판정의 꼭대기
+        try:
+            with _at(walk, ch["snap"]):
+                t = tr.tree(ch["cond"], ch["subst"], ch["snap"], ch["written"], whys)
+        finally:
+            tr._top = None
         # 같은 자리라도 호출 지점(치환)이 다르면 다른 제약. (I-116) 묶기는 0 대안을 적용한 뒤의 트리로 — 번역되는 식이 같으면 하나
         key = ("c", ch["where"]["src"], want, json.dumps(zero_logic(t)[0], sort_keys=True))
         if key in seen:
@@ -641,16 +795,27 @@ def run(b, walk, pinned, int_range):
         fixed[str(cont).replace(" ", "") + ".length"] = max(fixed.get(str(cont).replace(" ", "") + ".length", 0), int(n))
     vars_ = {}
     for k, s in slots.items():
-        if k in fixed or s.kind == "GlobalVar" and not (k == "msg.value" and payable):
+        # (B-2026-12-15-532, 라) 대상 잔고 address(this).balance 도 변수 — 하네스가 케이스 context 값 B 를 두고 호출 전 잔고를 B − msg.value 로 놓는다
+        #   (harness case_v2 머리말, DECISIONS C7 · make_cases context 27-40 (사)) · 곁조건 B ≥ msg.value(아니면 H2 target_balance_below_value)
+        if k in fixed or s.kind == "GlobalVar" and not (k == "msg.value" and payable) and k != "address(this).balance":
             continue
         v = b.env.get(k)
         if s.valueKind == "interval" and isinstance(v, int) and not isinstance(v, bool):
             lo, hi = int_range(s)
             vars_[k] = {"kind": "int", "signed": lo < 0, "bits": (hi - lo + 1).bit_length() - 1, "pref": v}
+            if k == "address(this).balance":
+                vars_[k]["ge"] = "msg.value"
         elif s.valueKind == "bool" and isinstance(v, bool):
             vars_[k] = {"kind": "bool", "pref": v}
         elif s.valueKind == "address" and isinstance(v, str) and v in b.addresses:
             vars_[k] = {"kind": "addr", "pref": b.addresses[v]["id"]}
+        elif s.valueKind == "enum" and isinstance(v, str) and v in (s.enumMembers or []):
+            # (B-532, 라) enum = 선언 차례 순번 0..n−1(케이스 값은 멤버 이름 — 되돌릴 때 이름으로)
+            ms = list(s.enumMembers)
+            vars_[k] = {"kind": "int", "signed": False, "bits": 256, "lo": 0, "hi": len(ms) - 1, "pref": ms.index(v), "enum": ms}
+        elif s.valueKind == "bytes" and s.bits and isinstance(v, str) and re.fullmatch(r"0x[0-9a-fA-F]+", v) and len(v) - 2 == s.bits // 4:
+            # (B-532, 라) bytesN = 8N 비트 부호 없는 정수(hex 글은 왼쪽 정렬 — 글 그대로 읽은 값)
+            vars_[k] = {"kind": "int", "signed": False, "bits": s.bits, "pref": int(v, 16), "bytes": s.bits // 8}
     _pin_vals = {k: b.env.get(k) for k in pinned}
     def _slot_why(k):
         s_ = slots.get(k)
@@ -676,7 +841,13 @@ def run(b, walk, pinned, int_range):
     res = {}
     for k in sorted(out):
         val, v = out[k], vars_[k]
-        if v["kind"] == "int":
+        if v["kind"] == "int" and "enum" in v:                         # (B-532) 순번 → 멤버 이름
+            frm, val = v["enum"][v["pref"]], v["enum"][val]
+            res[k] = (val, {"t": "enum", "v": val})
+        elif v["kind"] == "int" and "bytes" in v:                      # (B-532) 값 → 왼쪽 정렬 hex 글(2N 자리)
+            frm, val = b.env.get(k), "0x%0*x" % (2 * v["bytes"], val)
+            res[k] = (val, {"t": "bytes", "hex": val})
+        elif v["kind"] == "int":
             res[k] = (val, {"t": "interval", "lo": str(val), "hi": str(val)})
             frm = v["pref"]
         elif v["kind"] == "bool":

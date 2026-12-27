@@ -5,7 +5,7 @@ baseline 은 생성기 Walk 와 **독립된** AST 경로로 센다. 아래 "생�
 
 공통 사항은 다음과 같다.
 - **AST**: solc compact JSON(`--ast-compact-json`)이다. "폐포" 는 타깃 함수에서 내부·라이브러리·using-for 호출로 닿는 함수(와 modifier) 본문이다.
-  - 라이브러리 함수는 visibility 와 무관하게(public·external 포함) 본문을 따라간다. 가상 함수는 타깃 선형화에서 가장 파생된 구현으로, `super.f()` 는 현재 컨트랙트 다음 기반부터 푼다. `this.f()`·인터페이스 호출은 따라가지 않는다. 생성기 대응: `ast_conds._callee`(165–199, 라이브러리 갈래 175–177·188–192 에 visibility 검사 없음)·`_most_derived`(152)·`_descend`(453). (2026-12-13 명시, LOG_impl I-92)
+  - 라이브러리 함수는 visibility 와 무관하게(public·external 포함) 본문을 따라간다. 가상 함수는 타깃 선형화에서 가장 파생된 구현으로, `super.f()` 는 현재 컨트랙트 다음 기반부터 푼다. `this.f()`·인터페이스 호출은 따라가지 않는다. 생성기 대응: `ast_conds._callee`(라이브러리 갈래에 visibility 검사 없음)·`_most_derived`·`_descend`. (2026-12-13 명시, LOG_impl I-92)
 - **깊이**: 생성기는 비교·읽기를 깊이 3, 외부 호출 기록을 깊이 6 까지 따라간다(`ast_conds.MAX_DEPTH`·`EXT_DEPTH`). baseline 은 깊이 제한을 따로 정하고, 결과 파일에 깊이별 수를 남기면 대조하기 쉽다.
 - **"결과를 쓴다"**: 호출 노드의 부모가 `ExpressionStatement` 가 아니라는 뜻이다. 즉 `x = f()`, `require(f())`, `if (f())`, 인자 안 등이다.
 - **"검사"**: `require`·`assert` 호출의 첫 인자, 그리고 몸통이 revert(문·`revert()` 호출)나 return 인 `if` 의 조건이다. 진리 쪽은 다음과 같다.
@@ -29,8 +29,8 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 그 밖에는 "갈래 getter 가드" 다. if·반복·여러 return·다른 내부 호출 문장 등이 있는 경우다.
 
 **생성기 대응**
-- `ast_conds._straight_getter`(19)와 `_descend`(453)가 `_call_straight` 를 기록한다.
-- `base_point._expand`(271)와 `_flat`(288)이 반환식으로 바꾼다. 반환식이 지역 변수(`return owner`)면 그 초기화식(`_val_alias`)을 쓴다. 깊이는 4 다.
+- `ast_conds._straight_getter`와 `_descend`가 `_call_straight` 를 기록한다.
+- `base_point._expand`와 `_flat`이 반환식으로 바꾼다. 반환식이 지역 변수(`return owner`)면 그 초기화식(`_val_alias`)을 쓴다. 깊이는 4 다.
 
 **경계 사례**
 - 반환식이 다시 직선 getter 를 부르면 이어서 펼친다(깊이 4 까지).
@@ -48,8 +48,8 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 예: `sc[l.e]`. 초기화식이 타깃 진입 이름(파라미터·상태변수·msg.*)으로만 이루어지면 "풀 수 있음", 아니면 "풀 수 없음" 이다.
 
 **생성기 대응**
-- `ast_conds._note_index`(282)가 `_render_alias`(434)로 `key_resolved` 를 기록한다. 필드 별칭을 끊는 곳은 `_invalidate_local`(405)이다.
-- `make_cases.Builder._resolved_key`(596)와 mapping·requiresIndex 갈래가 쓴다.
+- `ast_conds._note_index`가 `_render_alias`로 `key_resolved` 를 기록한다. 필드 별칭을 끊는 곳은 `_invalidate_local`이다.
+- `make_cases.Builder._resolved_key`와 mapping·requiresIndex 갈래가 쓴다.
 
 **경계 사례**
 - 그 지역 변수의 뿌리(또는 초기화식이 읽는 뿌리)를 접근 **전에** 이 함수에서 쓰면, 진입 값 키가 아니라서 풀지 않는다.
@@ -72,7 +72,7 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 - `!=` 가 거짓인 경우(if-revert 의 `msg.sender != owner`).
 
 **생성기 대응**
-- `base_point.plan` 224행: 상수면 sender 를 그 주소로 정한다.
+- `base_point.plan`: 상수면 sender 를 그 주소로 정한다.
 - immutable·일반 상태변수는 `_addr_pair` 가 그 칸을 sender 와 같게 둔다(칸이 있을 때).
 
 **경계 사례**
@@ -87,7 +87,7 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 
 동적 `bytes`·`string` 의 `.length` 는 따로 센다. 생성기 입력 형식이 없어 M4 대상이 아니다(`dynamic_bytes`).
 
-**생성기 대응**: `base_point.plan` 181행. 통과 쪽 경계 바로 옆 원소 수를 고르고, 상한 8 을 넘으면 `length_capped` 다.
+**생성기 대응**: `base_point.plan`. 통과 쪽 경계 바로 옆 원소 수를 고르고, 상한 8 을 넘으면 `length_capped` 다.
 
 **경계 사례**
 - 원하는 길이가 8 을 넘는 경우(`> 10` 등)를 따로 센다.
@@ -98,7 +98,7 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 
 **판정**: 검사 원자가 `A.length == B.length`(통과 쪽에서 같음 요구)이고, A·B 모두 동적 배열(M4 와 같은 범위)이다. `&&` 로 여러 쌍이 묶인 경우(`a.length == b.length && a.length == c.length`)는 원자마다 센다. 묶음 크기(연결된 배열 수)를 남긴다.
 
-**생성기 대응**: `base_point.plan` 130행. union-find 로 묶고, M4 의 길이를 묶음 전체에 적용한다.
+**생성기 대응**: `base_point.plan`. union-find 로 묶고, M4 의 길이를 묶음 전체에 적용한다.
 
 **경계 사례**
 - 묶음 안의 배열 하나에만 M4 가 걸리는 경우(propose: `targets.length != 0`)가 대표적이다.
@@ -116,7 +116,7 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
   - 예: `(bool ok, ) = to.call{value: 1}("")`.
   - `Address.functionCall` 같은 라이브러리 래퍼 안의 저수준 호출도 폐포에 들어오면 센다.
 
-**생성기 대응**: `ast_conds._note_external`(538, nonview_return)과 `_note_lowlevel`(472, lowlevel_result). 빈칸 사유 문구는 `make_cases` 543행에 있다.
+**생성기 대응**: `ast_conds._note_external`(nonview_return)과 `_note_lowlevel`(lowlevel_result). 빈칸 사유 문구는 `make_cases` 의 빈칸 사유 표(`_why`)와 `UNFILLED_CODES` 에 있다.
 
 **경계 사례**
 - 결과를 버리는 호출(`token.transfer(to, v);`)은 (a) 가 아니다. 반환값을 읽지 않기 때문이다.
@@ -159,12 +159,12 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 **판정**: 폐포 안 `InlineAssembly` 의 `YulFunctionCall` 이름으로 나눈다.
 - **전역값**(GlobalVar 칸이 생기는 것):
   - `chainid`, `timestamp`, `number`, `origin`, `gasprice`, `coinbase`, `difficulty`, `prevrandao`, `gaslimit`, `basefee`, `callvalue`
-  - 생성기가 쓰는 정본은 엔진 `YulEval._ENV_GLOBALS` 표이고, 판정 함수는 `engine_api.yul_builtin_kind`(1520)다.
-- **입력 밖 값**(`yul_world_read`): `extcodesize`, `extcodehash`, `balance`, `returndatasize`, `blockhash`, `gas` 다(`ast_conds.YUL_WORLD`, 39행).
+  - 생성기가 쓰는 정본은 엔진 `YulEval._ENV_GLOBALS` 표이고, 판정 함수는 `engine_api.yul_builtin_kind`다.
+- **입력 밖 값**(`yul_world_read`): `extcodesize`, `extcodehash`, `balance`, `returndatasize`, `blockhash`, `gas` 다(`ast_conds.YUL_WORLD`).
 - **internal 대상의 calldata 직접 읽기**(`calldata_read`, 27-62, d2-b.14): 대상이 internal·private 일 때만 `calldataload`, `calldatasize`(`ast_conds.CALLDATA_READ`)와 `msg.sig` 를 센다. 같은 실행 맥락만 — `this.f()` 본문은 빼고, external·public 대상은 세지 않는다. `calldatacopy` 는 엔진 명시적 미지원이라 여기 들지 않는다.
 - **⊤ 이지만 이어지지 않는 것**: `caller`, `address`, `selfbalance` 다(KNOWN_ISSUES I42).
 - **해석 불가 kind**(정적 unsupported): 엔진이 있어야 정확하다. baseline 은 "엔진 필요" 로 둔다.
-  - 참고용 AST 근사는 `ast_conds._note_yul`(500)이다.
+  - 참고용 AST 근사는 `ast_conds._note_yul`이다.
   - 근사로 세는 것: `if`·`for`·`switch`·Yul 함수 정의·`leave`/`break`/`continue` 는 control, `.slot`/`.offset` 은 대입·읽기 모두 pointer(읽기 `p := s.slot` 도 — 2026-12-12 LOG_impl I-68, `_note_yul` 561; 2026-12-13 문구 정정 I-92), `mstore`·`sload` 등 메모리·저장소 builtin 은 state_op, `return`·`revert`·`stop` 등은 terminate.
 
 **경계 사례**
@@ -191,7 +191,7 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 **판정**: 함수의 `stateMutability == "payable"` 이다. 그중 검사 원자에 `msg.value`(또는 Yul `callvalue()`)가 상수나 칸과 비교로 나오는 것을 따로 센다.
 
 **생성기 대응**: `base_point.plan`.
-- 비-payable 의 msg.value 비교는 `msg_value_not_payable`(222)이다.
+- 비-payable 의 msg.value 비교는 `msg_value_not_payable`이다.
 - payable 직접 검사는 기준점이 `context["msg.value"]` 를 정한다.
 
 **경계 사례**
@@ -203,6 +203,6 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 
 ### 엔진이 있어야 정확한 것 (baseline: "엔진 필요" 표시)
 
-- Yul 해석 불가 kind(M8 마지막 항목): 엔진 footprint 의 미지원 표식으로 정한다(`EngineSession.yul_static()`, 4927).
+- Yul 해석 불가 kind(M8 마지막 항목): 엔진 footprint 의 미지원 표식으로 정한다(`EngineSession.yul_static()`).
 - 옮길 수 없는 키(지역 index·반복 index 를 거친 storage 접근이 전체 칸으로 남는지)와 진입 시점 동등 키로 풀리는지: 엔진 칸 도출이다. M2 의 "풀 수 있음" 판정도 엔진 `entryKey` 가 먼저 풀 수 있다.
 - library storage 파라미터 바인딩(F0 기록 `requires_storage_binding` 으로는 셀 수 있음).
