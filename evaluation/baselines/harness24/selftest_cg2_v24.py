@@ -27,6 +27,22 @@ interface IR {
     function get(uint256 k) external view returns (address);
 }
 
+interface IL {
+    function nums() external view returns (uint256[] memory);
+    function three() external view returns (uint256[] memory a, uint256[] memory b, string[] memory c);
+    function w() external view returns (uint256);
+}
+
+interface IA1 {
+    struct R { bool h; bool s; uint96 v; }
+    function rec(uint256 k) external view returns (R memory);
+}
+
+interface IA2 {
+    struct R { bool h; uint8 s; uint96 v; }
+    function rec(uint256 k) external view returns (R memory);
+}
+
 contract W {
     uint256 public out;
 
@@ -76,6 +92,40 @@ contract W {
         out = v;
         return v;
     }
+
+    function f9(IL t) external returns (uint256 s) {
+        uint256[] memory xs = t.nums();
+        for (uint256 i = 0; i < xs.length; i++) {
+            s += xs[i];
+        }
+        s = s * 10 + xs.length;
+        out = s;
+    }
+
+    function f10(IL t) external returns (uint256 r) {
+        (uint256[] memory a, uint256[] memory b, string[] memory c) = t.three();
+        r = a[0] + a[1] * 10 + b[0] * 100 + b.length * 1000 + c.length * 10000 + a.length * 100000;
+        out = r;
+    }
+
+    function f11(IA2 q) external returns (uint256 r) {
+        IA2.R memory x = q.rec(1);
+        r = (x.h ? 1 : 0) + uint256(x.s) * 10 + uint256(x.v) * 100;
+        out = r;
+    }
+
+    function f12(IA1 p) external view returns (bool) {
+        return p.rec(1).h;
+    }
+
+    function gw(IL t) internal view returns (uint256) {
+        return t.w();
+    }
+
+    function f13(IL p, IL q) external returns (uint256 r) {
+        r = gw(p) + gw(q) * 1000;
+        out = r;
+    }
 }
 """.replace("t.u(x)", "t.v(x)")
 RAW = SRC.encode("utf-8")
@@ -115,7 +165,8 @@ def row(slot, value, canonical, sites, sel, sig="v(uint256)", tail=None, site_na
     return r
 
 
-SEL_V, SEL_PAIR, SEL_GET = "0x1d9ee5e6", "0x645751af", None     # v(uint256), pair(uint256) — main 에서 cast sig 로 다시 확인한다. get(uint256) 은 main 이 cast sig 로 채운다
+SEL_V, SEL_PAIR, SEL_GET = "0x1d9ee5e6", "0x645751af", None
+SELS = {}      # (B-2026-12-15-540) nums()·three()·rec(uint256)·w() — main 이 cast sig 로 채운다     # v(uint256), pair(uint256) — main 에서 cast sig 로 다시 확인한다. get(uint256) 은 main 이 cast sig 로 채운다
 U = lambda n, v: {"text": n, "type": "uint256", "value": str(v), "expr": None}
 
 
@@ -145,6 +196,21 @@ def build_cases():
     p8 = [("t", "I", "a1"), ("u2", "I", "a2"), ("x", "uint256", 3)]
     r8 = [{**row("u2.v(x)", 4, "u2.v{v(uint256)}(x)", [s8i], SEL_V, args=[U("x", 3)], recv="u2"), "env": "arg"},
           row("t.v(u2.v(x))", 11, "t.v{v(uint256)}(u2.v(x))", [s8o], SEL_V, args=[{"text": "u2.v(x)", "type": "uint256", "value": "4", "expr": None}], recv="t")]
+    # (B-2026-12-15-540) T16–T20
+    F9, F10, F11, F13 = ("f9", "f9(address)"), ("f10", "f10(address)"), ("f11", "f11(address)"), ("f13", "f13(address,address)")
+    s9, s10, s11, s13 = src_of("t.nums()"), src_of("t.three()"), src_of("q.rec(1)"), src_of("t.w()")
+    r9 = [row("t.nums()[%d]" % i, v, "t.nums{nums()}()", [s9], SELS["nums()"], sig="nums()", tail="[%d]" % i, args=[], recv="t")
+          for i, v in enumerate((5, 6, 7))]
+    r10 = [row("t.three()[%d][%d]" % (k, i), v, "t.three{three()}()", [s10], SELS["three()"], sig="three()", tail="[%d][%d]" % (k, i), args=[], recv="t")
+           for (k, i), v in (((0, 0), 1), ((0, 1), 2), ((1, 0), 3))]
+    r11 = [row("q.rec(1).%s" % m, v, "q.rec{rec(uint256)}(1)", [s11], SELS["rec(uint256)"], sig="rec(uint256)", tail="." + m, args=[U("k", 1)], recv="q")
+           for m, v in (("h", True), ("s", 4), ("v", 5))]
+
+    def r13(q_addr):
+        rs = [row("p.w()", 7, "p.w{w()}()", [s13], SELS["w()"], sig="w()", args=[], recv="p"),
+              row("q.w()", 8, "q.w{w()}()", [s13], SELS["w()"], sig="w()", args=[], recv="q")]
+        rs[0]["call"]["receiver_address"], rs[1]["call"]["receiver_address"] = "a1", q_addr
+        return rs
     old = copy.deepcopy(r1[0])
     del old["sites"], old["site_named"]
     bad_src = copy.deepcopy(r1)
@@ -178,6 +244,18 @@ def build_cases():
         ("T14 (옛 결함 고정) 안쪽 행이 없으면 바깥 대역이 기본 응답 주소(케이스 별칭 아님)에 놓이고 default 1", F7, case(*F7, p7, r7[1:]),
          {"ret": 9, "answers": {"site_value": 1, "default": 1}, "no": ["site_zero_address"], "mock_not_at": ["a1", "a2"]}),
         ("T15 인자 안의 조회에 실행 환경 행: 바깥 calldata 가 안쪽 값(4)으로 정해짐", F8, case(*F8, p8, r8), {"ret": 11, "answers": {"site_value": 2}, "inner_arg": 4}),
+        # (B-2026-12-15-540, H2_FIX_PLAN 뿌리 A) 동적 배열 원소 행 — 반환 하나 `uint256[]` 의 [i] / 반환 셋의 [k][i](값 없는 string[] 은 길이 0)
+        ("T16 반환 하나 동적 배열의 원소 셋 [0]·[1]·[2]: 길이 3 배열로 놓임", F9, case(*F9, [("t", "IL", "a1")], r9), {"ret": 183, "answers": {"site_value": 1}}),
+        ("T17 반환 셋(uint256[],uint256[],string[])의 [0][0]·[0][1]·[1][0]: 길이 2·1·0", F10, case(*F10, [("t", "IL", "a1")], r10),
+         {"ret": 201321, "answers": {"site_value": 1}}),
+        # (뿌리 C) 같은 selector rec(uint256) 의 두 선언(반환 꼴 다름)을 한 빌드가 둘 다 부름 — 자리의 선언(IA2)으로 놓음
+        ("T18 같은 selector 두 선언, 자리가 가리키는 선언(IA2.R{bool,uint8,uint96})으로 놓음", F11, case(*F11, [("q", "IA2", "a1")], r11),
+         {"ret": 541, "answers": {"site_value": 1}}),
+        # (뿌리 B) 한 자리(gw 안 t.w())를 두 이름 행이 나누고 calldata 가 같음 — 케이스 받는 주소로 고름 / 받는 주소도 같고 값이 다르면 C-51
+        ("T19 한 자리 두 행, calldata 같음·받는 주소 다름(a1·a2): 주소로 고름", F13, case(*F13, [("p", "IL", "a1"), ("q", "IL", "a2")], r13("a2")),
+         {"ret": 8007, "answers": {"site_value": 2}}),
+        ("T20 한 자리 두 행, calldata·받는 주소 같음(a1)·값 다름 = cg2_site_collision", F13, case(*F13, [("p", "IL", "a1"), ("q", "IL", "a1")], r13("a1")),
+         {"reason": "cg2_site_collision"}),
     ]
 
 
@@ -197,6 +275,10 @@ def main(out_fp):
     _rc3, outg, _ = V.C.run([V.C.CAST, "sig", "get(uint256)"])
     SEL_GET = outg.strip().splitlines()[-1]
     sels_ok = sels_ok and SEL_GET.startswith("0x") and len(SEL_GET) == 10
+    for s_ in ("nums()", "three()", "rec(uint256)", "w()"):                  # (B-2026-12-15-540)
+        _rc, o_, _ = V.C.run([V.C.CAST, "sig", s_])
+        SELS[s_] = o_.strip().splitlines()[-1]
+        sels_ok = sels_ok and SELS[s_].startswith("0x") and len(SELS[s_]) == 10
     print(("맞음 " if sels_ok else "틀림 ") + "selector 상수가 cast sig 와 같음")
     res, n_ok = {}, int(sels_ok)
     tests = build_cases()

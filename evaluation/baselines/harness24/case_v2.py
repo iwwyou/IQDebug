@@ -942,17 +942,36 @@ def cg2_calls(case, b, idx, addr):
             raise Stage("H2_materialize", "cg2_selector_missing", {"slot": x["slot"], "function": x["function"]})
         c = calls.get(x["canonical"])
         if c is None:
+            ra = (x["call"] or {}).get("receiver_address")      # (B-2026-12-15-540, 뿌리 B) 케이스가 준 받는 주소 — 한 자리의 후보가 calldata 로 갈리지 않을 때 쓴다
             c = calls[x["canonical"]] = {"canonical": x["canonical"], "slots": [], "sites": ids, "sels": {s for _, s in x["selectors"]},
-                                         "words": {}, "x": x, "data": None, "norow": None}
+                                         "words": {}, "x": x, "data": None, "norow": None,
+                                         "to": _addr_int(ra, case, addr) if isinstance(ra, str) and (ra in case["addresses"] or ra == "self") else None}
         elif c["sites"] != ids or c["sels"] != {s for _, s in x["selectors"]}:
             raise Stage("H2_materialize", "cg2_call_rows_differ", {"canonical": x["canonical"], "slot": x["slot"]})
-        pos = return_word_index(idx, x["selectors"], x["tail"]) if x["tail"] else 0
         v = encode_value(x["value"], "", 32, case, addr, idx)
+        de = return_dyn_elem(idx, x["selectors"], x["tail"], ids) if x["tail"] else None
+        if de is not None:                       # (B-2026-12-15-540, 뿌리 A) 동적 배열 원소 — 호출을 다 모은 뒤 반환 전체를 ABI 로 만든다
+            k_, i_, c["outs"] = de
+            got = c.setdefault("dyn", {}).setdefault(k_, {})
+            if i_ in got and got[i_][0] != v:
+                raise Stage("H2_materialize", "cg2_site_collision", {"canonical": x["canonical"], "element": [k_, i_],
+                                                                     "slots": [got[i_][1], x["slot"]]})
+            got[i_] = (v, x["slot"])
+            c["slots"].append(x["slot"])
+            continue
+        pos = return_word_index(idx, x["selectors"], x["tail"], ids) if x["tail"] else 0
         if pos in c["words"] and c["words"][pos][0] != v:
             raise Stage("H2_materialize", "cg2_site_collision", {"canonical": x["canonical"], "word": pos,
                                                                  "slots": [c["words"][pos][1], x["slot"]]})
         c["words"][pos] = (v, x["slot"])
         c["slots"].append(x["slot"])
+    for c in calls.values():                     # (B-2026-12-15-540, 뿌리 A) 동적 배열 원소가 있는 호출의 반환 전체
+        if not c.get("dyn"):
+            continue
+        for pos, v in dyn_return_words(idx, c["outs"], {k: {i: w[0] for i, w in e.items()} for k, e in c["dyn"].items()}, c["x"]["tail"]).items():
+            if pos in c["words"] and c["words"][pos][0] != v:
+                raise Stage("H2_materialize", "cg2_site_collision", {"canonical": c["canonical"], "word": pos, "slots": [c["words"][pos][1], "<abi>"]})
+            c["words"].setdefault(pos, (v, "<abi>"))
     site_calls = collections.defaultdict(list)
     for c in calls.values():
         for i in c["sites"]:
@@ -972,12 +991,26 @@ def cg2_calls(case, b, idx, addr):
     return calls, site_calls, blank
 
 
-def pick_call(cs, data):
-    """한 자리의 호출 후보 cs 가운데 실행된 calldata 의 호출. 후보가 하나면 그것(인자를 보지 않는다 — 반복 안 자리도 같은 값)."""
+def pick_call(cs, data, to=None):
+    """한 자리의 호출 후보 cs 가운데 실행된 calldata 의 호출. 후보가 하나면 그것(인자를 보지 않는다 — 반복 안 자리도 같은 값).
+    (B-2026-12-15-540, 뿌리 B) calldata 가 같은 후보가 둘 이상이면 케이스가 준 받는 주소(c["to"])가 실행의 to 와 같은 것으로 고른다.
+    그런 후보가 둘 이상이고 값(word)이 서로 다르면 같은 (주소, calldata)에 다른 값 = C-51 cg2_site_collision. 고를 수 없으면 None(→ args_mismatch)."""
     if len(cs) == 1:
         return cs[0]
     m = [c for c in cs if c["data"] == data]
-    return m[0] if len(m) == 1 else None
+    if len(m) == 1:
+        return m[0]
+    if len(m) > 1 and to is not None:
+        ti = int(to, 16) if isinstance(to, str) else to
+        hit = [c for c in m if c.get("to") is not None and c["to"] == ti]
+        if len(hit) == 1:
+            return hit[0]
+        if len(hit) > 1:
+            if all(h["words"] == hit[0]["words"] for h in hit):
+                return hit[0]
+            raise Stage("H2_materialize", "cg2_site_collision", {"canonical": sorted(h["canonical"] for h in hit), "receiver": to,
+                                                                 "calldata": (data or "")[:202]})
+    return None
 
 
 def answer_counts(execs, site_calls, placed, env_mocks, blank_sites):
@@ -1378,9 +1411,10 @@ def _type_words(idx, tn):
     return None, None
 
 
-def return_word_index(idx, selectors, returns):
-    """CG2 행의 반환 접근(`[i]`·`.멤버`·그 연쇄, None = 첫 반환값) → 반환 데이터의 word 위치.
-    AST 의 FunctionDefinition(functionSelector) 반환 매개변수로 정한다. 정할 수 없으면 Stage(H2) — 조용히 0 으로 두지 않는다."""
+def _ret_decls(idx, selectors, site_ids=None):
+    """CG2 행의 selector → 반환 매개변수 타입 노드 목록. 후보 선언의 반환 꼴이 갈리면 Stage(H2) return_types_differ.
+    (B-2026-12-15-540, 뿌리 C) 행의 자리(site_ids = FunctionCall id)가 가리키는 선언이 후보 안에 있으면 그것만 남긴다 — 같은 selector 를
+    가진 두 interface 를 한 빌드가 둘 다 부르면(CompoundLens getReceipt: GovernorAlpha·GovernorBravoInterface) 전역 MemberAccess 로는 줄지 않는다."""
     sels = {s[2:].lower() for _, s in selectors}
     fds = [n for n in idx.by_id.values() if n.get("nodeType") == "FunctionDefinition"
            and (n.get("functionSelector") or "").lower() in sels]
@@ -1392,6 +1426,15 @@ def return_word_index(idx, selectors, returns):
     called = {n.get("referencedDeclaration") for n in idx.by_id.values() if n.get("nodeType") == "MemberAccess"}
     if any(fd["id"] in called for fd in fds):
         fds = [fd for fd in fds if fd["id"] in called]
+    here = set()
+    for i in site_ids or ():
+        e = (idx.by_id.get(i) or {}).get("expression") or {}
+        if e.get("nodeType") == "FunctionCallOptions":
+            e = e.get("expression") or {}
+        if e.get("nodeType") == "MemberAccess":
+            here.add(e.get("referencedDeclaration"))
+    if any(fd["id"] in here for fd in fds):
+        fds = [fd for fd in fds if fd["id"] in here]
     outs = None
     for fd in fds:
         ps = [p["typeName"] for p in (fd.get("returnParameters") or {}).get("parameters", [])]
@@ -1400,6 +1443,66 @@ def return_word_index(idx, selectors, returns):
             outs, outs_sig = ps, sig
         elif sig != outs_sig:
             raise Stage("H2_materialize", "cg2_return_layout", {"why": "return_types_differ", "selectors": sorted(sels)})
+    return outs
+
+
+def return_dyn_elem(idx, selectors, returns, site_ids=None):
+    """(B-2026-12-15-540, 뿌리 A) 반환 접근이 동적 배열의 원소인가 → (반환 번호 k, 원소 번호 i, 반환 타입 목록) | None.
+    반환이 하나이고 그것이 `T[]` 면 `[i]` 가 원소 i(튜플 자리가 아니다), 반환이 여럿이면 `[k][i]` 가 반환 k(`T[]`)의 원소 i.
+    T 가 한 word 정적 타입이 아니면 Stage(H2) dyn_elem_not_word — 놓을 꼴을 만들지 않는다. 그 밖(정적 배열·struct 멤버 등)은 None(옛 길)."""
+    steps = re.findall(r"\[(\d+)\]|\.(\w+)", returns or "")
+    if not steps or any(m for _, m in steps):
+        return None
+    outs = _ret_decls(idx, selectors, site_ids)
+    if len(outs) == 1 and len(steps) == 1:
+        k, i = 0, int(steps[0][0])
+    elif len(outs) > 1 and len(steps) == 2:
+        k, i = int(steps[0][0]), int(steps[1][0])
+    else:
+        return None
+    if k >= len(outs) or outs[k].get("nodeType") != "ArrayTypeName" or outs[k].get("length") is not None:
+        return None
+    w, s = _type_words(idx, outs[k]["baseType"])
+    if w != 1 or not s:
+        raise Stage("H2_materialize", "cg2_return_layout", {"why": "dyn_elem_not_word", "returns": returns})
+    return k, i, outs
+
+
+def dyn_return_words(idx, outs, dyn, returns=None):
+    """(B-2026-12-15-540, 뿌리 A) 동적 배열 원소 값이 있는 호출의 반환 전체 ABI → {word 자리: 값}. dyn = {반환 번호: {원소 번호: 값}}.
+    머리: 정적 반환은 자리만 차지(값은 같은 호출의 다른 행 또는 기본 응답), 동적 반환은 꼬리 offset. 꼬리: 값 있는 배열 = [길이, 원소…]
+    (길이 = 가장 큰 원소 번호 + 1 — 엔진이 받는 원소 목록의 길이, 27-23 · 빈 원소 0), 값 없는 string·bytes·동적 배열 = [0].
+    값 없는 동적 반환이 그 밖의 꼴(동적 struct·동적 원소 정적 배열)이면 길이 0 으로 디코딩할 수 없어 Stage(H2) dyn_return_unencodable."""
+    kinds = []
+    for tn in outs:
+        w, s = _type_words(idx, tn)
+        if w is None:
+            raise Stage("H2_materialize", "cg2_return_layout", {"why": "unknown_type", "returns": returns})
+        kinds.append((w, s))
+    head_n = sum(w if s else 1 for w, s in kinds)
+    words, tails, pos = {}, [], 0
+    for k, ((w, s), tn) in enumerate(zip(kinds, outs)):
+        if s:
+            pos += w
+            continue
+        el = dyn.get(k) or {}
+        if not el and not (tn.get("nodeType") == "ArrayTypeName" and tn.get("length") is None
+                           or tn.get("nodeType") == "ElementaryTypeName" and (tn.get("name") or "") in ("bytes", "string")):
+            raise Stage("H2_materialize", "cg2_return_layout", {"why": "dyn_return_unencodable", "returns": returns, "index": k})
+        words[pos] = 32 * (head_n + len(tails))
+        n = max(el) + 1 if el else 0
+        tails += [n] + [el.get(i, 0) for i in range(n)]
+        pos += 1
+    for j, v in enumerate(tails):
+        words[head_n + j] = v
+    return words
+
+
+def return_word_index(idx, selectors, returns, site_ids=None):
+    """CG2 행의 반환 접근(`[i]`·`.멤버`·그 연쇄, None = 첫 반환값) → 반환 데이터의 word 위치.
+    AST 의 FunctionDefinition(functionSelector) 반환 매개변수로 정한다. 정할 수 없으면 Stage(H2) — 조용히 0 으로 두지 않는다.
+    (B-2026-12-15-540) 후보 선언 고르기는 _ret_decls(자리의 선언 우선)."""
+    outs = _ret_decls(idx, selectors, site_ids)
     steps = re.findall(r"\[(\d+)\]|\.(\w+)", returns or "")
     # 맨 앞: `[i]` 는 i 번째 반환값, `.m` 은 반환값이 하나일 때 그 멤버, 없으면 첫 반환값
     pos, cur = 0, None
@@ -2166,7 +2269,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
             cs = site_calls.get(site)
             if not cs:
                 continue
-            c = pick_call(cs, data)
+            c = pick_call(cs, data, to)
             if c is None:
                 continue                         # 고를 수 없는 호출 — 마지막 검사가 cg2_args_mismatch 로 멈춘다
             if sel not in c["sels"]:
@@ -2207,7 +2310,7 @@ def run_case(anvil, b, idx, cmap, case, addr, fd, sig, fabi, imm, imm_rows, sref
             cs = site_calls.get(site)
             if not cs:
                 continue
-            c = pick_call(cs, data)
+            c = pick_call(cs, data, to)
             if c is None:
                 nr = [x for x in cs if x["norow"]]
                 raise Stage("H2_materialize", "cg2_args_mismatch",

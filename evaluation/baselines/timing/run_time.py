@@ -11,6 +11,8 @@ usage(저장소 뿌리): .venv/Scripts/python.exe evaluation/baselines/timing/ru
 - --probe: 기계 상태를 보는 기준 함수. 부를 때마다 맨 먼저, 그리고 100 함수마다 네 도구로 재서 probes.jsonl 에 적는다(본 자료와 섞지 않는다).
 - --stop-after-lap N: N 바퀴를 끝내면 멈춘다(종료 코드 6). 바퀴의 수(--laps)는 처음에 정한 그대로 두고 나중에 같은 명령으로 잇는다.
 - 부를 때마다 machine.jsonl 에 한 줄(실행 묶음의 번호와 시각, 기계·전원·백신·도구 판·엔진 지문)을 적고, 모든 줄에 그 번호(batch)를 단다: 어느 밤에 잰 것인지.
+- (B-2026-12-15-540, DECISIONS C-47 (바)) machine.jsonl 에 켠 상태도 적는다: boot(LastBootUpTime)·uptime_h(부를 때 켠 지 걸린 시간)·hiberboot(빠른 시작 HiberbootEnabled)·
+  커널 pool(paged·nonpaged, MB)·빈 물리·빈 commit(MB). 밤마다 다른 값이라 이어 돌리기 조건(meta.json)이 아니라 부를 때마다 쓰는 machine.jsonl 에 둔다. 읽지 못하면 멈춘다.
 - DIR/STOP 이 있거나 여유 메모리가 2 GB 아래면 함수 사이에서 멈춘다. 지점 파일·하네스 해시가 처음과 다르면 잇지 않는다.
 """
 import argparse, collections, ctypes, datetime, hashlib, json, os, pathlib, random, re, shutil, subprocess, sys, tempfile, time
@@ -224,6 +226,20 @@ def _engine_api_hash(root):
     return m.engine_api_hash(root)
 
 
+def boot_state():
+    """(B-2026-12-15-540, DECISIONS C-47 (바)) 켠 상태를 읽기만 한다. 읽지 못하면 멈춘다(시간 실험의 조건이므로 빈 값으로 넘기지 않는다)."""
+    ps = "$o=Get-CimInstance Win32_OperatingSystem;$p=Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory;" \
+         "$h=(Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power' -ErrorAction SilentlyContinue).HiberbootEnabled;" \
+         "[pscustomobject]@{boot=$o.LastBootUpTime.ToString('s');uptime_h=[math]::Round(((Get-Date)-$o.LastBootUpTime).TotalHours,3);hiberboot=$h;" \
+         "pool_paged_mb=[int]($p.PoolPagedBytes/1MB);pool_nonpaged_mb=[int]($p.PoolNonpagedBytes/1MB);free_phys_mb=[int]($o.FreePhysicalMemory/1KB);free_commit_mb=[int]($o.FreeVirtualMemory/1KB)}|ConvertTo-Json -Compress"
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try: s = json.loads(r.stdout.strip())
+    except ValueError: raise SystemExit("켠 상태를 읽지 못했다: " + (r.stderr or r.stdout).strip()[:300])
+    miss = [k for k in ("boot", "uptime_h", "pool_paged_mb", "pool_nonpaged_mb", "free_phys_mb", "free_commit_mb") if s.get(k) is None]
+    if miss: raise SystemExit(f"켠 상태에 빈 값: {miss}")
+    return s      # hiberboot 는 값이 없으면 null 그대로 적는다(레지스트리에 값이 없음 = Windows 기본)
+
+
 def _machine(tv):
     """기계와 설정을 읽어서 적기만 한다(바꾸지 않는다)."""
     ps = "$c=Get-CimInstance Win32_Processor;$o=Get-CimInstance Win32_OperatingSystem;$m=try{Get-MpComputerStatus -ErrorAction Stop}catch{$null};" \
@@ -233,7 +249,7 @@ def _machine(tv):
     try: hw = json.loads(run("powershell", "-NoProfile", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8;" + ps))
     except ValueError: hw = {"error": "읽지 못함"}
     sys.path.insert(0, str(EVAL.parent)); from Dependencies import registry
-    return {**hw, "git_ceiling": os.environ.get("GIT_CEILING_DIRECTORIES"), "power_plan": run("powercfg", "/getactivescheme").split("(")[0].split(":")[-1].strip(), "free_gb": free_gb(), "tools": tv, "hardhat": json.loads((HERE.parent / "harness/work/node_modules/hardhat/package.json").read_text(encoding="utf-8"))["version"],
+    return {**hw, **boot_state(), "git_ceiling": os.environ.get("GIT_CEILING_DIRECTORIES"), "power_plan": run("powercfg", "/getactivescheme").split("(")[0].split(":")[-1].strip(), "free_gb": free_gb(), "tools": tv, "hardhat": json.loads((HERE.parent / "harness/work/node_modules/hardhat/package.json").read_text(encoding="utf-8"))["version"],
             "python": sys.version.split()[0], "engine_fingerprint": registry.engine_fingerprint(),
             # (baseline B-2026-12-15-522, 검증 부탁 — LOG_impl 198) 엔진 지문(ENGINE_DIRS)에 engine_api.py 가 들지 않으므로 그 sha256 앞 12 자를 함께 적는다(run_iq.py 와 같은 이름) — (B-2026-12-15-528) 규칙은 evaluation/measure/api_hash.py 하나(CRLF→LF 뒤 sha256 앞 12 자, 엔진 지문과 같은 줄끝 규칙)
             "engine_api": _engine_api_hash(EVAL.parent), "commit": run("git", "-C", str(EVAL.parent), "rev-parse", "HEAD")}
@@ -309,6 +325,7 @@ def simtest():
     e2 = Run(d / "u", pts, load, ms, 1, {}, 0, probe="c1"); rc = e2.go(); pr = [json.loads(l) for l in open(d / "u" / "probes.jsonl", encoding="utf-8")]
     res["12 다음 밤에 이어 끝냄, 부를 때마다 기준 함수부터"] = rc == 0 and len(e2.rows) == 30 and [x["why"] for x in pr] == ["start"] * 10
     ms_ = machine_state(); res["12-1 재기 직전의 상태를 줄마다"] = 0 <= ms_["busy"] <= 1 and all("busy" in r and "saver" in r for r in rows if r["status"] != "no_point")
+    bs = boot_state(); res["12-2 켠 상태를 읽음"] = bs["uptime_h"] > 0 and bs["hiberboot"] in (0, 1, None) and bs["free_phys_mb"] > 0 and bs["free_commit_mb"] > 0 and bs["pool_nonpaged_mb"] > 0
     res["13 부른 뒤 처음 오는 시각"] = deadline("09:00", T(2026, 1, 1, 22, 0)) == T(2026, 1, 2, 9, 0) and deadline("09:00", T(2026, 1, 2, 3, 0)) == T(2026, 1, 2, 9, 0)
     shutil.rmtree(d, ignore_errors=True); print(json.dumps(res, ensure_ascii=False, indent=1)); return 0 if all(res.values()) else 1
 

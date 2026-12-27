@@ -99,6 +99,32 @@
 **다시 꺼내는 때**: 여기 있는 것에서 틀린 값이 나오는 것으로 드러날 때(바로 사용자에게 묻는다), 그리고 사용자가 다음 판을 열 때. 문장마다의 값을 견준 결과가 나오면 1 과 2 의 수를 까닭별 수로 바꾼다.
 지원 범위 밖으로 정한 것(Yul, 재진입, ETH 송금 등)은 여기 적지 않는다: DECISIONS E 절, C-2, 27-46.
 
+### 8. 입력 생성기의 기준점이 함수를 늘 죽게 하는 꼴 — 고치지 않고 기록만 (2026-12-28, gen25 기준)
+
+사용자 결정(검증 세션 전달, VERIFY_I-2026-12-22-218 의 date 2026-12-28 02:39:11 항목): "응 그렇게 하자".
+물음은 "입력 생성기 문제는 기록만 하고 넘어가고, 기준 실행 도구의 새 멈춤은 함수마다 결함인지 설계된 멈춤인지 나눠 결함이면 고쳐서 그 함수만 다시 돌리고, 엔진 문제와 값 점검에서 어긋나는 값은 고치는 것으로 정해도 될까요?" 였다.
+앞선 말: "입력생성쪽 문제면 바로 넘어가는게 어때? 엔진쪽 문제만 아니면."
+아래 셋은 엔진의 결함이 아니다. 기준점(B0)이 고른 값에서 함수의 모든 길이 되돌리거나(revert_only), 소스에 적힌 되돌림이 아닌 자리(checked 산술 넘침·0 나누기·길이 밖 index)에서 죽는다(none). 엔진은 그 값대로 실행한다.
+근거: LOG_baseline B-2026-12-15-540, `reviews/runlogs/B-2026-12-15-540/` 의 LOST_NORMAL.md(7d33557b59a8)·count_a.out(3cfbb6199c7c)·count_bc.out(b00a3737095a). 함수 이름 목록은 그 폴더에만 둔다. 수는 v25 케이스와 post25 기록에서 셌다.
+
+- **정상 출구를 잃은 함수의 무리**: post22 → post25 에서 정상 출구를 잃은 full·partial 31 = 상한 검사 경계 중심 16(아래 (B)) · v23 칸 도출이 새로 드러낸 "카운터 + 1" 번 칸의 빈칸 검사 실패 6(다-큼 `path_unresolved`) · 삼항 번역(B-532 라)으로 msg.value 가 0 에서 떨어져 뒤 뺄셈이 넘침 2(다-큼 `branchy_call`) · IRETURN_WHOLE 로 조회 행이 값을 받아 뒤 계산·검사가 실패 3(그 하나가 (A) 의 예) · 칸 사이 불변식(잔액 ≤ 표 합, index ≤ 길이)을 모름 4(그 하나가 (C) 의 예). 다시 얻은 함수는 20.
+  - 엔진 바뀜이 까닭인 것은 찾지 못했다. 모두 케이스 입력이 바뀐 자리에서 갈린다. 다만 post22 입력을 지금 엔진으로 돌려 보지는 않았다.
+- **(A) 기준점 z3 의 접미사 없는 사유 `z3_kind`**: `Dataset/z3_ast.py` 885 행은 번역 항을 만든 뒤 `StrictPlan.formula` 가 None 이고 사유도 남지 않았으면 대체 사유 `["z3_kind"]` 를 적는다. 그래서 어느 칸·식 때문에 옮기지 못했는지가 기록에 없다.
+  - 수: v25 원자 59(require 7·arith* 32·arith/ 15·arith+ 3·arith- 2), 함수 full 16·partial 12·unsupported 2.
+  - 글로 나눈 꼴(겹침 없음): SafeMath 파일 안(callee) 31 · 변수 지수 `10 ** x` 14 · 호출식(통짜 외부 조회) 9 · 그 밖 5.
+  - 예: Genesis.mint. SafeMath.div 147 `require(b > 0)` 가 z3_kind 라 기준점이 이름 있는 조회 칸 `curveOracle.getPrice(…)` 를 맞추지 못한다. 조회 값 60 이면 getCurvePrice() = 60·1e6/1e18 = 0 이 되어 0 으로 나눈다.
+  - 비슷하지만 다른 것: RewardsManager.withdraw 615 행 `… / 1e12 - user.sushiRewardDebt` 의 뺄셈 아래 넘침은 z3_kind 가 아니라 `base_point.z3.arith` 의 unresolved 다(27-58 한계, LOG_impl I-2026-12-24-218 이어서 229).
+  - formula 가 None 인 까닭 자체는 생성기를 돌려야 안다. 아직 보지 않았다.
+- **(B) 상한 검사의 경계 중심이 타입 최댓값급**: 27-31 의 기준점은 검사 경계 바로 옆이다. 그래서 `x <= 2^192−1`, `amount <= type(uint104).max` 같은 상한 검사에서는 중심이 최댓값급(c = 2^k−1·2^k)이 되고, 그 값으로 뒤의 산술이 넘치거나 뒤의 검사가 실패한다. 뒤의 산술·검사는 z3 가 옮기지 못한다(나·다-중간 비트 연산·27-58). 27-31 설계의 성질과 이 한계들이 겹친 것이다.
+  - 수: `base_point.centers` 에 op `<=`·`<` 이고 c = 2^k−1 또는 2^k(k ≥ 8)인 center 가 있는 v25 케이스 52(full 39·partial 10·unsupported 3). k 는 192 가 21 로 가장 많다. 그 가운데 post25 에서 정상 출구가 없는 full·partial 은 24(full revert_only 21·full none 3)다.
+  - 24 모두가 이 까닭으로 죽는지는 함수마다 보지 않았다. 위 31 의 무리 16 은 죽는 자리를 확인했다.
+  - 예: ABDKMath64x64.divuu 는 입력이 2^192−1 이라 `(x << 64) / y` 뒤 840 행 `require(result <= 0xFF…FF)`(128 비트)가 실패한다. StakingModel.addVET 는 amount 가 2^104−1 이라 `users[addr].balance += uint104(amount)` 가 넘친다.
+- **(C) EnumerableSet·EnumerableMap 의 `_indexes` 값이 짝 배열 길이보다 큼**: 기준점은 `_indexes[v]`(1 부터 세는 위치)와 `_values`·`_entries` 길이 사이의 불변식을 모른다. 값이 길이보다 크면 `_remove` 같은 곳에서 길이 밖 index 로 죽는다.
+  - 수: 짝 배열 행이 있는 `_indexes` 행 가운데 값 > 길이가 full 5·partial 5 행, 6 함수다. 값 == 길이는 0 이다. 짝 배열 행이 없는 25 행(full 15·partial 10)은 판정하지 못했다.
+  - 예: ERC721._burn 은 `_holderTokens[…]._inner._indexes[bytes32(tokenId)]` = 20 인데 `_values` 가 3 원소라 EnumerableSet._remove 90 행에서 죽는다(추론).
+
+**다시 꺼내는 때**: 여기 있는 것에서 엔진 값이 소스와 다르게 나올 때(그러면 엔진 문제라 고친다), 값 점검(③ values post)에서 어긋나는 값의 까닭이 여기로 이어질 때, 사용자가 다음 생성기 판을 열 때.
+
 ---
 
 ## I3. constructor 의 EXIT 줄이 따라오지 않는다 — S2 위반 153 함수
