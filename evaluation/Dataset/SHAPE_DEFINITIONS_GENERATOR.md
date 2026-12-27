@@ -35,7 +35,7 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 **경계 사례**
 - 반환식이 다시 직선 getter 를 부르면 이어서 펼친다(깊이 4 까지).
 - `virtual` 함수는 타깃 선형화에서 가장 파생된 구현으로 푼다(`_most_derived`, 공통 사항). (2026-12-13 정정: 예전 문구 "solc `referencedDeclaration` 기준이라 재정의된 함수를 고르지 않을 수 있다" 는 코드와 달랐다, LOG_impl I-92)
-- 외부 호출(인터페이스·컨트랙트 핸들)은 M1 이 아니다. 결과를 쓰는 비-view 이면 M6 이다. `this.f()` 는 M1 도 M6 도 아니다 — 생성기는 본문을 따라가지도 외부 호출로 기록하지도 않는다(`_callee`·`_note_external` 589). (2026-12-13 정정: 예전 문구는 `this.f()` 를 M6 으로 적었다, LOG_impl I-92)
+- 외부 호출(인터페이스·컨트랙트 핸들)은 M1 이 아니다. 결과를 쓰는 비-view 이면 M6 이다. `this.f()` 는 M1 도 M6 도 아니다 — 생성기는 본문을 따라가지도 외부 호출로 기록하지도 않는다(`_callee`·`_note_external`). (2026-12-13 정정: 예전 문구는 `this.f()` 를 M6 으로 적었다, LOG_impl I-92)
 - modifier 안의 가드(`onlyOwner` 의 require)는 검사에 포함되지만, modifier 자체를 펼치는 것은 아니다.
 - 갈래 getter 예: GovernorAlpha.queue 의 `state()`.
 
@@ -165,7 +165,7 @@ callee 가 **직선**이면 "직선 getter 가드" 다. 직선의 조건은 모�
 - **⊤ 이지만 이어지지 않는 것**: `caller`, `address`, `selfbalance` 다(KNOWN_ISSUES I42).
 - **해석 불가 kind**(정적 unsupported): 엔진이 있어야 정확하다. baseline 은 "엔진 필요" 로 둔다.
   - 참고용 AST 근사는 `ast_conds._note_yul`이다.
-  - 근사로 세는 것: `if`·`for`·`switch`·Yul 함수 정의·`leave`/`break`/`continue` 는 control, `.slot`/`.offset` 은 대입·읽기 모두 pointer(읽기 `p := s.slot` 도 — 2026-12-12 LOG_impl I-68, `_note_yul` 561; 2026-12-13 문구 정정 I-92), `mstore`·`sload` 등 메모리·저장소 builtin 은 state_op, `return`·`revert`·`stop` 등은 terminate.
+  - 근사로 세는 것: `if`·`for`·`switch`·Yul 함수 정의·`leave`/`break`/`continue` 는 control, `.slot`/`.offset` 은 대입·읽기 모두 pointer(읽기 `p := s.slot` 도 — 2026-12-12 LOG_impl I-68, `_note_yul`; 2026-12-13 문구 정정 I-92), `mstore`·`sload` 등 메모리·저장소 builtin 은 state_op, `return`·`revert`·`stop` 등은 terminate.
 
 **경계 사례**
 - 같은 함수에 전역값과 해석 불가 Yul 이 함께 있으면, 해석 불가가 이긴다(unsupported).

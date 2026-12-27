@@ -22,6 +22,7 @@ import exec_record as X     # noqa: E402
 
 SEALED = os.path.join(C.BASE, "sealed", "records", "range_exec")
 TARGETS = os.path.join(SEALED, "targets.json")
+SEALED0 = SEALED                # (B-537) 기본값 — --sealed 를 주지 않으면 이것
 EXEC = os.path.join(C.RESULTS, "exec")
 M256 = (1 << 256) - 1
 MIN_FREE = 2 << 30
@@ -598,6 +599,27 @@ def head_of(fp):
         return json.loads(z.readline())
 
 
+def exec_files(a, ch):
+    """(B-537) 묶음 ch 의 기준 실행 파일 목록. 기본값이면 예전과 같은 하나(EXEC/full_v1_<ch>.jsonl)."""
+    out = [os.path.join(EXEC, f"{a.exec_prefix}{ch}.jsonl")]
+    if a.one_prefix and os.path.exists(os.path.join(EXEC, f"{a.one_prefix}{ch}.jsonl")):
+        out.append(os.path.join(EXEC, f"{a.one_prefix}{ch}.jsonl"))
+    return out
+
+
+def set_paths(a):
+    """(baseline B-2026-12-15-537, 검증 회신 21:58) --sealed 로 대상·결과 폴더를 바꾼다. 기본값이면 예전 상수 그대로(앞 판 재현 불변).
+    --out 기본은 <SEALED>/full. 대상 고르기(targets)는 v22 경로(full/cases·post_full)를 읽으므로 기본 SEALED 에서만 — v25 는 make_targets25.py."""
+    global SEALED, TARGETS
+    SEALED = os.path.abspath(a.sealed)
+    TARGETS = os.path.join(SEALED, "targets.json")
+    if a.out is None:
+        a.out = os.path.join(SEALED, "full")
+    if a.mode == "targets" and SEALED != os.path.abspath(SEALED0):
+        sys.exit("targets 는 기본 SEALED 에서만 — v25 대상은 runlogs/B-2026-12-15-536/make_targets25.py")
+    return a
+
+
 def run(a):
     out = os.path.abspath(a.out)
     if os.path.commonpath([out, SEALED]) != SEALED:
@@ -612,10 +634,15 @@ def run(a):
     ver, anvil = version(), C.run([C.ANVIL, "--version"])[1].strip().splitlines()[0]
     stored, want = {}, {t["case_id"] for t in ts}
     for ch in sorted({t["chunk"] for t in ts}):
-        for l in open(os.path.join(EXEC, f"full_v1_{ch}.jsonl"), encoding="utf-8"):
-            r = json.loads(l)
-            if r["case_id"] in want:
-                stored[r["case_id"]] = {k: r[k] for k in ("exit", "sstore_seq", "statements", "path_sig")}
+        # (baseline B-2026-12-15-537) 기준 실행 저장값의 이름 = --exec-prefix(기본 full_v1_) + 묶음 · --one-prefix 가 있으면 따로 만든 함수의 실행도
+        #   (v25: full_v25_ · full_v25_one_ — 묶음 실행의 no_case 행은 case_id 가 없어 want 에 걸리지 않는다)
+        for fp in exec_files(a, ch):
+            for l in open(fp, encoding="utf-8"):
+                r = json.loads(l)
+                if r["case_id"] in want:
+                    if r["case_id"] in stored:                  # -O 로 빠지지 않게 raise
+                        sys.exit("같은 케이스의 기준 실행이 두 파일에 있다")
+                    stored[r["case_id"]] = {k: r[k] for k in ("exit", "sstore_seq", "statements", "path_sig")}
     V.PERTURB_ENABLED = False
     C.WORK = os.path.join(C.WORK, "_r")                 # full_v1 의 빌드 폴더를 건드리지 않는다
     real = V.run_case
@@ -895,10 +922,14 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=("targets", "run", "selftest"))
-    ap.add_argument("--out", default=os.path.join(SEALED, "full"))
+    ap.add_argument("--out", default=None, help="기본 <SEALED>/full")
     ap.add_argument("--only")
     ap.add_argument("--state", choices=("override", "set"), default="override")
-    a = ap.parse_args()
+    # (baseline B-2026-12-15-537) v25 는 --sealed <sealed/records/range_exec25> --exec-prefix full_v25_ --one-prefix full_v25_one_ — 기본값은 예전 그대로
+    ap.add_argument("--sealed", default=SEALED, help="대상(targets.json)·결과 폴더. 기본 sealed/records/range_exec")
+    ap.add_argument("--exec-prefix", default="full_v1_", help="기준 실행 저장값 이름 앞(harness/results/exec/<앞><묶음>.jsonl). 기본 full_v1_")
+    ap.add_argument("--one-prefix", default=None, help="따로 만든 함수의 기준 실행 이름 앞(있으면 함께 읽음). 기본 없음")
+    a = set_paths(ap.parse_args())
     if a.mode == "selftest":
         sys.exit(not selftest())
     make_targets() if a.mode == "targets" else run(a)
